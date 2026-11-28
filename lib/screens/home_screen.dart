@@ -4,12 +4,12 @@ import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 import '../db/database_helper.dart';
 import '../models/bill.dart';
-import '../models/customer.dart';
+import '../models/party.dart';
 import '../models/product.dart';
 import 'analytics_screen.dart';
 import 'qr_sheet_screen.dart';
 import 'notifications_screen.dart';
-import 'suppliers_screen.dart';
+import 'bills_screen.dart';
 import 'expenses_screen.dart';
 import 'shared/sync_status_widgets.dart';
 import 'shared/bill_quick_sheet.dart';
@@ -17,7 +17,7 @@ import '../services/needs_action.dart';
 import '../services/home_search.dart';
 import '../services/cloud_service.dart';
 import 'products_screen.dart';
-import 'customers_screen.dart';
+import 'parties_screen.dart';
 import 'home/home_section_settings.dart';
 import '../services/home_section_prefs.dart';
 import '../utils/money.dart';
@@ -53,14 +53,13 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Product> _searchProducts = [];
   List<Bill> _unpaidBills = [];
   List<Bill> _bills = [];
-  List<Customer> _customers = [];
+  List<PartySummary> _parties = [];
   int _productCount = 0;
   bool _hasFirstProduct = false;
   bool _hasSavedOriginalInvoice = false;
   (String?, CloudMembership, String?, String?)? _cloudSearchIdentity;
   int _loadGeneration = 0;
   CheckoutScope? _loadedSearchScope;
-  int _supplierCount = 0;
   int _todayBillCount = 0;
   double _todaySales = 0;
   double _todayCollected = 0;
@@ -160,8 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final progress = await db.getFirstInvoiceProgress();
     final products = await db.getAllProducts();
     final searchProducts = await db.getProductsForHomeSearch(scope.shopId);
-    final customers = await db.getCustomersForHomeSearch(scope.shopId);
-    final suppliers = await db.getSupplierProfiles();
+    final parties = await db.getPartySummaries();
     final bills = await db.getAllBills();
     final shopName = await db.getShopName();
     final lowStockThreshold = await db.getLowStockThreshold();
@@ -182,13 +180,12 @@ class _HomeScreenState extends State<HomeScreen> {
       _productCount = products.length;
       _hasFirstProduct = progress.hasProducts;
       _hasSavedOriginalInvoice = progress.hasInvoice;
-      _supplierCount = suppliers.length;
       _todaySales = todaySales;
       _todayCollected = todayCollected;
       _todayBillCount = todayBillCount;
       _unpaidBills = unpaidBills;
       _bills = bills;
-      _customers = customers;
+      _parties = parties;
       _shopName = shopName;
       _lowStockProducts = products
           .where((p) => p.isLowStock(lowStockThreshold))
@@ -327,7 +324,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               productCount: _productCount,
                               billCount: _todayBillCount,
                               onProducts: () => widget.onNavigate(1),
-                              onBills: () => widget.onNavigate(2),
+                              onBills: _openBills,
                             ),
                             const SizedBox(height: AppSpacing.xxl),
                             _QuickActionsSection(
@@ -338,10 +335,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             const SizedBox(height: AppSpacing.xxl),
                             _WorkspaceShortcutsSection(
-                              customerCount: _customers.length,
-                              onCustomers: _openCustomers,
-                              supplierCount: _supplierCount,
-                              onSuppliers: _openSuppliers,
+                              onBills: _openBills,
                               onItemSettings: _openItemSettings,
                               onExpenses: _openExpenses,
                             ),
@@ -350,7 +344,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               SectionHeader(
                                 title: context.l10n.unpaidBills,
                                 actionLabel: context.l10n.viewAll,
-                                onAction: () => widget.onNavigate(2),
+                                onAction: _openBills,
                                 onMenu: () => showUnpaidBillsSettings(context),
                               ),
                               const SizedBox(height: AppSpacing.md),
@@ -437,11 +431,23 @@ class _HomeScreenState extends State<HomeScreen> {
             final number = b.billNumber.compareTo(a.billNumber);
             return number != 0 ? number : a.uuid.compareTo(b.uuid);
           });
-    final customers =
-        _customers.where((c) => c.shopId == shop && query.customer(c)).toList()
+    final canSeeSuppliers =
+        DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+    final parties =
+        _parties
+            .where(
+              (p) =>
+                  p.party.shopId == shop &&
+                  // Supplier details stay with the shop owner.
+                  (p.party.isCustomer || canSeeSuppliers) &&
+                  query.party(p.party),
+            )
+            .toList()
           ..sort((a, b) {
-            final name = a.name.toLowerCase().compareTo(b.name.toLowerCase());
-            return name != 0 ? name : a.uuid.compareTo(b.uuid);
+            final name = a.party.name.toLowerCase().compareTo(
+              b.party.name.toLowerCase(),
+            );
+            return name != 0 ? name : a.party.uuid.compareTo(b.party.uuid);
           });
     for (final product in products.take(5)) {
       results.add(
@@ -469,25 +475,19 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    final searchPending = _buildCustomerPendingMaps(
-      _bills.where((bill) => bill.shopId == shop).toList(),
-    );
-    for (final customer in customers.take(5)) {
-      final pending =
-          searchPending.byCustomerId[customer.id] ??
-          searchPending.byPhone[customer.phone] ??
-          0;
+    for (final summary in parties.take(5)) {
+      final balance = summary.balance;
       results.add(
         _HomeSearchResult(
           icon: Icons.people_outline_rounded,
           color: AppColors.success,
-          title: customer.name,
-          subtitle:
-              'Customer · ${customer.billCount} purchase${customer.billCount != 1 ? 's' : ''}',
-          trailing: pending > 0
-              ? 'Due ${rupees(pending, decimals: 0)}'
-              : 'Paid',
-          onTap: () => _openSearchCustomer(customer, scope),
+          title: summary.party.name,
+          subtitle: PartyType.label(summary.party.type),
+          trailing: balance.abs() < 0.005
+              ? 'Settled'
+              : '${balance > 0 ? 'To Collect' : 'To Pay'} '
+                    '${rupees(balance.abs(), decimals: 0)}',
+          onTap: () => _openSearchParty(summary.party, scope),
         ),
       );
     }
@@ -578,19 +578,20 @@ class _HomeScreenState extends State<HomeScreen> {
     if (await showBillQuickSheet(context, fresh) && mounted) _loadData();
   }
 
-  Future<void> _openSearchCustomer(
-    Customer customer,
-    CheckoutScope scope,
-  ) async {
+  Future<void> _openSearchParty(Party party, CheckoutScope scope) async {
     if (!await _searchScopeIsCurrent(scope) || !mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => CustomersScreen(
-          initialCustomerUuid: customer.uuid,
-          searchScope: scope,
-        ),
+        builder: (_) => PartyDetailScreen(partyId: party.id!),
       ),
     );
+    if (mounted) _loadData();
+  }
+
+  Future<void> _openBills() async {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const BillsScreen()));
     if (mounted) _loadData();
   }
 
@@ -621,21 +622,6 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       MaterialPageRoute<void>(builder: (_) => const ExpensesScreen()),
     );
-  }
-
-  Future<void> _openSuppliers() async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const SuppliersScreen()));
-    // Refresh the supplier count after returning (a supplier may be added).
-    if (mounted) _loadData();
-  }
-
-  Future<void> _openCustomers() async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const CustomersScreen()));
-    if (mounted) _loadData();
   }
 
   Future<void> _openItemSettings() async {
@@ -695,7 +681,7 @@ class _HomeSearchResults extends StatelessWidget {
     if (results.isEmpty) {
       return _EmptyState(
         icon: Icons.search_off_rounded,
-        message: 'No matching items, bills, or customers',
+        message: 'No matching items, bills, or parties',
       );
     }
     return CompactListCard(
@@ -794,18 +780,12 @@ class _HiddenSectionStrip extends StatelessWidget {
 // ── Workspace Shortcuts ───────────────────────────────────────────────────────
 
 class _WorkspaceShortcutsSection extends StatelessWidget {
-  final int customerCount;
-  final VoidCallback onCustomers;
-  final int supplierCount;
-  final VoidCallback onSuppliers;
+  final VoidCallback onBills;
   final VoidCallback onItemSettings;
   final VoidCallback onExpenses;
 
   const _WorkspaceShortcutsSection({
-    required this.customerCount,
-    required this.onCustomers,
-    required this.supplierCount,
-    required this.onSuppliers,
+    required this.onBills,
     required this.onItemSettings,
     required this.onExpenses,
   });
@@ -820,19 +800,12 @@ class _WorkspaceShortcutsSection extends StatelessWidget {
         Row(
           children: [
             _WorkspaceTile(
-              icon: Icons.people_outline_rounded,
-              label: context.l10n.customers,
-              subtitle: context.l10n.savedCount(customerCount),
+              key: const ValueKey('home-bills'),
+              icon: Icons.receipt_long_outlined,
+              label: context.l10n.navBills,
+              subtitle: 'Sales & dues',
               color: AppColors.inkMutedOf(context),
-              onTap: onCustomers,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _WorkspaceTile(
-              icon: Icons.handshake_outlined,
-              label: context.l10n.suppliers,
-              subtitle: context.l10n.savedCount(supplierCount),
-              color: AppColors.inkMutedOf(context),
-              onTap: onSuppliers,
+              onTap: onBills,
             ),
             const SizedBox(width: AppSpacing.sm),
             _WorkspaceTile(
@@ -865,6 +838,7 @@ class _WorkspaceTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   const _WorkspaceTile({
+    super.key,
     required this.icon,
     required this.label,
     required this.subtitle,
@@ -1441,39 +1415,4 @@ class _EmptyState extends StatelessWidget {
 String _cleanBillNumber(Bill bill) {
   if (bill.billNumber.isEmpty) return 'Bill #${bill.id}';
   return bill.billNumber.replaceFirst(RegExp(r'^SHOP-LOCAL-local-'), 'INV-');
-}
-
-_CustomerPendingMaps _buildCustomerPendingMaps(List<Bill> bills) {
-  final byCustomerId = <int, double>{};
-  final byPhone = <String, double>{};
-  for (final bill in bills) {
-    if (bill.balanceDue <= 0) continue;
-    final customerId = bill.customerId;
-    if (customerId != null) {
-      byCustomerId[customerId] =
-          (byCustomerId[customerId] ?? 0) + bill.balanceDue;
-    }
-    final phone = _normaliseHomePhone(bill.customerPhone);
-    if (phone != null) {
-      byPhone[phone] = (byPhone[phone] ?? 0) + bill.balanceDue;
-    }
-  }
-  return _CustomerPendingMaps(byCustomerId: byCustomerId, byPhone: byPhone);
-}
-
-String? _normaliseHomePhone(String? value) {
-  final digits = value?.replaceAll(RegExp(r'[^0-9]'), '');
-  if (digits == null || digits.isEmpty || digits == '91') return null;
-  if (digits.length == 10) return '91$digits';
-  return digits;
-}
-
-class _CustomerPendingMaps {
-  final Map<int, double> byCustomerId;
-  final Map<String, double> byPhone;
-
-  const _CustomerPendingMaps({
-    required this.byCustomerId,
-    required this.byPhone,
-  });
 }

@@ -5,11 +5,10 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/bill.dart';
-import 'package:storely/models/customer.dart';
+import 'package:storely/models/party.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/home_screen.dart';
 import 'package:storely/screens/products_screen.dart';
-import 'package:storely/screens/customers_screen.dart';
 import 'package:storely/services/home_search.dart';
 import 'package:storely/services/cloud_service.dart';
 import 'package:storely/theme/app_theme.dart';
@@ -17,18 +16,11 @@ import 'support/home_search_fixture.dart';
 
 void main() {
   test('literal fields, phone-shaped query, alias and shared cap', () {
-    final phone = Customer(
-      name: 'Alice',
-      phone: '+91 (555) 123-4567',
-      totalPurchaseAmount: 0,
-      billCount: 0,
-      createdAt: DateTime(2026),
-      updatedAt: DateTime(2026),
-    );
-    expect(HomeSearchQuery('555 123').customer(phone), isTrue);
-    expect(HomeSearchQuery('Alice555').customer(phone), isFalse);
-    expect(HomeSearchQuery('GST 123').customer(phone), isFalse);
-    expect(HomeSearchQuery('+-()').customer(phone), isFalse);
+    final phone = Party(name: 'Alice', phone: '+91 (555) 123-4567');
+    expect(HomeSearchQuery('555 123').party(phone), isTrue);
+    expect(HomeSearchQuery('Alice555').party(phone), isFalse);
+    expect(HomeSearchQuery('GST 123').party(phone), isFalse);
+    expect(HomeSearchQuery('+-()').party(phone), isFalse);
     expect(
       HomeSearchQuery(
         'BAR-a',
@@ -100,9 +92,9 @@ void main() {
         whereArgs: [shop],
       );
       await sql.update(
-        'suppliers',
+        'parties',
         {'shop_id': 'foreign-shop'},
-        where: 'shop_id = ?',
+        where: "shop_id = ? AND party_type = 'supplier'",
         whereArgs: [shop],
       );
       final search = await db.getProductsForHomeSearch(shop);
@@ -180,14 +172,14 @@ void main() {
       expect(find.text('Match Customer A'), findsOneWidget);
       expect(find.text('Match Customer F'), findsNothing);
       expect(find.textContaining('Foreign'), findsNothing);
-      expect(find.textContaining('Due '), findsNothing);
+      expect(find.textContaining('To Collect'), findsNothing);
       expect(
         await tester.runAsync(() async {
           final sql = await db.database;
           return sql.query(
-            'customers',
+            'parties',
             where: 'phone = ?',
-            whereArgs: ['5559999999'],
+            whereArgs: ['915559999999'],
           );
         }),
         isEmpty,
@@ -246,22 +238,6 @@ void main() {
       }),
       999,
     );
-    await tester.pumpWidget(
-      MaterialApp(
-        key: const ValueKey('customer-missing'),
-        theme: StorelyTheme.light(),
-        home: CustomersScreen(
-          initialCustomerUuid: 'foreign-customer',
-          searchScope: scope,
-        ),
-      ),
-    );
-    await ready(
-      tester,
-      find.textContaining('This customer is no longer available.'),
-    );
-    expect(find.text('Match Foreign Customer'), findsNothing);
-    expect(find.text('Customer'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
@@ -337,10 +313,7 @@ void main() {
       await tester.pump();
       final search = find.byKey(const ValueKey('home-global-search'));
       await tester.enterText(search, 'Secret Vendor');
-      await ready(
-        tester,
-        find.text('No matching items, bills, or customers'),
-      );
+      await ready(tester, find.text('No matching items, bills, or parties'));
       await tester.enterText(search, 'CODE-A');
       await ready(tester, find.text('Match Product A'));
       FocusManager.instance.primaryFocus?.unfocus();

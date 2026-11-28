@@ -15,7 +15,7 @@ bool matchesSettingsSearch(String query, String title) {
     'Backup & restore' => 'data & security file export import backup restore',
     'Cloud Backup & Sync' => 'account cloud backup sync synchronization',
     'Team Members' => 'account staff invite members access permissions',
-    'Categories' || 'Suppliers' => 'catalog',
+    'Categories' => 'catalog',
     'Report a problem' || 'Privacy policy' || 'About' => 'help & about',
     'Account' || 'Sign In' => 'account sign in login premium subscription',
     _ => '',

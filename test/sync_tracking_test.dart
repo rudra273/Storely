@@ -36,7 +36,7 @@ void main() {
     final raw = await db.database;
     for (final table in [
       'products',
-      'customers',
+      'parties',
       'bills',
       'bill_items',
       'bill_payments',
@@ -101,22 +101,22 @@ void main() {
     expect(await dirty('bills'), 0);
   });
 
-  test('loading customers does not re-stamp customers or bills', () async {
+  test('loading parties does not re-stamp parties or bills', () async {
     final id = await db.insertProduct(
       Product(name: 'Soap', sellingPrice: 23.6, purchasePrice: 20, quantity: 5),
     );
     await sell(id, phone: '9876543210');
-    await db.getAllCustomers();
+    await db.getPartySummaries();
     await markAllClean();
     final raw = await db.database;
-    final before = await raw.query('customers', columns: ['updated_at']);
+    final before = await raw.query('parties', columns: ['updated_at']);
 
-    await db.getAllCustomers();
-    await db.getAllCustomers();
+    await db.getPartySummaries();
+    await db.getPartySummaries();
 
-    expect(await dirty('customers'), 0);
+    expect(await dirty('parties'), 0);
     expect(await dirty('bills'), 0);
-    final after = await raw.query('customers', columns: ['updated_at']);
+    final after = await raw.query('parties', columns: ['updated_at']);
     expect(after, before);
   });
 
@@ -129,10 +129,8 @@ void main() {
         );
         await sell(productId, phone: '9876543210', paid: false);
         final raw = await db.database;
-        final localCustomer = (await raw.query('customers')).single;
-        await raw.update('customers', {
-          'updated_at': '2026-10-20T00:00:00.000Z',
-        });
+        final localCustomer = (await raw.query('parties')).single;
+        await raw.update('parties', {'updated_at': '2026-10-20T00:00:00.000Z'});
         final shop = await db.currentShopId();
         final conflicts = await db.cloudImportRows('customers', [
           {
@@ -147,14 +145,14 @@ void main() {
           },
         ]);
         expect(conflicts, isEmpty);
-        final customer = (await raw.query('customers')).single;
+        final customer = (await raw.query('parties')).single;
         expect(customer['uuid'], 'web-customer');
         expect(customer['id'], localCustomer['id']);
         expect(customer['name'], cloudNewer ? 'Web customer' : 'Asha');
         final outgoing = (await db.cloudDirtyRows('bills')).single;
         expect(outgoing['customer_uuid'], 'web-customer');
         if (!cloudNewer) {
-          expect(await dirty('customers'), 1);
+          expect(await dirty('parties'), 1);
         }
       },
     );

@@ -3,7 +3,6 @@ part of 'database_helper.dart';
 mixin DatabaseBills {
   Future<Database> get database;
   Future<String> _defaultGodownUuid(DatabaseExecutor executor);
-  Future<void> syncCustomersFromBills(DatabaseExecutor executor);
   Future<void> _seedDefaultInvoiceSeries(DatabaseExecutor executor);
   Future<BillSettings> getBillSettings();
   Future<void> _syncProductQuantityCache(
@@ -279,7 +278,7 @@ mixin DatabaseBills {
               number: bill.billNumber,
               seriesUuid: bill.invoiceSeriesUuid,
             );
-      final customerInfo = await _upsertCustomerForBill(txn, bill);
+      final party = await _billCustomerParty(txn, bill);
       final billMap = {
         ...bill.toMap(),
         'uuid': billUuid,
@@ -288,8 +287,8 @@ mixin DatabaseBills {
             : bill.shopId,
         'bill_number': billNumber.number,
         'invoice_series_uuid': billNumber.seriesUuid,
-        'customer_id': customerInfo?.id,
-        'customer_uuid': customerInfo?.uuid,
+        'customer_id': party?.id,
+        'customer_uuid': party?.uuid,
         'created_at': _localIso(bill.createdAt),
         'updated_at': _nowIso(),
       };
@@ -353,11 +352,15 @@ mixin DatabaseBills {
     });
   }
 
-  Future<List<Bill>> getAllBills() async {
+  /// Live bills, newest first; only those of customer party [partyId] when
+  /// given.
+  Future<List<Bill>> getAllBills({int? partyId}) async {
     final db = await database;
     final billMaps = await db.query(
       'bills',
-      where: 'deleted_at IS NULL',
+      where:
+          'deleted_at IS NULL${partyId == null ? '' : ' AND customer_id = ?'}',
+      whereArgs: [?partyId],
       orderBy: 'created_at DESC',
     );
     final itemsByBillId = await _itemsByBillId(
@@ -936,7 +939,6 @@ mixin DatabaseBills {
             '${settlement == creditNoteSettleAdjust ? 'adjusted' : 'refunded'}'
             '${_normaliseName(reason) == null ? '' : ' · ${_normaliseName(reason)}'}',
       );
-      await syncCustomersFromBills(txn);
       final cmdScope = await _currentNativeBillingCommandScope(txn, shopId);
       if (cmdScope != null) {
         final isAdjust = settlement == creditNoteSettleAdjust;
@@ -1169,99 +1171,13 @@ mixin DatabaseBills {
     return grouped;
   }
 
-  /// Home search reads saved party identities without the legacy cross-shop
-  /// customer repair performed by the general customer-list loader.
-  Future<List<Customer>> getCustomersForHomeSearch(String shopId) async {
-    final db = await database;
-    final rows = await db.query(
-      'customers',
-      where: 'shop_id = ? AND deleted_at IS NULL',
-      whereArgs: [shopId],
-    );
-    return rows.map(Customer.fromMap).toList();
-  }
-
-  Future<List<Customer>> getAllCustomers() async {
-    final db = await database;
-    await syncCustomersFromBills(db);
-    final maps = await db.query(
-      'customers',
-      where: 'deleted_at IS NULL',
-      orderBy: 'total_purchase_amount DESC, updated_at DESC',
-    );
-    return maps.map((map) => Customer.fromMap(map)).toList();
-  }
-
-  Future<void> saveCustomerProfile(Customer customer) async {
-    final db = await database;
-    final name = _normaliseName(customer.name) ?? 'Walk-in Customer';
-    final phone = _normaliseCustomerPhone(customer.phone);
-    final now = _nowIso();
-
-    await db.transaction((txn) async {
-      final shopId = await _activeShopId(txn);
-      if (phone != null) {
-        final duplicate = await txn.query(
-          'customers',
-          columns: ['id'],
-          where: customer.id == null
-              ? 'deleted_at IS NULL AND shop_id = ? AND phone = ?'
-              : 'deleted_at IS NULL AND shop_id = ? AND phone = ? AND id != ?',
-          whereArgs: customer.id == null
-              ? [shopId, phone]
-              : [shopId, phone, customer.id],
-          limit: 1,
-        );
-        if (duplicate.isNotEmpty) {
-          throw ArgumentError('Phone number already exists');
-        }
-      }
-
-      final map =
-          customer
-              .copyWith(
-                uuid: customer.uuid.isEmpty ? _newUuid() : customer.uuid,
-                shopId:
-                    customer.shopId.isEmpty || customer.shopId == _legacyShopId
-                    ? shopId
-                    : customer.shopId,
-                name: name,
-                phone: phone ?? '',
-                updatedAt: DateTime.parse(now),
-              )
-              .toMap()
-            ..remove('id');
-
-      if (customer.id == null) {
-        map['created_at'] = now;
-        map['updated_at'] = now;
-        await txn.insert('customers', map);
-        return;
-      }
-
-      await txn.update(
-        'customers',
-        map,
-        where: 'id = ?',
-        whereArgs: [customer.id],
-      );
-      await syncCustomersFromBills(txn);
-    });
-  }
-
   Future<int> cancelBill(int id, {required String reason}) async {
     await _requireAdminMutation();
     final db = await database;
     return db.transaction((txn) async {
       final rows = await txn.query(
         'bills',
-        columns: [
-          'uuid',
-          'shop_id',
-          'customer_id',
-          'total_amount',
-          'deleted_at',
-        ],
+        columns: ['uuid', 'shop_id', 'total_amount', 'deleted_at'],
         where: 'id = ?',
         whereArgs: [id],
         limit: 1,
@@ -1331,7 +1247,6 @@ mixin DatabaseBills {
           );
         }
       }
-      final customerId = rows.single['customer_id'] as int?;
       final totalAmount =
           (rows.single['total_amount'] as num?)?.toDouble() ?? 0;
       final itemRows = await txn.query(
@@ -1408,15 +1323,6 @@ mixin DatabaseBills {
             '${_normaliseName(reason) ?? 'Cancelled'} · '
             '${rupees(totalAmount)} · stock returned',
       );
-      if (customerId != null) {
-        await _adjustCustomerLedger(
-          txn,
-          customerId: customerId,
-          amountDelta: -totalAmount,
-          billCountDelta: -1,
-        );
-        await syncCustomersFromBills(txn);
-      }
       final cmdScope = await _currentNativeBillingCommandScope(txn, shopId);
       if (cmdScope != null) {
         await _enqueueNativeBillingCommand(
@@ -2139,26 +2045,69 @@ mixin DatabaseBills {
     });
   }
 
-  Future<_CustomerRef?> _upsertCustomerForBill(
+  /// The customer party a new bill belongs to: the one picked at checkout,
+  /// else the party with the bill's phone, else a new party for it. A bill
+  /// without a phone or picked party stays a walk-in sale.
+  Future<({int id, String uuid})?> _billCustomerParty(
     DatabaseExecutor executor,
     Bill bill,
   ) async {
-    final phone = _normaliseCustomerPhone(bill.customerPhone);
+    final shopId = await _activeShopId(executor);
+    Future<({int id, String uuid})?> find(
+      String where,
+      List<Object?> args,
+    ) async {
+      final rows = await executor.query(
+        'parties',
+        columns: ['id', 'uuid'],
+        where:
+            "shop_id = ? AND party_type = 'customer' AND deleted_at IS NULL "
+            'AND $where',
+        whereArgs: [shopId, ...args],
+        limit: 1,
+      );
+      return rows.isEmpty
+          ? null
+          : (id: rows.single['id'] as int, uuid: rows.single['uuid'] as String);
+    }
+
+    if (bill.customerId case final id?) {
+      final picked = await find('id = ?', [id]);
+      if (picked != null) return picked;
+    }
+    final phone = Party.cleanPhone(bill.customerPhone);
     if (phone == null) return null;
-    final name = _normaliseName(bill.customerName) ?? 'Walk-in Customer';
-    return _upsertCustomerLedger(
-      executor,
-      name: name,
-      phone: phone,
-      gstin: bill.customerGstin,
-      gstLegalName: bill.customerGstLegalName,
-      gstTradeName: bill.customerGstTradeName,
-      address: bill.customerAddressSnapshot,
-      placeOfSupplyStateCode: bill.placeOfSupplyStateCode,
-      amountDelta: bill.totalAmount,
-      billCountDelta: 1,
-      purchaseAt: bill.createdAt.toIso8601String(),
-    );
+    final known = await find('phone = ?', [phone]);
+    if (known != null) return known;
+    final typed = Party.cleanText(bill.customerName);
+    final name = typed == null || typed == Party.walkInName ? phone : typed;
+    final now = _nowIso();
+    final row = {
+      'shop_id': shopId,
+      'party_type': PartyType.customer,
+      'phone': phone,
+      'gstin': bill.customerGstin,
+      'gst_legal_name': bill.customerGstLegalName,
+      'gst_trade_name': bill.customerGstTradeName,
+      'gst_source': bill.customerGstin == null ? null : 'manual',
+      'gst_verified_at': bill.customerGstin == null ? null : now,
+      'place_of_supply_state_code': bill.placeOfSupplyStateCode,
+      'billing_address': bill.customerAddressSnapshot,
+      'created_at': now,
+      'updated_at': now,
+    };
+    // Names are unique per type: another customer already called [name]
+    // has a different phone, so this one is told apart by its number.
+    for (final candidate in [name, '$name ($phone)']) {
+      final uuid = _newUuid();
+      final id = await executor.insert('parties', {
+        ...row,
+        'uuid': uuid,
+        'name': candidate,
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+      if (id != 0) return (id: id, uuid: uuid);
+    }
+    return find('name = ? COLLATE NOCASE', ['$name ($phone)']);
   }
 }
 
@@ -2176,126 +2125,6 @@ class _BillNumberAllocation {
   final String? seriesUuid;
 
   const _BillNumberAllocation({required this.number, required this.seriesUuid});
-}
-
-class _CustomerRef {
-  final int id;
-  final String uuid;
-
-  const _CustomerRef({required this.id, required this.uuid});
-}
-
-Future<_CustomerRef> _upsertCustomerLedger(
-  DatabaseExecutor executor, {
-  required String name,
-  required String phone,
-  String? gstin,
-  String? gstLegalName,
-  String? gstTradeName,
-  String? address,
-  String? placeOfSupplyStateCode,
-  required double amountDelta,
-  required int billCountDelta,
-  required String purchaseAt,
-}) async {
-  final shopId = await _activeShopId(executor);
-  final existing = await executor.query(
-    'customers',
-    columns: ['id', 'uuid', 'name'],
-    where: 'shop_id = ? AND phone = ? AND deleted_at IS NULL',
-    whereArgs: [shopId, phone],
-    limit: 1,
-  );
-  final now = _nowIso();
-  if (existing.isEmpty) {
-    final uuid = _newUuid();
-    final id = await executor.insert('customers', {
-      'uuid': uuid,
-      'shop_id': shopId,
-      'name': name,
-      'phone': phone,
-      'gstin': gstin,
-      'gst_legal_name': gstLegalName,
-      'gst_trade_name': gstTradeName,
-      'address': address,
-      'gst_source': gstin == null ? null : 'manual',
-      'gst_verified_at': gstin == null ? null : _nowIso(),
-      'place_of_supply_state_code': placeOfSupplyStateCode,
-      'total_purchase_amount': amountDelta,
-      'bill_count': billCountDelta,
-      'last_purchase_at': purchaseAt,
-      'created_at': now,
-      'updated_at': now,
-    });
-    return _CustomerRef(id: id, uuid: uuid);
-  }
-
-  final id = existing.single['id'] as int;
-  final uuid = existing.single['uuid'] as String;
-  final updateName = name.trim().isNotEmpty && name != 'Walk-in Customer';
-  await executor.rawUpdate(
-    '''
-    UPDATE customers
-    SET
-      name = CASE WHEN ? THEN ? ELSE name END,
-      gstin = COALESCE(?, gstin),
-      gst_legal_name = COALESCE(?, gst_legal_name),
-      gst_trade_name = COALESCE(?, gst_trade_name),
-      address = COALESCE(?, address),
-      gst_source = CASE WHEN ? IS NOT NULL THEN 'manual' ELSE gst_source END,
-      gst_verified_at = CASE WHEN ? IS NOT NULL THEN ? ELSE gst_verified_at END,
-      place_of_supply_state_code = COALESCE(?, place_of_supply_state_code),
-      total_purchase_amount = MAX(total_purchase_amount + ?, 0),
-      bill_count = MAX(bill_count + ?, 0),
-      last_purchase_at = ?,
-      updated_at = ?
-    WHERE id = ?
-    ''',
-    [
-      updateName ? 1 : 0,
-      name,
-      gstin,
-      gstLegalName,
-      gstTradeName,
-      address,
-      gstin,
-      gstin,
-      gstin == null ? null : now,
-      placeOfSupplyStateCode,
-      amountDelta,
-      billCountDelta,
-      purchaseAt,
-      now,
-      id,
-    ],
-  );
-  return _CustomerRef(id: id, uuid: uuid);
-}
-
-Future<void> _adjustCustomerLedger(
-  DatabaseExecutor executor, {
-  required int customerId,
-  required double amountDelta,
-  required int billCountDelta,
-}) async {
-  // Customer totals are derived: no updated_at bump (see sync tracking).
-  await executor.rawUpdate(
-    '''
-    UPDATE customers
-    SET
-      total_purchase_amount = MAX(total_purchase_amount + ?, 0),
-      bill_count = MAX(bill_count + ?, 0)
-    WHERE id = ?
-    ''',
-    [amountDelta, billCountDelta, customerId],
-  );
-}
-
-String? _normaliseCustomerPhone(Object? value) {
-  final digits = value?.toString().replaceAll(RegExp(r'[^0-9]'), '');
-  if (digits == null || digits.isEmpty || digits == '91') return null;
-  if (digits.length == 10) return '91$digits';
-  return digits;
 }
 
 /// Definitive precommit rejection; no invoice effects were attempted.

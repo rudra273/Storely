@@ -19,6 +19,30 @@ const storelyCloudTables = [
   'user_preferences',
 ];
 
+/// Wire tables the Storely API still keeps apart. On this device both live
+/// in `parties`, told apart by `party_type`; their rows keep the same UUIDs.
+const partyWireTypes = {
+  'customers': PartyType.customer,
+  'suppliers': PartyType.supplier,
+};
+
+/// The local table that holds rows of the cloud [table].
+String localSyncTable(String table) =>
+    partyWireTypes.containsKey(table) ? 'parties' : table;
+
+/// Local tables carrying sync state, one per synced cloud table.
+final localSyncTrackedTables = {
+  for (final table in ['shops', ...storelyCloudTables]) localSyncTable(table),
+}.toList();
+
+/// Restricts a `parties` query to the party type of [table], if any.
+({String where, List<Object?> args}) _partyTypeFilter(String table) {
+  final type = partyWireTypes[table];
+  return type == null
+      ? (where: '', args: const [])
+      : (where: ' AND party_type = ?', args: [type]);
+}
+
 /// Billing records whose deletion (cancellation) is final: a stale copy from
 /// another device can never bring them back. Mirrors the server rule in
 /// the API database sticky-cancellation migration.
@@ -327,12 +351,13 @@ mixin DatabaseSync {
     final db = await database;
     return db.transaction((txn) async {
       final shopId = await _activeShopId(txn);
+      final party = _partyTypeFilter(table);
       final rows = await txn.query(
-        table,
+        localSyncTable(table),
         where: table == 'shops'
             ? 'sync_dirty = 1 AND uuid = ?'
-            : 'sync_dirty = 1 AND shop_id = ?',
-        whereArgs: [shopId],
+            : 'sync_dirty = 1 AND shop_id = ?${party.where}',
+        whereArgs: [shopId, ...party.args],
         orderBy: 'updated_at ASC',
       );
       final reserved = await _reservedSaleRows(txn, table, shopId);
@@ -367,7 +392,7 @@ mixin DatabaseSync {
           );
         } else {
           await txn.update(
-            table,
+            localSyncTable(table),
             {'sync_dirty': 0},
             where: 'uuid = ? AND updated_at = ?',
             whereArgs: [row['uuid'], row['updated_at']],
@@ -382,7 +407,7 @@ mixin DatabaseSync {
     if (!['shops', ...storelyCloudTables].contains(table)) return;
     final db = await database;
     await db.update(
-      table,
+      localSyncTable(table),
       // Older than any real edit, so the cloud's copy wins when pulled.
       {'sync_dirty': 0, 'updated_at': DatabaseHelper._placeholderTimestamp},
       where: table == 'app_settings' ? 'key = ?' : 'uuid = ?',
@@ -395,7 +420,7 @@ mixin DatabaseSync {
     final db = await database;
     final owner = await getCloudSyncState('preference_owner') ?? 'local';
     await db.transaction((txn) async {
-      for (final table in ['shops', ...storelyCloudTables]) {
+      for (final table in localSyncTrackedTables) {
         final private = table == 'held_bills' || table == 'user_preferences';
         await txn.update(
           table,
@@ -416,10 +441,15 @@ mixin DatabaseSync {
     final owner = await getCloudSyncState('preference_owner') ?? 'local';
     for (final table in ['shops', ...storelyCloudTables]) {
       final private = table == 'held_bills' || table == 'user_preferences';
+      final party = _partyTypeFilter(table);
       final rows = await db.rawQuery(
-        'SELECT COUNT(*) AS n FROM $table WHERE sync_dirty = 1'
+        'SELECT COUNT(*) AS n FROM ${localSyncTable(table)} '
+        'WHERE sync_dirty = 1${party.where}'
         '${private ? " AND (owner_user_id IS NULL OR owner_user_id = ? OR owner_user_id = ?)" : ""}',
-        private ? [owner, 'local'] : null,
+        [
+          ...party.args,
+          if (private) ...[owner, 'local'],
+        ],
       );
       final n = (rows.first['n'] as num).toInt();
       if (n > 0) counts[table] = n;
@@ -514,12 +544,16 @@ mixin DatabaseSync {
       whereParts.add('shop_id = ?');
       whereArgs.add(shopId);
     }
+    if (partyWireTypes[table] case final type?) {
+      whereParts.add('party_type = ?');
+      whereArgs.add(type);
+    }
     if (updatedAfter != null) {
       whereParts.add('updated_at > ?');
       whereArgs.add(updatedAfter);
     }
     final rows = await db.query(
-      table,
+      localSyncTable(table),
       where: whereParts.isEmpty ? null : whereParts.join(' AND '),
       whereArgs: whereArgs.isEmpty ? null : whereArgs,
       orderBy: 'updated_at ASC',
@@ -536,8 +570,7 @@ mixin DatabaseSync {
     final shopId = await _activeShopId(db);
     for (final table in [
       'categories',
-      'suppliers',
-      'customers',
+      'parties',
       'products',
       'bills',
       'bill_items',
@@ -593,8 +626,9 @@ mixin DatabaseSync {
       final reserved = await _reservedSaleRows(txn, table, activeShopId);
       final touchedBillUuids = <String>{};
       // The server may carry columns this app version no longer has.
+      final localTable = localSyncTable(table);
       final localColumns = {
-        for (final info in await txn.rawQuery('PRAGMA table_info($table)'))
+        for (final info in await txn.rawQuery('PRAGMA table_info($localTable)'))
           info['name'] as String,
       };
       for (final row in rows) {
@@ -625,7 +659,7 @@ mixin DatabaseSync {
             continue;
           }
           if (key.isEmpty) continue;
-          await _upsertUuidRow(txn, table, key, localMap);
+          await _upsertUuidRow(txn, localTable, key, localMap);
           if (table == 'bills') touchedBillUuids.add(key);
           if (table == 'bill_payments') {
             final billUuid = row['bill_uuid']?.toString();
@@ -719,7 +753,7 @@ mixin DatabaseSync {
           )
           ..['supplier_uuid'] = await _uuidForId(
             executor,
-            'suppliers',
+            'parties',
             row['supplier_id'] as int?,
           )
           ..['unit_uuid'] = await _uuidForId(
@@ -734,7 +768,7 @@ mixin DatabaseSync {
           ..['customer_uuid'] =
               await _uuidForId(
                 executor,
-                'customers',
+                'parties',
                 row['customer_id'] as int?,
               ) ??
               row['customer_uuid'];
@@ -751,11 +785,13 @@ mixin DatabaseSync {
           ..remove('source_document_id')
           ..['supplier_uuid'] =
               map['supplier_uuid'] ??
-              await _uuidForId(
-                executor,
-                'suppliers',
-                row['supplier_id'] as int?,
-              );
+              await _uuidForId(executor, 'parties', row['supplier_id'] as int?);
+        break;
+      case 'customers':
+      case 'suppliers':
+        map
+          ..remove('party_type')
+          ..['address'] = map.remove('billing_address');
         break;
     }
     return map;
@@ -798,7 +834,7 @@ mixin DatabaseSync {
           )
           ..['supplier_id'] = await _idForUuid(
             executor,
-            'suppliers',
+            'parties',
             row['supplier_uuid']?.toString(),
           )
           ..['unit_id'] = await _idForUuid(
@@ -816,7 +852,7 @@ mixin DatabaseSync {
       case 'bills':
         map['customer_id'] = await _idForUuid(
           executor,
-          'customers',
+          'parties',
           row['customer_uuid']?.toString(),
         );
         break;
@@ -846,7 +882,7 @@ mixin DatabaseSync {
           ..['product_id'] = productId
           ..['supplier_id'] = await _idForUuid(
             executor,
-            'suppliers',
+            'parties',
             row['supplier_uuid']?.toString(),
           )
           ..['source_document_id'] = row['source_document_type'] == 'bill'
@@ -856,6 +892,12 @@ mixin DatabaseSync {
                   row['source_document_uuid']?.toString(),
                 )
               : null;
+        break;
+      case 'customers':
+      case 'suppliers':
+        map
+          ..['party_type'] = partyWireTypes[table]
+          ..['billing_address'] = map.remove('address');
         break;
     }
     return map;
@@ -875,6 +917,33 @@ mixin DatabaseSync {
       limit: 1,
     );
     if (existing.isEmpty) {
+      // The cloud keeps one customer per phone: a new UUID for a phone that a
+      // local customer already has is that same customer.
+      final phone = map['phone']?.toString();
+      if (table == 'parties' &&
+          map['party_type'] == PartyType.customer &&
+          phone != null &&
+          phone.isNotEmpty) {
+        final samePhone = await executor.query(
+          'parties',
+          columns: ['id'],
+          where:
+              "shop_id = ? AND party_type = 'customer' AND phone = ? "
+              'AND deleted_at IS NULL',
+          whereArgs: [map['shop_id'], phone],
+          limit: 2,
+        );
+        if (samePhone.length == 1) {
+          await _mergeMatchingRow(
+            executor,
+            table,
+            map,
+            where: 'id = ?',
+            whereArgs: [samePhone.single['id']],
+          );
+          return;
+        }
+      }
       // No row with this UUID locally. Try inserting.
       try {
         await executor.insert(table, map..remove('id'));
@@ -967,9 +1036,8 @@ mixin DatabaseSync {
 
     // categories and units have a live-row unique index on (shop_id, name)
     // (idx_categories_shop_name / idx_units_shop_name), so a name collision
-    // identifies the same entity. suppliers/products are deliberately excluded:
-    // suppliers have no business unique key (name index is non-unique) and
-    // products collide on product_code/barcode, not name.
+    // identifies the same entity. Products are excluded: they collide on
+    // product_code/barcode, not name.
     const nameMergeTables = {'categories', 'units'};
     if (nameMergeTables.contains(table)) {
       final name = map['name']?.toString();
@@ -995,29 +1063,23 @@ mixin DatabaseSync {
       );
     }
 
-    // customers have a live-row unique index on (shop_id, phone)
-    // (idx_customers_shop_phone) — that, not name, is what an insert collides on.
-    if (table == 'customers') {
-      final phone = map['phone']?.toString();
-      if (phone == null || phone.trim().isEmpty) {
-        throw StateError(
-          'Unresolvable unique conflict importing customers without phone '
-          '(uuid=${map['uuid']})',
-        );
-      }
+    // A party's name is unique per type (idx_parties_shop_type_name), so a
+    // name collision within the same type identifies the same party.
+    if (table == 'parties') {
       await _mergeMatchingRow(
         executor,
         table,
         map,
-        where: 'shop_id = ? AND phone = ? AND deleted_at IS NULL',
-        whereArgs: [shopId, phone],
+        where:
+            'shop_id = ? AND party_type = ? AND name = ? COLLATE NOCASE '
+            'AND deleted_at IS NULL',
+        whereArgs: [shopId, map['party_type'], map['name']],
       );
       return;
     }
 
-    // Unknown unique conflict (e.g. product barcode/code, supplier with no
-    // business key): no safe merge key, so surface it instead of silently
-    // clobbering the wrong row.
+    // Unknown unique conflict (e.g. product barcode/code): no safe merge key,
+    // so surface it instead of silently clobbering the wrong row.
     throw StateError(
       'Unresolvable unique conflict importing $table (uuid=${map['uuid']})',
     );
@@ -1025,8 +1087,8 @@ mixin DatabaseSync {
 
   /// Update the single live local row identified by [where]/[whereArgs] to adopt
   /// the cloud row's UUID and data — but only if it is the only match and the
-  /// cloud copy is newer than the local one. Customers always adopt the cloud
-  /// identity for the same phone, retaining newer local fields for upload.
+  /// cloud copy is newer than the local one. Parties always adopt the cloud
+  /// identity for the same name, retaining newer local fields for upload.
   Future<void> _mergeMatchingRow(
     DatabaseExecutor executor,
     String table,
@@ -1046,8 +1108,8 @@ mixin DatabaseSync {
     final localUpdatedAt = matches.single['updated_at']?.toString();
     final cloudUpdatedAt = map['updated_at']?.toString();
     if (!_cloudIsNewer(localUpdatedAt, cloudUpdatedAt)) {
-      if (table == 'customers' || table == 'user_preferences') {
-        // The cloud owns the UUID for an existing phone number. Keep newer
+      if (table == 'parties' || table == 'user_preferences') {
+        // The cloud owns the UUID for an existing party. Keep newer
         // local details dirty, but upload them against that canonical identity.
         await executor.update(
           table,

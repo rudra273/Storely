@@ -1,6 +1,6 @@
 import '../db/database_helper.dart';
 import '../models/bill.dart';
-import '../models/customer.dart';
+import '../models/party.dart';
 import '../models/product.dart';
 
 /// Home's literal search contract; phone punctuation is special only when the
@@ -41,12 +41,12 @@ class HomeSearchQuery {
       _contains(bill.customerName) ||
       _contains(bill.customerPhone) ||
       _phoneMatches(bill.customerPhone);
-  bool customer(Customer customer) =>
-      _contains(customer.name) ||
-      _contains(customer.phone) ||
-      _phoneMatches(customer.phone) ||
-      _contains(customer.gstin) ||
-      _contains(customer.address);
+  bool party(Party party) =>
+      _contains(party.name) ||
+      _contains(party.phone) ||
+      _phoneMatches(party.phone) ||
+      _contains(party.gstin) ||
+      _contains(party.billingAddress);
 }
 
 Future<bool> isCurrentHomeSearchScope(CheckoutScope expected) async {

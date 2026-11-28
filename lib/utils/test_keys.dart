@@ -56,7 +56,7 @@ class TestKeys {
   static const navHome = 'nav_home';
   static const navProducts = 'nav_products';
   static const navScan = 'nav_scan';
-  static const navBills = 'nav_bills';
+  static const navParties = 'nav_parties';
   static const navStore = 'nav_store';
 
   // Primary actions / FABs

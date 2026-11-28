@@ -1,7 +1,7 @@
 part of '../scan_screen.dart';
 
 class _BillCheckoutSheet extends StatefulWidget {
-  final List<Customer> customers;
+  final List<PartySummary> customers;
   final Map<String, dynamic> initialState;
   final Future<void> Function(Map<String, dynamic>) onRawChanged;
 
@@ -65,7 +65,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
   final _customerFieldLink = LayerLink();
   final _customerFocusNode = FocusNode();
   OverlayEntry? _suggestionOverlay;
-  List<Customer> _overlayMatches = const [];
+  List<PartySummary> _overlayMatches = const [];
 
   var _discountMode = Bill.discountModePercent;
   var _discountValue = 0.0;
@@ -286,28 +286,31 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
     super.dispose();
   }
 
-  void _selectCustomer(Customer customer) {
+  void _selectCustomer(PartySummary customer) {
     setState(() {
-      _setCheckoutControllerText(_customerController, customer.name);
+      _setCheckoutControllerText(_customerController, customer.party.name);
       _setCheckoutControllerText(
         _phoneController,
-        _formatCheckoutCustomerPhoneInput(customer.phone),
+        _formatCheckoutCustomerPhoneInput(customer.party.phone),
       );
-      _setCheckoutControllerText(_gstinController, customer.gstin ?? '');
+      _setCheckoutControllerText(_gstinController, customer.party.gstin ?? '');
       _setCheckoutControllerText(
         _legalNameController,
-        customer.gstLegalName ?? '',
+        customer.party.gstLegalName ?? '',
       );
       _setCheckoutControllerText(
         _tradeNameController,
-        customer.gstTradeName ?? '',
+        customer.party.gstTradeName ?? '',
       );
-      _setCheckoutControllerText(_addressController, customer.address ?? '');
+      _setCheckoutControllerText(
+        _addressController,
+        customer.party.billingAddress ?? '',
+      );
       _setCheckoutControllerText(
         _stateCodeController,
-        customer.placeOfSupplyStateCode ?? '',
+        customer.party.placeOfSupplyStateCode ?? '',
       );
-      if (customer.gstin != null) _billType = Bill.typeB2b;
+      if (customer.party.gstin != null) _billType = Bill.typeB2b;
       _hideCustomerSuggestions = true;
     });
     _customerFocusNode.unfocus();
@@ -315,7 +318,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
 
   /// Keeps the floating suggestion overlay in sync with [matches]. Shows,
   /// rebuilds, or tears down the [OverlayEntry] anchored under the name field.
-  void _syncSuggestionOverlay(List<Customer> matches) {
+  void _syncSuggestionOverlay(List<PartySummary> matches) {
     _overlayMatches = matches;
     if (matches.isEmpty) {
       _removeSuggestionOverlay();
@@ -580,7 +583,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
         : 0.0;
     final paidAmount = parsedPaid.clamp(0, total).toDouble();
     final customerMatches = _hideCustomerSuggestions
-        ? <Customer>[]
+        ? <PartySummary>[]
         : _matchingCheckoutCustomers(
             widget.customers,
             _customerController.text,
@@ -1245,8 +1248,8 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
   }
 }
 
-List<Customer> _matchingCheckoutCustomers(
-  List<Customer> customers,
+List<PartySummary> _matchingCheckoutCustomers(
+  List<PartySummary> customers,
   String nameQuery,
   String phoneQuery,
 ) {
@@ -1258,8 +1261,11 @@ List<Customer> _matchingCheckoutCustomers(
 
   return customers
       .where((customer) {
-        final customerName = customer.name.toLowerCase();
-        final customerPhone = customer.phone.replaceAll(RegExp(r'[^0-9]'), '');
+        final customerName = customer.party.name.toLowerCase();
+        final customerPhone = (customer.party.phone ?? '').replaceAll(
+          RegExp(r'[^0-9]'),
+          '',
+        );
         return (hasNameQuery && customerName.contains(name)) ||
             (hasPhoneQuery && customerPhone.contains(phone));
       })
@@ -1267,7 +1273,8 @@ List<Customer> _matchingCheckoutCustomers(
       .toList();
 }
 
-String _formatCheckoutCustomerPhoneInput(String phone) {
+String _formatCheckoutCustomerPhoneInput(String? phone) {
+  if (phone == null) return '';
   final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
   if (digits.length == 12 && digits.startsWith('91')) {
     return '+91 ${digits.substring(2)}';

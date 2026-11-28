@@ -18,7 +18,7 @@ import '../models/checkout_settlement.dart';
 import '../utils/decimal_text.dart';
 import 'package:uuid/uuid.dart';
 import '../models/bill_totals.dart';
-import '../models/customer.dart';
+import '../models/party.dart';
 import '../models/held_bill.dart';
 import '../models/product.dart';
 import '../models/sale_quantity.dart';
@@ -222,9 +222,15 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
+  /// Customer parties, best customers first, for checkout suggestions.
+  Future<List<PartySummary>> _checkoutCustomers() async =>
+      (await DatabaseHelper.instance.getPartySummaries(
+        type: PartyType.customer,
+      ))..sort((a, b) => b.totalBilled.compareTo(a.totalBilled));
+
   Future<void> _pickParty() async {
     if (_pendingCheckoutBlocksEdit()) return;
-    final customers = await DatabaseHelper.instance.getAllCustomers();
+    final customers = await _checkoutCustomers();
     if (!mounted) return;
     final fields = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
@@ -982,7 +988,7 @@ class _ScanScreenState extends State<ScanScreen> {
       'preference_owner',
     );
     var shop = await DatabaseHelper.instance.getShopProfile();
-    final customers = await DatabaseHelper.instance.getAllCustomers();
+    final customers = await _checkoutCustomers();
     var settings = await DatabaseHelper.instance.getBillSettings();
     if (!mounted) return;
     final cartItems = List<BillItem>.of(_items);

@@ -18,6 +18,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navBills => 'बिल';
 
   @override
+  String get navParties => 'पार्टी';
+
+  @override
   String get navStore => 'दुकान';
 
   @override

@@ -14,7 +14,7 @@ import '../models/checkout_settlement.dart';
 import '../models/native_sale_posting.dart';
 import '../models/sale_quantity.dart';
 import '../models/invoice_numbering.dart';
-import '../models/customer.dart';
+import '../models/party.dart';
 import '../models/expense.dart';
 import '../models/godown.dart';
 import '../models/item_settings.dart';
@@ -28,12 +28,12 @@ import '../utils/decimal_text.dart';
 import '../models/pricing.dart';
 import '../models/low_stock_threshold.dart';
 import '../models/shop_profile.dart';
-import '../models/supplier.dart';
 
 part 'database_schema.dart';
 part 'database_settings.dart';
 part 'database_products.dart';
 part 'database_godowns.dart';
+part 'database_parties.dart';
 part 'database_purchase_documents.dart';
 part 'database_purchase_drafts.dart';
 part 'database_bills.dart';
@@ -56,6 +56,7 @@ class DatabaseHelper
         DatabaseGodowns,
         DatabaseProducts,
         DatabasePurchaseDocuments,
+        DatabaseParties,
         DatabasePurchaseDrafts,
         DatabaseBills,
         DatabaseCheckoutDrafts,
@@ -148,7 +149,7 @@ class DatabaseHelper
         'invoice_series',
         'units',
         'categories',
-        'suppliers',
+        'parties',
       ]) {
         await txn.delete(table, where: 'shop_id = ?', whereArgs: [current]);
       }
@@ -296,8 +297,7 @@ Future<void> _replaceShopId(
     'bill_settings',
     'categories',
     'units',
-    'suppliers',
-    'customers',
+    'parties',
     'products',
     'invoice_series',
     'bills',

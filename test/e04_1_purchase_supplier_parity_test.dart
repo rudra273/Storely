@@ -8,7 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/purchase_document.dart';
-import 'package:storely/models/supplier.dart';
+import 'package:storely/models/party.dart';
 import 'package:storely/screens/purchase_history_screen.dart';
 import 'package:storely/screens/supplier_payments_screen.dart';
 import 'package:storely/services/api/api_client.dart';
@@ -252,7 +252,9 @@ void main() {
       final backend = PurchaseApiSyncBackend(api);
 
       await backend.reversePurchase('s1', 'r1', reason: 'Wrong entry');
-      await backend.recordPaymentTerms('s1', 'r1', {'payment_status': 'unpaid'});
+      await backend.recordPaymentTerms('s1', 'r1', {
+        'payment_status': 'unpaid',
+      });
       await backend.previewPurchaseTerms('s1', {'subtotal': '100.00'});
       await backend.createPurchaseReturn('s1', 'r1', {'reason': 'Damaged'});
       await backend.reverseSupplierPayment(
@@ -294,7 +296,8 @@ void main() {
         final supplierUuid = 'sup-d08';
         final shopId = await db.currentShopId();
         final rawDb = await db.database;
-        await rawDb.insert('suppliers', {
+        await rawDb.insert('parties', {
+          'party_type': 'supplier',
           'uuid': supplierUuid,
           'shop_id': shopId,
           'name': 'Acme Distributors',
@@ -506,7 +509,8 @@ void main() {
         await tester.runAsync(() async {
           final shopId = await db.currentShopId();
           final rawDb = await db.database;
-          await rawDb.insert('suppliers', {
+          await rawDb.insert('parties', {
+            'party_type': 'supplier',
             'uuid': supplierUuid,
             'shop_id': shopId,
             'name': 'Beta Traders',
@@ -544,7 +548,9 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: SupplierPaymentsScreen(
-              supplier: SupplierProfile(
+              supplier: Party(
+                type: PartyType.supplier,
+
                 uuid: supplierUuid,
                 name: 'Beta Traders',
               ),

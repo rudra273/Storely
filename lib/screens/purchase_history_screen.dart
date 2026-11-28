@@ -3,7 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../db/database_helper.dart';
 import '../models/purchase_document.dart';
-import '../models/supplier.dart';
+import '../models/party.dart';
 import '../services/api/api_client.dart';
 import '../services/cloud_service.dart';
 import '../utils/decimal_text.dart';
@@ -184,7 +184,9 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
                               '${document.date} · ${_status(document.syncState)}',
                             ),
                             trailing: Text(
-                              purchaseMoney(document.total ?? document.subtotal),
+                              purchaseMoney(
+                                document.total ?? document.subtotal,
+                              ),
                             ),
                             onTap: () async {
                               await Navigator.of(context).push(
@@ -281,10 +283,7 @@ class _PurchaseDetails extends StatefulWidget {
   final PurchaseDocument document;
   final bool? isCloudLinkedOverride;
 
-  const _PurchaseDetails({
-    required this.document,
-    this.isCloudLinkedOverride,
-  });
+  const _PurchaseDetails({required this.document, this.isCloudLinkedOverride});
 
   @override
   State<_PurchaseDetails> createState() => _PurchaseDetailsState();
@@ -303,7 +302,8 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
   }
 
   bool get _isCloudLinked =>
-      widget.isCloudLinkedOverride ?? CloudService.instance.state.value.isCloudLinkedAdmin;
+      widget.isCloudLinkedOverride ??
+      CloudService.instance.state.value.isCloudLinkedAdmin;
 
   Future<void> _reloadFromDb() async {
     final fresh = await DatabaseHelper.instance.getPurchaseDocumentByUuid(
@@ -317,25 +317,21 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
   Future<void> _openPaySupplier() async {
     final supplierUuid = _document.supplierUuid;
     if (supplierUuid == null || supplierUuid.isEmpty) return;
-    SupplierProfile? profile;
-    try {
-      final profiles = await DatabaseHelper.instance.getSupplierProfiles();
-      for (final p in profiles) {
-        if (p.uuid == supplierUuid) {
-          profile = p;
-          break;
-        }
-      }
-    } catch (_) {}
-    profile ??= SupplierProfile(
-      uuid: supplierUuid,
-      name: _document.supplier ?? 'Supplier',
+    final suppliers = await DatabaseHelper.instance.getParties(
+      type: PartyType.supplier,
     );
+    final supplier =
+        suppliers.where((party) => party.uuid == supplierUuid).firstOrNull ??
+        Party(
+          uuid: supplierUuid,
+          type: PartyType.supplier,
+          name: _document.supplier ?? 'Supplier',
+        );
     if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SupplierPaymentsScreen(
-          supplier: profile!,
+          supplier: supplier,
           initialPurchaseUuid: _document.uuid,
           isCloudLinkedOverride: widget.isCloudLinkedOverride,
         ),
@@ -386,7 +382,9 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(labelText: 'GST / Tax (₹)'),
+                    decoration: const InputDecoration(
+                      labelText: 'GST / Tax (₹)',
+                    ),
                   ),
                   TextField(
                     controller: chargesController,
@@ -420,7 +418,8 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                       ),
                       DropdownMenuItem(value: 'paid', child: Text('Paid')),
                     ],
-                    onChanged: (v) => setDialogState(() => status = v ?? 'unpaid'),
+                    onChanged: (v) =>
+                        setDialogState(() => status = v ?? 'unpaid'),
                   ),
                   if (status == 'partial')
                     TextField(
@@ -605,7 +604,9 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
           final totalCents = computeReturnTotalCents();
           final dueCents = balanceDueCents();
           final needsRefundMethod =
-              !_document.isNotRecorded && totalCents > dueCents && totalCents > BigInt.zero;
+              !_document.isNotRecorded &&
+              totalCents > dueCents &&
+              totalCents > BigInt.zero;
           final refundCents = needsRefundMethod
               ? totalCents - dueCents
               : BigInt.zero;
@@ -910,9 +911,9 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
       );
       await _reloadFromDb();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Purchase reversed.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Purchase reversed.')));
       }
     } catch (error) {
       if (mounted) {
@@ -1076,7 +1077,9 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                           if (isCloudLinked && _document.hasReturnableItems)
                             OutlinedButton.icon(
                               onPressed: _busy ? null : _openReturnItemsSheet,
-                              icon: const Icon(Icons.assignment_return_outlined),
+                              icon: const Icon(
+                                Icons.assignment_return_outlined,
+                              ),
                               label: const Text('Return items'),
                             ),
                         ],

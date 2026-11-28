@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../db/database_helper.dart';
 import '../models/purchase_document.dart';
-import '../models/supplier.dart';
+import '../models/party.dart';
 import '../services/cloud_service.dart';
 import '../theme/app_theme.dart';
 
 class SupplierPaymentsScreen extends StatefulWidget {
-  final SupplierProfile supplier;
+  final Party supplier;
   final String? initialPurchaseUuid;
   final bool? isCloudLinkedOverride;
 
@@ -422,7 +422,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                       onChanged: _busy
                           ? null
                           : (value) =>
-                              setState(() => _selectedPurchaseUuid = value),
+                                setState(() => _selectedPurchaseUuid = value),
                     ),
                     TextField(
                       controller: _amount,
@@ -517,8 +517,8 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                                   payment['notes'].toString(),
                               ].where((s) => s.isNotEmpty).join(' · '),
                             ),
-                            trailing: _isCloudLinked &&
-                                    payment['reversed_at'] == null
+                            trailing:
+                                _isCloudLinked && payment['reversed_at'] == null
                                 ? TextButton(
                                     onPressed: _busy
                                         ? null

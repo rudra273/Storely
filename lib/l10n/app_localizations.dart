@@ -116,6 +116,12 @@ abstract class AppLocalizations {
   /// **'Bills'**
   String get navBills;
 
+  /// No description provided for @navParties.
+  ///
+  /// In en, this message translates to:
+  /// **'Parties'**
+  String get navParties;
+
   /// No description provided for @navStore.
   ///
   /// In en, this message translates to:

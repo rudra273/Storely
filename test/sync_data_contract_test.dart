@@ -6,7 +6,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/services/portable_preference_keys.dart';
-import 'package:storely/services/sync/cloud_sync_engine.dart';
 
 void main() {
   test('every SQLite business field has an explicit cloud/restore mapping', () async {
@@ -25,7 +24,7 @@ void main() {
     expect(
       actualTables,
       {
-        ...CloudSyncEngine.syncedTables,
+        ...localSyncTrackedTables,
         'cloud_sync_state',
         'purchase_documents',
         'purchase_drafts',
@@ -38,7 +37,7 @@ void main() {
       reason:
           'A new persistent table needs an explicit cloud or device-only classification.',
     );
-    for (final table in CloudSyncEngine.syncedTables) {
+    for (final table in localSyncTrackedTables) {
       final fields = <String, dynamic>{};
       for (final column in await db.rawQuery('PRAGMA table_info($table)')) {
         final name = column['name'] as String;
@@ -86,22 +85,34 @@ void main() {
           kind = 'derived_snapshot';
           restore =
               'Rebuild from stock movements; do not trust another device cache.';
-        } else if ((table == 'customers' &&
-                {
-                  'total_purchase_amount',
-                  'bill_count',
-                  'last_purchase_at',
-                }.contains(name)) ||
-            (table == 'bills' &&
-                {
-                  'paid_amount',
-                  'balance_due',
-                  'payment_status',
-                  'is_paid',
-                  'payment_method',
-                }.contains(name))) {
+        } else if (table == 'bills' &&
+            {
+              'paid_amount',
+              'balance_due',
+              'payment_status',
+              'is_paid',
+              'payment_method',
+            }.contains(name)) {
           kind = 'derived_snapshot';
           restore = 'Reconcile from durable bills/payments on restore.';
+        } else if (table == 'parties' && name == 'party_type') {
+          wire = null;
+          kind = 'wire_table';
+          restore =
+              'Rows sync as cloud customers or suppliers by this type; pulled rows get it from their table.';
+        } else if (table == 'parties' && name == 'billing_address') {
+          wire = 'address';
+        } else if (table == 'parties' &&
+            {
+              'pan',
+              'shipping_address',
+              'opening_balance',
+              'credit_period_days',
+              'credit_limit',
+            }.contains(name)) {
+          kind = 'awaiting_api';
+          restore =
+              'Sent, but kept only on this device until the Storely API stores it.';
         } else if (table == 'held_bills' && name == 'items_json') {
           kind = 'cart_snapshot';
           restore =
@@ -112,6 +123,7 @@ void main() {
       tables[table] = {
         'fields': fields,
         'server_only': ['server_updated_at'],
+        if (table == 'parties') 'wire_tables': partyWireTypes.keys.toList(),
       };
     }
     final documentFields = {

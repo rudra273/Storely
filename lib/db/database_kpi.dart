@@ -391,7 +391,7 @@ mixin DatabaseKpi {
              ROUND(COALESCE(SUM(ABS(sm.quantity_delta)), 0), 2) AS units_received,
              ROUND(COALESCE(SUM(ABS(sm.quantity_delta) * COALESCE(sm.unit_cost, 0)), 0), 2) AS value_received
       FROM stock_movements sm
-      LEFT JOIN suppliers s ON sm.supplier_id = s.id
+      LEFT JOIN parties s ON sm.supplier_id = s.id
       WHERE sm.deleted_at IS NULL AND sm.movement_type = 'purchase' $where
         AND sm.supplier_id IS NOT NULL
       GROUP BY sm.supplier_id, s.name
@@ -414,23 +414,36 @@ mixin DatabaseKpi {
   // 👥 CUSTOMERS
   // ──────────────────────────────────────────
 
+  /// Per customer party: bills, sales and last bill, from live sales bills.
+  static const _customerStats = '''
+    WITH stats AS (
+      SELECT p.id, p.name, p.phone, p.created_at,
+             COUNT(b.id) AS bill_count,
+             COALESCE(SUM(b.total_amount), 0) AS total_purchase_amount,
+             MAX(b.created_at) AS last_purchase_at
+      FROM parties p
+      LEFT JOIN bills b ON b.customer_id = p.id AND b.deleted_at IS NULL
+        AND b.document_type != 'credit_note'
+      WHERE p.party_type = 'customer' AND p.deleted_at IS NULL
+      GROUP BY p.id
+    )
+  ''';
+
   Future<int> kpiTotalActiveCustomers() async {
     final db = await database;
-    final r = await db.rawQuery('''
-      SELECT COUNT(*) AS cnt
-      FROM customers
-      WHERE deleted_at IS NULL AND bill_count > 0
-    ''');
+    final r = await db.rawQuery(
+      '$_customerStats SELECT COUNT(*) AS cnt FROM stats WHERE bill_count > 0',
+    );
     return (r.first['cnt'] as num?)?.toInt() ?? 0;
   }
 
   Future<int> kpiNewCustomersAcquired({String? from, String? to}) async {
     final db = await database;
-    String clause = 'WHERE deleted_at IS NULL';
-    if (from != null) clause += " AND substr(created_at,1,10) >= '$from'";
-    if (to != null) clause += " AND substr(created_at,1,10) <= '$to'";
     final r = await db.rawQuery(
-      'SELECT COUNT(*) AS cnt FROM customers $clause',
+      '$_customerStats SELECT COUNT(*) AS cnt FROM stats WHERE 1 = 1'
+      '${from == null ? '' : ' AND substr(created_at, 1, 10) >= ?'}'
+      '${to == null ? '' : ' AND substr(created_at, 1, 10) <= ?'}',
+      [?from, ?to],
     );
     return (r.first['cnt'] as num?)?.toInt() ?? 0;
   }
@@ -438,13 +451,12 @@ mixin DatabaseKpi {
   Future<double> kpiRepeatCustomerRate() async {
     final db = await database;
     final r = await db.rawQuery('''
-      SELECT
-        ROUND(
-          CAST(SUM(CASE WHEN bill_count > 1 THEN 1 ELSE 0 END) AS REAL)
-          / NULLIF(SUM(CASE WHEN bill_count > 0 THEN 1 ELSE 0 END), 0) * 100, 2
-        ) AS v
-      FROM customers
-      WHERE deleted_at IS NULL
+      $_customerStats
+      SELECT ROUND(
+        CAST(SUM(CASE WHEN bill_count > 1 THEN 1 ELSE 0 END) AS REAL)
+        / NULLIF(SUM(CASE WHEN bill_count > 0 THEN 1 ELSE 0 END), 0) * 100, 2
+      ) AS v
+      FROM stats
     ''');
     return (r.first['v'] as num?)?.toDouble() ?? 0;
   }
@@ -452,9 +464,9 @@ mixin DatabaseKpi {
   Future<double> kpiAvgCustomerLifetimeValue() async {
     final db = await database;
     final r = await db.rawQuery('''
+      $_customerStats
       SELECT ROUND(COALESCE(AVG(total_purchase_amount), 0), 2) AS v
-      FROM customers
-      WHERE deleted_at IS NULL AND bill_count > 0
+      FROM stats WHERE bill_count > 0
     ''');
     return (r.first['v'] as num?)?.toDouble() ?? 0;
   }
@@ -462,10 +474,9 @@ mixin DatabaseKpi {
   Future<List<Map<String, dynamic>>> kpiTop10CustomersByRevenue() async {
     final db = await database;
     return db.rawQuery('''
+      $_customerStats
       SELECT name, phone, total_purchase_amount, bill_count
-      FROM customers
-      WHERE deleted_at IS NULL
-      ORDER BY total_purchase_amount DESC LIMIT 10
+      FROM stats ORDER BY total_purchase_amount DESC LIMIT 10
     ''');
   }
 
@@ -477,12 +488,9 @@ mixin DatabaseKpi {
         .substring(0, 10);
     final r = await db.rawQuery(
       '''
-      SELECT COUNT(*) AS cnt
-      FROM customers
-      WHERE deleted_at IS NULL
-        AND bill_count > 0
-        AND last_purchase_at IS NOT NULL
-        AND substr(last_purchase_at, 1, 10) < ?
+      $_customerStats
+      SELECT COUNT(*) AS cnt FROM stats
+      WHERE bill_count > 0 AND substr(last_purchase_at, 1, 10) < ?
     ''',
       [cutoff],
     );
@@ -492,9 +500,9 @@ mixin DatabaseKpi {
   Future<double> kpiAvgBillsPerCustomer() async {
     final db = await database;
     final r = await db.rawQuery('''
+      $_customerStats
       SELECT ROUND(COALESCE(AVG(CAST(bill_count AS REAL)), 0), 2) AS v
-      FROM customers
-      WHERE deleted_at IS NULL AND bill_count > 0
+      FROM stats WHERE bill_count > 0
     ''');
     return (r.first['v'] as num?)?.toDouble() ?? 0;
   }

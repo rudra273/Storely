@@ -6,7 +6,7 @@ import 'db/database_helper.dart';
 import 'screens/app_lock_gate.dart';
 import 'screens/home_screen.dart';
 import 'screens/products_screen.dart';
-import 'screens/bills_screen.dart';
+import 'screens/parties_screen.dart';
 import 'screens/store_screen.dart';
 import 'screens/scan_screen.dart';
 import 'screens/startup_error_screen.dart';
@@ -165,7 +165,7 @@ class _AppShellState extends State<AppShell> {
   int _currentIndex = 0;
   int _homeRefreshToken = 0;
   int _productsRefreshToken = 0;
-  int _billsRefreshToken = 0;
+  int _partiesRefreshToken = 0;
   int _storeRefreshToken = 0;
   int _productPurchaseRequestToken = 0;
 
@@ -174,7 +174,7 @@ class _AppShellState extends State<AppShell> {
       _currentIndex = index;
       if (index == 0) _homeRefreshToken++;
       if (index == 1) _productsRefreshToken++;
-      if (index == 2) _billsRefreshToken++;
+      if (index == 2) _partiesRefreshToken++;
       if (index == 3) _storeRefreshToken++;
     });
   }
@@ -188,7 +188,7 @@ class _AppShellState extends State<AppShell> {
       setState(() {
         _homeRefreshToken++;
         _productsRefreshToken++;
-        _billsRefreshToken++;
+        _partiesRefreshToken++;
       });
     });
   }
@@ -230,10 +230,7 @@ class _AppShellState extends State<AppShell> {
         onPurchaseFlowComplete: _refreshAfterProductPurchaseFlow,
         onBackToHome: _goHomeFromBack,
       ),
-      BillsScreen(
-        refreshToken: _billsRefreshToken,
-        isActiveMainTab: _currentIndex == 2,
-      ),
+      PartiesScreen(refreshToken: _partiesRefreshToken),
       StoreScreen(refreshToken: _storeRefreshToken),
     ];
 
@@ -343,11 +340,11 @@ class _BottomNavBar extends StatelessWidget {
                 button: true,
               ),
               TestKeys.tag(
-                TestKeys.navBills,
+                TestKeys.navParties,
                 _NavItem(
-                  icon: Icons.receipt_long_outlined,
-                  activeIcon: Icons.receipt_long,
-                  label: context.l10n.navBills,
+                  icon: Icons.people_outline_rounded,
+                  activeIcon: Icons.people_rounded,
+                  label: context.l10n.navParties,
                   isActive: currentIndex == 2,
                   onTap: () => onTabTap(2),
                 ),

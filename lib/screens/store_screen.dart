@@ -11,7 +11,6 @@ import '../models/settings_search.dart';
 import '../services/home_search.dart';
 import '../models/pricing.dart';
 import '../models/shop_profile.dart';
-import '../models/supplier.dart';
 import '../services/app_lock_service.dart';
 import '../services/cloud_service.dart';
 import '../services/app_settings_service.dart';
@@ -27,7 +26,6 @@ import '../main.dart' show AppGate;
 import 'about_app_screen.dart';
 import 'privacy_policy_screen.dart';
 import 'purchase_history_screen.dart';
-import 'suppliers_screen.dart';
 import 'store/audit_log_screen.dart';
 import 'store/bill_settings_screen.dart';
 
@@ -58,8 +56,6 @@ class _StoreScreenState extends State<StoreScreen> {
   String? _shopName;
   ShopProfile? _shopProfile;
   List<String> _categories = [];
-  List<String> _suppliers = [];
-  List<SupplierProfile> _supplierProfiles = [];
   GlobalPricingSettings _pricingSettings = const GlobalPricingSettings();
   InvoiceSeriesSettings _invoiceSeriesSettings = const InvoiceSeriesSettings();
   double _lowStockThreshold = 5;
@@ -209,10 +205,6 @@ class _StoreScreenState extends State<StoreScreen> {
     final shopProfile = await db.getShopProfile();
     final shopName = shopProfile?.name;
     final categories = await db.getCategories();
-    final supplierProfiles = await db.getSupplierProfiles();
-    final suppliers = supplierProfiles
-        .map((supplier) => supplier.name)
-        .toList();
     final pricingSettings = await db.getGlobalPricingSettings();
     final invoiceSeriesSettings = await db.getDefaultInvoiceSeriesSettings();
     final lowStockThreshold = await db.getLowStockThreshold();
@@ -230,8 +222,6 @@ class _StoreScreenState extends State<StoreScreen> {
       _shopName = shopName;
       _shopProfile = shopProfile;
       _categories = categories;
-      _suppliers = suppliers;
-      _supplierProfiles = supplierProfiles;
       _pricingSettings = pricingSettings;
       _invoiceSeriesSettings = invoiceSeriesSettings;
       _lowStockThreshold = lowStockThreshold;
@@ -396,13 +386,6 @@ class _StoreScreenState extends State<StoreScreen> {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(builder: (_) => const AuditLogScreen()),
     );
-  }
-
-  Future<void> _showSupplierManager() async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const SuppliersScreen()));
-    if (mounted) await _loadStoreData();
   }
 
   Future<void> _showOptionManager({
@@ -635,14 +618,6 @@ class _StoreScreenState extends State<StoreScreen> {
       const SizedBox(height: AppSpacing.sm),
     ],
     _StoreActionRow(
-      title: 'Suppliers',
-      subtitle:
-          '${_suppliers.length} saved${_supplierProfiles.any((supplier) => supplier.phone != null || supplier.email != null || supplier.gstin != null) ? ' • profiles enabled' : ''}',
-      icon: Icons.local_shipping_outlined,
-      onTap: _showSupplierManager,
-    ),
-    const SizedBox(height: AppSpacing.sm),
-    _StoreActionRow(
       title: 'Low-stock alert',
       subtitle:
           'Show stock at ${lowStockThresholdText(_lowStockThreshold)} or below',
@@ -754,7 +729,7 @@ class _StoreScreenState extends State<StoreScreen> {
                 title: 'Before daily use',
                 points: [
                   'Fill Shop Profile first so bills show the right business details.',
-                  'Add suppliers before purchases if you want supplier-wise stock history.',
+                  'Add suppliers in Parties before purchases for supplier-wise stock history.',
                   'Set category GST and units in Items → Item settings.',
                 ],
               ),

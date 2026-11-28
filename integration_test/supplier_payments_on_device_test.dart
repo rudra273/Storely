@@ -5,6 +5,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 import 'package:storely/db/database_helper.dart';
+import 'package:storely/models/party.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/models/product_purchase.dart';
 import 'package:storely/screens/supplier_payments_screen.dart';
@@ -54,7 +55,7 @@ void main() {
           ),
           isNull,
         );
-        final supplier = (await db.getSupplierProfiles()).single;
+        final supplier = (await db.getParties(type: PartyType.supplier)).single;
         await tester.pumpWidget(
           MaterialApp(home: SupplierPaymentsScreen(supplier: supplier)),
         );

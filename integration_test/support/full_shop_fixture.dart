@@ -10,7 +10,7 @@ import 'package:storely/models/bill_settings.dart';
 import 'package:storely/models/bill_totals.dart';
 import 'package:storely/models/expense.dart';
 import 'package:storely/models/product.dart';
-import 'package:storely/models/supplier.dart';
+import 'package:storely/models/party.dart';
 import 'package:storely/models/shop_profile.dart';
 import 'package:storely/services/api/api_client.dart';
 import 'package:storely/services/api/http_client_factory.dart';
@@ -53,12 +53,13 @@ Future<void> populateFullShop() async {
       roundOffTotal: false,
     ),
   );
-  await db.saveSupplierProfile(
-    SupplierProfile(
+  await db.saveParty(
+    Party(
+      type: PartyType.supplier,
       name: 'Fixture Supplier',
       phone: '+919111111111',
       email: 'supplier@example.com',
-      address: 'Supplier address',
+      billingAddress: 'Supplier address',
       notes: 'Supplier note',
     ),
   );
@@ -231,7 +232,9 @@ Future<void> verifyCleanRestore(
       reason: 'The restore fixture must populate $table.',
     );
   }
-  final sourceCustomers = await helper.getAllCustomers();
+  final sourceCustomers = await helper.getPartySummaries(
+    type: PartyType.customer,
+  );
   final sourceProducts = await helper.getAllProducts();
   final sourceDevice = await helper.localDeviceId();
   final sourceShop = await helper.currentShopId();
@@ -268,17 +271,19 @@ Future<void> verifyCleanRestore(
             'Every stored field/relationship in $table must survive restore.',
       );
     }
-    final restoredCustomers = await helper.getAllCustomers();
+    final restoredCustomers = await helper.getPartySummaries(
+      type: PartyType.customer,
+    );
     for (final customer in sourceCustomers) {
       final restoredCustomer = restoredCustomers.singleWhere(
-        (c) => c.uuid == customer.uuid,
+        (c) => c.party.uuid == customer.party.uuid,
       );
       expect(restoredCustomer.billCount, customer.billCount);
       expect(
-        restoredCustomer.totalPurchaseAmount,
-        closeTo(customer.totalPurchaseAmount, 0.000001),
+        restoredCustomer.totalBilled,
+        closeTo(customer.totalBilled, 0.000001),
       );
-      expect(restoredCustomer.lastPurchaseAt, customer.lastPurchaseAt);
+      expect(restoredCustomer.lastActivityAt, customer.lastActivityAt);
     }
     final restoredProducts = await helper.getAllProducts();
     final product = restoredProducts.firstWhere((p) => p.name == 'Parity Rice');

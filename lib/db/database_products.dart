@@ -1,6 +1,7 @@
 part of 'database_helper.dart';
 
 mixin DatabaseProducts {
+  Future<List<Party>> getParties({String? type});
   Future<Database> get database;
   Future<String> _defaultGodownUuid(DatabaseExecutor executor);
   Future<GlobalPricingSettings> getGlobalPricingSettings();
@@ -885,33 +886,10 @@ mixin DatabaseProducts {
     });
   }
 
-  Future<List<String>> getSuppliers() async {
-    final db = await database;
-    return _getNames(db, 'suppliers');
-  }
-
-  Future<List<SupplierProfile>> getSupplierProfiles() async {
-    final db = await database;
-    final rows = await db.query(
-      'suppliers',
-      where: 'deleted_at IS NULL',
-      orderBy: 'name ASC',
-    );
-    return rows.map((row) => SupplierProfile.fromMap(row)).toList();
-  }
-
-  Future<SupplierProfile?> getSupplierProfile(String name) async {
-    final db = await database;
-    final value = _normaliseName(name);
-    if (value == null) return null;
-    final rows = await db.query(
-      'suppliers',
-      where: 'deleted_at IS NULL AND LOWER(name) = LOWER(?)',
-      whereArgs: [value],
-      limit: 1,
-    );
-    return rows.isEmpty ? null : SupplierProfile.fromMap(rows.single);
-  }
+  /// Names of the shop's supplier parties, for item and purchase pickers.
+  Future<List<String>> getSupplierNames() async => [
+    for (final party in await getParties(type: PartyType.supplier)) party.name,
+  ];
 
   Future<void> addCategoryOption(String name) async {
     await _requireAdminMutation();
@@ -931,91 +909,12 @@ mixin DatabaseProducts {
     await _softDeleteNameOption(db, 'categories', name);
   }
 
-  Future<void> addSupplierOption(String name) async {
+  /// Adds a supplier party by name (or finds the existing one).
+  Future<void> addSupplier(String name) async {
     await _requireAdminMutation();
     final db = await database;
     await _ensureSupplier(db, name);
-  }
-
-  Future<void> saveSupplierProfile(
-    SupplierProfile supplier, {
-    String? oldName,
-  }) async {
-    await _requireAdminMutation();
-    final db = await database;
-    final name = _normaliseName(supplier.name);
-    if (name == null) throw ArgumentError('Supplier name is required');
-
-    await db.transaction((txn) async {
-      final now = _nowIso();
-      final shopId = await _activeShopId(txn);
-      final oldValue = _normaliseName(oldName);
-      final existing = supplier.id != null
-          ? await txn.query(
-              'suppliers',
-              columns: ['id', 'uuid', 'created_at'],
-              where: 'id = ?',
-              whereArgs: [supplier.id],
-              limit: 1,
-            )
-          : oldValue == null
-          ? await txn.query(
-              'suppliers',
-              columns: ['id', 'uuid', 'created_at'],
-              where: 'deleted_at IS NULL AND LOWER(name) = LOWER(?)',
-              whereArgs: [name],
-              limit: 1,
-            )
-          : await txn.query(
-              'suppliers',
-              columns: ['id', 'uuid', 'created_at'],
-              where: 'deleted_at IS NULL AND LOWER(name) = LOWER(?)',
-              whereArgs: [oldValue],
-              limit: 1,
-            );
-
-      final map =
-          supplier
-              .copyWith(
-                name: name,
-                uuid: supplier.uuid.isEmpty ? _newUuid() : supplier.uuid,
-                shopId: supplier.shopId.isEmpty ? shopId : supplier.shopId,
-                updatedAt: DateTime.parse(now),
-              )
-              .toMap()
-            ..remove('id');
-
-      if (existing.isEmpty) {
-        map['uuid'] = supplier.uuid.isEmpty ? _newUuid() : supplier.uuid;
-        map['shop_id'] = supplier.shopId.isEmpty ? shopId : supplier.shopId;
-        map['created_at'] = supplier.createdAt.toIso8601String();
-        map['updated_at'] = now;
-        await txn.insert('suppliers', map);
-      } else {
-        final row = existing.single;
-        map['uuid'] = row['uuid'];
-        map['created_at'] = row['created_at'];
-        map['updated_at'] = now;
-        await txn.update(
-          'suppliers',
-          map,
-          where: 'id = ?',
-          whereArgs: [row['id']],
-        );
-      }
-    });
-  }
-
-  Future<void> updateSupplierOption(String oldName, String newName) async {
-    await _requireAdminMutation();
-    final db = await database;
-    await _updateNameOption(db, 'suppliers', oldName, newName);
-  }
-
-  Future<void> deleteSupplierOption(String name) async {
-    await _requireAdminMutation();
-    final db = await database;
-    await _softDeleteNameOption(db, 'suppliers', name);
+    notifyDatabaseChanged();
   }
 
   Future<PriceBreakdown> resolveProductPrice(Product product) async =>
@@ -1585,7 +1484,7 @@ mixin DatabaseProducts {
         supplierUuid ??
         (supplierId == null
             ? null
-            : await _uuidForId(executor, 'suppliers', supplierId));
+            : await _uuidForId(executor, 'parties', supplierId));
     await executor.insert('stock_movements', {
       'uuid': _newUuid(),
       'shop_id': shopId,
@@ -1729,7 +1628,7 @@ Future<List<Map<String, dynamic>>> _queryProducts(
     FROM products p
     LEFT JOIN categories c ON c.id = p.category_id
       ${scopedRelations ? 'AND c.shop_id = p.shop_id AND c.deleted_at IS NULL' : ''}
-    LEFT JOIN suppliers s ON s.id = p.supplier_id
+    LEFT JOIN parties s ON s.id = p.supplier_id
       ${scopedRelations ? 'AND s.shop_id = p.shop_id AND s.deleted_at IS NULL' : ''}
     LEFT JOIN units u ON u.id = p.unit_id
       ${scopedRelations ? 'AND u.shop_id = p.shop_id AND u.deleted_at IS NULL' : ''}
@@ -1786,9 +1685,8 @@ Future<int> _ensureCategory(DatabaseExecutor executor, String name) {
   return _ensureNameRecord(executor, 'categories', name);
 }
 
-Future<int> _ensureSupplier(DatabaseExecutor executor, String name) {
-  return _ensureNameRecord(executor, 'suppliers', name);
-}
+Future<int> _ensureSupplier(DatabaseExecutor executor, String name) =>
+    _ensureParty(executor, type: PartyType.supplier, name: name);
 
 Future<int> _ensureUnit(DatabaseExecutor executor, String name) {
   return _ensureNameRecord(executor, 'units', name);
