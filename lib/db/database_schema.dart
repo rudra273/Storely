@@ -6,7 +6,7 @@ mixin DatabaseSchema {
     final path = join(dbPath, filePath);
     final db = await openDatabase(
       path,
-      version: 31,
+      version: 32,
       onConfigure: _configureDB,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
@@ -53,6 +53,7 @@ mixin DatabaseSchema {
     await _ensureV29Columns(db);
     await _ensureV30Columns(db);
     await _ensureV31Columns(db);
+    await _ensureV32Columns(db);
     await _seedBaseData(db);
     await _runOneShotMigrations(db);
   }
@@ -72,6 +73,7 @@ mixin DatabaseSchema {
     await _ensureV29Columns(db);
     await _ensureV30Columns(db);
     await _ensureV31Columns(db);
+    await _ensureV32Columns(db);
     await _runOneShotMigrations(db);
     await _ensureSyncTracking(db);
   }
@@ -1171,6 +1173,16 @@ mixin DatabaseSchema {
       'tax_type_snapshot': "TEXT NOT NULL DEFAULT 'taxable'",
       'cess_percent_snapshot': 'REAL NOT NULL DEFAULT 0',
       'cess_amount_snapshot': 'REAL NOT NULL DEFAULT 0',
+    });
+  }
+
+  /// v32 items: per-item price tax mode for the sales and purchase price
+  /// (null = follow the bill's tax mode) and a free-text item description.
+  Future<void> _ensureV32Columns(DatabaseExecutor executor) async {
+    await _ensureColumns(executor, 'products', {
+      'sales_tax_mode': 'TEXT',
+      'purchase_tax_mode': 'TEXT',
+      'description': 'TEXT',
     });
   }
 

@@ -1187,6 +1187,9 @@ mixin DatabaseProducts {
       cgstAmountSnapshot: breakdown.gstRegistered ? outputGst / 2 : 0,
       sgstAmountSnapshot: breakdown.gstRegistered ? outputGst / 2 : 0,
       wasDirectPrice: breakdown.wasDirectPrice,
+      // The item's own "With Tax / Without Tax" price setting becomes this
+      // line's tax mode; null keeps following the bill's tax mode.
+      taxMode: product.salesTaxMode,
       mrpSnapshot:
           product.printedMrp != null &&
               product.printedMrp! > breakdown.sellingPrice + 0.004

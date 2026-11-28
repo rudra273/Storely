@@ -1006,6 +1006,21 @@
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },
+        "sales_tax_mode": {
+          "wire": "sales_tax_mode",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "purchase_tax_mode": {
+          "wire": "purchase_tax_mode",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "description": {
+          "wire": "description",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
         "sync_dirty": {
           "wire": null,
           "kind": "sync_runtime",

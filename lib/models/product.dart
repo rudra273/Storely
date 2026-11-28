@@ -37,6 +37,23 @@ class TaxType {
   }
 }
 
+/// Whether an item's stored price already includes GST + cess. Values match
+/// the bill tax modes (`Bill.taxModeInclusive` / `Bill.taxModeExclusive`), so a
+/// sales mode can be copied onto a bill line as its per-line tax mode. Null
+/// means "follow the bill's tax mode" (items saved before v32).
+class PriceTaxMode {
+  static const withTax = 'inclusive';
+  static const withoutTax = 'exclusive';
+
+  static String? cleanOptional(Object? value) {
+    final text = value?.toString();
+    return text == withTax || text == withoutTax ? text : null;
+  }
+
+  static String label(String? mode) =>
+      mode == withoutTax ? 'Without Tax' : 'With Tax';
+}
+
 /// Standard GST slabs offered by the item GST selector.
 const gstRatePresets = <double>[0, 5, 12, 18, 28];
 
@@ -127,6 +144,15 @@ class Product {
   /// Compensation cess % charged on the taxable value (0 = none).
   final double cessPercent;
 
+  /// [PriceTaxMode] of [sellingPrice]; null follows the bill's tax mode.
+  final String? salesTaxMode;
+
+  /// [PriceTaxMode] of [purchasePrice]; informational, null = unspecified.
+  final String? purchaseTaxMode;
+
+  /// Optional free-text description / notes for the item.
+  final String? description;
+
   /// False for services and loose items: billing never checks or warns
   /// about their stock.
   final bool trackStock;
@@ -178,6 +204,9 @@ class Product {
     String itemType = ItemType.product,
     String taxType = TaxType.taxable,
     double cessPercent = 0,
+    String? salesTaxMode,
+    String? purchaseTaxMode,
+    String? description,
     bool trackStock = true,
     this.reorderLevel,
     this.printedMrp,
@@ -202,6 +231,9 @@ class Product {
        itemType = ItemType.clean(itemType),
        taxType = TaxType.clean(taxType),
        cessPercent = cessPercent.isFinite && cessPercent > 0 ? cessPercent : 0,
+       salesTaxMode = PriceTaxMode.cleanOptional(salesTaxMode),
+       purchaseTaxMode = PriceTaxMode.cleanOptional(purchaseTaxMode),
+       description = _cleanOptional(description),
        trackStock = ItemType.clean(itemType) == ItemType.service
            ? false
            : trackStock,
@@ -273,6 +305,9 @@ class Product {
     'item_type': itemType,
     'tax_type': taxType,
     'cess_percent': cessPercent,
+    'sales_tax_mode': salesTaxMode,
+    'purchase_tax_mode': purchaseTaxMode,
+    'description': description,
     'track_stock': trackStock ? 1 : 0,
     'reorder_level': reorderLevel,
     'mrp_price': printedMrp,
@@ -323,6 +358,9 @@ class Product {
     itemType: ItemType.clean(map['item_type']),
     taxType: TaxType.clean(map['tax_type']),
     cessPercent: (map['cess_percent'] as num?)?.toDouble() ?? 0,
+    salesTaxMode: map['sales_tax_mode'] as String?,
+    purchaseTaxMode: map['purchase_tax_mode'] as String?,
+    description: map['description'] as String?,
     trackStock: (map['track_stock'] as num? ?? 1) != 0,
     reorderLevel: (map['reorder_level'] as num?)?.toDouble(),
     printedMrp: (map['mrp_price'] as num?)?.toDouble(),
@@ -400,6 +438,12 @@ class Product {
     String? itemType,
     String? taxType,
     double? cessPercent,
+    bool clearSalesTaxMode = false,
+    String? salesTaxMode,
+    bool clearPurchaseTaxMode = false,
+    String? purchaseTaxMode,
+    bool clearDescription = false,
+    String? description,
     bool? trackStock,
     bool clearReorderLevel = false,
     double? reorderLevel,
@@ -447,6 +491,11 @@ class Product {
     itemType: itemType ?? this.itemType,
     taxType: taxType ?? this.taxType,
     cessPercent: cessPercent ?? this.cessPercent,
+    salesTaxMode: clearSalesTaxMode ? null : salesTaxMode ?? this.salesTaxMode,
+    purchaseTaxMode: clearPurchaseTaxMode
+        ? null
+        : purchaseTaxMode ?? this.purchaseTaxMode,
+    description: clearDescription ? null : description ?? this.description,
     trackStock: trackStock ?? this.trackStock,
     reorderLevel: clearReorderLevel ? null : reorderLevel ?? this.reorderLevel,
     printedMrp: clearPrintedMrp ? null : printedMrp ?? this.printedMrp,

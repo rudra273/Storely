@@ -2,9 +2,11 @@ part of '../products_screen.dart';
 
 /// Full-screen Create / Edit Item page.
 ///
-/// Quick entry on top (name, type, category, selling price, GST, item code);
-/// purchase price, opening stock, low-stock alert and HSN/SAC live in the
-/// collapsible "More details" sections. Pops:
+/// A fixed header (name, HSN/SAC, Product/Service) above three flat tabs:
+/// Pricing (unit, sales/purchase price with tax mode, GST & cess), Stock
+/// (opening stock + date, item code, low-stock alert) and Other (category,
+/// SKU, description). Every tab stays mounted so the whole form validates.
+/// Pops:
 /// - the saved [Product] when [checkoutScope] is set (billing quick add),
 /// - `true` after any other save.
 class ItemFormScreen extends StatefulWidget {
@@ -30,7 +32,8 @@ class ItemFormScreen extends StatefulWidget {
   State<ItemFormScreen> createState() => _ItemFormScreenState();
 }
 
-class _ItemFormScreenState extends State<ItemFormScreen> {
+class _ItemFormScreenState extends State<ItemFormScreen>
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _priceController = TextEditingController();
@@ -40,7 +43,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   final _qtyController = TextEditingController();
   final _reorderController = TextEditingController();
   final _hsnController = TextEditingController();
+  final _descriptionController = TextEditingController();
   final _nameFocus = FocusNode();
+  late final TabController _tabs = TabController(length: 3, vsync: this)
+    ..addListener(_onTabChanged);
 
   late List<String> _categories = List.of(widget.categories);
   late List<String> _units = List.of(widget.units);
@@ -50,7 +56,12 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   TaxSelection _tax = const TaxSelection();
   String? _taxHint;
   bool _trackStock = true;
-  bool _moreOpen = false;
+  bool _customLowStock = false;
+  String? _salesTaxMode;
+  String? _purchaseTaxMode;
+  String _billDefaultTaxMode = PriceTaxMode.withTax;
+  DateTime _asOfDate = DateUtils.dateOnly(DateTime.now());
+  double _shopLowStockThreshold = 5;
   bool _saving = false;
   bool _dirty = false;
   bool _generating = false;
@@ -84,17 +95,16 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         gstPercent: product.gstPercent ?? 0,
         cessPercent: product.cessPercent,
       ).normalised();
-      _moreOpen =
-          product.hsnCode != null ||
-          product.productCode != null ||
-          product.reorderLevel != null;
+      _customLowStock = product.reorderLevel != null;
+      _salesTaxMode = product.salesTaxMode;
+      _purchaseTaxMode = product.purchaseTaxMode;
+      _descriptionController.text = product.description ?? '';
       if (product.gstPercent == null) _loadInheritedGst(product);
     } else {
       _codeController.text = widget.initialBarcode ?? '';
-      // Stock decides whether billing can add the new item right away.
-      _moreOpen = widget.checkoutScope != null;
       _loadDefaultGst();
     }
+    _loadShopDefaults();
     _snapshotTexts();
   }
 
@@ -107,6 +117,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _qtyController,
     _reorderController,
     _hsnController,
+    _descriptionController,
   ];
 
   /// Text as last saved/opened; selection changes alone never count as edits.
@@ -134,6 +145,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _qtyController.dispose();
     _reorderController.dispose();
     _hsnController.dispose();
+    _descriptionController.dispose();
+    _tabs
+      ..removeListener(_onTabChanged)
+      ..dispose();
     _nameFocus.dispose();
     super.dispose();
   }
@@ -141,6 +156,66 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   static String _moneyInput(double value) => value == value.roundToDouble()
       ? value.toStringAsFixed(0)
       : value.toStringAsFixed(2);
+
+  void _onTabChanged() {
+    if (!_tabs.indexIsChanging && mounted) setState(() {});
+  }
+
+  /// The bill's default tax mode (what a price means when the item does not
+  /// say) and the shop's low-stock threshold, for display only.
+  Future<void> _loadShopDefaults() async {
+    final db = DatabaseHelper.instance;
+    try {
+      final settings = await db.getBillSettings();
+      final threshold = await db.getLowStockThreshold();
+      if (!mounted) return;
+      setState(() {
+        _billDefaultTaxMode =
+            PriceTaxMode.cleanOptional(settings.defaultTaxMode) ??
+            PriceTaxMode.withTax;
+        _shopLowStockThreshold = threshold;
+      });
+    } catch (_) {
+      // Display-only defaults; the form still works with the fallbacks.
+    }
+  }
+
+  /// Shown sales price mode: the item's own, else the bill default.
+  String get _effectiveSalesTaxMode => _salesTaxMode ?? _billDefaultTaxMode;
+
+  /// Purchase prices are usually entered before GST (input credit).
+  String get _effectivePurchaseTaxMode =>
+      _purchaseTaxMode ?? PriceTaxMode.withoutTax;
+
+  Future<void> _pickAsOfDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _asOfDate,
+      firstDate: DateTime(now.year - 10),
+      lastDate: now,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _asOfDate = DateUtils.dateOnly(picked);
+      _dirty = true;
+    });
+  }
+
+  /// The opening-stock movement's timestamp: the picked day at the current
+  /// time of day, so same-day entries keep their natural order.
+  DateTime get _openingStockDate {
+    final now = DateTime.now();
+    if (DateUtils.isSameDay(_asOfDate, now)) return now;
+    return DateTime(
+      _asOfDate.year,
+      _asOfDate.month,
+      _asOfDate.day,
+      now.hour,
+      now.minute,
+      now.second,
+    );
+  }
 
   Future<void> _loadDefaultGst() async {
     final global = await DatabaseHelper.instance.getGlobalPricingSettings();
@@ -301,6 +376,23 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     return n == null || n <= 0 ? 'Enter a price' : null;
   }
 
+  /// Tab index (0 Pricing, 1 Stock) of the first field that fails
+  /// validation, or null when only the always-visible header is invalid.
+  int? _firstInvalidTab() {
+    if (_price(_priceController.text) != null ||
+        _optionalNumber(_costController.text) != null) {
+      return 0;
+    }
+    final tracked = !_isService && _trackStock;
+    if (tracked &&
+        (_optionalNumber(_qtyController.text) != null ||
+            (_customLowStock &&
+                _optionalNumber(_reorderController.text) != null))) {
+      return 1;
+    }
+    return null;
+  }
+
   String? _optionalNumber(String? value) {
     final text = value?.trim() ?? '';
     if (text.isEmpty) return null;
@@ -313,9 +405,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final cost = double.tryParse(_costController.text.trim());
     final tax = _tax.normalised();
     final tracked = !_isService && _trackStock;
-    final reorder = tracked
+    final reorder = tracked && _customLowStock
         ? double.tryParse(_reorderController.text.trim())
         : null;
+    final description = _optionalControllerText(_descriptionController);
     final existing = _editing;
     if (existing == null) {
       return Product(
@@ -339,6 +432,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         barcode: _optionalControllerText(_codeController),
         productCode: _optionalControllerText(_skuController),
         hsnCode: _optionalControllerText(_hsnController),
+        salesTaxMode: _effectiveSalesTaxMode,
+        purchaseTaxMode: _effectivePurchaseTaxMode,
+        description: description,
       );
     }
     final priceChanged = (price - existing.sellingPrice).abs() > 0.004;
@@ -374,6 +470,11 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       productCode: sku,
       clearHsnCode: hsn == null,
       hsnCode: hsn,
+      // Untouched legacy items keep following the bill's tax mode.
+      salesTaxMode: _salesTaxMode,
+      purchaseTaxMode: _purchaseTaxMode,
+      clearDescription: description == null,
+      description: description,
     );
   }
 
@@ -381,8 +482,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     if (_saving) return;
     setState(() => _nameError = null);
     if (!_formKey.currentState!.validate()) {
-      // A hidden invalid field would otherwise block saving silently.
-      if (!_moreOpen) setState(() => _moreOpen = true);
+      // An invalid field on another tab would otherwise block saving
+      // silently: jump to the first tab that has one.
+      final tab = _firstInvalidTab();
+      if (tab != null && tab != _tabs.index) _tabs.animateTo(tab);
       return;
     }
     if (_tax.isTaxable && !isAllowedGstRate(_tax.gstPercent)) {
@@ -409,7 +512,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       } else if (widget.checkoutScope case final scope?) {
         saved = await db.insertProductForCheckout(product, scope);
       } else {
-        await db.insertProduct(product);
+        await db.insertProduct(product, purchaseDate: _openingStockDate);
       }
       if (!mounted) return;
       _dirty = false;
@@ -422,7 +525,11 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       }
       _snapshotTexts();
       _dirty = false;
-      setState(() => _saving = false);
+      setState(() {
+        _saving = false;
+        _customLowStock = false;
+      });
+      _tabs.animateTo(0);
       _nameFocus.requestFocus();
       _showSnack('Added "$name"');
     } catch (error) {
@@ -462,360 +569,229 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final decimal = [
-      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}')),
-    ];
-    const numberKeyboard = TextInputType.numberWithOptions(decimal: true);
     final inCheckout = widget.checkoutScope != null;
-    final codeLabel = _isService ? 'SAC code' : 'HSN code';
+    final tracked = !_isService && _trackStock;
+    final unitSuffix = _unit == null || _unit!.trim().isEmpty
+        ? null
+        : '/${_unit!.trim().toUpperCase()}';
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _requestClose();
       },
       child: Scaffold(
+        backgroundColor: AppColors.surfaceOf(context),
         appBar: AppBar(
           leading: IconButton(
             key: const ValueKey('quick-add-cancel'),
             tooltip: context.l10n.cancel,
-            icon: const Icon(Icons.close_rounded),
+            icon: const Icon(Icons.arrow_back_rounded),
             onPressed: _saving ? null : _requestClose,
           ),
-          title: Text(_isEditing ? 'Edit Item' : 'Create Item'),
+          title: Text(_isEditing ? 'Edit Item' : 'Create New Item'),
         ),
-        body: SafeArea(
-          child: Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.lg,
-                AppSpacing.xxl,
+        body: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ItemFormHeader(
+                nameController: _nameController,
+                hsnController: _hsnController,
+                nameFocus: _nameFocus,
+                autofocusName: !_isEditing,
+                nameError: _nameError,
+                nameValidator: _required,
+                itemType: _itemType,
+                onItemTypeChanged: (value) => setState(() {
+                  _itemType = value;
+                  _dirty = true;
+                }),
               ),
-              children: [
-                _ItemFormSection(
-                  title: 'Basic Info',
-                  icon: Icons.inventory_2_outlined,
-                  children: [
-                    TextFormField(
-                      key: const ValueKey('quick-add-name'),
-                      controller: _nameController,
-                      focusNode: _nameFocus,
-                      autofocus: !_isEditing,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.productNameReq,
-                        errorText: _nameError,
-                      ),
-                      validator: _required,
-                    ),
-                    SegmentedButton<String>(
-                      key: const ValueKey('item-type'),
-                      segments: const [
-                        ButtonSegment(
-                          value: ItemType.product,
-                          icon: Icon(Icons.inventory_2_outlined),
-                          label: Text('Product'),
-                        ),
-                        ButtonSegment(
-                          value: ItemType.service,
-                          icon: Icon(Icons.handyman_outlined),
-                          label: Text('Service'),
-                        ),
-                      ],
-                      selected: {_itemType},
-                      onSelectionChanged: (value) => setState(() {
-                        _itemType = value.single;
-                        _dirty = true;
-                      }),
-                    ),
-                    _OptionDropdown(
-                      key: ValueKey('item-category-$_category'),
-                      label: 'Category',
-                      value: _category,
-                      options: _categories,
-                      onChanged: _selectCategory,
-                      onAdd: _addCategory,
-                    ),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            key: const ValueKey('quick-add-price'),
-                            controller: _priceController,
-                            keyboardType: numberKeyboard,
-                            inputFormatters: decimal,
-                            decoration: InputDecoration(
-                              labelText: context.l10n.sellingPriceReq,
-                              prefixText: '₹ ',
-                            ),
-                            validator: _price,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: _OptionDropdown(
-                            key: ValueKey('item-unit-$_unit'),
-                            label: context.l10n.unit,
-                            value: _unit,
-                            options: _unitOptions,
-                            noValueLabel: 'No Unit',
-                            addLabel: 'Add custom',
-                            onChanged: (value) => setState(() {
-                              _unit = value;
-                              _dirty = true;
-                            }),
-                            onAdd: _addUnit,
-                          ),
-                        ),
-                      ],
-                    ),
-                    TaxSelector(
-                      value: _tax,
-                      helperText: _taxHint,
-                      onChanged: (value) => setState(() {
-                        _tax = value.normalised();
-                        _taxHint = null;
-                        _dirty = true;
-                      }),
-                    ),
-                    _ItemCodeField(
-                      controller: _codeController,
-                      generating: _generating,
-                      // The billing camera stays with the bill screen.
-                      onScan: inCheckout ? null : _scanCode,
-                      onGenerate: _generateCode,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                _MoreDetailsToggle(
-                  open: _moreOpen,
-                  onTap: () => setState(() => _moreOpen = !_moreOpen),
-                ),
-                if (_moreOpen) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  _ItemFormSection(
-                    title: 'Pricing & Tax',
-                    icon: Icons.receipt_long_outlined,
+              _ItemFormTabBar(controller: _tabs),
+              Expanded(
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.xxl,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      TextFormField(
-                        key: const ValueKey('item-purchase-price'),
-                        controller: _costController,
-                        keyboardType: numberKeyboard,
-                        inputFormatters: decimal,
-                        decoration: InputDecoration(
-                          labelText: context.l10n.costPrice,
-                          hintText: context.l10n.optional,
-                          prefixText: '₹ ',
-                        ),
-                        validator: _optionalNumber,
+                      // Every tab stays mounted (offstage when hidden) so
+                      // Form.validate() sees all fields.
+                      _TabPane(
+                        visible: _tabs.index == 0,
+                        child: _buildPricingTab(),
                       ),
-                      TextFormField(
-                        key: const ValueKey('item-hsn'),
-                        controller: _hsnController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(8),
-                        ],
-                        decoration: InputDecoration(
-                          labelText: codeLabel,
-                          hintText: context.l10n.optional,
+                      _TabPane(
+                        visible: _tabs.index == 1,
+                        child: _buildStockTab(
+                          tracked: tracked,
+                          unitSuffix: unitSuffix,
+                          inCheckout: inCheckout,
                         ),
                       ),
-                      TextFormField(
-                        key: const ValueKey('item-sku'),
-                        controller: _skuController,
-                        decoration: InputDecoration(
-                          labelText: 'Short code / SKU',
-                          hintText: context.l10n.optional,
-                        ),
+                      _TabPane(
+                        visible: _tabs.index == 2,
+                        child: _buildOtherTab(),
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  _ItemFormSection(
-                    title: 'Stock / Inventory',
-                    icon: Icons.warehouse_outlined,
-                    children: _isService
-                        ? [
-                            Text(
-                              'Services are not stock-tracked: billing never '
-                              'checks or reduces their stock.',
-                              style: AppText.caption.copyWith(
-                                color: AppColors.inkMutedOf(context),
-                              ),
-                            ),
-                          ]
-                        : [
-                            Material(
-                              // ListTile ink needs its own Material inside the card.
-                              type: MaterialType.transparency,
-                              child: SwitchListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(context.l10n.trackStock),
-                                subtitle: Text(
-                                  'Turn off for loose items',
-                                  style: AppText.caption,
-                                ),
-                                value: _trackStock,
-                                onChanged: (value) => setState(() {
-                                  _trackStock = value;
-                                  _dirty = true;
-                                }),
-                              ),
-                            ),
-                            if (_trackStock) ...[
-                              TextFormField(
-                                key: const ValueKey('quick-add-qty'),
-                                controller: _qtyController,
-                                keyboardType: numberKeyboard,
-                                inputFormatters: decimal,
-                                decoration: InputDecoration(
-                                  labelText: _isEditing
-                                      ? 'Current stock'
-                                      : 'Opening stock',
-                                  hintText: '0',
-                                ),
-                                validator: _optionalNumber,
-                              ),
-                              TextFormField(
-                                key: const ValueKey('item-reorder'),
-                                controller: _reorderController,
-                                keyboardType: numberKeyboard,
-                                inputFormatters: decimal,
-                                decoration: InputDecoration(
-                                  labelText: 'Low-stock alert at',
-                                  hintText: 'Shop default',
-                                ),
-                                validator: _optionalNumber,
-                              ),
-                            ],
-                          ],
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.lg),
-              ],
-            ),
-          ),
-        ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              AppSpacing.sm + MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            child: Row(
-              children: [
-                if (!_isEditing && !inCheckout) ...[
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const ValueKey('item-save-another'),
-                      onPressed: _saving ? null : () => _save(addAnother: true),
-                      child: Text(context.l10n.saveAndAddAnother),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                ],
-                Expanded(
-                  child: FilledButton(
-                    key: const ValueKey('quick-add-save'),
-                    onPressed: _saving ? null : () => _save(addAnother: false),
-                    child: Text(context.l10n.save),
-                  ),
                 ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ItemFormSection extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final List<Widget> children;
-
-  const _ItemFormSection({
-    required this.title,
-    required this.icon,
-    required this.children,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              LeadingIconChip(icon: icon, color: AppColors.brandOf(context)),
-              const SizedBox(width: AppSpacing.sm),
-              Text(title, style: AppText.subtitle),
+              ),
             ],
           ),
-          for (final child in children) ...[
-            const SizedBox(height: AppSpacing.md),
-            child,
-          ],
-        ],
+        ),
+        bottomNavigationBar: _ItemFormFooter(
+          saving: _saving,
+          isEditing: _isEditing,
+          showSaveAndNew: !_isEditing && !inCheckout,
+          onSave: () => _save(addAnother: false),
+          onSaveAndNew: () => _save(addAnother: true),
+        ),
       ),
     );
   }
-}
 
-class _MoreDetailsToggle extends StatelessWidget {
-  final bool open;
-  final VoidCallback onTap;
-
-  const _MoreDetailsToggle({required this.open, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return TextButton.icon(
-      key: const ValueKey('item-more-details'),
-      onPressed: onTap,
-      icon: Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded),
-      label: Text(
-        open ? 'Hide details' : 'More details · purchase price, stock, HSN/SAC',
-      ),
-    );
-  }
-}
-
-/// Item code / barcode field with inline Scan and Generate actions.
-class _ItemCodeField extends StatelessWidget {
-  final TextEditingController controller;
-  final bool generating;
-  final VoidCallback? onScan;
-  final VoidCallback onGenerate;
-
-  const _ItemCodeField({
-    required this.controller,
-    required this.generating,
-    required this.onScan,
-    required this.onGenerate,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildPricingTab() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextFormField(
-          key: const ValueKey('quick-add-barcode'),
-          controller: controller,
-          decoration: InputDecoration(
-            labelText: 'Item code / barcode',
-            hintText: context.l10n.optional,
+        _OptionDropdown(
+          key: ValueKey('item-unit-$_unit'),
+          label: context.l10n.unit,
+          value: _unit,
+          options: _unitOptions,
+          noValueLabel: 'No Unit',
+          addLabel: 'Add custom',
+          onChanged: (value) => setState(() {
+            _unit = value;
+            _dirty = true;
+          }),
+          onAdd: _addUnit,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _PriceWithTaxField(
+          fieldKey: const ValueKey('quick-add-price'),
+          modeKey: const ValueKey('item-sales-tax-mode'),
+          label: _isEditing ? 'Sales Price' : 'Sales Price *',
+          controller: _priceController,
+          taxMode: _effectiveSalesTaxMode,
+          validator: _price,
+          onTaxModeChanged: (mode) => setState(() {
+            _salesTaxMode = mode;
+            _dirty = true;
+          }),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _PriceWithTaxField(
+          fieldKey: const ValueKey('item-purchase-price'),
+          modeKey: const ValueKey('item-purchase-tax-mode'),
+          label: 'Purchase Price',
+          hint: context.l10n.optional,
+          controller: _costController,
+          taxMode: _effectivePurchaseTaxMode,
+          validator: _optionalNumber,
+          onTaxModeChanged: (mode) => setState(() {
+            _purchaseTaxMode = mode;
+            _dirty = true;
+          }),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        TaxSelector(
+          value: _tax,
+          helperText: _taxHint,
+          onChanged: (value) => setState(() {
+            _tax = value.normalised();
+            _taxHint = null;
+            _dirty = true;
+          }),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStockTab({
+    required bool tracked,
+    required String? unitSuffix,
+    required bool inCheckout,
+  }) {
+    const numberKeyboard = TextInputType.numberWithOptions(decimal: true);
+    final decimal = [
+      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}')),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_isService)
+          const _FormNote(
+            icon: Icons.handyman_outlined,
+            text:
+                "Services don't track stock: billing never checks or "
+                'reduces it.',
+          )
+        else ...[
+          _FlatSwitchRow(
+            key: const ValueKey('item-track-stock'),
+            icon: Icons.inventory_2_outlined,
+            title: context.l10n.trackStock,
+            subtitle: 'Turn off for loose items',
+            value: _trackStock,
+            onChanged: (value) => setState(() {
+              _trackStock = value;
+              _dirty = true;
+            }),
+          ),
+          if (tracked) ...[
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _LabeledField(
+                    label: _isEditing ? 'Current Stock' : 'Opening Stock',
+                    child: TextFormField(
+                      key: const ValueKey('quick-add-qty'),
+                      controller: _qtyController,
+                      keyboardType: numberKeyboard,
+                      inputFormatters: decimal,
+                      decoration: InputDecoration(
+                        hintText: '0',
+                        suffixText: unitSuffix,
+                      ),
+                      validator: _optionalNumber,
+                    ),
+                  ),
+                ),
+                if (!_isEditing) ...[
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: _LabeledField(
+                      label: 'As of Date',
+                      child: _DateField(
+                        key: const ValueKey('item-as-of-date'),
+                        date: _asOfDate,
+                        onTap: _pickAsOfDate,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        _LabeledField(
+          label: 'Item Code / Barcode',
+          child: TextFormField(
+            key: const ValueKey('quick-add-barcode'),
+            controller: _codeController,
+            decoration: const InputDecoration(hintText: 'Ex: 8901234567890'),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -823,24 +799,605 @@ class _ItemCodeField extends StatelessWidget {
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                key: const ValueKey('item-code-scan'),
-                onPressed: onScan,
-                icon: const Icon(Icons.qr_code_scanner_rounded),
-                label: const Text('Scan'),
+                key: const ValueKey('item-code-generate'),
+                onPressed: _generating ? null : _generateCode,
+                icon: const Icon(Icons.view_week_outlined),
+                label: const Text('Generate'),
               ),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: OutlinedButton.icon(
-                key: const ValueKey('item-code-generate'),
-                onPressed: generating ? null : onGenerate,
-                icon: const Icon(Icons.auto_awesome_outlined),
-                label: const Text('Generate'),
+                key: const ValueKey('item-code-scan'),
+                // The billing camera stays with the bill screen.
+                onPressed: inCheckout ? null : _scanCode,
+                icon: const Icon(Icons.qr_code_scanner_rounded),
+                label: const Text('Scan Barcode'),
               ),
             ),
           ],
         ),
+        if (tracked) ...[
+          const SizedBox(height: AppSpacing.lg),
+          const Divider(height: 1),
+          const SizedBox(height: AppSpacing.sm),
+          _FlatSwitchRow(
+            key: const ValueKey('item-low-stock-alert'),
+            icon: Icons.notifications_none_rounded,
+            title: 'Low stock alert',
+            subtitle: _customLowStock
+                ? 'Alert when stock falls to this level'
+                : 'Off: uses shop default '
+                      '(${_formatQuantityInput(_shopLowStockThreshold)})',
+            value: _customLowStock,
+            onChanged: (value) => setState(() {
+              _customLowStock = value;
+              _dirty = true;
+            }),
+          ),
+          if (_customLowStock) ...[
+            const SizedBox(height: AppSpacing.sm),
+            TextFormField(
+              key: const ValueKey('item-reorder'),
+              controller: _reorderController,
+              keyboardType: numberKeyboard,
+              inputFormatters: decimal,
+              decoration: InputDecoration(
+                labelText: 'Alert at',
+                hintText: _formatQuantityInput(_shopLowStockThreshold),
+                suffixText: unitSuffix,
+              ),
+              validator: _optionalNumber,
+            ),
+          ],
+        ],
       ],
+    );
+  }
+
+  Widget _buildOtherTab() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _OptionDropdown(
+          key: ValueKey('item-category-$_category'),
+          label: 'Item Category',
+          value: _category,
+          options: _categories,
+          noValueLabel: 'No Category',
+          addLabel: 'Add Category',
+          onChanged: _selectCategory,
+          onAdd: _addCategory,
+        ),
+        if (!_isEditing) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Picking a category fills its default GST & cess.',
+            style: AppText.caption.copyWith(
+              color: AppColors.inkMutedOf(context),
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        _LabeledField(
+          label: 'Short Code / SKU',
+          child: TextFormField(
+            key: const ValueKey('item-sku'),
+            controller: _skuController,
+            decoration: InputDecoration(hintText: context.l10n.optional),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _LabeledField(
+          label: 'Item Description',
+          child: TextFormField(
+            key: const ValueKey('item-description'),
+            controller: _descriptionController,
+            minLines: 3,
+            maxLines: 6,
+            maxLength: 500,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(
+              hintText: 'Ex: 100% pure, long-grain basmati',
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Always-visible top of the item form: name, HSN/SAC and item type.
+class _ItemFormHeader extends StatelessWidget {
+  final TextEditingController nameController;
+  final TextEditingController hsnController;
+  final FocusNode nameFocus;
+  final bool autofocusName;
+  final String? nameError;
+  final FormFieldValidator<String> nameValidator;
+  final String itemType;
+  final ValueChanged<String> onItemTypeChanged;
+
+  const _ItemFormHeader({
+    required this.nameController,
+    required this.hsnController,
+    required this.nameFocus,
+    required this.autofocusName,
+    required this.nameError,
+    required this.nameValidator,
+    required this.itemType,
+    required this.onItemTypeChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isService = itemType == ItemType.service;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.lg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _LabeledField(
+            label: 'Item Name',
+            required: true,
+            child: TextFormField(
+              key: const ValueKey('quick-add-name'),
+              controller: nameController,
+              focusNode: nameFocus,
+              autofocus: autofocusName,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                hintText: 'Ex: Basmati Rice 1 kg',
+                errorText: nameError,
+              ),
+              validator: nameValidator,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _LabeledField(
+                  label: isService ? 'SAC' : 'HSN',
+                  child: TextFormField(
+                    key: const ValueKey('item-hsn'),
+                    controller: hsnController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(8),
+                    ],
+                    decoration: InputDecoration(
+                      hintText: isService ? 'Ex: 998729' : 'Ex: 1006',
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _LabeledField(
+                  label: 'Item Type',
+                  child: Row(
+                    key: const ValueKey('item-type'),
+                    children: [
+                      Expanded(
+                        child: _TypePill(
+                          label: 'Product',
+                          selected: !isService,
+                          onTap: () => onItemTypeChanged(ItemType.product),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: _TypePill(
+                          label: 'Service',
+                          selected: isService,
+                          onTap: () => onItemTypeChanged(ItemType.service),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Flat underline tab bar with a hairline above and below.
+class _ItemFormTabBar extends StatelessWidget {
+  final TabController controller;
+
+  const _ItemFormTabBar({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = AppColors.brandOf(context);
+    final hairline = BorderSide(color: AppColors.borderOf(context));
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: hairline, bottom: hairline),
+      ),
+      child: TabBar(
+        controller: controller,
+        labelColor: brand,
+        unselectedLabelColor: AppColors.inkMutedOf(context),
+        indicatorColor: AppColors.amber,
+        indicatorWeight: 3,
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: Colors.transparent,
+        labelStyle: AppText.subtitle,
+        unselectedLabelStyle: AppText.body,
+        tabs: const [
+          Tab(key: ValueKey('item-tab-pricing'), text: 'Pricing'),
+          Tab(key: ValueKey('item-tab-stock'), text: 'Stock'),
+          Tab(key: ValueKey('item-tab-other'), text: 'Other'),
+        ],
+      ),
+    );
+  }
+}
+
+/// Keeps a hidden tab mounted (its fields still validate) without laying it
+/// out or painting it.
+class _TabPane extends StatelessWidget {
+  final bool visible;
+  final Widget child;
+
+  const _TabPane({required this.visible, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Visibility(visible: visible, maintainState: true, child: child);
+  }
+}
+
+/// Field caption above its input, matching the flat form style.
+class _LabeledField extends StatelessWidget {
+  final String label;
+  final bool required;
+  final Widget child;
+
+  const _LabeledField({
+    required this.label,
+    required this.child,
+    this.required = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = AppColors.inkMutedOf(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text.rich(
+          TextSpan(
+            text: label,
+            children: [
+              if (required)
+                const TextSpan(
+                  text: ' *',
+                  style: TextStyle(color: AppColors.error),
+                ),
+            ],
+          ),
+          style: AppText.label.copyWith(color: muted),
+        ),
+        const SizedBox(height: AppSpacing.xs + 2),
+        child,
+      ],
+    );
+  }
+}
+
+class _TypePill extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _TypePill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = AppColors.brandOf(context);
+    return Material(
+      color: selected
+          ? brand.withValues(alpha: AppColors.isDark(context) ? 0.18 : 0.08)
+          : AppColors.softBgOf(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.pillRadius,
+        side: BorderSide(
+          color: selected ? brand : Colors.transparent,
+          width: 1.5,
+        ),
+      ),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          height: 48,
+          child: Center(
+            child: Text(
+              label,
+              style: AppText.label.copyWith(
+                color: selected ? brand : AppColors.inkOf(context),
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Rupee price input with an inline "With Tax / Without Tax" selector.
+class _PriceWithTaxField extends StatelessWidget {
+  final Key fieldKey;
+  final Key modeKey;
+  final String label;
+  final String? hint;
+  final TextEditingController controller;
+  final String taxMode;
+  final FormFieldValidator<String> validator;
+  final ValueChanged<String> onTaxModeChanged;
+
+  const _PriceWithTaxField({
+    required this.fieldKey,
+    required this.modeKey,
+    required this.label,
+    required this.controller,
+    required this.taxMode,
+    required this.validator,
+    required this.onTaxModeChanged,
+    this.hint,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _LabeledField(
+      label: label,
+      child: TextFormField(
+        key: fieldKey,
+        controller: controller,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}')),
+        ],
+        decoration: InputDecoration(
+          prefixText: '₹ ',
+          hintText: hint ?? '0',
+          suffixIcon: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xs + 2),
+            child: _TaxModeMenu(
+              key: modeKey,
+              value: taxMode,
+              onChanged: onTaxModeChanged,
+            ),
+          ),
+        ),
+        validator: validator,
+      ),
+    );
+  }
+}
+
+class _TaxModeMenu extends StatelessWidget {
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  const _TaxModeMenu({super.key, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      tooltip: 'Price includes tax?',
+      initialValue: value,
+      onSelected: onChanged,
+      position: PopupMenuPosition.under,
+      itemBuilder: (_) => [
+        for (final mode in const [
+          PriceTaxMode.withTax,
+          PriceTaxMode.withoutTax,
+        ])
+          PopupMenuItem(value: mode, child: Text(PriceTaxMode.label(mode))),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        decoration: BoxDecoration(
+          color: AppColors.softBgOf(context),
+          borderRadius: AppRadius.smRadius,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              PriceTaxMode.label(value),
+              style: AppText.label.copyWith(color: AppColors.inkOf(context)),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 20,
+              color: AppColors.inkMutedOf(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DateField extends StatelessWidget {
+  final DateTime date;
+  final VoidCallback onTap;
+
+  const _DateField({super.key, required this.date, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: AppRadius.mdRadius,
+      child: InputDecorator(
+        decoration: InputDecoration(
+          suffixIcon: Icon(
+            Icons.calendar_month_outlined,
+            color: AppColors.inkMutedOf(context),
+          ),
+        ),
+        child: Text(
+          MaterialLocalizations.of(context).formatMediumDate(date),
+          style: AppText.body.copyWith(color: AppColors.inkOf(context)),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
+}
+
+/// Flat icon + title + switch row (no card).
+class _FlatSwitchRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const _FlatSwitchRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      secondary: Icon(icon, color: AppColors.brandOf(context)),
+      title: Text(title, style: AppText.body),
+      subtitle: subtitle == null
+          ? null
+          : Text(
+              subtitle!,
+              style: AppText.caption.copyWith(
+                color: AppColors.inkMutedOf(context),
+              ),
+            ),
+      value: value,
+      onChanged: onChanged,
+    );
+  }
+}
+
+class _FormNote extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _FormNote({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = AppColors.inkMutedOf(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: muted),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(text, style: AppText.caption.copyWith(color: muted)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sticky footer: "Save & New" text action and the primary Save button.
+class _ItemFormFooter extends StatelessWidget {
+  final bool saving;
+  final bool isEditing;
+  final bool showSaveAndNew;
+  final VoidCallback onSave;
+  final VoidCallback onSaveAndNew;
+
+  const _ItemFormFooter({
+    required this.saving,
+    required this.isEditing,
+    required this.showSaveAndNew,
+    required this.onSave,
+    required this.onSaveAndNew,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceOf(context),
+        border: Border(top: BorderSide(color: AppColors.borderOf(context))),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: Row(
+            children: [
+              if (showSaveAndNew) ...[
+                Expanded(
+                  child: TextButton(
+                    key: const ValueKey('item-save-another'),
+                    onPressed: saving ? null : onSaveAndNew,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    child: const Text('Save & New'),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+              ],
+              Expanded(
+                flex: showSaveAndNew ? 2 : 1,
+                child: FilledButton(
+                  key: const ValueKey('quick-add-save'),
+                  onPressed: saving ? null : onSave,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  child: saving
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(isEditing ? 'Update Item' : context.l10n.save),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

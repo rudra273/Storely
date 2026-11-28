@@ -146,10 +146,7 @@ class _StockMovementRow extends StatelessWidget {
   final StockMovement movement;
   final double balanceAfter;
 
-  const _StockMovementRow({
-    required this.movement,
-    required this.balanceAfter,
-  });
+  const _StockMovementRow({required this.movement, required this.balanceAfter});
 
   @override
   Widget build(BuildContext context) {

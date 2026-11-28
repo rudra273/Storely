@@ -1,9 +1,12 @@
 part of '../products_screen.dart';
 
-class _ProductCard extends StatelessWidget {
+/// Flat item row for the Items list: name + details on the left, a stock
+/// badge and quick actions on the right. Rows are separated by hairline
+/// dividers in the list, not boxed in cards.
+class _ProductRow extends StatelessWidget {
   final Product product;
-  final ProductPurchaseSummary? purchaseSummary;
   final double lowStockThreshold;
+  final bool showPurchasePrice;
   final bool selectionMode;
   final bool isSelected;
   final VoidCallback onTap;
@@ -12,10 +15,10 @@ class _ProductCard extends StatelessWidget {
   final VoidCallback onAdjust;
   final VoidCallback onDelete;
 
-  const _ProductCard({
+  const _ProductRow({
     required this.product,
-    this.purchaseSummary,
     required this.lowStockThreshold,
+    required this.showPurchasePrice,
     required this.selectionMode,
     required this.isSelected,
     required this.onTap,
@@ -25,251 +28,249 @@ class _ProductCard extends StatelessWidget {
     required this.onDelete,
   });
 
+  /// ₹ amount with Indian grouping; paise only when the price has them.
+  static String _money(double value) =>
+      rupees(value, decimals: value == value.roundToDouble() ? 0 : 2);
+
   @override
   Widget build(BuildContext context) {
-    final isLowStock = product.isLowStock(lowStockThreshold);
-    final isOutOfStock =
-        product.trackStock && product.quantity <= stockQuantityEpsilon;
     final brand = AppColors.brandOf(context);
+    final muted = AppColors.inkMutedOf(context);
+    final details = <String>[
+      if (product.category != null) product.category!,
+      if (product.barcode != null)
+        product.barcode!
+      else if (product.itemCode != null)
+        product.itemCode!,
+    ];
+    final withoutTax = product.salesTaxMode == PriceTaxMode.withoutTax;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: AppCard(
+    return Material(
+      color: isSelected
+          ? brand.withValues(alpha: AppColors.isDark(context) ? 0.18 : 0.06)
+          : Colors.transparent,
+      child: InkWell(
         onTap: onTap,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        color: isSelected
-            ? brand.withValues(alpha: AppColors.isDark(context) ? 0.22 : 0.05)
-            : null,
-        borderRadius: isSelected
-            ? AppRadius.mdRadius
-            : isOutOfStock
-            ? AppRadius.mdRadius
-            : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                if (selectionMode) ...[
-                  GestureDetector(
-                    onTap: onTap,
-                    child: Icon(
-                      isSelected
-                          ? Icons.check_circle_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      size: 20,
-                      color: isSelected ? brand : AppColors.inkFaintOf(context),
-                    ),
+        onLongPress: onLongPress,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.xs,
+            AppSpacing.md,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (selectionMode) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(
+                    isSelected
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    size: 22,
+                    color: isSelected ? brand : AppColors.inkFaintOf(context),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                ],
-                _SourceBadge(
-                  label: product.sourceLabel,
-                  highlighted: product.isImported,
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                _SourceBadge(
-                  label: product.directPriceToggle ? 'direct' : 'auto',
-                  highlighted: product.directPriceToggle,
-                ),
-                const Spacer(),
-                if (isOutOfStock)
-                  StatusPill(
-                    label: context.l10n.outOfStock,
-                    variant: PillVariant.out,
-                  )
-                else if (isLowStock)
-                  StatusPill(
-                    label: context.l10n.lowStock,
-                    variant: PillVariant.low,
-                  ),
-                if (!selectionMode) ...[
-                  PopupMenuButton<VoidCallback>(
-                    tooltip: context.l10n.more,
-                    icon: Icon(
-                      Icons.more_vert_rounded,
-                      size: 20,
-                      color: AppColors.inkFaintOf(context),
-                    ),
-                    onSelected: (action) => action(),
-                    itemBuilder: (_) => [
-                      if (product.trackStock)
-                        PopupMenuItem(
-                          value: onAdjust,
-                          child: ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            leading: Icon(Icons.tune_rounded),
-                            title: Text(context.l10n.adjustStock),
+                const SizedBox(width: AppSpacing.md),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            product.name,
+                            style: AppText.subtitle.copyWith(
+                              color: AppColors.inkOf(context),
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                      PopupMenuItem(
-                        value: onHistory,
-                        child: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(Icons.history_rounded),
-                          title: Text(context.l10n.stockHistory),
-                        ),
-                      ),
-                      PopupMenuItem(
-                        value: onDelete,
-                        child: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(Icons.delete_outline),
-                          title: Text(context.l10n.delete),
-                        ),
+                        if (product.isService) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          const StatusPill(
+                            label: 'Service',
+                            variant: PillVariant.neutral,
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (details.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        details.join('  ·  '),
+                        style: AppText.caption.copyWith(color: muted),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: AppSpacing.lg,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        _PriceCell(
+                          label: withoutTax ? 'Sale (+tax)' : 'Sale',
+                          value: _money(product.sellingPrice),
+                          unit: product.unit,
+                          emphasised: true,
+                        ),
+                        if (showPurchasePrice)
+                          _PriceCell(
+                            label: 'Purchase',
+                            value: _money(product.purchasePrice),
+                            unit: product.unit,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              if (!product.isService) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: _StockBadge(
+                    product: product,
+                    lowStockThreshold: lowStockThreshold,
                   ),
-                ],
+                ),
               ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            GestureDetector(
-              onLongPress: onLongPress,
-              child: Text(
-                product.name,
-                style: AppText.subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            if (product.barcode != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              _InfoChip(
-                icon: Icons.qr_code_scanner_rounded,
-                label: product.barcode!,
-              ),
-            ],
-            if (purchaseSummary?.lastPurchaseDate != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Row(
-                children: [
-                  Icon(
-                    Icons.event_available_outlined,
-                    size: 12,
+              if (selectionMode)
+                const SizedBox(width: AppSpacing.md)
+              else
+                PopupMenuButton<VoidCallback>(
+                  tooltip: context.l10n.more,
+                  icon: Icon(
+                    Icons.more_vert_rounded,
+                    size: 20,
                     color: AppColors.inkFaintOf(context),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    'Last purchase ${_formatFullDate(purchaseSummary!.lastPurchaseDate!)}',
-                    style: AppText.caption,
-                  ),
-                ],
-              ),
-            ],
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                StatusPill(
-                  label: product.priceLabel,
-                  variant: PillVariant.warning,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Icon(
-                  Icons.inventory_2_outlined,
-                  size: 13,
-                  color: AppColors.inkFaintOf(context),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  product.trackStock
-                      ? product.quantityLabel
-                      : 'Stock not tracked',
-                  style: AppText.caption.copyWith(
-                    color: isLowStock
-                        ? AppColors.error
-                        : AppColors.inkMutedOf(context),
-                    fontWeight: isLowStock ? FontWeight.w600 : FontWeight.w500,
-                  ),
-                ),
-                const Spacer(),
-                if (product.supplier != null)
-                  Flexible(
-                    child: Text(
-                      product.supplier!,
-                      style: AppText.caption,
-                      overflow: TextOverflow.ellipsis,
+                  onSelected: (action) => action(),
+                  itemBuilder: (_) => [
+                    if (product.trackStock)
+                      PopupMenuItem(
+                        value: onAdjust,
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.tune_rounded),
+                          title: Text(context.l10n.adjustStock),
+                        ),
+                      ),
+                    PopupMenuItem(
+                      value: onHistory,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.history_rounded),
+                        title: Text(context.l10n.stockHistory),
+                      ),
                     ),
-                  ),
-              ],
-            ),
-          ],
+                    PopupMenuItem(
+                      value: onDelete,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(
+                          Icons.delete_outline,
+                          color: AppColors.error,
+                        ),
+                        title: Text(
+                          context.l10n.delete,
+                          style: const TextStyle(color: AppColors.error),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _InfoChip extends StatelessWidget {
-  final IconData icon;
+class _PriceCell extends StatelessWidget {
   final String label;
+  final String value;
+  final String? unit;
+  final bool emphasised;
 
-  const _InfoChip({required this.icon, required this.label});
+  const _PriceCell({
+    required this.label,
+    required this.value,
+    this.unit,
+    this.emphasised = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
-        borderRadius: AppRadius.smRadius,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: AppColors.inkMutedOf(context)),
-          const SizedBox(width: 4),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 150),
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppText.caption.copyWith(fontWeight: FontWeight.w700),
-            ),
+    final unitText = unit == null || unit!.trim().isEmpty
+        ? ''
+        : ' / ${unit!.trim()}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppText.caption.copyWith(color: AppColors.inkFaintOf(context)),
+        ),
+        Text(
+          '$value$unitText',
+          style: (emphasised ? AppText.subtitle : AppText.body).copyWith(
+            color: emphasised
+                ? AppColors.inkOf(context)
+                : AppColors.inkMutedOf(context),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _SourceBadge extends StatelessWidget {
-  final String label;
-  final bool highlighted;
+/// Stock count, colour-coded: red when out, amber when low.
+class _StockBadge extends StatelessWidget {
+  final Product product;
+  final double lowStockThreshold;
 
-  const _SourceBadge({required this.label, required this.highlighted});
+  const _StockBadge({required this.product, required this.lowStockThreshold});
 
   @override
   Widget build(BuildContext context) {
-    final color = highlighted ? AppColors.amber : AppColors.brandOf(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: AppRadius.smRadius,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            highlighted
-                ? Icons.upload_file_rounded
-                : Icons.phone_android_rounded,
-            size: 11,
-            color: color,
-          ),
-          const SizedBox(width: 3),
+    if (!product.trackStock) {
+      return const StatusPill(
+        label: 'Not tracked',
+        variant: PillVariant.neutral,
+      );
+    }
+    final isOut = product.quantity <= stockQuantityEpsilon;
+    final isLow = product.isLowStock(lowStockThreshold);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        StatusPill(
+          label: product.quantityLabel,
+          variant: isOut
+              ? PillVariant.out
+              : isLow
+              ? PillVariant.low
+              : PillVariant.neutral,
+        ),
+        if (isOut || isLow) ...[
+          const SizedBox(height: 2),
           Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 10,
+            isOut ? context.l10n.outOfStock : context.l10n.lowStock,
+            style: AppText.caption.copyWith(
+              color: isOut ? AppColors.error : AppColors.amber,
               fontWeight: FontWeight.w700,
             ),
           ),
         ],
-      ),
+      ],
     );
   }
 }

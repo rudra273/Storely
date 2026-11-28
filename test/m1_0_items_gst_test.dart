@@ -486,7 +486,7 @@ void main() {
       tester,
     ) async {
       await pumpForm(tester);
-      expect(find.text('Create Item'), findsOneWidget);
+      expect(find.text('Create New Item'), findsOneWidget);
       expect(
         find.ancestor(
           of: find.byKey(const ValueKey('quick-add-name')),
@@ -508,9 +508,11 @@ void main() {
       );
       await tapVisible(tester, find.text('Service'));
       await tapVisible(tester, find.byKey(const ValueKey('tax-gst-18')));
-      await tapVisible(tester, find.byKey(const ValueKey('item-more-details')));
-      expect(find.text('SAC code'), findsOneWidget);
-      expect(find.text('HSN code'), findsNothing);
+      // The header's HSN label switches to SAC for services.
+      expect(find.text('SAC'), findsOneWidget);
+      expect(find.text('HSN'), findsNothing);
+      await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
+      expect(find.textContaining("Services don't track stock"), findsOneWidget);
       expect(find.byKey(const ValueKey('quick-add-qty')), findsNothing);
       await enterField(
         tester,
@@ -532,6 +534,7 @@ void main() {
       tester,
     ) async {
       await pumpForm(tester);
+      await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
       await tapVisible(
         tester,
         find.byKey(const ValueKey('item-code-generate')),
@@ -570,8 +573,10 @@ void main() {
         ),
       );
       await pumpForm(tester, categories: const ['Aerated Drinks']);
+      await tapVisible(tester, find.byKey(const ValueKey('item-tab-other')));
       await tapVisible(tester, find.text('No Category'));
       await tapVisible(tester, find.text('Aerated Drinks').last);
+      await tapVisible(tester, find.byKey(const ValueKey('item-tab-pricing')));
 
       ChoiceChip chip(String key) =>
           tester.widget<ChoiceChip>(find.byKey(ValueKey(key)));
@@ -602,6 +607,165 @@ void main() {
       expect(saved.category, 'Aerated Drinks');
       expect(saved.taxType, TaxType.exempt);
       expect(saved.cessPercent, 0);
+    });
+  });
+
+  group('item form v32 fields', () {
+    Future<void> pumpForm(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1000, 2200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ItemFormScreen(
+            categories: const [],
+            units: const [],
+            scanBarcode: (_) async => null,
+          ),
+        ),
+      );
+      await settleIo(tester);
+    }
+
+    testWidgets('saves price tax modes, description and opening stock', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-name')),
+        'Basmati Rice 1 kg',
+      );
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-price')),
+        '120',
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('item-sales-tax-mode')),
+      );
+      await tapVisible(tester, find.text('Without Tax').last);
+      await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-qty')),
+        '7',
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('item-tab-other')));
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('item-description')),
+        'Long grain',
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('quick-add-save')));
+
+      final saved = (await tester.runAsync(db.getAllProducts))!.single;
+      expect(saved.salesTaxMode, PriceTaxMode.withoutTax);
+      expect(saved.purchaseTaxMode, PriceTaxMode.withoutTax);
+      expect(saved.description, 'Long grain');
+      expect(saved.quantity, 7);
+    });
+
+    testWidgets('an empty price on a hidden tab jumps back to Pricing', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-name')),
+        'No Price',
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('item-tab-other')));
+      await tapVisible(tester, find.byKey(const ValueKey('quick-add-save')));
+      await settleIo(tester);
+      expect(find.text('Enter a price'), findsOneWidget);
+      expect(await tester.runAsync(db.getAllProducts), isEmpty);
+    });
+  });
+
+  group('items list redesign', () {
+    Future<void> pumpItems(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1000, 2200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ProductsScreen(),
+        ),
+      );
+      for (var i = 0; i < 10; i++) {
+        await settleIo(tester);
+      }
+    }
+
+    testWidgets('empty list has one Create button and opens Bulk Actions', (
+      tester,
+    ) async {
+      await pumpItems(tester);
+      expect(find.text('No items yet'), findsOneWidget);
+      expect(find.text('Create New Item'), findsOneWidget);
+      expect(find.text('Add item'), findsNothing);
+
+      await tapVisible(tester, find.byKey(const ValueKey('items-bulk-action')));
+      expect(find.text('Bulk Actions'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const ValueKey('bulk-row-gst')));
+      expect(find.text(BulkActionsScreen.comingSoonMessage), findsOneWidget);
+    });
+
+    testWidgets('Low Stock pill filters the flat list', (tester) async {
+      await tester.runAsync(() async {
+        await db.insertProduct(
+          Product(name: 'Plenty Pens', sellingPrice: 10, quantity: 50),
+        );
+        await db.insertProduct(
+          Product(name: 'Last Notebook', sellingPrice: 40, quantity: 1),
+        );
+      });
+      await pumpItems(tester);
+      expect(find.text('Plenty Pens'), findsOneWidget);
+      expect(find.text('Last Notebook'), findsOneWidget);
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('items-filter-low-stock')),
+      );
+      expect(find.text('Plenty Pens'), findsNothing);
+      expect(find.text('Last Notebook'), findsOneWidget);
+    });
+  });
+
+  group('item sales tax mode on bill lines', () {
+    test('copies the item price mode onto the bill line', () async {
+      final id = await db.insertProduct(
+        Product(
+          name: 'Ex-tax Soap',
+          sellingPrice: 100,
+          quantity: 5,
+          gstPercent: 18,
+          salesTaxMode: PriceTaxMode.withoutTax,
+        ),
+      );
+      final product = (await db.getProductById(id))!;
+      expect(product.salesTaxMode, PriceTaxMode.withoutTax);
+      final line = await db.buildBillItemForProduct(product);
+      expect(line.taxMode, Bill.taxModeExclusive);
+    });
+
+    test('legacy items without a mode keep following the bill', () async {
+      final id = await db.insertProduct(
+        Product(name: 'Old Soap', sellingPrice: 100, quantity: 5),
+      );
+      final line = await db.buildBillItemForProduct(
+        (await db.getProductById(id))!,
+      );
+      expect(line.taxMode, isNull);
     });
   });
 
