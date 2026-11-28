@@ -1,6 +1,19 @@
 part of '../products_screen.dart';
 
-typedef _StockMovementHistorySheet = StockMovementHistorySheet;
+/// Pairs newest-first [movements] with the stock balance after each one,
+/// walking backward from [product]'s current quantity.
+List<({StockMovement movement, double balanceAfter})> stockMovementsWithBalance(
+  Product product,
+  List<StockMovement> movements,
+) {
+  var balance = product.quantity;
+  final rows = <({StockMovement movement, double balanceAfter})>[];
+  for (final movement in movements) {
+    rows.add((movement: movement, balanceAfter: balance));
+    balance -= movement.quantityDelta;
+  }
+  return rows;
+}
 
 class StockMovementHistorySheet extends StatefulWidget {
   final Product product;
@@ -29,21 +42,9 @@ class _StockMovementHistorySheetState extends State<StockMovementHistorySheet> {
     (StockMovementType.voidSale, 'Void', 'stock-filter-void'),
   ];
 
-  /// Computes the running balance after each movement by walking backward from
-  /// [widget.product.quantity] through newest-first [widget.movements].
-  List<({StockMovement movement, double balanceAfter})> _withBalances() {
-    var running = widget.product.quantity;
-    final rows = <({StockMovement movement, double balanceAfter})>[];
-    for (final movement in widget.movements) {
-      rows.add((movement: movement, balanceAfter: running));
-      running -= movement.quantityDelta;
-    }
-    return rows;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final allRows = _withBalances();
+    final allRows = stockMovementsWithBalance(widget.product, widget.movements);
     final filtered = _selectedType == null
         ? allRows
         : allRows
@@ -243,5 +244,3 @@ class _StockMovementRow extends StatelessWidget {
     }
   }
 }
-
-// ── Product Card (Professional Design) ──

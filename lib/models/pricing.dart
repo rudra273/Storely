@@ -343,8 +343,15 @@ class PricingCalculator {
         category?.profitMarginPercent ??
         global.defaultProfitMarginPercent;
     final gstRegistered = global.gstRegistered;
-    final purchaseGst = gstRegistered ? 0.0 : purchasePrice * gstPercent / 100;
-    final landedCost = purchasePrice + purchaseGst;
+    final gstRate = gstPercent / 100;
+    // Landed cost: a registered shop claims input GST back, so its cost is
+    // the pre-tax price; an unregistered shop pays the GST as a cost.
+    final purchaseIncludesTax = product.purchaseTaxMode == PriceTaxMode.withTax;
+    final purchaseBase = purchaseIncludesTax
+        ? purchasePrice / (1 + gstRate)
+        : purchasePrice;
+    final purchaseGst = gstRegistered ? 0.0 : purchaseBase * gstRate;
+    final landedCost = purchaseBase + purchaseGst;
     final totalCost = landedCost + overheadCost;
     final formulaProfit = totalCost * marginPercent / 100;
     final formulaPreGstSellingPrice = totalCost + formulaProfit;
@@ -358,18 +365,20 @@ class PricingCalculator {
     final rawSellingPrice = useProductDirect
         ? productManualPrice
         : formulaSellingPrice;
+    // A direct price includes GST unless the item says "Without Tax".
+    final directIncludesTax = product.salesTaxMode != PriceTaxMode.withoutTax;
     final preGstSellingPrice = useProductDirect
-        ? gstRegistered
-              ? rawSellingPrice / (1 + gstPercent / 100)
+        ? gstRegistered && directIncludesTax
+              ? rawSellingPrice / (1 + gstRate)
               : rawSellingPrice
         : formulaPreGstSellingPrice;
-    final outputGstAmount = useProductDirect
-        ? gstRegistered
-              ? rawSellingPrice - preGstSellingPrice
-              : 0.0
-        : gstRegistered
+    final outputGstAmount = !gstRegistered
+        ? 0.0
+        : !useProductDirect
         ? formulaSellGst
-        : 0.0;
+        : directIncludesTax
+        ? rawSellingPrice - preGstSellingPrice
+        : preGstSellingPrice * gstRate;
     final profitAmount = preGstSellingPrice - totalCost;
     final resolvedMargin = totalCost == 0
         ? 0.0

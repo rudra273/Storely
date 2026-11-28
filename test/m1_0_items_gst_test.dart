@@ -13,6 +13,7 @@ import 'package:storely/models/bill_totals.dart';
 import 'package:storely/models/native_sale_posting.dart';
 import 'package:storely/models/pricing.dart';
 import 'package:storely/models/product.dart';
+import 'package:storely/models/product_purchase.dart';
 import 'package:storely/screens/products_screen.dart';
 import 'package:storely/screens/scan_screen.dart';
 
@@ -573,10 +574,9 @@ void main() {
         ),
       );
       await pumpForm(tester, categories: const ['Aerated Drinks']);
-      await tapVisible(tester, find.byKey(const ValueKey('item-tab-other')));
+      // Category sits on the Pricing tab, next to the GST it fills.
       await tapVisible(tester, find.text('No Category'));
       await tapVisible(tester, find.text('Aerated Drinks').last);
-      await tapVisible(tester, find.byKey(const ValueKey('item-tab-pricing')));
 
       ChoiceChip chip(String key) =>
           tester.widget<ChoiceChip>(find.byKey(ValueKey(key)));
@@ -655,7 +655,6 @@ void main() {
         find.byKey(const ValueKey('quick-add-qty')),
         '7',
       );
-      await tapVisible(tester, find.byKey(const ValueKey('item-tab-other')));
       await enterField(
         tester,
         find.byKey(const ValueKey('item-description')),
@@ -679,7 +678,7 @@ void main() {
         find.byKey(const ValueKey('quick-add-name')),
         'No Price',
       );
-      await tapVisible(tester, find.byKey(const ValueKey('item-tab-other')));
+      await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
       await tapVisible(tester, find.byKey(const ValueKey('quick-add-save')));
       await settleIo(tester);
       expect(find.text('Enter a price'), findsOneWidget);
@@ -738,6 +737,184 @@ void main() {
       );
       expect(find.text('Plenty Pens'), findsNothing);
       expect(find.text('Last Notebook'), findsOneWidget);
+    });
+  });
+
+  group('item details and stock adjustments', () {
+    Future<int> seedRice(WidgetTester tester) async {
+      return (await tester.runAsync(
+        () => db.insertProduct(
+          Product(
+            name: 'Basmati Rice',
+            sellingPrice: 120,
+            purchasePrice: 95,
+            quantity: 3,
+            unit: 'kg',
+          ),
+        ),
+      ))!;
+    }
+
+    Future<void> pumpItems(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1000, 2200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ProductsScreen(),
+        ),
+      );
+      for (var i = 0; i < 10; i++) {
+        await settleIo(tester);
+      }
+    }
+
+    Future<void> openRiceDetails(WidgetTester tester) async {
+      await pumpItems(tester);
+      await tapVisible(tester, find.text('Basmati Rice'));
+      for (var i = 0; i < 5; i++) {
+        await settleIo(tester);
+      }
+    }
+
+    testWidgets('tapping an item opens details, not the edit form', (
+      tester,
+    ) async {
+      await seedRice(tester);
+      await openRiceDetails(tester);
+      expect(find.byKey(const ValueKey('item-details-name')), findsOneWidget);
+      expect(find.byKey(const ValueKey('quick-add-name')), findsNothing);
+      expect(find.text('3 kg'), findsWidgets);
+    });
+
+    testWidgets('Add and Reduce record adjustments with a reason', (
+      tester,
+    ) async {
+      final id = await seedRice(tester);
+      await openRiceDetails(tester);
+
+      await tapVisible(tester, find.byKey(const ValueKey('item-stock-add')));
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('stock-adjust-qty')),
+        '10',
+      );
+      expect(find.text('New stock: 13 kg'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const ValueKey('stock-adjust-save')));
+      for (var i = 0; i < 5; i++) {
+        await settleIo(tester);
+      }
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey('item-details-stock')))
+            .data,
+        '13 kg',
+      );
+
+      await tapVisible(tester, find.byKey(const ValueKey('item-stock-reduce')));
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('stock-reason-expired')),
+      );
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('stock-adjust-qty')),
+        '4',
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('stock-adjust-save')));
+      for (var i = 0; i < 5; i++) {
+        await settleIo(tester);
+      }
+
+      final product = (await tester.runAsync(() => db.getProductById(id)))!;
+      expect(product.quantity, 9);
+      final movements = (await tester.runAsync(
+        () => db.getStockMovementsForProduct(id),
+      ))!;
+      expect(movements.first.reason, StockAdjustmentReason.expired);
+      expect(movements.first.quantityDelta, -4);
+    });
+
+    testWidgets('edit form shows stock locked and saves without changing it', (
+      tester,
+    ) async {
+      final id = await seedRice(tester);
+      await openRiceDetails(tester);
+      await tapVisible(tester, find.byKey(const ValueKey('item-details-edit')));
+      await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
+      expect(find.byKey(const ValueKey('quick-add-qty')), findsNothing);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey('item-locked-stock')))
+            .data,
+        '3 kg',
+      );
+
+      await tapVisible(tester, find.byKey(const ValueKey('item-tab-pricing')));
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-price')),
+        '130',
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('quick-add-save')));
+      for (var i = 0; i < 5; i++) {
+        await settleIo(tester);
+      }
+      final product = (await tester.runAsync(() => db.getProductById(id)))!;
+      expect(product.sellingPrice, 130);
+      expect(product.quantity, 3);
+    });
+  });
+
+  group('pricing respects item price tax modes', () {
+    const global = GlobalPricingSettings(
+      defaultGstPercent: 18,
+      defaultOverheadCost: 0,
+      defaultProfitMarginPercent: 0,
+      gstRegistered: true,
+    );
+
+    test('a without-tax sale price is the taxable value', () {
+      final breakdown = PricingCalculator.resolveProductPrice(
+        Product(
+          name: 'Soap',
+          sellingPrice: 100,
+          manualPrice: 100,
+          directPriceToggle: true,
+          purchasePrice: 80,
+          gstPercent: 18,
+          quantity: 1,
+          salesTaxMode: PriceTaxMode.withoutTax,
+        ),
+        global,
+        null,
+      );
+      expect(breakdown.preGstSellingPrice, 100);
+      expect(breakdown.outputGstAmount, closeTo(18, 1e-9));
+      expect(breakdown.profitAmount, closeTo(20, 1e-9));
+    });
+
+    test('a with-tax purchase price is costed before GST', () {
+      final breakdown = PricingCalculator.resolveProductPrice(
+        Product(
+          name: 'Soap',
+          sellingPrice: 118,
+          manualPrice: 118,
+          directPriceToggle: true,
+          purchasePrice: 94.4,
+          gstPercent: 18,
+          quantity: 1,
+          salesTaxMode: PriceTaxMode.withTax,
+          purchaseTaxMode: PriceTaxMode.withTax,
+        ),
+        global,
+        null,
+      );
+      expect(breakdown.landedCost, closeTo(80, 1e-9));
+      expect(breakdown.profitAmount, closeTo(20, 1e-9));
     });
   });
 

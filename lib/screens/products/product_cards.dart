@@ -1,7 +1,7 @@
 part of '../products_screen.dart';
 
 /// Flat item row for the Items list: name + details on the left, a stock
-/// badge and quick actions on the right. Rows are separated by hairline
+/// badge on the right. Tap opens the item; long-press selects it. Rows are separated by hairline
 /// dividers in the list, not boxed in cards.
 class _ProductRow extends StatelessWidget {
   final Product product;
@@ -11,9 +11,6 @@ class _ProductRow extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
-  final VoidCallback onHistory;
-  final VoidCallback onAdjust;
-  final VoidCallback onDelete;
 
   const _ProductRow({
     required this.product,
@@ -23,9 +20,6 @@ class _ProductRow extends StatelessWidget {
     required this.isSelected,
     required this.onTap,
     required this.onLongPress,
-    required this.onHistory,
-    required this.onAdjust,
-    required this.onDelete,
   });
 
   /// ₹ amount with Indian grouping; paise only when the price has them.
@@ -56,7 +50,7 @@ class _ProductRow extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
             AppSpacing.md,
-            AppSpacing.xs,
+            AppSpacing.md,
             AppSpacing.md,
           ),
           child: Row(
@@ -141,50 +135,13 @@ class _ProductRow extends StatelessWidget {
                   ),
                 ),
               ],
-              if (selectionMode)
-                const SizedBox(width: AppSpacing.md)
-              else
-                PopupMenuButton<VoidCallback>(
-                  tooltip: context.l10n.more,
-                  icon: Icon(
-                    Icons.more_vert_rounded,
-                    size: 20,
+              if (!selectionMode)
+                Padding(
+                  padding: const EdgeInsets.only(left: AppSpacing.xs, top: 2),
+                  child: Icon(
+                    Icons.chevron_right_rounded,
                     color: AppColors.inkFaintOf(context),
                   ),
-                  onSelected: (action) => action(),
-                  itemBuilder: (_) => [
-                    if (product.trackStock)
-                      PopupMenuItem(
-                        value: onAdjust,
-                        child: ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.tune_rounded),
-                          title: Text(context.l10n.adjustStock),
-                        ),
-                      ),
-                    PopupMenuItem(
-                      value: onHistory,
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.history_rounded),
-                        title: Text(context.l10n.stockHistory),
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: onDelete,
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(
-                          Icons.delete_outline,
-                          color: AppColors.error,
-                        ),
-                        title: Text(
-                          context.l10n.delete,
-                          style: const TextStyle(color: AppColors.error),
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
             ],
           ),

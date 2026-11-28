@@ -19,11 +19,11 @@ class StockAdjustmentReason {
   static const count = 'count';
   static const other = 'other';
 
-  /// Reasons that take stock out of the shop.
-  static const removing = [damage, expired, theft, ownUse];
+  /// Reasons offered when adding stock.
+  static const adding = [returnIn, count, other];
 
-  /// Reasons that can go either way or add stock.
-  static const neutral = [count, returnIn, other];
+  /// Reasons offered when reducing stock.
+  static const removing = [damage, expired, theft, ownUse, count, other];
 
   static String label(String? reason) => switch (reason) {
     damage => 'Damaged',

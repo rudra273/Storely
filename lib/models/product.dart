@@ -40,7 +40,7 @@ class TaxType {
 /// Whether an item's stored price already includes GST + cess. Values match
 /// the bill tax modes (`Bill.taxModeInclusive` / `Bill.taxModeExclusive`), so a
 /// sales mode can be copied onto a bill line as its per-line tax mode. Null
-/// means "follow the bill's tax mode" (items saved before v32).
+/// means "follow the bill's tax mode".
 class PriceTaxMode {
   static const withTax = 'inclusive';
   static const withoutTax = 'exclusive';

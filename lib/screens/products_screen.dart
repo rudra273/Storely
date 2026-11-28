@@ -37,6 +37,7 @@ part 'products/product_cards.dart';
 part 'products/stock_adjust_sheet.dart';
 part 'products/item_form_screen.dart';
 part 'products/bulk_actions_screen.dart';
+part 'products/item_details_screen.dart';
 
 /// Billing reuses the full-screen item form but returns the committed
 /// UUID-bearing row.
@@ -224,7 +225,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         if (!await isCurrentHomeSearchScope(widget.searchScope!) || !mounted) {
           return;
         }
-        await _openItemEditor(targets.single);
+        await _openItemDetails(targets.single);
       }
     } catch (e) {
       // Never leave the screen stuck on the loading spinner: clear the loading
@@ -772,17 +773,17 @@ class _ProductsScreenState extends State<ProductsScreen> {
     await _loadProducts();
   }
 
-  /// Opens the full-screen item form for [product].
-  Future<void> _openItemEditor(Product product) async {
+  /// Opens the read-only details screen for [product]; editing and stock
+  /// changes happen from there.
+  Future<void> _openItemDetails(Product product) async {
     if (widget.searchScope != null &&
-        (!(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true) ||
-            !await isCurrentHomeSearchScope(widget.searchScope!))) {
+        !await isCurrentHomeSearchScope(widget.searchScope!)) {
       return;
     }
     if (!mounted) return;
-    final saved = await Navigator.of(context).push<Object?>(
-      MaterialPageRoute<Object?>(
-        builder: (_) => ItemFormScreen(
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => ItemDetailsScreen(
           product: product,
           units: _units,
           categories: _categories,
@@ -790,34 +791,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
         ),
       ),
     );
-    if (!mounted || saved == null) return;
+    if (!mounted || changed != true) return;
     await _loadProducts();
-  }
-
-  Future<void> _adjustStock(Product product) async {
-    final adjusted = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _StockAdjustSheet(product: product),
-    );
-    if (!mounted || adjusted != true) return;
-    await _loadProducts();
-  }
-
-  Future<void> _showStockHistory(Product product) async {
-    final id = product.id;
-    if (id == null) return;
-    final movements = await DatabaseHelper.instance.getStockMovementsForProduct(
-      id,
-    );
-    if (!mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) =>
-          _StockMovementHistorySheet(product: product, movements: movements),
-    );
   }
 
   static Future<String?> _scanBarcodeValue(BuildContext sheetContext) {
@@ -2407,32 +2382,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
     return draft;
   }
 
-  Future<void> _deleteProduct(Product product) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        icon: Icon(Icons.delete_outline, color: AppColors.error, size: 32),
-        title: const Text('Delete Item'),
-        content: Text('Remove "${product.name}"?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: Text(context.l10n.delete),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true) {
-      await DatabaseHelper.instance.deleteProduct(product.id!);
-      _loadProducts();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (widget.searchScope != null &&
@@ -2781,11 +2730,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                             _selectedProductIds.contains(product.id),
                         onTap: () => _selectionMode
                             ? _toggleProductSelection(product)
-                            : _openItemEditor(product),
+                            : _openItemDetails(product),
                         onLongPress: () => _toggleProductSelection(product),
-                        onHistory: () => _showStockHistory(product),
-                        onAdjust: () => _adjustStock(product),
-                        onDelete: () => _deleteProduct(product),
                       ),
                     );
                   },

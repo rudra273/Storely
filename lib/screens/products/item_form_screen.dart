@@ -2,10 +2,13 @@ part of '../products_screen.dart';
 
 /// Full-screen Create / Edit Item page.
 ///
-/// A fixed header (name, HSN/SAC, Product/Service) above three flat tabs:
-/// Pricing (unit, sales/purchase price with tax mode, GST & cess), Stock
-/// (opening stock + date, item code, low-stock alert) and Other (category,
-/// SKU, description). Every tab stays mounted so the whole form validates.
+/// A fixed header (name, HSN/SAC, Product/Service) above two flat tabs:
+/// Pricing (unit, category, sales/purchase price with tax mode, GST & cess)
+/// and Stock (opening stock + date, item code, low-stock alert, SKU,
+/// description). Every tab stays mounted so the whole form validates.
+///
+/// An existing item's stock is never typed over: it is shown read-only with
+/// an Adjust button that records the change, with a reason, in the history.
 /// Pops:
 /// - the saved [Product] when [checkoutScope] is set (billing quick add),
 /// - `true` after any other save.
@@ -45,7 +48,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
   final _hsnController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _nameFocus = FocusNode();
-  late final TabController _tabs = TabController(length: 3, vsync: this)
+  late final TabController _tabs = TabController(length: 2, vsync: this)
     ..addListener(_onTabChanged);
 
   late List<String> _categories = List.of(widget.categories);
@@ -67,7 +70,10 @@ class _ItemFormScreenState extends State<ItemFormScreen>
   bool _generating = false;
   String? _nameError;
 
-  Product? get _editing => widget.product;
+  /// The item being edited, refreshed after a stock adjustment so the save
+  /// uses its latest version.
+  late Product? _editing = widget.product;
+  bool _stockAdjusted = false;
   bool get _isEditing => _editing != null;
   bool get _isService => _itemType == ItemType.service;
 
@@ -81,7 +87,6 @@ class _ItemFormScreenState extends State<ItemFormScreen>
       _codeController.text = product.barcode ?? '';
       _skuController.text = product.productCode ?? '';
       _costController.text = _moneyInput(product.purchasePrice);
-      _qtyController.text = _formatQuantityInput(product.quantity);
       _reorderController.text = product.reorderLevel == null
           ? ''
           : _formatQuantityInput(product.reorderLevel!);
@@ -385,7 +390,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
     }
     final tracked = !_isService && _trackStock;
     if (tracked &&
-        (_optionalNumber(_qtyController.text) != null ||
+        ((!_isEditing && _optionalNumber(_qtyController.text) != null) ||
             (_customLowStock &&
                 _optionalNumber(_reorderController.text) != null))) {
       return 1;
@@ -458,10 +463,8 @@ class _ItemFormScreenState extends State<ItemFormScreen>
       taxType: tax.taxType,
       gstPercent: tax.gstPercent,
       cessPercent: tax.cessPercent,
-      // Services keep whatever stock count they had; it is never used.
-      quantity: tracked
-          ? double.tryParse(_qtyController.text.trim()) ?? existing.quantity
-          : existing.quantity,
+      // Stock only changes through adjustments, never through this form.
+      quantity: existing.quantity,
       clearReorderLevel: reorder == null,
       reorderLevel: reorder,
       clearBarcode: code == null,
@@ -542,7 +545,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
   Future<void> _requestClose() async {
     if (_saving) return;
     if (!_hasEdits) {
-      Navigator.pop(context);
+      _close();
       return;
     }
     final discard = await showDialog<bool>(
@@ -564,7 +567,30 @@ class _ItemFormScreenState extends State<ItemFormScreen>
         ],
       ),
     );
-    if (discard == true && mounted) Navigator.pop(context);
+    if (discard == true && mounted) _close();
+  }
+
+  /// Leaves without saving; still reports a saved stock adjustment so the
+  /// caller refreshes.
+  void _close() =>
+      Navigator.pop<Object?>(context, _stockAdjusted ? true : null);
+
+  Future<void> _adjustStock() async {
+    final item = _editing;
+    if (item == null) return;
+    final saved = await showStockAdjustSheet(context, item);
+    if (!saved || !mounted) return;
+    try {
+      final fresh = await DatabaseHelper.instance.getProductById(item.id!);
+      if (!mounted || fresh == null) return;
+      setState(() {
+        _editing = fresh;
+        _stockAdjusted = true;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      _showSnack('Could not reload stock: ${friendlyError(error)}');
+    }
   }
 
   @override
@@ -592,33 +618,43 @@ class _ItemFormScreenState extends State<ItemFormScreen>
         ),
         body: Form(
           key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _ItemFormHeader(
-                nameController: _nameController,
-                hsnController: _hsnController,
-                nameFocus: _nameFocus,
-                autofocusName: !_isEditing,
-                nameError: _nameError,
-                nameValidator: _required,
-                itemType: _itemType,
-                onItemTypeChanged: (value) => setState(() {
-                  _itemType = value;
-                  _dirty = true;
-                }),
+          // The header scrolls away while typing; only the tab bar stays
+          // pinned, leaving room for fields above the keyboard.
+          child: CustomScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverToBoxAdapter(
+                child: _ItemFormHeader(
+                  nameController: _nameController,
+                  hsnController: _hsnController,
+                  nameFocus: _nameFocus,
+                  autofocusName: !_isEditing,
+                  nameError: _nameError,
+                  nameValidator: _required,
+                  itemType: _itemType,
+                  onItemTypeChanged: (value) => setState(() {
+                    _itemType = value;
+                    _dirty = true;
+                  }),
+                ),
               ),
-              _ItemFormTabBar(controller: _tabs),
-              Expanded(
-                child: SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    AppSpacing.xxl,
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _PinnedTabBarDelegate(
+                  _ItemFormTabBar(
+                    controller: _tabs,
+                    secondTabLabel: _isService ? 'Details' : 'Stock',
                   ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.xxl,
+                ),
+                sliver: SliverToBoxAdapter(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -635,10 +671,6 @@ class _ItemFormScreenState extends State<ItemFormScreen>
                           unitSuffix: unitSuffix,
                           inCheckout: inCheckout,
                         ),
-                      ),
-                      _TabPane(
-                        visible: _tabs.index == 2,
-                        child: _buildOtherTab(),
                       ),
                     ],
                   ),
@@ -662,18 +694,38 @@ class _ItemFormScreenState extends State<ItemFormScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _OptionDropdown(
-          key: ValueKey('item-unit-$_unit'),
-          label: context.l10n.unit,
-          value: _unit,
-          options: _unitOptions,
-          noValueLabel: 'No Unit',
-          addLabel: 'Add custom',
-          onChanged: (value) => setState(() {
-            _unit = value;
-            _dirty = true;
-          }),
-          onAdd: _addUnit,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _OptionDropdown(
+                key: ValueKey('item-unit-$_unit'),
+                label: context.l10n.unit,
+                value: _unit,
+                options: _unitOptions,
+                noValueLabel: 'No Unit',
+                addLabel: 'Add custom',
+                onChanged: (value) => setState(() {
+                  _unit = value;
+                  _dirty = true;
+                }),
+                onAdd: _addUnit,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: _OptionDropdown(
+                key: ValueKey('item-category-$_category'),
+                label: 'Category',
+                value: _category,
+                options: _categories,
+                noValueLabel: 'No Category',
+                addLabel: 'Add Category',
+                onChanged: _selectCategory,
+                onAdd: _addCategory,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: AppSpacing.lg),
         _PriceWithTaxField(
@@ -749,26 +801,28 @@ class _ItemFormScreenState extends State<ItemFormScreen>
           ),
           if (tracked) ...[
             const SizedBox(height: AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: _LabeledField(
-                    label: _isEditing ? 'Current Stock' : 'Opening Stock',
-                    child: TextFormField(
-                      key: const ValueKey('quick-add-qty'),
-                      controller: _qtyController,
-                      keyboardType: numberKeyboard,
-                      inputFormatters: decimal,
-                      decoration: InputDecoration(
-                        hintText: '0',
-                        suffixText: unitSuffix,
+            if (_editing case final item?)
+              _LockedStockRow(stock: item.quantityLabel, onAdjust: _adjustStock)
+            else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _LabeledField(
+                      label: 'Opening Stock',
+                      child: TextFormField(
+                        key: const ValueKey('quick-add-qty'),
+                        controller: _qtyController,
+                        keyboardType: numberKeyboard,
+                        inputFormatters: decimal,
+                        decoration: InputDecoration(
+                          hintText: '0',
+                          suffixText: unitSuffix,
+                        ),
+                        validator: _optionalNumber,
                       ),
-                      validator: _optionalNumber,
                     ),
                   ),
-                ),
-                if (!_isEditing) ...[
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: _LabeledField(
@@ -781,8 +835,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
                     ),
                   ),
                 ],
-              ],
-            ),
+              ),
           ],
         ],
         const SizedBox(height: AppSpacing.lg),
@@ -851,33 +904,8 @@ class _ItemFormScreenState extends State<ItemFormScreen>
             ),
           ],
         ],
-      ],
-    );
-  }
-
-  Widget _buildOtherTab() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _OptionDropdown(
-          key: ValueKey('item-category-$_category'),
-          label: 'Item Category',
-          value: _category,
-          options: _categories,
-          noValueLabel: 'No Category',
-          addLabel: 'Add Category',
-          onChanged: _selectCategory,
-          onAdd: _addCategory,
-        ),
-        if (!_isEditing) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Picking a category fills its default GST & cess.',
-            style: AppText.caption.copyWith(
-              color: AppColors.inkMutedOf(context),
-            ),
-          ),
-        ],
+        const SizedBox(height: AppSpacing.lg),
+        const Divider(height: 1),
         const SizedBox(height: AppSpacing.lg),
         _LabeledField(
           label: 'Short Code / SKU',
@@ -1016,8 +1044,14 @@ class _ItemFormHeader extends StatelessWidget {
 /// Flat underline tab bar with a hairline above and below.
 class _ItemFormTabBar extends StatelessWidget {
   final TabController controller;
+  final String secondTabLabel;
 
-  const _ItemFormTabBar({required this.controller});
+  static const indicatorWeight = 3.0;
+
+  const _ItemFormTabBar({
+    required this.controller,
+    required this.secondTabLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1032,19 +1066,49 @@ class _ItemFormTabBar extends StatelessWidget {
         labelColor: brand,
         unselectedLabelColor: AppColors.inkMutedOf(context),
         indicatorColor: AppColors.amber,
-        indicatorWeight: 3,
+        indicatorWeight: indicatorWeight,
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
         labelStyle: AppText.subtitle,
         unselectedLabelStyle: AppText.body,
-        tabs: const [
-          Tab(key: ValueKey('item-tab-pricing'), text: 'Pricing'),
-          Tab(key: ValueKey('item-tab-stock'), text: 'Stock'),
-          Tab(key: ValueKey('item-tab-other'), text: 'Other'),
+        tabs: [
+          const Tab(key: ValueKey('item-tab-pricing'), text: 'Pricing'),
+          Tab(key: const ValueKey('item-tab-stock'), text: secondTabLabel),
         ],
       ),
     );
   }
+}
+
+/// Pins the tab bar at the top of the form while the header scrolls away.
+class _PinnedTabBarDelegate extends SliverPersistentHeaderDelegate {
+  final _ItemFormTabBar tabBar;
+
+  const _PinnedTabBarDelegate(this.tabBar);
+
+  /// Text tabs, the indicator and the two hairlines.
+  static const _height =
+      kTextTabBarHeight + _ItemFormTabBar.indicatorWeight + 2;
+
+  @override
+  double get minExtent => _height;
+
+  @override
+  double get maxExtent => _height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+    // Material (not a coloured box) keeps the tabs' ink splashes visible.
+    return Material(
+      color: AppColors.surfaceOf(context),
+      child: SizedBox(height: _height, child: tabBar),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_PinnedTabBarDelegate oldDelegate) =>
+      oldDelegate.tabBar.secondTabLabel != tabBar.secondTabLabel ||
+      oldDelegate.tabBar.controller != tabBar.controller;
 }
 
 /// Keeps a hidden tab mounted (its fields still validate) without laying it
@@ -1303,6 +1367,65 @@ class _FlatSwitchRow extends StatelessWidget {
             ),
       value: value,
       onChanged: onChanged,
+    );
+  }
+}
+
+/// An existing item's stock: read-only, changed only through Adjust.
+class _LockedStockRow extends StatelessWidget {
+  final String stock;
+  final VoidCallback onAdjust;
+
+  const _LockedStockRow({required this.stock, required this.onAdjust});
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = AppColors.inkMutedOf(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.softBgOf(context),
+        borderRadius: AppRadius.mdRadius,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Current Stock',
+                  style: AppText.caption.copyWith(color: muted),
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Text(
+                      stock,
+                      key: const ValueKey('item-locked-stock'),
+                      style: AppText.subtitle.copyWith(
+                        color: AppColors.inkOf(context),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Icon(Icons.lock_outline_rounded, size: 14, color: muted),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          OutlinedButton(
+            key: const ValueKey('item-stock-adjust'),
+            onPressed: onAdjust,
+            child: const Text('Adjust'),
+          ),
+        ],
+      ),
     );
   }
 }
