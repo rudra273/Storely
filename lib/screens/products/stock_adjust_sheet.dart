@@ -1,10 +1,10 @@
 part of '../products_screen.dart';
 
-/// Whether an adjustment adds stock to or removes stock from the shop.
+/// Whether an adjustment adds stock to or removes stock from a godown.
 enum StockAdjustDirection { add, reduce }
 
-/// Opens the Adjust Stock sheet for [product], starting on [direction].
-/// Returns true once an adjustment is saved.
+/// Opens the Add / Reduce stock sheet for [product], starting on
+/// [direction]. Returns true once the change is saved.
 Future<bool> showStockAdjustSheet(
   BuildContext context,
   Product product, {
@@ -20,9 +20,9 @@ Future<bool> showStockAdjustSheet(
   return saved == true;
 }
 
-/// Add or reduce stock by a quantity, with a reason. This is the only way
-/// to change an existing item's stock outside purchases and sales, so every
-/// change lands in the stock history with why it happened.
+/// Add or reduce an item's stock: quantity, date, godown and an optional
+/// note. This is the only way to change an existing item's stock outside
+/// purchases and sales, so every change lands in its stock history.
 class _StockAdjustSheet extends StatefulWidget {
   final Product product;
   final StockAdjustDirection direction;
@@ -37,14 +37,20 @@ class _StockAdjustSheetState extends State<_StockAdjustSheet> {
   final _qtyController = TextEditingController();
   final _noteController = TextEditingController();
   late StockAdjustDirection _direction = widget.direction;
-  late String _reason = _reasons.first;
+  DateTime _date = DateUtils.dateOnly(DateTime.now());
+  List<GodownStock> _stock = const [];
+  String? _godownUuid;
   bool _saving = false;
   String? _error;
 
   bool get _adding => _direction == StockAdjustDirection.add;
 
-  List<String> get _reasons =>
-      _adding ? StockAdjustmentReason.adding : StockAdjustmentReason.removing;
+  GodownStock? get _selected {
+    for (final entry in _stock) {
+      if (entry.godown.uuid == _godownUuid) return entry;
+    }
+    return null;
+  }
 
   /// Signed stock change, or null when the quantity is missing or zero.
   double? get _delta {
@@ -54,18 +60,45 @@ class _StockAdjustSheetState extends State<_StockAdjustSheet> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _loadGodowns();
+  }
+
+  @override
   void dispose() {
     _qtyController.dispose();
     _noteController.dispose();
     super.dispose();
   }
 
-  void _setDirection(StockAdjustDirection direction) {
-    setState(() {
-      _direction = direction;
-      if (!_reasons.contains(_reason)) _reason = _reasons.first;
-      _error = null;
-    });
+  Future<void> _loadGodowns() async {
+    try {
+      final stock = await DatabaseHelper.instance.getGodownStock(
+        widget.product.id!,
+      );
+      if (!mounted) return;
+      setState(() {
+        _stock = stock;
+        _godownUuid = stock.first.godown.uuid;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(
+        () => _error = 'Could not load godowns: ${friendlyError(error)}',
+      );
+    }
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(now.year - 5),
+      lastDate: now,
+    );
+    if (picked != null && mounted) setState(() => _date = picked);
   }
 
   Future<void> _save() async {
@@ -82,7 +115,8 @@ class _StockAdjustSheetState extends State<_StockAdjustSheet> {
       await DatabaseHelper.instance.adjustStock(
         widget.product.id!,
         delta: delta,
-        reason: _reason,
+        godownUuid: _godownUuid,
+        date: dateAtCurrentTime(_date),
         note: _noteController.text,
       );
       if (!mounted) return;
@@ -102,6 +136,7 @@ class _StockAdjustSheetState extends State<_StockAdjustSheet> {
     final delta = _delta;
     final unit = product.unit?.trim() ?? '';
     final muted = AppColors.inkMutedOf(context);
+    final selected = _selected;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.xl,
@@ -113,10 +148,10 @@ class _StockAdjustSheetState extends State<_StockAdjustSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Adjust stock', style: AppText.title),
+          Text(_adding ? 'Add stock' : 'Reduce stock', style: AppText.title),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            '${product.name} · now ${product.quantityLabel}',
+            '${product.name} · total ${product.quantityLabel}',
             style: AppText.caption.copyWith(color: muted),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -136,52 +171,70 @@ class _StockAdjustSheetState extends State<_StockAdjustSheet> {
             ],
             selected: {_direction},
             showSelectedIcon: false,
-            onSelectionChanged: (value) => _setDirection(value.single),
+            onSelectionChanged: (value) =>
+                setState(() => _direction = value.single),
           ),
           const SizedBox(height: AppSpacing.lg),
-          TextField(
-            key: const ValueKey('stock-adjust-qty'),
-            controller: _qtyController,
-            autofocus: true,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,3}')),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('stock-adjust-qty'),
+                  controller: _qtyController,
+                  autofocus: true,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d*\.?\d{0,3}'),
+                    ),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: 'Quantity',
+                    suffixText: unit,
+                    errorText: _error,
+                  ),
+                  onChanged: (_) => setState(() => _error = null),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: _DatePickerField(
+                  key: const ValueKey('stock-adjust-date'),
+                  label: 'Date',
+                  date: _date,
+                  onTap: _pickDate,
+                ),
+              ),
             ],
-            decoration: InputDecoration(
-              labelText: _adding ? 'Quantity to add' : 'Quantity to reduce',
-              suffixText: unit,
-              errorText: _error,
-            ),
-            onChanged: (_) => setState(() => _error = null),
           ),
-          if (delta != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          if (_stock.isNotEmpty)
+            _GodownDropdown(
+              key: const ValueKey('stock-adjust-godown'),
+              stock: _stock,
+              unit: unit,
+              initialValue: _godownUuid,
+              onChanged: (uuid) => setState(() => _godownUuid = uuid),
+            ),
+          if (delta != null && selected != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'New stock: ${_formatQuantityInput(product.quantity + delta)} $unit',
+              '${selected.godown.name} becomes '
+              '${_formatQuantityInput(selected.quantity + delta)} $unit',
               key: const ValueKey('stock-adjust-preview'),
               style: AppText.caption.copyWith(
-                color: product.quantity + delta < 0 ? AppColors.error : muted,
+                color: selected.quantity + delta < -stockQuantityEpsilon
+                    ? AppColors.error
+                    : muted,
               ),
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
-          Text('Reason', style: AppText.label.copyWith(color: muted)),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final reason in _reasons)
-                ChoiceChip(
-                  key: ValueKey('stock-reason-$reason'),
-                  label: Text(StockAdjustmentReason.label(reason)),
-                  selected: _reason == reason,
-                  onSelected: (_) => setState(() => _reason = reason),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
           TextField(
+            key: const ValueKey('stock-adjust-note'),
             controller: _noteController,
             textCapitalization: TextCapitalization.sentences,
             decoration: const InputDecoration(labelText: 'Note (optional)'),
@@ -189,7 +242,7 @@ class _StockAdjustSheetState extends State<_StockAdjustSheet> {
           const SizedBox(height: AppSpacing.xl),
           FilledButton(
             key: const ValueKey('stock-adjust-save'),
-            onPressed: _saving ? null : _save,
+            onPressed: _saving || _stock.isEmpty ? null : _save,
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
             ),
@@ -199,4 +252,97 @@ class _StockAdjustSheetState extends State<_StockAdjustSheet> {
       ),
     );
   }
+}
+
+/// Picks a godown, showing the item's stock in each.
+class _GodownDropdown extends StatelessWidget {
+  final List<GodownStock> stock;
+  final String unit;
+  final String? initialValue;
+  final ValueChanged<String> onChanged;
+  final String label;
+
+  const _GodownDropdown({
+    super.key,
+    required this.stock,
+    required this.unit,
+    required this.initialValue,
+    required this.onChanged,
+    this.label = 'Godown',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String>(
+      initialValue: initialValue,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: label),
+      items: [
+        for (final entry in stock)
+          DropdownMenuItem(
+            value: entry.godown.uuid,
+            child: Text(
+              '${entry.godown.name} · '
+              '${_formatQuantityInput(entry.quantity)} $unit',
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+      ],
+      onChanged: (uuid) {
+        if (uuid != null) onChanged(uuid);
+      },
+    );
+  }
+}
+
+/// Read-only date field that opens a picker.
+class _DatePickerField extends StatelessWidget {
+  final String label;
+  final DateTime date;
+  final VoidCallback onTap;
+
+  const _DatePickerField({
+    super.key,
+    required this.label,
+    required this.date,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: AppRadius.mdRadius,
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          suffixIcon: Icon(
+            Icons.calendar_month_outlined,
+            color: AppColors.inkMutedOf(context),
+          ),
+        ),
+        child: Text(
+          MaterialLocalizations.of(context).formatMediumDate(date),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppText.body.copyWith(color: AppColors.inkOf(context)),
+        ),
+      ),
+    );
+  }
+}
+
+/// [day] at the current time of day (today: now), so same-day stock entries
+/// keep the order they were made in.
+DateTime dateAtCurrentTime(DateTime day) {
+  final now = DateTime.now();
+  if (DateUtils.isSameDay(day, now)) return now;
+  return DateTime(
+    day.year,
+    day.month,
+    day.day,
+    now.hour,
+    now.minute,
+    now.second,
+  );
 }

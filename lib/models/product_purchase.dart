@@ -7,33 +7,9 @@ class StockMovementType {
   static const returnIn = 'return';
   static const voidSale = 'void';
   static const stocktake = 'stocktake';
-}
 
-/// Why a manual stock adjustment was made (stock_movements.reason).
-class StockAdjustmentReason {
-  static const damage = 'damage';
-  static const expired = 'expired';
-  static const theft = 'theft';
-  static const returnIn = 'return';
-  static const ownUse = 'own_use';
-  static const count = 'count';
-  static const other = 'other';
-
-  /// Reasons offered when adding stock.
-  static const adding = [returnIn, count, other];
-
-  /// Reasons offered when reducing stock.
-  static const removing = [damage, expired, theft, ownUse, count, other];
-
-  static String label(String? reason) => switch (reason) {
-    damage => 'Damaged',
-    expired => 'Expired',
-    theft => 'Lost / theft',
-    returnIn => 'Customer return',
-    ownUse => 'Own use',
-    count => 'Stock count corrected',
-    _ => 'Other',
-  };
+  /// One leg of a move between godowns; the item's total is unchanged.
+  static const transfer = 'transfer';
 }
 
 /// Average cost of stock after adding [added] units at [addedCost] to
@@ -70,7 +46,10 @@ class StockMovement {
   final String? importBatchKey;
   final int? importRowNumber;
   final String? notes;
-  final String? reason;
+
+  /// Godown the stock moved in or out of; null on rows from devices that
+  /// do not record godowns yet (read as the default godown).
+  final String? godownUuid;
   final String? batchNo;
   final DateTime? expiryDate;
   final String? deviceId;
@@ -96,7 +75,7 @@ class StockMovement {
     this.importBatchKey,
     this.importRowNumber,
     this.notes,
-    this.reason,
+    this.godownUuid,
     this.batchNo,
     this.expiryDate,
     this.deviceId,
@@ -125,7 +104,7 @@ class StockMovement {
       importBatchKey: map['import_batch_key'] as String?,
       importRowNumber: map['import_row_number'] as int?,
       notes: map['notes'] as String?,
-      reason: map['reason'] as String?,
+      godownUuid: map['godown_uuid'] as String?,
       batchNo: map['batch_no'] as String?,
       expiryDate: DateTime.tryParse(map['expiry_date']?.toString() ?? ''),
       deviceId: map['device_id'] as String?,

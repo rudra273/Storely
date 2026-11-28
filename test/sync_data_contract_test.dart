@@ -33,6 +33,7 @@ void main() {
         'checkout_acceptances',
         'checkout_draft_state',
         'native_billing_commands',
+        'godowns',
       },
       reason:
           'A new persistent table needs an explicit cloud or device-only classification.',
@@ -229,8 +230,30 @@ void main() {
         'created_at',
       },
     );
+    const godownFields = [
+      'id',
+      'uuid',
+      'shop_id',
+      'name',
+      'is_default',
+      'created_at',
+      'updated_at',
+      'deleted_at',
+    ];
+    expect(
+      (await db.rawQuery(
+        'PRAGMA table_info(godowns)',
+      )).map((column) => column['name']).toList(),
+      godownFields,
+    );
     final result = {
       'version': 10,
+      'local_godowns': {
+        'table': 'godowns',
+        'policy':
+            'Device-only until the Storely API stores godowns; never row-sync. Stock movements carry godown_uuid on the wire, and rows without one count towards the default godown.',
+        'fields': godownFields,
+      },
       'local_native_billing_commands': {
         'table': 'native_billing_commands',
         'policy':

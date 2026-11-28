@@ -29,6 +29,7 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
 
   late Product _product = widget.product;
   List<StockMovement> _movements = const [];
+  List<GodownStock> _godownStock = const [];
   PriceBreakdown? _pricing;
   double _lowStockThreshold = 5;
   bool _loading = true;
@@ -57,10 +58,14 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
       final movements = await db.getStockMovementsForProduct(id);
       final pricing = await db.resolveProductPrice(product);
       final lowStockThreshold = await db.getLowStockThreshold();
+      final godownStock = product.trackStock
+          ? await db.getGodownStock(id)
+          : const <GodownStock>[];
       if (!mounted) return;
       setState(() {
         _product = product;
         _movements = movements;
+        _godownStock = godownStock;
         _pricing = pricing;
         _lowStockThreshold = lowStockThreshold;
         _loading = false;
@@ -88,6 +93,33 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
     _changed = true;
     await _load();
   }
+
+  Future<void> _transfer() async {
+    final saved = await showStockTransferSheet(context, _product, _godownStock);
+    if (!saved || !mounted) return;
+    _changed = true;
+    await _load();
+  }
+
+  Future<void> _openGodowns() async {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const GodownsScreen()));
+    if (mounted) await _load();
+  }
+
+  /// Godown names for history rows; empty for a single-godown shop.
+  Map<String, String> get _godownNames => _godownStock.length < 2
+      ? const {}
+      : {
+          for (final entry in _godownStock)
+            entry.godown.uuid: entry.godown.name,
+        };
+
+  String? get _defaultGodownUuid => _godownStock
+      .where((entry) => entry.godown.isDefault)
+      .map((entry) => entry.godown.uuid)
+      .firstOrNull;
 
   Future<void> _edit() async {
     final saved = await Navigator.of(context).push<Object?>(
@@ -154,8 +186,12 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) =>
-          StockMovementHistorySheet(product: _product, movements: _movements),
+      builder: (_) => StockMovementHistorySheet(
+        product: _product,
+        movements: _movements,
+        godownNames: _godownNames,
+        defaultGodownUuid: _defaultGodownUuid,
+      ),
     );
   }
 
@@ -223,6 +259,14 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                       onAdd: () => _adjust(StockAdjustDirection.add),
                       onReduce: () => _adjust(StockAdjustDirection.reduce),
                     ),
+                  if (_product.trackStock && _godownStock.isNotEmpty)
+                    _GodownStockSection(
+                      stock: _godownStock,
+                      unit: _product.unit,
+                      canEdit: _canEdit,
+                      onTransfer: _transfer,
+                      onManage: _openGodowns,
+                    ),
                   _PricingSummary(
                     product: _product,
                     pricing: _pricing,
@@ -233,6 +277,8 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                     _RecentStockHistory(
                       product: _product,
                       movements: _movements,
+                      godownNames: _godownNames,
+                      defaultGodownUuid: _defaultGodownUuid,
                       visibleCount: _recentMovementCount,
                       onViewAll: _openFullHistory,
                     ),
@@ -524,12 +570,16 @@ class _DetailsInfo extends StatelessWidget {
 class _RecentStockHistory extends StatelessWidget {
   final Product product;
   final List<StockMovement> movements;
+  final Map<String, String> godownNames;
+  final String? defaultGodownUuid;
   final int visibleCount;
   final VoidCallback onViewAll;
 
   const _RecentStockHistory({
     required this.product,
     required this.movements,
+    required this.godownNames,
+    required this.defaultGodownUuid,
     required this.visibleCount,
     required this.onViewAll,
   });
@@ -586,8 +636,100 @@ class _RecentStockHistory extends StatelessWidget {
               _StockMovementRow(
                 movement: rows[i].movement,
                 balanceAfter: rows[i].balanceAfter,
+                godownName:
+                    godownNames[rows[i].movement.godownUuid ??
+                        defaultGodownUuid],
               ),
             ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The item's stock in each godown, with Transfer when there are two or more.
+class _GodownStockSection extends StatelessWidget {
+  final List<GodownStock> stock;
+  final String? unit;
+  final bool canEdit;
+  final VoidCallback onTransfer;
+  final VoidCallback onManage;
+
+  const _GodownStockSection({
+    required this.stock,
+    required this.unit,
+    required this.canEdit,
+    required this.onTransfer,
+    required this.onManage,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = AppColors.inkMutedOf(context);
+    final unitText = unit?.trim() ?? '';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Stock by godown',
+                  style: AppText.subtitle.copyWith(
+                    color: AppColors.inkOf(context),
+                  ),
+                ),
+              ),
+              if (canEdit && stock.length > 1)
+                TextButton.icon(
+                  key: const ValueKey('item-stock-transfer'),
+                  onPressed: onTransfer,
+                  icon: const Icon(Icons.swap_horiz_rounded),
+                  label: const Text('Transfer'),
+                ),
+              TextButton(
+                key: const ValueKey('item-godowns-manage'),
+                onPressed: onManage,
+                child: const Text('Godowns'),
+              ),
+            ],
+          ),
+          for (final entry in stock)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs + 2),
+              child: Row(
+                children: [
+                  Icon(Icons.warehouse_outlined, size: 18, color: muted),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      entry.godown.isDefault
+                          ? '${entry.godown.name} (default)'
+                          : entry.godown.name,
+                      style: AppText.body.copyWith(
+                        color: AppColors.inkOf(context),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${_formatQuantityInput(entry.quantity)} $unitText',
+                    key: ValueKey('godown-stock-${entry.godown.name}'),
+                    style: AppText.subtitle.copyWith(
+                      color: entry.quantity < -stockQuantityEpsilon
+                          ? AppColors.error
+                          : AppColors.inkOf(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );

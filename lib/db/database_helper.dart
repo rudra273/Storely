@@ -16,6 +16,7 @@ import '../models/sale_quantity.dart';
 import '../models/invoice_numbering.dart';
 import '../models/customer.dart';
 import '../models/expense.dart';
+import '../models/godown.dart';
 import '../models/held_bill.dart';
 import '../models/product.dart';
 import '../models/product_purchase.dart';
@@ -31,6 +32,7 @@ import '../models/supplier.dart';
 part 'database_schema.dart';
 part 'database_settings.dart';
 part 'database_products.dart';
+part 'database_godowns.dart';
 part 'database_purchase_documents.dart';
 part 'database_purchase_drafts.dart';
 part 'database_bills.dart';
@@ -50,6 +52,7 @@ class DatabaseHelper
     with
         DatabaseSchema,
         DatabaseSettings,
+        DatabaseGodowns,
         DatabaseProducts,
         DatabasePurchaseDocuments,
         DatabasePurchaseDrafts,

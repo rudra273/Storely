@@ -65,6 +65,10 @@ class _ItemFormScreenState extends State<ItemFormScreen>
   String _billDefaultTaxMode = PriceTaxMode.withTax;
   DateTime _asOfDate = DateUtils.dateOnly(DateTime.now());
   double _shopLowStockThreshold = 5;
+
+  /// Godowns offered for a new item's opening stock (default first).
+  List<Godown> _godowns = const [];
+  String? _openingGodownUuid;
   bool _saving = false;
   bool _dirty = false;
   bool _generating = false;
@@ -173,15 +177,18 @@ class _ItemFormScreenState extends State<ItemFormScreen>
     try {
       final settings = await db.getBillSettings();
       final threshold = await db.getLowStockThreshold();
+      final godowns = _isEditing ? const <Godown>[] : await db.getGodowns();
       if (!mounted) return;
       setState(() {
         _billDefaultTaxMode =
             PriceTaxMode.cleanOptional(settings.defaultTaxMode) ??
             PriceTaxMode.withTax;
         _shopLowStockThreshold = threshold;
+        _godowns = godowns;
+        _openingGodownUuid = godowns.firstOrNull?.uuid;
       });
     } catch (_) {
-      // Display-only defaults; the form still works with the fallbacks.
+      // Defaults only; opening stock still goes to the default godown.
     }
   }
 
@@ -205,21 +212,6 @@ class _ItemFormScreenState extends State<ItemFormScreen>
       _asOfDate = DateUtils.dateOnly(picked);
       _dirty = true;
     });
-  }
-
-  /// The opening-stock movement's timestamp: the picked day at the current
-  /// time of day, so same-day entries keep their natural order.
-  DateTime get _openingStockDate {
-    final now = DateTime.now();
-    if (DateUtils.isSameDay(_asOfDate, now)) return now;
-    return DateTime(
-      _asOfDate.year,
-      _asOfDate.month,
-      _asOfDate.day,
-      now.hour,
-      now.minute,
-      now.second,
-    );
   }
 
   Future<void> _loadDefaultGst() async {
@@ -515,7 +507,11 @@ class _ItemFormScreenState extends State<ItemFormScreen>
       } else if (widget.checkoutScope case final scope?) {
         saved = await db.insertProductForCheckout(product, scope);
       } else {
-        await db.insertProduct(product, purchaseDate: _openingStockDate);
+        await db.insertProduct(
+          product,
+          purchaseDate: dateAtCurrentTime(_asOfDate),
+          godownUuid: _openingGodownUuid,
+        );
       }
       if (!mounted) return;
       _dirty = false;
@@ -836,6 +832,28 @@ class _ItemFormScreenState extends State<ItemFormScreen>
                   ),
                 ],
               ),
+            if (_editing == null && _godowns.length > 1) ...[
+              const SizedBox(height: AppSpacing.md),
+              _LabeledField(
+                label: 'Godown',
+                child: DropdownButtonFormField<String>(
+                  key: const ValueKey('item-opening-godown'),
+                  initialValue: _openingGodownUuid,
+                  isExpanded: true,
+                  items: [
+                    for (final godown in _godowns)
+                      DropdownMenuItem(
+                        value: godown.uuid,
+                        child: Text(godown.name),
+                      ),
+                  ],
+                  onChanged: (uuid) => setState(() {
+                    _openingGodownUuid = uuid;
+                    _dirty = true;
+                  }),
+                ),
+              ),
+            ],
           ],
         ],
         const SizedBox(height: AppSpacing.lg),

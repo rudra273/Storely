@@ -2,9 +2,16 @@ part of 'database_helper.dart';
 
 mixin DatabaseProducts {
   Future<Database> get database;
+  Future<String> _defaultGodownUuid(DatabaseExecutor executor);
   Future<GlobalPricingSettings> getGlobalPricingSettings();
 
-  Future<int> insertProduct(Product product, {DateTime? purchaseDate}) async {
+  /// Saves a new item; its opening stock goes into [godownUuid] (the
+  /// default godown when null) dated [purchaseDate].
+  Future<int> insertProduct(
+    Product product, {
+    DateTime? purchaseDate,
+    String? godownUuid,
+  }) async {
     await _requireAdminMutation();
     final db = await database;
     return db.transaction((txn) async {
@@ -12,6 +19,7 @@ mixin DatabaseProducts {
         txn,
         product,
         purchaseDate: purchaseDate,
+        godownUuid: godownUuid,
       );
       notifyDatabaseChanged();
       return id;
@@ -390,7 +398,8 @@ mixin DatabaseProducts {
       );
       final count = await txn.update(
         'products',
-        productToUpdate.toMap(),
+        // Stock is the ledger's sum, changed only through stock movements.
+        productToUpdate.toMap()..remove('quantity_cache'),
         where: 'id = ?',
         whereArgs: [product.id],
       );
@@ -430,29 +439,6 @@ mixin DatabaseProducts {
             details: '${productToUpdate.name} · ${productChanges.join(', ')}',
           );
         }
-        final quantityDelta = productToUpdate.quantity - current.quantity;
-        await _insertStockMovement(
-          txn,
-          productId: product.id!,
-          productUuid: productToUpdate.uuid,
-          movementType: StockMovementType.adjustment,
-          quantityDelta: quantityDelta,
-          unitCost: productToUpdate.purchasePrice,
-          sourceType: 'manual',
-          reason: StockAdjustmentReason.count,
-          notes: 'Stock count corrected',
-        );
-        if (quantityDelta.abs() >= stockQuantityEpsilon) {
-          await _logAuditEvent(
-            txn,
-            entityType: 'stock',
-            entityUuid: productToUpdate.uuid,
-            action: AuditAction.stockAdjusted,
-            details:
-                '${productToUpdate.name}: ${quantityDelta >= 0 ? '+' : ''}${_formatDbQuantity(quantityDelta)} · Stock count corrected',
-          );
-        }
-        await _syncProductQuantityCache(txn, product.id!);
       }
       notifyDatabaseChanged();
       return count;
@@ -745,13 +731,14 @@ mixin DatabaseProducts {
     });
   }
 
-  /// Records a manual stock change with a [reason] (see
-  /// [StockAdjustmentReason]); [delta] is signed. The product's cost is
-  /// unchanged.
+  /// Adds ([delta] > 0) or reduces stock of [productId] in [godownUuid]
+  /// (the default godown when null), dated [date] (now when null). The
+  /// item's cost is unchanged.
   Future<void> adjustStock(
     int productId, {
     required double delta,
-    required String reason,
+    String? godownUuid,
+    DateTime? date,
     String? note,
     CheckoutScope? expectedScope,
   }) async {
@@ -771,7 +758,7 @@ mixin DatabaseProducts {
       if (expectedScope != null && product.shopId != expectedScope.shopId) {
         throw StateError('Product belongs to another workspace.');
       }
-      final trimmedNote = note?.trim();
+      final trimmedNote = _normaliseName(note);
       await _insertStockMovement(
         txn,
         productId: productId,
@@ -779,11 +766,9 @@ mixin DatabaseProducts {
         movementType: StockMovementType.adjustment,
         quantityDelta: delta,
         unitCost: product.purchasePrice,
-        sourceType: 'manual',
-        reason: reason,
-        notes: trimmedNote == null || trimmedNote.isEmpty
-            ? StockAdjustmentReason.label(reason)
-            : trimmedNote,
+        godownUuid: godownUuid,
+        notes: trimmedNote,
+        createdAt: date,
       );
       await _logAuditEvent(
         txn,
@@ -792,8 +777,7 @@ mixin DatabaseProducts {
         action: AuditAction.stockAdjusted,
         details: [
           '${product.name}: ${delta >= 0 ? '+' : ''}${_formatDbQuantity(delta)}',
-          StockAdjustmentReason.label(reason),
-          if (trimmedNote != null && trimmedNote.isNotEmpty) trimmedNote,
+          ?trimmedNote,
         ].join(' · '),
       );
       await txn.update(
@@ -1474,6 +1458,7 @@ mixin DatabaseProducts {
     DatabaseExecutor executor,
     Product product, {
     DateTime? purchaseDate,
+    String? godownUuid,
     String? importBatchKey,
     int? importRowNumber,
     String? purchaseDocumentUuid,
@@ -1495,6 +1480,7 @@ mixin DatabaseProducts {
         movementType: StockMovementType.purchase,
         quantityDelta: productToInsert.quantity,
         unitCost: productToInsert.purchasePrice,
+        godownUuid: godownUuid,
         sourceType: productToInsert.source == ProductSource.imported
             ? 'import'
             : 'manual',
@@ -1637,6 +1623,7 @@ mixin DatabaseProducts {
     required String movementType,
     required double quantityDelta,
     double? unitCost,
+    String? godownUuid,
     String? sourceType,
     int? supplierId,
     String? supplierUuid,
@@ -1646,7 +1633,6 @@ mixin DatabaseProducts {
     String? importBatchKey,
     int? importRowNumber,
     String? notes,
-    String? reason,
     String? batchNo,
     DateTime? expiryDate,
     DateTime? createdAt,
@@ -1667,6 +1653,7 @@ mixin DatabaseProducts {
       'movement_type': movementType,
       'quantity_delta': quantityDelta,
       'unit_cost': unitCost,
+      'godown_uuid': godownUuid ?? await _defaultGodownUuid(executor),
       'source_type': sourceType,
       'supplier_id': supplierId,
       'supplier_uuid': resolvedSupplierUuid,
@@ -1676,7 +1663,6 @@ mixin DatabaseProducts {
       'import_batch_key': importBatchKey,
       'import_row_number': importRowNumber,
       'notes': notes,
-      'reason': reason,
       'batch_no': _normaliseName(batchNo),
       'expiry_date': expiryDate == null ? null : _dateOnly(expiryDate),
       'created_at': _localIso(createdAt),

@@ -15,14 +15,22 @@ List<({StockMovement movement, double balanceAfter})> stockMovementsWithBalance(
   return rows;
 }
 
+/// Full stock history of one item, filterable by movement type.
 class StockMovementHistorySheet extends StatefulWidget {
   final Product product;
   final List<StockMovement> movements;
+
+  /// Godown names by UUID; movements without a godown show the default.
+  /// Empty hides godown names (a single-godown shop).
+  final Map<String, String> godownNames;
+  final String? defaultGodownUuid;
 
   const StockMovementHistorySheet({
     super.key,
     required this.product,
     required this.movements,
+    this.godownNames = const {},
+    this.defaultGodownUuid,
   });
 
   @override
@@ -37,7 +45,12 @@ class _StockMovementHistorySheetState extends State<StockMovementHistorySheet> {
     (null, 'All', 'stock-filter-all'),
     (StockMovementType.sale, 'Sale', 'stock-filter-sale'),
     (StockMovementType.purchase, 'Purchase', 'stock-filter-purchase'),
-    (StockMovementType.adjustment, 'Adjustment', 'stock-filter-adjustment'),
+    (
+      StockMovementType.adjustment,
+      'Added / reduced',
+      'stock-filter-adjustment',
+    ),
+    (StockMovementType.transfer, 'Transfer', 'stock-filter-transfer'),
     (StockMovementType.returnIn, 'Return', 'stock-filter-return'),
     (StockMovementType.voidSale, 'Void', 'stock-filter-void'),
   ];
@@ -50,6 +63,7 @@ class _StockMovementHistorySheetState extends State<StockMovementHistorySheet> {
         : allRows
               .where((row) => row.movement.movementType == _selectedType)
               .toList();
+    final muted = AppColors.inkMutedOf(context);
 
     return SafeArea(
       top: false,
@@ -57,41 +71,29 @@ class _StockMovementHistorySheetState extends State<StockMovementHistorySheet> {
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.82,
         ),
-        margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          AppSpacing.lg,
+          AppSpacing.xl,
+          AppSpacing.xl,
+        ),
         decoration: BoxDecoration(
           color: AppColors.surfaceOf(context),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadius.lg),
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.borderStrongOf(context),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
+            const Text('Stock history', style: AppText.title),
+            const SizedBox(height: AppSpacing.xs),
             Text(
-              'Stock History',
-              style: TextStyle(
-                color: AppColors.inkOf(context),
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-              ),
+              '${widget.product.name} · now ${widget.product.quantityLabel}',
+              style: AppText.caption.copyWith(color: muted),
             ),
-            const SizedBox(height: 4),
-            Text(
-              '${widget.product.name} • Current ${widget.product.quantityLabel}',
-              style: const TextStyle(color: AppColors.textMuted),
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -104,35 +106,36 @@ class _StockMovementHistorySheetState extends State<StockMovementHistorySheet> {
                       onSelected: (_) =>
                           setState(() => _selectedType = filter.$1),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpacing.xs + 2),
                   ],
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
             Flexible(
               child: filtered.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 24),
-                        child: Text(
-                          widget.movements.isEmpty
-                              ? 'No stock movement yet'
-                              : 'No matching stock movements',
-                          style: const TextStyle(color: AppColors.textMuted),
-                        ),
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.xxl,
+                      ),
+                      child: Text(
+                        widget.movements.isEmpty
+                            ? 'No stock changes yet'
+                            : 'No matching stock movements',
+                        textAlign: TextAlign.center,
+                        style: AppText.caption.copyWith(color: muted),
                       ),
                     )
                   : ListView.separated(
                       shrinkWrap: true,
                       itemCount: filtered.length,
-                      separatorBuilder: (_, _) => Divider(
-                        height: 1,
-                        color: AppColors.borderOf(context),
-                      ),
+                      separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (_, index) => _StockMovementRow(
                         movement: filtered[index].movement,
                         balanceAfter: filtered[index].balanceAfter,
+                        godownName: _godownName(
+                          filtered[index].movement.godownUuid,
+                        ),
                       ),
                     ),
             ),
@@ -141,20 +144,37 @@ class _StockMovementHistorySheetState extends State<StockMovementHistorySheet> {
       ),
     );
   }
+
+  String? _godownName(String? uuid) =>
+      widget.godownNames[uuid ?? widget.defaultGodownUuid];
 }
 
+/// One stock movement: what happened, when, where and the balance after.
 class _StockMovementRow extends StatelessWidget {
   final StockMovement movement;
   final double balanceAfter;
 
-  const _StockMovementRow({required this.movement, required this.balanceAfter});
+  /// Shown only when the shop has more than one godown.
+  final String? godownName;
+
+  const _StockMovementRow({
+    required this.movement,
+    required this.balanceAfter,
+    this.godownName,
+  });
 
   @override
   Widget build(BuildContext context) {
     final positive = movement.quantityDelta >= 0;
     final color = positive ? AppColors.success : AppColors.error;
+    final muted = AppColors.inkMutedOf(context);
+    final subtitle = [
+      _formatFullDate(movement.createdAt),
+      ?godownName,
+      if (movement.notes?.trim() case final note? when note.isNotEmpty) note,
+    ].join('  ·  ');
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Row(
         children: [
           Container(
@@ -162,7 +182,7 @@ class _StockMovementRow extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: AppRadius.smRadius,
             ),
             child: Icon(
               positive ? Icons.add_rounded : Icons.remove_rounded,
@@ -170,55 +190,38 @@ class _StockMovementRow extends StatelessWidget {
               size: 20,
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  movement.reason == null
-                      ? _movementLabel(movement.movementType)
-                      : StockAdjustmentReason.label(movement.reason),
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  _title,
+                  style: AppText.subtitle.copyWith(
+                    color: AppColors.inkOf(context),
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  [
-                    _formatFullDate(movement.createdAt),
-                    if (movement.sourceType != null) movement.sourceType!,
-                    if (movement.importRowNumber != null)
-                      'File row ${movement.importRowNumber}',
-                    if (movement.unitCost != null) rupees(movement.unitCost!),
-                  ].join(' • '),
-                  maxLines: 1,
+                  subtitle,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
-                    fontSize: 12,
-                  ),
+                  style: AppText.caption.copyWith(color: muted),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
                 '${positive ? '+' : ''}${_formatQuantityInput(movement.quantityDelta)}',
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 15,
-                ),
+                style: AppText.subtitle.copyWith(color: color),
               ),
               Text(
                 'Bal: ${_formatQuantityInput(balanceAfter)}',
-                style: const TextStyle(
-                  color: AppColors.textMuted,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppText.caption.copyWith(color: muted),
               ),
             ],
           ),
@@ -227,20 +230,14 @@ class _StockMovementRow extends StatelessWidget {
     );
   }
 
-  String _movementLabel(String type) {
-    switch (type) {
-      case StockMovementType.purchase:
-        return 'Purchase / Restock';
-      case StockMovementType.sale:
-        return 'Sale';
-      case StockMovementType.adjustment:
-        return 'Adjustment';
-      case StockMovementType.returnIn:
-        return 'Return';
-      case StockMovementType.voidSale:
-        return 'Bill void';
-      default:
-        return type;
-    }
-  }
+  String get _title => switch (movement.movementType) {
+    StockMovementType.purchase => 'Purchase',
+    StockMovementType.sale => 'Sale',
+    StockMovementType.returnIn => 'Return',
+    StockMovementType.voidSale => 'Bill cancelled',
+    StockMovementType.transfer =>
+      movement.quantityDelta >= 0 ? 'Transfer in' : 'Transfer out',
+    StockMovementType.stocktake => 'Stock count',
+    _ => movement.quantityDelta >= 0 ? 'Stock added' : 'Stock reduced',
+  };
 }

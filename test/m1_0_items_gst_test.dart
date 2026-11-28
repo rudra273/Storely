@@ -13,7 +13,6 @@ import 'package:storely/models/bill_totals.dart';
 import 'package:storely/models/native_sale_posting.dart';
 import 'package:storely/models/pricing.dart';
 import 'package:storely/models/product.dart';
-import 'package:storely/models/product_purchase.dart';
 import 'package:storely/screens/products_screen.dart';
 import 'package:storely/screens/scan_screen.dart';
 
@@ -790,7 +789,7 @@ void main() {
       expect(find.text('3 kg'), findsWidgets);
     });
 
-    testWidgets('Add and Reduce record adjustments with a reason', (
+    testWidgets('Add and Reduce record adjustments in a godown', (
       tester,
     ) async {
       final id = await seedRice(tester);
@@ -802,7 +801,7 @@ void main() {
         find.byKey(const ValueKey('stock-adjust-qty')),
         '10',
       );
-      expect(find.text('New stock: 13 kg'), findsOneWidget);
+      expect(find.text('Main godown becomes 13 kg'), findsOneWidget);
       await tapVisible(tester, find.byKey(const ValueKey('stock-adjust-save')));
       for (var i = 0; i < 5; i++) {
         await settleIo(tester);
@@ -815,10 +814,6 @@ void main() {
       );
 
       await tapVisible(tester, find.byKey(const ValueKey('item-stock-reduce')));
-      await tapVisible(
-        tester,
-        find.byKey(const ValueKey('stock-reason-expired')),
-      );
       await enterField(
         tester,
         find.byKey(const ValueKey('stock-adjust-qty')),
@@ -834,8 +829,8 @@ void main() {
       final movements = (await tester.runAsync(
         () => db.getStockMovementsForProduct(id),
       ))!;
-      expect(movements.first.reason, StockAdjustmentReason.expired);
       expect(movements.first.quantityDelta, -4);
+      expect(movements.first.godownUuid, isNotNull);
     });
 
     testWidgets('edit form shows stock locked and saves without changing it', (

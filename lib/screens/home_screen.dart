@@ -1396,56 +1396,14 @@ class _LowStockRow extends StatelessWidget {
         label: isOut ? 'Out' : 'Low',
         variant: isOut ? PillVariant.out : PillVariant.low,
       ),
-      onTap: () => _showQuantityDialog(context),
+      onTap: () => _addStock(context),
     );
   }
 
-  void _showQuantityDialog(BuildContext context) {
-    final qtyCtrl = TextEditingController(
-      text: product.quantity == product.quantity.toInt()
-          ? product.quantity.toInt().toString()
-          : product.quantity.toString(),
-    );
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Update Quantity'),
-        content: TextField(
-          controller: qtyCtrl,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            labelText: 'New Quantity',
-            hintText: 'Enter new quantity',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () async {
-              final newQty = double.tryParse(qtyCtrl.text);
-              if (newQty == null || newQty < 0) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Quantity must be zero or more'),
-                  ),
-                );
-                return;
-              }
-              await DatabaseHelper.instance.updateProduct(
-                product.copyWith(quantity: newQty),
-              );
-              if (ctx.mounted) Navigator.pop(ctx, true);
-            },
-            child: Text(context.l10n.save),
-          ),
-        ],
-      ),
-    ).then((updated) {
-      if (updated == true) onUpdate();
-    });
+  /// Stock changes only through the Add stock sheet, so it is recorded in
+  /// the item's stock history.
+  Future<void> _addStock(BuildContext context) async {
+    if (await showStockAdjustSheet(context, product)) onUpdate();
   }
 }
 

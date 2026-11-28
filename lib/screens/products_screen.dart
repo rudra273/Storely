@@ -9,6 +9,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 import '../db/database_helper.dart';
+import '../models/godown.dart';
 import '../models/product.dart';
 import '../models/product_purchase.dart';
 import '../models/purchase_document.dart';
@@ -38,6 +39,8 @@ part 'products/stock_adjust_sheet.dart';
 part 'products/item_form_screen.dart';
 part 'products/bulk_actions_screen.dart';
 part 'products/item_details_screen.dart';
+part 'products/stock_transfer_sheet.dart';
+part 'products/godowns_screen.dart';
 
 /// Billing reuses the full-screen item form but returns the committed
 /// UUID-bearing row.
@@ -106,7 +109,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
   bool _isLoading = true;
   final _searchCtrl = TextEditingController();
   bool _searchOpen = false;
-  bool _isUpdatingPrices = false;
   bool _isOpeningRequestedPurchaseFlow = false;
   double _lowStockThreshold = 5;
   DateTime? _selectedPurchaseDate;
@@ -154,13 +156,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   Future<void> _loadProducts() async {
     if (!mounted) return;
-    setState(() {
-      if (_allProducts.isEmpty) {
-        _isLoading = true;
-      } else {
-        _isUpdatingPrices = true;
-      }
-    });
+    // Only the first load shows a skeleton; reloads swap the list quietly.
+    if (_allProducts.isEmpty) setState(() => _isLoading = true);
     final db = DatabaseHelper.instance;
     try {
       if (widget.searchScope != null) {
@@ -211,7 +208,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
             .toSet();
         _selectedProductIds.removeWhere((id) => !productIds.contains(id));
         _isLoading = false;
-        _isUpdatingPrices = false;
       });
       _applyFilter();
       if (!_openedSearchTarget && widget.initialProductUuid != null) {
@@ -231,10 +227,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       // Never leave the screen stuck on the loading spinner: clear the loading
       // flags and surface the failure instead of swallowing it.
       if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-        _isUpdatingPrices = false;
-      });
+      setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Could not load items: $e'),
@@ -1022,6 +1015,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
       _lowStockOnly = false;
     });
     _applyFilter();
+  }
+
+  void _openGodowns() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const GodownsScreen()),
+    );
   }
 
   void _openBulkActions() {
@@ -2479,6 +2478,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   switch (action) {
                     case _ItemsMenuAction.labels:
                       _openQrSheet();
+                    case _ItemsMenuAction.godowns:
+                      _openGodowns();
                     case _ItemsMenuAction.exportExcel:
                       _exportProducts(ExportFormat.xlsx);
                     case _ItemsMenuAction.exportCsv:
@@ -2494,6 +2495,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.qr_code_2_rounded),
                       title: Text('Item labels'),
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: _ItemsMenuAction.godowns,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.warehouse_outlined),
+                      title: Text('Godowns'),
                     ),
                   ),
                   if (_allProducts.isNotEmpty) ...const [
@@ -2528,18 +2537,30 @@ class _ProductsScreenState extends State<ProductsScreen> {
             ],
           ],
         ),
-        body: _isLoading
-            ? const AppSkeletonList()
-            : _allProducts.isEmpty
-            ? _buildEmpty()
-            : _buildContent(),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-        floatingActionButton: _selectionMode || !widget.isActiveMainTab
-            ? null
-            : _ItemsBottomActions(
-                onCreate: _showQuickAdd,
-                onBulkAction: _openBulkActions,
+        // The action bar is laid over the body, not put in the floating
+        // action button slot: that slot scales and rotates its child in
+        // every time the tab opens.
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: _isLoading
+                  ? const AppSkeletonList()
+                  : _allProducts.isEmpty
+                  ? _buildEmpty()
+                  : _buildContent(),
+            ),
+            if (!_selectionMode && widget.isActiveMainTab)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: AppSpacing.lg,
+                child: _ItemsBottomActions(
+                  onCreate: _showQuickAdd,
+                  onBulkAction: _openBulkActions,
+                ),
               ),
+          ],
+        ),
       ),
     );
   }
@@ -2669,7 +2690,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
               ],
             ),
           ),
-        if (_isUpdatingPrices) const LinearProgressIndicator(minHeight: 2),
         if (_selectionMode)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -2742,4 +2762,4 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 }
 
-enum _ItemsMenuAction { labels, exportExcel, exportCsv, help }
+enum _ItemsMenuAction { labels, godowns, exportExcel, exportCsv, help }

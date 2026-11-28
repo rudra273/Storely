@@ -297,7 +297,6 @@ void main() {
       await helper.adjustStock(
         productId,
         delta: -2,
-        reason: StockAdjustmentReason.damage,
         note: 'Broken jar',
       );
       final billId = await helper.insertBill(
@@ -422,7 +421,6 @@ void main() {
           productUuid: 'prod-1',
           movementType: StockMovementType.adjustment,
           quantityDelta: -2,
-          reason: StockAdjustmentReason.damage,
           createdAt: now.subtract(const Duration(hours: 1)),
           updatedAt: now.subtract(const Duration(hours: 1)),
         ),
@@ -462,6 +460,11 @@ void main() {
       expect(find.text('Bal: 18'), findsNothing);
 
       // Filter by Return: empty state
+      // The filter row scrolls; bring Return into view first.
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('stock-filter-return')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('stock-filter-return')));
       await tester.pumpAndSettle();
       expect(find.text('No matching stock movements'), findsOneWidget);

@@ -277,6 +277,7 @@ mixin DatabaseSchema {
     await _createInvoiceSeriesTables(executor);
     await _createPaymentTables(executor);
     await _createStockMovementTables(executor);
+    await _createGodownTable(executor);
     await executor.execute('''
       CREATE TABLE IF NOT EXISTS purchase_documents(
         uuid TEXT PRIMARY KEY, shop_id TEXT NOT NULL, payload TEXT NOT NULL,
@@ -395,6 +396,27 @@ mixin DatabaseSchema {
     await _activeShopId(executor, inImplicitTransaction: true);
     await _seedPresetUnits(executor);
     await _seedDefaultInvoiceSeries(executor);
+  }
+
+  /// Places the shop keeps stock; see `DatabaseGodowns`.
+  Future<void> _createGodownTable(DatabaseExecutor executor) async {
+    await executor.execute('''
+      CREATE TABLE IF NOT EXISTS godowns(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        uuid TEXT NOT NULL UNIQUE,
+        shop_id TEXT NOT NULL,
+        name TEXT NOT NULL COLLATE NOCASE,
+        is_default INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )
+    ''');
+    await executor.execute('''
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_godowns_shop_name
+      ON godowns(shop_id, name)
+      WHERE deleted_at IS NULL
+    ''');
   }
 
   Future<void> _createShopTables(DatabaseExecutor executor) async {
@@ -911,6 +933,7 @@ mixin DatabaseSchema {
         movement_type TEXT NOT NULL,
         quantity_delta REAL NOT NULL,
         unit_cost REAL,
+        godown_uuid TEXT,
 	        source_type TEXT,
 	        supplier_id INTEGER,
 	        supplier_uuid TEXT,
