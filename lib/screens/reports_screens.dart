@@ -590,7 +590,7 @@ class StockValueScreen extends StatelessWidget {
                         ),
                         Text(
                           '${rows.length} products with nonzero stock. Cost '
-                          'includes overhead and any nonrecoverable purchase GST.',
+                          'includes any nonrecoverable purchase GST.',
                           style: AppText.caption,
                         ),
                       ],

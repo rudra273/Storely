@@ -95,7 +95,7 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
                   children: [
                     _ProfitRow('Sales (after discount)', revenue),
                     if (gst > 0) _ProfitRow('GST', gst),
-                    _ProfitRow('Cost (incl. overhead)', cost),
+                    _ProfitRow('Cost', cost),
                     const Divider(height: AppSpacing.lg),
                     _ProfitRow(
                       'Gross Profit',

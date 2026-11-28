@@ -75,7 +75,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   '• Create purchases with date and supplier, then add or import products.\n'
-                  '• Use automatic pricing from GST, overhead, and margin defaults, or direct selling price per product.\n'
+                  '• Set each item\'s own selling price, with or without tax.\n'
                   '• Generate bills with payment status, discounts, GST snapshots, and customer balances.\n'
                   '• Print or share PDF bills with optional shop logo and digital signature.\n'
                   '• Generate product QR or barcode label sheets for scanning.\n'
@@ -108,7 +108,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   '1. Complete Shop Profile and GST status.\n'
-                  '2. Set Pricing Defaults and Bill Settings.\n'
+                  '2. Set Bill Settings, and Item settings if you need them.\n'
                   '3. Add suppliers, categories, and units as needed.\n'
                   '4. Add stock through Products > New Purchase.\n'
                   '5. Create bills from Scan & Bill or Manual Bill.',

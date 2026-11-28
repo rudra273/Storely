@@ -64,7 +64,7 @@ void main() {
 
   test('local inserts and real edits are queued for upload', () async {
     final id = await db.insertProduct(
-      Product(name: 'Soap', mrp: 0, purchasePrice: 20, quantity: 5),
+      Product(name: 'Soap', sellingPrice: 23.6, purchasePrice: 20, quantity: 5),
     );
     expect(await dirty('products'), 1);
 
@@ -76,7 +76,7 @@ void main() {
 
   test('a sale does not re-queue the product (stock cache only)', () async {
     final id = await db.insertProduct(
-      Product(name: 'Soap', mrp: 0, purchasePrice: 20, quantity: 5),
+      Product(name: 'Soap', sellingPrice: 23.6, purchasePrice: 20, quantity: 5),
     );
     await markAllClean();
 
@@ -90,7 +90,7 @@ void main() {
 
   test('recording a payment queues the payment, not the bill', () async {
     final id = await db.insertProduct(
-      Product(name: 'Soap', mrp: 0, purchasePrice: 20, quantity: 5),
+      Product(name: 'Soap', sellingPrice: 23.6, purchasePrice: 20, quantity: 5),
     );
     final billId = await sell(id, paid: false);
     await markAllClean();
@@ -103,7 +103,7 @@ void main() {
 
   test('loading customers does not re-stamp customers or bills', () async {
     final id = await db.insertProduct(
-      Product(name: 'Soap', mrp: 0, purchasePrice: 20, quantity: 5),
+      Product(name: 'Soap', sellingPrice: 23.6, purchasePrice: 20, quantity: 5),
     );
     await sell(id, phone: '9876543210');
     await db.getAllCustomers();

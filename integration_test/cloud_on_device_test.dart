@@ -59,7 +59,7 @@ void main() {
 
     // A shop that already has stock on the phone before it ever goes online.
     await DatabaseHelper.instance.insertProduct(
-      Product(name: 'Device Rice', mrp: 0, purchasePrice: 100, quantity: 10),
+      Product(name: 'Device Rice', sellingPrice: 118, purchasePrice: 100, quantity: 10),
     );
 
     // Create the account; the app asks for the emailed code.

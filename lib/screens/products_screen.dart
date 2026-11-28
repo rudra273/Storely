@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 import '../db/database_helper.dart';
 import '../models/godown.dart';
+import '../models/item_settings.dart';
 import '../models/product.dart';
 import '../models/product_purchase.dart';
 import '../models/purchase_document.dart';
@@ -41,6 +42,7 @@ part 'products/bulk_actions_screen.dart';
 part 'products/item_details_screen.dart';
 part 'products/stock_transfer_sheet.dart';
 part 'products/godowns_screen.dart';
+part 'products/item_settings_screen.dart';
 
 /// Billing reuses the full-screen item form but returns the committed
 /// UUID-bearing row.
@@ -160,12 +162,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
     if (_allProducts.isEmpty) setState(() => _isLoading = true);
     final db = DatabaseHelper.instance;
     try {
-      if (widget.searchScope != null) {
-        if (!await isCurrentHomeSearchScope(widget.searchScope!)) {
-          throw StateError('Shop changed. Return to Home and search again.');
-        }
-      } else {
-        await db.refreshAllProductSellingPrices();
+      if (widget.searchScope != null &&
+          !await isCurrentHomeSearchScope(widget.searchScope!)) {
+        throw StateError('Shop changed. Return to Home and search again.');
       }
       final allProducts = widget.searchScope == null
           ? await db.getAllProducts()
@@ -397,191 +396,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
     _applyFilter();
   }
 
-  Future<void> _showBulkCategoryPicker() async {
-    final selected = await _showBulkOptionPicker(
-      title: 'Set Category',
-      options: _categories,
-      emptyLabel: 'No Category',
-      addLabel: 'Add Category',
-      onAdd: DatabaseHelper.instance.addCategoryOption,
-    );
-    if (selected == null) return;
-    await _bulkUpdateProducts(changeCategory: true, category: selected);
-  }
-
-  Future<void> _showBulkSupplierPicker() async {
-    final selected = await _showBulkOptionPicker(
-      title: 'Set Supplier',
-      options: _suppliers,
-      emptyLabel: 'No Supplier',
-      addLabel: 'Add Supplier',
-      onAdd: DatabaseHelper.instance.addSupplierOption,
-    );
-    if (selected == null) return;
-    await _bulkUpdateProducts(changeSupplier: true, supplier: selected);
-  }
-
-  Future<String?> _showBulkOptionPicker({
-    required String title,
-    required List<String> options,
-    required String emptyLabel,
-    required String addLabel,
-    required Future<void> Function(String value) onAdd,
-  }) {
-    return showModalBottomSheet<String?>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => SafeArea(
-        top: false,
-        child: Container(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(ctx).height * 0.75,
-          ),
-          margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceOf(ctx),
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.borderStrongOf(ctx),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 8),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.block_rounded),
-                title: Text(emptyLabel),
-                onTap: () => Navigator.pop(ctx, ''),
-              ),
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: options.length,
-                  itemBuilder: (_, index) {
-                    final option = options[index];
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(option, overflow: TextOverflow.ellipsis),
-                      onTap: () => Navigator.pop(ctx, option),
-                    );
-                  },
-                ),
-              ),
-              const Divider(),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.add_rounded),
-                title: Text(addLabel),
-                onTap: () async {
-                  final value = await _showAddOptionDialog(
-                    ctx,
-                    title.replaceFirst('Set ', ''),
-                  );
-                  if (value == null || !mounted || !ctx.mounted) return;
-                  await onAdd(value);
-                  if (ctx.mounted) Navigator.pop(ctx, value);
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _bulkUpdateProducts({
-    bool changeCategory = false,
-    String? category,
-    bool changeSupplier = false,
-    String? supplier,
-  }) async {
-    final selectedIds = Set<int>.from(_selectedProductIds);
-    if (selectedIds.isEmpty) return;
-
-    try {
-      for (final product in _allProducts.where(
-        (product) => product.id != null && selectedIds.contains(product.id),
-      )) {
-        await DatabaseHelper.instance.updateProduct(
-          _productWithBulkFields(
-            product,
-            changeCategory: changeCategory,
-            category: category?.isEmpty == true ? null : category,
-            changeSupplier: changeSupplier,
-            supplier: supplier?.isEmpty == true ? null : supplier,
-          ),
-          expectedUpdatedAt: product.updatedAt,
-        );
-      }
-      _clearProductSelection();
-      await _loadProducts();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Updated ${selectedIds.length} items'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } catch (e) {
-      _showImportError(e);
-    }
-  }
-
-  /// "Set GST" bulk action: one batch update of tax type, GST % and cess %
-  /// on the selected items. Issued bills keep their own GST snapshots.
-  Future<void> _showBulkGstPicker() async {
-    final selectedIds = Set<int>.from(_selectedProductIds);
-    if (selectedIds.isEmpty) return;
-    final selection = await showTaxSelectionSheet(
-      context,
-      title: 'Set GST',
-      subtitle:
-          'Applies to ${selectedIds.length} selected item${selectedIds.length == 1 ? '' : 's'}. '
-          'Bills already issued keep their GST.',
-    );
-    if (selection == null || !mounted) return;
-    try {
-      final changed = await DatabaseHelper.instance.bulkSetProductTax(
-        selectedIds,
-        taxType: selection.taxType,
-        gstPercent: selection.gstPercent,
-        cessPercent: selection.cessPercent,
-      );
-      _clearProductSelection();
-      await _loadProducts();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Set ${selection.label} on $changed item${changed == 1 ? '' : 's'}',
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } catch (e) {
-      _showImportError(e);
-    }
-  }
-
   Future<void> _deleteSelectedProducts() async {
     final selectedIds = Set<int>.from(_selectedProductIds);
     if (selectedIds.isEmpty) return;
@@ -611,38 +425,30 @@ class _ProductsScreenState extends State<ProductsScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
     try {
       for (final id in selectedIds) {
         await DatabaseHelper.instance.deleteProduct(id);
       }
-      _clearProductSelection();
-      await _loadProducts();
+    } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Deleted ${selectedIds.length} items'),
-          behavior: SnackBarBehavior.floating,
-        ),
+        SnackBar(content: Text('Could not delete: ${friendlyError(error)}')),
       );
-    } catch (e) {
-      _showImportError(e);
+      await _loadProducts();
+      return;
     }
-  }
-
-  Product _productWithBulkFields(
-    Product product, {
-    required bool changeCategory,
-    String? category,
-    required bool changeSupplier,
-    String? supplier,
-  }) {
-    return product.copyWith(
-      clearCategory: changeCategory && category == null,
-      category: changeCategory ? category : null,
-      clearSupplier: changeSupplier && supplier == null,
-      supplier: changeSupplier ? supplier : null,
+    if (!mounted) return;
+    _clearProductSelection();
+    await _loadProducts();
+    if (!mounted) return;
+    final count = selectedIds.length;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Deleted $count item${count == 1 ? '' : 's'}'),
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 
@@ -721,8 +527,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
     );
   }
 
-  void _showImportError(Object error) => _showImportErrorDialog(context, error);
-
   Future<void> _exportProducts(ExportFormat format) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -737,19 +541,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
         SnackBar(content: Text('Could not export: $error')),
       );
     }
-  }
-
-  void _openQrSheet() {
-    if (_allProducts.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Add items first!')));
-      return;
-    }
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => QrSheetScreen(products: _allProducts)),
-    );
   }
 
   Future<void> _showQuickAdd() async {
@@ -1017,10 +808,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
     _applyFilter();
   }
 
-  void _openGodowns() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const GodownsScreen()),
-    );
+  void _openItemSettings() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const ItemSettingsScreen()));
   }
 
   void _openBulkActions() {
@@ -1041,8 +832,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
           points: [
             'Search by name, item code, barcode, category, unit, supplier, or source.',
             'Use Low Stock, Category and Filter / Sort to narrow the list.',
-            'Long press items to select multiple rows for bulk category, GST, supplier, or delete actions.',
-            'Item labels opens QR or barcode sheets for printing.',
+            'Long press items to select several and delete them together.',
+            'Item settings (⚙) holds category GST, godowns, item labels and units.',
           ],
         ),
       ],
@@ -1088,7 +879,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
               catalog: catalog,
               categories: categories,
               units: units,
-              stageOnly: true,
               initialPurchaseDate: date,
               initialSupplier: supplier,
               stagedNames: names,
@@ -1100,7 +890,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   categories: categories,
                   units: units,
                   product: line.product,
-                  stageOnly: true,
                   initialPurchaseDate: date,
                   initialSupplier: supplier,
                   stagedNames: names,
@@ -1139,9 +928,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
       );
 
   // ── Purchase Line Editor ──
-  // When [stageOnly] is true, saving does NOT touch the DB; it returns a
-  // [_PurchaseDraft] for the caller (the batch staging screen) to commit later.
-  // [stagedNames] are names already in the current batch, blocked as duplicates.
+  // Saving never touches the DB: it returns a [_PurchaseDraft] for the batch
+  // staging screen to commit later. [stagedNames] are names already in the
+  // current batch, blocked as duplicates.
   static Future<_PurchaseDraft?> _showPurchaseLineEditor(
     BuildContext context, {
     required List<Product> catalog,
@@ -1150,18 +939,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
     Product? product,
     DateTime? initialPurchaseDate,
     String? initialSupplier,
-    bool stageOnly = false,
     Set<String> stagedNames = const {},
     Product? stagedRestockTarget,
   }) async {
-    final isCatalogEditing = product != null && !stageOnly;
     final isEditing = product != null;
     final db = DatabaseHelper.instance;
     final globalPricing = await db.getGlobalPricingSettings();
-    var selectedCategoryPricing = product?.category == null
-        ? null
-        : await db.getCategoryPricing(product!.category!);
+    final categoryGst = (await db.getItemSettings()).categoryGst;
     if (!context.mounted) return null;
+
+    String gstText(Product? item) =>
+        item == null || item.taxType != TaxType.taxable
+        ? ''
+        : _formatQuantityInput(item.gstPercent ?? 0);
 
     final nameCtrl = TextEditingController(text: product?.name ?? '');
     final productCodeCtrl = TextEditingController(
@@ -1172,13 +962,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final purchaseCtrl = TextEditingController(
       text: product != null ? product.purchasePrice.toString() : '',
     );
-    final manualPriceCtrl = TextEditingController(
-      text: product?.manualPrice != null
-          ? product!.manualPrice!.toStringAsFixed(2)
-          : product != null
-          ? product.mrp.toStringAsFixed(2)
-          : '',
+    final sellingPriceCtrl = TextEditingController(
+      text: product?.sellingPrice.toStringAsFixed(2) ?? '',
     );
+    final gstCtrl = TextEditingController(text: gstText(product));
     final qtyCtrl = TextEditingController(
       text: product != null ? product.quantity.toString() : '',
     );
@@ -1206,47 +993,15 @@ class _ProductsScreenState extends State<ProductsScreen> {
     String? selectedSupplier = product?.supplier ?? initialSupplier;
     String? selectedUnit = product?.unit;
     Product? selectedExistingProduct = stagedRestockTarget;
-    final lockedRestockTarget = stageOnly && stagedRestockTarget != null;
-    var purchaseDate = initialPurchaseDate ?? DateTime.now();
+    final lockedRestockTarget = stagedRestockTarget != null;
     var hideProductSuggestions = false;
-    double effectiveGst() =>
-        selectedCategoryPricing?.gstPercent ?? globalPricing.defaultGstPercent;
-    double effectiveOverhead() =>
-        selectedCategoryPricing?.overheadCost ??
-        globalPricing.defaultOverheadCost;
-    double effectiveMargin() =>
-        selectedCategoryPricing?.profitMarginPercent ??
-        globalPricing.defaultProfitMarginPercent;
-    var gstCustom = product?.gstPercent != null;
-    var overheadCustom = product?.overheadCost != null;
-    var marginCustom = product?.profitMarginPercent != null;
-
-    String sourceHint(bool custom, bool hasCategoryValue) {
-      if (custom) return 'product custom';
-      if (hasCategoryValue) return 'from category';
-      return 'global default';
-    }
-
-    final gstCtrl = TextEditingController(
-      text: (product?.gstPercent ?? effectiveGst()).toStringAsFixed(2),
-    );
-    final overheadCtrl = TextEditingController(
-      text: (product?.overheadCost ?? effectiveOverhead()).toStringAsFixed(2),
-    );
-    final marginCtrl = TextEditingController(
-      text: (product?.profitMarginPercent ?? effectiveMargin()).toStringAsFixed(
-        2,
-      ),
-    );
-    var formulaMarginText = marginCtrl.text;
-    var directPrice = product?.directPriceToggle ?? false;
+    var gstEdited = product != null;
     final formKey = GlobalKey<FormState>();
     String? nameError;
     var syncingTotals = false;
-    var syncingPrice = false;
     var hasUserEdited = false;
     var isSaving = false;
-    var priceBreakdownOpen = true;
+    final purchaseDate = initialPurchaseDate ?? DateTime.now();
 
     void markEdited() {
       hasUserEdited = true;
@@ -1286,108 +1041,33 @@ class _ProductsScreenState extends State<ProductsScreen> {
       syncingTotals = false;
     }
 
-    double marginForSellingPrice(double sellingPrice) {
-      final purchasePrice = double.tryParse(purchaseCtrl.text) ?? 0;
-      final gstPercent = double.tryParse(gstCtrl.text) ?? 0;
-      final overhead = double.tryParse(overheadCtrl.text) ?? 0;
-      final purchaseGst = globalPricing.gstRegistered
-          ? 0.0
-          : purchasePrice * gstPercent / 100;
-      final totalCost = purchasePrice + purchaseGst + overhead;
-      final preGstSelling = globalPricing.gstRegistered
-          ? sellingPrice / (1 + gstPercent / 100)
-          : sellingPrice;
-      return totalCost <= 0 ? 0 : (preGstSelling - totalCost) / totalCost * 100;
-    }
-
-    void updateMarginFromDirectPrice() {
-      if (syncingPrice || !directPrice) return;
-      final sellingPrice = double.tryParse(manualPriceCtrl.text);
-      if (sellingPrice == null || sellingPrice <= 0) return;
-      syncingPrice = true;
-      setFieldText(
-        marginCtrl,
-        marginForSellingPrice(sellingPrice).toStringAsFixed(2),
-      );
-      syncingPrice = false;
-    }
-
-    void restoreFormulaMargin() {
-      setFieldText(marginCtrl, formulaMarginText);
-    }
-
-    PriceBreakdown buildPreview() {
-      final purchasePrice = double.tryParse(purchaseCtrl.text) ?? 0;
-      final manualPrice = double.tryParse(manualPriceCtrl.text);
-      final draft = Product(
-        id: product?.id,
-        uuid: product?.uuid,
-        shopId: product?.shopId ?? '',
-        productCode: productCodeCtrl.text,
-        barcode: barcodeCtrl.text,
-        name: nameCtrl.text.trim().isEmpty ? 'Product' : nameCtrl.text.trim(),
-        hsnCode: hsnCtrl.text,
-        categoryId: product?.categoryId,
-        category: selectedCategory,
-        supplierId: product?.supplierId,
-        unitId: product?.unitId,
-        mrp: manualPrice ?? product?.mrp ?? purchasePrice,
-        purchasePrice: purchasePrice,
-        gstPercent: gstCustom ? double.tryParse(gstCtrl.text) : null,
-        overheadCost: overheadCustom
-            ? double.tryParse(overheadCtrl.text)
-            : null,
-        profitMarginPercent: marginCustom
-            ? double.tryParse(marginCtrl.text)
-            : null,
-        directPriceToggle: directPrice,
-        manualPrice: manualPrice,
-        quantity: double.tryParse(qtyCtrl.text) ?? 0,
-        unit: selectedUnit,
-        supplier: selectedSupplier,
-        source: product?.source ?? ProductSource.mobile,
-        createdAt: product?.createdAt,
-      );
-      return PricingCalculator.resolveProductPrice(
-        draft,
-        globalPricing,
-        selectedCategoryPricing,
-      );
-    }
-
-    Future<void> updateCategoryPricing(
-      String? value,
-      StateSetter setSheet,
-    ) async {
+    /// With category GST on (Item settings), a new line takes the picked
+    /// category's rate unless the GST field was already typed in.
+    Future<void> selectCategory(String? value, StateSetter setSheet) async {
       selectedCategory = value;
-      selectedCategoryPricing = value == null
-          ? null
-          : await DatabaseHelper.instance.getCategoryPricing(value);
-      if (!gstCustom) setFieldText(gstCtrl, effectiveGst().toStringAsFixed(2));
-      if (!overheadCustom) {
-        setFieldText(overheadCtrl, effectiveOverhead().toStringAsFixed(2));
-      }
-      if (!marginCustom) {
-        formulaMarginText = effectiveMargin().toStringAsFixed(2);
-        if (!directPrice) {
-          setFieldText(marginCtrl, formulaMarginText);
+      if (categoryGst && !gstEdited && value != null) {
+        final defaults = await DatabaseHelper.instance.getCategoryPricing(
+          value,
+        );
+        if (defaults?.taxType == TaxType.taxable ||
+            defaults?.gstPercent != null) {
+          setFieldText(
+            gstCtrl,
+            _formatQuantityInput(defaults!.gstPercent ?? 0),
+          );
         }
       }
-      updateMarginFromDirectPrice();
       if (context.mounted) setSheet(() {});
     }
 
     purchaseCtrl.addListener(updateTotalFromPriceAndQty);
     qtyCtrl.addListener(updateTotalFromPriceAndQty);
-    manualPriceCtrl.addListener(updateMarginFromDirectPrice);
-    updateMarginFromDirectPrice();
 
     final draft = await Navigator.of(context)
         .push<_PurchaseDraft>(
           MaterialPageRoute<_PurchaseDraft>(
             builder: (ctx) => StatefulBuilder(
               builder: (ctx, setSheet) {
-                final preview = buildPreview();
                 Future<void> requestClose() async {
                   if (isSaving) return;
                   if (!hasUserEdited) {
@@ -1427,9 +1107,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 Future<void> saveProduct() async {
                   if (isSaving) return;
                   if (!formKey.currentState!.validate()) return;
-                  final customGst = double.tryParse(gstCtrl.text);
-                  if (gstCustom &&
-                      (customGst == null || !isAllowedGstRate(customGst))) {
+                  final gstInput = gstCtrl.text.trim();
+                  final gst = gstInput.isEmpty
+                      ? null
+                      : double.tryParse(gstInput);
+                  if (gstInput.isNotEmpty &&
+                      (gst == null || !isAllowedGstRate(gst))) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
@@ -1439,197 +1122,70 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     );
                     return;
                   }
-                  setSheet(() => isSaving = true);
-                  try {
-                    final name = nameCtrl.text.trim();
-                    final restockingExisting =
-                        !isCatalogEditing && selectedExistingProduct != null;
-
-                    // In staging mode, block a name already in this batch (unless it's
-                    // the same staged item being edited).
-                    if (stageOnly && stagedNames.contains(name.toLowerCase())) {
-                      if (ctx.mounted) {
-                        setSheet(() {
-                          nameError = '"$name" is already in this batch';
-                          isSaving = false;
-                        });
-                      }
-                      return;
-                    }
-
-                    // For a normal (non-staging) save we hard-block duplicate catalog
-                    // names. In staging mode a catalog match just becomes a restock on
-                    // confirm, so we don't block it here.
-                    final unique =
-                        stageOnly ||
-                        restockingExisting ||
-                        await DatabaseHelper.instance.isNameUnique(
-                          name,
-                          excludeId: product?.id,
-                        );
-                    if (!unique) {
-                      if (ctx.mounted) {
-                        setSheet(() {
-                          nameError = '"$name" already exists';
-                          isSaving = false;
-                        });
-                      }
-                      return;
-                    }
-                    if (restockingExisting) {
-                      final existing = selectedExistingProduct!;
-                      final updated = Product(
-                        id: existing.id,
-                        uuid: existing.uuid,
-                        shopId: existing.shopId,
-                        productCode: _optionalControllerText(productCodeCtrl),
-                        barcode: _optionalControllerText(barcodeCtrl),
-                        hsnCode: _optionalControllerText(hsnCtrl),
-                        name: name,
-                        categoryId: existing.categoryId,
-                        category: selectedCategory,
-                        supplierId: existing.supplierId,
-                        supplier: selectedSupplier,
-                        unitId: existing.unitId,
-                        unit: selectedUnit,
-                        mrp: preview.sellingPrice,
-                        purchasePrice: double.parse(purchaseCtrl.text),
-                        gstPercent: gstCustom
-                            ? double.tryParse(gstCtrl.text)
-                            : null,
-                        overheadCost: overheadCustom
-                            ? double.tryParse(overheadCtrl.text)
-                            : null,
-                        profitMarginPercent: marginCustom
-                            ? double.tryParse(marginCtrl.text)
-                            : null,
-                        directPriceToggle: directPrice,
-                        manualPrice: directPrice
-                            ? double.tryParse(manualPriceCtrl.text)
-                            : null,
-                        quantity: existing.quantity,
-                        itemType: existing.itemType,
-                        taxType: existing.taxType,
-                        cessPercent: existing.cessPercent,
-                        trackStock: trackStock,
-                        reorderLevel: double.tryParse(reorderCtrl.text.trim()),
-                        printedMrp: double.tryParse(mrpCtrl.text.trim()),
-                        purchaseBatchNo: batchCtrl.text.trim().isEmpty
-                            ? null
-                            : batchCtrl.text.trim(),
-                        purchaseExpiry: expiryDate,
-                        source: existing.source,
-                        createdAt: existing.createdAt,
-                        updatedAt: existing.updatedAt,
-                      );
-                      final quantityAdded = double.parse(qtyCtrl.text);
-                      if (stageOnly) {
-                        hasUserEdited = false;
-                        if (ctx.mounted) {
-                          Navigator.pop(
-                            ctx,
-                            _PurchaseDraft(
-                              // Carry the added qty on the product so re-editing the
-                              // staged row shows it; restockProduct recomputes the
-                              // real total at commit, so this value is display-only.
-                              product: updated.copyWith(
-                                quantity: quantityAdded,
-                              ),
-                              quantityAdded: quantityAdded,
-                              restockTarget: existing,
-                            ),
-                          );
-                        }
-                        return;
-                      }
-                      await DatabaseHelper.instance.restockProduct(
-                        updated,
-                        quantityAdded: quantityAdded,
-                        purchaseDate: purchaseDate,
-                        source: ProductSource.mobile,
-                      );
-                      hasUserEdited = false;
-                      if (ctx.mounted) Navigator.pop(ctx);
-                      return;
-                    }
-                    final p = Product(
-                      id: product?.id,
-                      uuid: product?.uuid,
-                      shopId: product?.shopId ?? '',
-                      productCode: _optionalControllerText(productCodeCtrl),
-                      barcode: _optionalControllerText(barcodeCtrl),
-                      hsnCode: _optionalControllerText(hsnCtrl),
-                      name: name,
-                      categoryId: product?.categoryId,
-                      category: selectedCategory,
-                      supplierId: product?.supplierId,
-                      supplier: selectedSupplier,
-                      unitId: product?.unitId,
-                      unit: selectedUnit,
-                      mrp: preview.sellingPrice,
-                      purchasePrice: double.parse(purchaseCtrl.text),
-                      gstPercent: gstCustom
-                          ? double.tryParse(gstCtrl.text)
-                          : null,
-                      overheadCost: overheadCustom
-                          ? double.tryParse(overheadCtrl.text)
-                          : null,
-                      profitMarginPercent: marginCustom
-                          ? double.tryParse(marginCtrl.text)
-                          : null,
-                      directPriceToggle: directPrice,
-                      manualPrice: directPrice
-                          ? double.tryParse(manualPriceCtrl.text)
-                          : null,
-                      quantity: double.parse(qtyCtrl.text),
-                      itemType: product?.itemType ?? ItemType.product,
-                      taxType: product?.taxType ?? TaxType.taxable,
-                      cessPercent: product?.cessPercent ?? 0,
-                      trackStock: trackStock,
-                      reorderLevel: double.tryParse(reorderCtrl.text.trim()),
-                      printedMrp: double.tryParse(mrpCtrl.text.trim()),
-                      purchaseBatchNo: batchCtrl.text.trim().isEmpty
-                          ? null
-                          : batchCtrl.text.trim(),
-                      purchaseExpiry: expiryDate,
-                      source: product?.source ?? ProductSource.mobile,
-                      createdAt: product?.createdAt,
-                      updatedAt: product?.updatedAt,
+                  final name = nameCtrl.text.trim();
+                  // Block a name already in this batch (unless it's the same
+                  // staged item being edited). A catalog match becomes a
+                  // restock on confirm, so it is not blocked here.
+                  if (stagedNames.contains(name.toLowerCase())) {
+                    setSheet(
+                      () => nameError = '"$name" is already in this batch',
                     );
-                    if (stageOnly) {
-                      hasUserEdited = false;
-                      if (ctx.mounted) {
-                        Navigator.pop(
-                          ctx,
-                          _PurchaseDraft(
-                            product: p,
-                            quantityAdded: double.parse(qtyCtrl.text),
-                          ),
-                        );
-                      }
-                      return;
-                    }
-                    if (isEditing) {
-                      await DatabaseHelper.instance.updateProduct(
-                        p,
-                        expectedUpdatedAt: product.updatedAt,
-                      );
-                    } else {
-                      await DatabaseHelper.instance.insertProduct(
-                        p,
-                        purchaseDate: purchaseDate,
-                      );
-                    }
-                    hasUserEdited = false;
-                    if (ctx.mounted) Navigator.pop(ctx);
-                  } catch (e) {
-                    if (ctx.mounted) setSheet(() => isSaving = false);
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text(friendlyError(e))));
-                    }
+                    return;
                   }
+                  setSheet(() => isSaving = true);
+                  final existing = selectedExistingProduct;
+                  final base = existing ?? product;
+                  // A blank GST field keeps a restocked item's own tax type.
+                  final taxType = gst != null
+                      ? TaxType.taxable
+                      : existing?.taxType ?? TaxType.none;
+                  final line = Product(
+                    id: base?.id,
+                    uuid: base?.uuid,
+                    shopId: base?.shopId ?? '',
+                    productCode: _optionalControllerText(productCodeCtrl),
+                    barcode: _optionalControllerText(barcodeCtrl),
+                    hsnCode: _optionalControllerText(hsnCtrl),
+                    name: name,
+                    categoryId: base?.categoryId,
+                    category: selectedCategory,
+                    supplierId: base?.supplierId,
+                    supplier: selectedSupplier,
+                    unitId: base?.unitId,
+                    unit: selectedUnit,
+                    sellingPrice: double.parse(sellingPriceCtrl.text),
+                    purchasePrice: double.parse(purchaseCtrl.text),
+                    gstPercent: gst ?? existing?.gstPercent,
+                    quantity: double.parse(qtyCtrl.text),
+                    itemType: base?.itemType ?? ItemType.product,
+                    taxType: taxType,
+                    cessPercent: base?.cessPercent ?? 0,
+                    salesTaxMode: base?.salesTaxMode ?? PriceTaxMode.withoutTax,
+                    purchaseTaxMode:
+                        base?.purchaseTaxMode ?? PriceTaxMode.withoutTax,
+                    trackStock: trackStock,
+                    reorderLevel: double.tryParse(reorderCtrl.text.trim()),
+                    printedMrp: double.tryParse(mrpCtrl.text.trim()),
+                    purchaseBatchNo: batchCtrl.text.trim().isEmpty
+                        ? null
+                        : batchCtrl.text.trim(),
+                    purchaseExpiry: expiryDate,
+                    source: base?.source ?? ProductSource.mobile,
+                    createdAt: base?.createdAt,
+                    updatedAt: base?.updatedAt,
+                  );
+                  hasUserEdited = false;
+                  // A restock carries the added qty on the product so
+                  // re-editing the staged row shows it; the commit recomputes
+                  // the real total, so this value is display-only.
+                  Navigator.pop(
+                    ctx,
+                    _PurchaseDraft(
+                      product: line,
+                      quantityAdded: line.quantity,
+                      restockTarget: existing,
+                    ),
+                  );
                 }
 
                 return PopScope(
@@ -1781,9 +1337,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                                         .toStringAsFixed(2),
                                                   );
                                                   setFieldText(
-                                                    manualPriceCtrl,
-                                                    (match.manualPrice ??
-                                                            match.mrp)
+                                                    sellingPriceCtrl,
+                                                    match.sellingPrice
                                                         .toStringAsFixed(2),
                                                   );
                                                   setFieldText(qtyCtrl, '');
@@ -1791,35 +1346,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                                   selectedCategory =
                                                       match.category;
                                                   selectedUnit = match.unit;
-                                                  gstCustom =
-                                                      match.gstPercent != null;
-                                                  overheadCustom =
-                                                      match.overheadCost !=
-                                                      null;
-                                                  marginCustom =
-                                                      match
-                                                          .profitMarginPercent !=
-                                                      null;
+                                                  gstEdited = true;
                                                   setFieldText(
                                                     gstCtrl,
-                                                    (match.gstPercent ??
-                                                            effectiveGst())
-                                                        .toStringAsFixed(2),
+                                                    gstText(match),
                                                   );
-                                                  setFieldText(
-                                                    overheadCtrl,
-                                                    (match.overheadCost ??
-                                                            effectiveOverhead())
-                                                        .toStringAsFixed(2),
-                                                  );
-                                                  setFieldText(
-                                                    marginCtrl,
-                                                    (match.profitMarginPercent ??
-                                                            effectiveMargin())
-                                                        .toStringAsFixed(2),
-                                                  );
-                                                  directPrice =
-                                                      match.directPriceToggle;
                                                 });
                                               },
                                             ),
@@ -1937,10 +1468,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                             options: categories,
                                             onChanged: (value) {
                                               markEdited();
-                                              updateCategoryPricing(
-                                                value,
-                                                setSheet,
-                                              );
+                                              selectCategory(value, setSheet);
                                             },
                                             onAdd: () async {
                                               final value =
@@ -1961,7 +1489,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                                 categories.add(value);
                                                 categories.sort();
                                               }
-                                              await updateCategoryPricing(
+                                              await selectCategory(
                                                 value,
                                                 setSheet,
                                               );
@@ -1992,7 +1520,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                               ),
                                               onChanged: (_) {
                                                 markEdited();
-                                                updateMarginFromDirectPrice();
                                                 setSheet(() {});
                                               },
                                               validator: (value) {
@@ -2059,7 +1586,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                             mrpController: mrpCtrl,
                                             batchController: batchCtrl,
                                             expiryDate: expiryDate,
-                                            showBatch: !isCatalogEditing,
+                                            showBatch: true,
                                             onExpiryChanged: (value) {
                                               markEdited();
                                               setSheet(
@@ -2189,147 +1716,65 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       ),
                                       child: Column(
                                         children: [
-                                          _DirectPriceControl(
-                                            directPrice: directPrice,
-                                            onChanged: (value) => setSheet(() {
-                                              markEdited();
-                                              if (!directPrice) {
-                                                formulaMarginText =
-                                                    marginCtrl.text;
-                                              }
-                                              directPrice = value;
-                                              if (directPrice) {
-                                                updateMarginFromDirectPrice();
-                                              } else {
-                                                restoreFormulaMargin();
-                                              }
-                                            }),
-                                          ),
-                                          if (directPrice) ...[
-                                            const SizedBox(height: 10),
-                                            TextFormField(
-                                              controller: manualPriceCtrl,
-                                              keyboardType:
-                                                  const TextInputType.numberWithOptions(
-                                                    decimal: true,
-                                                  ),
-                                              inputFormatters: [
-                                                FilteringTextInputFormatter.allow(
-                                                  RegExp(r'^\d*\.?\d{0,2}'),
+                                          TextFormField(
+                                            key: const ValueKey(
+                                              'purchase-line-selling-price',
+                                            ),
+                                            controller: sellingPriceCtrl,
+                                            keyboardType:
+                                                const TextInputType.numberWithOptions(
+                                                  decimal: true,
                                                 ),
-                                              ],
-                                              decoration: const InputDecoration(
-                                                labelText:
-                                                    'Direct Selling Price *',
-                                                prefixText: '₹',
-                                                prefixIcon: Icon(
-                                                  Icons.sell_outlined,
-                                                  size: 18,
-                                                ),
+                                            inputFormatters: [
+                                              FilteringTextInputFormatter.allow(
+                                                RegExp(r'^\d*\.?\d{0,2}'),
                                               ),
-                                              onChanged: (_) {
-                                                markEdited();
-                                                updateMarginFromDirectPrice();
-                                                setSheet(() {});
-                                              },
-                                              validator: (value) {
-                                                final number = double.tryParse(
-                                                  value ?? '',
-                                                );
-                                                return number == null ||
-                                                        number <= 0
-                                                    ? 'Invalid'
-                                                    : null;
-                                              },
+                                            ],
+                                            decoration: const InputDecoration(
+                                              labelText: 'Selling Price *',
+                                              prefixText: '₹',
+                                              prefixIcon: Icon(
+                                                Icons.sell_outlined,
+                                                size: 18,
+                                              ),
                                             ),
-                                          ],
+                                            onChanged: (_) {
+                                              markEdited();
+                                              setSheet(() {});
+                                            },
+                                            validator: (value) {
+                                              final number = double.tryParse(
+                                                value ?? '',
+                                              );
+                                              return number == null ||
+                                                      number <= 0
+                                                  ? 'Invalid'
+                                                  : null;
+                                            },
+                                          ),
                                           const SizedBox(height: 10),
-                                          _PricingCalculationTable(
-                                            gstCtrl: gstCtrl,
-                                            overheadCtrl: overheadCtrl,
-                                            marginCtrl: marginCtrl,
-                                            directPrice: directPrice,
-                                            expanded: priceBreakdownOpen,
-                                            breakdown: preview,
-                                            gstRegistered:
-                                                globalPricing.gstRegistered,
-                                            gstSourceHint: sourceHint(
-                                              gstCustom,
-                                              selectedCategoryPricing
-                                                      ?.gstPercent !=
-                                                  null,
+                                          TextFormField(
+                                            key: const ValueKey(
+                                              'purchase-line-gst',
                                             ),
-                                            overheadSourceHint: sourceHint(
-                                              overheadCustom,
-                                              selectedCategoryPricing
-                                                      ?.overheadCost !=
-                                                  null,
-                                            ),
-                                            marginSourceHint: sourceHint(
-                                              directPrice || marginCustom,
-                                              selectedCategoryPricing
-                                                      ?.profitMarginPercent !=
-                                                  null,
-                                            ),
-                                            onGstChanged: () {
-                                              markEdited();
-                                              gstCustom = true;
-                                              updateMarginFromDirectPrice();
-                                              setSheet(() {});
-                                            },
-                                            onOverheadChanged: () {
-                                              markEdited();
-                                              overheadCustom = true;
-                                              updateMarginFromDirectPrice();
-                                              setSheet(() {});
-                                            },
-                                            onMarginChanged: () {
-                                              markEdited();
-                                              marginCustom = true;
-                                              formulaMarginText =
-                                                  marginCtrl.text;
-                                              updateMarginFromDirectPrice();
-                                              setSheet(() {});
-                                            },
-                                            onResetGst: () => setSheet(() {
-                                              markEdited();
-                                              gstCustom = false;
-                                              setFieldText(
-                                                gstCtrl,
-                                                effectiveGst().toStringAsFixed(
-                                                  2,
+                                            controller: gstCtrl,
+                                            keyboardType:
+                                                const TextInputType.numberWithOptions(
+                                                  decimal: true,
                                                 ),
-                                              );
-                                              updateMarginFromDirectPrice();
-                                            }),
-                                            onResetOverhead: () => setSheet(() {
-                                              markEdited();
-                                              overheadCustom = false;
-                                              setFieldText(
-                                                overheadCtrl,
-                                                effectiveOverhead()
-                                                    .toStringAsFixed(2),
-                                              );
-                                              updateMarginFromDirectPrice();
-                                            }),
-                                            onResetMargin: directPrice
-                                                ? null
-                                                : () => setSheet(() {
-                                                    markEdited();
-                                                    marginCustom = false;
-                                                    formulaMarginText =
-                                                        effectiveMargin()
-                                                            .toStringAsFixed(2);
-                                                    setFieldText(
-                                                      marginCtrl,
-                                                      formulaMarginText,
-                                                    );
-                                                    updateMarginFromDirectPrice();
-                                                  }),
-                                            onToggleExpanded: () => setSheet(
-                                              () => priceBreakdownOpen =
-                                                  !priceBreakdownOpen,
+                                            decoration: const InputDecoration(
+                                              labelText: 'GST %',
+                                              hintText: 'Blank = no GST',
+                                              suffixText: '%',
+                                              prefixIcon: Icon(
+                                                Icons.percent_rounded,
+                                                size: 18,
+                                              ),
                                             ),
+                                            onChanged: (_) {
+                                              markEdited();
+                                              gstEdited = true;
+                                            },
                                           ),
                                         ],
                                       ),
@@ -2341,7 +1786,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                             TestKeys.tag(
                               TestKeys.saveBtn,
                               _ProductSheetActionBar(
-                                sellingPrice: preview.sellingPrice,
+                                sellingPrice:
+                                    double.tryParse(sellingPriceCtrl.text) ?? 0,
                                 unit: selectedUnit,
                                 isEditing: isEditing,
                                 isSaving: isSaving,
@@ -2367,10 +1813,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
             productCodeCtrl.dispose();
             barcodeCtrl.dispose();
             purchaseCtrl.dispose();
-            manualPriceCtrl.dispose();
+            sellingPriceCtrl.dispose();
             gstCtrl.dispose();
-            overheadCtrl.dispose();
-            marginCtrl.dispose();
             qtyCtrl.dispose();
             reorderCtrl.dispose();
             mrpCtrl.dispose();
@@ -2470,16 +1914,18 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   _searchOpen ? Icons.close_rounded : Icons.search_rounded,
                 ),
               ),
+              IconButton(
+                key: const ValueKey('items-settings'),
+                onPressed: _openItemSettings,
+                tooltip: 'Item settings',
+                icon: const Icon(Icons.settings_outlined),
+              ),
               PopupMenuButton<_ItemsMenuAction>(
                 key: const ValueKey('items-overflow-menu'),
                 tooltip: context.l10n.more,
                 icon: const Icon(Icons.more_vert_rounded),
                 onSelected: (action) {
                   switch (action) {
-                    case _ItemsMenuAction.labels:
-                      _openQrSheet();
-                    case _ItemsMenuAction.godowns:
-                      _openGodowns();
                     case _ItemsMenuAction.exportExcel:
                       _exportProducts(ExportFormat.xlsx);
                     case _ItemsMenuAction.exportCsv:
@@ -2489,22 +1935,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   }
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(
-                    value: _ItemsMenuAction.labels,
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.qr_code_2_rounded),
-                      title: Text('Item labels'),
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: _ItemsMenuAction.godowns,
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.warehouse_outlined),
-                      title: Text('Godowns'),
-                    ),
-                  ),
                   if (_allProducts.isNotEmpty) ...const [
                     PopupMenuItem(
                       value: _ItemsMenuAction.exportExcel,
@@ -2703,9 +2133,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       .every(_selectedProductIds.contains),
               onSelectAll: _selectAllFilteredProducts,
               onClear: _clearProductSelection,
-              onSetCategory: _showBulkCategoryPicker,
-              onSetSupplier: _showBulkSupplierPicker,
-              onSetGst: _showBulkGstPicker,
               onDelete: _deleteSelectedProducts,
             ),
           ),
@@ -2762,4 +2189,4 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 }
 
-enum _ItemsMenuAction { labels, godowns, exportExcel, exportCsv, help }
+enum _ItemsMenuAction { exportExcel, exportCsv, help }

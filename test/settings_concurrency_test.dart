@@ -111,7 +111,7 @@ void main() {
       final before = await sql.query('app_settings');
       await expectLater(
         db.saveGlobalPricingSettings(
-          pricing.copyWith(defaultOverheadCost: 99),
+          pricing.copyWith(showPurchasePriceGlobally: true),
           baseline: baseline,
         ),
         throwsStateError,
@@ -124,14 +124,17 @@ void main() {
       expect((await db.getShopProfile())!.name, 'Current shop');
       final fresh = await db.captureSettingsEditBaseline();
       final saved = await db.savePricingSettingsWithBaseline(
-        pricing.copyWith(defaultOverheadCost: 2),
+        pricing.copyWith(showPurchasePriceGlobally: true),
         baseline: fresh,
       );
       await db.savePricingSettingsWithBaseline(
-        pricing.copyWith(defaultOverheadCost: 3),
+        pricing.copyWith(showPurchasePriceGlobally: false),
         baseline: saved,
       );
-      expect((await db.getGlobalPricingSettings()).defaultOverheadCost, 3);
+      expect(
+        (await db.getGlobalPricingSettings()).showPurchasePriceGlobally,
+        isFalse,
+      );
     },
   );
 

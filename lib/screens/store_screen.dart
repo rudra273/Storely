@@ -6,7 +6,6 @@ import '../db/database_helper.dart';
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 import '../models/bill_settings.dart';
-import '../models/product.dart';
 import '../models/low_stock_threshold.dart';
 import '../models/settings_search.dart';
 import '../services/home_search.dart';
@@ -36,7 +35,6 @@ part 'store/store_panels.dart';
 part 'store/cloud_setup_sheet.dart';
 part 'store/members_sheet.dart';
 part 'store/store_action_widgets.dart';
-part 'store/pricing_settings_sheets.dart';
 part 'store/profile_sheets.dart';
 part 'store/store_dialogs.dart';
 part 'store/app_settings_sheet.dart';
@@ -62,7 +60,6 @@ class _StoreScreenState extends State<StoreScreen> {
   List<String> _categories = [];
   List<String> _suppliers = [];
   List<SupplierProfile> _supplierProfiles = [];
-  List<String> _units = [];
   GlobalPricingSettings _pricingSettings = const GlobalPricingSettings();
   InvoiceSeriesSettings _invoiceSeriesSettings = const InvoiceSeriesSettings();
   double _lowStockThreshold = 5;
@@ -216,7 +213,6 @@ class _StoreScreenState extends State<StoreScreen> {
     final suppliers = supplierProfiles
         .map((supplier) => supplier.name)
         .toList();
-    final units = await db.getUnits();
     final pricingSettings = await db.getGlobalPricingSettings();
     final invoiceSeriesSettings = await db.getDefaultInvoiceSeriesSettings();
     final lowStockThreshold = await db.getLowStockThreshold();
@@ -236,7 +232,6 @@ class _StoreScreenState extends State<StoreScreen> {
       _categories = categories;
       _suppliers = suppliers;
       _supplierProfiles = supplierProfiles;
-      _units = units;
       _pricingSettings = pricingSettings;
       _invoiceSeriesSettings = invoiceSeriesSettings;
       _lowStockThreshold = lowStockThreshold;
@@ -257,7 +252,6 @@ class _StoreScreenState extends State<StoreScreen> {
             profile,
             baseline: baseline,
           );
-          await DatabaseHelper.instance.refreshAllProductSellingPrices();
         },
         profile:
             _shopProfile ??
@@ -389,29 +383,6 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
-  Future<void> _showGlobalPricingSettings() async {
-    final baseline = _settingsBaseline;
-    if (baseline == null) return;
-    final result = await showModalBottomSheet<GlobalPricingSettings>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _GlobalPricingSheet(
-        settings: _pricingSettings,
-        units: _units,
-        onSave: (settings) async {
-          await DatabaseHelper.instance.saveGlobalPricingSettings(
-            settings,
-            baseline: baseline,
-          );
-          await DatabaseHelper.instance.refreshAllProductSellingPrices();
-        },
-      ),
-    );
-    if (result == null) return;
-    await _loadStoreData();
-  }
-
   Future<void> _showBillSettings() async {
     // The full-page editor loads and saves its own data; it pops `true` when
     // changes were persisted so we just reload to reflect them here.
@@ -425,25 +396,6 @@ class _StoreScreenState extends State<StoreScreen> {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(builder: (_) => const AuditLogScreen()),
     );
-  }
-
-  Future<void> _showCategoryPricing(String name) async {
-    final current =
-        await DatabaseHelper.instance.getCategoryPricing(name) ??
-        CategoryPricingSettings(name: name);
-    if (!mounted) return;
-    final result = await showModalBottomSheet<CategoryPricingSettings>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) =>
-          _CategoryPricingSheet(settings: current, global: _pricingSettings),
-    );
-    if (result == null) return;
-    await _runStoreAction(() async {
-      await DatabaseHelper.instance.saveCategoryPricing(result);
-      await DatabaseHelper.instance.refreshAllProductSellingPrices();
-    });
   }
 
   Future<void> _showSupplierManager() async {
@@ -548,11 +500,6 @@ class _StoreScreenState extends State<StoreScreen> {
                               final name = options[index];
                               return _OptionRow(
                                 name: name,
-                                onSettings: title == 'Categories'
-                                    ? () => runAndRefresh(
-                                        () => _showCategoryPricing(name),
-                                      )
-                                    : null,
                                 onEdit: () => runAndRefresh(() => onEdit(name)),
                                 onDelete: () =>
                                     runAndRefresh(() => onDelete(name)),
@@ -659,14 +606,6 @@ class _StoreScreenState extends State<StoreScreen> {
       subtitle: _invoiceSeriesSettings.formatTemplate,
       icon: Icons.receipt_long_outlined,
       onTap: _showBillSettings,
-    ),
-    const SizedBox(height: AppSpacing.sm),
-    _StoreActionRow(
-      title: 'Pricing Defaults',
-      subtitle:
-          'GST ${_pricingSettings.defaultGstPercent.toStringAsFixed(2)}% • Margin ${_pricingSettings.defaultProfitMarginPercent.toStringAsFixed(2)}%',
-      icon: Icons.calculate_outlined,
-      onTap: _showGlobalPricingSettings,
     ),
     const SizedBox(height: AppSpacing.xl),
     const _SectionLabel(title: 'Catalog'),
@@ -816,7 +755,7 @@ class _StoreScreenState extends State<StoreScreen> {
                 points: [
                   'Fill Shop Profile first so bills show the right business details.',
                   'Add suppliers before purchases if you want supplier-wise stock history.',
-                  'Set Pricing Defaults before importing products that use automatic pricing.',
+                  'Set category GST and units in Items → Item settings.',
                 ],
               ),
               AppInfoSection(

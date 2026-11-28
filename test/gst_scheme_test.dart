@@ -99,9 +99,6 @@ void main() {
     test('older data with only gst_registered reads as regular', () async {
       await db.saveGlobalPricingSettings(
         const GlobalPricingSettings(
-          defaultGstPercent: 18,
-          defaultOverheadCost: 0,
-          defaultProfitMarginPercent: 0,
           gstRegistered: true,
         ),
       );

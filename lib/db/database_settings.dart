@@ -3,9 +3,6 @@ part of 'database_helper.dart';
 mixin DatabaseSettings {
   static const _shopNameKey = 'shop_name';
   static const _lowStockThresholdKey = 'low_stock_threshold';
-  static const _defaultGstPercentKey = 'default_gst_percent';
-  static const _defaultOverheadCostKey = 'default_overhead_cost';
-  static const _defaultProfitMarginPercentKey = 'default_profit_margin_percent';
   static const _gstRegisteredKey = 'gst_registered';
   static const _gstSchemeKey = 'gst_scheme';
   static const _showPurchasePriceGloballyKey = 'show_purchase_price_globally';
@@ -283,6 +280,34 @@ mixin DatabaseSettings {
     return saved;
   }
 
+  Future<ItemSettings> getItemSettings() async {
+    final db = await database;
+    final rows = await db.query(
+      'app_settings',
+      columns: ['key', 'value'],
+      where:
+          'shop_id = ? AND deleted_at IS NULL AND key IN '
+          '(${List.filled(ItemSettings.storageKeys.length, '?').join(', ')})',
+      whereArgs: [await _activeShopId(db), ...ItemSettings.storageKeys],
+    );
+    return ItemSettings.fromStoredValues({
+      for (final row in rows) row['key'] as String: row['value']?.toString(),
+    });
+  }
+
+  Future<void> saveItemSettings(ItemSettings settings) async {
+    await _requireAdminMutation();
+    final db = await database;
+    await db.transaction((txn) async {
+      for (final entry in settings.toStoredValues().entries) {
+        if (await _getSetting(txn, entry.key) != entry.value) {
+          await _saveSetting(txn, entry.key, entry.value);
+        }
+      }
+    });
+    notifyDatabaseChanged();
+  }
+
   Future<List<String>> getUnits() async {
     final db = await database;
     final rows = await db.query(
@@ -357,30 +382,12 @@ mixin DatabaseSettings {
         whereArgs: [await _activeShopId(txn)],
       );
       final keys = rows.map((row) => row['key']).toSet();
-      Future<void> changed(String key, Object value, Object old) async {
-        final input = settings.storedDefaults[key];
-        final changedInput =
-            input != null && input != current.storedDefaults[key];
-        if (!keys.contains(key) || value != old || changedInput) {
-          await _saveSetting(txn, key, input ?? value.toString());
+      Future<void> changed(String key, String value, String old) async {
+        if (!keys.contains(key) || value != old) {
+          await _saveSetting(txn, key, value);
         }
       }
 
-      await changed(
-        _defaultGstPercentKey,
-        settings.defaultGstPercent,
-        current.defaultGstPercent,
-      );
-      await changed(
-        _defaultOverheadCostKey,
-        settings.defaultOverheadCost,
-        current.defaultOverheadCost,
-      );
-      await changed(
-        _defaultProfitMarginPercentKey,
-        settings.defaultProfitMarginPercent,
-        current.defaultProfitMarginPercent,
-      );
       await changed(
         _gstRegisteredKey,
         settings.gstRegistered ? '1' : '0',

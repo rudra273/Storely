@@ -11,6 +11,7 @@ import 'package:storely/models/bill.dart';
 import 'package:storely/models/bill_settings.dart';
 import 'package:storely/models/bill_totals.dart';
 import 'package:storely/models/native_sale_posting.dart';
+import 'package:storely/models/item_settings.dart';
 import 'package:storely/models/pricing.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/products_screen.dart';
@@ -209,22 +210,15 @@ void main() {
     }
 
     test('pricing treats exempt items as GST-free', () async {
-      final global = await db.getGlobalPricingSettings();
       final breakdown = PricingCalculator.resolveProductPrice(
         Product(
           name: 'Milk',
           sellingPrice: 50,
-          directPriceToggle: true,
-          manualPrice: 50,
           gstPercent: 5,
           taxType: TaxType.exempt,
           quantity: 1,
         ),
-        GlobalPricingSettings(
-          defaultGstPercent: global.defaultGstPercent,
-          gstRegistered: true,
-        ),
-        null,
+        GlobalPricingSettings(gstRegistered: true),
       );
       expect(breakdown.gstPercent, 0);
       expect(breakdown.outputGstAmount, 0);
@@ -240,8 +234,6 @@ void main() {
             name: 'Repair Labour',
             itemType: ItemType.service,
             sellingPrice: 300,
-            directPriceToggle: true,
-            manualPrice: 300,
             gstPercent: 18,
             quantity: 0,
           ),
@@ -559,9 +551,59 @@ void main() {
       expect(find.text('8901234567890'), findsOneWidget);
     });
 
+    testWidgets('a new item starts with no GST and a without-tax price', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      ChoiceChip chip(String key) =>
+          tester.widget<ChoiceChip>(find.byKey(ValueKey(key)));
+      expect(chip('tax-none').selected, isTrue);
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-name')),
+        'Pen',
+      );
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-price')),
+        '10',
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('quick-add-save')));
+      final saved = (await tester.runAsync(db.getAllProducts))!.single;
+      expect(saved.taxType, TaxType.none);
+      expect(saved.salesTaxMode, PriceTaxMode.withoutTax);
+    });
+
+    testWidgets('with Category GST off, a category leaves GST as None', (
+      tester,
+    ) async {
+      await tester.runAsync(
+        () => db.saveCategoryPricing(
+          const CategoryPricingSettings(
+            name: 'Aerated Drinks',
+            taxType: TaxType.taxable,
+            gstPercent: 28,
+          ),
+        ),
+      );
+      await pumpForm(tester, categories: const ['Aerated Drinks']);
+      await tapVisible(tester, find.text('No Category'));
+      await tapVisible(tester, find.text('Aerated Drinks').last);
+      expect(
+        tester
+            .widget<ChoiceChip>(find.byKey(const ValueKey('tax-none')))
+            .selected,
+        isTrue,
+      );
+      expect(find.textContaining('From category'), findsNothing);
+    });
+
     testWidgets('picking a category fills its default GST and cess', (
       tester,
     ) async {
+      await tester.runAsync(
+        () => db.saveItemSettings(const ItemSettings(categoryGst: true)),
+      );
       await tester.runAsync(
         () => db.saveCategoryPricing(
           const CategoryPricingSettings(
@@ -647,7 +689,7 @@ void main() {
         tester,
         find.byKey(const ValueKey('item-sales-tax-mode')),
       );
-      await tapVisible(tester, find.text('Without Tax').last);
+      await tapVisible(tester, find.text('With Tax').last);
       await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
       await enterField(
         tester,
@@ -662,7 +704,7 @@ void main() {
       await tapVisible(tester, find.byKey(const ValueKey('quick-add-save')));
 
       final saved = (await tester.runAsync(db.getAllProducts))!.single;
-      expect(saved.salesTaxMode, PriceTaxMode.withoutTax);
+      expect(saved.salesTaxMode, PriceTaxMode.withTax);
       expect(saved.purchaseTaxMode, PriceTaxMode.withoutTax);
       expect(saved.description, 'Long grain');
       expect(saved.quantity, 7);
@@ -865,27 +907,19 @@ void main() {
   });
 
   group('pricing respects item price tax modes', () {
-    const global = GlobalPricingSettings(
-      defaultGstPercent: 18,
-      defaultOverheadCost: 0,
-      defaultProfitMarginPercent: 0,
-      gstRegistered: true,
-    );
+    const global = GlobalPricingSettings(gstRegistered: true);
 
     test('a without-tax sale price is the taxable value', () {
       final breakdown = PricingCalculator.resolveProductPrice(
         Product(
           name: 'Soap',
           sellingPrice: 100,
-          manualPrice: 100,
-          directPriceToggle: true,
           purchasePrice: 80,
           gstPercent: 18,
           quantity: 1,
           salesTaxMode: PriceTaxMode.withoutTax,
         ),
         global,
-        null,
       );
       expect(breakdown.preGstSellingPrice, 100);
       expect(breakdown.outputGstAmount, closeTo(18, 1e-9));
@@ -897,8 +931,6 @@ void main() {
         Product(
           name: 'Soap',
           sellingPrice: 118,
-          manualPrice: 118,
-          directPriceToggle: true,
           purchasePrice: 94.4,
           gstPercent: 18,
           quantity: 1,
@@ -906,9 +938,8 @@ void main() {
           purchaseTaxMode: PriceTaxMode.withTax,
         ),
         global,
-        null,
       );
-      expect(breakdown.landedCost, closeTo(80, 1e-9));
+      expect(breakdown.totalCost, closeTo(80, 1e-9));
       expect(breakdown.profitAmount, closeTo(20, 1e-9));
     });
   });

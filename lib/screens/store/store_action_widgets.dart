@@ -146,13 +146,11 @@ class _StoreActionRow extends StatelessWidget {
 
 class _OptionRow extends StatelessWidget {
   final String name;
-  final VoidCallback? onSettings;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _OptionRow({
     required this.name,
-    this.onSettings,
     required this.onEdit,
     required this.onDelete,
   });
@@ -178,13 +176,6 @@ class _OptionRow extends StatelessWidget {
                 style: AppText.subtitle,
               ),
             ),
-            if (onSettings != null)
-              IconButton(
-                onPressed: onSettings,
-                icon: const Icon(Icons.tune_rounded, size: 18),
-                tooltip: 'Pricing',
-                visualDensity: VisualDensity.compact,
-              ),
             IconButton(
               onPressed: onEdit,
               icon: const Icon(Icons.edit_outlined, size: 18),
@@ -199,6 +190,97 @@ class _OptionRow extends StatelessWidget {
               visualDensity: VisualDensity.compact,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StorePanel extends StatelessWidget {
+  final Widget child;
+
+  const _StorePanel({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      child: child,
+    );
+  }
+}
+
+class _PanelIcon extends StatelessWidget {
+  final IconData icon;
+
+  const _PanelIcon({required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return LeadingIconChip(icon: icon, color: AppColors.amber);
+  }
+}
+
+class _SettingsSheetFrame extends StatelessWidget {
+  final String title;
+  final Widget child;
+
+  const _SettingsSheetFrame({required this.title, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+    return SafeArea(
+      top: false,
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+        ),
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          14,
+          20,
+          MediaQuery.viewInsetsOf(context).bottom + 20,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceOf(context),
+          borderRadius: BorderRadius.circular(24),
+          border: isDark
+              ? Border.all(color: AppColors.borderOf(context))
+              : Border.all(color: Colors.transparent),
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.borderStrongOf(context),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                style: TextStyle(
+                  color: AppColors.brandOf(context),
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 16),
+              child,
+            ],
+          ),
         ),
       ),
     );

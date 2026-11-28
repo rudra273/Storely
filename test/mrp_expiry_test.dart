@@ -31,8 +31,6 @@ void main() {
       Product(
         name: 'Shampoo',
         sellingPrice: 90,
-        manualPrice: 90,
-        directPriceToggle: true,
         printedMrp: 99,
         purchasePrice: 70,
         quantity: 5,

@@ -103,8 +103,8 @@ class _BulkTip extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
-              'Tip: long-press items in the list to set category, GST or '
-              'supplier for the ones you pick.',
+              'Tip: long-press items in the list to select and delete '
+              'several at once.',
               style: AppText.caption.copyWith(color: muted),
             ),
           ),

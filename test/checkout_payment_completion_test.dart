@@ -147,8 +147,6 @@ void main() {
             name: 'Completion Rice',
             sellingPrice: price,
             purchasePrice: 80,
-            directPriceToggle: true,
-            manualPrice: price,
             quantity: 10,
           ),
         );
@@ -587,8 +585,6 @@ void main() {
               name: 'Fresh Milk',
               sellingPrice: 60,
               purchasePrice: 40,
-              directPriceToggle: true,
-              manualPrice: 60,
               quantity: 20,
             ),
           );

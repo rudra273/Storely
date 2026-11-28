@@ -68,7 +68,7 @@ void main() {
   ).sync(firstSyncMode: mode);
 
   Future<int> addProduct(String name, {double qty = 10}) => db.insertProduct(
-    Product(name: name, mrp: 0, purchasePrice: 100, quantity: qty),
+    Product(name: name, sellingPrice: 118, purchasePrice: 100, quantity: qty),
   );
 
   Future<Product> productNamed(String name) async =>

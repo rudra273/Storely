@@ -58,12 +58,7 @@ class SampleData {
   static Future<void> addProducts() async {
     final db = DatabaseHelper.instance;
     for (final product in products) {
-      await db.insertProduct(
-        product.copyWith(
-          directPriceToggle: true,
-          manualPrice: product.sellingPrice,
-        ),
-      );
+      await db.insertProduct(product);
     }
   }
 }

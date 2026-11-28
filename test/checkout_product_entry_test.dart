@@ -390,8 +390,6 @@ void main() {
             barcode: barcode,
             sellingPrice: 118,
             purchasePrice: 100,
-            directPriceToggle: true,
-            manualPrice: 118,
             quantity: 10,
           ),
         );

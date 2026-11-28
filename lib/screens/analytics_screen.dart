@@ -673,22 +673,10 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
   'new_products': (ctx, db, from, to) => _KpiTile<int>(
     title: 'New Products',
     load: () => db.kpiNewProductsAdded(),
-    builder: (v) => _KpiTile<double>(
-      title: 'Price Compliance',
-      load: () => db.kpiProductPriceCompliance(from: from, to: to),
-      builder: (pct) => KpiCardRow(
-        left: KpiCard(
-          title: 'NEW PRODUCTS ADDED',
-          value: '$v',
-          icon: Icons.add_box_rounded,
-        ),
-        right: KpiGaugeCard(
-          title: 'Direct Pricing Rate',
-          value: pct,
-          target: '< 15%',
-          higherIsBetter: false,
-        ),
-      ),
+    builder: (v) => KpiCard(
+      title: 'NEW PRODUCTS ADDED',
+      value: '$v',
+      icon: Icons.add_box_rounded,
     ),
   ),
 

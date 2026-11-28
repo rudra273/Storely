@@ -17,6 +17,7 @@ import '../models/invoice_numbering.dart';
 import '../models/customer.dart';
 import '../models/expense.dart';
 import '../models/godown.dart';
+import '../models/item_settings.dart';
 import '../models/held_bill.dart';
 import '../models/product.dart';
 import '../models/product_purchase.dart';

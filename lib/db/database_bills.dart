@@ -773,7 +773,6 @@ mixin DatabaseBills {
             taxTypeSnapshot: item.taxTypeSnapshot,
             cessPercentSnapshot: item.cessPercentSnapshot,
             cessAmountSnapshot: item.cessAmountSnapshot,
-            wasDirectPrice: item.wasDirectPrice,
             quantity: -qty,
             discountMode: item.discountMode,
             discountValue: item.discountValue,

@@ -35,10 +35,10 @@ void main() {
 
   test('v16 duplicate barcodes are cleared and uniqueness enforced', () async {
     await db.insertProduct(
-      Product(name: 'Soap A', mrp: 0, purchasePrice: 10, quantity: 1),
+      Product(name: 'Soap A', sellingPrice: 11.8, purchasePrice: 10, quantity: 1),
     );
     await db.insertProduct(
-      Product(name: 'Soap B', mrp: 0, purchasePrice: 10, quantity: 1),
+      Product(name: 'Soap B', sellingPrice: 11.8, purchasePrice: 10, quantity: 1),
     );
     await _downgradeToV16Shape(
       db,

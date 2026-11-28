@@ -56,13 +56,20 @@ class _ItemFormScreenState extends State<ItemFormScreen>
   String _itemType = ItemType.product;
   String? _category;
   String? _unit = 'pcs';
-  TaxSelection _tax = const TaxSelection();
+
+  /// New items start without GST; the shop sets a rate when it applies.
+  TaxSelection _tax = const TaxSelection(taxType: TaxType.none);
   String? _taxHint;
   bool _trackStock = true;
   bool _customLowStock = false;
-  String? _salesTaxMode;
-  String? _purchaseTaxMode;
-  String _billDefaultTaxMode = PriceTaxMode.withTax;
+
+  /// New items price both sides before tax; legacy items without a mode
+  /// keep how the calculator already read them.
+  String _salesTaxMode = PriceTaxMode.withoutTax;
+  String _purchaseTaxMode = PriceTaxMode.withoutTax;
+
+  /// When on, picking a category fills its GST (Item settings).
+  bool _categoryGst = false;
   DateTime _asOfDate = DateUtils.dateOnly(DateTime.now());
   double _shopLowStockThreshold = 5;
 
@@ -105,13 +112,11 @@ class _ItemFormScreenState extends State<ItemFormScreen>
         cessPercent: product.cessPercent,
       ).normalised();
       _customLowStock = product.reorderLevel != null;
-      _salesTaxMode = product.salesTaxMode;
-      _purchaseTaxMode = product.purchaseTaxMode;
+      _salesTaxMode = product.salesTaxMode ?? PriceTaxMode.withTax;
+      _purchaseTaxMode = product.purchaseTaxMode ?? PriceTaxMode.withoutTax;
       _descriptionController.text = product.description ?? '';
-      if (product.gstPercent == null) _loadInheritedGst(product);
     } else {
       _codeController.text = widget.initialBarcode ?? '';
-      _loadDefaultGst();
     }
     _loadShopDefaults();
     _snapshotTexts();
@@ -170,20 +175,18 @@ class _ItemFormScreenState extends State<ItemFormScreen>
     if (!_tabs.indexIsChanging && mounted) setState(() {});
   }
 
-  /// The bill's default tax mode (what a price means when the item does not
-  /// say) and the shop's low-stock threshold, for display only.
+  /// Low-stock threshold (display only), opening godowns and whether
+  /// categories fill GST.
   Future<void> _loadShopDefaults() async {
     final db = DatabaseHelper.instance;
     try {
-      final settings = await db.getBillSettings();
       final threshold = await db.getLowStockThreshold();
+      final itemSettings = await db.getItemSettings();
       final godowns = _isEditing ? const <Godown>[] : await db.getGodowns();
       if (!mounted) return;
       setState(() {
-        _billDefaultTaxMode =
-            PriceTaxMode.cleanOptional(settings.defaultTaxMode) ??
-            PriceTaxMode.withTax;
         _shopLowStockThreshold = threshold;
+        _categoryGst = itemSettings.categoryGst;
         _godowns = godowns;
         _openingGodownUuid = godowns.firstOrNull?.uuid;
       });
@@ -191,13 +194,6 @@ class _ItemFormScreenState extends State<ItemFormScreen>
       // Defaults only; opening stock still goes to the default godown.
     }
   }
-
-  /// Shown sales price mode: the item's own, else the bill default.
-  String get _effectiveSalesTaxMode => _salesTaxMode ?? _billDefaultTaxMode;
-
-  /// Purchase prices are usually entered before GST (input credit).
-  String get _effectivePurchaseTaxMode =>
-      _purchaseTaxMode ?? PriceTaxMode.withoutTax;
 
   Future<void> _pickAsOfDate() async {
     final now = DateTime.now();
@@ -214,34 +210,12 @@ class _ItemFormScreenState extends State<ItemFormScreen>
     });
   }
 
-  Future<void> _loadDefaultGst() async {
-    final global = await DatabaseHelper.instance.getGlobalPricingSettings();
-    if (!mounted || _dirty || _category != null) return;
-    setState(() => _tax = TaxSelection(gstPercent: global.defaultGstPercent));
-  }
-
-  /// Items saved before M1.0 may inherit GST from their category or the shop
-  /// default; show the effective rate.
-  Future<void> _loadInheritedGst(Product product) async {
-    final db = DatabaseHelper.instance;
-    final global = await db.getGlobalPricingSettings();
-    final category = product.category == null
-        ? null
-        : await db.getCategoryPricing(product.category!);
-    if (!mounted || !_tax.isTaxable) return;
-    setState(() {
-      _tax = _tax.copyWith(
-        gstPercent: category?.gstPercent ?? global.defaultGstPercent,
-      );
-    });
-  }
-
   Future<void> _selectCategory(String? value) async {
     setState(() {
       _category = value;
       _dirty = true;
     });
-    if (value == null || _isEditing) return;
+    if (value == null || _isEditing || !_categoryGst) return;
     final defaults = await DatabaseHelper.instance.getCategoryPricing(value);
     if (!mounted || _category != value) return;
     if (defaults == null || !defaults.hasTaxDefault) {
@@ -413,8 +387,6 @@ class _ItemFormScreenState extends State<ItemFormScreen>
         itemType: _itemType,
         category: _category,
         sellingPrice: price,
-        manualPrice: price,
-        directPriceToggle: true,
         // Without a cost, profit shows as zero rather than as 100%.
         purchasePrice: cost ?? price,
         taxType: tax.taxType,
@@ -429,12 +401,11 @@ class _ItemFormScreenState extends State<ItemFormScreen>
         barcode: _optionalControllerText(_codeController),
         productCode: _optionalControllerText(_skuController),
         hsnCode: _optionalControllerText(_hsnController),
-        salesTaxMode: _effectiveSalesTaxMode,
-        purchaseTaxMode: _effectivePurchaseTaxMode,
+        salesTaxMode: _salesTaxMode,
+        purchaseTaxMode: _purchaseTaxMode,
         description: description,
       );
     }
-    final priceChanged = (price - existing.sellingPrice).abs() > 0.004;
     final code = _optionalControllerText(_codeController);
     final sku = _optionalControllerText(_skuController);
     final hsn = _optionalControllerText(_hsnController);
@@ -446,11 +417,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
       category: _category,
       clearUnit: _unit == null,
       unit: _unit,
-      // A new selling price becomes the item's direct price; an untouched
-      // one keeps the item's pricing rule (formula or direct).
-      directPriceToggle: priceChanged ? true : null,
-      manualPrice: priceChanged ? price : null,
-      sellingPrice: priceChanged ? price : null,
+      sellingPrice: price,
       purchasePrice: cost ?? existing.purchasePrice,
       taxType: tax.taxType,
       gstPercent: tax.gstPercent,
@@ -465,7 +432,6 @@ class _ItemFormScreenState extends State<ItemFormScreen>
       productCode: sku,
       clearHsnCode: hsn == null,
       hsnCode: hsn,
-      // Untouched legacy items keep following the bill's tax mode.
       salesTaxMode: _salesTaxMode,
       purchaseTaxMode: _purchaseTaxMode,
       clearDescription: description == null,
@@ -729,7 +695,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
           modeKey: const ValueKey('item-sales-tax-mode'),
           label: _isEditing ? 'Sales Price' : 'Sales Price *',
           controller: _priceController,
-          taxMode: _effectiveSalesTaxMode,
+          taxMode: _salesTaxMode,
           validator: _price,
           onTaxModeChanged: (mode) => setState(() {
             _salesTaxMode = mode;
@@ -743,7 +709,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
           label: 'Purchase Price',
           hint: context.l10n.optional,
           controller: _costController,
-          taxMode: _effectivePurchaseTaxMode,
+          taxMode: _purchaseTaxMode,
           validator: _optionalNumber,
           onTaxModeChanged: (mode) => setState(() {
             _purchaseTaxMode = mode;

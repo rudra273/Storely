@@ -129,10 +129,6 @@ class Product {
   final double sellingPrice;
   final double purchasePrice;
   final double? gstPercent;
-  final double? overheadCost;
-  final double? profitMarginPercent;
-  final bool directPriceToggle;
-  final double? manualPrice;
   final double quantity;
 
   /// [ItemType.product] or [ItemType.service]. Services never track stock.
@@ -196,10 +192,6 @@ class Product {
     double? sellingPrice,
     double? purchasePrice,
     this.gstPercent,
-    this.overheadCost,
-    this.profitMarginPercent,
-    this.directPriceToggle = false,
-    this.manualPrice,
     required num quantity,
     String itemType = ItemType.product,
     String taxType = TaxType.taxable,
@@ -297,10 +289,6 @@ class Product {
     'selling_price': sellingPrice,
     'purchase_price': purchasePrice,
     'gst_percent': gstPercent,
-    'overhead_cost': overheadCost,
-    'profit_margin_percent': profitMarginPercent,
-    'direct_price_toggle': directPriceToggle ? 1 : 0,
-    'manual_price': manualPrice,
     'quantity_cache': quantity,
     'item_type': itemType,
     'tax_type': taxType,
@@ -347,10 +335,6 @@ class Product {
         (map['mrp'] as num?)?.toDouble() ??
         0,
     gstPercent: (map['gst_percent'] as num?)?.toDouble(),
-    overheadCost: (map['overhead_cost'] as num?)?.toDouble(),
-    profitMarginPercent: (map['profit_margin_percent'] as num?)?.toDouble(),
-    directPriceToggle: (map['direct_price_toggle'] as int? ?? 0) == 1,
-    manualPrice: (map['manual_price'] as num?)?.toDouble(),
     quantity:
         (map['quantity_cache'] as num?)?.toDouble() ??
         (map['quantity'] as num?)?.toDouble() ??
@@ -376,29 +360,6 @@ class Product {
         ? null
         : DateTime.tryParse(map['deleted_at'] as String),
   );
-
-  /// This existing product restocked from an import file [row]. Only what
-  /// the file provides is overwritten, so columns the file lacks (HSN, GST %,
-  /// barcode, category, pricing rules...) are kept instead of wiped.
-  Product withImportRow(Product row, {required bool applySupplier}) {
-    final sellingPrice = row.manualPrice;
-    return copyWith(
-      purchasePrice: row.purchasePrice,
-      productCode: row.productCode,
-      barcode: row.barcode,
-      category: row.category,
-      unit: row.unit,
-      hsnCode: row.hsnCode,
-      gstPercent: row.gstPercent,
-      reorderLevel: row.reorderLevel,
-      printedMrp: row.printedMrp,
-      supplier: applySupplier ? row.supplier : null,
-      directPriceToggle: sellingPrice == null ? null : true,
-      manualPrice: sellingPrice,
-      sellingPrice: sellingPrice,
-      source: ProductSource.imported,
-    );
-  }
 
   Product copyWith({
     int? id,
@@ -427,13 +388,6 @@ class Product {
     double? purchasePrice,
     bool clearGstPercent = false,
     double? gstPercent,
-    bool clearOverheadCost = false,
-    double? overheadCost,
-    bool clearProfitMarginPercent = false,
-    double? profitMarginPercent,
-    bool? directPriceToggle,
-    bool clearManualPrice = false,
-    double? manualPrice,
     num? quantity,
     String? itemType,
     String? taxType,
@@ -481,12 +435,6 @@ class Product {
     sellingPrice: sellingPrice ?? mrp ?? this.sellingPrice,
     purchasePrice: purchasePrice ?? this.purchasePrice,
     gstPercent: clearGstPercent ? null : gstPercent ?? this.gstPercent,
-    overheadCost: clearOverheadCost ? null : overheadCost ?? this.overheadCost,
-    profitMarginPercent: clearProfitMarginPercent
-        ? null
-        : profitMarginPercent ?? this.profitMarginPercent,
-    directPriceToggle: directPriceToggle ?? this.directPriceToggle,
-    manualPrice: clearManualPrice ? null : manualPrice ?? this.manualPrice,
     quantity: quantity ?? this.quantity,
     itemType: itemType ?? this.itemType,
     taxType: taxType ?? this.taxType,

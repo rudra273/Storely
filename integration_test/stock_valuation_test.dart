@@ -26,9 +26,6 @@ void main() {
         );
         await db.saveGlobalPricingSettings(
           GlobalPricingSettings(
-            defaultGstPercent: 18,
-            defaultOverheadCost: 5,
-            defaultProfitMarginPercent: 0,
             gstRegistered: scheme == GstScheme.regular,
           ),
         );
@@ -40,8 +37,6 @@ void main() {
           name: 'Valuation Rice',
           purchasePrice: 100,
           quantity: 10,
-          directPriceToggle: true,
-          manualPrice: 140,
         ),
       );
 

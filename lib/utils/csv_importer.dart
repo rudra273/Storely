@@ -289,10 +289,9 @@ class CsvImporter {
         category: _getString(row, mapping['category']),
         hsnCode: hsn,
         gstPercent: gstPercent,
-        sellingPrice: sellingPrice ?? 0,
+        // Without a selling price column the item sells at cost until edited.
+        sellingPrice: sellingPrice ?? purchasePrice ?? 0,
         purchasePrice: purchasePrice ?? 0,
-        directPriceToggle: sellingPrice != null,
-        manualPrice: sellingPrice,
         quantity: quantity ?? 0,
         reorderLevel: reorderLevel,
         printedMrp: printedMrp,

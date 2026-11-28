@@ -60,7 +60,7 @@ void main() {
         await db.insertProduct(
           Product(
             name: 'Offline Rice',
-            mrp: 0,
+            sellingPrice: 118,
             purchasePrice: 100,
             quantity: 10,
           ),

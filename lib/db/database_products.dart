@@ -1018,59 +1018,11 @@ mixin DatabaseProducts {
     await _softDeleteNameOption(db, 'suppliers', name);
   }
 
-  Future<PriceBreakdown> resolveProductPrice(Product product) async {
-    final db = await database;
-    final global = await getGlobalPricingSettings();
-    final category = product.category == null
-        ? null
-        : await _getCategoryPricing(db, product.category!);
-    return _resolveProductPrice(product, global, category);
-  }
-
-  Future<int> refreshAllProductSellingPrices() async {
-    // Runs implicitly on every product-screen load. It is an admin-only write,
-    // but staff (and a signed-in user whose role hasn't resolved yet) must still
-    // be able to VIEW products — they see the already-stored selling prices. So
-    // we skip the recompute for non-admins rather than throwing and stranding
-    // the screen's loading spinner.
-    if (!_canMutateAsAdmin()) return 0;
-    final db = await database;
-    final global = await getGlobalPricingSettings();
-    final productMaps = await _queryProducts(db);
-    final categoryRows = await db.query(
-      'categories',
-      where: 'deleted_at IS NULL',
-    );
-    final categories = {
-      for (final row in categoryRows)
-        (row['name'] as String).toLowerCase(): CategoryPricingSettings.fromMap(
-          row,
-        ),
-    };
-
-    var updated = 0;
-    await db.transaction((txn) async {
-      for (final map in productMaps) {
-        final product = Product.fromMap(map);
-        final category = product.category == null
-            ? null
-            : categories[product.category!.toLowerCase()];
-        final breakdown = _resolveProductPrice(product, global, category);
-        if ((product.sellingPrice - breakdown.sellingPrice).abs() < 0.005) {
-          continue;
-        }
-        await txn.update(
-          'products',
-          // Display price derived from pricing rules; every device computes it.
-          {'selling_price': breakdown.sellingPrice},
-          where: 'id = ?',
-          whereArgs: [product.id],
-        );
-        updated++;
-      }
-    });
-    return updated;
-  }
+  Future<PriceBreakdown> resolveProductPrice(Product product) async =>
+      PricingCalculator.resolveProductPrice(
+        product,
+        await getGlobalPricingSettings(),
+      );
 
   Future<Product?> getProductById(int id) async {
     final db = await database;
@@ -1170,7 +1122,6 @@ mixin DatabaseProducts {
       taxableValueSnapshot: breakdown.preGstSellingPrice,
       cgstAmountSnapshot: breakdown.gstRegistered ? outputGst / 2 : 0,
       sgstAmountSnapshot: breakdown.gstRegistered ? outputGst / 2 : 0,
-      wasDirectPrice: breakdown.wasDirectPrice,
       // The item's own "With Tax / Without Tax" price setting becomes this
       // line's tax mode; null keeps following the bill's tax mode.
       taxMode: product.salesTaxMode,
@@ -1589,12 +1540,8 @@ mixin DatabaseProducts {
     final unitId = product.unit == null
         ? product.unitId
         : await _ensureUnit(executor, product.unit!);
-    final globalPricing = await _getGlobalPricingSettingsFromExecutor(executor);
-    final categoryPricing = product.category == null
-        ? null
-        : await _getCategoryPricing(executor, product.category!);
     final taxable = product.taxType == TaxType.taxable;
-    final pricedProduct = product.copyWith(
+    return product.copyWith(
       // Exempt / non-GST items store GST 0% and cess 0% (API contract).
       gstPercent: taxable ? null : 0,
       cessPercent: taxable ? null : 0,
@@ -1608,12 +1555,6 @@ mixin DatabaseProducts {
       createdAt: product.createdAt,
       updatedAt: now,
     );
-    final breakdown = _resolveProductPrice(
-      pricedProduct,
-      globalPricing,
-      categoryPricing,
-    );
-    return pricedProduct.copyWith(sellingPrice: breakdown.sellingPrice);
   }
 
   Future<void> _insertStockMovement(
@@ -1826,14 +1767,6 @@ Future<GlobalPricingSettings> _getGlobalPricingSettingsFromExecutor(
     for (final row in rows) row['key'] as String: row['value']?.toString(),
   };
   return GlobalPricingSettings.fromStoredValues(values);
-}
-
-PriceBreakdown _resolveProductPrice(
-  Product product,
-  GlobalPricingSettings global,
-  CategoryPricingSettings? category,
-) {
-  return PricingCalculator.resolveProductPrice(product, global, category);
 }
 
 Future<List<String>> _getNames(DatabaseExecutor executor, String table) async {

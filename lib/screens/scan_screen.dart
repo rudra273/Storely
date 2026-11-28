@@ -861,7 +861,6 @@ class _ScanScreenState extends State<ScanScreen> {
       taxTypeSnapshot: item.taxTypeSnapshot,
       cessPercentSnapshot: item.cessPercentSnapshot,
       cessAmountSnapshot: item.cessAmountSnapshot,
-      wasDirectPrice: item.wasDirectPrice,
       quantity: item.quantity,
       discountMode: item.discountMode,
       discountValue: item.discountValue,

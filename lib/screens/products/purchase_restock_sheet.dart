@@ -214,10 +214,8 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     Text('Current stock: ${widget.product.quantityLabel}'),
-                    Text(
-                      widget.product.directPriceToggle
-                          ? 'Selling price and item settings stay unchanged.'
-                          : 'Pricing rules stay unchanged. Automatic selling prices may update with stock cost.',
+                    const Text(
+                      'Selling price and item settings stay unchanged.',
                     ),
                     const SizedBox(height: 16),
                     TextFormField(

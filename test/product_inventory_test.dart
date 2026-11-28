@@ -458,7 +458,7 @@ void main() {
     final rows = [
       Product(
         name: 'Atta 5kg',
-        mrp: 0,
+        sellingPrice: 271.4,
         purchasePrice: 230,
         quantity: 4,
         source: ProductSource.imported,

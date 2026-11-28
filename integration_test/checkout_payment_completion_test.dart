@@ -32,8 +32,6 @@ void main() {
             name: 'Completion Tea',
             sellingPrice: 118,
             purchasePrice: 80,
-            directPriceToggle: true,
-            manualPrice: 118,
             quantity: 10,
           ),
         );
