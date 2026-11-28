@@ -124,8 +124,6 @@ void main() {
           quantity: 5,
           sellingPrice: 20,
           purchasePrice: 4,
-          directPriceToggle: true,
-          manualPrice: 20,
           unit: 'kg',
           barcode: 'old',
         ),
@@ -139,7 +137,6 @@ void main() {
       await db.updateProduct(
         original.copyWith(
           sellingPrice: 35,
-          manualPrice: 35,
           barcode: 'updated',
           reorderLevel: 7,
         ),
@@ -148,7 +145,6 @@ void main() {
       final now = (await db.getAllProducts()).single;
       expect(now.quantity, 7.125);
       expect(now.sellingPrice, 35);
-      expect(now.manualPrice, 35);
       expect(now.barcode, 'updated');
       expect(now.reorderLevel, 7);
       expect(

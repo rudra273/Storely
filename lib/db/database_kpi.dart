@@ -571,19 +571,6 @@ mixin DatabaseKpi {
     return (r.first['cnt'] as num?)?.toInt() ?? 0;
   }
 
-  Future<double> kpiProductPriceCompliance({String? from, String? to}) async {
-    final db = await database;
-    final where = _dateWhere('bi.created_at', from, to);
-    final r = await db.rawQuery('''
-      SELECT ROUND(
-        CAST(SUM(CASE WHEN bi.was_direct_price = 1 THEN 1 ELSE 0 END) AS REAL)
-        / NULLIF(COUNT(*), 0) * 100, 2) AS v
-      FROM bill_items bi
-      WHERE bi.deleted_at IS NULL $where
-    ''');
-    return (r.first['v'] as num?)?.toDouble() ?? 0;
-  }
-
   // ──────────────────────────────────────────
   // ⚙ OPERATIONS
   // ──────────────────────────────────────────

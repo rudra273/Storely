@@ -6,7 +6,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/models/product.dart';
-import 'package:storely/models/product_purchase.dart';
 import 'package:storely/utils/csv_importer.dart';
 
 void main() {
@@ -32,8 +31,6 @@ void main() {
       Product(
         name: 'Shampoo',
         sellingPrice: 90,
-        manualPrice: 90,
-        directPriceToggle: true,
         printedMrp: 99,
         purchasePrice: 70,
         quantity: 5,
@@ -96,7 +93,7 @@ void main() {
       expect(batches.first.isExpired(now), isTrue);
 
       // Sell 15: the oldest batch (B1) is assumed sold, half of B2 left.
-      await db.adjustStock(id, delta: -15, reason: StockAdjustmentReason.count);
+      await db.adjustStock(id, delta: -15);
       batches = await db.expiringStock(days: 30);
       expect(batches.single.batchNo, 'B2');
       expect(batches.single.quantity, 5);
@@ -105,7 +102,6 @@ void main() {
       await db.adjustStock(
         id,
         delta: -batches.single.quantity,
-        reason: StockAdjustmentReason.expired,
       );
       expect(await db.expiringStock(days: 30), isEmpty);
       milk = (await db.getProductById(id))!;

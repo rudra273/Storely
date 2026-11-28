@@ -37,11 +37,7 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await settleIo(tester);
 }
 
-Future<void> enterField(
-  WidgetTester tester,
-  Finder finder,
-  String text,
-) async {
+Future<void> enterField(WidgetTester tester, Finder finder, String text) async {
   await tester.ensureVisible(finder);
   await tester.tap(finder);
   await tester.pump();
@@ -394,8 +390,6 @@ void main() {
             barcode: barcode,
             sellingPrice: 118,
             purchasePrice: 100,
-            directPriceToggle: true,
-            manualPrice: 118,
             quantity: 10,
           ),
         );
@@ -436,7 +430,10 @@ void main() {
     }
 
     Future<void> saveRawCheckoutEntries(WidgetTester tester) async {
-      await tapVisible(tester, find.bySemanticsIdentifier(TestKeys.scanBillBtn));
+      await tapVisible(
+        tester,
+        find.bySemanticsIdentifier(TestKeys.scanBillBtn),
+      );
       await enterField(
         tester,
         find.byKey(const ValueKey('checkout-customer')),
@@ -470,12 +467,16 @@ void main() {
           tester,
           find.byKey(const ValueKey('checkout-create-product')),
         );
+        await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
         expect(
           fieldText(tester, find.byKey(const ValueKey('quick-add-barcode'))),
           'MISSING-CANCEL-101',
         );
 
-        await tapVisible(tester, find.byKey(const ValueKey('quick-add-cancel')));
+        await tapVisible(
+          tester,
+          find.byKey(const ValueKey('quick-add-cancel')),
+        );
         expect(find.byKey(const ValueKey('quick-add-name')), findsNothing);
 
         final draft = await loadActiveDraft(tester);
@@ -519,6 +520,7 @@ void main() {
           tester,
           find.byKey(const ValueKey('checkout-create-product')),
         );
+        await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
         expect(
           fieldText(tester, find.byKey(const ValueKey('quick-add-barcode'))),
           'MISSING-102',
@@ -529,11 +531,16 @@ void main() {
           find.byKey(const ValueKey('quick-add-name')),
           'Edited Dal',
         );
+        await tapVisible(
+          tester,
+          find.byKey(const ValueKey('item-tab-pricing')),
+        );
         await enterField(
           tester,
           find.byKey(const ValueKey('quick-add-price')),
           '20',
         );
+        await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
         await enterField(
           tester,
           find.byKey(const ValueKey('quick-add-qty')),
@@ -618,11 +625,16 @@ void main() {
           find.byKey(const ValueKey('quick-add-name')),
           'Zero Stock Sugar',
         );
+        await tapVisible(
+          tester,
+          find.byKey(const ValueKey('item-tab-pricing')),
+        );
         await enterField(
           tester,
           find.byKey(const ValueKey('quick-add-price')),
           '45',
         );
+        await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
         await enterField(
           tester,
           find.byKey(const ValueKey('quick-add-qty')),

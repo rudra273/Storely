@@ -37,6 +37,23 @@ class TaxType {
   }
 }
 
+/// Whether an item's stored price already includes GST + cess. Values match
+/// the bill tax modes (`Bill.taxModeInclusive` / `Bill.taxModeExclusive`), so a
+/// sales mode can be copied onto a bill line as its per-line tax mode. Null
+/// means "follow the bill's tax mode".
+class PriceTaxMode {
+  static const withTax = 'inclusive';
+  static const withoutTax = 'exclusive';
+
+  static String? cleanOptional(Object? value) {
+    final text = value?.toString();
+    return text == withTax || text == withoutTax ? text : null;
+  }
+
+  static String label(String? mode) =>
+      mode == withoutTax ? 'Without Tax' : 'With Tax';
+}
+
 /// Standard GST slabs offered by the item GST selector.
 const gstRatePresets = <double>[0, 5, 12, 18, 28];
 
@@ -112,10 +129,6 @@ class Product {
   final double sellingPrice;
   final double purchasePrice;
   final double? gstPercent;
-  final double? overheadCost;
-  final double? profitMarginPercent;
-  final bool directPriceToggle;
-  final double? manualPrice;
   final double quantity;
 
   /// [ItemType.product] or [ItemType.service]. Services never track stock.
@@ -126,6 +139,15 @@ class Product {
 
   /// Compensation cess % charged on the taxable value (0 = none).
   final double cessPercent;
+
+  /// [PriceTaxMode] of [sellingPrice]; null follows the bill's tax mode.
+  final String? salesTaxMode;
+
+  /// [PriceTaxMode] of [purchasePrice]; informational, null = unspecified.
+  final String? purchaseTaxMode;
+
+  /// Optional free-text description / notes for the item.
+  final String? description;
 
   /// False for services and loose items: billing never checks or warns
   /// about their stock.
@@ -170,14 +192,13 @@ class Product {
     double? sellingPrice,
     double? purchasePrice,
     this.gstPercent,
-    this.overheadCost,
-    this.profitMarginPercent,
-    this.directPriceToggle = false,
-    this.manualPrice,
     required num quantity,
     String itemType = ItemType.product,
     String taxType = TaxType.taxable,
     double cessPercent = 0,
+    String? salesTaxMode,
+    String? purchaseTaxMode,
+    String? description,
     bool trackStock = true,
     this.reorderLevel,
     this.printedMrp,
@@ -202,6 +223,9 @@ class Product {
        itemType = ItemType.clean(itemType),
        taxType = TaxType.clean(taxType),
        cessPercent = cessPercent.isFinite && cessPercent > 0 ? cessPercent : 0,
+       salesTaxMode = PriceTaxMode.cleanOptional(salesTaxMode),
+       purchaseTaxMode = PriceTaxMode.cleanOptional(purchaseTaxMode),
+       description = _cleanOptional(description),
        trackStock = ItemType.clean(itemType) == ItemType.service
            ? false
            : trackStock,
@@ -265,14 +289,13 @@ class Product {
     'selling_price': sellingPrice,
     'purchase_price': purchasePrice,
     'gst_percent': gstPercent,
-    'overhead_cost': overheadCost,
-    'profit_margin_percent': profitMarginPercent,
-    'direct_price_toggle': directPriceToggle ? 1 : 0,
-    'manual_price': manualPrice,
     'quantity_cache': quantity,
     'item_type': itemType,
     'tax_type': taxType,
     'cess_percent': cessPercent,
+    'sales_tax_mode': salesTaxMode,
+    'purchase_tax_mode': purchaseTaxMode,
+    'description': description,
     'track_stock': trackStock ? 1 : 0,
     'reorder_level': reorderLevel,
     'mrp_price': printedMrp,
@@ -312,10 +335,6 @@ class Product {
         (map['mrp'] as num?)?.toDouble() ??
         0,
     gstPercent: (map['gst_percent'] as num?)?.toDouble(),
-    overheadCost: (map['overhead_cost'] as num?)?.toDouble(),
-    profitMarginPercent: (map['profit_margin_percent'] as num?)?.toDouble(),
-    directPriceToggle: (map['direct_price_toggle'] as int? ?? 0) == 1,
-    manualPrice: (map['manual_price'] as num?)?.toDouble(),
     quantity:
         (map['quantity_cache'] as num?)?.toDouble() ??
         (map['quantity'] as num?)?.toDouble() ??
@@ -323,6 +342,9 @@ class Product {
     itemType: ItemType.clean(map['item_type']),
     taxType: TaxType.clean(map['tax_type']),
     cessPercent: (map['cess_percent'] as num?)?.toDouble() ?? 0,
+    salesTaxMode: map['sales_tax_mode'] as String?,
+    purchaseTaxMode: map['purchase_tax_mode'] as String?,
+    description: map['description'] as String?,
     trackStock: (map['track_stock'] as num? ?? 1) != 0,
     reorderLevel: (map['reorder_level'] as num?)?.toDouble(),
     printedMrp: (map['mrp_price'] as num?)?.toDouble(),
@@ -338,29 +360,6 @@ class Product {
         ? null
         : DateTime.tryParse(map['deleted_at'] as String),
   );
-
-  /// This existing product restocked from an import file [row]. Only what
-  /// the file provides is overwritten, so columns the file lacks (HSN, GST %,
-  /// barcode, category, pricing rules...) are kept instead of wiped.
-  Product withImportRow(Product row, {required bool applySupplier}) {
-    final sellingPrice = row.manualPrice;
-    return copyWith(
-      purchasePrice: row.purchasePrice,
-      productCode: row.productCode,
-      barcode: row.barcode,
-      category: row.category,
-      unit: row.unit,
-      hsnCode: row.hsnCode,
-      gstPercent: row.gstPercent,
-      reorderLevel: row.reorderLevel,
-      printedMrp: row.printedMrp,
-      supplier: applySupplier ? row.supplier : null,
-      directPriceToggle: sellingPrice == null ? null : true,
-      manualPrice: sellingPrice,
-      sellingPrice: sellingPrice,
-      source: ProductSource.imported,
-    );
-  }
 
   Product copyWith({
     int? id,
@@ -389,17 +388,16 @@ class Product {
     double? purchasePrice,
     bool clearGstPercent = false,
     double? gstPercent,
-    bool clearOverheadCost = false,
-    double? overheadCost,
-    bool clearProfitMarginPercent = false,
-    double? profitMarginPercent,
-    bool? directPriceToggle,
-    bool clearManualPrice = false,
-    double? manualPrice,
     num? quantity,
     String? itemType,
     String? taxType,
     double? cessPercent,
+    bool clearSalesTaxMode = false,
+    String? salesTaxMode,
+    bool clearPurchaseTaxMode = false,
+    String? purchaseTaxMode,
+    bool clearDescription = false,
+    String? description,
     bool? trackStock,
     bool clearReorderLevel = false,
     double? reorderLevel,
@@ -437,16 +435,15 @@ class Product {
     sellingPrice: sellingPrice ?? mrp ?? this.sellingPrice,
     purchasePrice: purchasePrice ?? this.purchasePrice,
     gstPercent: clearGstPercent ? null : gstPercent ?? this.gstPercent,
-    overheadCost: clearOverheadCost ? null : overheadCost ?? this.overheadCost,
-    profitMarginPercent: clearProfitMarginPercent
-        ? null
-        : profitMarginPercent ?? this.profitMarginPercent,
-    directPriceToggle: directPriceToggle ?? this.directPriceToggle,
-    manualPrice: clearManualPrice ? null : manualPrice ?? this.manualPrice,
     quantity: quantity ?? this.quantity,
     itemType: itemType ?? this.itemType,
     taxType: taxType ?? this.taxType,
     cessPercent: cessPercent ?? this.cessPercent,
+    salesTaxMode: clearSalesTaxMode ? null : salesTaxMode ?? this.salesTaxMode,
+    purchaseTaxMode: clearPurchaseTaxMode
+        ? null
+        : purchaseTaxMode ?? this.purchaseTaxMode,
+    description: clearDescription ? null : description ?? this.description,
     trackStock: trackStock ?? this.trackStock,
     reorderLevel: clearReorderLevel ? null : reorderLevel ?? this.reorderLevel,
     printedMrp: clearPrintedMrp ? null : printedMrp ?? this.printedMrp,

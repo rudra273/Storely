@@ -34,8 +34,7 @@ void main() {
     expect(products.first.category, 'Stationery');
     expect(products.first.purchasePrice, 40);
     expect(products.first.mrp, 55.5);
-    expect(products.first.directPriceToggle, isTrue);
-    expect(products.first.manualPrice, 55.5);
+    expect(products.first.sellingPrice, 55.5);
     expect(products.first.quantity, 12);
     expect(products.first.unit, 'pcs');
     expect(products.first.supplier, isNull);
@@ -70,7 +69,7 @@ void main() {
     );
   });
 
-  test('allows selling price to be omitted for automatic pricing', () async {
+  test('without a selling price an item sells at cost', () async {
     final csv = utf8.encode(
       'product_name,quantity,purchase_price,category\n'
       'Auto Price Item,3,20,Stationery\n',
@@ -84,9 +83,7 @@ void main() {
     expect(products, hasLength(1));
     expect(products.single.name, 'Auto Price Item');
     expect(products.single.purchasePrice, 20);
-    expect(products.single.sellingPrice, 0);
-    expect(products.single.directPriceToggle, isFalse);
-    expect(products.single.manualPrice, isNull);
+    expect(products.single.sellingPrice, 20);
   });
 
   test('falls back when package decoder crashes on workbook XML', () async {
@@ -156,7 +153,7 @@ void main() {
     expect(atta.productCode, '00042');
     expect(atta.barcode, '0089012345');
     expect(atta.purchasePrice, 250);
-    expect(atta.manualPrice, 1250);
+    expect(atta.sellingPrice, 1250);
     expect(atta.quantity, 2.5);
   });
 
@@ -169,40 +166,6 @@ void main() {
     expect(CsvImporter.parseIndianNumber('-3'), -3);
     expect(CsvImporter.parseIndianNumber('12abc34'), isNull);
     expect(CsvImporter.parseIndianNumber('abc'), isNull);
-  });
-
-  test('restock from an import row keeps fields the file lacks', () {
-    final existing = Product(
-      id: 7,
-      name: 'Atta 5kg',
-      mrp: 0,
-      purchasePrice: 200,
-      quantity: 10,
-      barcode: '890111',
-      hsnCode: '1101',
-      gstPercent: 5,
-      category: 'Grocery',
-      supplier: 'Old Supplier',
-      directPriceToggle: true,
-      manualPrice: 280,
-    );
-    final row = Product(
-      name: 'Atta 5kg',
-      mrp: 0,
-      purchasePrice: 230,
-      quantity: 4,
-    );
-
-    final merged = existing.withImportRow(row, applySupplier: false);
-    expect(merged.purchasePrice, 230);
-    expect(merged.barcode, '890111');
-    expect(merged.hsnCode, '1101');
-    expect(merged.gstPercent, 5);
-    expect(merged.category, 'Grocery');
-    expect(merged.supplier, 'Old Supplier');
-    expect(merged.directPriceToggle, isTrue);
-    expect(merged.manualPrice, 280);
-    expect(merged.id, 7);
   });
 }
 

@@ -11,7 +11,6 @@ import '../models/bill_totals.dart';
 import '../models/checkout_settlement.dart';
 import '../models/shop_profile.dart';
 import '../services/gstr1_export.dart';
-import '../models/product_purchase.dart';
 import '../theme/app_theme.dart';
 import '../utils/money.dart';
 import '../services/needs_action.dart';
@@ -591,7 +590,7 @@ class StockValueScreen extends StatelessWidget {
                         ),
                         Text(
                           '${rows.length} products with nonzero stock. Cost '
-                          'includes overhead and any nonrecoverable purchase GST.',
+                          'includes any nonrecoverable purchase GST.',
                           style: AppText.caption,
                         ),
                       ],
@@ -844,7 +843,6 @@ class _ExpiringStockScreenState extends State<ExpiringStockScreen> {
         batch.productId,
         expectedScope: widget.workspace?.scope,
         delta: -batch.quantity,
-        reason: StockAdjustmentReason.expired,
         note: [
           'Expired',
           if (batch.batchNo != null) 'batch ${batch.batchNo}',

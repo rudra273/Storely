@@ -167,7 +167,7 @@ void main() {
   ).sync(firstSyncMode: mode);
 
   Future<int> addProduct(String name, {double qty = 10}) => db.insertProduct(
-    Product(name: name, mrp: 0, purchasePrice: 100, quantity: qty),
+    Product(name: name, sellingPrice: 118, purchasePrice: 100, quantity: qty),
   );
 
   Future<Product> productNamed(String name) async =>
@@ -421,9 +421,6 @@ void main() {
     await on('a', () async {
       await db.saveGlobalPricingSettings(
         const GlobalPricingSettings(
-          defaultGstPercent: 5,
-          defaultOverheadCost: 0,
-          defaultProfitMarginPercent: 50,
           gstRegistered: true,
         ),
       );
@@ -437,7 +434,7 @@ void main() {
       await db.insertProduct(
         Product(
           name: 'Rice',
-          mrp: 0,
+          sellingPrice: 118,
           purchasePrice: 100,
           quantity: 20,
           category: 'Grains',
@@ -449,7 +446,7 @@ void main() {
       await db.insertProduct(
         Product(
           name: 'Oil',
-          mrp: 0,
+          sellingPrice: 106.2,
           purchasePrice: 90,
           quantity: 15,
           category: 'Oils',
@@ -461,7 +458,7 @@ void main() {
       await db.insertProduct(
         Product(
           name: 'Soap',
-          mrp: 0,
+          sellingPrice: 12.39,
           purchasePrice: 10.5,
           quantity: 3,
           unit: 'pc',
@@ -471,7 +468,7 @@ void main() {
       await db.insertProduct(
         Product(
           name: 'Milk',
-          mrp: 0,
+          sellingPrice: 26.37,
           purchasePrice: 22.35,
           quantity: 12,
           unit: 'l',
@@ -483,7 +480,7 @@ void main() {
       await db.insertProduct(
         Product(
           name: 'Curd',
-          mrp: 0,
+          sellingPrice: 36.82,
           purchasePrice: 31.2,
           quantity: 6,
           unit: 'pc',
@@ -1122,9 +1119,6 @@ void main() {
     await on('a', () async {
       await db.saveGlobalPricingSettings(
         const GlobalPricingSettings(
-          defaultGstPercent: 18,
-          defaultOverheadCost: 0,
-          defaultProfitMarginPercent: 0,
           gstRegistered: true,
         ),
       );
@@ -1142,8 +1136,6 @@ void main() {
           purchasePrice: 60,
           quantity: 100,
           gstPercent: 5,
-          directPriceToggle: true,
-          manualPrice: 105,
         ),
       );
       await db.insertProduct(
@@ -1153,8 +1145,6 @@ void main() {
           purchasePrice: 80,
           quantity: 50,
           gstPercent: 18,
-          directPriceToggle: true,
-          manualPrice: 118,
         ),
       );
       shopId = await ownerUploads('a', owner);

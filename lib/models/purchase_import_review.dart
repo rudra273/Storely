@@ -28,7 +28,7 @@ String purchaseImportFingerprint(ImportParseResult parsed) {
         text(p.unit).toLowerCase(),
         text(p.hsnCode),
         optionalNumber(p.gstPercent),
-        optionalNumber(p.manualPrice),
+        optionalNumber(p.sellingPrice),
         optionalNumber(p.quantity),
         optionalNumber(p.purchasePrice),
         optionalNumber(p.reorderLevel),

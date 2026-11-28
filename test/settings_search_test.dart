@@ -34,7 +34,6 @@ void main() {
   test('task aliases use literal case-insensitive labels only', () {
     for (final pair in [
       (' GSTIN ', 'Shop Profile'),
-      ('margin', 'Pricing Defaults'),
       ('threshold', 'Low-stock alert'),
       ('footer', 'Bill Settings'),
       ('paper size', 'Bill Settings'),
@@ -104,7 +103,7 @@ void main() {
       await tester.enterText(search, 'threshold');
       await tester.pump();
       expect(label('Low-stock alert'), findsOneWidget);
-      expect(label('Pricing Defaults'), findsNothing);
+      expect(label('Bill Settings'), findsNothing);
       expect(label('Billing'), findsNothing);
       await tester.tap(label('Low-stock alert'));
       await ready(tester, label('Needs Attention'));
@@ -118,7 +117,7 @@ void main() {
       await tester.enterText(search, '');
       await tester.pump();
       expect(label('Bill Settings'), findsOneWidget);
-      expect(label('Pricing Defaults'), findsOneWidget);
+      expect(label('Low-stock alert'), findsOneWidget);
       await unmount(tester);
     },
   );

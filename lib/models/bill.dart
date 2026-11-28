@@ -488,7 +488,6 @@ class BillItem {
 
   /// Cess per unit after discounts, like [gstSnapshot] (full precision).
   final double cessAmountSnapshot;
-  final bool wasDirectPrice;
   double quantity;
   String discountMode;
   double discountValue;
@@ -628,7 +627,6 @@ class BillItem {
     String taxTypeSnapshot = TaxType.taxable,
     this.cessPercentSnapshot = 0,
     this.cessAmountSnapshot = 0,
-    this.wasDirectPrice = true,
     num quantity = 1,
     String discountMode = Bill.discountModePercent,
     this.discountValue = 0,
@@ -687,7 +685,6 @@ class BillItem {
     'tax_type_snapshot': taxTypeSnapshot,
     'cess_percent_snapshot': cessPercentSnapshot,
     'cess_amount_snapshot': cessAmountSnapshot,
-    'was_direct_price': wasDirectPrice ? 1 : 0,
     'quantity': quantity,
     'discount_mode': discountMode,
     'discount_value': discountValue,
@@ -740,7 +737,6 @@ class BillItem {
           (map['cess_percent_snapshot'] as num?)?.toDouble() ?? 0,
       cessAmountSnapshot:
           (map['cess_amount_snapshot'] as num?)?.toDouble() ?? 0,
-      wasDirectPrice: (map['was_direct_price'] as int? ?? 1) == 1,
       quantity: (map['quantity'] as num).toDouble(),
       discountMode: _cleanDiscountMode(map['discount_mode']),
       discountValue: (map['discount_value'] as num?)?.toDouble() ?? 0,

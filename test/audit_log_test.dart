@@ -20,12 +20,7 @@ void main() {
     await deleteDatabase(p.join(await getDatabasesPath(), 'storely.db'));
     // Registered shop, 5% GST, price = cost 100 + 50% margin = 150 + GST.
     await db.saveGlobalPricingSettings(
-      const GlobalPricingSettings(
-        defaultGstPercent: 5,
-        defaultOverheadCost: 0,
-        defaultProfitMarginPercent: 50,
-        gstRegistered: true,
-      ),
+      const GlobalPricingSettings(gstRegistered: true),
     );
   });
 
@@ -35,7 +30,13 @@ void main() {
   });
 
   Future<int> product() => db.insertProduct(
-    Product(name: 'Rice', mrp: 0, purchasePrice: 100, quantity: 10),
+    Product(
+      name: 'Rice',
+      sellingPrice: 157.5,
+      purchasePrice: 100,
+      gstPercent: 5,
+      quantity: 10,
+    ),
   );
 
   /// A 3-unit invoice the way checkout saves it. 157.50 each incl. 5% GST.

@@ -9,7 +9,7 @@ void main() {
   final contract =
       jsonDecode(
             File(
-              'test/fixtures/stock_valuation_contract_v1.json',
+              'test/fixtures/stock_valuation_contract_v2.json',
             ).readAsStringSync(),
           )
           as Map<String, dynamic>;
@@ -33,7 +33,6 @@ void main() {
         final sql = await db.database;
         final shop = await db.currentShopId();
         final settings = <String, dynamic>{
-          ...contract['shop_defaults'] as Map<String, dynamic>,
           'gst_scheme': valuationCase['gst_scheme'],
           'gst_registered': valuationCase['gst_registered'],
         };
@@ -53,7 +52,6 @@ void main() {
             'shop_id': shop,
             'name': key,
             'gst_percent': number(category['gst_percent']),
-            'overhead_cost': number(category['overhead_cost']),
             'created_at': stamp,
             'updated_at': stamp,
           });
@@ -73,9 +71,6 @@ void main() {
             'gst_percent': product['gst_percent'] == null
                 ? null
                 : number(product['gst_percent']),
-            'overhead_cost': product['overhead_cost'] == null
-                ? null
-                : number(product['overhead_cost']),
             'track_stock': product['track_stock'] == false ? 0 : 1,
             'created_at': stamp,
             'updated_at': stamp,

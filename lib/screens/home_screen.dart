@@ -18,7 +18,6 @@ import '../services/home_search.dart';
 import '../services/cloud_service.dart';
 import 'products_screen.dart';
 import 'customers_screen.dart';
-import 'pricing_screen.dart';
 import 'home/home_section_settings.dart';
 import '../services/home_section_prefs.dart';
 import '../utils/money.dart';
@@ -343,7 +342,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               onCustomers: _openCustomers,
                               supplierCount: _supplierCount,
                               onSuppliers: _openSuppliers,
-                              onPricing: _openPricing,
+                              onItemSettings: _openItemSettings,
                               onExpenses: _openExpenses,
                             ),
                             if (!HomeSectionPrefs.instance.unpaidHidden) ...[
@@ -639,10 +638,10 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) _loadData();
   }
 
-  Future<void> _openPricing() async {
+  Future<void> _openItemSettings() async {
     await Navigator.of(
       context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const PricingScreen()));
+    ).push(MaterialPageRoute<void>(builder: (_) => const ItemSettingsScreen()));
     if (mounted) _loadData();
   }
 }
@@ -799,7 +798,7 @@ class _WorkspaceShortcutsSection extends StatelessWidget {
   final VoidCallback onCustomers;
   final int supplierCount;
   final VoidCallback onSuppliers;
-  final VoidCallback onPricing;
+  final VoidCallback onItemSettings;
   final VoidCallback onExpenses;
 
   const _WorkspaceShortcutsSection({
@@ -807,7 +806,7 @@ class _WorkspaceShortcutsSection extends StatelessWidget {
     required this.onCustomers,
     required this.supplierCount,
     required this.onSuppliers,
-    required this.onPricing,
+    required this.onItemSettings,
     required this.onExpenses,
   });
 
@@ -837,11 +836,11 @@ class _WorkspaceShortcutsSection extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             _WorkspaceTile(
-              icon: Icons.sell_outlined,
-              label: context.l10n.pricing,
-              subtitle: context.l10n.gstAndRates,
+              icon: Icons.tune_rounded,
+              label: 'Items',
+              subtitle: 'Settings',
               color: AppColors.inkMutedOf(context),
-              onTap: onPricing,
+              onTap: onItemSettings,
             ),
             const SizedBox(width: AppSpacing.sm),
             _WorkspaceTile(
@@ -1396,56 +1395,14 @@ class _LowStockRow extends StatelessWidget {
         label: isOut ? 'Out' : 'Low',
         variant: isOut ? PillVariant.out : PillVariant.low,
       ),
-      onTap: () => _showQuantityDialog(context),
+      onTap: () => _addStock(context),
     );
   }
 
-  void _showQuantityDialog(BuildContext context) {
-    final qtyCtrl = TextEditingController(
-      text: product.quantity == product.quantity.toInt()
-          ? product.quantity.toInt().toString()
-          : product.quantity.toString(),
-    );
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Update Quantity'),
-        content: TextField(
-          controller: qtyCtrl,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            labelText: 'New Quantity',
-            hintText: 'Enter new quantity',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () async {
-              final newQty = double.tryParse(qtyCtrl.text);
-              if (newQty == null || newQty < 0) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Quantity must be zero or more'),
-                  ),
-                );
-                return;
-              }
-              await DatabaseHelper.instance.updateProduct(
-                product.copyWith(quantity: newQty),
-              );
-              if (ctx.mounted) Navigator.pop(ctx, true);
-            },
-            child: Text(context.l10n.save),
-          ),
-        ],
-      ),
-    ).then((updated) {
-      if (updated == true) onUpdate();
-    });
+  /// Stock changes only through the Add stock sheet, so it is recorded in
+  /// the item's stock history.
+  Future<void> _addStock(BuildContext context) async {
+    if (await showStockAdjustSheet(context, product)) onUpdate();
   }
 }
 

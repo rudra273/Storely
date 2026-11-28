@@ -75,8 +75,6 @@ Future<void> populateFullShop() async {
       gstPercent: 5,
       purchasePrice: 80.25,
       sellingPrice: 105.75,
-      directPriceToggle: true,
-      manualPrice: 105.75,
       printedMrp: 120,
       quantity: 25.5,
       purchaseBatchNo: 'BATCH-PARITY',

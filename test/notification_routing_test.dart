@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
-import 'package:storely/models/product_purchase.dart';
 import 'package:storely/screens/notifications_screen.dart';
 import 'package:storely/screens/reports_screens.dart';
 import 'package:storely/services/cloud_service.dart';
@@ -66,7 +65,6 @@ void main() {
         db.adjustStock(
           product.id!,
           delta: -1,
-          reason: StockAdjustmentReason.expired,
           expectedScope: workspace.scope,
         ),
         throwsStateError,

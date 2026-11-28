@@ -115,59 +115,31 @@ List<Map<String, dynamic>> _totalsVectors() {
 
 List<Map<String, dynamic>> _pricingVectors() {
   final rng = Random(7);
-  double? maybe(double v) => rng.nextInt(3) == 0 ? null : v;
+  T pick<T>(List<T> values) => values[rng.nextInt(values.length)];
   final out = <Map<String, dynamic>>[];
   for (var n = 0; n < 80; n++) {
-    final purchase = [10.0, 45.5, 99.0, 100.0, 250.75, 1000.0][rng.nextInt(6)];
     final product = Product(
       name: 'P$n',
-      mrp: 0,
-      purchasePrice: purchase,
+      sellingPrice: pick([55.0, 120.0, 333.33, 1000.0]),
+      purchasePrice: pick([10.0, 45.5, 99.0, 100.0, 250.75]),
       quantity: 1,
-      gstPercent: maybe([5.0, 12.0, 18.0][rng.nextInt(3)]),
-      overheadCost: maybe([0.0, 2.5, 10.0][rng.nextInt(3)]),
-      profitMarginPercent: maybe([0.0, 15.0, 20.5, 50.0][rng.nextInt(4)]),
-      directPriceToggle: rng.nextInt(3) == 0,
-      manualPrice: maybe([55.0, 120.0, 333.33][rng.nextInt(3)]),
+      taxType: pick([TaxType.taxable, TaxType.taxable, TaxType.none]),
+      gstPercent: pick<double?>([null, 5.0, 12.0, 18.0]),
+      salesTaxMode: pick([PriceTaxMode.withTax, PriceTaxMode.withoutTax]),
+      purchaseTaxMode: pick([PriceTaxMode.withTax, PriceTaxMode.withoutTax]),
     );
-    final global = GlobalPricingSettings(
-      defaultGstPercent: [0.0, 5.0, 18.0][rng.nextInt(3)],
-      defaultOverheadCost: [0.0, 3.0][rng.nextInt(2)],
-      defaultProfitMarginPercent: [0.0, 10.0, 30.0][rng.nextInt(3)],
-      gstRegistered: rng.nextBool(),
-    );
-    final category = rng.nextBool()
-        ? null
-        : CategoryPricingSettings(
-            name: 'C',
-            gstPercent: maybe(12.0),
-            overheadCost: maybe(1.5),
-            profitMarginPercent: maybe(25.0),
-          );
-    final b = PricingCalculator.resolveProductPrice(product, global, category);
+    final global = GlobalPricingSettings(gstRegistered: rng.nextBool());
+    final b = PricingCalculator.resolveProductPrice(product, global);
     out.add({
       'product': {
+        'selling_price': product.sellingPrice,
         'purchase_price': product.purchasePrice,
+        'tax_type': product.taxType,
         'gst_percent': product.gstPercent,
-        'overhead_cost': product.overheadCost,
-        'profit_margin_percent': product.profitMarginPercent,
-        'direct_price_toggle': product.directPriceToggle,
-        'manual_price': product.manualPrice,
-        'mrp': product.mrp,
+        'sales_tax_mode': product.salesTaxMode,
+        'purchase_tax_mode': product.purchaseTaxMode,
       },
-      'global': {
-        'default_gst_percent': global.defaultGstPercent,
-        'default_overhead_cost': global.defaultOverheadCost,
-        'default_profit_margin_percent': global.defaultProfitMarginPercent,
-        'gst_registered': global.gstRegistered,
-      },
-      'category': category == null
-          ? null
-          : {
-              'gst_percent': category.gstPercent,
-              'overhead_cost': category.overheadCost,
-              'profit_margin_percent': category.profitMarginPercent,
-            },
+      'global': {'gst_registered': global.gstRegistered},
       'result': {
         'selling_price': b.sellingPrice,
         'pre_gst_selling_price': b.preGstSellingPrice,
@@ -175,7 +147,6 @@ List<Map<String, dynamic>> _pricingVectors() {
         'total_cost': b.totalCost,
         'profit_amount': b.profitAmount,
         'gst_percent': b.gstPercent,
-        'was_direct_price': b.wasDirectPrice,
         'gst_registered': b.gstRegistered,
       },
     });

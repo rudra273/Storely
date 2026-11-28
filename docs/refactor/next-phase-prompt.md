@@ -1,63 +1,89 @@
-# Next Phase Development Prompt — Phase M1.1: Typed Purchases & Expenses (`E04.2`)
+# Prompt — Section 1: Android Items Page Redesign
 
-Copy and paste this file into a new AI session to implement **Phase M1.1**.
-
----
-
-## Context & Repositories
-
-You are continuing development of **Storely** across three local checkouts (all ahead of remotes — do **not** reset or pull-overwrite):
-
-| Repo | Path | Branch | Current HEAD | Schema |
-|---|---|---|---|---|
-| API (FastAPI + Postgres 18) | `/Users/rudra/projects/storelyapi` | `dev` | `44d75de` | Alembic `0030` |
-| Web (React + TypeScript) | `/Users/rudra/projects/storelyweb` | `dev` | `20f5f53` | `openapi.json` synced |
-| Mobile (Flutter / Android) | `/Users/rudra/projects/Storely` | `package-com-storely` | `530e507` (+ docs) | SQLite `v31` |
-
-Read `/Users/rudra/projects/Storely/implementation-plan.md` for the roadmap and
-`docs/refactor/feature-tracker.md` for row status.
-
-### Ground Rules
-- **No live production data yet:** clean, direct schema/API/UI changes; no legacy shims.
-- **Keep existing UI theme, navigation shell, and Android local-only mode.**
-- **Exact decimal money math** (`Decimal` API, `ExactDecimal` Android, `BigInt` paise Web).
-- **Never** run `make reset`, `docker compose down -v`, or commit credentials/temp files.
-- **Leave production deploy and final UX approval to the user.**
-
-### What M1.0 delivered (build on it, don't duplicate)
-- UI says **Items**; DB/API/models still say `products`.
-- Full-screen item form (Android `lib/screens/products/item_form_screen.dart`, web `src/products/components/ProductForm.tsx`).
-- `products.item_type` (`product`|`service`), `products.tax_type` (`taxable`|`exempt`|`none`), `products.cess_percent`; categories carry default `gst_percent`, `tax_type`, `cess_percent` (+ `apply_tax_to_items` on PATCH).
-- Bill lines snapshot `item_type_snapshot`, `tax_type_snapshot`, `cess_percent_snapshot`, `cess_amount_snapshot` (**per unit**, like `gst_snapshot`); `bills.cess_amount` total. Line `tax_amount` is GST-only: `taxable + tax + cess == total`.
-- Supported GST rates (API validation): `0, 0.25, 3, 5, 12, 18, 28, 40`. Cess 0..100.
-- Endpoints: `POST /products/bulk-tax`, `POST /products/generate-code` (EAN-13 in-store `2…`).
-- Top item field = `barcode`; `product_code` is the secondary "Short code".
-
-### Open M1.0 items to keep in mind
-- Android emulator and localhost browser walkthrough of M1.0 not yet run; owner UX review pending.
-- API invoice PDF HSN summary does not include cess (Android/web do).
-- Android purchase line editor is full screen but has no item-type / tax selector — **M1.1 fixes this**.
-- A few web secondary texts still say "product" (import help, label dialog, "Product details").
+Implement a clean, modern redesign of the **Items** section in the Android app (`/Users/rudra/projects/Storely`, branch `package-com-storely`).
+**Scope is Android ONLY** — do not touch `storelyapi` or `storelyweb` in this task.
 
 ---
 
-## What to Build in Phase M1.1
+## Design Direction
+- **Clean, flat, airy UI** — eliminate the heavy "cards everywhere" look. Use clean surface backgrounds, subtle hairline dividers, pill filter chips, crisp typography, and generous spacing.
+- **Keep Storely's existing theme & brand colors** (`AppColors` navy/amber, light + dark mode support). Do not copy competitor purple colors.
+- **Keep all existing working data/DB logic** (SQLite v31, `item_type`, `tax_type`, `gst_percent`, `cess_percent`, category default GST auto-fill, barcode scan + EAN-13 generate, stock adjust, stock history, labels, export).
 
-1. **Line-level purchase GST/HSN/ITC (`T02`):** purchase lines carry tax_type, gst_percent, cess_percent, HSN/SAC, taxable value, CGST/SGST/IGST, cess, and an ITC-eligible flag; reuse the M1.0 tax math and selector widgets. Default from the item (then category).
-2. **Taxable additional charges with SAC (`F16`):** freight/packing/other charges on sales bills and purchases with their own GST rate and SAC, included in totals, PDF and thermal output.
-3. **Itemized expenses (`T05`):** expense lines with category, amount, GST/ITC, payment method; expense list/report.
-4. **Purchase Register (`R06`):** filterable register with taxable/GST/cess/ITC columns and CSV export.
+---
 
-Apply across API (Alembic `0031`), SQLite (`v32`), sync contract, Web and Android.
+## 1. Items List Screen (`lib/screens/products_screen.dart` + `lib/screens/products/`)
 
-## Codebase Invariants
-1. **Sync data contract:** update `Storely/test/sync_data_contract_test.dart`, regenerate `Storely/docs/sync_data_contract.json`, copy to `storelyapi/tests/fixtures/sync_data_contract.json` (the test writes it only with `STORELY_WRITE_API_FIXTURE=1`).
-2. **Authorization matrix:** add new API routes to `storelyapi/tests/test_authorization_matrix.py`.
-3. **Web API types:** `make openapi` in storelyapi, then `make api-types` in storelyweb.
+### Top Bar & Filters
+- Clean AppBar: title **Items** (with subtle count when non-empty), inline **Search** toggle, **Item Labels / Export** overflow menu (keep header uncluttered — max 2–3 icons).
+- Clean horizontal pill filter bar directly below AppBar:
+  - **`Low Stock`** toggle pill
+  - **`Category ▾`** dropdown pill
+  - **`Filter / Sort`** pill (opens clean bottom sheet for Supplier, Type: Product/Service, Sort order)
+- Show active filter chips with quick clear when filters are applied.
 
-## Verification & Finish Checklist
-1. **API:** `make lint`, `make test`, `make migrate`, `make test-integration`.
-2. **Web:** `make api-types-check`, `make typecheck`, `make lint`, `make test`, `make build`.
-3. **Mobile:** `flutter analyze`, `flutter test`.
-4. **Live check:** `docker compose up -d --build api web` in storelyapi; app at `https://app.storely.localhost`, API health at `/health` and `/health/ready`.
-5. **Commit cleanly** in all 3 repos; update `docs/refactor/feature-tracker.md` and this prompt for M1.2.
+### List Rows (No Heavy Boxed Cards)
+- Replace heavy bordered/elevated item cards with **clean flat list rows** separated by subtle hairline dividers:
+  - Left: Item Name (bold), optional `Service` badge or Category/Code subtitle, Selling Price (and Purchase Price if admin).
+  - Right: Stock badge (color-coded for low/out of stock; hidden for Services) + clean quick-action menu (`Adjust Stock`, `Stock History`, `Delete`) — tapping the row opens the full-screen Edit Item page; long-press still works for multi-select.
+
+### Empty State & Bottom Actions (Fix Duplicate Buttons!)
+- **Never show 2 duplicate "Add Item" buttons.**
+- When the list is **empty** (or non-empty), use **one consistent bottom action area** (no extra "Add Item" button inside the centered empty state when the bottom CTA is already visible):
+  - Clean centered empty illustration/icon + `"No items yet"` + short 1-line helper text (no duplicate CTA button in the middle).
+  - Bottom sticky/floating pill bar with **two distinct actions**:
+    1. Primary pill button: **`+ Create New Item`** (opens full-screen Create Item)
+    2. Secondary pill button: **`Bulk Action`** (opens the new Bulk Actions placeholder screen)
+- Hide the bottom bar when in multi-select mode.
+
+---
+
+## 2. Bulk Actions Screen (Placeholder for Now)
+- Create a dedicated, clean full-screen `BulkActionsScreen` (e.g. `lib/screens/products/bulk_actions_screen.dart`) opened from the **`Bulk Action`** button on the Items screen.
+- For now, show a clean flat grouped list layout with clear **"Coming soon — being reworked"** placeholder rows (no heavy cards):
+  - *Edit Items in Bulk*: **Edit Bulk GST Tax Rate**, **Bulk Update Category**
+  - *Import & Export*: **Import from Excel / CSV**, **Export Items (Excel / CSV)**, **Print Barcode / QR Labels**
+- Tapping any placeholder row shows a clean snackbar/note (`"Bulk actions are being redesigned — coming in the next update"`), keeping the screen neat and ready for Section 2.
+
+---
+
+## 3. Full-Screen Create / Edit Item (`lib/screens/products/item_form_screen.dart`)
+
+Redesign the full-screen Create / Edit Item page to be **flat, clean, tabbed, and fast** (no nested cards or long walls of collapsed boxes):
+
+### Top Fixed Header Section (Always Visible)
+- Clean AppBar: back arrow, **`Create New Item`** (or **`Edit Item`**).
+- **`Item Name *`** text field (clean outlined input, clear placeholder e.g. `Ex: Basmati Rice 1 kg`).
+- Compact 2-column row right below:
+  - Left: **`HSN`** (switches label to **`SAC`** when `Service` is selected)
+  - Right: **`Item Type`** clean pill toggle: **`Product`** | **`Service`**
+
+### Clean Tab Bar (3 Tabs — Flat Underline Indicator)
+1. **`Pricing`** tab (default):
+   - **`Unit`** selector (e.g., `PCS`, `KG`, `BOX`, with `+ Add custom`)
+   - **`Sales Price`** input (`₹`) with inline **`With Tax` / `Without Tax`** selector
+   - **`Purchase Price`** input (`₹`, optional) with inline **`With Tax` / `Without Tax`** selector
+   - **`GST & Cess`** selector supporting `None`, `Tax Exempt`, `GST @ 0%`, `5%`, `12%`, `18%`, `28%` (+ custom) and optional **`+ Cess (%)`**
+   - Show a subtle 1-line hint when GST was auto-filled from the selected Category
+2. **`Stock`** tab *(automatically hidden or shows a clean "Services don't track stock" note when `Service` is selected)*:
+   - 2-column row: **`Opening Stock`** (with unit suffix e.g. `/PCS`) + **`As of Date`** (date picker, defaults to today)
+   - **`Item Code / Barcode`** input field
+   - Directly below it, 2 equal-width outlined pill/action buttons side-by-side:
+     - **`Generate`** (generates unique collision-checked code, confirms before overwriting)
+     - **`Scan Barcode`** (opens camera barcode scanner)
+   - **`Low stock alert`** clean flat switch row — when toggled ON, reveals the threshold input
+3. **`Other`** tab:
+   - **`Item Category`** pill/dropdown selector (with `+ Add Category`; picking a category auto-fills its default GST/Cess on a new item)
+   - **`Item Description / Notes`** multiline input (optional)
+
+### Sticky Bottom Footer Bar
+- Left: clean text button **`Save & New`** (on Create mode)
+- Right: full-height primary pill/rounded button **`Save`** (or **`Update Item`** when editing)
+
+---
+
+## Verification & Phone Install
+1. Run `flutter analyze` (must be **0 issues**).
+2. Run `flutter test` on item/billing/purchase suites (`test/m1_0_items_gst_test.dart`, `test/purchase_history_screen_test.dart`, etc.) and update widget tests for the redesigned layout.
+3. Build & install the **debug APK** onto the connected Android phone (`flutter build apk --debug && adb install -r build/app/outputs/flutter-apk/app-debug.apk`).
+4. Commit cleanly in `/Users/rudra/projects/Storely`.

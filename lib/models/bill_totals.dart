@@ -359,7 +359,6 @@ class BillTotals {
           taxTypeSnapshot: item.taxTypeSnapshot,
           cessPercentSnapshot: item.cessPercentSnapshot,
           cessAmountSnapshot: cessUnit.toDouble(),
-          wasDirectPrice: item.wasDirectPrice,
           quantity: item.quantity,
           discountMode: item.discountMode,
           discountValue: item.discountValue,

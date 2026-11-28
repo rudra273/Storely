@@ -2,6 +2,7 @@ part of 'database_helper.dart';
 
 mixin DatabaseBills {
   Future<Database> get database;
+  Future<String> _defaultGodownUuid(DatabaseExecutor executor);
   Future<void> syncCustomersFromBills(DatabaseExecutor executor);
   Future<void> _seedDefaultInvoiceSeries(DatabaseExecutor executor);
   Future<BillSettings> getBillSettings();
@@ -772,7 +773,6 @@ mixin DatabaseBills {
             taxTypeSnapshot: item.taxTypeSnapshot,
             cessPercentSnapshot: item.cessPercentSnapshot,
             cessAmountSnapshot: item.cessAmountSnapshot,
-            wasDirectPrice: item.wasDirectPrice,
             quantity: -qty,
             discountMode: item.discountMode,
             discountValue: item.discountValue,
@@ -875,6 +875,11 @@ mixin DatabaseBills {
             productUuid: line.productUuid!,
             movementType: StockMovementType.returnIn,
             quantityDelta: -line.quantity,
+            godownUuid: await _saleGodownUuid(
+              txn,
+              original.uuid,
+              line.productId!,
+            ),
             sourceType: 'credit_note',
             sourceDocumentType: 'bill',
             sourceDocumentId: creditNoteId,
@@ -1353,6 +1358,7 @@ mixin DatabaseBills {
             productUuid: item.productUuid!,
             movementType: StockMovementType.voidSale,
             quantityDelta: item.quantity,
+            godownUuid: await _saleGodownUuid(txn, billUuid, item.productId!),
             sourceType: 'bill_void',
             sourceDocumentType: 'bill',
             sourceDocumentId: id,
@@ -2082,6 +2088,24 @@ mixin DatabaseBills {
     await _syncProductQuantityCache(executor, item.productId!);
   }
 
+  /// The godown [billUuid]'s sale of [productId] took stock from, so a void
+  /// or credit note returns it there; null when the sale recorded none.
+  Future<String?> _saleGodownUuid(
+    DatabaseExecutor executor,
+    String billUuid,
+    int productId,
+  ) async {
+    final rows = await executor.query(
+      'stock_movements',
+      columns: ['godown_uuid'],
+      where:
+          'source_document_uuid = ? AND product_id = ? AND movement_type = ?',
+      whereArgs: [billUuid, productId, StockMovementType.sale],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.single['godown_uuid'] as String?;
+  }
+
   Future<void> _insertBillStockMovement(
     DatabaseExecutor executor, {
     String? uuid,
@@ -2089,6 +2113,7 @@ mixin DatabaseBills {
     required String productUuid,
     required String movementType,
     required double quantityDelta,
+    String? godownUuid,
     String? sourceType,
     String? sourceDocumentType,
     int? sourceDocumentId,
@@ -2104,6 +2129,7 @@ mixin DatabaseBills {
       'product_uuid': productUuid,
       'movement_type': movementType,
       'quantity_delta': quantityDelta,
+      'godown_uuid': godownUuid ?? await _defaultGodownUuid(executor),
       'source_type': sourceType,
       'source_document_type': sourceDocumentType,
       'source_document_id': sourceDocumentId,

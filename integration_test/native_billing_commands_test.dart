@@ -149,8 +149,6 @@ void main() {
             hsnCode: '1001',
             purchasePrice: 80,
             sellingPrice: 100,
-            manualPrice: 100,
-            directPriceToggle: true,
             gstPercent: 0,
             quantity: 10,
           ),

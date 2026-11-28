@@ -39,8 +39,6 @@ void main() {
             sellingPrice: 100,
             purchasePrice: 70,
             gstPercent: 18,
-            directPriceToggle: true,
-            manualPrice: 100,
             quantity: 10,
           ),
         );

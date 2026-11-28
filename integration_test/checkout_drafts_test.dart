@@ -26,8 +26,6 @@ void main() {
           name: 'Checkout Rice',
           sellingPrice: 118,
           purchasePrice: 100,
-          directPriceToggle: true,
-          manualPrice: 118,
           quantity: 10,
         ),
       );
@@ -36,8 +34,6 @@ void main() {
           name: 'Second Checkout Product',
           sellingPrice: 80,
           purchasePrice: 60,
-          directPriceToggle: true,
-          manualPrice: 80,
           quantity: 10,
         ),
       );

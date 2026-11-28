@@ -6,8 +6,6 @@ bool matchesSettingsSearch(String query, String title) {
   if (needle.isEmpty) return true;
   final aliases = switch (title) {
     'Shop Profile' => 'shop name address phone email GSTIN business details',
-    'Pricing Defaults' =>
-      'billing GST scheme tax rates margin overhead pricing',
     'Low-stock alert' =>
       'catalog low-stock low stock threshold inventory warning',
     'Bill Settings' =>

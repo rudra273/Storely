@@ -592,6 +592,11 @@ mixin DatabaseSync {
       final activeShopId = await _activeShopId(txn);
       final reserved = await _reservedSaleRows(txn, table, activeShopId);
       final touchedBillUuids = <String>{};
+      // The server may carry columns this app version no longer has.
+      final localColumns = {
+        for (final info in await txn.rawQuery('PRAGMA table_info($table)'))
+          info['name'] as String,
+      };
       for (final row in rows) {
         if (reserved.contains(table, row)) {
           onReservedSale?.call();
@@ -603,6 +608,7 @@ mixin DatabaseSync {
         try {
           final localMap = await _fromCloudMap(txn, table, row);
           if (localMap == null) continue;
+          localMap.removeWhere((column, _) => !localColumns.contains(column));
           // Defense-in-depth tenant isolation: never write a row that belongs
           // to a different shop into the local database. The pull query
           // already filters by shop_id, but a server-side RLS gap or a shared

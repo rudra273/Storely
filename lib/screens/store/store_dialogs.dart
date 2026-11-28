@@ -1,27 +1,5 @@
 part of '../store_screen.dart';
 
-class _MoneyField extends StatelessWidget {
-  final TextEditingController controller;
-  final String label;
-  final ValueChanged<String>? onChanged;
-
-  const _MoneyField({
-    required this.controller,
-    required this.label,
-    this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      onChanged: onChanged,
-      decoration: InputDecoration(labelText: label),
-    );
-  }
-}
-
 class _NameDialog extends StatefulWidget {
   final String title;
   final String label;

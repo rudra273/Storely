@@ -34,16 +34,13 @@ void main() {
       () async {
         await db.saveGlobalPricingSettings(
           const GlobalPricingSettings(
-            defaultGstPercent: 0,
-            defaultOverheadCost: 5,
-            defaultProfitMarginPercent: 50,
             gstRegistered: false,
           ),
         );
         final productId = await db.insertProduct(
           Product(
             name: 'Notebook',
-            mrp: 0,
+            sellingPrice: 157.5,
             purchasePrice: 100,
             quantity: 10,
             unit: 'pcs',
@@ -91,9 +88,8 @@ void main() {
         expect(savedItem.unit, 'pcs');
         expect(savedItem.purchasePriceSnapshot, 100);
         expect(savedItem.sellingPriceSnapshot, 157.5);
-        expect(savedItem.costSnapshot, 105);
-        expect(savedItem.profitSnapshot, 52.5);
-        expect(savedItem.wasDirectPrice, isFalse);
+        expect(savedItem.costSnapshot, 100);
+        expect(savedItem.profitSnapshot, 57.5);
         expect(updatedProduct!.sellingPrice, 157.5);
         expect(updatedProduct.quantity, 7);
         expect(customerRows, hasLength(1));
@@ -105,14 +101,12 @@ void main() {
       },
     );
 
-    test('manual direct-price bill item uses product price snapshot', () async {
+    test('a bill item snapshots the product\'s own price', () async {
       final productId = await db.insertProduct(
         Product(
           name: 'Paint Bucket',
           mrp: 250,
           purchasePrice: 180,
-          directPriceToggle: true,
-          manualPrice: 250,
           quantity: 4,
           unit: 'ltr',
         ),
@@ -124,7 +118,6 @@ void main() {
       expect(item.productName, 'Paint Bucket');
       expect(item.unit, 'ltr');
       expect(item.sellingPriceSnapshot, 250);
-      expect(item.wasDirectPrice, isTrue);
       expect(item.priceLabel, '₹250.00 / ltr');
     });
 
@@ -231,7 +224,7 @@ void main() {
 
     test('payment and stock dates are stored in local time', () async {
       final productId = await db.insertProduct(
-        Product(name: 'Tea', mrp: 0, purchasePrice: 10, quantity: 5),
+        Product(name: 'Tea', sellingPrice: 11.8, purchasePrice: 10, quantity: 5),
       );
       final product = await db.getProductById(productId);
       final item = await db.buildBillItemForProduct(product!);
@@ -270,10 +263,10 @@ void main() {
 
     test('getBillById and frequently-sold counts', () async {
       final tea = await db.insertProduct(
-        Product(name: 'Tea', mrp: 0, purchasePrice: 10, quantity: 50),
+        Product(name: 'Tea', sellingPrice: 11.8, purchasePrice: 10, quantity: 50),
       );
       final salt = await db.insertProduct(
-        Product(name: 'Salt', mrp: 0, purchasePrice: 10, quantity: 50),
+        Product(name: 'Salt', sellingPrice: 11.8, purchasePrice: 10, quantity: 50),
       );
       Future<int> sell(int productId) async {
         final item = await db.buildBillItemForProduct(
@@ -400,7 +393,7 @@ void main() {
         final productId = await db.insertProduct(
           Product(
             name: 'Loose Dal',
-            mrp: 0,
+            sellingPrice: 118,
             purchasePrice: 100,
             quantity: 0.3,
             unit: 'kg',
@@ -429,7 +422,6 @@ void main() {
     test('non-GST shop bill items do not snapshot output GST', () async {
       await db.saveGlobalPricingSettings(
         const GlobalPricingSettings(
-          defaultGstPercent: 18,
           gstRegistered: false,
         ),
       );

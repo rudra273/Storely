@@ -277,6 +277,7 @@ mixin DatabaseSchema {
     await _createInvoiceSeriesTables(executor);
     await _createPaymentTables(executor);
     await _createStockMovementTables(executor);
+    await _createGodownTable(executor);
     await executor.execute('''
       CREATE TABLE IF NOT EXISTS purchase_documents(
         uuid TEXT PRIMARY KEY, shop_id TEXT NOT NULL, payload TEXT NOT NULL,
@@ -395,6 +396,27 @@ mixin DatabaseSchema {
     await _activeShopId(executor, inImplicitTransaction: true);
     await _seedPresetUnits(executor);
     await _seedDefaultInvoiceSeries(executor);
+  }
+
+  /// Places the shop keeps stock; see `DatabaseGodowns`.
+  Future<void> _createGodownTable(DatabaseExecutor executor) async {
+    await executor.execute('''
+      CREATE TABLE IF NOT EXISTS godowns(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        uuid TEXT NOT NULL UNIQUE,
+        shop_id TEXT NOT NULL,
+        name TEXT NOT NULL COLLATE NOCASE,
+        is_default INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )
+    ''');
+    await executor.execute('''
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_godowns_shop_name
+      ON godowns(shop_id, name)
+      WHERE deleted_at IS NULL
+    ''');
   }
 
   Future<void> _createShopTables(DatabaseExecutor executor) async {
@@ -517,11 +539,6 @@ mixin DatabaseSchema {
         gst_percent REAL,
         tax_type TEXT,
         cess_percent REAL,
-        overhead_cost REAL,
-        profit_margin_percent REAL,
-        commission_percent REAL,
-        direct_price_toggle INTEGER NOT NULL DEFAULT 0,
-        manual_price REAL,
         device_id TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
@@ -615,10 +632,9 @@ mixin DatabaseSchema {
         item_type TEXT NOT NULL DEFAULT 'product',
         tax_type TEXT NOT NULL DEFAULT 'taxable',
         cess_percent REAL NOT NULL DEFAULT 0,
-        overhead_cost REAL,
-        profit_margin_percent REAL,
-        direct_price_toggle INTEGER NOT NULL DEFAULT 0,
-        manual_price REAL,
+        sales_tax_mode TEXT,
+        purchase_tax_mode TEXT,
+        description TEXT,
         quantity_cache REAL NOT NULL DEFAULT 0,
         unit_id INTEGER,
         source TEXT NOT NULL DEFAULT 'mobile',
@@ -781,7 +797,6 @@ mixin DatabaseSchema {
         tax_type_snapshot TEXT NOT NULL DEFAULT 'taxable',
         cess_percent_snapshot REAL NOT NULL DEFAULT 0,
         cess_amount_snapshot REAL NOT NULL DEFAULT 0,
-        was_direct_price INTEGER NOT NULL DEFAULT 1,
         quantity REAL NOT NULL DEFAULT 0,
         discount_mode TEXT NOT NULL DEFAULT 'percent',
         discount_value REAL NOT NULL DEFAULT 0,
@@ -908,6 +923,7 @@ mixin DatabaseSchema {
         movement_type TEXT NOT NULL,
         quantity_delta REAL NOT NULL,
         unit_cost REAL,
+        godown_uuid TEXT,
 	        source_type TEXT,
 	        supplier_id INTEGER,
 	        supplier_uuid TEXT,

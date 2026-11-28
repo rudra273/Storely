@@ -1,20 +1,13 @@
 {
-  "fixture_version": 1,
+  "fixture_version": 2,
   "currency": "INR",
   "decimal_encoding": "strings",
   "provenance": "Manually authored independent arithmetic; not generated from either Storely calculator.",
-  "policy": "Tracked, nondeleted, signed nonzero stock. Product > category > shop GST/overhead with explicit zero preserved. Regular excludes recoverable purchase GST; composition/unregistered include it. Multiply unrounded unit cost by quantity, HALF_UP each row to paise, then sum. Sale value uses saved selling price, not formula repricing. API unit_cost is a display field rounded HALF_EVEN; never recompute row values from this rounded display.",
-  "shop_defaults": {
-    "default_gst_percent": "12",
-    "default_overhead_cost": "0.005",
-    "default_profit_margin_percent": "50"
-  },
+  "policy": "Tracked, nondeleted, signed nonzero stock. GST comes from the item only (no rate = 0%); categories and shop defaults never fill it, and there is no overhead. Regular excludes recoverable purchase GST; composition/unregistered include it. Multiply unrounded unit cost by quantity, HALF_UP each row to paise, then sum. Sale value uses the saved selling price.",
   "categories": [
     {
       "id": "category",
-      "gst_percent": "5",
-      "overhead_cost": "3",
-      "profit_margin_percent": "25"
+      "gst_percent": "5"
     }
   ],
   "products": [
@@ -25,7 +18,6 @@
       "purchase_price": "100",
       "selling_price": "140",
       "gst_percent": "18",
-      "overhead_cost": "5",
       "category": "category"
     },
     {
@@ -49,8 +41,7 @@
       "quantity": "0.5",
       "purchase_price": "0.01",
       "selling_price": "0.01",
-      "gst_percent": "0",
-      "overhead_cost": "0"
+      "gst_percent": "0"
     },
     {
       "id": "half-b",
@@ -58,8 +49,7 @@
       "quantity": "0.5",
       "purchase_price": "0.01",
       "selling_price": "0.01",
-      "gst_percent": "0",
-      "overhead_cost": "0"
+      "gst_percent": "0"
     },
     {
       "id": "zero-override",
@@ -68,7 +58,6 @@
       "purchase_price": "100",
       "selling_price": "0",
       "gst_percent": "0",
-      "overhead_cost": "0",
       "category": "category"
     },
     {
@@ -115,18 +104,18 @@
       "gst_registered": "0",
       "expected": {
         "gst_registered": true,
-        "total_cost": "237.53",
+        "total_cost": "231.03",
         "total_sale": "192.03",
         "items": {
           "product": {
-            "cost_value": "262.50",
+            "cost_value": "250.00",
             "sale_value": "350.00",
-            "unit_cost": "105.00"
+            "unit_cost": "100.00"
           },
           "negative": {
-            "cost_value": "-126.00",
+            "cost_value": "-120.00",
             "sale_value": "-160.00",
-            "unit_cost": "63.00"
+            "unit_cost": "60.00"
           },
           "fallback": {
             "cost_value": "1.01",
@@ -157,23 +146,23 @@
       "gst_registered": "1",
       "expected": {
         "gst_registered": false,
-        "total_cost": "276.65",
+        "total_cost": "276.03",
         "total_sale": "192.03",
         "items": {
           "product": {
-            "cost_value": "307.50",
+            "cost_value": "295.00",
             "sale_value": "350.00",
-            "unit_cost": "123.00"
+            "unit_cost": "118.00"
           },
           "negative": {
-            "cost_value": "-132.00",
+            "cost_value": "-120.00",
             "sale_value": "-160.00",
-            "unit_cost": "66.00"
+            "unit_cost": "60.00"
           },
           "fallback": {
-            "cost_value": "1.13",
+            "cost_value": "1.01",
             "sale_value": "2.01",
-            "unit_cost": "1.12"
+            "unit_cost": "1.00"
           },
           "half-a": {
             "cost_value": "0.01",
@@ -199,23 +188,23 @@
       "gst_registered": "1",
       "expected": {
         "gst_registered": false,
-        "total_cost": "276.65",
+        "total_cost": "276.03",
         "total_sale": "192.03",
         "items": {
           "product": {
-            "cost_value": "307.50",
+            "cost_value": "295.00",
             "sale_value": "350.00",
-            "unit_cost": "123.00"
+            "unit_cost": "118.00"
           },
           "negative": {
-            "cost_value": "-132.00",
+            "cost_value": "-120.00",
             "sale_value": "-160.00",
-            "unit_cost": "66.00"
+            "unit_cost": "60.00"
           },
           "fallback": {
-            "cost_value": "1.13",
+            "cost_value": "1.01",
             "sale_value": "2.01",
-            "unit_cost": "1.12"
+            "unit_cost": "1.00"
           },
           "half-a": {
             "cost_value": "0.01",

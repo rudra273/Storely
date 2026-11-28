@@ -34,8 +34,6 @@ void main() {
           name: 'Process Recovery Rice',
           sellingPrice: 118,
           purchasePrice: 100,
-          manualPrice: 118,
-          directPriceToggle: true,
           quantity: 10,
         ),
       );

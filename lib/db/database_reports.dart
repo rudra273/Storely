@@ -475,8 +475,7 @@ mixin DatabaseReports {
       final pricing = await _getGlobalPricingSettingsFromExecutor(txn);
       final rows = await txn.rawQuery(
         '''
-      SELECT p.*, c.name AS category_name, u.name AS unit_name,
-             c.gst_percent AS category_gst, c.overhead_cost AS category_overhead
+      SELECT p.*, c.name AS category_name, u.name AS unit_name
       FROM products p
       LEFT JOIN categories c ON c.id = p.category_id
       LEFT JOIN units u ON u.id = p.unit_id
@@ -487,24 +486,15 @@ mixin DatabaseReports {
       );
       return rows.map((row) {
         final product = Product.fromMap(row);
-        final category = product.category == null
-            ? null
-            : CategoryPricingSettings(
-                name: product.category!,
-                gstPercent: (row['category_gst'] as num?)?.toDouble(),
-                overheadCost: (row['category_overhead'] as num?)?.toDouble(),
-              );
-        final price = _resolveProductPrice(product, pricing, category);
+        final price = PricingCalculator.resolveProductPrice(product, pricing);
         final quantity = _reportDecimal(product.quantity);
         final purchase = _reportDecimal(price.purchasePrice);
-        final overhead = _reportDecimal(price.overheadCost);
+        // Unregistered shops pay purchase GST as part of the cost.
         final gst = _reportDecimal(price.gstRegistered ? 0 : price.gstPercent);
         final selling = _reportDecimal(product.sellingPrice);
         final taxDivisor = gst.$2 * BigInt.from(100);
-        final costNumerator =
-            purchase.$1 * (taxDivisor + gst.$1) * overhead.$2 +
-            overhead.$1 * purchase.$2 * taxDivisor;
-        final costDivisor = purchase.$2 * taxDivisor * overhead.$2;
+        final costNumerator = purchase.$1 * (taxDivisor + gst.$1);
+        final costDivisor = purchase.$2 * taxDivisor;
         return StockValueRow(
           name: product.name,
           category: product.category,

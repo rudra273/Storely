@@ -232,23 +232,21 @@ void main() {
       expect(await _stockRows(), isEmpty);
     });
 
-    test('manual quantity edit records adjustment movement', () async {
+    test('editing an item never changes its stock', () async {
       final productId = await db.insertProduct(
         Product(name: 'Adjust Me', mrp: 100, purchasePrice: 80, quantity: 10),
       );
       final product = await db.getProductById(productId);
 
-      await db.updateProduct(product!.copyWith(quantity: 7));
+      await db.updateProduct(product!.copyWith(name: 'Renamed', quantity: 7));
 
       final updated = await db.getProductById(productId);
-      final rows = await _stockRows();
-      final adjustmentRows = rows
+      final adjustments = (await _stockRows())
           .where((row) => row['movement_type'] == StockMovementType.adjustment)
           .toList();
-
-      expect(updated!.quantity, 7);
-      expect(adjustmentRows, hasLength(1));
-      expect(adjustmentRows.single['quantity_delta'], -3);
+      expect(updated!.name, 'Renamed');
+      expect(updated.quantity, 10);
+      expect(adjustments, isEmpty);
     });
 
     test(
@@ -264,7 +262,7 @@ void main() {
         );
         final opened = (await db.getProductById(id))!;
         await db.updateProduct(
-          opened.copyWith(name: 'Fresh rice', quantity: 7),
+          opened.copyWith(name: 'Fresh rice'),
           expectedUpdatedAt: opened.updatedAt,
         );
         final fresh = (await db.getProductById(id))!;
@@ -278,7 +276,7 @@ void main() {
         );
         final after = (await db.getProductById(id))!;
         expect(after.name, 'Fresh rice');
-        expect(after.quantity, 7);
+        expect(after.quantity, 10);
         expect(after.updatedAt, fresh.updatedAt);
         expect(await _stockRows(), movementsBefore);
         expect(
@@ -460,7 +458,7 @@ void main() {
     final rows = [
       Product(
         name: 'Atta 5kg',
-        mrp: 0,
+        sellingPrice: 271.4,
         purchasePrice: 230,
         quantity: 4,
         source: ProductSource.imported,
@@ -514,18 +512,13 @@ void main() {
       );
     });
 
-    test('stock adjustment records a reason and keeps the cost', () async {
+    test('stock adjustment keeps the cost and its note', () async {
       final id = await db.insertProduct(
         Product(name: 'Milk', mrp: 30, purchasePrice: 25, quantity: 10),
       );
 
-      await db.adjustStock(id, delta: -2, reason: StockAdjustmentReason.damage);
-      await db.adjustStock(
-        id,
-        delta: 1,
-        reason: StockAdjustmentReason.returnIn,
-        note: 'Returned unopened',
-      );
+      await db.adjustStock(id, delta: -2);
+      await db.adjustStock(id, delta: 1, note: 'Returned unopened');
 
       final product = await db.getProductById(id);
       expect(product!.quantity, 9);
@@ -534,12 +527,9 @@ void main() {
       final adjustments = movements
           .where((m) => m.movementType == StockMovementType.adjustment)
           .toList();
-      expect(adjustments.map((m) => m.reason).toSet(), {
-        StockAdjustmentReason.damage,
-        StockAdjustmentReason.returnIn,
-      });
+      expect(adjustments.map((m) => m.quantityDelta).toSet(), {-2, 1});
       expect(adjustments.map((m) => m.notes).toSet(), {
-        'Damaged',
+        null,
         'Returned unopened',
       });
     });

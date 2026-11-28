@@ -65,15 +65,17 @@ void main() {
 
   Future<int> product({required bool registered, double gst = 0}) async {
     await db.saveGlobalPricingSettings(
-      GlobalPricingSettings(
-        defaultGstPercent: gst,
-        defaultOverheadCost: 0,
-        defaultProfitMarginPercent: 50,
-        gstRegistered: registered,
-      ),
+      GlobalPricingSettings(gstRegistered: registered),
     );
     return db.insertProduct(
-      Product(name: 'Widget', mrp: 0, purchasePrice: 100, quantity: 50),
+      // Priced at cost + 50%, GST on top: 150 before GST.
+      Product(
+        name: 'Widget',
+        sellingPrice: 150 * (1 + gst / 100),
+        purchasePrice: 100,
+        gstPercent: gst,
+        quantity: 50,
+      ),
     );
   }
 
@@ -112,17 +114,19 @@ void main() {
     expect(await db.kpiNetProfitAfterCommission(), 113);
   });
 
-  test('GST collected includes unpaid bills and excludes GST from profit',
-      () async {
-    // Registered: pre-GST price 150, 18% GST -> 177 per unit.
-    final id = await product(registered: true, gst: 18);
-    await sell(id, 1, registered: true);
-    await sell(id, 1, registered: true, paid: false);
+  test(
+    'GST collected includes unpaid bills and excludes GST from profit',
+    () async {
+      // Registered: pre-GST price 150, 18% GST -> 177 per unit.
+      final id = await product(registered: true, gst: 18);
+      await sell(id, 1, registered: true);
+      await sell(id, 1, registered: true, paid: false);
 
-    expect(await db.kpiTotalRevenue(), 354);
-    expect(await db.kpiGstCollected(), 54);
-    expect(await db.kpiGrossProfit(), 100);
-  });
+      expect(await db.kpiTotalRevenue(), 354);
+      expect(await db.kpiGstCollected(), 54);
+      expect(await db.kpiGrossProfit(), 100);
+    },
+  );
 }
 
 Future<void> _deleteStorelyDb() async {

@@ -1,5 +1,19 @@
 {
   "version": 10,
+  "local_godowns": {
+    "table": "godowns",
+    "policy": "Device-only until the Storely API stores godowns; never row-sync. Stock movements carry godown_uuid on the wire, and rows without one count towards the default godown.",
+    "fields": [
+      "id",
+      "uuid",
+      "shop_id",
+      "name",
+      "is_default",
+      "created_at",
+      "updated_at",
+      "deleted_at"
+    ]
+  },
   "local_native_billing_commands": {
     "table": "native_billing_commands",
     "policy": "Device-only durable queue for atomic billing follow-up commands (payments, cancellations, credit notes); never row-sync or portable restore. Reserved rows stay out of legacy row sync until acknowledged.",
@@ -538,31 +552,6 @@
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },
-        "overhead_cost": {
-          "wire": "overhead_cost",
-          "kind": "mirrored",
-          "restore": "Preserve the stored business value."
-        },
-        "profit_margin_percent": {
-          "wire": "profit_margin_percent",
-          "kind": "mirrored",
-          "restore": "Preserve the stored business value."
-        },
-        "commission_percent": {
-          "wire": "commission_percent",
-          "kind": "mirrored",
-          "restore": "Preserve the stored business value."
-        },
-        "direct_price_toggle": {
-          "wire": "direct_price_toggle",
-          "kind": "mirrored",
-          "restore": "Preserve the stored business value."
-        },
-        "manual_price": {
-          "wire": "manual_price",
-          "kind": "mirrored",
-          "restore": "Preserve the stored business value."
-        },
         "device_id": {
           "wire": "device_id",
           "kind": "mirrored",
@@ -936,23 +925,18 @@
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },
-        "overhead_cost": {
-          "wire": "overhead_cost",
+        "sales_tax_mode": {
+          "wire": "sales_tax_mode",
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },
-        "profit_margin_percent": {
-          "wire": "profit_margin_percent",
+        "purchase_tax_mode": {
+          "wire": "purchase_tax_mode",
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },
-        "direct_price_toggle": {
-          "wire": "direct_price_toggle",
-          "kind": "mirrored",
-          "restore": "Preserve the stored business value."
-        },
-        "manual_price": {
-          "wire": "manual_price",
+        "description": {
+          "wire": "description",
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },
@@ -1502,11 +1486,6 @@
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },
-        "was_direct_price": {
-          "wire": "was_direct_price",
-          "kind": "mirrored",
-          "restore": "Preserve the stored business value."
-        },
         "quantity": {
           "wire": "quantity",
           "kind": "mirrored",
@@ -1693,6 +1672,11 @@
         },
         "unit_cost": {
           "wire": "unit_cost",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "godown_uuid": {
+          "wire": "godown_uuid",
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },
@@ -2158,10 +2142,6 @@
     },
     "cess_amount_snapshot": {
       "wire": "cess_amount_snapshot",
-      "kind": "mirrored"
-    },
-    "was_direct_price": {
-      "wire": "was_direct_price",
       "kind": "mirrored"
     },
     "quantity": {

@@ -3,224 +3,78 @@ import 'package:storely/models/pricing.dart';
 import 'package:storely/models/product.dart';
 
 void main() {
+  const registered = GlobalPricingSettings(gstRegistered: true);
+  const unregistered = GlobalPricingSettings();
+
+  PriceBreakdown price(
+    GlobalPricingSettings global, {
+    double sellingPrice = 118,
+    double purchasePrice = 80,
+    double? gstPercent = 18,
+    String taxType = TaxType.taxable,
+    String? salesTaxMode,
+    String? purchaseTaxMode,
+  }) => PricingCalculator.resolveProductPrice(
+    Product(
+      name: 'Soap',
+      sellingPrice: sellingPrice,
+      purchasePrice: purchasePrice,
+      quantity: 1,
+      gstPercent: gstPercent,
+      taxType: taxType,
+      salesTaxMode: salesTaxMode,
+      purchaseTaxMode: purchaseTaxMode,
+    ),
+    global,
+  );
+
   group('PricingCalculator', () {
-    test('calculates non-GST-registered price with purchase GST in cost', () {
-      final result = PricingCalculator.resolveProductPrice(
-        Product(name: 'Cement', mrp: 0, purchasePrice: 100, quantity: 1),
-        const GlobalPricingSettings(
-          defaultGstPercent: 18,
-          defaultOverheadCost: 20,
-          defaultProfitMarginPercent: 50,
-          gstRegistered: false,
-        ),
-        null,
-      );
-
-      expect(result.gstRegistered, isFalse);
-      expect(result.purchasePrice, 100);
-      expect(result.inputTaxAmount, 18);
-      expect(result.outputGstAmount, 0);
-      expect(result.gstAmount, 0);
-      expect(result.landedCost, 118);
-      expect(result.totalCost, 138);
-      expect(result.profitAmount, 69);
-      expect(result.preGstSellingPrice, 207);
-      expect(result.sellingPrice, 207);
-      expect(result.wasDirectPrice, isFalse);
-      expect(result.priceSource, 'Formula');
+    test('the selling price is always the item\'s own price', () {
+      final breakdown = price(registered, sellingPrice: 250);
+      expect(breakdown.sellingPrice, 250);
     });
 
-    test('calculates GST-registered price with GST added after margin', () {
-      final result = PricingCalculator.resolveProductPrice(
-        Product(name: 'Cement', mrp: 0, purchasePrice: 100, quantity: 1),
-        const GlobalPricingSettings(
-          defaultGstPercent: 18,
-          defaultOverheadCost: 20,
-          defaultProfitMarginPercent: 50,
-          gstRegistered: true,
-        ),
-        null,
-      );
-
-      expect(result.gstRegistered, isTrue);
-      expect(result.purchasePrice, 100);
-      expect(result.landedCost, 100);
-      expect(result.totalCost, 120);
-      expect(result.profitAmount, 60);
-      expect(result.preGstSellingPrice, 180);
-      expect(result.gstAmount, closeTo(32.4, 0.0001));
-      expect(result.sellingPrice, closeTo(212.4, 0.0001));
-      expect(result.wasDirectPrice, isFalse);
+    test('a registered shop takes GST out of a with-tax price', () {
+      final breakdown = price(registered, salesTaxMode: PriceTaxMode.withTax);
+      expect(breakdown.preGstSellingPrice, closeTo(100, 1e-9));
+      expect(breakdown.outputGstAmount, closeTo(18, 1e-9));
+      expect(breakdown.totalCost, 80);
+      expect(breakdown.profitAmount, closeTo(20, 1e-9));
     });
 
-    test('product overrides category and global GST, overhead, and margin', () {
-      final result = PricingCalculator.resolveProductPrice(
-        Product(
-          name: 'Tile',
-          mrp: 0,
-          purchasePrice: 200,
-          gstPercent: 5,
-          overheadCost: 10,
-          profitMarginPercent: 25,
-          quantity: 1,
-        ),
-        const GlobalPricingSettings(
-          defaultGstPercent: 18,
-          defaultOverheadCost: 50,
-          defaultProfitMarginPercent: 100,
-          gstRegistered: false,
-        ),
-        const CategoryPricingSettings(
-          name: 'Flooring',
-          gstPercent: 12,
-          overheadCost: 30,
-          profitMarginPercent: 40,
-        ),
+    test('a without-tax price is the taxable value', () {
+      final breakdown = price(
+        registered,
+        sellingPrice: 100,
+        salesTaxMode: PriceTaxMode.withoutTax,
       );
-
-      expect(result.gstPercent, 5);
-      expect(result.overheadCost, 10);
-      expect(result.profitMarginPercent, 25);
-      expect(result.landedCost, 210);
-      expect(result.totalCost, 220);
-      expect(result.profitAmount, 55);
-      expect(result.sellingPrice, 275);
+      expect(breakdown.preGstSellingPrice, 100);
+      expect(breakdown.outputGstAmount, closeTo(18, 1e-9));
     });
 
-    test(
-      'category overrides global defaults when product has no overrides',
-      () {
-        final result = PricingCalculator.resolveProductPrice(
-          Product(name: 'Pipe', mrp: 0, purchasePrice: 100, quantity: 1),
-          const GlobalPricingSettings(
-            defaultGstPercent: 18,
-            defaultOverheadCost: 20,
-            defaultProfitMarginPercent: 50,
-            gstRegistered: false,
-          ),
-          const CategoryPricingSettings(
-            name: 'Plumbing',
-            gstPercent: 12,
-            overheadCost: 8,
-            profitMarginPercent: 25,
-          ),
-        );
-
-        expect(result.gstPercent, 12);
-        expect(result.overheadCost, 8);
-        expect(result.profitMarginPercent, 25);
-        expect(result.landedCost, 112);
-        expect(result.totalCost, 120);
-        expect(result.profitAmount, 30);
-        expect(result.sellingPrice, 150);
-      },
-    );
-
-    test(
-      'direct price for non-GST shop reverse-calculates margin from selling price',
-      () {
-        final result = PricingCalculator.resolveProductPrice(
-          Product(
-            name: 'Paint',
-            mrp: 200,
-            purchasePrice: 100,
-            directPriceToggle: true,
-            manualPrice: 200,
-            quantity: 1,
-          ),
-          const GlobalPricingSettings(
-            defaultGstPercent: 18,
-            defaultOverheadCost: 20,
-            defaultProfitMarginPercent: 50,
-            gstRegistered: false,
-          ),
-          null,
-        );
-
-        expect(result.wasDirectPrice, isTrue);
-        expect(result.sellingPrice, 200);
-        expect(result.totalCost, 138);
-        expect(result.profitAmount, 62);
-        expect(result.profitMarginPercent, closeTo(44.9275, 0.0001));
-        expect(result.inputTaxAmount, 18);
-        expect(result.outputGstAmount, 0);
-        expect(result.gstAmount, 0);
-      },
-    );
-
-    test('direct price for GST shop treats manual price as GST-inclusive', () {
-      final result = PricingCalculator.resolveProductPrice(
-        Product(
-          name: 'Paint',
-          mrp: 212.4,
-          purchasePrice: 100,
-          directPriceToggle: true,
-          manualPrice: 212.4,
-          quantity: 1,
-        ),
-        const GlobalPricingSettings(
-          defaultGstPercent: 18,
-          defaultOverheadCost: 20,
-          defaultProfitMarginPercent: 10,
-          gstRegistered: true,
-        ),
-        null,
-      );
-
-      expect(result.wasDirectPrice, isTrue);
-      expect(result.sellingPrice, closeTo(212.4, 0.0001));
-      expect(result.preGstSellingPrice, closeTo(180, 0.0001));
-      expect(result.gstAmount, closeTo(32.4, 0.0001));
-      expect(result.totalCost, 120);
-      expect(result.profitAmount, closeTo(60, 0.0001));
-      expect(result.profitMarginPercent, closeTo(50, 0.0001));
+    test('an unregistered shop charges no GST and pays purchase GST', () {
+      final breakdown = price(unregistered, sellingPrice: 120);
+      expect(breakdown.outputGstAmount, 0);
+      expect(breakdown.preGstSellingPrice, 120);
+      expect(breakdown.inputTaxAmount, closeTo(14.4, 1e-9));
+      expect(breakdown.totalCost, closeTo(94.4, 1e-9));
+      expect(breakdown.profitAmount, closeTo(25.6, 1e-9));
     });
 
-    test('category direct price toggle is ignored', () {
-      final result = PricingCalculator.resolveProductPrice(
-        Product(
-          name: 'Sand',
-          mrp: 0,
-          purchasePrice: 100,
-          directPriceToggle: false,
-          quantity: 1,
-        ),
-        const GlobalPricingSettings(
-          defaultGstPercent: 18,
-          defaultOverheadCost: 20,
-          defaultProfitMarginPercent: 50,
-          gstRegistered: false,
-        ),
-        const CategoryPricingSettings(
-          name: 'Building',
-          directPriceToggle: true,
-          manualPrice: 999,
-        ),
+    test('a with-tax purchase price is costed before GST', () {
+      final breakdown = price(
+        registered,
+        purchasePrice: 94.4,
+        purchaseTaxMode: PriceTaxMode.withTax,
       );
-
-      expect(result.wasDirectPrice, isFalse);
-      expect(result.priceSource, 'Formula');
-      expect(result.sellingPrice, 207);
+      expect(breakdown.totalCost, closeTo(80, 1e-9));
     });
 
-    test('zero cost direct price does not produce invalid margin', () {
-      final result = PricingCalculator.resolveProductPrice(
-        Product(
-          name: 'Free sample',
-          mrp: 25,
-          purchasePrice: 0,
-          directPriceToggle: true,
-          manualPrice: 25,
-          quantity: 1,
-        ),
-        const GlobalPricingSettings(gstRegistered: false),
-        null,
-      );
-
-      expect(result.totalCost, 0);
-      expect(result.profitAmount, 25);
-      expect(result.profitMarginPercent, 0);
-      expect(result.sellingPrice, 25);
+    test('items without GST, exempt or with no rate carry 0%', () {
+      expect(price(registered, taxType: TaxType.none).gstPercent, 0);
+      expect(price(registered, taxType: TaxType.exempt).gstPercent, 0);
+      expect(price(registered, gstPercent: null).gstPercent, 0);
+      expect(price(registered, taxType: TaxType.none).outputGstAmount, 0);
     });
   });
 }

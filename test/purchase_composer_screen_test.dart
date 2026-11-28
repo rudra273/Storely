@@ -113,8 +113,6 @@ void main() {
         await db.insertProduct(
           Product(
             name: 'Tea B',
-            directPriceToggle: true,
-            manualPrice: 25,
             barcode: '222',
             quantity: 5,
             sellingPrice: 25,
@@ -211,8 +209,6 @@ void main() {
             quantity: 3,
             purchasePrice: 2,
             sellingPrice: 99,
-            directPriceToggle: true,
-            manualPrice: 99,
           ),
         );
         product = (await db.getAllProducts()).single;
