@@ -33,6 +33,8 @@ void main() {
         'checkout_draft_state',
         'native_billing_commands',
         'godowns',
+        // Device-only until the API has parties (with item prices).
+        'party_item_prices',
       },
       reason:
           'A new persistent table needs an explicit cloud or device-only classification.',

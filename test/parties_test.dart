@@ -6,6 +6,7 @@ import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/models/party.dart';
+import 'package:storely/models/party_settings.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/parties_screen.dart';
 
@@ -161,6 +162,62 @@ void main() {
     });
   });
 
+  group('categories, custom fields and item prices', () {
+    test('renaming a category moves its parties; deleting clears it', () async {
+      await db.savePartySettings(
+        const PartySettings(categories: ['Retail', 'Hotel']),
+      );
+      final asha = await db.saveParty(Party(name: 'Asha', category: 'Retail'));
+      final ravi = await db.saveParty(Party(name: 'Ravi', category: 'Hotel'));
+
+      await db.savePartySettings(
+        const PartySettings(categories: ['Shops', 'Hotel']),
+        renamedCategories: {'Retail': 'Shops'},
+      );
+      expect((await db.getParty(asha.id!))!.category, 'Shops');
+
+      await db.savePartySettings(const PartySettings(categories: ['Shops']));
+      expect((await db.getParty(ravi.id!))!.category, isNull);
+      expect((await db.getParty(asha.id!))!.category, 'Shops');
+      expect((await db.getPartySettings()).categories, ['Shops']);
+    });
+
+    test('custom field values are kept by field id', () async {
+      const route = PartyCustomField(id: 'route', name: 'Route');
+      await db.savePartySettings(const PartySettings(customFields: [route]));
+      final asha = await db.saveParty(
+        Party(name: 'Asha', customFields: {'route': ' North  lane ', 'x': ''}),
+      );
+      final stored = (await db.getParty(asha.id!))!;
+      expect(stored.customFields, {'route': 'North lane'});
+      expect((await db.getPartySettings()).customFields.single.name, 'Route');
+    });
+
+    test(
+      'a customer item price replaces the selling price on a line',
+      () async {
+        final asha = await db.saveParty(Party(name: 'Asha'));
+        final id = await db.insertProduct(
+          Product(name: 'Rice', sellingPrice: 60, quantity: 5),
+        );
+        await db.setPartyItemPrice(asha.id!, id, 55);
+        final prices = await db.getPartyItemPrices(asha.id!);
+        expect(prices.single.price, 55);
+        expect(prices.single.regularPrice, 60);
+
+        final rice = (await db.getProductById(id))!;
+        final line = await db.buildBillItemForProduct(
+          rice,
+          partyPrice: (await db.getPartyPriceMap(asha.id!))[id],
+        );
+        expect(line.sellingPriceSnapshot, 55);
+
+        await db.setPartyItemPrice(asha.id!, id, null);
+        expect(await db.getPartyItemPrices(asha.id!), isEmpty);
+      },
+    );
+  });
+
   group('Parties screens', () {
     Future<void> pump(WidgetTester tester, Widget home) async {
       tester.view.physicalSize = const Size(1000, 2200);
@@ -236,6 +293,86 @@ void main() {
       expect(saved.name, 'Fresh Farms');
       expect(saved.openingBalance, -1200);
       expect(find.text('Fresh Farms'), findsOneWidget);
+    });
+
+    testWidgets('settings add a category used by the form and the filter', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        await db.saveParty(Party(name: 'Asha'));
+        await db.saveParty(Party(name: 'Ravi'));
+      });
+      await pump(tester, const PartiesScreen());
+      await _tap(tester, find.byKey(const ValueKey('parties-settings')));
+      await _tap(tester, find.byKey(const ValueKey('party-category-add')));
+      await tester.enterText(
+        find.byKey(const ValueKey('party-setting-name')),
+        'Hotel',
+      );
+      await _tap(tester, find.byKey(const ValueKey('party-setting-save')));
+      await _tap(tester, find.byKey(const ValueKey('party-field-add')));
+      await tester.enterText(
+        find.byKey(const ValueKey('party-setting-name')),
+        'Route',
+      );
+      await _tap(tester, find.byKey(const ValueKey('party-setting-save')));
+      final settings = (await tester.runAsync(db.getPartySettings))!;
+      expect(settings.categories, ['Hotel']);
+      final route = settings.customFields.single;
+
+      // Back to the list; edit Asha and put her in Hotel.
+      await tester.pageBack();
+      await _settle(tester);
+      final asha = (await tester.runAsync(
+        db.getParties,
+      ))!.firstWhere((p) => p.name == 'Asha');
+      await _tap(tester, find.byKey(ValueKey('party-row-${asha.uuid}')));
+      await _tap(tester, find.byKey(const ValueKey('party-edit')));
+      await _tap(tester, find.byKey(const ValueKey('party-category')));
+      await _tap(tester, find.text('Hotel').last);
+      await tester.enterText(
+        find.byKey(ValueKey('party-custom-${route.id}')),
+        'North',
+      );
+      await _tap(tester, find.byKey(const ValueKey('party-save')));
+      final saved = (await tester.runAsync(() => db.getParty(asha.id!)))!;
+      expect(saved.category, 'Hotel');
+      expect(saved.customFields[route.id], 'North');
+      expect(find.text('Route: North'), findsOneWidget);
+
+      await tester.pageBack();
+      await _settle(tester);
+      await _tap(tester, find.byKey(const ValueKey('parties-filter-category')));
+      await _tap(tester, find.text('Hotel').last);
+      expect(find.text('Asha'), findsOneWidget);
+      expect(find.text('Ravi'), findsNothing);
+    });
+
+    testWidgets('a customer page sets an item price', (tester) async {
+      final asha = (await tester.runAsync(() async {
+        await db.saveItemSettings(
+          (await db.getItemSettings()).copyWith(partyWisePrice: true),
+        );
+        await db.insertProduct(
+          Product(name: 'Rice', sellingPrice: 60, quantity: 5),
+        );
+        return db.saveParty(Party(name: 'Asha'));
+      }))!;
+      await pump(tester, PartyDetailScreen(partyId: asha.id!));
+      await _tap(tester, find.byKey(const ValueKey('party-item-prices')));
+      await _tap(tester, find.byKey(const ValueKey('party-item-price-add')));
+      await _tap(tester, find.text('Rice'));
+      await tester.enterText(
+        find.byKey(const ValueKey('party-item-price-value')),
+        '52.5',
+      );
+      await _tap(tester, find.byKey(const ValueKey('party-item-price-save')));
+
+      expect(find.text('₹52.50'), findsOneWidget);
+      final prices = (await tester.runAsync(
+        () => db.getPartyItemPrices(asha.id!),
+      ))!;
+      expect(prices.single.price, 52.5);
     });
 
     testWidgets('detail shows the balance and statement', (tester) async {

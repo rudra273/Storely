@@ -93,7 +93,18 @@ class _PartyTypeFilter extends StatelessWidget {
   final String? value;
   final ValueChanged<String?> onChanged;
 
-  const _PartyTypeFilter({required this.value, required this.onChanged});
+  /// The shop's party categories; none hides the category filter.
+  final List<String> categories;
+  final String? category;
+  final ValueChanged<String?> onCategoryChanged;
+
+  const _PartyTypeFilter({
+    required this.value,
+    required this.onChanged,
+    required this.categories,
+    required this.category,
+    required this.onCategoryChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -109,18 +120,43 @@ class _PartyTypeFilter extends StatelessWidget {
         AppSpacing.lg,
         AppSpacing.sm,
       ),
-      child: Row(
-        children: [
-          for (final option in options) ...[
-            ChoiceChip(
-              key: ValueKey('parties-filter-${option.$1 ?? 'all'}'),
-              label: Text(option.$2),
-              selected: value == option.$1,
-              onSelected: (_) => onChanged(option.$1),
-            ),
-            const SizedBox(width: AppSpacing.sm),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final option in options) ...[
+              ChoiceChip(
+                key: ValueKey('parties-filter-${option.$1 ?? 'all'}'),
+                label: Text(option.$2),
+                selected: value == option.$1,
+                onSelected: (_) => onChanged(option.$1),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+            ],
+            if (categories.isNotEmpty)
+              // A null value would read as a dismissed menu, so "all" is ''.
+              PopupMenuButton<String>(
+                key: const ValueKey('parties-filter-category'),
+                tooltip: 'Filter by category',
+                onSelected: (name) =>
+                    onCategoryChanged(name.isEmpty ? null : name),
+                itemBuilder: (_) => [
+                  const PopupMenuItem(value: '', child: Text('All categories')),
+                  for (final name in categories)
+                    PopupMenuItem(value: name, child: Text(name)),
+                ],
+                child: Chip(
+                  avatar: const Icon(Icons.sell_outlined, size: 18),
+                  label: Text(category ?? 'Category'),
+                  deleteIcon: const Icon(Icons.arrow_drop_down_rounded),
+                  onDeleted: null,
+                  backgroundColor: category == null
+                      ? null
+                      : AppColors.amber.withValues(alpha: 0.18),
+                ),
+              ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -150,7 +186,11 @@ class _PartyRow extends StatelessWidget {
         style: AppText.subtitle.copyWith(color: AppColors.inkOf(context)),
       ),
       subtitle: Text(
-        [PartyType.label(party.type), ?_displayPhone(party.phone)].join(' · '),
+        [
+          PartyType.label(party.type),
+          ?party.category,
+          ?_displayPhone(party.phone),
+        ].join(' · '),
         style: AppText.caption.copyWith(color: muted),
       ),
       trailing: Column(

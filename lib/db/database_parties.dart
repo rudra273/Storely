@@ -146,6 +146,125 @@ mixin DatabaseParties {
     notifyDatabaseChanged();
   }
 
+  Future<PartySettings> getPartySettings() async {
+    final db = await database;
+    return PartySettings.fromStoredValues({
+      for (final key in PartySettings.storageKeys)
+        key: await _getSetting(db, key),
+    });
+  }
+
+  /// Saves the category list and custom fields. [renamedCategories] maps an
+  /// old category name to its new one; parties in a category that is no
+  /// longer listed lose it.
+  Future<void> savePartySettings(
+    PartySettings settings, {
+    Map<String, String> renamedCategories = const {},
+  }) async {
+    await _requireAdminMutation();
+    final names = <String>{};
+    for (final name in settings.categories) {
+      if (!names.add(name.toLowerCase())) {
+        throw ArgumentError('Category "$name" is listed twice');
+      }
+    }
+    final db = await database;
+    await db.transaction((txn) async {
+      final shopId = await _activeShopId(txn);
+      final now = _nowIso();
+      for (final entry in renamedCategories.entries) {
+        await txn.update(
+          'parties',
+          {'category': entry.value, 'updated_at': now},
+          where: 'shop_id = ? AND category = ? COLLATE NOCASE',
+          whereArgs: [shopId, entry.key],
+        );
+      }
+      final listed = settings.categories;
+      await txn.update(
+        'parties',
+        {'category': null, 'updated_at': now},
+        where:
+            'shop_id = ? AND category IS NOT NULL'
+            '${listed.isEmpty ? '' : ' AND category COLLATE NOCASE NOT IN (${List.filled(listed.length, '?').join(', ')})'}',
+        whereArgs: [shopId, ...listed],
+      );
+      for (final entry in settings.toStoredValues().entries) {
+        if (await _getSetting(txn, entry.key) != entry.value) {
+          await _saveSetting(txn, entry.key, entry.value);
+        }
+      }
+    });
+    notifyDatabaseChanged();
+  }
+
+  /// [partyId]'s own item prices, by item name.
+  Future<List<PartyItemPrice>> getPartyItemPrices(int partyId) async {
+    final db = await database;
+    final rows = await db.rawQuery(
+      '''
+      SELECT pp.product_id, pp.price, p.name, p.selling_price
+      FROM party_item_prices pp
+      JOIN products p ON p.id = pp.product_id AND p.deleted_at IS NULL
+      WHERE pp.party_id = ?
+      ORDER BY p.name COLLATE NOCASE ASC
+      ''',
+      [partyId],
+    );
+    return [
+      for (final row in rows)
+        PartyItemPrice(
+          productId: row['product_id'] as int,
+          productName: row['name'] as String,
+          price: (row['price'] as num).toDouble(),
+          regularPrice: (row['selling_price'] as num?)?.toDouble() ?? 0,
+        ),
+    ];
+  }
+
+  /// Sets [partyId]'s price for [productId]; null removes it.
+  Future<void> setPartyItemPrice(
+    int partyId,
+    int productId,
+    double? price,
+  ) async {
+    await _requireAdminMutation();
+    if (price != null && (!price.isFinite || price < 0)) {
+      throw ArgumentError('Enter a valid price');
+    }
+    final db = await database;
+    if (price == null) {
+      await db.delete(
+        'party_item_prices',
+        where: 'party_id = ? AND product_id = ?',
+        whereArgs: [partyId, productId],
+      );
+    } else {
+      await db.insert('party_item_prices', {
+        'party_id': partyId,
+        'product_id': productId,
+        'price': roundMoney(price),
+        'updated_at': _nowIso(),
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    }
+    notifyDatabaseChanged();
+  }
+
+  /// [partyId]'s prices keyed by product id, for pricing a cart.
+  Future<Map<int, double>> getPartyPriceMap(int partyId) async {
+    final db = await database;
+    final rows = await db.query(
+      'party_item_prices',
+      columns: ['product_id', 'price'],
+      where: 'party_id = ?',
+      whereArgs: [partyId],
+    );
+    return {
+      for (final row in rows)
+        row['product_id'] as int: (row['price'] as num).toDouble(),
+    };
+  }
+
   /// [party]'s ledger, oldest first, with the balance after each line.
   Future<List<PartyStatementEntry>> getPartyStatement(Party party) async {
     final db = await database;

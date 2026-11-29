@@ -574,6 +574,8 @@ mixin DatabaseSchema {
         billing_address TEXT,
         shipping_address TEXT,
         opening_balance REAL NOT NULL DEFAULT 0,
+        category TEXT,
+        custom_fields TEXT,
         credit_period_days INTEGER,
         credit_limit REAL,
         notes TEXT,
@@ -621,6 +623,17 @@ mixin DatabaseSchema {
     await executor.execute('''
       CREATE INDEX IF NOT EXISTS idx_parties_shop_updated
       ON parties(shop_id, updated_at)
+    ''');
+    // A customer's own price for an item. Kept on this device for now; it
+    // joins cloud sync with the API's parties work.
+    await executor.execute('''
+      CREATE TABLE IF NOT EXISTS party_item_prices(
+        party_id INTEGER NOT NULL REFERENCES parties(id) ON DELETE CASCADE,
+        product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+        price REAL NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (party_id, product_id)
+      )
     ''');
   }
 

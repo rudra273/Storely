@@ -50,7 +50,14 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
       _editing!.shippingAddress == _editing.billingAddress;
   bool _saving = false;
 
+  PartySettings _settings = const PartySettings();
+  late String? _category = _editing?.category;
+
+  /// One controller per custom field, by field id.
+  final _customFields = <String, TextEditingController>{};
+
   List<TextEditingController> get _controllers => [
+    ..._customFields.values,
     _name,
     _phone,
     _gstin,
@@ -63,6 +70,25 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
     _email,
     _notes,
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSettings();
+  }
+
+  Future<void> _loadSettings() async {
+    final settings = await DatabaseHelper.instance.getPartySettings();
+    if (!mounted) return;
+    setState(() {
+      _settings = settings;
+      for (final field in settings.customFields) {
+        _customFields[field.id] = TextEditingController(
+          text: _editing?.customFields[field.id],
+        );
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -114,6 +140,13 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
       clearEmail: _email.text.trim().isEmpty,
       notes: _notes.text,
       clearNotes: _notes.text.trim().isEmpty,
+      category: _category,
+      clearCategory: _category == null,
+      // Keeps values of fields the shop has since removed.
+      customFields: {
+        ...?_editing?.customFields,
+        for (final entry in _customFields.entries) entry.key: entry.value.text,
+      },
     );
     setState(() => _saving = true);
     try {
@@ -209,6 +242,22 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
               decoration: const InputDecoration(labelText: 'Mobile Number'),
               validator: _phoneCheck,
             ),
+            if (_settings.categories.isNotEmpty) ...[
+              gap,
+              DropdownButtonFormField<String?>(
+                key: const ValueKey('party-category'),
+                initialValue: _settings.categories.contains(_category)
+                    ? _category
+                    : null,
+                decoration: const InputDecoration(labelText: 'Party Category'),
+                items: [
+                  const DropdownMenuItem(value: null, child: Text('None')),
+                  for (final name in _settings.categories)
+                    DropdownMenuItem(value: name, child: Text(name)),
+                ],
+                onChanged: (value) => setState(() => _category = value),
+              ),
+            ],
             const _FormSection('GST & address'),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -338,6 +387,16 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(labelText: 'Notes'),
             ),
+            for (final field in _settings.customFields)
+              if (_customFields[field.id] case final controller?) ...[
+                gap,
+                TextFormField(
+                  key: ValueKey('party-custom-${field.id}'),
+                  controller: controller,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(labelText: field.name),
+                ),
+              ],
           ],
         ),
       ),

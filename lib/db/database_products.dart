@@ -990,12 +990,19 @@ mixin DatabaseProducts {
     return rows.isEmpty ? null : Product.fromMap(rows.first);
   }
 
-  Future<BillItem> buildBillItemForProduct(Product product) async {
+  /// A bill line for [product] at its selling price, or at [partyPrice] (a
+  /// customer's own price for it) when given.
+  Future<BillItem> buildBillItemForProduct(
+    Product product, {
+    double? partyPrice,
+  }) async {
     final db = await database;
     final category = product.category == null
         ? null
         : await _getCategoryPricing(db, product.category!);
-    final breakdown = await resolveProductPrice(product);
+    final breakdown = await resolveProductPrice(
+      partyPrice == null ? product : product.copyWith(sellingPrice: partyPrice),
+    );
     final outputGst = breakdown.outputGstAmount;
     return BillItem(
       uuid: _newUuid(),

@@ -9,6 +9,8 @@ String _formatQuantityInput(double value) {
 }
 
 class _BillDraft {
+  /// The saved customer party picked for this bill; null links by phone.
+  final int? partyId;
   final String customerName;
   final String? customerPhone;
   final String billType;
@@ -30,6 +32,7 @@ class _BillDraft {
   final String? notes;
 
   Map<String, dynamic> toMap() => {
+    'partyId': partyId,
     'customerName': customerName,
     'customerPhone': customerPhone,
     'billType': billType,
@@ -56,6 +59,7 @@ class _BillDraft {
         ? Bill.discountModeAmount
         : Bill.discountModePercent;
     return _BillDraft(
+      partyId: (map['partyId'] as num?)?.toInt(),
       customerName: map['customerName'] as String,
       customerPhone: map['customerPhone'] as String?,
       billType: map['billType'] as String,
@@ -93,6 +97,7 @@ class _BillDraft {
   }
 
   const _BillDraft({
+    this.partyId,
     required this.customerName,
     required this.customerPhone,
     required this.billType,

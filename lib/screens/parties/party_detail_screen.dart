@@ -16,6 +16,10 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
 
   /// The customer's bills (for payments, reminders and the PDF statement).
   List<Bill> _bills = const [];
+  PartySettings _settings = const PartySettings();
+
+  /// The customer's own item prices; null when party-wise prices are off.
+  List<PartyItemPrice>? _itemPrices;
   bool _loading = true;
   bool _busy = false;
 
@@ -40,11 +44,19 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
       final bills = summary.party.isCustomer
           ? await db.getAllBills(partyId: widget.partyId)
           : const <Bill>[];
+      final settings = await db.getPartySettings();
+      final itemPrices =
+          summary.party.isCustomer &&
+              (await db.getItemSettings()).partyWisePrice
+          ? await db.getPartyItemPrices(widget.partyId)
+          : null;
       if (!mounted) return;
       setState(() {
         _summary = summary;
         _statement = statement;
         _bills = bills;
+        _settings = settings;
+        _itemPrices = itemPrices;
         _loading = false;
       });
     } catch (error) {
@@ -199,6 +211,15 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
     });
   }
 
+  Future<void> _openItemPrices() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => PartyItemPricesScreen(party: _summary!.party),
+      ),
+    );
+    if (mounted) await _load();
+  }
+
   Future<void> _paySupplier() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -247,7 +268,7 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
               child: ListView(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
                 children: [
-                  _PartyHeader(summary: summary),
+                  _PartyHeader(summary: summary, settings: _settings),
                   _PartyActions(
                     party: summary.party,
                     busy: _busy,
@@ -257,6 +278,31 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
                     onStatement: _shareStatement,
                     onPaySupplier: _paySupplier,
                   ),
+                  if (_itemPrices case final prices?) ...[
+                    const Divider(height: 1),
+                    ListTile(
+                      key: const ValueKey('party-item-prices'),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                      ),
+                      leading: Icon(
+                        Icons.price_change_outlined,
+                        color: AppColors.brandOf(context),
+                      ),
+                      title: const Text('Item prices', style: AppText.body),
+                      subtitle: Text(
+                        prices.isEmpty
+                            ? 'Set this customer\'s own price for items'
+                            : '${prices.length} item${prices.length == 1 ? '' : 's'} '
+                                  'at a special price',
+                        style: AppText.caption.copyWith(
+                          color: AppColors.inkMutedOf(context),
+                        ),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: _openItemPrices,
+                    ),
+                  ],
                   const Divider(height: 1),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
@@ -291,8 +337,9 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
 
 class _PartyHeader extends StatelessWidget {
   final PartySummary summary;
+  final PartySettings settings;
 
-  const _PartyHeader({required this.summary});
+  const _PartyHeader({required this.summary, required this.settings});
 
   @override
   Widget build(BuildContext context) {
@@ -305,6 +352,9 @@ class _PartyHeader extends StatelessWidget {
       ?party.billingAddress,
       if (party.creditPeriodDays case final days?) 'Credit $days days',
       if (party.creditLimit case final limit?) 'Limit ${rupees(limit)}',
+      for (final field in settings.customFields)
+        if (party.customFields[field.id] case final value?)
+          '${field.name}: $value',
     ];
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -325,7 +375,10 @@ class _PartyHeader extends StatelessWidget {
                       style: AppText.title,
                     ),
                     Text(
-                      PartyType.label(party.type),
+                      [
+                        PartyType.label(party.type),
+                        ?party.category,
+                      ].join(' · '),
                       style: AppText.caption.copyWith(color: muted),
                     ),
                   ],
@@ -427,11 +480,29 @@ class _PartyActions extends StatelessWidget {
           for (final action in actions) ...[
             if (action != actions.first) const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: OutlinedButton.icon(
+              // Icon over label, so labels fit three across a phone.
+              child: OutlinedButton(
                 key: ValueKey(action.key),
                 onPressed: busy ? null : action.onTap,
-                icon: Icon(action.icon, size: 18),
-                label: Text(action.label, maxLines: 1),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                    vertical: AppSpacing.sm,
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(action.icon, size: 20),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      action.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.caption,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

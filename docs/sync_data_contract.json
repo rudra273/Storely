@@ -731,6 +731,16 @@
           "kind": "awaiting_api",
           "restore": "Sent, but kept only on this device until the Storely API stores it."
         },
+        "category": {
+          "wire": "category",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "custom_fields": {
+          "wire": "custom_fields",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
         "credit_period_days": {
           "wire": "credit_period_days",
           "kind": "awaiting_api",

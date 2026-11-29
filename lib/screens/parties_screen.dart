@@ -7,6 +7,8 @@ import '../db/database_helper.dart';
 import '../l10n/l10n.dart';
 import '../models/bill.dart';
 import '../models/party.dart';
+import '../models/party_settings.dart';
+import '../models/product.dart';
 import '../services/dues_reminder.dart';
 import '../theme/app_theme.dart';
 import '../utils/money.dart';
@@ -16,6 +18,8 @@ import 'supplier_payments_screen.dart';
 
 part 'parties/party_detail_screen.dart';
 part 'parties/party_form_screen.dart';
+part 'parties/party_item_prices.dart';
+part 'parties/party_settings_screen.dart';
 part 'parties/party_widgets.dart';
 
 /// The Parties tab: every customer and supplier with what is still due.
@@ -31,11 +35,13 @@ class PartiesScreen extends StatefulWidget {
 class _PartiesScreenState extends State<PartiesScreen> {
   final _searchController = TextEditingController();
   List<PartySummary> _parties = const [];
+  PartySettings _settings = const PartySettings();
   bool _loading = true;
   bool _searchOpen = false;
 
   /// Null shows both customers and suppliers.
   String? _type;
+  String? _category;
 
   bool get _canEdit =>
       DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
@@ -60,10 +66,14 @@ class _PartiesScreenState extends State<PartiesScreen> {
 
   Future<void> _load() async {
     try {
-      final parties = await DatabaseHelper.instance.getPartySummaries();
+      final db = DatabaseHelper.instance;
+      final parties = await db.getPartySummaries();
+      final settings = await db.getPartySettings();
       if (!mounted) return;
       setState(() {
         _parties = parties;
+        _settings = settings;
+        if (!settings.categories.contains(_category)) _category = null;
         _loading = false;
       });
     } catch (error) {
@@ -83,6 +93,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
     return [
       for (final summary in _parties)
         if ((_type == null || summary.party.type == _type) &&
+            (_category == null || summary.party.category == _category) &&
             (query.isEmpty ||
                 summary.party.name.toLowerCase().contains(query) ||
                 (digits.isNotEmpty &&
@@ -96,6 +107,13 @@ class _PartiesScreenState extends State<PartiesScreen> {
       MaterialPageRoute(builder: (_) => PartyFormScreen(initialType: _type)),
     );
     if (saved != null) await _load();
+  }
+
+  Future<void> _openSettings() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const PartySettingsScreen()),
+    );
+    if (mounted) await _load();
   }
 
   Future<void> _open(PartySummary summary) async {
@@ -146,6 +164,13 @@ class _PartiesScreenState extends State<PartiesScreen> {
               if (!_searchOpen) _searchController.clear();
             }),
           ),
+          if (_canEdit)
+            IconButton(
+              key: const ValueKey('parties-settings'),
+              tooltip: 'Party settings',
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: _openSettings,
+            ),
         ],
       ),
       body: _loading
@@ -167,6 +192,10 @@ class _PartiesScreenState extends State<PartiesScreen> {
                             _PartyTypeFilter(
                               value: _type,
                               onChanged: (type) => setState(() => _type = type),
+                              categories: _settings.categories,
+                              category: _category,
+                              onCategoryChanged: (category) =>
+                                  setState(() => _category = category),
                             ),
                             const Divider(height: 1),
                             Expanded(

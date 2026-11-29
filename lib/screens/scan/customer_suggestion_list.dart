@@ -12,15 +12,19 @@ class _CustomerSuggestionList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brand = AppColors.brandOf(context);
-    return Material(
-      type: MaterialType.transparency,
-      child: Container(
-        constraints: const BoxConstraints(maxHeight: 260),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceOf(context),
+    // The shadow sits outside; the rows ink on the Material that paints the
+    // surface, so their tap ripple stays visible.
+    return Container(
+      constraints: const BoxConstraints(maxHeight: 260),
+      decoration: BoxDecoration(
+        borderRadius: AppRadius.mdRadius,
+        boxShadow: AppShadows.soft,
+      ),
+      child: Material(
+        color: AppColors.surfaceOf(context),
+        shape: RoundedRectangleBorder(
           borderRadius: AppRadius.mdRadius,
-          border: Border.all(color: brand, width: 1.5),
-          boxShadow: AppShadows.soft,
+          side: BorderSide(color: brand, width: 1.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(

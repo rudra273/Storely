@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 /// Whether a party buys from the shop or sells to it.
 class PartyType {
   static const customer = 'customer';
@@ -38,6 +40,12 @@ class Party {
   final String? billingAddress;
   final String? shippingAddress;
   final double openingBalance;
+
+  /// One of the shop's party categories ([PartySettings.categories]).
+  final String? category;
+
+  /// Values of the shop's custom fields, keyed by [PartyCustomField.id].
+  final Map<String, String> customFields;
   final int? creditPeriodDays;
   final double? creditLimit;
   final String? notes;
@@ -66,6 +74,8 @@ class Party {
     String? billingAddress,
     String? shippingAddress,
     this.openingBalance = 0,
+    String? category,
+    Map<String, String> customFields = const {},
     this.creditPeriodDays,
     this.creditLimit,
     String? notes,
@@ -87,6 +97,8 @@ class Party {
        pan = _cleanCode(pan),
        billingAddress = cleanText(billingAddress),
        shippingAddress = cleanText(shippingAddress),
+       category = cleanText(category),
+       customFields = _cleanFields(customFields),
        notes = cleanText(notes),
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? createdAt ?? DateTime.now();
@@ -118,6 +130,8 @@ class Party {
       billingAddress: map['billing_address'] as String?,
       shippingAddress: map['shipping_address'] as String?,
       openingBalance: (map['opening_balance'] as num?)?.toDouble() ?? 0,
+      category: map['category'] as String?,
+      customFields: _decodeFields(map['custom_fields']),
       creditPeriodDays: (map['credit_period_days'] as num?)?.toInt(),
       creditLimit: (map['credit_limit'] as num?)?.toDouble(),
       notes: map['notes'] as String?,
@@ -148,6 +162,8 @@ class Party {
     'billing_address': billingAddress,
     'shipping_address': shippingAddress,
     'opening_balance': openingBalance,
+    'category': category,
+    'custom_fields': customFields.isEmpty ? null : jsonEncode(customFields),
     'credit_period_days': creditPeriodDays,
     'credit_limit': creditLimit,
     'notes': notes,
@@ -184,6 +200,9 @@ class Party {
     String? shippingAddress,
     bool clearShippingAddress = false,
     double? openingBalance,
+    String? category,
+    bool clearCategory = false,
+    Map<String, String>? customFields,
     int? creditPeriodDays,
     bool clearCreditPeriod = false,
     double? creditLimit,
@@ -222,6 +241,8 @@ class Party {
         ? null
         : shippingAddress ?? this.shippingAddress,
     openingBalance: openingBalance ?? this.openingBalance,
+    category: clearCategory ? null : category ?? this.category,
+    customFields: customFields ?? this.customFields,
     creditPeriodDays: clearCreditPeriod
         ? null
         : creditPeriodDays ?? this.creditPeriodDays,
@@ -245,6 +266,24 @@ class Party {
     final digits = value?.replaceAll(RegExp(r'[^0-9]'), '');
     if (digits == null || digits.isEmpty || digits == '91') return null;
     return digits.length == 10 ? '91$digits' : digits;
+  }
+
+  static Map<String, String> _cleanFields(Map<String, String> fields) => {
+    for (final entry in fields.entries) entry.key: ?cleanText(entry.value),
+  };
+
+  static Map<String, String> _decodeFields(Object? value) {
+    if (value is! String || value.isEmpty) return const {};
+    try {
+      final decoded = jsonDecode(value);
+      if (decoded is! Map) return const {};
+      return {
+        for (final entry in decoded.entries)
+          entry.key.toString(): entry.value.toString(),
+      };
+    } on FormatException {
+      return const {};
+    }
   }
 
   static String? _cleanCode(String? value) {

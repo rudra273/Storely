@@ -92,6 +92,7 @@ class _PartyBar extends StatelessWidget {
 
 /// Checkout raw fields for a walk-in sale (what the checkout form starts with).
 Map<String, dynamic> _walkInPartyFields() => {
+  'partyId': null,
   'name': '',
   'phone': '+91 ',
   'gstin': '',
@@ -104,6 +105,7 @@ Map<String, dynamic> _walkInPartyFields() => {
 
 /// Checkout raw fields for a saved [customer].
 Map<String, dynamic> _customerPartyFields(PartySummary customer) => {
+  'partyId': customer.party.id,
   'name': customer.party.name,
   'phone': _formatCheckoutCustomerPhoneInput(customer.party.phone),
   'gstin': customer.party.gstin ?? '',
@@ -291,7 +293,9 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.person_outline_rounded),
                           title: Text(customer.party.name),
-                          subtitle: Text(customer.party.phone ?? ''),
+                          subtitle: customer.party.phone == null
+                              ? null
+                              : Text(customer.party.phone!),
                           trailing:
                               customer.party.name == widget.currentName.trim()
                               ? const Icon(Icons.check_rounded)

@@ -15,6 +15,7 @@ import '../models/native_sale_posting.dart';
 import '../models/sale_quantity.dart';
 import '../models/invoice_numbering.dart';
 import '../models/party.dart';
+import '../models/party_settings.dart';
 import '../models/expense.dart';
 import '../models/godown.dart';
 import '../models/item_settings.dart';
