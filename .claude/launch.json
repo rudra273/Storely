@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "storelyweb-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/rudra/projects/storelyweb", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}
