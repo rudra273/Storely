@@ -8,6 +8,8 @@ const storelyCloudTables = [
   'suppliers',
   'customers',
   'products',
+  'party_item_prices',
+  'godowns',
   'invoice_series',
   'bills',
   'bill_items',
@@ -787,6 +789,23 @@ mixin DatabaseSync {
               map['supplier_uuid'] ??
               await _uuidForId(executor, 'parties', row['supplier_id'] as int?);
         break;
+      case 'party_item_prices':
+        // The row's ids are the truth: a party can adopt a cloud UUID after
+        // its price was saved (see [_mergeMatchingRow]).
+        map
+          ..remove('party_id')
+          ..remove('product_id')
+          ..['party_uuid'] =
+              await _uuidForId(executor, 'parties', row['party_id'] as int?) ??
+              row['party_uuid']
+          ..['product_uuid'] =
+              await _uuidForId(
+                executor,
+                'products',
+                row['product_id'] as int?,
+              ) ??
+              row['product_uuid'];
+        break;
       case 'customers':
       case 'suppliers':
         map
@@ -893,6 +912,22 @@ mixin DatabaseSync {
                 )
               : null;
         break;
+      case 'party_item_prices':
+        final partyId = await _idForUuid(
+          executor,
+          'parties',
+          row['party_uuid']?.toString(),
+        );
+        final productId = await _idForUuid(
+          executor,
+          'products',
+          row['product_uuid']?.toString(),
+        );
+        if (partyId == null || productId == null) return null;
+        map
+          ..['party_id'] = partyId
+          ..['product_id'] = productId;
+        break;
       case 'customers':
       case 'suppliers':
         map
@@ -917,33 +952,6 @@ mixin DatabaseSync {
       limit: 1,
     );
     if (existing.isEmpty) {
-      // The cloud keeps one customer per phone: a new UUID for a phone that a
-      // local customer already has is that same customer.
-      final phone = map['phone']?.toString();
-      if (table == 'parties' &&
-          map['party_type'] == PartyType.customer &&
-          phone != null &&
-          phone.isNotEmpty) {
-        final samePhone = await executor.query(
-          'parties',
-          columns: ['id'],
-          where:
-              "shop_id = ? AND party_type = 'customer' AND phone = ? "
-              'AND deleted_at IS NULL',
-          whereArgs: [map['shop_id'], phone],
-          limit: 2,
-        );
-        if (samePhone.length == 1) {
-          await _mergeMatchingRow(
-            executor,
-            table,
-            map,
-            where: 'id = ?',
-            whereArgs: [samePhone.single['id']],
-          );
-          return;
-        }
-      }
       // No row with this UUID locally. Try inserting.
       try {
         await executor.insert(table, map..remove('id'));
@@ -1078,6 +1086,49 @@ mixin DatabaseSync {
       return;
     }
 
+    // One live price per party + item (idx_party_item_prices_party_product):
+    // another device priced the same item for the same customer.
+    if (table == 'party_item_prices') {
+      await _mergeMatchingRow(
+        executor,
+        table,
+        map,
+        where: 'party_id = ? AND product_id = ? AND deleted_at IS NULL',
+        whereArgs: [map['party_id'], map['product_id']],
+      );
+      return;
+    }
+
+    // A godown's name is unique per shop (idx_godowns_shop_name). Each
+    // device creates its own "Main godown", so the same name is the same
+    // place: adopt the cloud identity and move this device's stock with it.
+    if (table == 'godowns') {
+      final matches = await executor.query(
+        table,
+        columns: ['uuid'],
+        where: 'shop_id = ? AND name = ? AND deleted_at IS NULL',
+        whereArgs: [shopId, map['name']],
+        limit: 2,
+      );
+      if (matches.length != 1) return;
+      final localUuid = matches.single['uuid'] as String;
+      await _mergeMatchingRow(
+        executor,
+        table,
+        map,
+        where: 'uuid = ?',
+        whereArgs: [localUuid],
+      );
+      // Re-uploaded with the same updated_at, which the server accepts.
+      await executor.update(
+        'stock_movements',
+        {'godown_uuid': map['uuid']},
+        where: 'shop_id = ? AND godown_uuid = ?',
+        whereArgs: [shopId, localUuid],
+      );
+      return;
+    }
+
     // Unknown unique conflict (e.g. product barcode/code): no safe merge key,
     // so surface it instead of silently clobbering the wrong row.
     throw StateError(
@@ -1087,8 +1138,9 @@ mixin DatabaseSync {
 
   /// Update the single live local row identified by [where]/[whereArgs] to adopt
   /// the cloud row's UUID and data — but only if it is the only match and the
-  /// cloud copy is newer than the local one. Parties always adopt the cloud
-  /// identity for the same name, retaining newer local fields for upload.
+  /// cloud copy is newer than the local one. Parties, party item prices and
+  /// godowns always adopt the cloud identity for the same natural key,
+  /// retaining newer local fields for upload.
   Future<void> _mergeMatchingRow(
     DatabaseExecutor executor,
     String table,
@@ -1108,7 +1160,12 @@ mixin DatabaseSync {
     final localUpdatedAt = matches.single['updated_at']?.toString();
     final cloudUpdatedAt = map['updated_at']?.toString();
     if (!_cloudIsNewer(localUpdatedAt, cloudUpdatedAt)) {
-      if (table == 'parties' || table == 'user_preferences') {
+      if (const {
+        'parties',
+        'user_preferences',
+        'party_item_prices',
+        'godowns',
+      }.contains(table)) {
         // The cloud owns the UUID for an existing party. Keep newer
         // local details dirty, but upload them against that canonical identity.
         await executor.update(

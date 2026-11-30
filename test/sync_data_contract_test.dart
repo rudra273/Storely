@@ -32,9 +32,6 @@ void main() {
         'checkout_acceptances',
         'checkout_draft_state',
         'native_billing_commands',
-        'godowns',
-        // Device-only until the API has parties (with item prices).
-        'party_item_prices',
       },
       reason:
           'A new persistent table needs an explicit cloud or device-only classification.',
@@ -59,6 +56,11 @@ void main() {
         } else if ((table == 'products' &&
                 {'category_id', 'supplier_id', 'unit_id'}.contains(name)) ||
             (table == 'bills' && name == 'customer_id')) {
+          wire = name.replaceFirst('_id', '_uuid');
+          kind = 'uuid_relationship';
+          restore = 'Map UUID back to this SQLite database row ID.';
+        } else if (table == 'party_item_prices' &&
+            {'party_id', 'product_id'}.contains(name)) {
           wire = name.replaceFirst('_id', '_uuid');
           kind = 'uuid_relationship';
           restore = 'Map UUID back to this SQLite database row ID.';
@@ -104,17 +106,6 @@ void main() {
               'Rows sync as cloud customers or suppliers by this type; pulled rows get it from their table.';
         } else if (table == 'parties' && name == 'billing_address') {
           wire = 'address';
-        } else if (table == 'parties' &&
-            {
-              'pan',
-              'shipping_address',
-              'opening_balance',
-              'credit_period_days',
-              'credit_limit',
-            }.contains(name)) {
-          kind = 'awaiting_api';
-          restore =
-              'Sent, but kept only on this device until the Storely API stores it.';
         } else if (table == 'held_bills' && name == 'items_json') {
           kind = 'cart_snapshot';
           restore =
@@ -244,30 +235,8 @@ void main() {
         'created_at',
       },
     );
-    const godownFields = [
-      'id',
-      'uuid',
-      'shop_id',
-      'name',
-      'is_default',
-      'created_at',
-      'updated_at',
-      'deleted_at',
-    ];
-    expect(
-      (await db.rawQuery(
-        'PRAGMA table_info(godowns)',
-      )).map((column) => column['name']).toList(),
-      godownFields,
-    );
     final result = {
-      'version': 10,
-      'local_godowns': {
-        'table': 'godowns',
-        'policy':
-            'Device-only until the Storely API stores godowns; never row-sync. Stock movements carry godown_uuid on the wire, and rows without one count towards the default godown.',
-        'fields': godownFields,
-      },
+      'version': 11,
       'local_native_billing_commands': {
         'table': 'native_billing_commands',
         'policy':

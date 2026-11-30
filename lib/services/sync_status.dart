@@ -33,6 +33,8 @@ class SyncStatus extends ChangeNotifier {
     'units' => 'Units',
     'customers' || 'suppliers' => 'Parties',
     'products' => 'Products',
+    'party_item_prices' => 'Customer prices',
+    'godowns' => 'Godowns',
     'invoice_series' => 'Bill numbering',
     'bills' => 'Bills',
     'bill_items' => 'Bill items',

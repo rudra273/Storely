@@ -150,7 +150,9 @@ class DatabaseHelper
         'invoice_series',
         'units',
         'categories',
+        'party_item_prices',
         'parties',
+        'godowns',
       ]) {
         await txn.delete(table, where: 'shop_id = ?', whereArgs: [current]);
       }
@@ -305,6 +307,8 @@ Future<void> _replaceShopId(
     'bill_items',
     'bill_payments',
     'stock_movements',
+    'party_item_prices',
+    'godowns',
   ]) {
     await executor.update(
       table,

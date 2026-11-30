@@ -1,19 +1,5 @@
 {
-  "version": 10,
-  "local_godowns": {
-    "table": "godowns",
-    "policy": "Device-only until the Storely API stores godowns; never row-sync. Stock movements carry godown_uuid on the wire, and rows without one count towards the default godown.",
-    "fields": [
-      "id",
-      "uuid",
-      "shop_id",
-      "name",
-      "is_default",
-      "created_at",
-      "updated_at",
-      "deleted_at"
-    ]
-  },
+  "version": 11,
   "local_native_billing_commands": {
     "table": "native_billing_commands",
     "policy": "Device-only durable queue for atomic billing follow-up commands (payments, cancellations, credit notes); never row-sync or portable restore. Reserved rows stay out of legacy row sync until acknowledged.",
@@ -713,8 +699,8 @@
         },
         "pan": {
           "wire": "pan",
-          "kind": "awaiting_api",
-          "restore": "Sent, but kept only on this device until the Storely API stores it."
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
         },
         "billing_address": {
           "wire": "address",
@@ -723,13 +709,13 @@
         },
         "shipping_address": {
           "wire": "shipping_address",
-          "kind": "awaiting_api",
-          "restore": "Sent, but kept only on this device until the Storely API stores it."
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
         },
         "opening_balance": {
           "wire": "opening_balance",
-          "kind": "awaiting_api",
-          "restore": "Sent, but kept only on this device until the Storely API stores it."
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
         },
         "category": {
           "wire": "category",
@@ -743,13 +729,13 @@
         },
         "credit_period_days": {
           "wire": "credit_period_days",
-          "kind": "awaiting_api",
-          "restore": "Sent, but kept only on this device until the Storely API stores it."
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
         },
         "credit_limit": {
           "wire": "credit_limit",
-          "kind": "awaiting_api",
-          "restore": "Sent, but kept only on this device until the Storely API stores it."
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
         },
         "notes": {
           "wire": "notes",
@@ -939,6 +925,130 @@
         },
         "mrp_price": {
           "wire": "mrp_price",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "sync_dirty": {
+          "wire": null,
+          "kind": "sync_runtime",
+          "restore": "Pulled rows start clean; never restore another device dirty state."
+        }
+      },
+      "server_only": [
+        "server_updated_at"
+      ]
+    },
+    "party_item_prices": {
+      "fields": {
+        "id": {
+          "wire": null,
+          "kind": "local_identity",
+          "restore": "Allocate a new SQLite row ID; cloud UUID is the stable identity."
+        },
+        "uuid": {
+          "wire": "uuid",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "shop_id": {
+          "wire": "shop_id",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "party_id": {
+          "wire": "party_uuid",
+          "kind": "uuid_relationship",
+          "restore": "Map UUID back to this SQLite database row ID."
+        },
+        "party_uuid": {
+          "wire": "party_uuid",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "product_id": {
+          "wire": "product_uuid",
+          "kind": "uuid_relationship",
+          "restore": "Map UUID back to this SQLite database row ID."
+        },
+        "product_uuid": {
+          "wire": "product_uuid",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "price": {
+          "wire": "price",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "device_id": {
+          "wire": "device_id",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "created_at": {
+          "wire": "created_at",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "updated_at": {
+          "wire": "updated_at",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "deleted_at": {
+          "wire": "deleted_at",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "sync_dirty": {
+          "wire": null,
+          "kind": "sync_runtime",
+          "restore": "Pulled rows start clean; never restore another device dirty state."
+        }
+      },
+      "server_only": [
+        "server_updated_at"
+      ]
+    },
+    "godowns": {
+      "fields": {
+        "id": {
+          "wire": null,
+          "kind": "local_identity",
+          "restore": "Allocate a new SQLite row ID; cloud UUID is the stable identity."
+        },
+        "uuid": {
+          "wire": "uuid",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "shop_id": {
+          "wire": "shop_id",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "name": {
+          "wire": "name",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "is_default": {
+          "wire": "is_default",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "created_at": {
+          "wire": "created_at",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "updated_at": {
+          "wire": "updated_at",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "deleted_at": {
+          "wire": "deleted_at",
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },

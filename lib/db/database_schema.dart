@@ -624,16 +624,32 @@ mixin DatabaseSchema {
       CREATE INDEX IF NOT EXISTS idx_parties_shop_updated
       ON parties(shop_id, updated_at)
     ''');
-    // A customer's own price for an item. Kept on this device for now; it
-    // joins cloud sync with the API's parties work.
+    // A customer's own price for an item. Synced like other child rows: the
+    // wire carries party_uuid/product_uuid; one live row per party + item.
     await executor.execute('''
       CREATE TABLE IF NOT EXISTS party_item_prices(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        uuid TEXT NOT NULL UNIQUE,
+        shop_id TEXT NOT NULL,
         party_id INTEGER NOT NULL REFERENCES parties(id) ON DELETE CASCADE,
+        party_uuid TEXT NOT NULL,
         product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+        product_uuid TEXT NOT NULL,
         price REAL NOT NULL,
+        device_id TEXT,
+        created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
-        PRIMARY KEY (party_id, product_id)
+        deleted_at TEXT
       )
+    ''');
+    await executor.execute('''
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_party_item_prices_party_product
+      ON party_item_prices(party_id, product_id)
+      WHERE deleted_at IS NULL
+    ''');
+    await executor.execute('''
+      CREATE INDEX IF NOT EXISTS idx_party_item_prices_shop_updated
+      ON party_item_prices(shop_id, updated_at)
     ''');
   }
 

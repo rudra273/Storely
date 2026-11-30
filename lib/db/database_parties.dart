@@ -206,7 +206,7 @@ mixin DatabaseParties {
       SELECT pp.product_id, pp.price, p.name, p.selling_price
       FROM party_item_prices pp
       JOIN products p ON p.id = pp.product_id AND p.deleted_at IS NULL
-      WHERE pp.party_id = ?
+      WHERE pp.party_id = ? AND pp.deleted_at IS NULL
       ORDER BY p.name COLLATE NOCASE ASC
       ''',
       [partyId],
@@ -222,7 +222,8 @@ mixin DatabaseParties {
     ];
   }
 
-  /// Sets [partyId]'s price for [productId]; null removes it.
+  /// Sets [partyId]'s price for [productId]; null removes it (soft delete,
+  /// so the removal syncs).
   Future<void> setPartyItemPrice(
     int partyId,
     int productId,
@@ -233,20 +234,64 @@ mixin DatabaseParties {
       throw ArgumentError('Enter a valid price');
     }
     final db = await database;
-    if (price == null) {
-      await db.delete(
+    await db.transaction((txn) async {
+      final now = _nowIso();
+      final live = await txn.query(
         'party_item_prices',
-        where: 'party_id = ? AND product_id = ?',
+        columns: ['id', 'price'],
+        where: 'party_id = ? AND product_id = ? AND deleted_at IS NULL',
         whereArgs: [partyId, productId],
+        limit: 1,
       );
-    } else {
-      await db.insert('party_item_prices', {
+      if (price == null) {
+        if (live.isEmpty) return;
+        await txn.update(
+          'party_item_prices',
+          {'deleted_at': now, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [live.single['id']],
+        );
+        return;
+      }
+      final rounded = roundMoney(price);
+      if (live.isNotEmpty) {
+        if ((live.single['price'] as num).toDouble() == rounded) return;
+        await txn.update(
+          'party_item_prices',
+          {'price': rounded, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [live.single['id']],
+        );
+        return;
+      }
+      final party = await txn.query(
+        'parties',
+        columns: ['uuid', 'shop_id'],
+        where: 'id = ? AND deleted_at IS NULL',
+        whereArgs: [partyId],
+        limit: 1,
+      );
+      final product = await txn.query(
+        'products',
+        columns: ['uuid'],
+        where: 'id = ? AND deleted_at IS NULL',
+        whereArgs: [productId],
+        limit: 1,
+      );
+      if (party.isEmpty) throw StateError('This party no longer exists.');
+      if (product.isEmpty) throw StateError('This item no longer exists.');
+      await txn.insert('party_item_prices', {
+        'uuid': _newUuid(),
+        'shop_id': party.single['shop_id'],
         'party_id': partyId,
+        'party_uuid': party.single['uuid'],
         'product_id': productId,
-        'price': roundMoney(price),
-        'updated_at': _nowIso(),
-      }, conflictAlgorithm: ConflictAlgorithm.replace);
-    }
+        'product_uuid': product.single['uuid'],
+        'price': rounded,
+        'created_at': now,
+        'updated_at': now,
+      });
+    });
     notifyDatabaseChanged();
   }
 
@@ -256,7 +301,7 @@ mixin DatabaseParties {
     final rows = await db.query(
       'party_item_prices',
       columns: ['product_id', 'price'],
-      where: 'party_id = ?',
+      where: 'party_id = ? AND deleted_at IS NULL',
       whereArgs: [partyId],
     );
     return {
