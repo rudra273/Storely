@@ -1,7 +1,40 @@
 part of '../scan_screen.dart';
 
+class _CheckoutError extends StatelessWidget {
+  final String message;
+
+  const _CheckoutError({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('checkout-error'),
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.error.withValues(alpha: 0.08),
+        borderRadius: AppRadius.mdRadius,
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.error_outline, color: AppColors.error, size: 20),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              message,
+              style: AppText.body.copyWith(color: AppColors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _BillCheckoutSheet extends StatefulWidget {
-  final List<Customer> customers;
+  final List<PartySummary> customers;
   final Map<String, dynamic> initialState;
   final Future<void> Function(Map<String, dynamic>) onRawChanged;
 
@@ -65,7 +98,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
   final _customerFieldLink = LayerLink();
   final _customerFocusNode = FocusNode();
   OverlayEntry? _suggestionOverlay;
-  List<Customer> _overlayMatches = const [];
+  List<PartySummary> _overlayMatches = const [];
 
   var _discountMode = Bill.discountModePercent;
   var _discountValue = 0.0;
@@ -83,6 +116,17 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
   var _paymentMethod = 'cash';
   var _hideCustomerSuggestions = false;
 
+  /// Paper / design / copies for this bill only (null: saved settings).
+  InvoiceOptions? _invoiceOptions;
+
+  /// The saved party picked for this bill. Editing the name or phone drops
+  /// it, so the bill never links to a party it no longer describes.
+  int? _partyId;
+
+  /// A dues balance has an account to land on: a picked party, or a phone
+  /// that finds or creates one.
+  bool get _hasCustomer => _partyId != null || _checkoutPhone() != null;
+
   @override
   void initState() {
     super.initState();
@@ -91,6 +135,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
     _roundOffIncrement = widget.defaultRoundOffIncrement;
     final bill = widget.initialBill;
     if (bill != null) {
+      _partyId = bill.customerId;
       _setCheckoutControllerText(_customerController, bill.customerName);
       _setCheckoutControllerText(
         _phoneController,
@@ -161,6 +206,9 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
         _roundOffIncrement = rawInc;
       }
       _billType = raw['billType'] == Bill.typeB2b ? Bill.typeB2b : Bill.typeB2c;
+      _partyId = (raw['partyId'] as num?)?.toInt();
+      // A picked party needs no "existing customer" suggestions.
+      if (_partyId != null) _hideCustomerSuggestions = true;
       _paymentStatus =
           {
             Bill.statusPaid,
@@ -214,6 +262,10 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
   };
   String? _lastRaw;
   String? _draftError;
+
+  /// Why the last save or review was refused. Shown inside the sheet: a
+  /// snackbar would sit behind this full-screen sheet.
+  String? _checkoutError;
   bool _persisting = false;
   int _rawWrites = 0;
   Map<String, dynamic> _raw() => {
@@ -227,6 +279,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
     'settlement': _paymentStatus,
     'method': _paymentMethod,
     'consent': _allowUnassignedCredit,
+    'partyId': _partyId,
   };
   void _rawChanged() {
     if (_frozen) return;
@@ -286,28 +339,32 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
     super.dispose();
   }
 
-  void _selectCustomer(Customer customer) {
+  void _selectCustomer(PartySummary customer) {
     setState(() {
-      _setCheckoutControllerText(_customerController, customer.name);
+      _partyId = customer.party.id;
+      _setCheckoutControllerText(_customerController, customer.party.name);
       _setCheckoutControllerText(
         _phoneController,
-        _formatCheckoutCustomerPhoneInput(customer.phone),
+        _formatCheckoutCustomerPhoneInput(customer.party.phone),
       );
-      _setCheckoutControllerText(_gstinController, customer.gstin ?? '');
+      _setCheckoutControllerText(_gstinController, customer.party.gstin ?? '');
       _setCheckoutControllerText(
         _legalNameController,
-        customer.gstLegalName ?? '',
+        customer.party.gstLegalName ?? '',
       );
       _setCheckoutControllerText(
         _tradeNameController,
-        customer.gstTradeName ?? '',
+        customer.party.gstTradeName ?? '',
       );
-      _setCheckoutControllerText(_addressController, customer.address ?? '');
+      _setCheckoutControllerText(
+        _addressController,
+        customer.party.billingAddress ?? '',
+      );
       _setCheckoutControllerText(
         _stateCodeController,
-        customer.placeOfSupplyStateCode ?? '',
+        customer.party.placeOfSupplyStateCode ?? '',
       );
-      if (customer.gstin != null) _billType = Bill.typeB2b;
+      if (customer.party.gstin != null) _billType = Bill.typeB2b;
       _hideCustomerSuggestions = true;
     });
     _customerFocusNode.unfocus();
@@ -315,7 +372,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
 
   /// Keeps the floating suggestion overlay in sync with [matches]. Shows,
   /// rebuilds, or tears down the [OverlayEntry] anchored under the name field.
-  void _syncSuggestionOverlay(List<Customer> matches) {
+  void _syncSuggestionOverlay(List<PartySummary> matches) {
     _overlayMatches = matches;
     if (matches.isEmpty) {
       _removeSuggestionOverlay();
@@ -402,6 +459,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
 
   Future<void> _submit(double total) async {
     if (_saving || _reviewRequired || _draftError != null) return;
+    setState(() => _checkoutError = null);
     if (!_frozen && _billDate != null) {
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
@@ -436,7 +494,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
           settlement: _paymentStatus,
           partialText: _paidAmountController.text,
           totalPaise: decimalScaledInteger(total.toStringAsFixed(2), scale: 2),
-          hasCustomer: phone != null,
+          hasCustomer: _hasCustomer,
           allowUnassignedCredit: _allowUnassignedCredit,
         );
         final paidAmount = paise.toDouble() / 100;
@@ -448,6 +506,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
             ? _discountValue.clamp(0, 100).toDouble()
             : _discountValue;
         _attemptDraft = _BillDraft(
+          partyId: _partyId,
           customerName: _customerController.text,
           customerPhone: _checkoutPhone(),
           billType: _billType,
@@ -491,6 +550,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
         draft: _attemptDraft!,
         id: saved.id,
         totals: saved.totals,
+        invoiceOptions: _invoiceOptions,
       ));
     } catch (error) {
       if (!mounted) return;
@@ -507,6 +567,18 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _openInvoiceOptions() async {
+    final saved = await DatabaseHelper.instance.getBillSettings();
+    if (!mounted) return;
+    final result = await showInvoiceOptionsSheet(
+      context,
+      saved: saved,
+      current: _invoiceOptions,
+    );
+    if (!mounted || result == null) return;
+    setState(() => _invoiceOptions = result.options);
   }
 
   bool _validateB2bFields() {
@@ -540,9 +612,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
   }
 
   void _showCheckoutError(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    setState(() => _checkoutError = message);
   }
 
   @override
@@ -580,7 +650,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
         : 0.0;
     final paidAmount = parsedPaid.clamp(0, total).toDouble();
     final customerMatches = _hideCustomerSuggestions
-        ? <Customer>[]
+        ? <PartySummary>[]
         : _matchingCheckoutCustomers(
             widget.customers,
             _customerController.text,
@@ -635,6 +705,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                         focusNode: _customerFocusNode,
                         textCapitalization: TextCapitalization.words,
                         onChanged: (_) => setState(() {
+                          _partyId = null;
                           _hideCustomerSuggestions = false;
                           _allowUnassignedCredit = false;
                         }),
@@ -654,6 +725,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
                       ],
                       onChanged: (_) => setState(() {
+                        _partyId = null;
                         _hideCustomerSuggestions = false;
                         _allowUnassignedCredit = false;
                       }),
@@ -968,8 +1040,14 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                       ],
                       emptySelectionAllowed: true,
                       selected: {?_paymentStatus},
+                      style: _paymentStatus == null && _checkoutError != null
+                          ? SegmentedButton.styleFrom(
+                              side: const BorderSide(color: AppColors.error),
+                            )
+                          : null,
                       onSelectionChanged: (value) => setState(() {
                         _paymentStatus = value.firstOrNull;
+                        _checkoutError = null;
                         _allowUnassignedCredit = false;
                         if (_paymentStatus == Bill.statusPaid) {
                           _setCheckoutControllerText(
@@ -1166,12 +1244,12 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                     ),
                     if ((_paymentStatus == Bill.statusPartial ||
                             _paymentStatus == Bill.statusUnpaid) &&
-                        _checkoutPhone() == null)
+                        !_hasCustomer)
                       CheckboxListTile(
                         key: const ValueKey('checkout-unassigned-consent'),
                         title: const Text('Keep this balance unassigned'),
                         subtitle: const Text(
-                          'Add a customer with a phone number to put this balance on their account. Unassigned balances can be collected from the invoice.',
+                          'Pick a saved customer or add a phone number to put this balance on their account. Unassigned balances can be collected from the invoice.',
                         ),
                         value: _allowUnassignedCredit,
                         onChanged: (value) => setState(
@@ -1221,6 +1299,22 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                 const Text(
                   'Checkout details are kept. Retry this same save to recover its result.',
                 ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const ValueKey('checkout-invoice-options'),
+                  onPressed: _saving || _frozen ? null : _openInvoiceOptions,
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: Text(
+                    _invoiceOptions == null
+                        ? context.l10n.ioButton
+                        : invoiceOptionsSummary(context, _invoiceOptions!),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              if (_checkoutError != null)
+                _CheckoutError(message: _checkoutError!),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
@@ -1245,8 +1339,8 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
   }
 }
 
-List<Customer> _matchingCheckoutCustomers(
-  List<Customer> customers,
+List<PartySummary> _matchingCheckoutCustomers(
+  List<PartySummary> customers,
   String nameQuery,
   String phoneQuery,
 ) {
@@ -1258,8 +1352,11 @@ List<Customer> _matchingCheckoutCustomers(
 
   return customers
       .where((customer) {
-        final customerName = customer.name.toLowerCase();
-        final customerPhone = customer.phone.replaceAll(RegExp(r'[^0-9]'), '');
+        final customerName = customer.party.name.toLowerCase();
+        final customerPhone = (customer.party.phone ?? '').replaceAll(
+          RegExp(r'[^0-9]'),
+          '',
+        );
         return (hasNameQuery && customerName.contains(name)) ||
             (hasPhoneQuery && customerPhone.contains(phone));
       })
@@ -1267,7 +1364,8 @@ List<Customer> _matchingCheckoutCustomers(
       .toList();
 }
 
-String _formatCheckoutCustomerPhoneInput(String phone) {
+String _formatCheckoutCustomerPhoneInput(String? phone) {
+  if (phone == null) return '';
   final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
   if (digits.length == 12 && digits.startsWith('91')) {
     return '+91 ${digits.substring(2)}';

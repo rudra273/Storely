@@ -179,7 +179,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 .where((p) => p.shopId == widget.searchScope!.shopId)
                 .toList();
       final categories = await db.getCategories();
-      final suppliers = await db.getSuppliers();
+      final suppliers = await db.getSupplierNames();
       final units = await db.getUnits();
       final purchaseDateProductIds = _selectedPurchaseDate == null
           ? <int>{}
@@ -856,7 +856,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       final db = DatabaseHelper.instance;
       final draft = await db.openPurchaseDraft();
       final catalog = await db.getAllProducts();
-      final suppliers = await db.getSuppliers();
+      final suppliers = await db.getSupplierNames();
       final categories = await db.getCategories();
       final units = await db.getUnits();
       if (!context.mounted) return;
@@ -870,7 +870,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
             addSupplier: () async {
               final value = await _showAddOptionDialog(context, 'Supplier');
               if (value == null) return null;
-              await db.addSupplierOption(value);
+              await db.addSupplier(value);
               if (!suppliers.contains(value)) suppliers.add(value);
               return value;
             },

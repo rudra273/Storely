@@ -186,8 +186,10 @@ mixin DatabasePurchaseDocuments {
     final shop = await _activeShopId(db);
     await db.transaction((txn) async {
       final suppliers = await txn.query(
-        'suppliers',
-        where: 'shop_id = ? AND uuid = ? AND deleted_at IS NULL',
+        'parties',
+        where:
+            "shop_id = ? AND uuid = ? AND party_type = 'supplier' "
+            'AND deleted_at IS NULL',
         whereArgs: [shop, supplier],
       );
       if (suppliers.isEmpty) {
@@ -478,7 +480,7 @@ Future<void> _captureNativePurchase(
     '''
     SELECT m.*, p.name AS product_name, u.name AS unit_name, s.name AS supplier_name
     FROM stock_movements m JOIN products p ON p.uuid = m.product_uuid
-    LEFT JOIN units u ON u.id = p.unit_id LEFT JOIN suppliers s ON s.uuid = m.supplier_uuid
+    LEFT JOIN units u ON u.id = p.unit_id LEFT JOIN parties s ON s.uuid = m.supplier_uuid
     WHERE m.shop_id = ? AND m.source_document_type = 'native_purchase'
       AND m.source_document_uuid = ? ORDER BY m.id
   ''',

@@ -30,7 +30,10 @@ before touching anything cloud-related.
   (`lib/services/sync/sync_backend.dart`); new backend = new implementation.
 - The web app is cloud-only and talks only to `storelyapi`, never to Supabase.
 - Android uses only the Storely API. No alternate backend SDK, keys or setup UI.
-- API schema changes use Alembic; local SQLite changes use additive migrations.
+- Until the first public test release there are no schema migrations: API schema
+  changes are edited straight into storelyapi's `0001_initial` baseline files, and
+  new SQLite columns go straight into `CREATE TABLE` in `lib/db/database_schema.dart`
+  (no new revisions, no backfills). After that release, additive migrations again.
   Legacy `supabase/` files are historical references, not an active migration target.
 - Security first: everything is encrypted in transit, and every phase passes the
   security gate in plan.md section 6. Develop locally in Docker.
@@ -106,11 +109,15 @@ do not introduce a state-management package or rearchitect unless I ask.
 - This is a billing app: never let `double` money arithmetic drift — round at
   display and compare with a small epsilon (the bill model already does this in
   `_balanceDue` / `_paymentStatus`); follow that pattern.
-- Treat the SQLite schema as migration-sensitive — schema changes need a proper
-  migration path; don't break existing users' local data.
-- **Migrations:** use additive Alembic migrations for cloud PostgreSQL and the
-  existing additive migration pattern in `lib/db/database_schema.dart` for SQLite.
-  Never drop populated tables/columns without a data-preserving migration plan.
+- Treat the SQLite schema with care: before the first public test release,
+  change it in place (see Migrations below); after that, every change needs a
+  proper migration path so existing users' local data never breaks.
+- **Migrations:** until the first public test release, edit schema changes
+  straight into storelyapi's `0001_initial` baseline files (cloud PostgreSQL) and
+  into `CREATE TABLE` in `lib/db/database_schema.dart` (SQLite): no new revisions
+  and no backfills. After that release, additive migrations again (Alembic for
+  PostgreSQL, the existing additive pattern for SQLite), and never drop populated
+  tables/columns without a data-preserving migration plan.
 - Before release work, verify on a real/older Android device, bump the version
   appropriately, and keep the build reproducible (`flutter build apk --release`).
 

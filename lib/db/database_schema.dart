@@ -92,11 +92,8 @@ mixin DatabaseSchema {
 
   static const syncDirtyFromCloud = 2;
 
-  static const _syncTrackedTables = ['shops', ...storelyCloudTables];
-
   static const _localOnlyColumns = <String, Set<String>>{
     'products': {'quantity_cache', 'selling_price'},
-    'customers': {'total_purchase_amount', 'bill_count', 'last_purchase_at'},
     'invoice_series': {'next_sequence', 'last_sequence_key'},
     'bills': {
       'paid_amount',
@@ -109,7 +106,7 @@ mixin DatabaseSchema {
   };
 
   Future<void> _ensureSyncTracking(DatabaseExecutor executor) async {
-    for (final table in _syncTrackedTables) {
+    for (final table in localSyncTrackedTables) {
       await _ensureColumns(executor, table, {
         'sync_dirty': 'INTEGER NOT NULL DEFAULT 1',
       });
@@ -272,7 +269,6 @@ mixin DatabaseSchema {
     await _createBillSettingsTable(executor);
     await _createReferenceTables(executor);
     await _createProductTable(executor);
-    await _createCustomerTables(executor);
     await _createBillTables(executor);
     await _createInvoiceSeriesTables(executor);
     await _createPaymentTables(executor);
@@ -506,6 +502,11 @@ mixin DatabaseSchema {
         show_hsn_summary INTEGER NOT NULL DEFAULT 1,
         terms_text TEXT,
         bank_details TEXT,
+        invoice_template TEXT NOT NULL DEFAULT 'classic',
+        thermal_template TEXT NOT NULL DEFAULT 'simple',
+        theme_color TEXT,
+        print_copies INTEGER NOT NULL DEFAULT 1,
+        copy_labels INTEGER NOT NULL DEFAULT 1,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         deleted_at TEXT
@@ -558,15 +559,30 @@ mixin DatabaseSchema {
       )
     ''');
     await executor.execute('''
-      CREATE TABLE IF NOT EXISTS suppliers(
+      CREATE TABLE IF NOT EXISTS parties(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         uuid TEXT NOT NULL UNIQUE,
         shop_id TEXT NOT NULL,
+        party_type TEXT NOT NULL DEFAULT 'customer',
         name TEXT NOT NULL COLLATE NOCASE,
         phone TEXT,
         email TEXT,
         gstin TEXT,
-        address TEXT,
+        gst_legal_name TEXT,
+        gst_trade_name TEXT,
+        gst_registration_status TEXT,
+        gst_taxpayer_type TEXT,
+        gst_verified_at TEXT,
+        gst_source TEXT,
+        place_of_supply_state_code TEXT,
+        pan TEXT,
+        billing_address TEXT,
+        shipping_address TEXT,
+        opening_balance REAL NOT NULL DEFAULT 0,
+        category TEXT,
+        custom_fields TEXT,
+        credit_period_days INTEGER,
+        credit_limit REAL,
         notes TEXT,
         device_id TEXT,
         created_at TEXT NOT NULL,
@@ -599,16 +615,46 @@ mixin DatabaseSchema {
       CREATE INDEX IF NOT EXISTS idx_units_shop_updated
       ON units(shop_id, updated_at)
     ''');
+    // One name per type; a customer and a supplier may share a name.
     await executor.execute('''
-      CREATE UNIQUE INDEX IF NOT EXISTS idx_suppliers_uuid ON suppliers(uuid)
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_parties_shop_type_name
+      ON parties(shop_id, party_type, name)
+      WHERE deleted_at IS NULL
     ''');
     await executor.execute('''
-      CREATE INDEX IF NOT EXISTS idx_suppliers_shop_name
-      ON suppliers(shop_id, name)
+      CREATE INDEX IF NOT EXISTS idx_parties_shop_phone
+      ON parties(shop_id, phone)
     ''');
     await executor.execute('''
-      CREATE INDEX IF NOT EXISTS idx_suppliers_shop_updated
-      ON suppliers(shop_id, updated_at)
+      CREATE INDEX IF NOT EXISTS idx_parties_shop_updated
+      ON parties(shop_id, updated_at)
+    ''');
+    // A customer's own price for an item. Synced like other child rows: the
+    // wire carries party_uuid/product_uuid; one live row per party + item.
+    await executor.execute('''
+      CREATE TABLE IF NOT EXISTS party_item_prices(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        uuid TEXT NOT NULL UNIQUE,
+        shop_id TEXT NOT NULL,
+        party_id INTEGER NOT NULL REFERENCES parties(id) ON DELETE CASCADE,
+        party_uuid TEXT NOT NULL,
+        product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+        product_uuid TEXT NOT NULL,
+        price REAL NOT NULL,
+        device_id TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )
+    ''');
+    await executor.execute('''
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_party_item_prices_party_product
+      ON party_item_prices(party_id, product_id)
+      WHERE deleted_at IS NULL
+    ''');
+    await executor.execute('''
+      CREATE INDEX IF NOT EXISTS idx_party_item_prices_shop_updated
+      ON party_item_prices(shop_id, updated_at)
     ''');
   }
 
@@ -643,7 +689,7 @@ mixin DatabaseSchema {
         updated_at TEXT NOT NULL,
         deleted_at TEXT,
         FOREIGN KEY (category_id) REFERENCES categories(id),
-        FOREIGN KEY (supplier_id) REFERENCES suppliers(id),
+        FOREIGN KEY (supplier_id) REFERENCES parties(id),
         FOREIGN KEY (unit_id) REFERENCES units(id)
       )
     ''');
@@ -669,48 +715,6 @@ mixin DatabaseSchema {
     ''');
     await executor.execute('''
       CREATE INDEX IF NOT EXISTS idx_products_supplier ON products(supplier_id)
-    ''');
-  }
-
-  Future<void> _createCustomerTables(DatabaseExecutor executor) async {
-    await executor.execute('''
-      CREATE TABLE IF NOT EXISTS customers(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        uuid TEXT NOT NULL UNIQUE,
-        shop_id TEXT NOT NULL,
-        name TEXT NOT NULL DEFAULT 'Walk-in Customer',
-        phone TEXT,
-        email TEXT,
-        address TEXT,
-        notes TEXT,
-        gstin TEXT,
-        gst_legal_name TEXT,
-        gst_trade_name TEXT,
-        gst_registration_status TEXT,
-        gst_taxpayer_type TEXT,
-        gst_verified_at TEXT,
-        gst_source TEXT,
-        place_of_supply_state_code TEXT,
-        total_purchase_amount REAL NOT NULL DEFAULT 0,
-        bill_count INTEGER NOT NULL DEFAULT 0,
-        last_purchase_at TEXT,
-        device_id TEXT,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        deleted_at TEXT
-      )
-    ''');
-    await executor.execute('''
-      CREATE UNIQUE INDEX IF NOT EXISTS idx_customers_uuid ON customers(uuid)
-    ''');
-    await executor.execute('''
-      CREATE UNIQUE INDEX IF NOT EXISTS idx_customers_shop_phone
-      ON customers(shop_id, phone)
-      WHERE phone IS NOT NULL AND TRIM(phone) != '' AND deleted_at IS NULL
-    ''');
-    await executor.execute('''
-      CREATE INDEX IF NOT EXISTS idx_customers_shop_updated
-      ON customers(shop_id, updated_at)
     ''');
   }
 
@@ -766,7 +770,7 @@ mixin DatabaseSchema {
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         deleted_at TEXT,
-        FOREIGN KEY (customer_id) REFERENCES customers(id)
+        FOREIGN KEY (customer_id) REFERENCES parties(id)
       )
     ''');
     await executor.execute('''
@@ -938,7 +942,7 @@ mixin DatabaseSchema {
         updated_at TEXT NOT NULL,
         deleted_at TEXT,
 	        FOREIGN KEY (product_id) REFERENCES products(id),
-	        FOREIGN KEY (supplier_id) REFERENCES suppliers(id)
+	        FOREIGN KEY (supplier_id) REFERENCES parties(id)
       )
     ''');
     await executor.execute('''
@@ -1027,16 +1031,6 @@ mixin DatabaseSchema {
       'hsn_type': 'TEXT',
       'hsn_description': 'TEXT',
     });
-    await _ensureColumns(executor, 'customers', {
-      'gstin': 'TEXT',
-      'gst_legal_name': 'TEXT',
-      'gst_trade_name': 'TEXT',
-      'gst_registration_status': 'TEXT',
-      'gst_taxpayer_type': 'TEXT',
-      'gst_verified_at': 'TEXT',
-      'gst_source': 'TEXT',
-      'place_of_supply_state_code': 'TEXT',
-    });
     await _ensureColumns(executor, 'bills', {
       'invoice_series_uuid': 'TEXT',
       'bill_type': "TEXT NOT NULL DEFAULT 'b2c'",
@@ -1114,7 +1108,7 @@ mixin DatabaseSchema {
   /// devices throw "no such column" on the first bill or purchase entry.
   Future<void> _ensureV20Columns(DatabaseExecutor executor) async {
     await _ensureColumns(executor, 'stock_movements', {
-      'supplier_id': 'INTEGER REFERENCES suppliers(id)',
+      'supplier_id': 'INTEGER REFERENCES parties(id)',
       'supplier_uuid': 'TEXT',
       'source_document_type': 'TEXT',
       'source_document_id': 'INTEGER',
@@ -1315,204 +1309,6 @@ mixin DatabaseSchema {
         'created_at': now,
         'updated_at': now,
       }, conflictAlgorithm: ConflictAlgorithm.ignore);
-    }
-  }
-
-  Future<void> syncCustomersFromBills(DatabaseExecutor executor) async {
-    final bills = await executor.query(
-      'bills',
-      where:
-          "deleted_at IS NULL AND customer_phone IS NOT NULL AND TRIM(customer_phone) != ''",
-      orderBy: 'created_at ASC',
-    );
-    final ledgers = <String, _CustomerLedgerDraft>{};
-    final invalidBillIds = <int>[];
-
-    for (final bill in bills) {
-      final billId = bill['id'] as int;
-      final phone = _normaliseCustomerPhone(bill['customer_phone']);
-      if (phone == null) {
-        invalidBillIds.add(billId);
-        continue;
-      }
-      final name =
-          _normaliseName(bill['customer_name']?.toString()) ??
-          'Walk-in Customer';
-      final total = (bill['total_amount'] as num?)?.toDouble() ?? 0;
-      final createdAt =
-          bill['created_at']?.toString() ?? DateTime.now().toIso8601String();
-
-      final ledger = ledgers.putIfAbsent(
-        phone,
-        () => _CustomerLedgerDraft(
-          name: name,
-          phone: phone,
-          lastPurchaseAt: createdAt,
-        ),
-      );
-      ledger.addBill(
-        billId: billId,
-        name: name,
-        totalAmount: total,
-        createdAt: createdAt,
-        gstin: bill['customer_gstin']?.toString(),
-        gstLegalName: bill['customer_gst_legal_name']?.toString(),
-        gstTradeName: bill['customer_gst_trade_name']?.toString(),
-        address: bill['customer_address_snapshot']?.toString(),
-        placeOfSupplyStateCode: bill['place_of_supply_state_code']?.toString(),
-      );
-    }
-
-    for (final billId in invalidBillIds) {
-      await executor.update(
-        'bills',
-        {'customer_id': null, 'customer_uuid': null},
-        where: 'id = ?',
-        whereArgs: [billId],
-      );
-    }
-
-    final existingCustomers = await executor.query('customers');
-    final now = _nowIso();
-
-    // Aggregates (total, count, last purchase) are derived from bills on
-    // every device, so they are written only when they change and never bump
-    // updated_at; bills are re-linked only when their link is wrong. This
-    // runs every time customers load, and used to re-stamp every customer and
-    // bill, which made them all "newer" and overwrote other phones' edits.
-    final customersByPhone = {
-      for (final customer in existingCustomers)
-        if (customer['phone'] != null) customer['phone'] as String: customer,
-    };
-    for (final customer in existingCustomers) {
-      final phone = customer['phone'] as String?;
-      if (phone != null && ledgers.containsKey(phone)) continue;
-      await _setCustomerAggregates(
-        executor,
-        customer,
-        total: 0,
-        count: 0,
-        lastPurchaseAt: null,
-      );
-    }
-
-    for (final ledger in ledgers.values) {
-      final existing = customersByPhone[ledger.phone];
-      int customerId;
-      String customerUuid;
-      if (existing == null) {
-        customerUuid = _newUuid();
-        customerId = await executor.insert('customers', {
-          'uuid': customerUuid,
-          'shop_id': await _activeShopId(executor),
-          'name': ledger.name,
-          'phone': ledger.phone,
-          'total_purchase_amount': ledger.totalPurchaseAmount,
-          'bill_count': ledger.billCount,
-          'last_purchase_at': ledger.lastPurchaseAt,
-          'gstin': ledger.gstin,
-          'gst_legal_name': ledger.gstLegalName,
-          'gst_trade_name': ledger.gstTradeName,
-          'address': ledger.address,
-          'gst_source': ledger.gstin == null ? null : 'manual',
-          'gst_verified_at': ledger.gstin == null ? null : now,
-          'place_of_supply_state_code': ledger.placeOfSupplyStateCode,
-          'created_at': now,
-          'updated_at': now,
-        });
-      } else {
-        customerId = existing['id'] as int;
-        customerUuid = existing['uuid'] as String;
-        await _setCustomerAggregates(
-          executor,
-          existing,
-          total: ledger.totalPurchaseAmount,
-          count: ledger.billCount,
-          lastPurchaseAt: ledger.lastPurchaseAt,
-        );
-      }
-
-      for (final billId in ledger.billIds) {
-        await executor.update(
-          'bills',
-          {'customer_id': customerId, 'customer_uuid': customerUuid},
-          where: 'id = ? AND (customer_uuid IS NOT ? OR customer_id IS NOT ?)',
-          whereArgs: [billId, customerUuid, customerId],
-        );
-      }
-    }
-  }
-
-  Future<void> _setCustomerAggregates(
-    DatabaseExecutor executor,
-    Map<String, Object?> customer, {
-    required double total,
-    required int count,
-    required String? lastPurchaseAt,
-  }) async {
-    final currentTotal =
-        (customer['total_purchase_amount'] as num?)?.toDouble() ?? 0;
-    if ((currentTotal - total).abs() < 0.005 &&
-        (customer['bill_count'] as num?)?.toInt() == count &&
-        customer['last_purchase_at'] == lastPurchaseAt) {
-      return;
-    }
-    await executor.update(
-      'customers',
-      {
-        'total_purchase_amount': total,
-        'bill_count': count,
-        'last_purchase_at': lastPurchaseAt,
-      },
-      where: 'id = ?',
-      whereArgs: [customer['id']],
-    );
-  }
-}
-
-class _CustomerLedgerDraft {
-  String name;
-  final String phone;
-  String lastPurchaseAt;
-  final List<int> billIds = [];
-  double totalPurchaseAmount = 0;
-  int billCount = 0;
-  String? gstin;
-  String? gstLegalName;
-  String? gstTradeName;
-  String? address;
-  String? placeOfSupplyStateCode;
-
-  _CustomerLedgerDraft({
-    required this.name,
-    required this.phone,
-    required this.lastPurchaseAt,
-  });
-
-  void addBill({
-    required int billId,
-    required String name,
-    required double totalAmount,
-    required String createdAt,
-    String? gstin,
-    String? gstLegalName,
-    String? gstTradeName,
-    String? address,
-    String? placeOfSupplyStateCode,
-  }) {
-    billIds.add(billId);
-    totalPurchaseAmount += totalAmount;
-    billCount += 1;
-    if (createdAt.compareTo(lastPurchaseAt) >= 0) {
-      lastPurchaseAt = createdAt;
-      if (name != 'Walk-in Customer') {
-        this.name = name;
-      }
-      this.gstin = _normaliseName(gstin)?.toUpperCase();
-      this.gstLegalName = _normaliseName(gstLegalName);
-      this.gstTradeName = _normaliseName(gstTradeName);
-      this.address = _normaliseName(address);
-      this.placeOfSupplyStateCode = _normaliseName(placeOfSupplyStateCode);
     }
   }
 }

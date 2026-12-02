@@ -1,8 +1,8 @@
 part of '../scan_screen.dart';
 
 class _CustomerSuggestionList extends StatelessWidget {
-  final List<Customer> customers;
-  final ValueChanged<Customer> onSelected;
+  final List<PartySummary> customers;
+  final ValueChanged<PartySummary> onSelected;
 
   const _CustomerSuggestionList({
     required this.customers,
@@ -12,15 +12,19 @@ class _CustomerSuggestionList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brand = AppColors.brandOf(context);
-    return Material(
-      type: MaterialType.transparency,
-      child: Container(
-        constraints: const BoxConstraints(maxHeight: 260),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceOf(context),
+    // The shadow sits outside; the rows ink on the Material that paints the
+    // surface, so their tap ripple stays visible.
+    return Container(
+      constraints: const BoxConstraints(maxHeight: 260),
+      decoration: BoxDecoration(
+        borderRadius: AppRadius.mdRadius,
+        boxShadow: AppShadows.soft,
+      ),
+      child: Material(
+        color: AppColors.surfaceOf(context),
+        shape: RoundedRectangleBorder(
           borderRadius: AppRadius.mdRadius,
-          border: Border.all(color: brand, width: 1.5),
-          boxShadow: AppShadows.soft,
+          side: BorderSide(color: brand, width: 1.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -66,9 +70,9 @@ class _CustomerSuggestionList extends StatelessWidget {
                           ? Colors.black
                           : Colors.white,
                       child: Text(
-                        customer.name.trim().isEmpty
+                        customer.party.name.trim().isEmpty
                             ? '?'
-                            : customer.name
+                            : customer.party.name
                                   .trim()
                                   .substring(0, 1)
                                   .toUpperCase(),
@@ -79,13 +83,13 @@ class _CustomerSuggestionList extends StatelessWidget {
                       ),
                     ),
                     title: Text(
-                      customer.name,
+                      customer.party.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                     subtitle: Text(
-                      '${_displayPhone(customer.phone)} • ${customer.billCount} bill${customer.billCount == 1 ? '' : 's'} • ${rupees(customer.totalPurchaseAmount)}',
+                      '${_displayPhone(customer.party.phone)} • ${customer.billCount} bill${customer.billCount == 1 ? '' : 's'} • ${rupees(customer.totalBilled)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -101,7 +105,8 @@ class _CustomerSuggestionList extends StatelessWidget {
     );
   }
 
-  static String _displayPhone(String phone) {
+  static String _displayPhone(String? phone) {
+    if (phone == null) return '';
     final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
     if (digits.length == 12 && digits.startsWith('91')) {
       return '+91 ${digits.substring(2, 7)} ${digits.substring(7)}';

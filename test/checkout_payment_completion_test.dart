@@ -7,6 +7,7 @@ import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/models/bill_settings.dart';
 import 'package:storely/models/checkout_settlement.dart';
+import 'package:storely/models/party.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/models/shop_profile.dart';
 import 'package:storely/screens/reports_screens.dart';
@@ -218,6 +219,123 @@ void main() {
         await unmountScanScreen(tester);
       },
     );
+
+    Future<Party> pickSavedParty(WidgetTester tester) async {
+      final party = (await tester.runAsync(
+        () => db.saveParty(Party(name: 'Kiran Stores')),
+      ))!;
+      await tapVisible(tester, find.byKey(const ValueKey('bill-party-bar')));
+      await tapVisible(
+        tester,
+        find.byKey(ValueKey('party-customer-${party.uuid}')),
+      );
+      return party;
+    }
+
+    testWidgets('a picked party without a phone is linked to the bill', (
+      tester,
+    ) async {
+      await seedProductWithDraft(tester);
+      await mountScanScreen(tester);
+      final party = await pickSavedParty(tester);
+      await tapVisible(
+        tester,
+        find.bySemanticsIdentifier(TestKeys.scanBillBtn),
+      );
+      await tapVisible(tester, find.text('Paid full'));
+      await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
+      await waitForCompletion(tester);
+
+      final bill = (await tester.runAsync(db.getAllBills))!.single;
+      expect(bill.customerName, 'Kiran Stores');
+      expect(bill.customerId, party.id);
+      expect(
+        (await tester.runAsync(() => db.getPartySummary(party.id!)))!.billCount,
+        1,
+      );
+      await unmountScanScreen(tester);
+    });
+
+    testWidgets('an unpaid bill for a picked party lands on its balance', (
+      tester,
+    ) async {
+      await seedProductWithDraft(tester, price: 118);
+      await mountScanScreen(tester);
+      final party = await pickSavedParty(tester);
+      await tapVisible(
+        tester,
+        find.bySemanticsIdentifier(TestKeys.scanBillBtn),
+      );
+      await tapVisible(tester, find.text('Unpaid'));
+      expect(
+        find.byKey(const ValueKey('checkout-unassigned-consent')),
+        findsNothing,
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
+      await waitForCompletion(tester);
+
+      final summary = await tester.runAsync(
+        () => db.getPartySummary(party.id!),
+      );
+      expect(summary!.toCollect, 118);
+      await unmountScanScreen(tester);
+    });
+
+    testWidgets('picking a customer applies their own item price', (
+      tester,
+    ) async {
+      final product = await seedProductWithDraft(tester, price: 118);
+      final party = (await tester.runAsync(() async {
+        await db.saveItemSettings(
+          (await db.getItemSettings()).copyWith(partyWisePrice: true),
+        );
+        final party = await db.saveParty(Party(name: 'Kiran Stores'));
+        await db.setPartyItemPrice(party.id!, product.id!, 100);
+        return party;
+      }))!;
+      await mountScanScreen(tester);
+      await tapVisible(tester, find.byKey(const ValueKey('bill-party-bar')));
+      await tapVisible(
+        tester,
+        find.byKey(ValueKey('party-customer-${party.uuid}')),
+      );
+      expect(find.text("Customer's prices applied to 1 item."), findsOneWidget);
+      await tapVisible(
+        tester,
+        find.bySemanticsIdentifier(TestKeys.scanBillBtn),
+      );
+      await tapVisible(tester, find.text('Paid full'));
+      await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
+      await waitForCompletion(tester);
+
+      final bill = (await tester.runAsync(db.getAllBills))!.single;
+      expect(bill.customerId, party.id);
+      expect(bill.totalAmount, 100);
+      await unmountScanScreen(tester);
+    });
+
+    testWidgets('editing the picked name drops the party link', (tester) async {
+      await seedProductWithDraft(tester);
+      await mountScanScreen(tester);
+      await pickSavedParty(tester);
+      await tapVisible(
+        tester,
+        find.bySemanticsIdentifier(TestKeys.scanBillBtn),
+      );
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('checkout-customer')),
+        'Someone Else',
+      );
+      await tapVisible(tester, find.text('Paid full'));
+      await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
+      await waitForCompletion(tester);
+
+      final bill = (await tester.runAsync(db.getAllBills))!.single;
+      expect(bill.customerName, 'Someone Else');
+      expect(bill.customerId, isNull);
+      await unmountScanScreen(tester);
+    });
 
     testWidgets(
       'cash change UI formats large accepted amounts without losing paise',

@@ -18,6 +18,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navBills => 'बिल';
 
   @override
+  String get navParties => 'पार्टी';
+
+  @override
   String get navStore => 'दुकान';
 
   @override
@@ -471,4 +474,499 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get sampleProductsHint =>
       'तुरंत बिल बनाकर देखें। इन्हें कभी भी हटा सकते हैं।';
+
+  @override
+  String get bsTitle => 'बिल सेटिंग्स';
+
+  @override
+  String get bsSave => 'बिल सेटिंग्स सेव करें';
+
+  @override
+  String get bsSaving => 'सेव हो रहा है...';
+
+  @override
+  String get bsPreview => 'प्रीव्यू';
+
+  @override
+  String get bsFullScreen => 'पूरी स्क्रीन';
+
+  @override
+  String get bsPreviewUnavailable => 'प्रीव्यू उपलब्ध नहीं';
+
+  @override
+  String bsPageOf(int page, int count) {
+    return 'पेज $page / $count';
+  }
+
+  @override
+  String get bsDiscardTitle => 'बदलाव छोड़ दें?';
+
+  @override
+  String get bsDiscardBody => 'बिल सेटिंग्स के बदलाव अभी सेव नहीं हुए हैं।';
+
+  @override
+  String get bsKeepEditing => 'बदलाव जारी रखें';
+
+  @override
+  String get bsImageTooLarge => 'इमेज 400 KB से छोटी होनी चाहिए';
+
+  @override
+  String get bsDesign => 'डिज़ाइन';
+
+  @override
+  String get bsDesignHint => 'पेपर और इनवॉइस टेम्पलेट';
+
+  @override
+  String get bsDesignThermalHint => 'रसीद प्रिंटर रोल और रसीद स्टाइल';
+
+  @override
+  String get bsPaperA4 => 'A4';
+
+  @override
+  String get bsPaperA5 => 'A5';
+
+  @override
+  String get bsPaperThermal => 'थर्मल';
+
+  @override
+  String get bsRollWidth => 'रोल चौड़ाई';
+
+  @override
+  String get bsThemeColor => 'थीम रंग';
+
+  @override
+  String get bsColorDefault => 'डिफ़ॉल्ट';
+
+  @override
+  String get bsColorCustom => 'कस्टम';
+
+  @override
+  String get bsColorCustomTitle => 'कस्टम रंग';
+
+  @override
+  String get bsColorHex => 'हेक्स रंग';
+
+  @override
+  String get bsColorHexProblem => '6 हेक्स अंक लिखें, जैसे 1F3A5F';
+
+  @override
+  String get bsColorHue => 'रंगत';
+
+  @override
+  String get bsColorUse => 'यह रंग लगाएं';
+
+  @override
+  String get bsInvoiceNumbering => 'इनवॉइस नंबर';
+
+  @override
+  String get bsNextInvoice => 'अगला इनवॉइस';
+
+  @override
+  String get bsPrefix => 'प्रीफ़िक्स';
+
+  @override
+  String get bsPrefixChars => 'सिर्फ़ अक्षर, अंक और \"-\" इस्तेमाल करें';
+
+  @override
+  String get bsNextNumber => 'अगला नंबर';
+
+  @override
+  String get bsNextNumberProblem =>
+      'अगला इनवॉइस नंबर 1 या उससे ज़्यादा होना चाहिए';
+
+  @override
+  String get bsResetYearly => 'हर वित्त वर्ष नए सिरे से शुरू करें';
+
+  @override
+  String get bsResetYearlyHint => '1 अप्रैल को नंबर फिर 1 से शुरू होंगे';
+
+  @override
+  String bsCustomPattern(String pattern) {
+    return 'कस्टम पैटर्न लागू है: $pattern. इसे एडवांस्ड में बदलें।';
+  }
+
+  @override
+  String get bsUseSimpleFormat => 'आसान फ़ॉर्मेट इस्तेमाल करें';
+
+  @override
+  String get bsAdvanced => 'एडवांस्ड';
+
+  @override
+  String get bsAdvancedHint => 'पैटर्न, अंक, रीसेट और सीरीज़ का नाम';
+
+  @override
+  String get bsSeriesName => 'सीरीज़ का नाम';
+
+  @override
+  String get bsPattern => 'बिल नंबर पैटर्न';
+
+  @override
+  String bsPatternTokens(String tokens) {
+    return 'टोकन: $tokens';
+  }
+
+  @override
+  String get bsSequenceDigits => 'क्रम के अंक';
+
+  @override
+  String get bsReset => 'रीसेट';
+
+  @override
+  String get bsResetDaily => 'रोज़';
+
+  @override
+  String get bsResetMonthly => 'हर महीने';
+
+  @override
+  String get bsResetFinancialYear => 'वित्त वर्ष';
+
+  @override
+  String get bsResetNever => 'कभी नहीं';
+
+  @override
+  String get bsDeviceNote =>
+      'दूसरे फ़ोन पर नंबर से पहले एक अक्षर जुड़ता है (INV/2627/B0001), ताकि दो फ़ोन कभी एक ही नंबर न दें। GST में 16 अक्षर तक की अनुमति है।';
+
+  @override
+  String get bsBusinessDetails => 'बिज़नेस विवरण';
+
+  @override
+  String get bsShopLogo => 'दुकान का लोगो';
+
+  @override
+  String get bsShopName => 'दुकान का नाम';
+
+  @override
+  String get bsShopAddress => 'दुकान का पता';
+
+  @override
+  String get bsShopPhone => 'दुकान का फ़ोन';
+
+  @override
+  String get bsShopEmail => 'दुकान का ईमेल';
+
+  @override
+  String get bsShopGstin => 'दुकान का GSTIN';
+
+  @override
+  String get bsSignature => 'हस्ताक्षर';
+
+  @override
+  String get bsImageAdded => 'इमेज जोड़ी गई';
+
+  @override
+  String get bsImageNone => 'अभी कोई इमेज नहीं';
+
+  @override
+  String get bsImageChoose => 'इमेज चुनें';
+
+  @override
+  String get bsImageChange => 'इमेज बदलें';
+
+  @override
+  String get bsImageRemove => 'हटाएं';
+
+  @override
+  String get bsPartyDetails => 'पार्टी विवरण';
+
+  @override
+  String get bsCustomerName => 'ग्राहक का नाम';
+
+  @override
+  String get bsCustomerPhone => 'ग्राहक का फ़ोन';
+
+  @override
+  String get bsCustomerAddress => 'ग्राहक का पता';
+
+  @override
+  String get bsCustomerGstin => 'ग्राहक का GSTIN';
+
+  @override
+  String get bsLegalName => 'कानूनी बिज़नेस नाम';
+
+  @override
+  String get bsTradeName => 'ट्रेड नाम';
+
+  @override
+  String get bsCustomerPlaceOfSupply => 'ग्राहक का आपूर्ति स्थान';
+
+  @override
+  String get bsInvoiceInfo => 'इनवॉइस विवरण';
+
+  @override
+  String get bsInvoiceNumber => 'इनवॉइस नंबर';
+
+  @override
+  String get bsInvoiceDate => 'इनवॉइस तारीख';
+
+  @override
+  String get bsInvoicePlaceOfSupply => 'आपूर्ति स्थान';
+
+  @override
+  String get bsSupplyType => 'आपूर्ति प्रकार';
+
+  @override
+  String get bsItemColumns => 'आइटम कॉलम';
+
+  @override
+  String get bsColSerial => 'क्रम संख्या';
+
+  @override
+  String get bsColItemName => 'आइटम का नाम';
+
+  @override
+  String get bsColHsn => 'HSN';
+
+  @override
+  String get bsColQuantity => 'मात्रा';
+
+  @override
+  String get bsColRate => 'दर';
+
+  @override
+  String get bsColGstPercent => 'GST %';
+
+  @override
+  String get bsColGstAmount => 'GST राशि';
+
+  @override
+  String get bsColAmount => 'राशि';
+
+  @override
+  String get bsTotalsTax => 'कुल और टैक्स';
+
+  @override
+  String get bsSubtotal => 'उप-योग';
+
+  @override
+  String get bsDiscount => 'छूट';
+
+  @override
+  String get bsTaxableAmount => 'टैक्स योग्य राशि';
+
+  @override
+  String get bsCgstSgstIgst => 'CGST / SGST / IGST';
+
+  @override
+  String get bsGstTotal => 'कुल GST';
+
+  @override
+  String get bsGrandTotal => 'कुल योग';
+
+  @override
+  String get bsGstBreakdown => 'GST विवरण';
+
+  @override
+  String get bsHsnSummary => 'HSN टैक्स सारांश (GST बिल)';
+
+  @override
+  String get bsAmountInWords => 'राशि शब्दों में';
+
+  @override
+  String get bsDefaultTaxMode => 'नए बिलों के लिए टैक्स मोड';
+
+  @override
+  String get bsTaxInclusive => 'GST सहित';
+
+  @override
+  String get bsTaxExclusive => 'GST अलग';
+
+  @override
+  String get bsRoundOff => 'राउंड ऑफ़';
+
+  @override
+  String get bsRoundNone => 'नहीं';
+
+  @override
+  String get bsRoundNearest => 'नज़दीकी';
+
+  @override
+  String get bsRoundUp => 'ऊपर';
+
+  @override
+  String get bsRoundDown => 'नीचे';
+
+  @override
+  String get bsRoundOffTo => 'किस तक राउंड करें';
+
+  @override
+  String get bsPayment => 'भुगतान';
+
+  @override
+  String get bsPaymentDetails => 'भुगतान विवरण';
+
+  @override
+  String get bsPaymentDetailsHint => 'भुगतान, बकाया और भुगतान का तरीका';
+
+  @override
+  String get bsUpiQr => 'बकाया बिलों पर UPI QR';
+
+  @override
+  String get bsUpiQrHint => 'बकाया राशि के लिए QR';
+
+  @override
+  String get bsUpiId => 'UPI ID';
+
+  @override
+  String get bsUpiProblem => 'UPI ID लिखें, जैसे shopname@okicici';
+
+  @override
+  String get bsBankDetails => 'बैंक विवरण (वैकल्पिक)';
+
+  @override
+  String get bsBankDetailsHint => 'खाते का नाम, खाता नं., IFSC, बैंक';
+
+  @override
+  String get bsFooter => 'फ़ुटर';
+
+  @override
+  String get bsShowTitle => 'इनवॉइस शीर्षक दिखाएं';
+
+  @override
+  String get bsInvoiceTitle => 'इनवॉइस शीर्षक';
+
+  @override
+  String get bsInvoiceTitleHint =>
+      'TAX INVOICE रखें, तो बिना GST वाले बिल पर अपने-आप BILL OF SUPPLY या BILL छपेगा';
+
+  @override
+  String get bsShowFooter => 'फ़ुटर टेक्स्ट दिखाएं';
+
+  @override
+  String get bsFooterText => 'फ़ुटर टेक्स्ट';
+
+  @override
+  String get bsTerms => 'नियम और शर्तें';
+
+  @override
+  String get bsTermsHint => 'जैसे: बिका हुआ सामान 7 दिन में बदला जाएगा';
+
+  @override
+  String get bsPrint => 'प्रिंट';
+
+  @override
+  String get bsCopies => 'कॉपी';
+
+  @override
+  String get bsCopyLabels => 'कॉपी पर लेबल';
+
+  @override
+  String get bsCopyLabelsHint =>
+      'प्राप्तकर्ता के लिए मूल, ट्रांसपोर्टर के लिए डुप्लीकेट, सप्लायर के लिए ट्रिप्लिकेट। 2 या 3 कॉपी प्रिंट करने पर दिखता है।';
+
+  @override
+  String get ioButton => 'इनवॉइस विकल्प';
+
+  @override
+  String get ioTitle => 'इनवॉइस विकल्प';
+
+  @override
+  String get ioHint =>
+      'सिर्फ़ इस बिल के लिए। सेव की गई बिल सेटिंग्स नहीं बदलेंगी।';
+
+  @override
+  String get ioPaper => 'पेपर';
+
+  @override
+  String get ioDesign => 'डिज़ाइन';
+
+  @override
+  String get ioCopies => 'कॉपी';
+
+  @override
+  String get ioApply => 'लागू करें';
+
+  @override
+  String get ioUseSaved => 'सेव की गई सेटिंग्स';
+
+  @override
+  String ioSummary(String paper, String design, int copies) {
+    return '$paper · $design · $copies कॉपी';
+  }
+
+  @override
+  String get printDialogAction => 'प्रिंट करें (A4/A5 प्रिंटर या PDF सेव करें)';
+
+  @override
+  String get printDialogHint => 'Android का प्रिंट विंडो खुलेगा';
+
+  @override
+  String get printDialogFailed => 'प्रिंट विंडो नहीं खुल सकी। फिर कोशिश करें।';
+
+  @override
+  String get prTitle => 'रसीद प्रिंटर';
+
+  @override
+  String get prConnection => 'कनेक्शन';
+
+  @override
+  String get prConnectionHint =>
+      'इस फ़ोन का प्रिंटर। यह दूसरे डिवाइस पर सिंक नहीं होता।';
+
+  @override
+  String get prBluetooth => 'ब्लूटूथ';
+
+  @override
+  String get prUsb => 'USB';
+
+  @override
+  String get prBluetoothHint =>
+      'पहले Android ब्लूटूथ सेटिंग्स में प्रिंटर पेयर करें, फिर यहाँ खोजें।';
+
+  @override
+  String get prUsbHint =>
+      'प्रिंटर को USB OTG केबल से जोड़कर चालू करें, फिर यहाँ खोजें।';
+
+  @override
+  String prPrintingTo(String name) {
+    return '$name पर प्रिंट हो रहा है';
+  }
+
+  @override
+  String get prNotChosen => 'कोई प्रिंटर नहीं चुना';
+
+  @override
+  String get prFind => 'प्रिंटर खोजें';
+
+  @override
+  String get prNoBluetooth =>
+      'कोई पेयर किया प्रिंटर नहीं मिला। Android ब्लूटूथ सेटिंग्स में प्रिंटर पेयर करें, फिर कोशिश करें।';
+
+  @override
+  String get prNoUsb =>
+      'कोई USB प्रिंटर नहीं मिला। OTG केबल जाँचें और प्रिंटर चालू करें।';
+
+  @override
+  String get prPaper => 'पेपर';
+
+  @override
+  String get prPaper58 => '58 mm (2\")';
+
+  @override
+  String get prPaper80 => '80 mm (3\")';
+
+  @override
+  String get prStyle => 'रसीद स्टाइल';
+
+  @override
+  String get prStyleHint =>
+      'बिल सेटिंग्स में सेव होता है, ताकि हर डिवाइस एक जैसी रसीद छापे।';
+
+  @override
+  String get prStyleSaved => 'रसीद स्टाइल सेव हो गई।';
+
+  @override
+  String get prStyleFailed => 'रसीद स्टाइल सेव नहीं हो सकी।';
+
+  @override
+  String get prTest => 'टेस्ट प्रिंट';
+
+  @override
+  String get prTestSent => 'टेस्ट रसीद भेजी गई।';
+
+  @override
+  String get prForget => 'प्रिंटर हटाएँ';
+
+  @override
+  String get prUnreachable => 'प्रिंटर तक नहीं पहुँच पाए। फिर कोशिश करें।';
 }

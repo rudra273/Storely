@@ -18,6 +18,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navBills => 'Bills';
 
   @override
+  String get navParties => 'Parties';
+
+  @override
   String get navStore => 'Store';
 
   @override
@@ -469,4 +472,504 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sampleProductsHint =>
       'Try billing straight away. Delete them any time.';
+
+  @override
+  String get bsTitle => 'Bill Settings';
+
+  @override
+  String get bsSave => 'Save Bill Settings';
+
+  @override
+  String get bsSaving => 'Saving...';
+
+  @override
+  String get bsPreview => 'Preview';
+
+  @override
+  String get bsFullScreen => 'Full screen';
+
+  @override
+  String get bsPreviewUnavailable => 'Preview unavailable';
+
+  @override
+  String bsPageOf(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String get bsDiscardTitle => 'Discard changes?';
+
+  @override
+  String get bsDiscardBody => 'Your bill settings changes are not saved yet.';
+
+  @override
+  String get bsKeepEditing => 'Keep editing';
+
+  @override
+  String get bsImageTooLarge => 'Image must be below 400 KB';
+
+  @override
+  String get bsDesign => 'Design';
+
+  @override
+  String get bsDesignHint => 'Paper and invoice template';
+
+  @override
+  String get bsDesignThermalHint => 'Receipt printer roll and receipt style';
+
+  @override
+  String get bsPaperA4 => 'A4';
+
+  @override
+  String get bsPaperA5 => 'A5';
+
+  @override
+  String get bsPaperThermal => 'Thermal';
+
+  @override
+  String get bsRollWidth => 'Roll width';
+
+  @override
+  String get bsThemeColor => 'Theme colour';
+
+  @override
+  String get bsColorDefault => 'Default';
+
+  @override
+  String get bsColorCustom => 'Custom';
+
+  @override
+  String get bsColorCustomTitle => 'Custom colour';
+
+  @override
+  String get bsColorHex => 'Hex colour';
+
+  @override
+  String get bsColorHexProblem => 'Enter 6 hex digits, like 1F3A5F';
+
+  @override
+  String get bsColorHue => 'Hue';
+
+  @override
+  String get bsColorUse => 'Use colour';
+
+  @override
+  String get bsInvoiceNumbering => 'Invoice number';
+
+  @override
+  String get bsNextInvoice => 'Next invoice';
+
+  @override
+  String get bsPrefix => 'Prefix';
+
+  @override
+  String get bsPrefixChars => 'Use only letters, numbers and \"-\"';
+
+  @override
+  String get bsNextNumber => 'Next number';
+
+  @override
+  String get bsNextNumberProblem => 'Next invoice number must be 1 or more';
+
+  @override
+  String get bsResetYearly => 'Reset every financial year';
+
+  @override
+  String get bsResetYearlyHint => 'Numbers start again at 1 on 1 April';
+
+  @override
+  String bsCustomPattern(String pattern) {
+    return 'Custom pattern in use: $pattern. Change it under Advanced.';
+  }
+
+  @override
+  String get bsUseSimpleFormat => 'Use simple format';
+
+  @override
+  String get bsAdvanced => 'Advanced';
+
+  @override
+  String get bsAdvancedHint => 'Pattern, digits, reset and series name';
+
+  @override
+  String get bsSeriesName => 'Series name';
+
+  @override
+  String get bsPattern => 'Bill number pattern';
+
+  @override
+  String bsPatternTokens(String tokens) {
+    return 'Tokens: $tokens';
+  }
+
+  @override
+  String get bsSequenceDigits => 'Sequence digits';
+
+  @override
+  String get bsReset => 'Reset';
+
+  @override
+  String get bsResetDaily => 'Daily';
+
+  @override
+  String get bsResetMonthly => 'Monthly';
+
+  @override
+  String get bsResetFinancialYear => 'Financial year';
+
+  @override
+  String get bsResetNever => 'Never';
+
+  @override
+  String get bsDeviceNote =>
+      'On a second phone a letter is added before the number (INV/2627/B0001), so two phones never issue the same number. GST allows 16 characters.';
+
+  @override
+  String get bsBusinessDetails => 'Business details';
+
+  @override
+  String get bsShopLogo => 'Shop logo';
+
+  @override
+  String get bsShopName => 'Shop name';
+
+  @override
+  String get bsShopAddress => 'Shop address';
+
+  @override
+  String get bsShopPhone => 'Shop phone';
+
+  @override
+  String get bsShopEmail => 'Shop email';
+
+  @override
+  String get bsShopGstin => 'Shop GSTIN';
+
+  @override
+  String get bsSignature => 'Signature';
+
+  @override
+  String get bsImageAdded => 'Image added';
+
+  @override
+  String get bsImageNone => 'No image yet';
+
+  @override
+  String get bsImageChoose => 'Choose image';
+
+  @override
+  String get bsImageChange => 'Change image';
+
+  @override
+  String get bsImageRemove => 'Remove';
+
+  @override
+  String get bsPartyDetails => 'Party details';
+
+  @override
+  String get bsCustomerName => 'Customer name';
+
+  @override
+  String get bsCustomerPhone => 'Customer phone';
+
+  @override
+  String get bsCustomerAddress => 'Customer address';
+
+  @override
+  String get bsCustomerGstin => 'Customer GSTIN';
+
+  @override
+  String get bsLegalName => 'Legal business name';
+
+  @override
+  String get bsTradeName => 'Trade name';
+
+  @override
+  String get bsCustomerPlaceOfSupply => 'Customer place of supply';
+
+  @override
+  String get bsInvoiceInfo => 'Invoice details';
+
+  @override
+  String get bsInvoiceNumber => 'Invoice number';
+
+  @override
+  String get bsInvoiceDate => 'Invoice date';
+
+  @override
+  String get bsInvoicePlaceOfSupply => 'Place of supply';
+
+  @override
+  String get bsSupplyType => 'Supply type';
+
+  @override
+  String get bsItemColumns => 'Item columns';
+
+  @override
+  String get bsColSerial => 'Serial number';
+
+  @override
+  String get bsColItemName => 'Item name';
+
+  @override
+  String get bsColHsn => 'HSN';
+
+  @override
+  String get bsColQuantity => 'Quantity';
+
+  @override
+  String get bsColRate => 'Rate';
+
+  @override
+  String get bsColGstPercent => 'GST %';
+
+  @override
+  String get bsColGstAmount => 'GST amount';
+
+  @override
+  String get bsColAmount => 'Amount';
+
+  @override
+  String get bsTotalsTax => 'Totals & tax';
+
+  @override
+  String get bsSubtotal => 'Subtotal';
+
+  @override
+  String get bsDiscount => 'Discount';
+
+  @override
+  String get bsTaxableAmount => 'Taxable amount';
+
+  @override
+  String get bsCgstSgstIgst => 'CGST / SGST / IGST';
+
+  @override
+  String get bsGstTotal => 'GST total';
+
+  @override
+  String get bsGrandTotal => 'Grand total';
+
+  @override
+  String get bsGstBreakdown => 'GST breakdown';
+
+  @override
+  String get bsHsnSummary => 'HSN tax summary (GST bills)';
+
+  @override
+  String get bsAmountInWords => 'Amount in words';
+
+  @override
+  String get bsDefaultTaxMode => 'Default tax mode for new bills';
+
+  @override
+  String get bsTaxInclusive => 'GST inclusive';
+
+  @override
+  String get bsTaxExclusive => 'GST exclusive';
+
+  @override
+  String get bsRoundOff => 'Round off';
+
+  @override
+  String get bsRoundNone => 'None';
+
+  @override
+  String get bsRoundNearest => 'Nearest';
+
+  @override
+  String get bsRoundUp => 'Round up';
+
+  @override
+  String get bsRoundDown => 'Round down';
+
+  @override
+  String get bsRoundOffTo => 'Round to';
+
+  @override
+  String get bsPayment => 'Payment';
+
+  @override
+  String get bsPaymentDetails => 'Payment details';
+
+  @override
+  String get bsPaymentDetailsHint => 'Paid, balance and payment mode';
+
+  @override
+  String get bsUpiQr => 'UPI QR on unpaid bills';
+
+  @override
+  String get bsUpiQrHint => 'A QR for the balance due';
+
+  @override
+  String get bsUpiId => 'UPI ID';
+
+  @override
+  String get bsUpiProblem => 'Enter a UPI ID like shopname@okicici';
+
+  @override
+  String get bsBankDetails => 'Bank details (optional)';
+
+  @override
+  String get bsBankDetailsHint => 'A/c name, A/c no, IFSC, Bank';
+
+  @override
+  String get bsFooter => 'Footer';
+
+  @override
+  String get bsShowTitle => 'Show invoice title';
+
+  @override
+  String get bsInvoiceTitle => 'Invoice title';
+
+  @override
+  String get bsInvoiceTitleHint =>
+      'Keep TAX INVOICE to switch automatically to BILL OF SUPPLY or BILL when a bill has no GST';
+
+  @override
+  String get bsShowFooter => 'Show footer text';
+
+  @override
+  String get bsFooterText => 'Footer text';
+
+  @override
+  String get bsTerms => 'Terms & conditions';
+
+  @override
+  String get bsTermsHint => 'e.g. Goods once sold are exchanged within 7 days';
+
+  @override
+  String get bsPrint => 'Print';
+
+  @override
+  String get bsCopies => 'Copies';
+
+  @override
+  String get bsCopyLabels => 'Label copies';
+
+  @override
+  String get bsCopyLabelsHint =>
+      'Original for Recipient, Duplicate for Transporter, Triplicate for Supplier. Shown when you print 2 or 3 copies.';
+
+  @override
+  String get ioButton => 'Invoice options';
+
+  @override
+  String get ioTitle => 'Invoice options';
+
+  @override
+  String get ioHint =>
+      'For this bill only. Your saved bill settings don\'t change.';
+
+  @override
+  String get ioPaper => 'Paper';
+
+  @override
+  String get ioDesign => 'Design';
+
+  @override
+  String get ioCopies => 'Copies';
+
+  @override
+  String get ioApply => 'Apply';
+
+  @override
+  String get ioUseSaved => 'Use saved settings';
+
+  @override
+  String ioSummary(String paper, String design, int copies) {
+    String _temp0 = intl.Intl.pluralLogic(
+      copies,
+      locale: localeName,
+      other: '$copies copies',
+      one: '1 copy',
+    );
+    return '$paper · $design · $_temp0';
+  }
+
+  @override
+  String get printDialogAction => 'Print (A4/A5 printer or Save as PDF)';
+
+  @override
+  String get printDialogHint => 'Opens the Android print dialog';
+
+  @override
+  String get printDialogFailed => 'Could not open the print dialog. Try again.';
+
+  @override
+  String get prTitle => 'Receipt printer';
+
+  @override
+  String get prConnection => 'Connection';
+
+  @override
+  String get prConnectionHint =>
+      'This phone\'s printer. It is not synced to other devices.';
+
+  @override
+  String get prBluetooth => 'Bluetooth';
+
+  @override
+  String get prUsb => 'USB';
+
+  @override
+  String get prBluetoothHint =>
+      'Pair the printer in Android Bluetooth settings first, then find it here.';
+
+  @override
+  String get prUsbHint =>
+      'Connect the printer with a USB OTG cable and turn it on, then find it here.';
+
+  @override
+  String prPrintingTo(String name) {
+    return 'Printing to $name';
+  }
+
+  @override
+  String get prNotChosen => 'No printer chosen';
+
+  @override
+  String get prFind => 'Find printers';
+
+  @override
+  String get prNoBluetooth =>
+      'No paired printers. Pair the printer in Android Bluetooth settings, then try again.';
+
+  @override
+  String get prNoUsb =>
+      'No USB printer found. Check the OTG cable and that the printer is on.';
+
+  @override
+  String get prPaper => 'Paper';
+
+  @override
+  String get prPaper58 => '58 mm (2\")';
+
+  @override
+  String get prPaper80 => '80 mm (3\")';
+
+  @override
+  String get prStyle => 'Receipt style';
+
+  @override
+  String get prStyleHint =>
+      'Saved in Bill Settings, so every device prints the same style.';
+
+  @override
+  String get prStyleSaved => 'Receipt style saved.';
+
+  @override
+  String get prStyleFailed => 'Could not save the receipt style.';
+
+  @override
+  String get prTest => 'Test print';
+
+  @override
+  String get prTestSent => 'Test receipt sent.';
+
+  @override
+  String get prForget => 'Forget printer';
+
+  @override
+  String get prUnreachable => 'Printer not reachable. Try again.';
 }

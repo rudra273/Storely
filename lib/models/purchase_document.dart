@@ -155,9 +155,7 @@ class PurchaseReturnItemRecord {
         productUuid: json['product_uuid']?.toString() ?? '',
         productName: json['product_name']?.toString() ?? '',
         unitName: json['unit_name']?.toString(),
-        quantity: normalizePurchaseDecimal(
-          json['quantity']?.toString() ?? '0',
-        ),
+        quantity: normalizePurchaseDecimal(json['quantity']?.toString() ?? '0'),
         unitCost: normalizePurchaseDecimal(
           json['unit_cost']?.toString() ?? '0',
         ),
@@ -222,9 +220,7 @@ class PurchaseReturnRecord {
         returnNumber: json['return_number']?.toString() ?? '',
         returnDate: json['return_date']?.toString() ?? '',
         reason: json['reason']?.toString() ?? '',
-        subtotal: normalizePurchaseDecimal(
-          json['subtotal']?.toString() ?? '0',
-        ),
+        subtotal: normalizePurchaseDecimal(json['subtotal']?.toString() ?? '0'),
         taxAmount: normalizePurchaseDecimal(
           json['tax_amount']?.toString() ?? '0',
         ),
@@ -379,10 +375,7 @@ class PurchaseDocument {
       supplierUuid!.trim().isNotEmpty;
   bool get hasBalanceDue =>
       balanceDue != null &&
-      decimalScaledInteger(
-            normalizePurchaseDecimal(balanceDue!),
-            scale: 4,
-          ) >
+      decimalScaledInteger(normalizePurchaseDecimal(balanceDue!), scale: 4) >
           BigInt.zero;
   bool get canPaySupplier =>
       !isReversed &&
@@ -390,10 +383,7 @@ class PurchaseDocument {
       supplierUuid!.trim().isNotEmpty &&
       hasBalanceDue;
   bool get hasReturnedTotal =>
-      decimalScaledInteger(
-        normalizePurchaseDecimal(returnedTotal),
-        scale: 4,
-      ) >
+      decimalScaledInteger(normalizePurchaseDecimal(returnedTotal), scale: 4) >
       BigInt.zero;
   Map<String, dynamic> toJson() =>
       Map<String, dynamic>.from(jsonDecode(jsonEncode(_json)) as Map);

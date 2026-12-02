@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:storely/l10n/l10n.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/bill_settings.dart';
 import 'package:storely/models/shop_profile.dart';
@@ -173,7 +174,13 @@ void main() {
   testWidgets('stale invoice editor keeps typed text and remains open', (
     tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: BillSettingsScreen()));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const BillSettingsScreen(),
+      ),
+    );
     for (
       var i = 0;
       i < 20 && find.text('Save Bill Settings').evaluate().isEmpty;

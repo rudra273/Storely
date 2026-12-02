@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/product.dart';
-import 'package:storely/models/supplier.dart';
+import 'package:storely/models/party.dart';
 import 'package:storely/models/product_purchase.dart';
 import 'package:storely/models/purchase_document.dart';
 import 'package:storely/services/sync/cloud_sync_engine.dart';
@@ -198,8 +198,10 @@ void main() {
     'offline supplier payment survives reopen and lost acknowledgement without duplicate balance or stock',
     () async {
       await purchase();
-      await db.saveSupplierProfile(SupplierProfile(name: 'Payments vendor'));
-      final profiles = await db.getSupplierProfiles();
+      await db.saveParty(
+        Party(type: PartyType.supplier, name: 'Payments vendor'),
+      );
+      final profiles = await db.getParties(type: PartyType.supplier);
       final supplierId = profiles.single.uuid;
       final server = ReceiptServer()..memberShopId = await db.currentShopId();
       final engine = CloudSyncEngine(
@@ -292,8 +294,10 @@ void main() {
     'large supplier payment stays exact across queue persistence and rejection',
     () async {
       await purchase();
-      await db.saveSupplierProfile(SupplierProfile(name: 'Exact vendor'));
-      final supplierId = (await db.getSupplierProfiles()).single.uuid;
+      await db.saveParty(Party(type: PartyType.supplier, name: 'Exact vendor'));
+      final supplierId = (await db.getParties(
+        type: PartyType.supplier,
+      )).single.uuid;
       final server = ReceiptServer()..memberShopId = await db.currentShopId();
       final engine = CloudSyncEngine(
         backend: server,
@@ -484,8 +488,12 @@ void main() {
       'unknown payment ${fallback ? 'older-backend replay' : 'bound proof'} reconciles exactly once',
       () async {
         await purchase();
-        await db.saveSupplierProfile(SupplierProfile(name: 'Recovery vendor'));
-        final supplier = (await db.getSupplierProfiles()).single.uuid;
+        await db.saveParty(
+          Party(type: PartyType.supplier, name: 'Recovery vendor'),
+        );
+        final supplier = (await db.getParties(
+          type: PartyType.supplier,
+        )).single.uuid;
         final server = RecoveringReceiptServer()
           ..memberShopId = await db.currentShopId();
         final engine = CloudSyncEngine(
@@ -569,8 +577,12 @@ void main() {
     'unknown request with no committed proof retries its original identity',
     () async {
       await purchase();
-      await db.saveSupplierProfile(SupplierProfile(name: 'No-result vendor'));
-      final supplier = (await db.getSupplierProfiles()).single.uuid;
+      await db.saveParty(
+        Party(type: PartyType.supplier, name: 'No-result vendor'),
+      );
+      final supplier = (await db.getParties(
+        type: PartyType.supplier,
+      )).single.uuid;
       final server = RecoveringReceiptServer()
         ..memberShopId = await db.currentShopId();
       final engine = CloudSyncEngine(
@@ -619,7 +631,11 @@ void main() {
       });
       final legacy = ReceiptServer()..memberShopId = shop;
       legacy.documents.addAll(server.documents);
-      final legacyEngine = CloudSyncEngine(backend: legacy, database: db, knownIsAdmin: true);
+      final legacyEngine = CloudSyncEngine(
+        backend: legacy,
+        database: db,
+        knownIsAdmin: true,
+      );
       await expectLater(legacyEngine.sync(), throwsStateError);
       expect(legacy.paymentRequests, isEmpty);
       server.unsupported = true;

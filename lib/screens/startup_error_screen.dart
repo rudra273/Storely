@@ -29,6 +29,7 @@ class StartupErrorApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: StorelyTheme.light(),
       darkTheme: StorelyTheme.dark(),
+      themeMode: ThemeMode.light,
       home: StartupErrorScreen(
         error: error,
         stackTrace: stackTrace,

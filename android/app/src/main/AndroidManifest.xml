@@ -43,6 +43,13 @@
         android:name="android.hardware.camera"
         android:required="false"/>
 
+    <!-- USB (OTG) receipt printers. Optional, so phones without USB host
+         support still get the app; Storely asks for each printer's USB
+         permission when it is chosen. -->
+    <uses-feature
+        android:name="android.hardware.usb.host"
+        android:required="false"/>
+
     <application
         android:label="Storely"
         android:name="${applicationName}"

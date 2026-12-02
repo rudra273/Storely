@@ -74,6 +74,12 @@ class BillSettings {
   static const paper80mm = '80mm';
   static const paper58mm = '58mm';
 
+  /// How [paper] reads on screen: "A4", "A5", "80 mm", "58 mm". The space
+  /// does not break, so "58" and "mm" stay on one line.
+  static String paperLabel(String paper) => paper.endsWith('mm')
+      ? '${paper.substring(0, paper.length - 2)}\u00A0mm'
+      : paper.toUpperCase();
+
   /// Retained for backward-compatible constructor signatures; all 4 sizes are now first-class.
   final String? _preservedPaperSize;
 
@@ -92,6 +98,28 @@ class BillSettings {
 
   static const paperA4 = 'a4';
   static const paperA5 = 'a5';
+
+  /// Page template id for A4/A5 (see lib/invoice/templates); unknown ids
+  /// print with Classic.
+  final String invoiceTemplate;
+
+  /// Thermal receipt style id for 58/80 mm; unknown ids print with Simple.
+  final String thermalTemplate;
+
+  /// Accent colour as '#RRGGBB'; null = the template's own colours.
+  final String? themeColor;
+
+  /// Copies printed by default, 1 to 3.
+  final int printCopies;
+
+  /// Label copies Original / Duplicate / Triplicate.
+  final bool copyLabels;
+
+  static const defaultInvoiceTemplate = 'classic';
+  static const defaultThermalTemplate = 'simple';
+  static const minPrintCopies = 1;
+  static const maxPrintCopies = 3;
+
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -152,10 +180,25 @@ class BillSettings {
     this.showHsnSummary = true,
     this.termsText = '',
     this.bankDetails = '',
+    String invoiceTemplate = defaultInvoiceTemplate,
+    String thermalTemplate = defaultThermalTemplate,
+    String? themeColor,
+    int printCopies = minPrintCopies,
+    this.copyLabels = true,
     DateTime? createdAt,
     DateTime? updatedAt,
     this.deletedAt,
-  }) : defaultTaxMode = _cleanTaxMode(defaultTaxMode),
+  }) : invoiceTemplate = _cleanTemplateId(
+         invoiceTemplate,
+         defaultInvoiceTemplate,
+       ),
+       thermalTemplate = _cleanTemplateId(
+         thermalTemplate,
+         defaultThermalTemplate,
+       ),
+       themeColor = cleanThemeColor(themeColor),
+       printCopies = printCopies.clamp(minPrintCopies, maxPrintCopies),
+       defaultTaxMode = _cleanTaxMode(defaultTaxMode),
        roundOffMode = roundOffMode != null
            ? _cleanRoundOffMode(roundOffMode)
            : (roundOffTotal ? roundOffNearest : roundOffNone),
@@ -181,6 +224,20 @@ class BillSettings {
     if (billHasGst) return 'TAX INVOICE';
     if (gstScheme == GstScheme.unregistered) return 'BILL';
     return 'BILL OF SUPPLY';
+  }
+
+  /// [themeColor] as 0xRRGGBB, or null for the template default.
+  int? get themeColorValue {
+    final hex = themeColor;
+    return hex == null ? null : int.parse(hex.substring(1), radix: 16);
+  }
+
+  /// '#RRGGBB' (upper case) for a 6-digit hex colour with or without '#',
+  /// else null.
+  static String? cleanThemeColor(Object? value) {
+    var text = value?.toString().trim().toUpperCase() ?? '';
+    if (text.startsWith('#')) text = text.substring(1);
+    return RegExp(r'^[0-9A-F]{6}$').hasMatch(text) ? '#$text' : null;
   }
 
   factory BillSettings.fromMap(Map<String, dynamic> map) {
@@ -267,6 +324,13 @@ class BillSettings {
       showHsnSummary: _flag(map['show_hsn_summary'], fallback: true),
       termsText: map['terms_text']?.toString().trim() ?? '',
       bankDetails: map['bank_details']?.toString().trim() ?? '',
+      invoiceTemplate:
+          map['invoice_template']?.toString() ?? defaultInvoiceTemplate,
+      thermalTemplate:
+          map['thermal_template']?.toString() ?? defaultThermalTemplate,
+      themeColor: cleanThemeColor(map['theme_color']),
+      printCopies: (map['print_copies'] as num?)?.toInt() ?? minPrintCopies,
+      copyLabels: _flag(map['copy_labels'], fallback: true),
       createdAt: _date(map['created_at']),
       updatedAt: _date(map['updated_at']),
       deletedAt: map['deleted_at'] == null
@@ -332,6 +396,11 @@ class BillSettings {
     'show_hsn_summary': showHsnSummary ? 1 : 0,
     'terms_text': termsText.trim(),
     'bank_details': bankDetails.trim(),
+    'invoice_template': invoiceTemplate,
+    'thermal_template': thermalTemplate,
+    'theme_color': themeColor,
+    'print_copies': printCopies,
+    'copy_labels': copyLabels ? 1 : 0,
     'created_at': createdAt.toIso8601String(),
     'updated_at': updatedAt.toIso8601String(),
     'deleted_at': deletedAt?.toIso8601String(),
@@ -394,6 +463,12 @@ class BillSettings {
     bool? showHsnSummary,
     String? termsText,
     String? bankDetails,
+    String? invoiceTemplate,
+    String? thermalTemplate,
+    String? themeColor,
+    bool clearThemeColor = false,
+    int? printCopies,
+    bool? copyLabels,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? deletedAt,
@@ -473,6 +548,11 @@ class BillSettings {
       showHsnSummary: showHsnSummary ?? this.showHsnSummary,
       termsText: termsText ?? this.termsText,
       bankDetails: bankDetails ?? this.bankDetails,
+      invoiceTemplate: invoiceTemplate ?? this.invoiceTemplate,
+      thermalTemplate: thermalTemplate ?? this.thermalTemplate,
+      themeColor: clearThemeColor ? null : themeColor ?? this.themeColor,
+      printCopies: printCopies ?? this.printCopies,
+      copyLabels: copyLabels ?? this.copyLabels,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -582,6 +662,12 @@ double _cleanRoundOffIncrement(Object? value) {
     if ((parsed - allowed).abs() < 1e-6) return allowed;
   }
   return 1.0;
+}
+
+/// Lower-case template id (letters, digits, '_' or '-'), else [fallback].
+String _cleanTemplateId(String value, String fallback) {
+  final text = value.trim().toLowerCase();
+  return RegExp(r'^[a-z0-9_-]{1,40}$').hasMatch(text) ? text : fallback;
 }
 
 String _cleanPaperSize(Object? value) {

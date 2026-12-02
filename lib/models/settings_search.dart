@@ -9,13 +9,17 @@ bool matchesSettingsSearch(String query, String title) {
     'Low-stock alert' =>
       'catalog low-stock low stock threshold inventory warning',
     'Bill Settings' =>
-      'billing invoice layout logo footer signature number paper size',
+      'billing invoice layout logo footer signature number paper size '
+          'template design theme colour color copies duplicate triplicate '
+          'numbering invoice number prefix thermal receipt style',
     'App Settings' =>
-      'data & security theme appearance dark light language lock security receipt printer printing',
+      'data & security theme appearance dark light language lock security '
+          'receipt printer printing thermal bluetooth usb otg 58 mm 80 mm '
+          'paper receipt style test print',
     'Backup & restore' => 'data & security file export import backup restore',
     'Cloud Backup & Sync' => 'account cloud backup sync synchronization',
     'Team Members' => 'account staff invite members access permissions',
-    'Categories' || 'Suppliers' => 'catalog',
+    'Categories' => 'catalog',
     'Report a problem' || 'Privacy policy' || 'About' => 'help & about',
     'Account' || 'Sign In' => 'account sign in login premium subscription',
     _ => '',

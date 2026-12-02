@@ -83,12 +83,18 @@ void main() {
     (tester) async {
       await open(tester);
       await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
+      // Shown inside the sheet, not in a snackbar hidden behind it.
       expect(
-        find.text('Choose full, partial or unpaid settlement.'),
+        find.descendant(
+          of: find.byKey(const ValueKey('checkout-error')),
+          matching: find.text('Choose full, partial or unpaid settlement.'),
+        ),
         findsOneWidget,
       );
+      expect(find.byType(SnackBar), findsNothing);
       expect(await tester.runAsync(db.getAllBills), isEmpty);
       await tapVisible(tester, find.text('Partial'));
+      expect(find.byKey(const ValueKey('checkout-error')), findsNothing);
       expect(
         find.textContaining(
           'Unassigned balances can be collected from the invoice.',

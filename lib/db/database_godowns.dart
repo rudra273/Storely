@@ -5,8 +5,8 @@ part of 'database_helper.dart';
 /// Stock stays a ledger: an item's stock in a godown is the sum of its stock
 /// movements recorded there. Every movement stores its godown when it is
 /// written (see [_resolveGodownUuid]), so changing the default godown later
-/// never moves past stock. Godowns are device-local until the Storely API
-/// stores them; movements carry `godown_uuid` either way.
+/// never moves past stock. Godowns sync with the Storely API; movements
+/// carry `godown_uuid`.
 mixin DatabaseGodowns {
   Future<Database> get database;
   Future<void> _syncProductQuantityCache(

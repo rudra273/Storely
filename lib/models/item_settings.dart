@@ -1,7 +1,8 @@
 /// Shop-wide switches for how items are created and priced.
 ///
-/// Wholesale price, party-wise price and serial tracking are switches only
-/// for now; the features behind them come later.
+/// Party-wise price lets a customer have their own item prices. Wholesale
+/// price and serial tracking are switches only for now; the features behind
+/// them come later.
 class ItemSettings {
   static const defaultSerialLabel = 'Serial no.';
 

@@ -78,7 +78,7 @@ class _BackupSheetState extends State<BackupSheet> {
             '${info.shopName}\n'
             'Backed up ${DateFormat('dd MMM yyyy, hh:mm a').format(info.createdAt)}\n'
             '${info.products} products · ${info.bills} bills · '
-            '${info.customers} customers\n\n'
+            '${info.parties} parties\n\n'
             'Everything on this phone now is replaced by this backup. '
             'A copy of the current data is kept on the phone first.',
           ),

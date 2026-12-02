@@ -3,7 +3,7 @@ part of '../scan_screen.dart';
 /// Label shown when no customer is picked: billing never waits for one.
 const walkInPartyLabel = 'Walk-in / Cash';
 
-/// Compact, always-visible Customer / Party bar at the top of Create Bill.
+/// Compact, always-visible party bar at the top of Create Bill.
 /// Defaults to [walkInPartyLabel]; tapping picks, searches or adds a party.
 class _PartyBar extends StatelessWidget {
   final String name;
@@ -92,6 +92,7 @@ class _PartyBar extends StatelessWidget {
 
 /// Checkout raw fields for a walk-in sale (what the checkout form starts with).
 Map<String, dynamic> _walkInPartyFields() => {
+  'partyId': null,
   'name': '',
   'phone': '+91 ',
   'gstin': '',
@@ -103,21 +104,22 @@ Map<String, dynamic> _walkInPartyFields() => {
 };
 
 /// Checkout raw fields for a saved [customer].
-Map<String, dynamic> _customerPartyFields(Customer customer) => {
-  'name': customer.name,
-  'phone': _formatCheckoutCustomerPhoneInput(customer.phone),
-  'gstin': customer.gstin ?? '',
-  'legal': customer.gstLegalName ?? '',
-  'trade': customer.gstTradeName ?? '',
-  'address': customer.address ?? '',
-  'state': customer.placeOfSupplyStateCode ?? '',
-  'billType': customer.gstin != null ? Bill.typeB2b : Bill.typeB2c,
+Map<String, dynamic> _customerPartyFields(PartySummary customer) => {
+  'partyId': customer.party.id,
+  'name': customer.party.name,
+  'phone': _formatCheckoutCustomerPhoneInput(customer.party.phone),
+  'gstin': customer.party.gstin ?? '',
+  'legal': customer.party.gstLegalName ?? '',
+  'trade': customer.party.gstTradeName ?? '',
+  'address': customer.party.billingAddress ?? '',
+  'state': customer.party.placeOfSupplyStateCode ?? '',
+  'billType': customer.party.gstin != null ? Bill.typeB2b : Bill.typeB2c,
 };
 
 /// Pick a saved customer, search, add a new one (name + phone, saved with the
 /// bill), or go back to walk-in. Pops the checkout raw fields to apply.
 class _PartyPickerSheet extends StatefulWidget {
-  final List<Customer> customers;
+  final List<PartySummary> customers;
   final String currentName;
 
   const _PartyPickerSheet({required this.customers, required this.currentName});
@@ -147,16 +149,15 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
     super.dispose();
   }
 
-  List<Customer> get _matches {
+  List<PartySummary> get _matches {
     final query = _searchController.text.trim().toLowerCase();
     final digits = query.replaceAll(RegExp(r'[^0-9]'), '');
     final list = query.isEmpty
         ? widget.customers
         : widget.customers.where(
             (c) =>
-                c.name.toLowerCase().contains(query) ||
-                (digits.length >= 3 &&
-                    c.phone.replaceAll(RegExp(r'[^0-9]'), '').contains(digits)),
+                c.party.name.toLowerCase().contains(query) ||
+                (digits.length >= 3 && (c.party.phone ?? '').contains(digits)),
           );
     return list.take(50).toList();
   }
@@ -201,7 +202,7 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Customer / Party', style: AppText.title),
+          const Text('Customer', style: AppText.title),
           const SizedBox(height: AppSpacing.md),
           if (_adding) ...[
             TextField(
@@ -286,12 +287,17 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
                       itemBuilder: (_, index) {
                         final customer = matches[index];
                         return ListTile(
-                          key: ValueKey('party-customer-${customer.uuid}'),
+                          key: ValueKey(
+                            'party-customer-${customer.party.uuid}',
+                          ),
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.person_outline_rounded),
-                          title: Text(customer.name),
-                          subtitle: Text(customer.phone),
-                          trailing: customer.name == widget.currentName.trim()
+                          title: Text(customer.party.name),
+                          subtitle: customer.party.phone == null
+                              ? null
+                              : Text(customer.party.phone!),
+                          trailing:
+                              customer.party.name == widget.currentName.trim()
                               ? const Icon(Icons.check_rounded)
                               : null,
                           onTap: () => Navigator.pop(

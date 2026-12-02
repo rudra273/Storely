@@ -4,7 +4,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/models/bill_settings.dart';
-import 'package:storely/models/customer.dart';
+import 'package:storely/models/party.dart';
 import 'package:storely/models/pricing.dart';
 import 'package:storely/models/product.dart';
 
@@ -33,9 +33,7 @@ void main() {
       'inserts bill with item snapshots and deducts product stock',
       () async {
         await db.saveGlobalPricingSettings(
-          const GlobalPricingSettings(
-            gstRegistered: false,
-          ),
+          const GlobalPricingSettings(gstRegistered: false),
         );
         final productId = await db.insertProduct(
           Product(
@@ -69,7 +67,7 @@ void main() {
         final bill = bills.single;
         final savedItem = bill.items.single;
         final updatedProduct = await db.getProductById(productId);
-        final customerRows = await _customerRows();
+        final customers = await _customers();
 
         expect(bill.id, billId);
         expect(bill.customerId, isNotNull);
@@ -92,12 +90,12 @@ void main() {
         expect(savedItem.profitSnapshot, 57.5);
         expect(updatedProduct!.sellingPrice, 157.5);
         expect(updatedProduct.quantity, 7);
-        expect(customerRows, hasLength(1));
-        expect(customerRows.single['id'], bill.customerId);
-        expect(customerRows.single['name'], 'Anita Store');
-        expect(customerRows.single['phone'], '919876543210');
-        expect(customerRows.single['total_purchase_amount'], 425.25);
-        expect(customerRows.single['bill_count'], 1);
+        expect(customers, hasLength(1));
+        expect(customers.single.party.id, bill.customerId);
+        expect(customers.single.party.name, 'Anita Store');
+        expect(customers.single.party.phone, '919876543210');
+        expect(customers.single.totalBilled, 425.25);
+        expect(customers.single.billCount, 1);
       },
     );
 
@@ -224,7 +222,12 @@ void main() {
 
     test('payment and stock dates are stored in local time', () async {
       final productId = await db.insertProduct(
-        Product(name: 'Tea', sellingPrice: 11.8, purchasePrice: 10, quantity: 5),
+        Product(
+          name: 'Tea',
+          sellingPrice: 11.8,
+          purchasePrice: 10,
+          quantity: 5,
+        ),
       );
       final product = await db.getProductById(productId);
       final item = await db.buildBillItemForProduct(product!);
@@ -263,10 +266,20 @@ void main() {
 
     test('getBillById and frequently-sold counts', () async {
       final tea = await db.insertProduct(
-        Product(name: 'Tea', sellingPrice: 11.8, purchasePrice: 10, quantity: 50),
+        Product(
+          name: 'Tea',
+          sellingPrice: 11.8,
+          purchasePrice: 10,
+          quantity: 50,
+        ),
       );
       final salt = await db.insertProduct(
-        Product(name: 'Salt', sellingPrice: 11.8, purchasePrice: 10, quantity: 50),
+        Product(
+          name: 'Salt',
+          sellingPrice: 11.8,
+          purchasePrice: 10,
+          quantity: 50,
+        ),
       );
       Future<int> sell(int productId) async {
         final item = await db.buildBillItemForProduct(
@@ -421,9 +434,7 @@ void main() {
 
     test('non-GST shop bill items do not snapshot output GST', () async {
       await db.saveGlobalPricingSettings(
-        const GlobalPricingSettings(
-          gstRegistered: false,
-        ),
+        const GlobalPricingSettings(gstRegistered: false),
       );
       final productId = await db.insertProduct(
         Product(name: 'Input Tax Item', purchasePrice: 100, quantity: 1),
@@ -554,55 +565,17 @@ void main() {
         [BillItem(productName: 'Item B', mrp: 125, quantity: 2)],
       );
 
-      final customerRows = await _customerRows();
+      final customers = await _customers();
       final bills = await db.getAllBills();
 
-      expect(customerRows, hasLength(1));
-      expect(customerRows.single['name'], 'Ravi Traders');
-      expect(customerRows.single['phone'], '919876543210');
-      expect(customerRows.single['total_purchase_amount'], 350);
-      expect(customerRows.single['bill_count'], 2);
+      expect(customers, hasLength(1));
+      // The party keeps the name it was created with.
+      expect(customers.single.party.name, 'Ravi');
+      expect(customers.single.party.phone, '919876543210');
+      expect(customers.single.totalBilled, 350);
+      expect(customers.single.billCount, 2);
       expect(bills.map((bill) => bill.customerId).toSet(), hasLength(1));
     });
-
-    test(
-      'customer ledger is recalculated on reopen without doubling',
-      () async {
-        await db.insertBill(
-          Bill(
-            customerName: 'Ravi',
-            customerPhone: '9876543210',
-            totalAmount: 100,
-            itemCount: 1,
-          ),
-          [BillItem(productName: 'Item A', mrp: 100)],
-        );
-        await db.insertBill(
-          Bill(
-            customerName: 'Ravi Traders',
-            customerPhone: '+91 98765 43210',
-            totalAmount: 250,
-            itemCount: 2,
-          ),
-          [BillItem(productName: 'Item B', mrp: 125, quantity: 2)],
-        );
-
-        final database = await db.database;
-        await database.update('customers', {
-          'total_purchase_amount': 700,
-          'bill_count': 4,
-        });
-        await db.close();
-
-        final customers = await DatabaseHelper.instance.getAllCustomers();
-
-        expect(customers, hasLength(1));
-        expect(customers.single.name, 'Ravi Traders');
-        expect(customers.single.phone, '919876543210');
-        expect(customers.single.totalPurchaseAmount, 350);
-        expect(customers.single.billCount, 2);
-      },
-    );
 
     test('customer data remains optional for walk-in bills', () async {
       await db.insertBill(
@@ -611,10 +584,10 @@ void main() {
       );
 
       final bills = await db.getAllBills();
-      final customerRows = await _customerRows();
+      final customers = await _customers();
 
       expect(bills.single.customerId, isNull);
-      expect(customerRows, isEmpty);
+      expect(customers, isEmpty);
     });
 
     test('deleting a bill removes its stored line items', () async {
@@ -699,23 +672,13 @@ void main() {
           ),
           [BillItem(productName: 'Item A', mrp: 500)],
         );
-        final customer = (await db.getAllCustomers()).single;
-        final now = DateTime.now();
-
-        await db.saveCustomerProfile(
-          Customer(
-            id: customer.id,
-            uuid: customer.uuid,
-            shopId: customer.shopId,
+        final customer = (await _customers()).single.party;
+        await db.saveParty(
+          customer.copyWith(
             name: 'Updated Buyer',
-            phone: customer.phone,
-            address: 'New Address',
+            billingAddress: 'New Address',
             gstin: '29BBBBB0000B1Z5',
             gstLegalName: 'Updated Legal Name',
-            totalPurchaseAmount: customer.totalPurchaseAmount,
-            billCount: customer.billCount,
-            createdAt: customer.createdAt,
-            updatedAt: now,
           ),
         );
 
@@ -728,7 +691,7 @@ void main() {
       },
     );
 
-    test('deleting a customer bill reduces customer purchase total', () async {
+    test('deleting a customer bill reduces the party\'s sales total', () async {
       final firstBillId = await db.insertBill(
         Bill(
           customerName: 'Asha',
@@ -750,10 +713,10 @@ void main() {
 
       await db.deleteBill(firstBillId);
 
-      final customerRows = await _customerRows();
-      expect(customerRows, hasLength(1));
-      expect(customerRows.single['total_purchase_amount'], 150);
-      expect(customerRows.single['bill_count'], 1);
+      final customers = await _customers();
+      expect(customers, hasLength(1));
+      expect(customers.single.totalBilled, 150);
+      expect(customers.single.billCount, 1);
     });
 
     test(
@@ -770,12 +733,12 @@ void main() {
         );
 
         await db.deleteBill(billId);
-        final customers = await db.getAllCustomers();
+        final customers = await _customers();
 
         expect(customers, hasLength(1));
-        expect(customers.single.name, 'Nila');
-        expect(customers.single.phone, '919876500000');
-        expect(customers.single.totalPurchaseAmount, 0);
+        expect(customers.single.party.name, 'Nila');
+        expect(customers.single.party.phone, '919876500000');
+        expect(customers.single.totalBilled, 0);
         expect(customers.single.billCount, 0);
       },
     );
@@ -822,7 +785,5 @@ Future<void> _deleteStorelyDb() async {
   await deleteDatabase(p.join(dbPath, 'storely.db'));
 }
 
-Future<List<Map<String, Object?>>> _customerRows() async {
-  final database = await DatabaseHelper.instance.database;
-  return database.query('customers', orderBy: 'id ASC');
-}
+Future<List<PartySummary>> _customers() =>
+    DatabaseHelper.instance.getPartySummaries(type: PartyType.customer);

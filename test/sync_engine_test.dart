@@ -7,6 +7,7 @@ import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/models/expense.dart';
 import 'package:storely/models/invoice_numbering.dart';
+import 'package:storely/models/party.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/models/product_purchase.dart';
 import 'package:storely/models/shop_profile.dart';
@@ -410,6 +411,82 @@ void main() {
       // bill + bill item + stock movement + payment; neither the product
       // nor the (per-device) bill-number counter is re-uploaded by a sale.
       expect(server.uploads - before, 4);
+    });
+  });
+
+  test('customer item prices sync by UUID, removals too', () async {
+    await setUpShop();
+    late String priceUuid;
+    await on('a', () async {
+      final asha = await db.saveParty(Party(name: 'Asha'));
+      final rice = await productNamed('Rice');
+      await db.setPartyItemPrice(asha.id!, rice.id!, 99.5);
+      await sync();
+      final uploaded = server.rows('party_item_prices').single;
+      priceUuid = uploaded['uuid'] as String;
+      expect(uploaded['party_uuid'], asha.uuid);
+      expect(uploaded['product_uuid'], rice.uuid);
+      expect(uploaded['price'], 99.5);
+      expect(uploaded.containsKey('party_id'), isFalse);
+      expect(uploaded.containsKey('product_id'), isFalse);
+      expect(uploaded.containsKey('sync_dirty'), isFalse);
+    });
+    await on('b', () async {
+      await sync(admin: false);
+      final asha = (await db.getParties(
+        type: PartyType.customer,
+      )).firstWhere((p) => p.name == 'Asha');
+      final rice = await productNamed('Rice');
+      expect(await db.getPartyPriceMap(asha.id!), {rice.id!: 99.5});
+      expect((await db.getPartyItemPrices(asha.id!)).single.price, 99.5);
+      expect(await db.cloudDirtyRows('party_item_prices'), isEmpty);
+    });
+    await on('a', () async {
+      final asha = (await db.getParties(
+        type: PartyType.customer,
+      )).firstWhere((p) => p.name == 'Asha');
+      await db.setPartyItemPrice(
+        asha.id!,
+        (await productNamed('Rice')).id!,
+        null,
+      );
+      await sync();
+      expect(
+        server.row('party_item_prices', priceUuid)!['deleted_at'],
+        isNotNull,
+      );
+    });
+    await on('b', () async {
+      await sync(admin: false);
+      final asha = (await db.getParties(
+        type: PartyType.customer,
+      )).firstWhere((p) => p.name == 'Asha');
+      expect(await db.getPartyPriceMap(asha.id!), isEmpty);
+      expect(await db.getPartyItemPrices(asha.id!), isEmpty);
+    });
+  });
+
+  test("godowns sync and a joining phone's stock lands in them", () async {
+    await setUpShop();
+    late String mainUuid;
+    await on('a', () async {
+      await db.addGodown('Back store');
+      await sync();
+      final godowns = await db.getGodowns();
+      mainUuid = godowns.firstWhere((g) => g.isDefault).uuid;
+      expect(server.rows('godowns').map((r) => r['name']).toSet(), {
+        'Main godown',
+        'Back store',
+      });
+    });
+    await on('b', () async {
+      await sync(admin: false);
+      final godowns = await db.getGodowns();
+      expect(godowns.map((g) => g.name).toSet(), {'Main godown', 'Back store'});
+      expect(godowns.firstWhere((g) => g.isDefault).uuid, mainUuid);
+      final rice = await productNamed('Rice');
+      final stock = await db.getGodownStock(rice.id!);
+      expect(stock.firstWhere((s) => s.godown.uuid == mainUuid).quantity, 10);
     });
   });
 }

@@ -1,6 +1,6 @@
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/bill.dart';
-import 'package:storely/models/customer.dart';
+import 'package:storely/models/party.dart';
 import 'package:storely/models/product.dart';
 
 Future<void> seedHomeSearchFixture() async {
@@ -38,17 +38,13 @@ Future<void> seedHomeSearchFixture() async {
         createdAt: DateTime(2026, 1, index + 1),
       ).toMap()..remove('id'),
     );
-    await db.saveCustomerProfile(
-      Customer(
-        totalPurchaseAmount: 0,
-        billCount: 0,
-        createdAt: DateTime(2026),
-        updatedAt: DateTime(2026),
+    await db.saveParty(
+      Party(
         uuid: 'customer-$letter',
         shopId: shop,
         name: 'Match Customer $letter',
         phone: '555000000$index',
-        address: 'Road $letter',
+        billingAddress: 'Road $letter',
         gstin: 'GST-$letter',
       ),
     );
@@ -78,12 +74,8 @@ Future<void> seedHomeSearchFixture() async {
     ).toMap()..remove('id'),
   );
   await sql.insert(
-    'customers',
-    Customer(
-      totalPurchaseAmount: 0,
-      billCount: 0,
-      createdAt: DateTime(2026),
-      updatedAt: DateTime(2026),
+    'parties',
+    Party(
       uuid: 'foreign-customer',
       shopId: 'foreign-shop',
       name: 'Match Foreign Customer',

@@ -231,10 +231,7 @@ class _AuditEntryCard extends StatelessWidget {
                   Text(entry.details!, style: AppText.body),
                 ],
                 const SizedBox(height: 4),
-                Text(
-                  '$formattedTime · ${entry.actor}',
-                  style: AppText.caption,
-                ),
+                Text('$formattedTime · ${entry.actor}', style: AppText.caption),
               ],
             ),
           ),

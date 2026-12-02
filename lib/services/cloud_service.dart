@@ -80,10 +80,7 @@ class DraftHandoff {
   factory DraftHandoff.fromJson(Map<String, dynamic> json) {
     final rawItems = json['items'];
     final parsedItems = rawItems is List
-        ? [
-            for (final item in rawItems)
-              Map<String, dynamic>.from(item as Map),
-          ]
+        ? [for (final item in rawItems) Map<String, dynamic>.from(item as Map)]
         : const <Map<String, dynamic>>[];
     final rawMetadata = json['metadata'];
     final parsedMetadata = rawMetadata is Map
@@ -116,8 +113,7 @@ class DraftHandoff {
       for (final raw in items)
         () {
           final map = Map<String, dynamic>.from(raw);
-          map['product_name'] ??=
-              map['productName'] ?? map['name'] ?? 'Item';
+          map['product_name'] ??= map['productName'] ?? map['name'] ?? 'Item';
           map['product_uuid'] ??= map['productUuid'];
           map['selling_price_snapshot'] ??=
               map['sellingPriceSnapshot'] ??
@@ -665,21 +661,20 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   }) async {
     final backend = _requireApiBackendForHandoff();
     final userId = backend.currentUser!.id;
-    final resolvedShopId = shopId ?? await DatabaseHelper.instance.currentShopId();
+    final resolvedShopId =
+        shopId ?? await DatabaseHelper.instance.currentShopId();
     final rawDevice = (sourceDeviceLabel ?? draftHandoffDeviceLabel).trim();
     final device = _clampHandoffText(
       rawDevice.isEmpty ? 'Storely mobile' : rawDevice,
       80,
     );
-    final data = await backend.api.postJson(
-      '/v1/shops/$resolvedShopId/draft-handoffs',
-      {
-        'source_device_label': device,
-        'label': _clampHandoffText(label, 120),
-        'items': items,
-        'metadata': metadata,
-      },
-    );
+    final data = await backend.api
+        .postJson('/v1/shops/$resolvedShopId/draft-handoffs', {
+          'source_device_label': device,
+          'label': _clampHandoffText(label, 120),
+          'items': items,
+          'metadata': metadata,
+        });
     if (backend.currentUser?.id != userId) {
       throw StateError('The account changed. Sign in and try again.');
     }
@@ -689,7 +684,8 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   Future<List<DraftHandoff>> listDraftHandoffs({String? shopId}) async {
     final backend = _requireApiBackendForHandoff();
     final userId = backend.currentUser!.id;
-    final resolvedShopId = shopId ?? await DatabaseHelper.instance.currentShopId();
+    final resolvedShopId =
+        shopId ?? await DatabaseHelper.instance.currentShopId();
     final data = await backend.api.getJson(
       '/v1/shops/$resolvedShopId/draft-handoffs',
     );
@@ -710,7 +706,8 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   }) async {
     final backend = _requireApiBackendForHandoff();
     final userId = backend.currentUser!.id;
-    final resolvedShopId = shopId ?? await DatabaseHelper.instance.currentShopId();
+    final resolvedShopId =
+        shopId ?? await DatabaseHelper.instance.currentShopId();
     final rawDevice = (deviceLabel ?? draftHandoffDeviceLabel).trim();
     final device = _clampHandoffText(
       rawDevice.isEmpty ? 'Storely mobile' : rawDevice,
@@ -736,7 +733,8 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   Future<void> discardDraftHandoff(String handoffId, {String? shopId}) async {
     final backend = _requireApiBackendForHandoff();
     final userId = backend.currentUser!.id;
-    final resolvedShopId = shopId ?? await DatabaseHelper.instance.currentShopId();
+    final resolvedShopId =
+        shopId ?? await DatabaseHelper.instance.currentShopId();
     try {
       await backend.api.deleteJson(
         '/v1/shops/$resolvedShopId/draft-handoffs/$handoffId',

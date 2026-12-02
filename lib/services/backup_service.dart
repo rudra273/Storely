@@ -17,14 +17,14 @@ class BackupInfo {
   final DateTime createdAt;
   final int products;
   final int bills;
-  final int customers;
+  final int parties;
 
   const BackupInfo({
     required this.shopName,
     required this.createdAt,
     required this.products,
     required this.bills,
-    required this.customers,
+    required this.parties,
   });
 
   Map<String, Object> toJson() => {
@@ -33,7 +33,7 @@ class BackupInfo {
     'created_at': createdAt.toIso8601String(),
     'products': products,
     'bills': bills,
-    'customers': customers,
+    'parties': parties,
   };
 
   factory BackupInfo.fromJson(Map<String, dynamic> json) => BackupInfo(
@@ -41,7 +41,7 @@ class BackupInfo {
     createdAt: DateTime.parse(json['created_at'] as String),
     products: json['products'] as int? ?? 0,
     bills: json['bills'] as int? ?? 0,
-    customers: json['customers'] as int? ?? 0,
+    parties: json['parties'] as int? ?? 0,
   );
 }
 
@@ -90,7 +90,7 @@ class BackupService {
       createdAt: DateTime.now(),
       products: await _count(db, 'products'),
       bills: await _count(db, 'bills'),
-      customers: await _count(db, 'customers'),
+      parties: await _count(db, 'parties'),
     );
     final dbBytes = await snapshot.readAsBytes();
     final manifest = utf8.encode(jsonEncode(info.toJson()));

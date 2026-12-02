@@ -58,11 +58,15 @@ class _BillCreatedDialog extends StatefulWidget {
   final double paidAmount;
   final String summary;
 
+  /// Checkout's one-off paper / design / copies for this bill.
+  final InvoiceOptions? invoiceOptions;
+
   const _BillCreatedDialog({
     required this.bill,
     required this.totalAmount,
     required this.paidAmount,
     required this.summary,
+    this.invoiceOptions,
   });
 
   @override
@@ -78,7 +82,13 @@ class _BillCreatedDialogState extends State<_BillCreatedDialog> {
     if (bill == null || _printing) return;
     setState(() => _printing = true);
     try {
-      await ThermalPrinterService.instance.printBill(bill);
+      final options = widget.invoiceOptions;
+      await ThermalPrinterService.instance.printBill(
+        bill,
+        settings: options?.applyTo(
+          await DatabaseHelper.instance.getBillSettings(),
+        ),
+      );
     } on PrinterException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -107,7 +117,11 @@ class _BillCreatedDialogState extends State<_BillCreatedDialog> {
     if (bill == null || _sharing) return;
     setState(() => _sharing = true);
     try {
-      await BillShare.showShareSheet(context, bill);
+      await BillShare.showShareSheet(
+        context,
+        bill,
+        options: widget.invoiceOptions,
+      );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

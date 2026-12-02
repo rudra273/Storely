@@ -1,12 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storely/models/invoice_numbering.dart';
 
-String? _check(String template, {String reset = 'financial_year', int pad = 4}) =>
-    InvoiceNumbering.validate(
-      template: template,
-      padding: pad,
-      resetPeriod: reset,
-    );
+String? _check(
+  String template, {
+  String reset = 'financial_year',
+  int pad = 4,
+}) => InvoiceNumbering.validate(
+  template: template,
+  padding: pad,
+  resetPeriod: reset,
+);
 
 void main() {
   test('financial year token follows April-March', () {

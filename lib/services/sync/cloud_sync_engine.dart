@@ -127,6 +127,8 @@ class CloudSyncEngine {
     'products',
     'invoice_series',
     'expenses',
+    'party_item_prices',
+    'godowns',
   };
 
   static const syncedTables = ['shops', ...storelyCloudTables];

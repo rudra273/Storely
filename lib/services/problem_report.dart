@@ -40,7 +40,7 @@ class ProblemReport {
       for (final table in [
         'products',
         'bills',
-        'customers',
+        'parties',
         'stock_movements',
         'expenses',
       ]) {

@@ -388,7 +388,7 @@ mixin DatabaseReports {
       FROM stock_movements m
       JOIN products p ON p.id = m.product_id
       LEFT JOIN units u ON u.id = p.unit_id
-      LEFT JOIN suppliers s ON s.id = m.supplier_id
+      LEFT JOIN parties s ON s.id = m.supplier_id
       WHERE m.shop_id = ? AND m.deleted_at IS NULL
         AND m.movement_type = 'purchase' ${dates.sql}
       ORDER BY m.created_at DESC, m.id DESC

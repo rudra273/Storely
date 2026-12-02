@@ -15,10 +15,11 @@ import '../services/cloud_service.dart';
 import '../services/thermal/thermal_printer_service.dart';
 import '../models/bill.dart';
 import '../models/checkout_settlement.dart';
+import '../models/invoice_options.dart';
 import '../utils/decimal_text.dart';
 import 'package:uuid/uuid.dart';
 import '../models/bill_totals.dart';
-import '../models/customer.dart';
+import '../models/party.dart';
 import '../models/held_bill.dart';
 import '../models/product.dart';
 import '../models/sale_quantity.dart';
@@ -26,6 +27,7 @@ import '../utils/money.dart';
 import '../utils/checkout_code.dart';
 import 'products_screen.dart' show showCheckoutQuickAdd;
 import 'shared/bill_quick_sheet.dart' show showBillQuickSheet;
+import 'billing/invoice_options_sheet.dart';
 
 part 'scan/manual_product_widgets.dart';
 part 'scan/customer_suggestion_list.dart';
@@ -63,6 +65,20 @@ class _ScanScreenState extends State<ScanScreen> {
   Future<void> _checkoutWrites = Future<void>.value();
 
   List<Product> _allProducts = [];
+
+  /// The picked customer's own item prices (product id → price), when
+  /// party-wise prices are on in Item Settings, and whose they are.
+  Map<int, double> _partyPrices = const {};
+  int? _partyPricesFor;
+
+  int? get _partyId => (_partyFields['partyId'] as num?)?.toInt();
+
+  /// [_partyPrices] if they still belong to the bill's party: a finished
+  /// bill or a changed party never carries them over.
+  Map<int, double> get _currentPartyPrices =>
+      _partyPricesFor != null && _partyPricesFor == _partyId
+      ? _partyPrices
+      : const {};
   List<Product> _filteredProducts = [];
   Map<int, int> _saleCounts = const {};
   late BillingEntryMode _entryMode;
@@ -222,9 +238,15 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
+  /// Customer parties, best customers first, for checkout suggestions.
+  Future<List<PartySummary>> _checkoutCustomers() async =>
+      (await DatabaseHelper.instance.getPartySummaries(
+        type: PartyType.customer,
+      ))..sort((a, b) => b.totalBilled.compareTo(a.totalBilled));
+
   Future<void> _pickParty() async {
     if (_pendingCheckoutBlocksEdit()) return;
-    final customers = await DatabaseHelper.instance.getAllCustomers();
+    final customers = await _checkoutCustomers();
     if (!mounted) return;
     final fields = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
@@ -237,10 +259,65 @@ class _ScanScreenState extends State<ScanScreen> {
     );
     if (fields == null || !mounted) return;
     if (_pendingCheckoutBlocksEdit()) return;
+    final previousPrices = _currentPartyPrices;
     setState(() => _pendingParty = fields);
     await _commitPendingParty();
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    await _applyPartyPrices(previousPrices);
   }
+
+  Future<Map<int, double>> _loadPartyPrices() async {
+    final partyId = _partyId;
+    if (partyId == null) return const {};
+    final db = DatabaseHelper.instance;
+    if (!(await db.getItemSettings()).partyWisePrice) return const {};
+    return db.getPartyPriceMap(partyId);
+  }
+
+  /// Switches cart lines to the picked customer's prices, and lines that
+  /// had the previous customer's price back to the normal price.
+  Future<void> _applyPartyPrices(Map<int, double> previous) async {
+    final partyId = _partyId;
+    final next = await _loadPartyPrices();
+    if (!mounted) return;
+    _partyPrices = next;
+    _partyPricesFor = partyId;
+    var changed = 0;
+    for (var i = 0; i < _items.length; i++) {
+      final line = _items[i];
+      final id = line.productId;
+      if (id == null || previous[id] == next[id]) continue;
+      final product = _allProducts.where((p) => p.id == id).firstOrNull;
+      if (product == null) continue;
+      final repriced = await _lineFor(product);
+      if (!mounted) return;
+      repriced
+        ..quantity = line.quantity
+        ..draftQuantityInput = line.draftQuantityInput
+        ..unit = line.unit
+        ..discountMode = line.discountMode
+        ..discountValue = line.discountValue
+        ..taxMode = line.taxMode;
+      _items[i] = repriced;
+      changed++;
+    }
+    if (changed == 0) return;
+    setState(() {});
+    _showCheckoutSnackBar(
+      next.isEmpty
+          ? 'Normal prices restored for $changed item${changed == 1 ? '' : 's'}.'
+          : "Customer's prices applied to $changed item${changed == 1 ? '' : 's'}.",
+    );
+    await _saveDraftNow();
+  }
+
+  /// A cart line for [product], at the picked customer's price if any.
+  Future<BillItem> _lineFor(Product product) =>
+      DatabaseHelper.instance.buildBillItemForProduct(
+        product,
+        partyPrice: _currentPartyPrices[product.id],
+      );
 
   Future<void> _writeDraftNow() async {
     final encoded = HeldBill.encodeItems(_items);
@@ -311,6 +388,14 @@ class _ScanScreenState extends State<ScanScreen> {
       if (!mounted) return;
       _savedDraft = HeldBill.encodeItems(draft);
       _draftReady = true;
+      if (_partyId case final partyId?) {
+        unawaited(
+          _loadPartyPrices().then((prices) {
+            _partyPrices = prices;
+            _partyPricesFor = partyId;
+          }),
+        );
+      }
       if (draft.isEmpty || _items.isNotEmpty) return;
       // Do not mutate the saved revision used for the next compare-and-save.
       setState(() => _items.addAll(HeldBill.decodeItems(_savedDraft)));
@@ -725,7 +810,7 @@ class _ScanScreenState extends State<ScanScreen> {
     }
     if (!mounted) return;
     if (product != null) {
-      final item = await db.buildBillItemForProduct(product);
+      final item = await _lineFor(product);
       await db.captureCheckoutScope().then((current) {
         if (current.shopId != scope.shopId ||
             current.owner != scope.owner ||
@@ -814,7 +899,7 @@ class _ScanScreenState extends State<ScanScreen> {
         );
         return;
       }
-      final item = await db.buildBillItemForProduct(current);
+      final item = await _lineFor(current);
       await db.productForCheckoutReturn(saved.uuid, scope);
       if (!mounted) return;
       _addBillItem(item);
@@ -829,7 +914,7 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   Future<void> _addProductToBill(Product product) async {
-    final item = await DatabaseHelper.instance.buildBillItemForProduct(product);
+    final item = await _lineFor(product);
     if (!mounted) return;
     _addBillItem(item);
     HapticFeedback.selectionClick();
@@ -982,7 +1067,7 @@ class _ScanScreenState extends State<ScanScreen> {
       'preference_owner',
     );
     var shop = await DatabaseHelper.instance.getShopProfile();
-    final customers = await DatabaseHelper.instance.getAllCustomers();
+    final customers = await _checkoutCustomers();
     var settings = await DatabaseHelper.instance.getBillSettings();
     if (!mounted) return;
     final cartItems = List<BillItem>.of(_items);
@@ -1127,6 +1212,7 @@ class _ScanScreenState extends State<ScanScreen> {
           final bill = Bill(
             uuid: const Uuid().v4(),
             shopId: baseline.shopId,
+            customerId: draft.partyId,
             billType: billType,
             customerName: customerName.trim().isEmpty
                 ? 'Walk-in Customer'
@@ -1237,7 +1323,12 @@ class _ScanScreenState extends State<ScanScreen> {
       if (!mounted) return;
       final completed =
           await showModalBottomSheet<
-            ({_BillDraft draft, int id, BillTotals totals})
+            ({
+              _BillDraft draft,
+              int id,
+              BillTotals totals,
+              InvoiceOptions? invoiceOptions,
+            })
           >(
             context: context,
             isScrollControlled: true,
@@ -1336,6 +1427,7 @@ class _ScanScreenState extends State<ScanScreen> {
         expectedBillUuid: frozenBill!.uuid,
         expectedScope: await _checkoutScope,
         itemCount: itemCount,
+        invoiceOptions: saved.invoiceOptions,
       );
       if (!mounted) return;
       if (startNewBill) {
@@ -1364,6 +1456,7 @@ class _ScanScreenState extends State<ScanScreen> {
     required String expectedBillUuid,
     required CheckoutScope expectedScope,
     required int itemCount,
+    InvoiceOptions? invoiceOptions,
   }) async {
     Future<void> assertCompletionOwnership() async {
       final current = await DatabaseHelper.instance.captureCheckoutScope();
@@ -1414,6 +1507,7 @@ class _ScanScreenState extends State<ScanScreen> {
         bill: bill,
         totalAmount: effectiveTotal,
         paidAmount: effectivePaid,
+        invoiceOptions: invoiceOptions,
         summary:
             '$customerName\n$billLabel • $itemCount item${itemCount != 1 ? 's' : ''} • $statusLabel$methodSuffix',
       ),
@@ -1976,9 +2070,11 @@ class _ScanScreenState extends State<ScanScreen> {
   Future<void> _showLineControlsSheet(int index) async {
     if (_pendingCheckoutBlocksEdit()) return;
     final item = _items[index];
+    final customerPrice = await _customerPriceFor(item);
+    if (!mounted) return;
     final result =
         await showModalBottomSheet<
-          ({String mode, double value, String? taxMode})
+          ({String mode, double value, String? taxMode, double? customerPrice})
         >(
           context: context,
           isScrollControlled: true,
@@ -1993,6 +2089,7 @@ class _ScanScreenState extends State<ScanScreen> {
             initialMode: item.discountMode,
             initialValue: item.discountValue,
             initialTaxMode: item.taxMode,
+            customerPrice: customerPrice,
           ),
         );
     if (result == null || !mounted) return;
@@ -2001,6 +2098,50 @@ class _ScanScreenState extends State<ScanScreen> {
       item.discountValue = result.value;
       item.taxMode = result.taxMode;
     });
+    if (customerPrice != null && result.customerPrice != customerPrice.price) {
+      await _saveCustomerPrice(item, result.customerPrice);
+    }
+  }
+
+  /// What the line sheet needs to set the picked customer's price for
+  /// [item], or null when that is not offered.
+  Future<({String customer, double? price, double regularPrice})?>
+  _customerPriceFor(BillItem item) async {
+    final partyId = _partyId;
+    final product = _allProducts
+        .where((p) => p.id == item.productId)
+        .firstOrNull;
+    if (partyId == null ||
+        product == null ||
+        !(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true) ||
+        !(await DatabaseHelper.instance.getItemSettings()).partyWisePrice) {
+      return null;
+    }
+    return (
+      customer: _partyFields['name']?.toString() ?? 'this customer',
+      price: _currentPartyPrices[product.id],
+      regularPrice: product.sellingPrice,
+    );
+  }
+
+  /// Saves [price] as the picked customer's price for [item] (null removes
+  /// it) and reprices the line.
+  Future<void> _saveCustomerPrice(BillItem item, double? price) async {
+    final partyId = _partyId;
+    final productId = item.productId;
+    if (partyId == null || productId == null) return;
+    try {
+      await DatabaseHelper.instance.setPartyItemPrice(
+        partyId,
+        productId,
+        price,
+      );
+    } catch (error) {
+      if (mounted) _showCheckoutSnackBar('Could not save the price: $error');
+      return;
+    }
+    if (!mounted) return;
+    await _applyPartyPrices(_currentPartyPrices);
   }
 
   String? _lineControlsBadge(BillItem item) {
@@ -2217,12 +2358,16 @@ class _LineControlsSheet extends StatefulWidget {
   final double initialValue;
   final String? initialTaxMode;
 
+  /// Offered when a customer is picked and party-wise prices are on.
+  final ({String customer, double? price, double regularPrice})? customerPrice;
+
   const _LineControlsSheet({
     required this.productName,
     required this.lineSubtotal,
     required this.initialMode,
     required this.initialValue,
     required this.initialTaxMode,
+    this.customerPrice,
   });
 
   @override
@@ -2233,7 +2378,9 @@ class _LineControlsSheetState extends State<_LineControlsSheet> {
   late String _mode;
   String? _taxMode;
   late final TextEditingController _valueCtrl;
+  late final TextEditingController _priceCtrl;
   String? _errorText;
+  String? _priceError;
 
   @override
   void initState() {
@@ -2247,11 +2394,16 @@ class _LineControlsSheetState extends State<_LineControlsSheet> {
                 .replaceFirst(RegExp(r'\.?0+$'), '')
           : '',
     );
+    final price = widget.customerPrice?.price;
+    _priceCtrl = TextEditingController(
+      text: price == null ? '' : _plainAmount(price),
+    );
   }
 
   @override
   void dispose() {
     _valueCtrl.dispose();
+    _priceCtrl.dispose();
     super.dispose();
   }
 
@@ -2351,12 +2503,40 @@ class _LineControlsSheetState extends State<_LineControlsSheet> {
                 }),
               ),
             ),
+            if (widget.customerPrice case final customer?) ...[
+              const SizedBox(height: 14),
+              TextField(
+                key: const ValueKey('line-customer-price'),
+                controller: _priceCtrl,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: 'Price for ${customer.customer}',
+                  prefixText: '₹ ',
+                  helperText:
+                      'Normal price ${rupees(customer.regularPrice)}. '
+                      'Leave empty to use it.',
+                  errorText: _priceError,
+                ),
+                onChanged: (_) => setState(() => _priceError = null),
+              ),
+            ],
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
               child: FilledButton(
                 key: const ValueKey('line-controls-apply'),
                 onPressed: () {
+                  final priceText = _priceCtrl.text.trim();
+                  final customerPrice = priceText.isEmpty
+                      ? null
+                      : double.tryParse(priceText);
+                  if (priceText.isNotEmpty &&
+                      (customerPrice == null || customerPrice < 0)) {
+                    setState(() => _priceError = 'Enter a valid price');
+                    return;
+                  }
                   final parsed = double.tryParse(_valueCtrl.text.trim()) ?? 0;
                   if (_mode == Bill.discountModePercent && parsed > 100) {
                     setState(() => _errorText = 'Percent must be 0 to 100');
@@ -2371,6 +2551,9 @@ class _LineControlsSheetState extends State<_LineControlsSheet> {
                     mode: _mode,
                     value: parsed,
                     taxMode: _taxMode,
+                    customerPrice: widget.customerPrice == null
+                        ? null
+                        : customerPrice,
                   ));
                 },
                 child: const Text('Apply'),
@@ -2382,3 +2565,7 @@ class _LineControlsSheetState extends State<_LineControlsSheet> {
     );
   }
 }
+
+/// [value] for an input field: no trailing zeros, at most two decimals.
+String _plainAmount(double value) =>
+    value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
