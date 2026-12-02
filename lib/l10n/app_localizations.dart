@@ -979,6 +979,954 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try billing straight away. Delete them any time.'**
   String get sampleProductsHint;
+
+  /// No description provided for @bsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill Settings'**
+  String get bsTitle;
+
+  /// No description provided for @bsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Bill Settings'**
+  String get bsSave;
+
+  /// No description provided for @bsSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get bsSaving;
+
+  /// No description provided for @bsPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get bsPreview;
+
+  /// No description provided for @bsFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get bsFullScreen;
+
+  /// No description provided for @bsPreviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview unavailable'**
+  String get bsPreviewUnavailable;
+
+  /// No description provided for @bsPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String bsPageOf(int page, int count);
+
+  /// No description provided for @bsDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get bsDiscardTitle;
+
+  /// No description provided for @bsDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bill settings changes are not saved yet.'**
+  String get bsDiscardBody;
+
+  /// No description provided for @bsKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get bsKeepEditing;
+
+  /// No description provided for @bsImageTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Image must be below 400 KB'**
+  String get bsImageTooLarge;
+
+  /// No description provided for @bsDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Design'**
+  String get bsDesign;
+
+  /// No description provided for @bsDesignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper and invoice template'**
+  String get bsDesignHint;
+
+  /// No description provided for @bsDesignThermalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt printer roll and receipt style'**
+  String get bsDesignThermalHint;
+
+  /// No description provided for @bsPaperA4.
+  ///
+  /// In en, this message translates to:
+  /// **'A4'**
+  String get bsPaperA4;
+
+  /// No description provided for @bsPaperA5.
+  ///
+  /// In en, this message translates to:
+  /// **'A5'**
+  String get bsPaperA5;
+
+  /// No description provided for @bsPaperThermal.
+  ///
+  /// In en, this message translates to:
+  /// **'Thermal'**
+  String get bsPaperThermal;
+
+  /// No description provided for @bsRollWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll width'**
+  String get bsRollWidth;
+
+  /// No description provided for @bsThemeColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme colour'**
+  String get bsThemeColor;
+
+  /// No description provided for @bsColorDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get bsColorDefault;
+
+  /// No description provided for @bsColorCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get bsColorCustom;
+
+  /// No description provided for @bsColorCustomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom colour'**
+  String get bsColorCustomTitle;
+
+  /// No description provided for @bsColorHex.
+  ///
+  /// In en, this message translates to:
+  /// **'Hex colour'**
+  String get bsColorHex;
+
+  /// No description provided for @bsColorHexProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 6 hex digits, like 1F3A5F'**
+  String get bsColorHexProblem;
+
+  /// No description provided for @bsColorHue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get bsColorHue;
+
+  /// No description provided for @bsColorUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use colour'**
+  String get bsColorUse;
+
+  /// No description provided for @bsInvoiceNumbering.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice number'**
+  String get bsInvoiceNumbering;
+
+  /// No description provided for @bsNextInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Next invoice'**
+  String get bsNextInvoice;
+
+  /// No description provided for @bsPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefix'**
+  String get bsPrefix;
+
+  /// No description provided for @bsPrefixChars.
+  ///
+  /// In en, this message translates to:
+  /// **'Use only letters, numbers and \"-\"'**
+  String get bsPrefixChars;
+
+  /// No description provided for @bsNextNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Next number'**
+  String get bsNextNumber;
+
+  /// No description provided for @bsNextNumberProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Next invoice number must be 1 or more'**
+  String get bsNextNumberProblem;
+
+  /// No description provided for @bsResetYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset every financial year'**
+  String get bsResetYearly;
+
+  /// No description provided for @bsResetYearlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers start again at 1 on 1 April'**
+  String get bsResetYearlyHint;
+
+  /// No description provided for @bsCustomPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom pattern in use: {pattern}. Change it under Advanced.'**
+  String bsCustomPattern(String pattern);
+
+  /// No description provided for @bsUseSimpleFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Use simple format'**
+  String get bsUseSimpleFormat;
+
+  /// No description provided for @bsAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get bsAdvanced;
+
+  /// No description provided for @bsAdvancedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern, digits, reset and series name'**
+  String get bsAdvancedHint;
+
+  /// No description provided for @bsSeriesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Series name'**
+  String get bsSeriesName;
+
+  /// No description provided for @bsPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill number pattern'**
+  String get bsPattern;
+
+  /// No description provided for @bsPatternTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokens: {tokens}'**
+  String bsPatternTokens(String tokens);
+
+  /// No description provided for @bsSequenceDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Sequence digits'**
+  String get bsSequenceDigits;
+
+  /// No description provided for @bsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get bsReset;
+
+  /// No description provided for @bsResetDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get bsResetDaily;
+
+  /// No description provided for @bsResetMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get bsResetMonthly;
+
+  /// No description provided for @bsResetFinancialYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial year'**
+  String get bsResetFinancialYear;
+
+  /// No description provided for @bsResetNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get bsResetNever;
+
+  /// No description provided for @bsDeviceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On a second phone a letter is added before the number (INV/2627/B0001), so two phones never issue the same number. GST allows 16 characters.'**
+  String get bsDeviceNote;
+
+  /// No description provided for @bsBusinessDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Business details'**
+  String get bsBusinessDetails;
+
+  /// No description provided for @bsShopLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop logo'**
+  String get bsShopLogo;
+
+  /// No description provided for @bsShopName.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop name'**
+  String get bsShopName;
+
+  /// No description provided for @bsShopAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop address'**
+  String get bsShopAddress;
+
+  /// No description provided for @bsShopPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop phone'**
+  String get bsShopPhone;
+
+  /// No description provided for @bsShopEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop email'**
+  String get bsShopEmail;
+
+  /// No description provided for @bsShopGstin.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop GSTIN'**
+  String get bsShopGstin;
+
+  /// No description provided for @bsSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature'**
+  String get bsSignature;
+
+  /// No description provided for @bsImageAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Image added'**
+  String get bsImageAdded;
+
+  /// No description provided for @bsImageNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No image yet'**
+  String get bsImageNone;
+
+  /// No description provided for @bsImageChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose image'**
+  String get bsImageChoose;
+
+  /// No description provided for @bsImageChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change image'**
+  String get bsImageChange;
+
+  /// No description provided for @bsImageRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get bsImageRemove;
+
+  /// No description provided for @bsPartyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Party details'**
+  String get bsPartyDetails;
+
+  /// No description provided for @bsCustomerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer name'**
+  String get bsCustomerName;
+
+  /// No description provided for @bsCustomerPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer phone'**
+  String get bsCustomerPhone;
+
+  /// No description provided for @bsCustomerAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer address'**
+  String get bsCustomerAddress;
+
+  /// No description provided for @bsCustomerGstin.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer GSTIN'**
+  String get bsCustomerGstin;
+
+  /// No description provided for @bsLegalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal business name'**
+  String get bsLegalName;
+
+  /// No description provided for @bsTradeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Trade name'**
+  String get bsTradeName;
+
+  /// No description provided for @bsCustomerPlaceOfSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer place of supply'**
+  String get bsCustomerPlaceOfSupply;
+
+  /// No description provided for @bsInvoiceInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice details'**
+  String get bsInvoiceInfo;
+
+  /// No description provided for @bsInvoiceNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice number'**
+  String get bsInvoiceNumber;
+
+  /// No description provided for @bsInvoiceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice date'**
+  String get bsInvoiceDate;
+
+  /// No description provided for @bsInvoicePlaceOfSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Place of supply'**
+  String get bsInvoicePlaceOfSupply;
+
+  /// No description provided for @bsSupplyType.
+  ///
+  /// In en, this message translates to:
+  /// **'Supply type'**
+  String get bsSupplyType;
+
+  /// No description provided for @bsItemColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Item columns'**
+  String get bsItemColumns;
+
+  /// No description provided for @bsColSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial number'**
+  String get bsColSerial;
+
+  /// No description provided for @bsColItemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get bsColItemName;
+
+  /// No description provided for @bsColHsn.
+  ///
+  /// In en, this message translates to:
+  /// **'HSN'**
+  String get bsColHsn;
+
+  /// No description provided for @bsColQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get bsColQuantity;
+
+  /// No description provided for @bsColRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get bsColRate;
+
+  /// No description provided for @bsColGstPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'GST %'**
+  String get bsColGstPercent;
+
+  /// No description provided for @bsColGstAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'GST amount'**
+  String get bsColGstAmount;
+
+  /// No description provided for @bsColAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get bsColAmount;
+
+  /// No description provided for @bsTotalsTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals & tax'**
+  String get bsTotalsTax;
+
+  /// No description provided for @bsSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get bsSubtotal;
+
+  /// No description provided for @bsDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get bsDiscount;
+
+  /// No description provided for @bsTaxableAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Taxable amount'**
+  String get bsTaxableAmount;
+
+  /// No description provided for @bsCgstSgstIgst.
+  ///
+  /// In en, this message translates to:
+  /// **'CGST / SGST / IGST'**
+  String get bsCgstSgstIgst;
+
+  /// No description provided for @bsGstTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'GST total'**
+  String get bsGstTotal;
+
+  /// No description provided for @bsGrandTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Grand total'**
+  String get bsGrandTotal;
+
+  /// No description provided for @bsGstBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'GST breakdown'**
+  String get bsGstBreakdown;
+
+  /// No description provided for @bsHsnSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'HSN tax summary (GST bills)'**
+  String get bsHsnSummary;
+
+  /// No description provided for @bsAmountInWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount in words'**
+  String get bsAmountInWords;
+
+  /// No description provided for @bsDefaultTaxMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Default tax mode for new bills'**
+  String get bsDefaultTaxMode;
+
+  /// No description provided for @bsTaxInclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'GST inclusive'**
+  String get bsTaxInclusive;
+
+  /// No description provided for @bsTaxExclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'GST exclusive'**
+  String get bsTaxExclusive;
+
+  /// No description provided for @bsRoundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Round off'**
+  String get bsRoundOff;
+
+  /// No description provided for @bsRoundNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get bsRoundNone;
+
+  /// No description provided for @bsRoundNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest'**
+  String get bsRoundNearest;
+
+  /// No description provided for @bsRoundUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Round up'**
+  String get bsRoundUp;
+
+  /// No description provided for @bsRoundDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Round down'**
+  String get bsRoundDown;
+
+  /// No description provided for @bsRoundOffTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Round to'**
+  String get bsRoundOffTo;
+
+  /// No description provided for @bsPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get bsPayment;
+
+  /// No description provided for @bsPaymentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment details'**
+  String get bsPaymentDetails;
+
+  /// No description provided for @bsPaymentDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid, balance and payment mode'**
+  String get bsPaymentDetailsHint;
+
+  /// No description provided for @bsUpiQr.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI QR on unpaid bills'**
+  String get bsUpiQr;
+
+  /// No description provided for @bsUpiQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A QR for the balance due'**
+  String get bsUpiQrHint;
+
+  /// No description provided for @bsUpiId.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI ID'**
+  String get bsUpiId;
+
+  /// No description provided for @bsUpiProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a UPI ID like shopname@okicici'**
+  String get bsUpiProblem;
+
+  /// No description provided for @bsBankDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank details (optional)'**
+  String get bsBankDetails;
+
+  /// No description provided for @bsBankDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A/c name, A/c no, IFSC, Bank'**
+  String get bsBankDetailsHint;
+
+  /// No description provided for @bsFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Footer'**
+  String get bsFooter;
+
+  /// No description provided for @bsShowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show invoice title'**
+  String get bsShowTitle;
+
+  /// No description provided for @bsInvoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice title'**
+  String get bsInvoiceTitle;
+
+  /// No description provided for @bsInvoiceTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep TAX INVOICE to switch automatically to BILL OF SUPPLY or BILL when a bill has no GST'**
+  String get bsInvoiceTitleHint;
+
+  /// No description provided for @bsShowFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Show footer text'**
+  String get bsShowFooter;
+
+  /// No description provided for @bsFooterText.
+  ///
+  /// In en, this message translates to:
+  /// **'Footer text'**
+  String get bsFooterText;
+
+  /// No description provided for @bsTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms & conditions'**
+  String get bsTerms;
+
+  /// No description provided for @bsTermsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Goods once sold are exchanged within 7 days'**
+  String get bsTermsHint;
+
+  /// No description provided for @bsPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get bsPrint;
+
+  /// No description provided for @bsCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies'**
+  String get bsCopies;
+
+  /// No description provided for @bsCopyLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Label copies'**
+  String get bsCopyLabels;
+
+  /// No description provided for @bsCopyLabelsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Original for Recipient, Duplicate for Transporter, Triplicate for Supplier. Shown when you print 2 or 3 copies.'**
+  String get bsCopyLabelsHint;
+
+  /// No description provided for @ioButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice options'**
+  String get ioButton;
+
+  /// No description provided for @ioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice options'**
+  String get ioTitle;
+
+  /// No description provided for @ioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For this bill only. Your saved bill settings don\'t change.'**
+  String get ioHint;
+
+  /// No description provided for @ioPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get ioPaper;
+
+  /// No description provided for @ioDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Design'**
+  String get ioDesign;
+
+  /// No description provided for @ioCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies'**
+  String get ioCopies;
+
+  /// No description provided for @ioApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get ioApply;
+
+  /// No description provided for @ioUseSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Use saved settings'**
+  String get ioUseSaved;
+
+  /// No description provided for @ioSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{paper} · {design} · {copies, plural, =1{1 copy} other{{copies} copies}}'**
+  String ioSummary(String paper, String design, int copies);
+
+  /// No description provided for @printDialogAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Print (A4/A5 printer or Save as PDF)'**
+  String get printDialogAction;
+
+  /// No description provided for @printDialogHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the Android print dialog'**
+  String get printDialogHint;
+
+  /// No description provided for @printDialogFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the print dialog. Try again.'**
+  String get printDialogFailed;
+
+  /// No description provided for @prTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt printer'**
+  String get prTitle;
+
+  /// No description provided for @prConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get prConnection;
+
+  /// No description provided for @prConnectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s printer. It is not synced to other devices.'**
+  String get prConnectionHint;
+
+  /// No description provided for @prBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth'**
+  String get prBluetooth;
+
+  /// No description provided for @prUsb.
+  ///
+  /// In en, this message translates to:
+  /// **'USB'**
+  String get prUsb;
+
+  /// No description provided for @prBluetoothHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair the printer in Android Bluetooth settings first, then find it here.'**
+  String get prBluetoothHint;
+
+  /// No description provided for @prUsbHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the printer with a USB OTG cable and turn it on, then find it here.'**
+  String get prUsbHint;
+
+  /// No description provided for @prPrintingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Printing to {name}'**
+  String prPrintingTo(String name);
+
+  /// No description provided for @prNotChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'No printer chosen'**
+  String get prNotChosen;
+
+  /// No description provided for @prFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find printers'**
+  String get prFind;
+
+  /// No description provided for @prNoBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'No paired printers. Pair the printer in Android Bluetooth settings, then try again.'**
+  String get prNoBluetooth;
+
+  /// No description provided for @prNoUsb.
+  ///
+  /// In en, this message translates to:
+  /// **'No USB printer found. Check the OTG cable and that the printer is on.'**
+  String get prNoUsb;
+
+  /// No description provided for @prPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get prPaper;
+
+  /// No description provided for @prPaper58.
+  ///
+  /// In en, this message translates to:
+  /// **'58 mm (2\")'**
+  String get prPaper58;
+
+  /// No description provided for @prPaper80.
+  ///
+  /// In en, this message translates to:
+  /// **'80 mm (3\")'**
+  String get prPaper80;
+
+  /// No description provided for @prStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt style'**
+  String get prStyle;
+
+  /// No description provided for @prStyleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved in Bill Settings, so every device prints the same style.'**
+  String get prStyleHint;
+
+  /// No description provided for @prStyleSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt style saved.'**
+  String get prStyleSaved;
+
+  /// No description provided for @prStyleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the receipt style.'**
+  String get prStyleFailed;
+
+  /// No description provided for @prTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test print'**
+  String get prTest;
+
+  /// No description provided for @prTestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Test receipt sent.'**
+  String get prTestSent;
+
+  /// No description provided for @prForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget printer'**
+  String get prForget;
+
+  /// No description provided for @prUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Printer not reachable. Try again.'**
+  String get prUnreachable;
 }
 
 class _AppLocalizationsDelegate

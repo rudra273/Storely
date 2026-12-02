@@ -15,6 +15,7 @@ import '../services/cloud_service.dart';
 import '../services/thermal/thermal_printer_service.dart';
 import '../models/bill.dart';
 import '../models/checkout_settlement.dart';
+import '../models/invoice_options.dart';
 import '../utils/decimal_text.dart';
 import 'package:uuid/uuid.dart';
 import '../models/bill_totals.dart';
@@ -26,6 +27,7 @@ import '../utils/money.dart';
 import '../utils/checkout_code.dart';
 import 'products_screen.dart' show showCheckoutQuickAdd;
 import 'shared/bill_quick_sheet.dart' show showBillQuickSheet;
+import 'billing/invoice_options_sheet.dart';
 
 part 'scan/manual_product_widgets.dart';
 part 'scan/customer_suggestion_list.dart';
@@ -1321,7 +1323,12 @@ class _ScanScreenState extends State<ScanScreen> {
       if (!mounted) return;
       final completed =
           await showModalBottomSheet<
-            ({_BillDraft draft, int id, BillTotals totals})
+            ({
+              _BillDraft draft,
+              int id,
+              BillTotals totals,
+              InvoiceOptions? invoiceOptions,
+            })
           >(
             context: context,
             isScrollControlled: true,
@@ -1420,6 +1427,7 @@ class _ScanScreenState extends State<ScanScreen> {
         expectedBillUuid: frozenBill!.uuid,
         expectedScope: await _checkoutScope,
         itemCount: itemCount,
+        invoiceOptions: saved.invoiceOptions,
       );
       if (!mounted) return;
       if (startNewBill) {
@@ -1448,6 +1456,7 @@ class _ScanScreenState extends State<ScanScreen> {
     required String expectedBillUuid,
     required CheckoutScope expectedScope,
     required int itemCount,
+    InvoiceOptions? invoiceOptions,
   }) async {
     Future<void> assertCompletionOwnership() async {
       final current = await DatabaseHelper.instance.captureCheckoutScope();
@@ -1498,6 +1507,7 @@ class _ScanScreenState extends State<ScanScreen> {
         bill: bill,
         totalAmount: effectiveTotal,
         paidAmount: effectivePaid,
+        invoiceOptions: invoiceOptions,
         summary:
             '$customerName\n$billLabel • $itemCount item${itemCount != 1 ? 's' : ''} • $statusLabel$methodSuffix',
       ),

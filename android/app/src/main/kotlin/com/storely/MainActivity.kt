@@ -7,8 +7,14 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
+    private var usbPrinter: UsbPrinterChannel? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        usbPrinter = UsbPrinterChannel(
+            applicationContext,
+            flutterEngine.dartExecutor.binaryMessenger,
+        )
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "storely/window")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -19,6 +25,12 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        usbPrinter?.dispose()
+        usbPrinter = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     /**

@@ -113,11 +113,8 @@ class _BillCardState extends State<_BillCard> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('No Bluetooth receipt printer selected.'),
-          action: SnackBarAction(
-            label: 'Retry',
-            onPressed: () => _print(),
-          ),
+          content: const Text('No receipt printer selected.'),
+          action: SnackBarAction(label: 'Retry', onPressed: () => _print()),
         ),
       );
       return;

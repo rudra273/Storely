@@ -1,122 +1,153 @@
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 import 'package:flutter/foundation.dart';
-import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../db/database_helper.dart';
 import '../../models/bill.dart';
+import '../../models/bill_settings.dart';
+import '../../models/shop_profile.dart';
+import 'printer_transport.dart';
 import 'receipt_builder.dart';
 import 'receipt_image.dart';
 
-/// A printer problem worth showing to the shopkeeper as is.
-class PrinterException implements Exception {
-  final String message;
+export 'printer_transport.dart';
 
-  const PrinterException(this.message);
-
-  @override
-  String toString() => message;
-}
-
-/// The device's Bluetooth receipt printer (per phone, not synced).
-/// Printers are paired in Android Bluetooth settings first; this lists the
-/// paired ones, remembers the chosen one and prints to it.
+/// This phone's receipt printer (per phone, never synced): Bluetooth
+/// (paired in Android settings first) or USB (OTG cable). Remembers the
+/// chosen printer and paper width and prints to it.
 class ThermalPrinterService extends ChangeNotifier {
-  static final ThermalPrinterService instance = ThermalPrinterService._();
+  static final ThermalPrinterService instance = ThermalPrinterService();
 
-  ThermalPrinterService._();
+  /// [transports] replaces the real Bluetooth / USB connections in tests.
+  ThermalPrinterService({
+    Map<PrinterConnectionType, PrinterTransport>? transports,
+  }) : _transports =
+           transports ??
+           const {
+             PrinterConnectionType.bluetooth: BluetoothPrinterTransport(),
+             PrinterConnectionType.usb: UsbPrinterTransport(),
+           };
 
-  static const _macKey = 'printer_mac';
-  static const _nameKey = 'printer_name';
-  static const _paperKey = 'printer_paper';
+  // Key names predate USB printing: printer_mac holds the Bluetooth MAC or
+  // the USB "vendorId:productId"; a missing printer_type means Bluetooth.
+  static const macKey = 'printer_mac';
+  static const nameKey = 'printer_name';
+  static const paperKey = 'printer_paper';
+  static const typeKey = 'printer_type';
 
-  String? _mac;
-  String? _name;
+  final Map<PrinterConnectionType, PrinterTransport> _transports;
+  PrinterDevice? _device;
   ReceiptPaper _paper = ReceiptPaper.mm58;
   bool _busy = false;
 
-  bool get isConfigured => _mac != null;
-  String? get printerName => _name;
+  bool get isConfigured => _device != null;
+  PrinterDevice? get device => _device;
+  String? get printerName => _device?.name;
   ReceiptPaper get paper => _paper;
+
+  /// The saved printer's connection, or Bluetooth when none is saved.
+  PrinterConnectionType get connectionType =>
+      _device?.type ?? PrinterConnectionType.bluetooth;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    _mac = prefs.getString(_macKey);
-    _name = prefs.getString(_nameKey);
-    _paper = prefs.getString(_paperKey) == ReceiptPaper.mm80.name
+    final address = prefs.getString(macKey);
+    _device = address == null
+        ? null
+        : PrinterDevice(
+            type: PrinterConnectionType.parse(prefs.getString(typeKey)),
+            address: address,
+            name: prefs.getString(nameKey) ?? 'Printer',
+          );
+    _paper = prefs.getString(paperKey) == ReceiptPaper.mm80.name
         ? ReceiptPaper.mm80
         : ReceiptPaper.mm58;
   }
 
+  /// Printers of [type] this phone can use now (paired Bluetooth printers,
+  /// or attached USB printers).
+  Future<List<PrinterDevice>> devices(PrinterConnectionType type) =>
+      _transports[type]!.devices();
+
+  /// Asks for access to [device] (USB permission), then saves it as this
+  /// phone's printer.
   Future<void> choose({
-    required String mac,
-    required String name,
+    required PrinterDevice device,
     required ReceiptPaper paper,
   }) async {
-    _mac = mac;
-    _name = name;
+    await _transports[device.type]!.prepare(device);
+    final previous = _device;
+    if (previous != null && previous.type != device.type) {
+      await _transports[previous.type]!.disconnect();
+    }
+    _device = device;
     _paper = paper;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_macKey, mac);
-    await prefs.setString(_nameKey, name);
-    await prefs.setString(_paperKey, paper.name);
+    await prefs.setString(macKey, device.address);
+    await prefs.setString(nameKey, device.name);
+    await prefs.setString(typeKey, device.type.name);
+    await prefs.setString(paperKey, paper.name);
     notifyListeners();
   }
 
   Future<void> setPaper(ReceiptPaper paper) async {
     _paper = paper;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_paperKey, paper.name);
+    await prefs.setString(paperKey, paper.name);
     notifyListeners();
   }
 
   Future<void> forget() async {
-    _mac = null;
-    _name = null;
+    final previous = _device;
+    _device = null;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_macKey);
-    await prefs.remove(_nameKey);
-    if (await PrintBluetoothThermal.connectionStatus) {
-      await PrintBluetoothThermal.disconnect;
-    }
+    await prefs.remove(macKey);
+    await prefs.remove(nameKey);
+    await prefs.remove(typeKey);
+    if (previous != null) await _transports[previous.type]!.disconnect();
     notifyListeners();
   }
 
-  /// Printers already paired in Android Bluetooth settings.
-  Future<List<BluetoothInfo>> pairedPrinters() async {
-    if (!await PrintBluetoothThermal.isPermissionBluetoothGranted) {
-      throw const PrinterException(
-        'Allow "Nearby devices" for Storely to use a Bluetooth printer.',
-      );
-    }
-    if (!await PrintBluetoothThermal.bluetoothEnabled) {
-      throw const PrinterException('Turn on Bluetooth to find your printer.');
-    }
-    return PrintBluetoothThermal.pairedBluetooths;
-  }
-
-  Future<void> printBill(Bill bill) async {
+  /// Prints [bill]. [settings] overrides the saved bill settings for this
+  /// print only, e.g. the checkout's "Invoice options".
+  Future<void> printBill(Bill bill, {BillSettings? settings}) async {
     final db = DatabaseHelper.instance;
     final shop = await db.getShopProfile();
-    final settings = await db.getBillSettings();
-    final profile = await CapabilityProfile.load();
-    final bytes = ReceiptBuilder.needsImageMode(bill, shop, settings)
-        ? await ReceiptImage.build(
-            bill: bill,
-            shop: shop,
-            settings: settings,
-            paper: _paper,
-            profile: profile,
-          )
-        : ReceiptBuilder.build(
-            bill: bill,
-            shop: shop,
-            settings: settings,
-            paper: _paper,
-            profile: profile,
-          );
+    settings ??= await db.getBillSettings();
+    final bytes = await receiptBytes(
+      bill: bill,
+      shop: shop,
+      settings: settings,
+      paper: _paper,
+      profile: await CapabilityProfile.load(),
+    );
     await _send(bytes);
   }
+
+  /// ESC/POS bytes for [bill]: one receipt (ending in a cut) per copy in
+  /// [BillSettings.printCopies], each labelled when copies are labelled.
+  /// Text mode, or a raster image when the text is not Latin (Hindi, ₹).
+  static Future<List<int>> receiptBytes({
+    required Bill bill,
+    required ShopProfile? shop,
+    required BillSettings settings,
+    required ReceiptPaper paper,
+    required CapabilityProfile profile,
+  }) async => ReceiptBuilder.needsImageMode(bill, shop, settings)
+      ? await ReceiptImage.build(
+          bill: bill,
+          shop: shop,
+          settings: settings,
+          paper: paper,
+          profile: profile,
+        )
+      : ReceiptBuilder.build(
+          bill: bill,
+          shop: shop,
+          settings: settings,
+          paper: paper,
+          profile: profile,
+        );
 
   Future<void> testPrint() async {
     final shop = await DatabaseHelper.instance.getShopProfile();
@@ -144,27 +175,14 @@ class ThermalPrinterService extends ChangeNotifier {
   }
 
   Future<void> _send(List<int> bytes) async {
-    final mac = _mac;
-    if (mac == null) {
+    final device = _device;
+    if (device == null) {
       throw const PrinterException('Choose a receipt printer first.');
     }
     if (_busy) throw const PrinterException('Already printing.');
     _busy = true;
     try {
-      if (!await PrintBluetoothThermal.connectionStatus) {
-        final connected = await PrintBluetoothThermal.connect(
-          macPrinterAddress: mac,
-        );
-        if (!connected) {
-          throw PrinterException(
-            'Could not connect to ${_name ?? 'the printer'}. Check that it '
-            'is on, charged and near the phone.',
-          );
-        }
-      }
-      if (!await PrintBluetoothThermal.writeBytes(bytes)) {
-        throw const PrinterException('Printing failed. Try again.');
-      }
+      await _transports[device.type]!.send(device, bytes);
     } finally {
       _busy = false;
     }
@@ -174,5 +192,6 @@ class ThermalPrinterService extends ChangeNotifier {
 /// Short label for settings rows.
 String printerLabel(ThermalPrinterService printer) => printer.isConfigured
     ? '${printer.printerName ?? 'Printer'} · '
+          '${printer.connectionType == PrinterConnectionType.usb ? 'USB · ' : ''}'
           '${printer.paper == ReceiptPaper.mm58 ? '58' : '80'} mm'
     : 'Not set';

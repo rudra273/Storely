@@ -502,6 +502,11 @@ mixin DatabaseSchema {
         show_hsn_summary INTEGER NOT NULL DEFAULT 1,
         terms_text TEXT,
         bank_details TEXT,
+        invoice_template TEXT NOT NULL DEFAULT 'classic',
+        thermal_template TEXT NOT NULL DEFAULT 'simple',
+        theme_color TEXT,
+        print_copies INTEGER NOT NULL DEFAULT 1,
+        copy_labels INTEGER NOT NULL DEFAULT 1,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         deleted_at TEXT

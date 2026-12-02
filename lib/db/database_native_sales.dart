@@ -413,10 +413,8 @@ extension DatabaseNativeSales on DatabaseHelper {
             // timestamp (which may be newer than an offline pre-send edit or
             // ahead by minor device clock skew) so the next sync pushes them.
             final existingStamp = current['updated_at']?.toString();
-            final nextStamp = _cloudIsNewer(
-              existingStamp,
-              postReconcileUpdatedAt,
-            )
+            final nextStamp =
+                _cloudIsNewer(existingStamp, postReconcileUpdatedAt)
                 ? postReconcileUpdatedAt
                 : existingStamp ?? postReconcileUpdatedAt;
             await txn.update(

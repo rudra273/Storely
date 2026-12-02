@@ -1,7 +1,9 @@
 /// UPI payment links (NPCI deep-link format) for invoice QR codes:
 /// `upi://pay?pa=<vpa>&pn=<payee>&am=<amount>&cu=INR&tn=<note>&tr=<ref>`
 class Upi {
-  static final _vpa = RegExp(r'^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$');
+  static final _vpa = RegExp(
+    r'^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$',
+  );
 
   /// True for a well-formed UPI id such as sharmakirana@okicici.
   static bool isValidId(String value) => _vpa.hasMatch(value.trim());

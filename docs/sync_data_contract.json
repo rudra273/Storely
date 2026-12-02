@@ -461,6 +461,31 @@
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },
+        "invoice_template": {
+          "wire": "invoice_template",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "thermal_template": {
+          "wire": "thermal_template",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "theme_color": {
+          "wire": "theme_color",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "print_copies": {
+          "wire": "print_copies",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "copy_labels": {
+          "wire": "copy_labels",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
         "created_at": {
           "wire": "created_at",
           "kind": "mirrored",

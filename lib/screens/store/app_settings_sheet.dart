@@ -96,20 +96,21 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
               ButtonSegment(
                 value: AppThemePreference.system,
                 icon: Icon(Icons.brightness_auto_outlined),
-                label: Text('System'),
+                label: _OneLine('System'),
               ),
               ButtonSegment(
                 value: AppThemePreference.light,
                 icon: Icon(Icons.light_mode_outlined),
-                label: Text('Light'),
+                label: _OneLine('Light'),
               ),
               ButtonSegment(
                 value: AppThemePreference.dark,
                 icon: Icon(Icons.dark_mode_outlined),
-                label: Text('Dark'),
+                label: _OneLine('Dark'),
               ),
             ],
             selected: {_themePreference},
+            showSelectedIcon: false,
             onSelectionChanged: (selection) => _setTheme(selection.first),
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -188,12 +189,10 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
                   style: AppText.caption,
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  useSafeArea: true,
-                  backgroundColor: AppColors.surfaceOf(context),
-                  builder: (_) => const PrinterSetupSheet(),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PrinterSetupScreen(),
+                  ),
                 ),
               ),
             ),
@@ -210,4 +209,18 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
       ),
     );
   }
+}
+
+/// A segment label that never breaks mid-word on a narrow phone: it shrinks
+/// a little instead.
+class _OneLine extends StatelessWidget {
+  const _OneLine(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(text, maxLines: 1, softWrap: false),
+  );
 }

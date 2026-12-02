@@ -116,6 +116,9 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
   var _paymentMethod = 'cash';
   var _hideCustomerSuggestions = false;
 
+  /// Paper / design / copies for this bill only (null: saved settings).
+  InvoiceOptions? _invoiceOptions;
+
   /// The saved party picked for this bill. Editing the name or phone drops
   /// it, so the bill never links to a party it no longer describes.
   int? _partyId;
@@ -547,6 +550,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
         draft: _attemptDraft!,
         id: saved.id,
         totals: saved.totals,
+        invoiceOptions: _invoiceOptions,
       ));
     } catch (error) {
       if (!mounted) return;
@@ -563,6 +567,18 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Future<void> _openInvoiceOptions() async {
+    final saved = await DatabaseHelper.instance.getBillSettings();
+    if (!mounted) return;
+    final result = await showInvoiceOptionsSheet(
+      context,
+      saved: saved,
+      current: _invoiceOptions,
+    );
+    if (!mounted || result == null) return;
+    setState(() => _invoiceOptions = result.options);
   }
 
   bool _validateB2bFields() {
@@ -1283,6 +1299,20 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                 const Text(
                   'Checkout details are kept. Retry this same save to recover its result.',
                 ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const ValueKey('checkout-invoice-options'),
+                  onPressed: _saving || _frozen ? null : _openInvoiceOptions,
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: Text(
+                    _invoiceOptions == null
+                        ? context.l10n.ioButton
+                        : invoiceOptionsSummary(context, _invoiceOptions!),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
               if (_checkoutError != null)
                 _CheckoutError(message: _checkoutError!),
               SizedBox(
