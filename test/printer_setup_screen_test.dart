@@ -45,6 +45,7 @@ void main() {
   testWidgets('choose a USB printer, paper, style and test print', (
     tester,
   ) async {
+    await tester.runAsync(h.db.getBillSettings);
     final usb = _FakeTransport(PrinterConnectionType.usb, [usbPrinter]);
     final printer = ThermalPrinterService(
       transports: {

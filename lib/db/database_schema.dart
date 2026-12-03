@@ -828,6 +828,10 @@ mixin DatabaseSchema {
       ON bills(shop_id, created_at)
     ''');
     await executor.execute('''
+      CREATE INDEX IF NOT EXISTS idx_bills_shop_cancelled
+      ON bills(shop_id, lifecycle_status, cancelled_at, created_at)
+    ''');
+    await executor.execute('''
       CREATE INDEX IF NOT EXISTS idx_bills_shop_updated
       ON bills(shop_id, updated_at)
     ''');
@@ -913,6 +917,10 @@ mixin DatabaseSchema {
     await executor.execute('''
       CREATE INDEX IF NOT EXISTS idx_bill_payments_shop_updated
       ON bill_payments(shop_id, updated_at)
+    ''');
+    await executor.execute('''
+      CREATE INDEX IF NOT EXISTS idx_bill_payments_shop_received
+      ON bill_payments(shop_id, received_at)
     ''');
   }
 

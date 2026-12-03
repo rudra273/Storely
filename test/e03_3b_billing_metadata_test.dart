@@ -14,6 +14,8 @@ import 'package:storely/screens/store/audit_log_screen.dart';
 import 'package:storely/screens/store/bill_settings_screen.dart';
 import 'package:storely/utils/test_keys.dart';
 
+import 'support/create_bill_actions.dart';
+
 Future<void> _settle(WidgetTester tester) async {
   for (var n = 0; n < 8; n++) {
     await tester.runAsync(
@@ -25,6 +27,7 @@ Future<void> _settle(WidgetTester tester) async {
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
+  await tester.pump();
   await tester.tap(finder);
   await tester.pump();
 }
@@ -127,6 +130,7 @@ void main() {
     testWidgets('BillSettingsScreen edits and saves nextSequence', (
       tester,
     ) async {
+      await tester.runAsync(helper.getBillSettings);
       tester.view.physicalSize = const Size(1000, 1800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -139,9 +143,14 @@ void main() {
           home: const BillSettingsScreen(),
         ),
       );
-      await _settle(tester);
-
       final seqField = find.byKey(const ValueKey('settings-next-sequence'));
+      for (
+        var attempt = 0;
+        attempt < 10 && seqField.evaluate().isEmpty;
+        attempt++
+      ) {
+        await _settle(tester);
+      }
       expect(seqField, findsOneWidget);
 
       await tester.enterText(seqField, '0');
@@ -215,6 +224,7 @@ void main() {
     testWidgets('admin can backdate bill and save notes via checkout sheet', (
       tester,
     ) async {
+      await tester.runAsync(helper.getBillSettings);
       tester.view.physicalSize = const Size(1000, 1800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -248,7 +258,7 @@ void main() {
       try {
         await tester.tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));
         await _settle(tester);
-        expect(find.text('Create Bill'), findsOneWidget);
+        expect(billKey('checkout-close'), findsOneWidget);
 
         // Open bill date picker and pick day 1 of the current month (or previous
         // month if today is day 1) so it's strictly in the past.
@@ -287,13 +297,14 @@ void main() {
         await _settle(tester);
 
         // Enter bill notes
+        await _tapVisible(tester, billKey('checkout-expand-notes'));
         await tester.enterText(
           find.byKey(const ValueKey('checkout-notes')),
           'Backdated counter sale',
         );
         await tester.pump();
 
-        await _tapVisible(tester, find.text('Paid full'));
+        await _tapVisible(tester, find.text('Paid in full'));
         await _settle(tester);
         await _tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
         await _settle(tester);

@@ -11,6 +11,8 @@ import 'package:storely/screens/scan_screen.dart';
 import 'package:storely/theme/app_theme.dart';
 import 'package:storely/utils/test_keys.dart';
 
+import 'support/create_bill_actions.dart';
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -85,13 +87,14 @@ void main() {
 
         // 1. Full cash checkout with UPI->Cash reference strip, change due, and draft step recovery.
         await tap(openCheckout);
-        await waitFor(find.text('Create Bill'));
+        await waitFor(key('checkout-save'));
 
         var scope = await db.captureCheckoutScope();
         var draft = (await db.loadCheckoutCart(scope))!;
         expect(draft.state['step'], 'checkout');
 
-        await tap(find.text('Paid full'));
+        expect(find.text('Paid in full'), findsOneWidget);
+        await tap(key('checkout-payment-details'));
         for (final method in checkoutPaymentMethods) {
           expect(key('checkout-method-$method'), findsOneWidget);
         }
@@ -107,7 +110,7 @@ void main() {
         );
 
         await tap(key('checkout-close'));
-        expect(find.text('Create Bill'), findsNothing);
+        expect(key('checkout-save'), findsNothing);
         draft = (await db.loadCheckoutCart(scope))!;
         expect(draft.state['step'], 'items');
         expect(draft.state['raw']['cash'], '200');
@@ -152,12 +155,13 @@ void main() {
         expect(find.text('Bill Created!'), findsNothing);
         expect(await db.loadCartDraft(), isEmpty);
 
-        await tap(find.text('Completion Tea'));
+        await addBillProduct(tester, 'Completion Tea', productId);
         await tap(openCheckout);
-        await waitFor(find.text('Create Bill'));
+        await waitFor(key('checkout-save'));
 
         await tap(find.text('Partial'));
         await enter(key('checkout-partial-amount'), '50');
+        await tap(key('checkout-payment-details'));
         await tap(key('checkout-method-bank'));
         await enter(key('checkout-reference'), 'NEFT-901');
         await tap(key('checkout-close'));

@@ -20,17 +20,18 @@ import '../utils/decimal_text.dart';
 import 'package:uuid/uuid.dart';
 import '../models/bill_totals.dart';
 import '../models/party.dart';
+import '../models/pricing.dart';
 import '../models/held_bill.dart';
 import '../models/product.dart';
 import '../models/sale_quantity.dart';
 import '../utils/money.dart';
 import '../utils/checkout_code.dart';
-import 'products_screen.dart' show showCheckoutQuickAdd;
+
 import 'shared/bill_quick_sheet.dart' show showBillQuickSheet;
 import 'billing/invoice_options_sheet.dart';
 
 part 'scan/manual_product_widgets.dart';
-part 'scan/customer_suggestion_list.dart';
+part 'scan/quick_bill_item_sheet.dart';
 part 'scan/bill_summary_widgets.dart';
 part 'scan/bill_draft.dart';
 part 'scan/bill_checkout_sheet.dart';
@@ -43,8 +44,14 @@ class ScanScreen extends StatefulWidget {
   /// Null opens the mode the shop used last (Scan or Search).
   final BillingEntryMode? initialMode;
   final Bill? duplicateFromBill;
+  final bool focusSearchOnOpen;
 
-  const ScanScreen({super.key, this.initialMode, this.duplicateFromBill});
+  const ScanScreen({
+    super.key,
+    this.initialMode,
+    this.duplicateFromBill,
+    this.focusSearchOnOpen = false,
+  });
   @override
   State<ScanScreen> createState() => _ScanScreenState();
 }
@@ -64,7 +71,17 @@ class _ScanScreenState extends State<ScanScreen> {
   Map<String, dynamic> _checkoutState = const {};
   Future<void> _checkoutWrites = Future<void>.value();
 
-  List<Product> _allProducts = [];
+  final _cartProducts = <int, Product>{};
+  int _productSearchRevision = 0;
+  bool _productSearchFailed = false;
+  String? _invoiceNumber;
+  int _invoicePreviewRevision = 0;
+
+  bool get _canAddCustomLines =>
+      DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+
+  DateTime? get _billDate =>
+      DateTime.tryParse(_partyFields['billDate']?.toString() ?? '');
 
   /// The picked customer's own item prices (product id → price), when
   /// party-wise prices are on in Item Settings, and whose they are.
@@ -80,15 +97,15 @@ class _ScanScreenState extends State<ScanScreen> {
       ? _partyPrices
       : const {};
   List<Product> _filteredProducts = [];
-  Map<int, int> _saleCounts = const {};
   late BillingEntryMode _entryMode;
   bool _isProcessing = false;
   bool _isSavingBill = false;
   bool _isOpeningBillSheet = false;
   bool _isSendingHandoff = false;
-  bool _isLoadingProducts = true;
+  bool _isLoadingProducts = false;
   bool _showAddedStatus = false;
   bool _duplicateConsumed = false;
+  late bool _lastCanAddCustomLines;
   bool _canUseCloudHandoff =
       CloudService.instance.state.value.canUseDraftHandoff;
   int _cloudHandoffCount = 0;
@@ -106,6 +123,7 @@ class _ScanScreenState extends State<ScanScreen> {
   void initState() {
     super.initState();
     _checkoutScope = DatabaseHelper.instance.captureCheckoutScope();
+    _lastCanAddCustomLines = _canAddCustomLines;
     _entryMode = widget.duplicateFromBill != null
         ? BillingEntryMode.manual
         : widget.initialMode ??
@@ -120,7 +138,8 @@ class _ScanScreenState extends State<ScanScreen> {
     }
     _productSearchCtrl.addListener(_applyProductSearch);
     CloudService.instance.state.addListener(_onCloudStateChanged);
-    _loadProducts();
+    unawaited(_refreshCartProducts());
+    unawaited(_refreshInvoiceNumber());
     _loadHeldCount();
     if (_canUseCloudHandoff) {
       unawaited(_loadCloudHandoffCount());
@@ -129,13 +148,18 @@ class _ScanScreenState extends State<ScanScreen> {
 
   void _onCloudStateChanged() {
     final enabled = CloudService.instance.state.value.canUseDraftHandoff;
-    if (enabled == _canUseCloudHandoff) return;
-    if (!mounted) return;
+    final handoffChanged = enabled != _canUseCloudHandoff;
+    final canAddCustomLines = _canAddCustomLines;
+    if (!mounted ||
+        (!handoffChanged && canAddCustomLines == _lastCanAddCustomLines)) {
+      return;
+    }
     setState(() {
+      _lastCanAddCustomLines = canAddCustomLines;
       _canUseCloudHandoff = enabled;
       if (!enabled) _cloudHandoffCount = 0;
     });
-    if (enabled) unawaited(_loadCloudHandoffCount());
+    if (enabled && handoffChanged) unawaited(_loadCloudHandoffCount());
   }
 
   ScaffoldMessengerState? _messenger;
@@ -208,10 +232,23 @@ class _ScanScreenState extends State<ScanScreen> {
   Map<String, dynamic>? _pendingParty;
 
   Map<String, dynamic> get _partyFields {
-    final pending = _pendingParty;
-    if (pending != null) return pending;
     final raw = _checkoutState['raw'];
-    return raw is Map ? Map<String, dynamic>.from(raw) : const {};
+    final original = _effectiveDuplicateFromBill;
+    return {
+      if (raw is! Map && original != null) ...{
+        'partyId': original.customerId,
+        'name': original.customerName,
+        'phone': original.customerPhone,
+        'gstin': original.customerGstin,
+        'legal': original.customerGstLegalName,
+        'trade': original.customerGstTradeName,
+        'address': original.customerAddressSnapshot,
+        'state': original.placeOfSupplyStateCode,
+        'billType': original.billType,
+      },
+      if (raw is Map) ...Map<String, dynamic>.from(raw),
+      ...?_pendingParty,
+    };
   }
 
   Map<String, dynamic> _stateWithParty(Map<String, dynamic> fields) {
@@ -238,29 +275,25 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  /// Customer parties, best customers first, for checkout suggestions.
-  Future<List<PartySummary>> _checkoutCustomers() async =>
-      (await DatabaseHelper.instance.getPartySummaries(
-        type: PartyType.customer,
-      ))..sort((a, b) => b.totalBilled.compareTo(a.totalBilled));
+  Future<List<PartySummary>> _checkoutCustomers(String query) => DatabaseHelper
+      .instance
+      .getPartySummaries(type: PartyType.customer, search: query, limit: 30);
 
   Future<void> _pickParty() async {
     if (_pendingCheckoutBlocksEdit()) return;
-    final customers = await _checkoutCustomers();
-    if (!mounted) return;
     final fields = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => _PartyPickerSheet(
-        customers: customers,
+        searchCustomers: _checkoutCustomers,
         currentName: _partyFields['name']?.toString() ?? '',
       ),
     );
     if (fields == null || !mounted) return;
     if (_pendingCheckoutBlocksEdit()) return;
     final previousPrices = _currentPartyPrices;
-    setState(() => _pendingParty = fields);
+    setState(() => _pendingParty = {...?_pendingParty, ...fields});
     await _commitPendingParty();
     if (!mounted) return;
     setState(() {});
@@ -288,7 +321,7 @@ class _ScanScreenState extends State<ScanScreen> {
       final line = _items[i];
       final id = line.productId;
       if (id == null || previous[id] == next[id]) continue;
-      final product = _allProducts.where((p) => p.id == id).firstOrNull;
+      final product = _cartProducts[id];
       if (product == null) continue;
       final repriced = await _lineFor(product);
       if (!mounted) return;
@@ -399,6 +432,8 @@ class _ScanScreenState extends State<ScanScreen> {
       if (draft.isEmpty || _items.isNotEmpty) return;
       // Do not mutate the saved revision used for the next compare-and-save.
       setState(() => _items.addAll(HeldBill.decodeItems(_savedDraft)));
+      unawaited(_refreshCartProducts());
+      unawaited(_refreshInvoiceNumber());
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -528,12 +563,17 @@ class _ScanScreenState extends State<ScanScreen> {
         _checkoutState = const {};
         _pendingParty = null;
       }
-      final byUuid = {
-        for (final product in _allProducts)
-          if (product.uuid.isNotEmpty) product.uuid: product,
-      };
+      final lines = claimed.toBillItems();
+      final products = await DatabaseHelper.instance.getCheckoutCartProducts(
+        scope,
+        {for (final item in lines) ?item.productUuid},
+      );
+      final byUuid = {for (final product in products) product.uuid: product};
+      for (final product in products) {
+        if (product.id case final id?) _cartProducts[id] = product;
+      }
       final hydratedItems = [
-        for (final item in claimed.toBillItems())
+        for (final item in lines)
           if (item.productUuid != null && byUuid.containsKey(item.productUuid))
             BillItem.fromMap({
               ...item.toMap(0),
@@ -680,48 +720,95 @@ class _ScanScreenState extends State<ScanScreen> {
       );
     });
     await _loadHeldCount();
+    unawaited(_refreshCartProducts());
+    unawaited(_refreshInvoiceNumber());
   }
 
-  Future<void> _loadProducts() async {
-    final products = await DatabaseHelper.instance.getAllProducts();
-    final saleCounts = await DatabaseHelper.instance.getProductSaleCounts();
-    if (!mounted) return;
-    // Frequently sold items first, so the usual items are one tap away.
-    products.sort((a, b) {
-      final byCount = (saleCounts[b.id] ?? 0).compareTo(saleCounts[a.id] ?? 0);
-      return byCount != 0
-          ? byCount
-          : a.name.toLowerCase().compareTo(b.name.toLowerCase());
-    });
+  Future<void> _refreshCartProducts() async {
+    try {
+      final scope = await _checkoutScope;
+      final products = await DatabaseHelper.instance.getCheckoutCartProducts(
+        scope,
+        {for (final item in _items) ?item.productId},
+      );
+      if (!mounted) return;
+      for (final product in products) {
+        if (product.id case final id?) _cartProducts[id] = product;
+      }
+    } catch (error, stack) {
+      AppLog.error('Load checkout stock', error, stack);
+    }
+  }
+
+  Future<void> _refreshInvoiceNumber() async {
+    final revision = ++_invoicePreviewRevision;
+    try {
+      final number = await DatabaseHelper.instance.previewNextBillNumber(
+        date: _billDate,
+      );
+      if (!mounted || revision != _invoicePreviewRevision) return;
+      setState(() => _invoiceNumber = number);
+    } catch (error, stack) {
+      AppLog.error('Preview invoice number', error, stack);
+      if (!mounted || revision != _invoicePreviewRevision) return;
+      setState(() => _invoiceNumber = null);
+    }
+  }
+
+  Future<void> _editBillDate() async {
+    if (!_canAddCustomLines || _pendingCheckoutBlocksEdit()) return;
+    final today = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _billDate ?? today,
+      firstDate: DateTime(2000),
+      lastDate: today,
+    );
+    if (picked == null || !mounted) return;
+    setState(
+      () => _pendingParty = {
+        ...?_pendingParty,
+        'billDate': picked.toIso8601String(),
+      },
+    );
+    try {
+      await _flushCart();
+      if (mounted) await _refreshInvoiceNumber();
+    } catch (error) {
+      if (mounted) _showCheckoutSnackBar(error.toString());
+    }
+  }
+
+  void _applyProductSearch() => unawaited(_searchProducts());
+
+  Future<void> _searchProducts() async {
+    final search = _productSearchCtrl.text.trim();
+    final revision = ++_productSearchRevision;
     setState(() {
-      _allProducts = products;
-      _saleCounts = saleCounts;
-      _isLoadingProducts = false;
+      _productSearchFailed = false;
+      _isLoadingProducts = search.isNotEmpty;
+      _filteredProducts = const [];
     });
-    _applyProductSearch();
-  }
-
-  List<Product> _matchingCatalogProducts(String normalizedQuery) {
-    return _allProducts.where((product) {
-      return product.name.toLowerCase().contains(normalizedQuery) ||
-          (product.itemCode?.toLowerCase().contains(normalizedQuery) ??
-              false) ||
-          (product.barcode?.toLowerCase().contains(normalizedQuery) ?? false) ||
-          (product.category?.toLowerCase().contains(normalizedQuery) ??
-              false) ||
-          (product.supplier?.toLowerCase().contains(normalizedQuery) ?? false);
-    }).toList();
-  }
-
-  void _applyProductSearch() {
-    final query = _productSearchCtrl.text.trim().toLowerCase();
-    if (!mounted) return;
-    setState(() {
-      final products = query.isEmpty
-          ? _allProducts
-          : _matchingCatalogProducts(query);
-      _filteredProducts = products.take(40).toList();
-    });
+    if (search.isEmpty) return;
+    try {
+      final scope = await _checkoutScope;
+      final products = await DatabaseHelper.instance.searchCheckoutProducts(
+        scope,
+        search,
+      );
+      if (!mounted || revision != _productSearchRevision) return;
+      setState(() {
+        _isLoadingProducts = false;
+        _filteredProducts = products;
+      });
+    } catch (error, stack) {
+      AppLog.error('Search checkout products', error, stack);
+      if (!mounted || revision != _productSearchRevision) return;
+      setState(() {
+        _isLoadingProducts = false;
+        _productSearchFailed = true;
+      });
+    }
   }
 
   Future<void> _onDetect(BarcodeCapture capture) async {
@@ -765,7 +852,7 @@ class _ScanScreenState extends State<ScanScreen> {
     if (!fromManualSearch) _allowNextScanAfter(duration);
   }
 
-  Future<void> _submitExactCode(String raw) async {
+  Future<void> _submitExactCode(String raw, {bool exactOnly = false}) async {
     if (_isProcessing ||
         _recoveringCode ||
         _isSavingBill ||
@@ -775,7 +862,11 @@ class _ScanScreenState extends State<ScanScreen> {
     _scanCooldownTimer?.cancel();
     setState(() => _isProcessing = true);
     try {
-      await _handleScannedCode(raw, fromManualSearch: true);
+      await _handleScannedCode(
+        raw,
+        fromManualSearch: true,
+        exactOnly: exactOnly,
+      );
     } catch (error) {
       if (!mounted) return;
       final message = error is FormatException
@@ -790,6 +881,7 @@ class _ScanScreenState extends State<ScanScreen> {
   Future<void> _handleScannedCode(
     String raw, {
     bool fromManualSearch = false,
+    bool exactOnly = false,
   }) async {
     if (_pendingCheckoutBlocksEdit()) {
       _scheduleScanCooldown(fromManualSearch, _invalidScanCooldown);
@@ -819,17 +911,16 @@ class _ScanScreenState extends State<ScanScreen> {
         }
       });
       if (!mounted) return;
+      if (product.id case final id?) _cartProducts[id] = product;
       _addBillItem(item);
       HapticFeedback.mediumImpact();
       _scheduleScanCooldown(fromManualSearch, _scanCooldown);
       return;
     }
-    if (fromManualSearch) {
+    if (fromManualSearch && !exactOnly) {
       final trimmed = raw.trim();
-      final query = trimmed.toLowerCase();
-      final matches = query.isEmpty
-          ? const <Product>[]
-          : _matchingCatalogProducts(query);
+      final matches = await db.searchCheckoutProducts(scope, trimmed);
+      if (!mounted) return;
       if (matches.isNotEmpty) {
         _showCheckoutSnackBar(
           '${matches.length} products match "$trimmed". Choose one from the list.',
@@ -846,80 +937,110 @@ class _ScanScreenState extends State<ScanScreen> {
       _scheduleScanCooldown(fromManualSearch, _invalidScanCooldown);
       return;
     }
-    final canCreate =
-        DatabaseHelper.instance.isAdminMutationAllowed == null ||
-        DatabaseHelper.instance.isAdminMutationAllowed!();
-    if (!canCreate) {
-      _showCheckoutSnackBar(
-        'No product matches "$code". Only a shop owner or admin can add new products.',
-      );
+    if (!_canAddCustomLines) {
+      _showCheckoutSnackBar(context.l10n.billNoItemAccess);
       _scheduleScanCooldown(fromManualSearch, _invalidScanCooldown);
       return;
     }
-    if (_recoveringCode) return;
+    try {
+      await _openQuickBillItem(query: code, barcode: code);
+    } finally {
+      _scheduleScanCooldown(fromManualSearch, _scanCooldown);
+    }
+  }
+
+  Future<void> _openQuickBillItem({
+    String query = '',
+    String? barcode,
+    bool amountOnly = false,
+  }) async {
+    if (!_canAddCustomLines ||
+        _recoveringCode ||
+        _pendingCheckoutBlocksEdit()) {
+      return;
+    }
     _recoveringCode = true;
     try {
       await _flushCart();
+      final db = DatabaseHelper.instance;
+      final scope = await _checkoutScope;
+      final pricing = await db.getGlobalPricingSettings();
       if (!mounted) return;
-      final add = await showDialog<bool>(
+      final item = await showModalBottomSheet<BillItem>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('Item not found'),
-          content: Text(
-            'No item matches "$code". Add it without losing the current bill?',
-          ),
-          actions: [
-            TextButton(
-              key: const ValueKey('checkout-code-cancel'),
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Keep billing'),
-            ),
-            FilledButton(
-              key: const ValueKey('checkout-create-product'),
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Add item'),
-            ),
-          ],
+        isScrollControlled: true,
+        enableDrag: false,
+        isDismissible: false,
+        useSafeArea: true,
+        builder: (_) => _QuickBillItemSheet(
+          query: query,
+          barcode: barcode,
+          amountOnly: amountOnly,
+          gstRegistered: pricing.gstRegistered,
+          defaultGst: pricing.defaultGstPercent,
+          onSave: (input) async {
+            final current = await db.captureCheckoutScope();
+            if (!mounted ||
+                !_canAddCustomLines ||
+                current.shopId != scope.shopId ||
+                current.owner != scope.owner ||
+                current.deviceId != scope.deviceId) {
+              throw StateError(
+                'Checkout shop, account or permissions changed.',
+              );
+            }
+            if (input.saveToCatalog) {
+              final product = await db.insertProductForCheckout(
+                Product(
+                  name: input.name,
+                  sellingPrice: input.price,
+                  purchasePrice: input.cost,
+                  quantity: input.stock,
+                  trackStock: input.stock > 0,
+                  unit: input.unit,
+                  hsnCode: input.hsn,
+                  gstPercent: input.gstRate,
+                  barcode: input.barcode,
+                ),
+                scope,
+              );
+              if (product.id case final id?) _cartProducts[id] = product;
+              return _lineFor(product);
+            }
+            return BillItem(
+              uuid: const Uuid().v4(),
+              productName: input.name,
+              sellingPriceSnapshot: input.price,
+              costSnapshot: input.cost,
+              purchasePriceSnapshot: input.cost,
+              gstPercentSnapshot: input.gstRate,
+              taxMode: amountOnly ? Bill.taxModeInclusive : null,
+              hsnCodeSnapshot: input.hsn,
+              unit: input.unit,
+            );
+          },
         ),
       );
-      if (add != true || !mounted) return;
-      final saved = await showCheckoutQuickAdd(
-        context,
-        barcode: code,
-        scope: scope,
-      );
-      if (saved == null || !mounted) return;
-      final current = await db.productForCheckoutReturn(saved.uuid, scope);
-      if (!mounted) return;
-      if (current.trackStock && current.quantity <= 0) {
-        await _loadProducts();
-        if (!mounted) return;
-        _showCheckoutSnackBar(
-          'Item saved. Add stock before adding it to this bill.',
-        );
-        return;
-      }
-      final item = await _lineFor(current);
-      await db.productForCheckoutReturn(saved.uuid, scope);
-      if (!mounted) return;
+      if (item == null || !mounted || !_canAddCustomLines) return;
       _addBillItem(item);
+      if (barcode != null) _productSearchCtrl.clear();
       await _flushCart();
-      if (!mounted) return;
-      _productSearchCtrl.clear();
-      await _loadProducts();
+      if (mounted && _productSearchCtrl.text.isNotEmpty) _applyProductSearch();
+    } catch (error, stack) {
+      AppLog.error('Quick bill item', error, stack);
+      if (mounted) _showCheckoutSnackBar(context.l10n.billItemCreationError);
     } finally {
       _recoveringCode = false;
-      _scheduleScanCooldown(fromManualSearch, _scanCooldown);
     }
   }
 
   Future<void> _addProductToBill(Product product) async {
     final item = await _lineFor(product);
     if (!mounted) return;
+    FocusScope.of(context).unfocus();
+    if (product.id case final id?) _cartProducts[id] = product;
     _addBillItem(item);
     HapticFeedback.selectionClick();
-    // Ready for the next item: clear the search after an add.
-    if (_productSearchCtrl.text.isNotEmpty) _productSearchCtrl.clear();
   }
 
   BillItem _copyItemForNewBill(BillItem item) {
@@ -959,11 +1080,7 @@ class _ScanScreenState extends State<ScanScreen> {
     if (_pendingCheckoutBlocksEdit()) return;
     final existing = _items.indexWhere(
       (existingItem) =>
-          (item.productId != null &&
-              existingItem.productId == item.productId) ||
-          (item.productId == null &&
-              existingItem.productName.toLowerCase() ==
-                  item.productName.toLowerCase()),
+          item.productId != null && existingItem.productId == item.productId,
     );
     final quantity = existing < 0
         ? saleQuantityValue(item.quantity.toString())
@@ -993,12 +1110,8 @@ class _ScanScreenState extends State<ScanScreen> {
   double? _availableStockForItem(BillItem item) {
     final productId = item.productId;
     if (productId == null) return null;
-    for (final product in _allProducts) {
-      if (product.id == productId) {
-        return product.trackStock ? product.quantity : null;
-      }
-    }
-    return null;
+    final product = _cartProducts[productId];
+    return product != null && product.trackStock ? product.quantity : null;
   }
 
   /// Selling past the recorded stock is allowed (counts often lag the
@@ -1053,6 +1166,12 @@ class _ScanScreenState extends State<ScanScreen> {
     }
     _checkoutState = _checkoutCart!.state;
     if (_checkoutState['pending'] == null &&
+        !_canAddCustomLines &&
+        _items.any((item) => (item.productUuid ?? '').isEmpty)) {
+      if (mounted) _showCheckoutSnackBar(context.l10n.billCustomAdminOnly);
+      return;
+    }
+    if (_checkoutState['pending'] == null &&
         _items.any(
           (item) =>
               item.draftQuantityInput != null ||
@@ -1067,12 +1186,13 @@ class _ScanScreenState extends State<ScanScreen> {
       'preference_owner',
     );
     var shop = await DatabaseHelper.instance.getShopProfile();
-    final customers = await _checkoutCustomers();
     var settings = await DatabaseHelper.instance.getBillSettings();
     if (!mounted) return;
     final cartItems = List<BillItem>.of(_items);
     if (_checkoutState['pending'] == null &&
         _checkoutState['raw'] is Map &&
+        (_checkoutState['reviewed_context'] != null ||
+            _checkoutState['reviewed_items'] != null) &&
         (jsonEncode(_checkoutState['reviewed_context']) !=
                 jsonEncode(baseline.toLocalMap()) ||
             _checkoutState['reviewed_items'] !=
@@ -1163,6 +1283,14 @@ class _ScanScreenState extends State<ScanScreen> {
       }
     }
     Future<({int id, BillTotals totals})> save(_BillDraft draft) async {
+      if (!_canAddCustomLines &&
+          cartItems.any((item) => (item.productUuid ?? '').isEmpty)) {
+        throw StateError(
+          mounted
+              ? context.l10n.billCustomAdminOnly
+              : 'Only owners and admins can bill custom items.',
+        );
+      }
       if (_isSavingBill) throw StateError('Checkout save already in progress.');
       if (mounted) setState(() => _isSavingBill = true);
       try {
@@ -1328,6 +1456,7 @@ class _ScanScreenState extends State<ScanScreen> {
               int id,
               BillTotals totals,
               InvoiceOptions? invoiceOptions,
+              bool startNew,
             })
           >(
             context: context,
@@ -1340,7 +1469,7 @@ class _ScanScreenState extends State<ScanScreen> {
               borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
             builder: (_) => _BillCheckoutSheet(
-              customers: customers,
+              items: cartItems,
               initialState: _checkoutState,
               onRawChanged: (raw) => _persistCheckoutState({
                 ..._checkoutState,
@@ -1386,7 +1515,6 @@ class _ScanScreenState extends State<ScanScreen> {
               defaultRoundOffMode: settings.roundOffMode,
               defaultRoundOffIncrement: settings.roundOffIncrement,
               maxFixedDiscount: maxFixedDiscount,
-              itemCount: _itemCount,
               canBackdate:
                   DatabaseHelper.instance.isAdminMutationAllowed == null ||
                   DatabaseHelper.instance.isAdminMutationAllowed!(),
@@ -1415,8 +1543,15 @@ class _ScanScreenState extends State<ScanScreen> {
       _checkoutState = const {};
       _pendingParty = null;
       _savedDraft = HeldBill.encodeItems(const []);
+      _cartProducts.clear();
       _duplicateConsumed = true;
       setState(() => _items.clear());
+      _productSearchCtrl.clear();
+      unawaited(_refreshInvoiceNumber());
+      if (completed.startNew) {
+        _showCheckoutSnackBar(context.l10n.billSaveAnotherSuccess);
+        return;
+      }
       final startNewBill = await _showBillCreatedDialog(
         billId: saved.id,
         customerName: draft.customerName.trim().isEmpty
@@ -1432,11 +1567,11 @@ class _ScanScreenState extends State<ScanScreen> {
       if (!mounted) return;
       if (startNewBill) {
         _duplicateConsumed = true;
-        _loadProducts(); // stock changed
+        _applyProductSearch();
       } else if (Navigator.canPop(context)) {
         Navigator.pop(context);
       } else {
-        _loadProducts();
+        _applyProductSearch();
       }
     } catch (e) {
       if (!mounted) return;
@@ -1697,91 +1832,139 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   Widget _buildManualPanel(double height) {
-    return Container(
+    final query = _productSearchCtrl.text.trim();
+    final l10n = context.l10n;
+    final cartByProduct = {
+      for (var index = 0; index < _items.length; index++)
+        ?_items[index].productId: index,
+    };
+    return SizedBox(
       height: height,
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceOf(context),
-        borderRadius: AppRadius.lgRadius,
-        border: Border.all(color: AppColors.borderOf(context)),
-      ),
-      child: Column(
-        children: [
-          TextField(
-            key: const ValueKey('checkout-product-search'),
-            controller: _productSearchCtrl,
-            onSubmitted: _submitExactCode,
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              labelText: context.l10n.searchProducts,
-              prefixIcon: Icon(Icons.search_rounded),
-            ),
-          ),
-          if (checkoutBarcodeCandidate(_productSearchCtrl.text) != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                key: const ValueKey('checkout-use-exact-code'),
-                onPressed: _isProcessing || _recoveringCode
-                    ? null
-                    : () => _submitExactCode(_productSearchCtrl.text),
-                icon: const Icon(Icons.qr_code_scanner_rounded),
-                label: const Text('Use exact code'),
-              ),
-            ),
-          if (_productSearchCtrl.text.isEmpty && _saleCounts.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  context.l10n.frequentlySold,
-                  style: AppText.caption,
+      child: AppCard(
+        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: TextField(
+                key: const ValueKey('checkout-product-search'),
+                controller: _productSearchCtrl,
+                autofocus: widget.focusSearchOnOpen,
+                onSubmitted: _submitExactCode,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  labelText: l10n.searchProducts,
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: checkoutBarcodeCandidate(query) == null
+                      ? null
+                      : IconButton(
+                          key: const ValueKey('checkout-use-exact-code'),
+                          tooltip: l10n.billUseExactCode,
+                          onPressed: _isProcessing || _recoveringCode
+                              ? null
+                              : () => _submitExactCode(query, exactOnly: true),
+                          icon: const Icon(Icons.qr_code_scanner_rounded),
+                        ),
                 ),
               ),
             ),
-          const SizedBox(height: AppSpacing.sm),
-          Expanded(
-            child: _isLoadingProducts
-                ? const Center(child: CircularProgressIndicator())
-                : _allProducts.isEmpty
-                ? _ManualEmptyState(
-                    icon: Icons.inventory_2_outlined,
-                    message: context.l10n.addProductsFirst,
-                  )
-                : _filteredProducts.isEmpty
-                ? _ManualEmptyState(
-                    icon: Icons.search_off_rounded,
-                    message: context.l10n.noMatchingProducts,
-                  )
-                : ListView.separated(
-                    itemCount: _filteredProducts.length,
-                    separatorBuilder: (_, index) => const SizedBox(height: 8),
-                    itemBuilder: (_, index) {
-                      final product = _filteredProducts[index];
-                      return _ManualProductTile(
-                        product: product,
-                        onAdd: () => _addProductToBill(product),
-                      );
-                    },
+            if (query.isEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: Text(l10n.searchBillItemHint, style: AppText.caption),
+                ),
+              )
+            else ...[
+              if (_canAddCustomLines)
+                SliverToBoxAdapter(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      key: const ValueKey('checkout-quick-item'),
+                      onPressed: () => _openQuickBillItem(query: query),
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text(l10n.billAddItemQuery(query)),
+                    ),
                   ),
-          ),
-        ],
+                ),
+              if (_isLoadingProducts)
+                const SliverToBoxAdapter(child: LinearProgressIndicator())
+              else if (_filteredProducts.isEmpty)
+                SliverToBoxAdapter(
+                  child: _ManualEmptyState(
+                    icon: Icons.search_off_rounded,
+                    message: _productSearchFailed
+                        ? l10n.billSearchFailed
+                        : l10n.noMatchingProducts,
+                  ),
+                )
+              else
+                SliverList.separated(
+                  itemCount: _filteredProducts.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpacing.sm),
+                  itemBuilder: (_, index) {
+                    final product = _filteredProducts[index];
+                    final cartIndex = cartByProduct[product.id];
+                    return _ManualProductTile(
+                      product: product,
+                      onAdd: () => _addProductToBill(product),
+                      item: cartIndex == null ? null : _items[cartIndex],
+                      onAdjust: cartIndex == null
+                          ? null
+                          : (delta) => _updateQty(cartIndex, delta),
+                      onQuantity: cartIndex == null
+                          ? null
+                          : (value) => _setQty(cartIndex, value),
+                      enabled: _checkoutState['pending'] == null,
+                    );
+                  },
+                ),
+            ],
+          ],
+        ),
       ),
     );
   }
 
-  String _entryHintText() {
-    if (_entryMode == BillingEntryMode.scan) {
-      return _items.isEmpty
-          ? context.l10n.pointCamera
-          : '${_items.length} item${_items.length != 1 ? 's' : ''} added';
-    }
-    if (_items.isNotEmpty) {
-      return context.l10n.itemsInBill(_items.length);
-    }
-    return 'Search by item name, code, category or supplier';
+  Widget _buildInvoiceSummary() {
+    final l10n = context.l10n;
+    final date = _billDate;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        0,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              [
+                ?_invoiceNumber,
+                if (date == null || DateUtils.isSameDay(date, DateTime.now()))
+                  l10n.billToday
+                else
+                  DateFormat.yMMMd(
+                    Localizations.localeOf(context).toLanguageTag(),
+                  ).format(date),
+              ].join(' · '),
+              key: const ValueKey('checkout-invoice-preview'),
+              style: AppText.caption.copyWith(color: Colors.white),
+            ),
+          ),
+          if (_canAddCustomLines)
+            TextButton(
+              key: const ValueKey('checkout-invoice-date-edit'),
+              onPressed: _editBillDate,
+              style: TextButton.styleFrom(foregroundColor: Colors.white),
+              child: Text(l10n.billEdit),
+            ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -1827,9 +2010,9 @@ class _ScanScreenState extends State<ScanScreen> {
           title: Text(
             _effectiveDuplicateFromBill != null
                 ? context.l10n.duplicateBill
-                : _entryMode == BillingEntryMode.scan
-                ? 'Scan & Bill'
-                : context.l10n.manualBill,
+                : context.l10n.createBillInvoice,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
           backgroundColor: headerSurface,
           foregroundColor: Colors.white,
@@ -1843,7 +2026,7 @@ class _ScanScreenState extends State<ScanScreen> {
                   title: context.l10n.addItems,
                   points: [
                     'Scan mode reads Storely product labels and barcode values.',
-                    'Manual mode lets you search by product name, code, category, or supplier.',
+                    context.l10n.billItemSearchHelp,
                     'Use quantity controls on each bill row before completing the bill.',
                   ],
                 ),
@@ -1896,6 +2079,7 @@ class _ScanScreenState extends State<ScanScreen> {
         ),
         body: Column(
           children: [
+            _buildInvoiceSummary(),
             _PartyBar(
               name: _partyFields['name']?.toString() ?? '',
               phone: _partyFields['phone']?.toString() ?? '',
@@ -1904,29 +2088,27 @@ class _ScanScreenState extends State<ScanScreen> {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final compact = constraints.maxHeight < 520;
-                  final panelHeight = (constraints.maxHeight * 0.42).clamp(
-                    180.0,
-                    280.0,
-                  );
+                  final keyboardOpen =
+                      MediaQuery.viewInsetsOf(context).bottom > 0;
+                  final resultHeight = keyboardOpen
+                      ? constraints.maxHeight - 72
+                      : constraints.maxHeight * 0.58;
+                  final searching = _productSearchCtrl.text.trim().isNotEmpty;
+                  final panelHeight = resultHeight
+                      .clamp(
+                        0.0,
+                        _entryMode == BillingEntryMode.manual && !searching
+                            ? 108.0
+                            : 320.0,
+                      )
+                      .toDouble();
 
                   return Column(
                     children: [
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       _buildModeSelector(),
                       _buildEntryPanel(panelHeight),
-                      if (!compact) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          _entryHintText(),
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.6),
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                      ] else
-                        const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       Expanded(child: _buildBillItemsPanel()),
                     ],
                   );
@@ -1959,28 +2141,15 @@ class _ScanScreenState extends State<ScanScreen> {
                     ),
                     child: Row(
                       children: [
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.l10n.total,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.7),
-                                fontSize: 12,
-                              ),
+                        Expanded(
+                          child: Text(
+                            '${context.l10n.billFooterItemCount(_items.length)} · ${rupees(_subtotal)}',
+                            style: AppText.subtitle.copyWith(
+                              color: Colors.white,
                             ),
-                            Text(
-                              rupees(_subtotal),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 24,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: AppSpacing.sm),
                         TestKeys.tag(
                           TestKeys.scanBillBtn,
                           FilledButton.icon(
@@ -2071,35 +2240,41 @@ class _ScanScreenState extends State<ScanScreen> {
     if (_pendingCheckoutBlocksEdit()) return;
     final item = _items[index];
     final customerPrice = await _customerPriceFor(item);
+    final db = DatabaseHelper.instance;
+    final settings = await db.getBillSettings();
+    final shop = await db.getShopProfile();
     if (!mounted) return;
-    final result =
-        await showModalBottomSheet<
-          ({String mode, double value, String? taxMode, double? customerPrice})
-        >(
-          context: context,
-          isScrollControlled: true,
-          useSafeArea: true,
-          backgroundColor: AppColors.surfaceOf(context),
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          builder: (_) => _LineControlsSheet(
-            productName: item.productName,
-            lineSubtotal: item.subtotal,
-            initialMode: item.discountMode,
-            initialValue: item.discountValue,
-            initialTaxMode: item.taxMode,
-            customerPrice: customerPrice,
-          ),
-        );
-    if (result == null || !mounted) return;
-    setState(() {
-      item.discountMode = result.mode;
-      item.discountValue = result.value;
-      item.taxMode = result.taxMode;
-    });
+    final billTaxMode =
+        _partyFields['taxMode']?.toString() ?? settings.defaultTaxMode;
+    final shopState = _stateCodeFromGstin(shop?.gstin);
+    final partyState =
+        _cleanStateCode(_partyFields['state']?.toString()) ??
+        _stateCodeFromGstin(_partyFields['gstin']?.toString());
+    final result = await showModalBottomSheet<_LineChanges>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => _LineControlsSheet(
+        item: item,
+        billTaxMode: billTaxMode,
+        gstRegistered: shop?.gstRegistered ?? false,
+        interState:
+            shopState != null && partyState != null && shopState != partyState,
+        customerPrice: customerPrice,
+      ),
+    );
+    if (result == null || !mounted || _pendingCheckoutBlocksEdit()) return;
+    final currentIndex = _items.indexOf(item);
+    if (currentIndex < 0) return;
+    final edited = result.applyTo(item);
+    final available = _availableStockForItem(edited);
+    if (available != null && exceedsStock(edited.quantity, available)) {
+      _showStockLimitMessage(edited.productName, available);
+    }
+    setState(() => _items[currentIndex] = edited);
     if (customerPrice != null && result.customerPrice != customerPrice.price) {
-      await _saveCustomerPrice(item, result.customerPrice);
+      await _saveCustomerPrice(edited, result.customerPrice);
     }
   }
 
@@ -2108,9 +2283,7 @@ class _ScanScreenState extends State<ScanScreen> {
   Future<({String customer, double? price, double regularPrice})?>
   _customerPriceFor(BillItem item) async {
     final partyId = _partyId;
-    final product = _allProducts
-        .where((p) => p.id == item.productId)
-        .firstOrNull;
+    final product = _cartProducts[item.productId];
     if (partyId == null ||
         product == null ||
         !(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true) ||
@@ -2174,20 +2347,20 @@ class _ScanScreenState extends State<ScanScreen> {
       ),
       child: _items.isEmpty
           ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.qr_code_scanner,
-                    size: 48,
-                    color: AppColors.textMuted.withValues(alpha: 0.3),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    context.l10n.noItemsYet,
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 14),
-                  ),
-                ],
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(context.l10n.noItemsYet, style: AppText.body),
+                    if (_canAddCustomLines)
+                      TextButton.icon(
+                        key: const ValueKey('checkout-amount'),
+                        onPressed: () => _openQuickBillItem(amountOnly: true),
+                        icon: const Icon(Icons.payments_outlined),
+                        label: Text(context.l10n.enterBillAmount),
+                      ),
+                  ],
+                ),
               ),
             )
           : Column(
@@ -2320,7 +2493,7 @@ class _ScanScreenState extends State<ScanScreen> {
                             ),
                             IconButton(
                               key: ValueKey('cart-item-edit-$i'),
-                              tooltip: 'Line discount & tax',
+                              tooltip: context.l10n.billEdit,
                               onPressed: _checkoutState['pending'] == null
                                   ? () => _showLineControlsSheet(i)
                                   : null,
@@ -2351,23 +2524,52 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 }
 
-class _LineControlsSheet extends StatefulWidget {
-  final String productName;
-  final double lineSubtotal;
-  final String initialMode;
-  final double initialValue;
-  final String? initialTaxMode;
+class _LineChanges {
+  final double price;
+  final double quantity;
+  final String? unit;
+  final double? gstRate;
+  final String discountMode;
+  final double discount;
+  final String? taxMode;
+  final double? customerPrice;
 
-  /// Offered when a customer is picked and party-wise prices are on.
+  const _LineChanges({
+    required this.price,
+    required this.quantity,
+    required this.unit,
+    required this.gstRate,
+    required this.discountMode,
+    required this.discount,
+    required this.taxMode,
+    required this.customerPrice,
+  });
+
+  BillItem applyTo(BillItem item) => BillItem.fromMap({
+    ...item.toMap(item.billId ?? 0),
+    'selling_price_snapshot': price,
+    'quantity': quantity,
+    'unit_name': unit,
+    'gst_percent_snapshot': gstRate,
+    'discount_mode': discountMode,
+    'discount_value': discount,
+    'tax_mode': taxMode,
+  });
+}
+
+class _LineControlsSheet extends StatefulWidget {
+  final BillItem item;
+  final String billTaxMode;
+  final bool gstRegistered;
+  final bool interState;
   final ({String customer, double? price, double regularPrice})? customerPrice;
 
   const _LineControlsSheet({
-    required this.productName,
-    required this.lineSubtotal,
-    required this.initialMode,
-    required this.initialValue,
-    required this.initialTaxMode,
-    this.customerPrice,
+    required this.item,
+    required this.billTaxMode,
+    required this.gstRegistered,
+    required this.interState,
+    required this.customerPrice,
   });
 
   @override
@@ -2375,197 +2577,282 @@ class _LineControlsSheet extends StatefulWidget {
 }
 
 class _LineControlsSheetState extends State<_LineControlsSheet> {
-  late String _mode;
-  String? _taxMode;
-  late final TextEditingController _valueCtrl;
-  late final TextEditingController _priceCtrl;
-  String? _errorText;
-  String? _priceError;
-
-  @override
-  void initState() {
-    super.initState();
-    _mode = widget.initialMode;
-    _taxMode = widget.initialTaxMode;
-    _valueCtrl = TextEditingController(
-      text: widget.initialValue > 0
-          ? widget.initialValue
-                .toStringAsFixed(2)
-                .replaceFirst(RegExp(r'\.?0+$'), '')
-          : '',
-    );
-    final price = widget.customerPrice?.price;
-    _priceCtrl = TextEditingController(
-      text: price == null ? '' : _plainAmount(price),
-    );
-  }
+  late String _discountMode = widget.item.discountMode;
+  late String? _taxMode = widget.item.taxMode;
+  late double? _gstRate = widget.item.gstPercentSnapshot;
+  late final _price = TextEditingController(
+    text: _plainAmount(widget.item.sellingPriceSnapshot, decimals: 4),
+  );
+  late final _quantity = TextEditingController(
+    text:
+        widget.item.draftQuantityInput ??
+        _formatQuantityInput(widget.item.quantity),
+  );
+  late final _unit = TextEditingController(text: widget.item.unit);
+  late final _discount = TextEditingController(
+    text: widget.item.discountValue > 0
+        ? _plainAmount(widget.item.discountValue)
+        : '',
+  );
+  late final _partyPrice = TextEditingController(
+    text: widget.customerPrice?.price == null
+        ? ''
+        : _plainAmount(widget.customerPrice!.price!),
+  );
+  bool _invalid = false;
 
   @override
   void dispose() {
-    _valueCtrl.dispose();
-    _priceCtrl.dispose();
+    for (final controller in [
+      _price,
+      _quantity,
+      _unit,
+      _discount,
+      _partyPrice,
+    ]) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
+  _LineChanges? _input() {
+    final price = double.tryParse(_price.text);
+    final quantity = saleQuantityValue(_quantity.text);
+    final discount = _discount.text.isEmpty
+        ? 0.0
+        : double.tryParse(_discount.text);
+    final partyPrice = double.tryParse(_partyPrice.text);
+    if (price == null ||
+        !price.isFinite ||
+        price > 999999999 ||
+        quantity == null ||
+        discount == null ||
+        !discount.isFinite ||
+        (_partyPrice.text.isNotEmpty &&
+            (partyPrice == null ||
+                !partyPrice.isFinite ||
+                partyPrice > 999999999))) {
+      return null;
+    }
+    final unit = _unit.text.trim();
+    final result = _LineChanges(
+      price: price,
+      quantity: quantity,
+      unit: unit.isEmpty ? null : unit,
+      gstRate: _gstRate,
+      discountMode: _discountMode,
+      discount: discount,
+      taxMode: _taxMode,
+      customerPrice: partyPrice,
+    );
+    final limit = _discountMode == Bill.discountModePercent
+        ? 100
+        : result.applyTo(widget.item).subtotal;
+    return discount <= limit + 1e-6 ? result : null;
+  }
+
+  void _update(String value) => setState(() => _invalid = false);
+
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final l10n = context.l10n;
+    final input = _input();
+    final preview = input == null
+        ? null
+        : BillTotals.forCart(
+            [input.applyTo(widget.item)],
+            taxMode: widget.billTaxMode,
+            gstRegistered: widget.gstRegistered,
+            interState: widget.interState,
+            roundOffMode: Bill.roundOffNone,
+          );
+    final rates = {...billEntryGstRates, ?_gstRate}.toList()..sort();
+
     return SingleChildScrollView(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(20, 20, 20, bottomInset + 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.productName,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const ValueKey('line-discount-value'),
-                    controller: _valueCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    inputFormatters: [
-                      TextInputFormatter.withFunction((oldValue, newValue) {
-                        return RegExp(
-                              r'^\d*\.?\d{0,2}$',
-                            ).hasMatch(newValue.text)
-                            ? newValue
-                            : oldValue;
-                      }),
-                    ],
-                    decoration: InputDecoration(
-                      labelText: _mode == Bill.discountModePercent
-                          ? 'Line discount (%)'
-                          : 'Line discount (₹)',
-                      prefixText: _mode == Bill.discountModeAmount
-                          ? '₹ '
-                          : null,
-                      suffixText: _mode == Bill.discountModePercent
-                          ? '%'
-                          : null,
-                      errorText: _errorText,
-                    ),
-                    onChanged: (_) => setState(() => _errorText = null),
-                  ),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(widget.item.productName, style: AppText.title),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: _numericField(
+                  'line-unit-price',
+                  _price,
+                  l10n.billUnitPrice,
+                  decimals: 4,
                 ),
-                const SizedBox(width: 8),
-                SegmentedButton<String>(
-                  key: const ValueKey('line-discount-mode'),
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(
-                      value: Bill.discountModePercent,
-                      label: Text('%'),
-                    ),
-                    ButtonSegment(
-                      value: Bill.discountModeAmount,
-                      label: Text('₹'),
-                    ),
-                  ],
-                  selected: {_mode},
-                  onSelectionChanged: (sel) => setState(() {
-                    _mode = sel.first;
-                    _errorText = null;
-                  }),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Text('Line tax mode', style: AppText.caption),
-            const SizedBox(height: 6),
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<String>(
-                key: const ValueKey('line-tax-mode'),
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: 'default', label: Text('Bill default')),
-                  ButtonSegment(
-                    value: Bill.taxModeInclusive,
-                    label: Text('Incl.'),
-                  ),
-                  ButtonSegment(
-                    value: Bill.taxModeExclusive,
-                    label: Text('Excl.'),
-                  ),
-                ],
-                selected: {_taxMode ?? 'default'},
-                onSelectionChanged: (sel) => setState(() {
-                  _taxMode = sel.first == 'default' ? null : sel.first;
-                }),
               ),
-            ),
-            if (widget.customerPrice case final customer?) ...[
-              const SizedBox(height: 14),
-              TextField(
-                key: const ValueKey('line-customer-price'),
-                controller: _priceCtrl,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _numericField(
+                  'line-quantity',
+                  _quantity,
+                  l10n.billQuantity,
+                  decimals: 3,
                 ),
-                decoration: InputDecoration(
-                  labelText: 'Price for ${customer.customer}',
-                  prefixText: '₹ ',
-                  helperText:
-                      'Normal price ${rupees(customer.regularPrice)}. '
-                      'Leave empty to use it.',
-                  errorText: _priceError,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('line-unit'),
+                  controller: _unit,
+                  maxLength: 30,
+                  decoration: InputDecoration(
+                    labelText: l10n.billUnit,
+                    counterText: '',
+                  ),
+                  onChanged: _update,
                 ),
-                onChanged: (_) => setState(() => _priceError = null),
               ),
             ],
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                key: const ValueKey('line-controls-apply'),
-                onPressed: () {
-                  final priceText = _priceCtrl.text.trim();
-                  final customerPrice = priceText.isEmpty
-                      ? null
-                      : double.tryParse(priceText);
-                  if (priceText.isNotEmpty &&
-                      (customerPrice == null || customerPrice < 0)) {
-                    setState(() => _priceError = 'Enter a valid price');
-                    return;
-                  }
-                  final parsed = double.tryParse(_valueCtrl.text.trim()) ?? 0;
-                  if (_mode == Bill.discountModePercent && parsed > 100) {
-                    setState(() => _errorText = 'Percent must be 0 to 100');
-                    return;
-                  }
-                  if (_mode == Bill.discountModeAmount &&
-                      parsed > widget.lineSubtotal + 1e-6) {
-                    setState(() => _errorText = 'Cannot exceed line subtotal');
-                    return;
-                  }
-                  Navigator.pop(context, (
-                    mode: _mode,
-                    value: parsed,
-                    taxMode: _taxMode,
-                    customerPrice: widget.customerPrice == null
-                        ? null
-                        : customerPrice,
-                  ));
-                },
-                child: const Text('Apply'),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: _numericField(
+                  'line-discount-value',
+                  _discount,
+                  l10n.billFeeDiscount,
+                ),
               ),
+              const SizedBox(width: AppSpacing.sm),
+              SegmentedButton<String>(
+                key: const ValueKey('line-discount-mode'),
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(
+                    value: Bill.discountModePercent,
+                    label: Text('%'),
+                  ),
+                  ButtonSegment(
+                    value: Bill.discountModeAmount,
+                    label: Text('₹'),
+                  ),
+                ],
+                selected: {_discountMode},
+                onSelectionChanged: (selected) => setState(() {
+                  _discountMode = selected.single;
+                  _invalid = false;
+                }),
+              ),
+            ],
+          ),
+          if (widget.gstRegistered &&
+              widget.item.taxTypeSnapshot == TaxType.taxable) ...[
+            const SizedBox(height: AppSpacing.sm),
+            DropdownButtonFormField<double>(
+              key: const ValueKey('line-gst-rate'),
+              initialValue: _gstRate ?? 0,
+              decoration: InputDecoration(labelText: l10n.billGstRate),
+              items: [
+                for (final rate in rates)
+                  DropdownMenuItem(
+                    value: rate,
+                    child: Text('${_plainAmount(rate)}%'),
+                  ),
+              ],
+              onChanged: (rate) => setState(() => _gstRate = rate),
             ),
           ],
-        ),
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.billPriceMode, style: AppText.caption),
+          SegmentedButton<String>(
+            key: const ValueKey('line-tax-mode'),
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: 'default',
+                label: Text(l10n.billLineTaxDefault),
+              ),
+              ButtonSegment(
+                value: Bill.taxModeInclusive,
+                label: Text(l10n.billLineInclusive),
+              ),
+              ButtonSegment(
+                value: Bill.taxModeExclusive,
+                label: Text(l10n.billLineExclusive),
+              ),
+            ],
+            selected: {_taxMode ?? 'default'},
+            onSelectionChanged: (selected) => setState(() {
+              _taxMode = selected.single == 'default' ? null : selected.single;
+            }),
+          ),
+          if (widget.customerPrice case final customer?) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _numericField(
+              'line-customer-price',
+              _partyPrice,
+              l10n.billLineCustomerPrice(customer.customer),
+              hint: l10n.billLineRegularPrice(rupees(customer.regularPrice)),
+            ),
+          ],
+          if (preview != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _BillSummaryRow(
+              label: l10n.subtotal,
+              value: rupees(preview.subtotal),
+            ),
+            if (preview.discountAmount > 0)
+              _BillSummaryRow(
+                label: l10n.billFeeDiscount,
+                value: '- ${rupees(preview.discountAmount)}',
+              ),
+            if (preview.gstAmount > 0)
+              _BillSummaryRow(
+                label: l10n.billGstTaxPreview,
+                value: rupees(preview.gstAmount),
+              ),
+            _BillSummaryRow(
+              label: l10n.total,
+              value: rupees(preview.grandTotal),
+              isTotal: true,
+            ),
+          ],
+          if (_invalid) _CheckoutError(message: l10n.billCheckoutInvalidItem),
+          const SizedBox(height: AppSpacing.sm),
+          FilledButton(
+            key: const ValueKey('line-controls-apply'),
+            onPressed: () {
+              if (input == null) {
+                setState(() => _invalid = true);
+                return;
+              }
+              Navigator.pop(context, input);
+            },
+            child: Text(l10n.billApply),
+          ),
+        ],
       ),
     );
   }
+
+  Widget _numericField(
+    String key,
+    TextEditingController controller,
+    String label, {
+    int decimals = 2,
+    String? hint,
+  }) => TextField(
+    key: ValueKey(key),
+    controller: controller,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    inputFormatters: [_BillDecimalInput(decimals)],
+    decoration: InputDecoration(labelText: label, helperText: hint),
+    onChanged: _update,
+  );
 }
 
-/// [value] for an input field: no trailing zeros, at most two decimals.
-String _plainAmount(double value) =>
-    value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+/// [value] for an input field without trailing zeroes.
+String _plainAmount(double value, {int decimals = 2}) =>
+    value.toStringAsFixed(decimals).replaceFirst(RegExp(r'\.?0+$'), '');

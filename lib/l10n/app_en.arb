@@ -135,8 +135,9 @@
     }
   },
   "search": "Search",
-  "frequentlySold": "Frequently sold first",
-  "manualBill": "Manual Bill",
+  "createBillInvoice": "Create Bill / Invoice",
+  "billEntryCreated": "Use Create Bill / Invoice to search or scan item labels.",
+  "billItemSearchHelp": "Search by item name, code, barcode, HSN, or category.",
   "duplicateBill": "Duplicate Bill",
   "clear": "Clear",
   "total": "Total",
@@ -144,7 +145,7 @@
   "keepBilling": "Keep Billing",
   "noItemsYet": "No items added yet",
   "itemAdded": "Item added!",
-  "addProductsFirst": "Add items before manual billing",
+  "addProductsFirst": "Add items first",
   "noMatchingProducts": "No matching items",
   "pointCamera": "Point camera at item QR code",
   "heldBills": "Held bills",
@@ -383,6 +384,482 @@
   "@prPrintingTo": {
     "placeholders": {
       "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeLoadFailed": "Could not load Home",
+  "homeSearchLoadFailed": "Could not load search",
+  "billsLoadFailed": "Could not load bills",
+  "billDetailLoadFailed": "Could not load bill details",
+  "genericLoadFailed": "Could not load this",
+  "tryAgainMessage": "Your data is safe. Please try again.",
+  "retry": "Retry",
+  "details": "Details",
+  "close": "Close",
+  "actionFailed": "Something went wrong. Please try again.",
+  "loadMore": "Load more",
+  "noMatchingBills": "No bills match your search",
+  "noCancelledBills": "No cancelled bills",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "unpaidBillsSummary": "Unpaid bills summary",
+  "pendingBillsCount": "{count, plural, =1{1 pending bill} other{{count} pending bills}}",
+  "@pendingBillsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueByCustomer": "Due by customer",
+  "payments": "Payments",
+  "paymentMethod": "Payment method",
+  "cardPayment": "Card",
+  "creditPayment": "Credit",
+  "mixedPayment": "Mixed payment",
+  "bankPayment": "Bank transfer",
+  "howWasBillPaid": "How was this bill paid?",
+  "markUnpaidQuestion": "Mark as unpaid?",
+  "markUnpaidWarning": "This removes all recorded payments on this bill ({amount}). Use this to correct a mistake.",
+  "@markUnpaidWarning": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "keepPaid": "Keep paid",
+  "transactionId": "Transaction ID",
+  "billPrintFailed": "Printing failed. Try again.",
+  "billCancelledOn": "Cancelled {date}",
+  "@billCancelledOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billCancelReason": "Reason: {reason}",
+  "@billCancelReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelBill": "Cancel bill",
+  "cancelBillQuestion": "Cancel {billNumber}? Stock and customer ledger will be reversed.",
+  "@cancelBillQuestion": {
+    "placeholders": {
+      "billNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "keepBill": "Keep bill",
+  "cancelReasonLabel": "Reason",
+  "correctionRequired": "Correction required",
+  "againstInvoice": "Against {billNumber}",
+  "@againstInvoice": {
+    "placeholders": {
+      "billNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "creditNoteIssued": "Credit note {billNumber} issued",
+  "@creditNoteIssued": {
+    "placeholders": {
+      "billNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "buyerDetailsUpdated": "Buyer details updated",
+  "whatsappOpenFailed": "Unable to open WhatsApp",
+  "cessAmount": "Cess",
+  "skip": "Skip",
+  "editBuyerDetails": "Edit buyer details",
+  "editBuyerDetailsHint": "Only buyer details can be changed. Items, amounts, and GST stay locked.",
+  "billNotesOptional": "Notes (optional)",
+  "storeShopProfile": "Shop Profile",
+  "storeShop": "Shop",
+  "storeNoShopName": "No shop name",
+  "storeEditShop": "Edit shop profile",
+  "storeEditShopRestricted": "Only admin or owner can edit",
+  "storeRoleOwner": "Owner",
+  "storeRoleAdmin": "Admin",
+  "storeRoleStaff": "Staff",
+  "storeGstRegular": "Regular",
+  "storeGstComposition": "Composition",
+  "storeGstUnregistered": "Not registered",
+  "storeGstRegularStatus": "GST registered",
+  "storeGstCompositionStatus": "Composition scheme",
+  "storeGstUnregisteredStatus": "Not GST registered",
+  "storeGstRegularHint": "Bills are TAX INVOICES with CGST/SGST or IGST",
+  "storeGstCompositionHint": "Bills are BILLS OF SUPPLY with no tax. Purchase GST is included in cost",
+  "storeGstUnregisteredHint": "Bills show no GST. Purchase GST is included in cost",
+  "storeGstinRequired": "Add a GSTIN to mark the shop as GST registered",
+  "storeGstinFirst": "Add a GSTIN above first",
+  "storeInvalidEmail": "Invalid email",
+  "storeSaveShop": "Save Shop",
+  "storeBilling": "Billing",
+  "storeTaxPricing": "Tax & pricing",
+  "storeTaxPricingHint": "GST, tax mode and pricing defaults",
+  "storeCatalog": "Catalog",
+  "storeCategories": "Categories",
+  "storeCategoryName": "Category Name",
+  "storeAddCategory": "Add Category",
+  "storeUpdateCategory": "Update Category",
+  "storeNoCategories": "No categories yet",
+  "storeDeleteCategory": "Delete Category",
+  "storeDeleteCategoryQuestion": "Remove “{name}”? Items in this category will be unassigned.",
+  "@storeDeleteCategoryQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storePurchases": "Purchases",
+  "storePurchasesHint": "Purchase bills, returns & stock-in",
+  "storeLowStock": "Low-stock alert",
+  "storeLowStockHint": "Show stock at {threshold} or below",
+  "@storeLowStockHint": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "storeMinimumStock": "Minimum Stock",
+  "storeStockUnits": "units",
+  "storeInvalidThreshold": "Enter a value from 0 to 999999999 with up to 4 decimal places",
+  "storeDataSecurity": "Data & security",
+  "storeAudit": "Activity & audit",
+  "storeAuditHint": "Bills, product edits, and stock changes",
+  "storeBackup": "Backup & restore",
+  "storeBackupHint": "Save all data to one file",
+  "storeAppSettings": "App Settings",
+  "storeAppearanceLanguage": "Appearance & language",
+  "storeSecurity": "Security",
+  "storeAppSettingsHint": "Theme: {theme} • Lock: {lock} • {language}",
+  "@storeAppSettingsHint": {
+    "placeholders": {
+      "theme": {
+        "type": "String"
+      },
+      "lock": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "storeTheme": "Theme",
+  "storeThemeHint": "Use system, light, or dark mode.",
+  "storeThemeSystem": "System",
+  "storeThemeLight": "Light",
+  "storeThemeDark": "Dark",
+  "storeLanguageAuto": "Auto",
+  "storePhoneLanguage": "Phone language",
+  "storeLock": "App Lock",
+  "storeLockOn": "On",
+  "storeLockOff": "Off",
+  "storeLockActiveHint": "Fingerprint or device lock is required.",
+  "storeLockInactiveHint": "Use fingerprint, PIN, pattern, or passcode.",
+  "storeLockSetup": "Set a device PIN, pattern, password, or biometric first.",
+  "storeLockEnable": "Confirm your device lock to enable Storely App Lock",
+  "storeLockDisable": "Confirm your device lock to turn off Storely App Lock",
+  "storeLockVerifyFailed": "Unable to verify the device lock. Try again.",
+  "storeAccount": "Account",
+  "storeSignIn": "Sign In",
+  "storeSignInHint": "Sign in to back up and sync your data",
+  "storeCloudSync": "Cloud Backup & Sync",
+  "storeSyncing": "Syncing…",
+  "storeSyncSignIn": "Sign in to enable backup & sync",
+  "storeSyncLast": "Last synced {time}",
+  "@storeSyncLast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "storeSyncPending": "{count} waiting",
+  "@storeSyncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storeSyncConflicts": "{count} not synced",
+  "@storeSyncConflicts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storeSyncNow": "Tap to sync now",
+  "storeSyncFailed": "Sync failed. Tap for details.",
+  "storeMembers": "Team Members",
+  "storeMembersHint": "Invite and manage staff access",
+  "storeHelpAbout": "Help & about",
+  "storeReportProblem": "Report a problem",
+  "storeReportProblemHint": "Send app details and recent errors to support",
+  "storeReportNote": "What happened? (optional)",
+  "storeReportPrivacy": "The report has the app version, Android version, record counts, sync status and recent errors. No customer names, numbers or amounts.",
+  "storeShareReport": "Share report",
+  "storePrivacy": "Privacy policy",
+  "storePrivacyHint": "Privacy policy and data usage details",
+  "storeAbout": "About",
+  "storeAboutHint": "App information and version",
+  "storeAboutVersion": "App information and version {version}",
+  "@storeAboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "storeSearch": "Search settings",
+  "storeSearchHint": "Invoice, tax, stock, theme…",
+  "storeClearSearch": "Clear settings search",
+  "storeNoMatches": "No matching settings",
+  "storeScopeChanged": "Shop changed. Search settings again.",
+  "storeHelp": "Store Help",
+  "storeHelpIntro": "Store is where you set the business rules used by products, bills, and sync.",
+  "storeHelpSetup": "Before daily use",
+  "storeHelpProfile": "Fill Shop Profile first so bills show the right business details.",
+  "storeHelpSuppliers": "Add suppliers in Parties before purchases for supplier-wise stock history.",
+  "storeHelpPricing": "Open Tax & pricing to set category GST and units.",
+  "storeHelpSettings": "Settings",
+  "storeHelpInvoice": "Bill Settings controls invoice numbering, logo, signature, footer, and visible bill fields.",
+  "storeHelpStock": "Low-stock alert controls the stock warning threshold.",
+  "storeHelpSync": "Cloud Sync is optional and should be configured only by the shop owner or admin.",
+  "storePrinterFallback": "Printer",
+  "storeDesignClassic": "Classic",
+  "storeDesignAdvancedGst": "Advanced GST",
+  "storeDesignTally": "Tally style",
+  "storeDesignModern": "Modern",
+  "storeDesignSimple": "Simple",
+  "storeDesignCompact": "Compact",
+  "storeDesignAdvanced": "Advanced",
+  "helpTooltip": "Help",
+  "helpGotIt": "Got it",
+  "billsHelp": "Bills Help",
+  "billsHelpIntro": "Bills keep the sale record, payment status, and printable invoice together.",
+  "billsHelpCreate": "Create bills",
+  "billsHelpEntry": "Use Create Bill / Invoice to search or scan item labels.",
+  "billsHelpDraft": "Until Generate Bill, the billing screen is an editable draft.",
+  "billsHelpPrices": "Products added to a bill use price snapshots so old bills do not change when product prices change later.",
+  "billsHelpSettings": "Bill settings in Store control invoice title, numbering, logo, signature, and visible fields.",
+  "billsHelpAfter": "After saving",
+  "billsHelpLocked": "Final bills keep their saved amounts, GST, items, and customer details.",
+  "billsHelpCorrection": "For mistakes, cancel the old bill with a reason and duplicate it as a new bill.",
+  "billsHelpPayment": "Unpaid and partial bills can be updated with Record Payment.",
+  "billsHelpPdf": "Share PDF creates a printable invoice from the saved bill data.",
+  "billsHelpWhatsApp": "WhatsApp sharing uses the customer phone saved on the bill.",
+  "booked": "Booked",
+  "collected": "Collected",
+  "homeSevenDays": "7 days",
+  "homeMonth": "Month",
+  "homeAllBills": "All bills",
+  "homeGrossProfit": "Gross profit",
+  "paymentUpi": "UPI",
+  "homeOtherPayments": "Other",
+  "homeChangeFromYesterday": "{amount} vs yesterday",
+  "@homeChangeFromYesterday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeChangeFromPreviousWeek": "{amount} vs previous 7 days",
+  "@homeChangeFromPreviousWeek": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeChangeFromPreviousMonth": "{amount} vs same days last month",
+  "@homeChangeFromPreviousMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCustomersOwe": "Customers owe you",
+  "homeRunningLow": "Running low",
+  "homeLowStockFilter": "Low Stock",
+  "homeShareBill": "Share bill",
+  "shareNamedBill": "Share {number}",
+  "@shareNamedBill": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "shareInvoice": "Share invoice",
+  "shareAsPdf": "Share as PDF",
+  "shareAsImage": "Share as image (WhatsApp-ready)",
+  "shareWhatsAppSummary": "Send WhatsApp text summary",
+  "sharePaperFormat": "Paper: {paper}",
+  "@sharePaperFormat": {
+    "placeholders": {
+      "paper": {
+        "type": "String"
+      }
+    }
+  },
+  "billFilters": "Filters",
+  "billDateRange": "Bill date",
+  "billThisMonth": "This month",
+  "billCustomDates": "Custom",
+  "billAllDates": "All dates",
+  "billPaymentStatus": "Payment status",
+  "billAllStatuses": "All",
+  "billAllMethods": "Any method",
+  "noBillsMatchFilters": "No bills match these filters",
+  "billDayTotals": "{date} · {count, plural, =1{1 bill} other{{count} bills}} · {total}",
+  "@billDayTotals": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "billFiltersCount": "Filters · {count} active",
+  "@billFiltersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchBillItemHint": "Search items by name, code or barcode",
+  "searchOrAddParty": "Search or add party",
+  "walkInCash": "Walk-in / Cash",
+  "saveAndNewBill": "Save & New",
+  "addBillItem": "ADD",
+  "enterBillAmount": "Enter amount instead",
+  "billSaleDescription": "Sale",
+  "billAmount": "Amount (₹)",
+  "saleDescriptionOptional": "Description (optional)",
+  "saveToMyItems": "Save to my items",
+  "billItemName": "Item name",
+  "billUnitPrice": "Unit price",
+  "billOpeningStock": "Opening stock",
+  "billItemCost": "Cost",
+  "billItemBarcode": "Barcode",
+  "billItemMore": "More",
+  "billNotes": "Notes",
+  "billDateLabel": "Bill date",
+  "billToday": "Today",
+  "billEditDetails": "Edit for this bill",
+  "billUseExactCode": "Use exact code",
+  "billItemInvalid": "Enter a name and valid positive amount.",
+  "billItemOptionalInvalid": "Check the cost and opening stock.",
+  "billCustomAdminOnly": "Only the owner or an admin can bill items outside the item list.",
+  "billSaveAnotherSuccess": "Bill saved",
+  "billItemCreationError": "Could not add this item.",
+  "billDetails": "Bill details",
+  "billSearchFailed": "Could not search. Please try again.",
+  "billDefaultGst": "Default GST rate",
+  "billEdit": "Edit",
+  "billNoItemAccess": "Only the owner or an admin can add new items.",
+  "billPrice": "Price",
+  "billAddNewParty": "Add new customer",
+  "billUseForThisBill": "Use for this bill",
+  "billNameRequired": "Enter a name",
+  "billPartyBalance": "Balance",
+  "billNoPartyMatches": "No matching parties",
+  "billBack": "Back",
+  "billPaymentDetails": "Payment details",
+  "billFeeDiscount": "Discount",
+  "billPartyPhone": "Phone (optional)",
+  "billAddItemQuery": "Add “{query}” as new item",
+  "billCheckoutItems": "Items ({count})",
+  "billFooterItemCount": "{count, plural, one{1 item} other{{count} items}}",
+  "billShiftedDefaultRoundOff": "Round off: {rule}",
+  "billQuantity": "Quantity",
+  "billUnit": "Unit",
+  "billGstRate": "GST rate",
+  "billHsn": "HSN",
+  "billPaidInFull": "Paid in full",
+  "billNoStock": "Item saved. Add stock before adding it to this bill.",
+  "billItemSaved": "Item saved",
+  "billCheckoutInvalidItem": "Enter a valid price, quantity and discount.",
+  "billUpcomingNumber": "Next invoice number",
+  "billOutOfStock": "Out of stock",
+  "billPaymentCash": "Cash",
+  "billPaymentUpi": "UPI",
+  "billPaymentCard": "Card",
+  "billPaymentBank": "Bank transfer",
+  "billPaymentOnline": "Online",
+  "billCashReceived": "Cash received",
+  "billPaymentReference": "Transaction reference",
+  "billGstTaxPreview": "GST",
+  "billPriceMode": "Tax mode",
+  "billInvoiceNumberUnavailable": "Invoice number unavailable",
+  "@billAddItemQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "@billCheckoutItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@billFooterItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@billShiftedDefaultRoundOff": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "billLineTaxDefault": "Bill default",
+  "billLineInclusive": "Incl.",
+  "billLineExclusive": "Excl.",
+  "billLineCustomerPrice": "Price for {customer}",
+  "billLineRegularPrice": "Normal price {price}. Leave empty to use it.",
+  "billApply": "Apply",
+  "@billLineCustomerPrice": {
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      }
+    }
+  },
+  "@billLineRegularPrice": {
+    "placeholders": {
+      "price": {
         "type": "String"
       }
     }

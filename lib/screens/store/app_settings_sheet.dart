@@ -32,25 +32,25 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
     if (!supported) {
       setState(() {
         _checkingAppLock = false;
-        _appLockMessage =
-            'Set a device PIN, pattern, password, or biometric first.';
+        _appLockMessage = context.l10n.storeLockSetup;
       });
       return;
     }
 
     // Turning the lock off needs the same proof as turning it on, so
     // whoever picks up an unlocked phone cannot simply switch it off.
+    final l10n = context.l10n;
     final result = await AppLockService.instance.authenticate(
-      reason: value
-          ? 'Confirm your device lock to enable Storely App Lock'
-          : 'Confirm your device lock to turn off Storely App Lock',
+      reason: value ? l10n.storeLockEnable : l10n.storeLockDisable,
     );
     if (!mounted) return;
 
     if (!result.success) {
       setState(() {
         _checkingAppLock = false;
-        _appLockMessage = result.message;
+        _appLockMessage = context.l10n.localeName == 'en'
+            ? result.message ?? context.l10n.storeLockVerifyFailed
+            : context.l10n.storeLockVerifyFailed;
       });
       return;
     }
@@ -65,12 +65,18 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return _SettingsSheetFrame(
-      title: 'App Settings',
+      title: l10n.storeAppSettings,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Semantics(
+            header: true,
+            child: _SectionLabel(title: l10n.storeAppearanceLanguage),
+          ),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               const _PanelIcon(icon: Icons.palette_outlined),
@@ -79,12 +85,9 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Theme', style: AppText.subtitle),
+                    Text(l10n.storeTheme, style: AppText.subtitle),
                     const SizedBox(height: 2),
-                    Text(
-                      'Use system, light, or dark mode.',
-                      style: AppText.caption,
-                    ),
+                    Text(l10n.storeThemeHint, style: AppText.caption),
                   ],
                 ),
               ),
@@ -92,21 +95,21 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
           ),
           const SizedBox(height: AppSpacing.lg),
           SegmentedButton<AppThemePreference>(
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: AppThemePreference.system,
-                icon: Icon(Icons.brightness_auto_outlined),
-                label: _OneLine('System'),
+                icon: const Icon(Icons.brightness_auto_outlined),
+                label: _OneLine(l10n.storeThemeSystem),
               ),
               ButtonSegment(
                 value: AppThemePreference.light,
-                icon: Icon(Icons.light_mode_outlined),
-                label: _OneLine('Light'),
+                icon: const Icon(Icons.light_mode_outlined),
+                label: _OneLine(l10n.storeThemeLight),
               ),
               ButtonSegment(
                 value: AppThemePreference.dark,
-                icon: Icon(Icons.dark_mode_outlined),
-                label: _OneLine('Dark'),
+                icon: const Icon(Icons.dark_mode_outlined),
+                label: _OneLine(l10n.storeThemeDark),
               ),
             ],
             selected: {_themePreference},
@@ -114,8 +117,6 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
             onSelectionChanged: (selection) => _setTheme(selection.first),
           ),
           const SizedBox(height: AppSpacing.lg),
-          const Divider(height: 1),
-          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               const _PanelIcon(icon: Icons.translate_rounded),
@@ -133,7 +134,9 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
                 ButtonSegment(
                   value: language,
                   label: Text(
-                    language == AppLanguage.system ? 'Auto' : language.label,
+                    language == AppLanguage.system
+                        ? l10n.storeLanguageAuto
+                        : language.label,
                   ),
                 ),
             ],
@@ -147,16 +150,21 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
           const SizedBox(height: AppSpacing.lg),
           const Divider(height: 1),
           const SizedBox(height: AppSpacing.md),
+          Semantics(
+            header: true,
+            child: _SectionLabel(title: l10n.storeSecurity),
+          ),
+          const SizedBox(height: AppSpacing.sm),
           Material(
             type: MaterialType.transparency,
             child: SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               secondary: const _PanelIcon(icon: Icons.lock_outline_rounded),
-              title: const Text('App Lock'),
+              title: Text(l10n.storeLock),
               subtitle: Text(
                 _appLockEnabled
-                    ? 'Fingerprint or device lock is required.'
-                    : 'Use fingerprint, PIN, pattern, or passcode.',
+                    ? l10n.storeLockActiveHint
+                    : l10n.storeLockInactiveHint,
                 style: AppText.caption,
               ),
               value: _appLockEnabled,
@@ -175,34 +183,12 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
               style: AppText.caption.copyWith(color: AppColors.error),
             ),
           ],
-          const SizedBox(height: AppSpacing.sm),
-          ListenableBuilder(
-            listenable: ThermalPrinterService.instance,
-            builder: (context, _) => Material(
-              type: MaterialType.transparency,
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const _PanelIcon(icon: Icons.print_outlined),
-                title: const Text('Receipt printer'),
-                subtitle: Text(
-                  printerLabel(ThermalPrinterService.instance),
-                  style: AppText.caption,
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const PrinterSetupScreen(),
-                  ),
-                ),
-              ),
-            ),
-          ),
           const SizedBox(height: AppSpacing.lg),
           SizedBox(
             width: double.infinity,
             child: FilledButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Done'),
+              child: Text(l10n.done),
             ),
           ),
         ],
@@ -224,3 +210,10 @@ class _OneLine extends StatelessWidget {
     child: Text(text, maxLines: 1, softWrap: false),
   );
 }
+
+String _themeLabel(AppLocalizations l10n, AppThemePreference preference) =>
+    switch (preference) {
+      AppThemePreference.system => l10n.storeThemeSystem,
+      AppThemePreference.light => l10n.storeThemeLight,
+      AppThemePreference.dark => l10n.storeThemeDark,
+    };

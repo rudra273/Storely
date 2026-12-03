@@ -6,6 +6,7 @@ mixin DatabaseSettings {
   static const _gstRegisteredKey = 'gst_registered';
   static const _gstSchemeKey = 'gst_scheme';
   static const _showPurchasePriceGloballyKey = 'show_purchase_price_globally';
+  static const _defaultGstPercentKey = 'default_gst_percent';
 
   Future<Database> get database;
   Future<void> _seedDefaultInvoiceSeries(DatabaseExecutor executor);
@@ -398,6 +399,13 @@ mixin DatabaseSettings {
         settings.showPurchasePriceGlobally ? '1' : '0',
         current.showPurchasePriceGlobally ? '1' : '0',
       );
+      if (settings.defaultGstPercent != current.defaultGstPercent) {
+        await _saveSetting(
+          txn,
+          _defaultGstPercentKey,
+          settings.defaultGstPercent.toString(),
+        );
+      }
       final shopId = await _activeShopId(txn);
       return SettingsEditBaseline._(
         shopId,

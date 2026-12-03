@@ -72,7 +72,6 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             home: HomeScreen(
               onNavigate: (_) => fail('Must select exact record'),
-              onScan: () {},
               onAddProduct: () {},
             ),
           ),

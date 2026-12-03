@@ -12,6 +12,8 @@ import 'package:storely/services/kpi_prefs.dart';
 import 'package:storely/theme/app_theme.dart';
 import 'package:storely/utils/test_keys.dart';
 
+import 'support/create_bill_actions.dart';
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
@@ -30,6 +32,7 @@ void main() {
       db.assertAdminMutation = null;
       SharedPreferences.setMockInitialValues({});
       await AppSettingsService.instance.load();
+      await AppSettingsService.instance.setBillingSearchFirst(true);
       await HomeSectionPrefs.instance.load();
       await KpiPrefs.instance.load();
       Finder key(String value) => find.byKey(ValueKey(value));
@@ -83,16 +86,17 @@ void main() {
         await tap(key('onboarding-add-product'));
         await enter(key('quick-add-name'), 'Onboarding Tea');
         await enter(key('quick-add-price'), '118');
+        await tap(key('item-tab-stock'));
         await enter(key('quick-add-qty'), '10');
         await tap(key('quick-add-save'));
-        await wait(key('onboarding-first-invoice'));
+        await wait(find.bySemanticsIdentifier(TestKeys.navScan));
         final product = (await db.getAllProducts()).single;
         expect(product.quantity, 10);
-        await tap(key('onboarding-first-invoice'));
+        await tap(find.bySemanticsIdentifier(TestKeys.navScan));
         await wait(key('checkout-product-search'));
-        await tap(find.text('Onboarding Tea').first);
+        await addBillProduct(tester, product.name, product.id!);
+        await addBillCustomer(tester, 'First Customer');
         await tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));
-        await enter(key('checkout-customer'), 'First Customer');
         await tap(find.text('Partial'));
         await enter(key('checkout-partial-amount'), '50');
         await tap(key('checkout-unassigned-consent'));
@@ -100,12 +104,12 @@ void main() {
         await tester.pageBack();
         await tester.pumpAndSettle();
         await tap(key('checkout-keep-exit'));
-        await wait(key('onboarding-first-invoice'));
+        await wait(find.bySemanticsIdentifier(TestKeys.navScan));
         expect((await db.getFirstInvoiceProgress()).hasInvoice, isFalse);
-        await tap(key('onboarding-first-invoice'));
+        await tap(find.bySemanticsIdentifier(TestKeys.navScan));
         await tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));
         expect(
-          tester.widget<TextField>(key('checkout-customer')).controller!.text,
+          tester.widget<Text>(key('checkout-party-summary')).data,
           'First Customer',
         );
         expect(
@@ -120,10 +124,11 @@ void main() {
           "CREATE TRIGGER first_invoice_reject BEFORE INSERT ON checkout_acceptances BEGIN SELECT RAISE(ABORT, 'isolated first invoice failure'); END",
         );
         await tap(key('checkout-save'));
+        await wait(key('checkout-error'));
         expect((await db.getFirstInvoiceProgress()).hasInvoice, isFalse);
         expect((await db.getAllBills()), isEmpty);
         expect(
-          tester.widget<TextField>(key('checkout-customer')).controller!.text,
+          tester.widget<Text>(key('checkout-party-summary')).data,
           'First Customer',
         );
         final pending =

@@ -9,6 +9,8 @@ import 'package:storely/screens/scan_screen.dart';
 import 'package:storely/theme/app_theme.dart';
 import 'package:storely/utils/test_keys.dart';
 
+import 'support/create_bill_actions.dart';
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('reopens, swaps, and posts a complete offline checkout', (
@@ -83,16 +85,15 @@ void main() {
 
       Future<void> openCheckout() async {
         await tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));
-        await waitFor(find.text('Create Bill'));
+        await waitFor(find.byKey(const ValueKey('checkout-save')));
       }
 
-      final name = find.byKey(const ValueKey('checkout-customer'));
       final amount = find.byKey(const ValueKey('checkout-partial-amount'));
       final consent = find.byKey(const ValueKey('checkout-unassigned-consent'));
       final save = find.byKey(const ValueKey('checkout-save'));
       final close = find.byKey(const ValueKey('checkout-close'));
       void assertDraft() {
-        expect(tester.widget<TextField>(name).controller!.text, 'Draft One');
+        expect(find.text('Draft One').hitTestable(), findsOneWidget);
         expect(tester.widget<TextField>(amount).controller!.text, '50.001');
       }
 
@@ -100,7 +101,7 @@ void main() {
       final quantity = find.byKey(const ValueKey('sale-quantity-input'));
       await enter(quantity, '1.2345');
       await tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));
-      expect(find.text('Create Bill'), findsNothing);
+      expect(save, findsNothing);
       expect(await db.getAllBills(), isEmpty);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
@@ -109,8 +110,8 @@ void main() {
       await waitFor(quantity);
       expect(tester.widget<TextField>(quantity).controller!.text, '1.2345');
       await enter(quantity, '1.0000');
+      await addBillCustomer(tester, 'Draft One');
       await openCheckout();
-      await enter(name, 'Draft One');
       await tap(find.text('Partial'));
       await enter(amount, '50.001');
       await tap(close);
@@ -125,9 +126,9 @@ void main() {
       assertDraft();
       await tap(close);
       await tap(find.byKey(const ValueKey('checkout-hold')));
-      await tap(find.text('Second Checkout Product'));
+      await addBillProduct(tester, 'Second Checkout Product', secondId);
+      await addBillCustomer(tester, 'Draft Two');
       await openCheckout();
-      await enter(name, 'Draft Two');
       await tap(close);
       await tap(find.byKey(const ValueKey('checkout-held-list')));
       final heldCart = find.byWidgetPredicate(

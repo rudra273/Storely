@@ -34,9 +34,15 @@ mixin DatabaseParties {
   }
 
   /// Every live party with its balance and sales, sorted by name.
-  Future<List<PartySummary>> getPartySummaries({String? type}) async {
+  Future<List<PartySummary>> getPartySummaries({
+    String? type,
+    String search = '',
+    int? limit,
+  }) async {
     final db = await database;
     final shopId = await _activeShopId(db);
+    final query = search.trim();
+    final digits = query.replaceAll(RegExp(r'[^0-9]'), '');
     // One query: each party with its live sales (credit notes count towards
     // dues, not sales).
     final rows = await db.rawQuery(
@@ -52,10 +58,20 @@ mixin DatabaseParties {
       LEFT JOIN bills b ON b.customer_id = p.id AND b.deleted_at IS NULL
       WHERE p.shop_id = ? AND p.deleted_at IS NULL
         ${type == null ? '' : 'AND p.party_type = ?'}
+        ${query.isEmpty ? '' : '''
+          AND (instr(lower(p.name), lower(?)) > 0 OR
+            (? <> '' AND instr(replace(replace(replace(p.phone, ' ', ''), '-', ''), '+', ''), ?) > 0))
+        '''}
       GROUP BY p.id
-      ORDER BY p.name COLLATE NOCASE ASC
+      ORDER BY p.name COLLATE NOCASE ASC, p.id ASC
+      ${limit == null ? '' : 'LIMIT ?'}
       ''',
-      [shopId, ?type],
+      [
+        shopId,
+        ?type,
+        if (query.isNotEmpty) ...[query, digits, digits],
+        ?limit,
+      ],
     );
     final seeSupplierDues = _canMutateAsAdmin();
     return [

@@ -19,8 +19,7 @@ void main() {
       final db = DatabaseHelper.instance;
       await db.close();
       final originalName = DatabaseHelper.databaseFileName;
-      DatabaseHelper.databaseFileName =
-          'billing-controls-device-validation.db';
+      DatabaseHelper.databaseFileName = 'billing-controls-device-validation.db';
       final path = await DatabaseHelper.databasePath();
       await deleteDatabase(path);
       db.isAdminMutationAllowed = () => true;
@@ -87,17 +86,25 @@ void main() {
 
         // 2. Open checkout sheet
         await tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));
+        await tap(key('checkout-expand-discount'));
         await waitFor(key('checkout-discount-mode'));
 
         // 3. Switch doc discount to fixed ₹10
-        await tap(find.descendant(of: key('checkout-discount-mode'), matching: find.text('₹')));
+        await tap(
+          find.descendant(
+            of: key('checkout-discount-mode'),
+            matching: find.text('₹'),
+          ),
+        );
         await tester.enterText(key('checkout-discount'), '10');
         await tester.pumpAndSettle();
 
         // 4. Switch doc tax mode to Exclusive
-        await tap(find.text('Tax exclusive'));
+        await tap(key('checkout-expand-more'));
+        await tap(find.text('GST exclusive'));
 
         // 5. Set round-off mode to Up and increment to ₹5
+        await tap(key('checkout-expand-round-off'));
         await tap(key('checkout-round-off-mode-up'));
         await tap(key('checkout-round-off-increment-5.00'));
 
@@ -106,8 +113,7 @@ void main() {
         final totalWidget = tester.widget<Text>(key('checkout-grand-total'));
         expect(totalWidget.data, contains('205'));
 
-        // 7. Select Paid full and save
-        await tap(find.text('Paid full'));
+        // 7. Save with the default full cash payment.
         await tap(key('checkout-save'));
 
         // 8. Verify saved SQLite bill & line match exact oracle

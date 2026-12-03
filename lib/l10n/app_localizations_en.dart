@@ -355,10 +355,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search => 'Search';
 
   @override
-  String get frequentlySold => 'Frequently sold first';
+  String get createBillInvoice => 'Create Bill / Invoice';
 
   @override
-  String get manualBill => 'Manual Bill';
+  String get billEntryCreated =>
+      'Use Create Bill / Invoice to search or scan item labels.';
+
+  @override
+  String get billItemSearchHelp =>
+      'Search by item name, code, barcode, HSN, or category.';
 
   @override
   String get duplicateBill => 'Duplicate Bill';
@@ -382,7 +387,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemAdded => 'Item added!';
 
   @override
-  String get addProductsFirst => 'Add items before manual billing';
+  String get addProductsFirst => 'Add items first';
 
   @override
   String get noMatchingProducts => 'No matching items';
@@ -972,4 +977,935 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prUnreachable => 'Printer not reachable. Try again.';
+
+  @override
+  String get homeLoadFailed => 'Could not load Home';
+
+  @override
+  String get homeSearchLoadFailed => 'Could not load search';
+
+  @override
+  String get billsLoadFailed => 'Could not load bills';
+
+  @override
+  String get billDetailLoadFailed => 'Could not load bill details';
+
+  @override
+  String get genericLoadFailed => 'Could not load this';
+
+  @override
+  String get tryAgainMessage => 'Your data is safe. Please try again.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get actionFailed => 'Something went wrong. Please try again.';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get noMatchingBills => 'No bills match your search';
+
+  @override
+  String get noCancelledBills => 'No cancelled bills';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get unpaidBillsSummary => 'Unpaid bills summary';
+
+  @override
+  String pendingBillsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending bills',
+      one: '1 pending bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dueByCustomer => 'Due by customer';
+
+  @override
+  String get payments => 'Payments';
+
+  @override
+  String get paymentMethod => 'Payment method';
+
+  @override
+  String get cardPayment => 'Card';
+
+  @override
+  String get creditPayment => 'Credit';
+
+  @override
+  String get mixedPayment => 'Mixed payment';
+
+  @override
+  String get bankPayment => 'Bank transfer';
+
+  @override
+  String get howWasBillPaid => 'How was this bill paid?';
+
+  @override
+  String get markUnpaidQuestion => 'Mark as unpaid?';
+
+  @override
+  String markUnpaidWarning(String amount) {
+    return 'This removes all recorded payments on this bill ($amount). Use this to correct a mistake.';
+  }
+
+  @override
+  String get keepPaid => 'Keep paid';
+
+  @override
+  String get transactionId => 'Transaction ID';
+
+  @override
+  String get billPrintFailed => 'Printing failed. Try again.';
+
+  @override
+  String billCancelledOn(String date) {
+    return 'Cancelled $date';
+  }
+
+  @override
+  String billCancelReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get cancelBill => 'Cancel bill';
+
+  @override
+  String cancelBillQuestion(String billNumber) {
+    return 'Cancel $billNumber? Stock and customer ledger will be reversed.';
+  }
+
+  @override
+  String get keepBill => 'Keep bill';
+
+  @override
+  String get cancelReasonLabel => 'Reason';
+
+  @override
+  String get correctionRequired => 'Correction required';
+
+  @override
+  String againstInvoice(String billNumber) {
+    return 'Against $billNumber';
+  }
+
+  @override
+  String creditNoteIssued(String billNumber) {
+    return 'Credit note $billNumber issued';
+  }
+
+  @override
+  String get buyerDetailsUpdated => 'Buyer details updated';
+
+  @override
+  String get whatsappOpenFailed => 'Unable to open WhatsApp';
+
+  @override
+  String get cessAmount => 'Cess';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get editBuyerDetails => 'Edit buyer details';
+
+  @override
+  String get editBuyerDetailsHint =>
+      'Only buyer details can be changed. Items, amounts, and GST stay locked.';
+
+  @override
+  String get billNotesOptional => 'Notes (optional)';
+
+  @override
+  String get storeShopProfile => 'Shop Profile';
+
+  @override
+  String get storeShop => 'Shop';
+
+  @override
+  String get storeNoShopName => 'No shop name';
+
+  @override
+  String get storeEditShop => 'Edit shop profile';
+
+  @override
+  String get storeEditShopRestricted => 'Only admin or owner can edit';
+
+  @override
+  String get storeRoleOwner => 'Owner';
+
+  @override
+  String get storeRoleAdmin => 'Admin';
+
+  @override
+  String get storeRoleStaff => 'Staff';
+
+  @override
+  String get storeGstRegular => 'Regular';
+
+  @override
+  String get storeGstComposition => 'Composition';
+
+  @override
+  String get storeGstUnregistered => 'Not registered';
+
+  @override
+  String get storeGstRegularStatus => 'GST registered';
+
+  @override
+  String get storeGstCompositionStatus => 'Composition scheme';
+
+  @override
+  String get storeGstUnregisteredStatus => 'Not GST registered';
+
+  @override
+  String get storeGstRegularHint =>
+      'Bills are TAX INVOICES with CGST/SGST or IGST';
+
+  @override
+  String get storeGstCompositionHint =>
+      'Bills are BILLS OF SUPPLY with no tax. Purchase GST is included in cost';
+
+  @override
+  String get storeGstUnregisteredHint =>
+      'Bills show no GST. Purchase GST is included in cost';
+
+  @override
+  String get storeGstinRequired =>
+      'Add a GSTIN to mark the shop as GST registered';
+
+  @override
+  String get storeGstinFirst => 'Add a GSTIN above first';
+
+  @override
+  String get storeInvalidEmail => 'Invalid email';
+
+  @override
+  String get storeSaveShop => 'Save Shop';
+
+  @override
+  String get storeBilling => 'Billing';
+
+  @override
+  String get storeTaxPricing => 'Tax & pricing';
+
+  @override
+  String get storeTaxPricingHint => 'GST, tax mode and pricing defaults';
+
+  @override
+  String get storeCatalog => 'Catalog';
+
+  @override
+  String get storeCategories => 'Categories';
+
+  @override
+  String get storeCategoryName => 'Category Name';
+
+  @override
+  String get storeAddCategory => 'Add Category';
+
+  @override
+  String get storeUpdateCategory => 'Update Category';
+
+  @override
+  String get storeNoCategories => 'No categories yet';
+
+  @override
+  String get storeDeleteCategory => 'Delete Category';
+
+  @override
+  String storeDeleteCategoryQuestion(String name) {
+    return 'Remove “$name”? Items in this category will be unassigned.';
+  }
+
+  @override
+  String get storePurchases => 'Purchases';
+
+  @override
+  String get storePurchasesHint => 'Purchase bills, returns & stock-in';
+
+  @override
+  String get storeLowStock => 'Low-stock alert';
+
+  @override
+  String storeLowStockHint(String threshold) {
+    return 'Show stock at $threshold or below';
+  }
+
+  @override
+  String get storeMinimumStock => 'Minimum Stock';
+
+  @override
+  String get storeStockUnits => 'units';
+
+  @override
+  String get storeInvalidThreshold =>
+      'Enter a value from 0 to 999999999 with up to 4 decimal places';
+
+  @override
+  String get storeDataSecurity => 'Data & security';
+
+  @override
+  String get storeAudit => 'Activity & audit';
+
+  @override
+  String get storeAuditHint => 'Bills, product edits, and stock changes';
+
+  @override
+  String get storeBackup => 'Backup & restore';
+
+  @override
+  String get storeBackupHint => 'Save all data to one file';
+
+  @override
+  String get storeAppSettings => 'App Settings';
+
+  @override
+  String get storeAppearanceLanguage => 'Appearance & language';
+
+  @override
+  String get storeSecurity => 'Security';
+
+  @override
+  String storeAppSettingsHint(String theme, String lock, String language) {
+    return 'Theme: $theme • Lock: $lock • $language';
+  }
+
+  @override
+  String get storeTheme => 'Theme';
+
+  @override
+  String get storeThemeHint => 'Use system, light, or dark mode.';
+
+  @override
+  String get storeThemeSystem => 'System';
+
+  @override
+  String get storeThemeLight => 'Light';
+
+  @override
+  String get storeThemeDark => 'Dark';
+
+  @override
+  String get storeLanguageAuto => 'Auto';
+
+  @override
+  String get storePhoneLanguage => 'Phone language';
+
+  @override
+  String get storeLock => 'App Lock';
+
+  @override
+  String get storeLockOn => 'On';
+
+  @override
+  String get storeLockOff => 'Off';
+
+  @override
+  String get storeLockActiveHint => 'Fingerprint or device lock is required.';
+
+  @override
+  String get storeLockInactiveHint =>
+      'Use fingerprint, PIN, pattern, or passcode.';
+
+  @override
+  String get storeLockSetup =>
+      'Set a device PIN, pattern, password, or biometric first.';
+
+  @override
+  String get storeLockEnable =>
+      'Confirm your device lock to enable Storely App Lock';
+
+  @override
+  String get storeLockDisable =>
+      'Confirm your device lock to turn off Storely App Lock';
+
+  @override
+  String get storeLockVerifyFailed =>
+      'Unable to verify the device lock. Try again.';
+
+  @override
+  String get storeAccount => 'Account';
+
+  @override
+  String get storeSignIn => 'Sign In';
+
+  @override
+  String get storeSignInHint => 'Sign in to back up and sync your data';
+
+  @override
+  String get storeCloudSync => 'Cloud Backup & Sync';
+
+  @override
+  String get storeSyncing => 'Syncing…';
+
+  @override
+  String get storeSyncSignIn => 'Sign in to enable backup & sync';
+
+  @override
+  String storeSyncLast(String time) {
+    return 'Last synced $time';
+  }
+
+  @override
+  String storeSyncPending(int count) {
+    return '$count waiting';
+  }
+
+  @override
+  String storeSyncConflicts(int count) {
+    return '$count not synced';
+  }
+
+  @override
+  String get storeSyncNow => 'Tap to sync now';
+
+  @override
+  String get storeSyncFailed => 'Sync failed. Tap for details.';
+
+  @override
+  String get storeMembers => 'Team Members';
+
+  @override
+  String get storeMembersHint => 'Invite and manage staff access';
+
+  @override
+  String get storeHelpAbout => 'Help & about';
+
+  @override
+  String get storeReportProblem => 'Report a problem';
+
+  @override
+  String get storeReportProblemHint =>
+      'Send app details and recent errors to support';
+
+  @override
+  String get storeReportNote => 'What happened? (optional)';
+
+  @override
+  String get storeReportPrivacy =>
+      'The report has the app version, Android version, record counts, sync status and recent errors. No customer names, numbers or amounts.';
+
+  @override
+  String get storeShareReport => 'Share report';
+
+  @override
+  String get storePrivacy => 'Privacy policy';
+
+  @override
+  String get storePrivacyHint => 'Privacy policy and data usage details';
+
+  @override
+  String get storeAbout => 'About';
+
+  @override
+  String get storeAboutHint => 'App information and version';
+
+  @override
+  String storeAboutVersion(String version) {
+    return 'App information and version $version';
+  }
+
+  @override
+  String get storeSearch => 'Search settings';
+
+  @override
+  String get storeSearchHint => 'Invoice, tax, stock, theme…';
+
+  @override
+  String get storeClearSearch => 'Clear settings search';
+
+  @override
+  String get storeNoMatches => 'No matching settings';
+
+  @override
+  String get storeScopeChanged => 'Shop changed. Search settings again.';
+
+  @override
+  String get storeHelp => 'Store Help';
+
+  @override
+  String get storeHelpIntro =>
+      'Store is where you set the business rules used by products, bills, and sync.';
+
+  @override
+  String get storeHelpSetup => 'Before daily use';
+
+  @override
+  String get storeHelpProfile =>
+      'Fill Shop Profile first so bills show the right business details.';
+
+  @override
+  String get storeHelpSuppliers =>
+      'Add suppliers in Parties before purchases for supplier-wise stock history.';
+
+  @override
+  String get storeHelpPricing =>
+      'Open Tax & pricing to set category GST and units.';
+
+  @override
+  String get storeHelpSettings => 'Settings';
+
+  @override
+  String get storeHelpInvoice =>
+      'Bill Settings controls invoice numbering, logo, signature, footer, and visible bill fields.';
+
+  @override
+  String get storeHelpStock =>
+      'Low-stock alert controls the stock warning threshold.';
+
+  @override
+  String get storeHelpSync =>
+      'Cloud Sync is optional and should be configured only by the shop owner or admin.';
+
+  @override
+  String get storePrinterFallback => 'Printer';
+
+  @override
+  String get storeDesignClassic => 'Classic';
+
+  @override
+  String get storeDesignAdvancedGst => 'Advanced GST';
+
+  @override
+  String get storeDesignTally => 'Tally style';
+
+  @override
+  String get storeDesignModern => 'Modern';
+
+  @override
+  String get storeDesignSimple => 'Simple';
+
+  @override
+  String get storeDesignCompact => 'Compact';
+
+  @override
+  String get storeDesignAdvanced => 'Advanced';
+
+  @override
+  String get helpTooltip => 'Help';
+
+  @override
+  String get helpGotIt => 'Got it';
+
+  @override
+  String get billsHelp => 'Bills Help';
+
+  @override
+  String get billsHelpIntro =>
+      'Bills keep the sale record, payment status, and printable invoice together.';
+
+  @override
+  String get billsHelpCreate => 'Create bills';
+
+  @override
+  String get billsHelpEntry =>
+      'Use Create Bill / Invoice to search or scan item labels.';
+
+  @override
+  String get billsHelpDraft =>
+      'Until Generate Bill, the billing screen is an editable draft.';
+
+  @override
+  String get billsHelpPrices =>
+      'Products added to a bill use price snapshots so old bills do not change when product prices change later.';
+
+  @override
+  String get billsHelpSettings =>
+      'Bill settings in Store control invoice title, numbering, logo, signature, and visible fields.';
+
+  @override
+  String get billsHelpAfter => 'After saving';
+
+  @override
+  String get billsHelpLocked =>
+      'Final bills keep their saved amounts, GST, items, and customer details.';
+
+  @override
+  String get billsHelpCorrection =>
+      'For mistakes, cancel the old bill with a reason and duplicate it as a new bill.';
+
+  @override
+  String get billsHelpPayment =>
+      'Unpaid and partial bills can be updated with Record Payment.';
+
+  @override
+  String get billsHelpPdf =>
+      'Share PDF creates a printable invoice from the saved bill data.';
+
+  @override
+  String get billsHelpWhatsApp =>
+      'WhatsApp sharing uses the customer phone saved on the bill.';
+
+  @override
+  String get booked => 'Booked';
+
+  @override
+  String get collected => 'Collected';
+
+  @override
+  String get homeSevenDays => '7 days';
+
+  @override
+  String get homeMonth => 'Month';
+
+  @override
+  String get homeAllBills => 'All bills';
+
+  @override
+  String get homeGrossProfit => 'Gross profit';
+
+  @override
+  String get paymentUpi => 'UPI';
+
+  @override
+  String get homeOtherPayments => 'Other';
+
+  @override
+  String homeChangeFromYesterday(String amount) {
+    return '$amount vs yesterday';
+  }
+
+  @override
+  String homeChangeFromPreviousWeek(String amount) {
+    return '$amount vs previous 7 days';
+  }
+
+  @override
+  String homeChangeFromPreviousMonth(String amount) {
+    return '$amount vs same days last month';
+  }
+
+  @override
+  String get homeCustomersOwe => 'Customers owe you';
+
+  @override
+  String get homeRunningLow => 'Running low';
+
+  @override
+  String get homeLowStockFilter => 'Low Stock';
+
+  @override
+  String get homeShareBill => 'Share bill';
+
+  @override
+  String shareNamedBill(String number) {
+    return 'Share $number';
+  }
+
+  @override
+  String get shareInvoice => 'Share invoice';
+
+  @override
+  String get shareAsPdf => 'Share as PDF';
+
+  @override
+  String get shareAsImage => 'Share as image (WhatsApp-ready)';
+
+  @override
+  String get shareWhatsAppSummary => 'Send WhatsApp text summary';
+
+  @override
+  String sharePaperFormat(String paper) {
+    return 'Paper: $paper';
+  }
+
+  @override
+  String get billFilters => 'Filters';
+
+  @override
+  String get billDateRange => 'Bill date';
+
+  @override
+  String get billThisMonth => 'This month';
+
+  @override
+  String get billCustomDates => 'Custom';
+
+  @override
+  String get billAllDates => 'All dates';
+
+  @override
+  String get billPaymentStatus => 'Payment status';
+
+  @override
+  String get billAllStatuses => 'All';
+
+  @override
+  String get billAllMethods => 'Any method';
+
+  @override
+  String get noBillsMatchFilters => 'No bills match these filters';
+
+  @override
+  String billDayTotals(String date, int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$date · $_temp0 · $total';
+  }
+
+  @override
+  String billFiltersCount(int count) {
+    return 'Filters · $count active';
+  }
+
+  @override
+  String get searchBillItemHint => 'Search items by name, code or barcode';
+
+  @override
+  String get searchOrAddParty => 'Search or add party';
+
+  @override
+  String get walkInCash => 'Walk-in / Cash';
+
+  @override
+  String get saveAndNewBill => 'Save & New';
+
+  @override
+  String get addBillItem => 'ADD';
+
+  @override
+  String get enterBillAmount => 'Enter amount instead';
+
+  @override
+  String get billSaleDescription => 'Sale';
+
+  @override
+  String get billAmount => 'Amount (₹)';
+
+  @override
+  String get saleDescriptionOptional => 'Description (optional)';
+
+  @override
+  String get saveToMyItems => 'Save to my items';
+
+  @override
+  String get billItemName => 'Item name';
+
+  @override
+  String get billUnitPrice => 'Unit price';
+
+  @override
+  String get billOpeningStock => 'Opening stock';
+
+  @override
+  String get billItemCost => 'Cost';
+
+  @override
+  String get billItemBarcode => 'Barcode';
+
+  @override
+  String get billItemMore => 'More';
+
+  @override
+  String get billNotes => 'Notes';
+
+  @override
+  String get billDateLabel => 'Bill date';
+
+  @override
+  String get billToday => 'Today';
+
+  @override
+  String get billEditDetails => 'Edit for this bill';
+
+  @override
+  String get billUseExactCode => 'Use exact code';
+
+  @override
+  String get billItemInvalid => 'Enter a name and valid positive amount.';
+
+  @override
+  String get billItemOptionalInvalid => 'Check the cost and opening stock.';
+
+  @override
+  String get billCustomAdminOnly =>
+      'Only the owner or an admin can bill items outside the item list.';
+
+  @override
+  String get billSaveAnotherSuccess => 'Bill saved';
+
+  @override
+  String get billItemCreationError => 'Could not add this item.';
+
+  @override
+  String get billDetails => 'Bill details';
+
+  @override
+  String get billSearchFailed => 'Could not search. Please try again.';
+
+  @override
+  String get billDefaultGst => 'Default GST rate';
+
+  @override
+  String get billEdit => 'Edit';
+
+  @override
+  String get billNoItemAccess =>
+      'Only the owner or an admin can add new items.';
+
+  @override
+  String get billPrice => 'Price';
+
+  @override
+  String get billAddNewParty => 'Add new customer';
+
+  @override
+  String get billUseForThisBill => 'Use for this bill';
+
+  @override
+  String get billNameRequired => 'Enter a name';
+
+  @override
+  String get billPartyBalance => 'Balance';
+
+  @override
+  String get billNoPartyMatches => 'No matching parties';
+
+  @override
+  String get billBack => 'Back';
+
+  @override
+  String get billPaymentDetails => 'Payment details';
+
+  @override
+  String get billFeeDiscount => 'Discount';
+
+  @override
+  String get billPartyPhone => 'Phone (optional)';
+
+  @override
+  String billAddItemQuery(String query) {
+    return 'Add “$query” as new item';
+  }
+
+  @override
+  String billCheckoutItems(int count) {
+    return 'Items ($count)';
+  }
+
+  @override
+  String billFooterItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billShiftedDefaultRoundOff(String rule) {
+    return 'Round off: $rule';
+  }
+
+  @override
+  String get billQuantity => 'Quantity';
+
+  @override
+  String get billUnit => 'Unit';
+
+  @override
+  String get billGstRate => 'GST rate';
+
+  @override
+  String get billHsn => 'HSN';
+
+  @override
+  String get billPaidInFull => 'Paid in full';
+
+  @override
+  String get billNoStock =>
+      'Item saved. Add stock before adding it to this bill.';
+
+  @override
+  String get billItemSaved => 'Item saved';
+
+  @override
+  String get billCheckoutInvalidItem =>
+      'Enter a valid price, quantity and discount.';
+
+  @override
+  String get billUpcomingNumber => 'Next invoice number';
+
+  @override
+  String get billOutOfStock => 'Out of stock';
+
+  @override
+  String get billPaymentCash => 'Cash';
+
+  @override
+  String get billPaymentUpi => 'UPI';
+
+  @override
+  String get billPaymentCard => 'Card';
+
+  @override
+  String get billPaymentBank => 'Bank transfer';
+
+  @override
+  String get billPaymentOnline => 'Online';
+
+  @override
+  String get billCashReceived => 'Cash received';
+
+  @override
+  String get billPaymentReference => 'Transaction reference';
+
+  @override
+  String get billGstTaxPreview => 'GST';
+
+  @override
+  String get billPriceMode => 'Tax mode';
+
+  @override
+  String get billInvoiceNumberUnavailable => 'Invoice number unavailable';
+
+  @override
+  String get billLineTaxDefault => 'Bill default';
+
+  @override
+  String get billLineInclusive => 'Incl.';
+
+  @override
+  String get billLineExclusive => 'Excl.';
+
+  @override
+  String billLineCustomerPrice(String customer) {
+    return 'Price for $customer';
+  }
+
+  @override
+  String billLineRegularPrice(String price) {
+    return 'Normal price $price. Leave empty to use it.';
+  }
+
+  @override
+  String get billApply => 'Apply';
 }

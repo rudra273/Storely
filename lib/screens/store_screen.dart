@@ -6,6 +6,7 @@ import '../db/database_helper.dart';
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 import '../models/bill_settings.dart';
+import '../invoice/templates/template_registry.dart';
 import '../models/low_stock_threshold.dart';
 import '../models/settings_search.dart';
 import '../services/home_search.dart';
@@ -26,6 +27,7 @@ import '../main.dart' show AppGate;
 import 'about_app_screen.dart';
 import 'privacy_policy_screen.dart';
 import 'purchase_history_screen.dart';
+import 'products_screen.dart';
 import 'store/audit_log_screen.dart';
 import 'store/bill_settings_screen.dart';
 
@@ -57,7 +59,8 @@ class _StoreScreenState extends State<StoreScreen> {
   ShopProfile? _shopProfile;
   List<String> _categories = [];
   GlobalPricingSettings _pricingSettings = const GlobalPricingSettings();
-  InvoiceSeriesSettings _invoiceSeriesSettings = const InvoiceSeriesSettings();
+  BillSettings _billSettings = BillSettings();
+  String _nextBillNumber = '';
   double _lowStockThreshold = 5;
   bool _isLoading = true;
   String? _appVersion;
@@ -102,9 +105,9 @@ class _StoreScreenState extends State<StoreScreen> {
       if (mounted) {
         _settingsSearch.clear();
         _loadStoreData();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Shop changed. Search settings again.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.storeScopeChanged)));
       }
       return false;
     }
@@ -122,29 +125,10 @@ class _StoreScreenState extends State<StoreScreen> {
         needsSection = true;
         continue;
       }
-      final title = switch (child) {
-        _StoreActionRow() => child.title,
-        _SettingsSearchEntry() => child.title,
-        _ => null,
-      };
-      if (title == null) continue;
-      if (title == 'Account search') {
-        final state = CloudService.instance.state.value;
-        final canMembers =
-            state.isConfigured &&
-            state.isSignedIn &&
-            state.membership == CloudMembership.member &&
-            state.isAdmin;
-        if (!matchesSettingsSearch(
-              _settingsQuery,
-              state.isSignedIn ? 'Account' : 'Sign In',
-            ) &&
-            !matchesSettingsSearch(_settingsQuery, 'Cloud Backup & Sync') &&
-            !(canMembers &&
-                matchesSettingsSearch(_settingsQuery, 'Team Members'))) {
-          continue;
-        }
-      } else if (!matchesSettingsSearch(_settingsQuery, title)) {
+      if (child is! _SettingsSearchEntry ||
+          !child.targets.any(
+            (target) => matchesSettingsSearch(_settingsQuery, target),
+          )) {
         continue;
       }
       if (needsSection && section != null) {
@@ -155,25 +139,13 @@ class _StoreScreenState extends State<StoreScreen> {
         needsSection = false;
       }
       result.add(const SizedBox(height: AppSpacing.sm));
-      result.add(
-        child is _StoreActionRow
-            ? _StoreActionRow(
-                key: child.key,
-                title: child.title,
-                subtitle: child.subtitle,
-                icon: child.icon,
-                onTap: () async {
-                  if (await _canOpenSettingsResult()) child.onTap();
-                },
-              )
-            : child,
-      );
+      result.add(child);
     }
     return result.isEmpty
         ? [
-            const Padding(
-              padding: EdgeInsets.all(AppSpacing.lg),
-              child: Text('No matching settings'),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Text(context.l10n.storeNoMatches),
             ),
           ]
         : result;
@@ -201,13 +173,24 @@ class _StoreScreenState extends State<StoreScreen> {
     final generation = ++_loadGeneration;
     final db = DatabaseHelper.instance;
     final scope = await db.captureCheckoutScope();
-    final baseline = await db.captureSettingsEditBaseline();
-    final shopProfile = await db.getShopProfile();
-    final shopName = shopProfile?.name;
-    final categories = await db.getCategories();
-    final pricingSettings = await db.getGlobalPricingSettings();
-    final invoiceSeriesSettings = await db.getDefaultInvoiceSeriesSettings();
-    final lowStockThreshold = await db.getLowStockThreshold();
+    if (!mounted || generation != _loadGeneration) return;
+    final (
+      baseline,
+      shopProfile,
+      categories,
+      pricingSettings,
+      billSettings,
+      nextBillNumber,
+      lowStockThreshold,
+    ) = await (
+      db.captureSettingsEditBaseline(),
+      db.getShopProfile(),
+      db.getCategories(),
+      db.getGlobalPricingSettings(),
+      db.getBillSettings(),
+      db.previewNextBillNumber(),
+      db.getLowStockThreshold(),
+    ).wait;
     if (!mounted || generation != _loadGeneration) return;
     if (!await isCurrentHomeSearchScope(scope)) return;
     if (!mounted || generation != _loadGeneration) return;
@@ -219,11 +202,12 @@ class _StoreScreenState extends State<StoreScreen> {
     setState(() {
       _loadedScope = scope;
       _settingsBaseline = baseline;
-      _shopName = shopName;
+      _shopName = shopProfile?.name;
       _shopProfile = shopProfile;
       _categories = categories;
       _pricingSettings = pricingSettings;
-      _invoiceSeriesSettings = invoiceSeriesSettings;
+      _billSettings = billSettings;
+      _nextBillNumber = nextBillNumber;
       _lowStockThreshold = lowStockThreshold;
       _isLoading = false;
     });
@@ -251,17 +235,19 @@ class _StoreScreenState extends State<StoreScreen> {
             ),
       ),
     );
-    if (value == null) return;
+    if (!mounted || value == null) return;
     await _loadStoreData();
   }
 
   Future<void> _addCategory() async {
     final value = await showDialog<String>(
       context: context,
-      builder: (_) =>
-          const _NameDialog(title: 'Add Category', label: 'Category Name'),
+      builder: (_) => _NameDialog(
+        title: context.l10n.storeAddCategory,
+        label: context.l10n.storeCategoryName,
+      ),
     );
-    if (value == null) return;
+    if (!mounted || value == null) return;
     await _runStoreAction(
       () => DatabaseHelper.instance.addCategoryOption(value),
     );
@@ -271,20 +257,20 @@ class _StoreScreenState extends State<StoreScreen> {
     final value = await showDialog<String>(
       context: context,
       builder: (_) => _NameDialog(
-        title: 'Update Category',
-        label: 'Category Name',
+        title: context.l10n.storeUpdateCategory,
+        label: context.l10n.storeCategoryName,
         initialValue: currentName,
       ),
     );
-    if (value == null) return;
+    if (!mounted || value == null) return;
     await _runStoreAction(
       () => DatabaseHelper.instance.updateCategoryOption(currentName, value),
     );
   }
 
   Future<void> _deleteCategory(String name) async {
-    final confirmed = await _confirmDelete('Category', name);
-    if (!confirmed) return;
+    final confirmed = await _confirmDeleteCategory(name);
+    if (!mounted || !confirmed) return;
     await _runStoreAction(
       () => DatabaseHelper.instance.deleteCategoryOption(name),
     );
@@ -293,18 +279,19 @@ class _StoreScreenState extends State<StoreScreen> {
   Future<void> _editLowStockThreshold() async {
     final db = DatabaseHelper.instance;
     final baseline = await db.captureSettingsEditBaseline();
+    if (!mounted) return;
     final current = await db.getLowStockThreshold();
     if (!mounted) return;
     final value = await showDialog<double>(
       context: context,
       builder: (_) => _NumberDialog(
-        title: 'Needs Attention',
-        label: 'Minimum Stock',
+        title: context.l10n.needsAttention,
+        label: context.l10n.storeMinimumStock,
         initialValue: current,
         onSave: (value) => db.saveLowStockThreshold(value, baseline: baseline),
       ),
     );
-    if (value == null) return;
+    if (!mounted || value == null) return;
     await _loadStoreData();
   }
 
@@ -363,8 +350,8 @@ class _StoreScreenState extends State<StoreScreen> {
 
   Future<void> _showCategoryManager() {
     return _showOptionManager(
-      title: 'Categories',
-      emptyText: 'No categories yet',
+      title: context.l10n.storeCategories,
+      emptyText: context.l10n.storeNoCategories,
       icon: Icons.category_outlined,
       loadOptions: DatabaseHelper.instance.getCategories,
       onAdd: _addCategory,
@@ -413,6 +400,7 @@ class _StoreScreenState extends State<StoreScreen> {
 
           Future<void> runAndRefresh(Future<void> Function() action) async {
             await action();
+            if (!ctx.mounted) return;
             await refreshSheet();
           }
 
@@ -461,7 +449,7 @@ class _StoreScreenState extends State<StoreScreen> {
                       IconButton.filledTonal(
                         onPressed: () => runAndRefresh(onAdd),
                         icon: const Icon(Icons.add_rounded),
-                        tooltip: 'Add $title',
+                        tooltip: ctx.l10n.storeAddCategory,
                       ),
                     ],
                   ),
@@ -499,22 +487,22 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
-  Future<bool> _confirmDelete(String label, String name) async {
+  Future<bool> _confirmDeleteCategory(String name) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         icon: const Icon(Icons.delete_outline, color: AppColors.error),
-        title: Text('Delete $label'),
-        content: Text('Remove "$name"? Products using it will be cleared.'),
+        title: Text(ctx.l10n.storeDeleteCategory),
+        content: Text(ctx.l10n.storeDeleteCategoryQuestion(name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(ctx.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Delete'),
+            child: Text(ctx.l10n.delete),
           ),
         ],
       ),
@@ -525,7 +513,7 @@ class _StoreScreenState extends State<StoreScreen> {
   Future<void> _runStoreAction(Future<void> Function() action) async {
     try {
       await action();
-      await _loadStoreData();
+      if (mounted) await _loadStoreData();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -543,12 +531,7 @@ class _StoreScreenState extends State<StoreScreen> {
       backgroundColor: Colors.transparent,
       builder: (_) => const _CloudSetupSheet(),
     );
-    await _loadStoreData();
-  }
-
-  Future<void> _syncCloud() async {
-    await CloudService.instance.syncNow(reason: 'Manual sync');
-    await _loadStoreData();
+    if (mounted) await _loadStoreData();
   }
 
   Future<void> _openMembers() async {
@@ -560,185 +543,255 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
-  List<Widget> _settingsRows() => [
-    _SettingsSearchEntry(
-      title: 'Shop Profile',
-      child: ValueListenableBuilder<CloudState>(
-        valueListenable: CloudService.instance.state,
-        builder: (context, cloudState, _) => _ShopPanel(
-          profile: _shopProfile,
-          gstRegistered: _pricingSettings.gstRegistered,
-          onEdit: cloudState.isAdmin
-              ? () async {
-                  if (await _canOpenSettingsResult()) {
-                    _editShopProfile();
-                  }
-                }
-              : null,
-          roleLabel: cloudState.isConfigured && cloudState.isSignedIn
-              ? cloudState.shopRole
-              : null,
+  Future<void> _openReceiptPrinter() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const PrinterSetupScreen()),
+    );
+    if (mounted) await _loadStoreData();
+  }
+
+  Future<void> _openTaxPricing() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const ItemSettingsScreen()),
+    );
+    if (mounted) await _loadStoreData();
+  }
+
+  Future<void> _openPurchases() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const PurchaseHistoryScreen()),
+    );
+    if (mounted) await _loadStoreData();
+  }
+
+  Future<void> _openSetting(VoidCallback action) async {
+    final canOpen = await _canOpenSettingsResult();
+    if (!mounted || !canOpen) return;
+    action();
+  }
+
+  _SettingsSearchEntry _settingsRow(
+    SettingsSearchTarget target, {
+    Key? key,
+    required String subtitle,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) => _SettingsSearchEntry(
+    targets: [target],
+    child: _StoreActionRow(
+      key: key,
+      title: target.title(context.l10n),
+      subtitle: subtitle,
+      icon: icon,
+      onTap: () => _openSetting(onTap),
+    ),
+  );
+
+  String _billDesignLabel(AppLocalizations l10n) {
+    final paper = _billSettings.paperSize;
+    final thermal =
+        paper == BillSettings.paper58mm || paper == BillSettings.paper80mm;
+    final id = thermal
+        ? InvoiceTemplates.thermal(_billSettings.thermalTemplate).id
+        : InvoiceTemplates.page(_billSettings.invoiceTemplate).id;
+    return switch (id) {
+      'advanced_gst' => l10n.storeDesignAdvancedGst,
+      'tally' => l10n.storeDesignTally,
+      'modern' => l10n.storeDesignModern,
+      'simple' => l10n.storeDesignSimple,
+      'compact' => l10n.storeDesignCompact,
+      'advanced' => l10n.storeDesignAdvanced,
+      _ => l10n.storeDesignClassic,
+    };
+  }
+
+  List<Widget> _settingsRows() {
+    final l10n = context.l10n;
+    final printer = ThermalPrinterService.instance;
+    final appSettings = AppSettingsService.instance;
+    return [
+      _SettingsSearchEntry(
+        targets: const [SettingsSearchTarget.shopProfile],
+        child: ValueListenableBuilder<CloudState>(
+          valueListenable: CloudService.instance.state,
+          builder: (context, cloudState, _) => _ShopPanel(
+            profile: _shopProfile,
+            gstRegistered: _pricingSettings.gstRegistered,
+            onEdit: cloudState.isAdmin
+                ? () => _openSetting(_editShopProfile)
+                : null,
+            roleLabel: cloudState.isConfigured && cloudState.isSignedIn
+                ? cloudState.shopRole
+                : null,
+          ),
         ),
       ),
-    ),
-    const SizedBox(height: AppSpacing.xl),
-    const _SectionLabel(title: 'Billing'),
-    const SizedBox(height: AppSpacing.sm),
-    _StoreActionRow(
-      title: 'Bill Settings',
-      subtitle: _invoiceSeriesSettings.formatTemplate,
-      icon: Icons.receipt_long_outlined,
-      onTap: _showBillSettings,
-    ),
-    const SizedBox(height: AppSpacing.xl),
-    const _SectionLabel(title: 'Catalog'),
-    const SizedBox(height: AppSpacing.sm),
-    _StoreActionRow(
-      title: 'Categories',
-      subtitle: '${_categories.length} saved',
-      icon: Icons.category_outlined,
-      onTap: _showCategoryManager,
-    ),
-    const SizedBox(height: AppSpacing.sm),
-    if (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true) ...[
-      _StoreActionRow(
-        key: const ValueKey('store-purchases'),
-        title: 'Purchases',
-        subtitle: 'Purchase bills, returns & stock-in',
-        icon: Icons.add_shopping_cart_outlined,
-        onTap: () async {
-          await Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (_) => const PurchaseHistoryScreen(),
+      const SizedBox(height: AppSpacing.xl),
+      _SectionLabel(title: l10n.storeAccount),
+      const SizedBox(height: AppSpacing.sm),
+      _SettingsSearchEntry(
+        targets: _accountSettingsTargets(CloudService.instance.state.value),
+        child: _AccountSection(
+          query: _settingsQuery,
+          onSetup: () => _openSetting(_openCloudSetup),
+          onSyncStatus: () => _openSetting(() => showSyncStatusSheet(context)),
+          onMembers: () => _openSetting(_openMembers),
+        ),
+      ),
+      const SizedBox(height: AppSpacing.xl),
+      _SectionLabel(title: l10n.storeBilling),
+      const SizedBox(height: AppSpacing.sm),
+      _settingsRow(
+        SettingsSearchTarget.billSettings,
+        subtitle: '$_nextBillNumber · ${_billDesignLabel(l10n)}',
+        icon: Icons.receipt_long_outlined,
+        onTap: _showBillSettings,
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _SettingsSearchEntry(
+        targets: const [SettingsSearchTarget.printer],
+        child: ListenableBuilder(
+          listenable: printer,
+          builder: (context, _) => _StoreActionRow(
+            title: l10n.prTitle,
+            subtitle: printerLabel(
+              printer,
+              notConfigured: l10n.prNotChosen,
+              fallbackName: l10n.storePrinterFallback,
             ),
-          );
-          if (mounted) await _loadStoreData();
-        },
-      ),
-      const SizedBox(height: AppSpacing.sm),
-    ],
-    _StoreActionRow(
-      title: 'Low-stock alert',
-      subtitle:
-          'Show stock at ${lowStockThresholdText(_lowStockThreshold)} or below',
-      icon: Icons.inventory_rounded,
-      onTap: _editLowStockThreshold,
-    ),
-    const SizedBox(height: AppSpacing.xl),
-    const _SectionLabel(title: 'Data & security'),
-    const SizedBox(height: AppSpacing.sm),
-    if (CloudService.instance.state.value.isAdmin &&
-        (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)) ...[
-      _StoreActionRow(
-        key: const ValueKey('store-audit-log'),
-        title: 'Activity & audit',
-        subtitle: 'Bills, product edits, and stock changes',
-        icon: Icons.history_rounded,
-        onTap: _openAuditLog,
-      ),
-      const SizedBox(height: AppSpacing.sm),
-    ],
-    _StoreActionRow(
-      title: 'Backup & restore',
-      subtitle: 'Save all data to one file',
-      icon: Icons.backup_outlined,
-      onTap: _showBackup,
-    ),
-    const SizedBox(height: AppSpacing.sm),
-    _SettingsSearchEntry(
-      title: 'App Settings',
-      child: AnimatedBuilder(
-        animation: AppSettingsService.instance,
-        builder: (context, _) => _StoreActionRow(
-          title: 'App Settings',
-          subtitle:
-              'Theme: ${AppSettingsService.instance.themePreference.label} • Lock: ${AppSettingsService.instance.appLockEnabled ? 'On' : 'Off'} • ${AppSettingsService.instance.language.label}',
-          icon: Icons.settings_outlined,
-          onTap: () async {
-            if (await _canOpenSettingsResult()) {
-              _showAppSettings();
-            }
-          },
+            icon: Icons.print_outlined,
+            onTap: () => _openSetting(_openReceiptPrinter),
+          ),
         ),
       ),
-    ),
-    const SizedBox(height: AppSpacing.xl),
-    const _SectionLabel(title: 'Account'),
-    const SizedBox(height: AppSpacing.sm),
-    _SettingsSearchEntry(
-      title: 'Account search',
-      child: _AccountSection(
-        query: _settingsQuery,
-        onSetup: () async {
-          if (await _canOpenSettingsResult()) {
-            await _openCloudSetup();
-          }
-        },
-        onSync: () async {
-          if (await _canOpenSettingsResult()) {
-            await _syncCloud();
-          }
-        },
-        onMembers: () async {
-          if (await _canOpenSettingsResult()) {
-            await _openMembers();
-          }
-        },
+      const SizedBox(height: AppSpacing.sm),
+      _settingsRow(
+        SettingsSearchTarget.taxPricing,
+        subtitle: l10n.storeTaxPricingHint,
+        icon: Icons.percent_rounded,
+        onTap: _openTaxPricing,
       ),
-    ),
-    const SizedBox(height: AppSpacing.xl),
-    const _SectionLabel(title: 'Help & about'),
-    const SizedBox(height: AppSpacing.sm),
-    _StoreActionRow(
-      title: 'Report a problem',
-      subtitle: 'Send app details and recent errors to support',
-      icon: Icons.bug_report_outlined,
-      onTap: _reportProblem,
-    ),
-    const SizedBox(height: AppSpacing.sm),
-    _StoreActionRow(
-      title: 'Privacy policy',
-      subtitle: 'Privacy policy and data usage details',
-      icon: Icons.privacy_tip_outlined,
-      onTap: _openPrivacyPolicy,
-    ),
-    const SizedBox(height: AppSpacing.sm),
-    _StoreActionRow(
-      title: 'About',
-      subtitle: _appVersion == null
-          ? 'App information and version'
-          : 'App information and version $_appVersion',
-      icon: Icons.info_outline_rounded,
-      onTap: _openAboutApp,
-    ),
-  ];
+      const SizedBox(height: AppSpacing.xl),
+      _SectionLabel(title: l10n.storeCatalog),
+      const SizedBox(height: AppSpacing.sm),
+      _settingsRow(
+        SettingsSearchTarget.categories,
+        subtitle: l10n.savedCount(_categories.length),
+        icon: Icons.category_outlined,
+        onTap: _showCategoryManager,
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      if (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true) ...[
+        _settingsRow(
+          SettingsSearchTarget.purchases,
+          key: const ValueKey('store-purchases'),
+          subtitle: l10n.storePurchasesHint,
+          icon: Icons.add_shopping_cart_outlined,
+          onTap: _openPurchases,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+      ],
+      _settingsRow(
+        SettingsSearchTarget.lowStock,
+        subtitle: l10n.storeLowStockHint(
+          lowStockThresholdText(_lowStockThreshold),
+        ),
+        icon: Icons.inventory_rounded,
+        onTap: _editLowStockThreshold,
+      ),
+      const SizedBox(height: AppSpacing.xl),
+      _SectionLabel(title: l10n.storeDataSecurity),
+      const SizedBox(height: AppSpacing.sm),
+      if (CloudService.instance.state.value.isAdmin &&
+          (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)) ...[
+        _settingsRow(
+          SettingsSearchTarget.audit,
+          key: const ValueKey('store-audit-log'),
+          subtitle: l10n.storeAuditHint,
+          icon: Icons.history_rounded,
+          onTap: _openAuditLog,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+      ],
+      _settingsRow(
+        SettingsSearchTarget.backup,
+        subtitle: l10n.storeBackupHint,
+        icon: Icons.backup_outlined,
+        onTap: _showBackup,
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _SettingsSearchEntry(
+        targets: const [SettingsSearchTarget.appSettings],
+        child: ListenableBuilder(
+          listenable: appSettings,
+          builder: (context, _) => _StoreActionRow(
+            title: l10n.storeAppSettings,
+            subtitle: l10n.storeAppSettingsHint(
+              _themeLabel(l10n, appSettings.themePreference),
+              appSettings.appLockEnabled ? l10n.storeLockOn : l10n.storeLockOff,
+              appSettings.language == AppLanguage.system
+                  ? l10n.storePhoneLanguage
+                  : appSettings.language.label,
+            ),
+            icon: Icons.settings_outlined,
+            onTap: () => _openSetting(_showAppSettings),
+          ),
+        ),
+      ),
+      const SizedBox(height: AppSpacing.xl),
+      _SectionLabel(title: l10n.storeHelpAbout),
+      const SizedBox(height: AppSpacing.sm),
+      _settingsRow(
+        SettingsSearchTarget.reportProblem,
+        subtitle: l10n.storeReportProblemHint,
+        icon: Icons.bug_report_outlined,
+        onTap: _reportProblem,
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _settingsRow(
+        SettingsSearchTarget.privacy,
+        subtitle: l10n.storePrivacyHint,
+        icon: Icons.privacy_tip_outlined,
+        onTap: _openPrivacyPolicy,
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      _settingsRow(
+        SettingsSearchTarget.about,
+        subtitle: _appVersion == null
+            ? l10n.storeAboutHint
+            : l10n.storeAboutVersion(_appVersion!),
+        icon: Icons.info_outline_rounded,
+        onTap: _openAboutApp,
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Store'),
-        actions: const [
+        title: Text(l10n.navStore),
+        actions: [
           AppInfoAction(
-            title: 'Store Help',
-            intro:
-                'Store is where you set the business rules used by products, bills, and sync.',
+            title: l10n.storeHelp,
+            intro: l10n.storeHelpIntro,
             sections: [
               AppInfoSection(
-                title: 'Before daily use',
+                title: l10n.storeHelpSetup,
                 points: [
-                  'Fill Shop Profile first so bills show the right business details.',
-                  'Add suppliers in Parties before purchases for supplier-wise stock history.',
-                  'Set category GST and units in Items → Item settings.',
+                  l10n.storeHelpProfile,
+                  l10n.storeHelpSuppliers,
+                  l10n.storeHelpPricing,
                 ],
               ),
               AppInfoSection(
-                title: 'Settings',
+                title: l10n.storeHelpSettings,
                 points: [
-                  'Bill Settings controls invoice numbering, logo, signature, footer, and visible bill fields.',
-                  'Needs Attention controls the low-stock warning threshold.',
-                  'Cloud Sync is optional and should be configured only by the shop owner or admin.',
+                  l10n.storeHelpInvoice,
+                  l10n.storeHelpStock,
+                  l10n.storeHelpSync,
                 ],
               ),
             ],
@@ -765,14 +818,14 @@ class _StoreScreenState extends State<StoreScreen> {
                     maxLength: 60,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      labelText: 'Search settings',
-                      hintText: 'Invoice, tax, stock, theme…',
+                      labelText: l10n.storeSearch,
+                      hintText: l10n.storeSearchHint,
                       counterText: '',
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: _settingsQuery.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Clear settings search',
+                              tooltip: l10n.storeClearSearch,
                               onPressed: _settingsSearch.clear,
                               icon: const Icon(Icons.close_rounded),
                             ),
@@ -788,9 +841,9 @@ class _StoreScreenState extends State<StoreScreen> {
 }
 
 class _SettingsSearchEntry extends StatelessWidget {
-  final String title;
+  final List<SettingsSearchTarget> targets;
   final Widget child;
-  const _SettingsSearchEntry({required this.title, required this.child});
+  const _SettingsSearchEntry({required this.targets, required this.child});
   @override
   Widget build(BuildContext context) => child;
 }
@@ -814,8 +867,9 @@ class _ReportProblemDialogState extends State<_ReportProblemDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('Report a problem'),
+      title: Text(l10n.storeReportProblem),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -826,27 +880,20 @@ class _ReportProblemDialogState extends State<_ReportProblemDialog> {
             minLines: 3,
             maxLines: 6,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              hintText: 'What happened? (optional)',
-            ),
+            decoration: InputDecoration(hintText: l10n.storeReportNote),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            'The report has the app version, Android version, record counts, '
-            'sync status and recent errors. No customer names, numbers or '
-            'amounts.',
-            style: AppText.caption,
-          ),
+          Text(l10n.storeReportPrivacy, style: AppText.caption),
         ],
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _note.text),
-          child: const Text('Share report'),
+          child: Text(l10n.storeShareReport),
         ),
       ],
     );

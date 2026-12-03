@@ -1,5 +1,40 @@
 part of 'database_helper.dart';
 
+const _outstandingBalance = 'balance_due > 0.005';
+
+typedef BillPageCursor = ({String createdAt, int id, String? cancelledAt});
+typedef BillDayTotal = ({int count, double total});
+
+typedef BillPageEntry = ({
+  Bill bill,
+  BillPageCursor cursor,
+  bool waitingToSync,
+  BillDayTotal? dayTotal,
+});
+
+String _billSearchPattern(String needle) {
+  final pattern = StringBuffer('*');
+  for (final rune in needle.runes) {
+    final character = String.fromCharCode(rune);
+    if (character == '*' || character == '?' || character == '[') {
+      pattern.write('[$character]');
+      continue;
+    }
+    final upper = character.toUpperCase();
+    // SQLite LOWER handles ASCII. Include the reversible Unicode case pair
+    // in the glob so that names such as Élodie remain case-insensitive.
+    if (rune > 127 &&
+        upper != character &&
+        upper.runes.length == 1 &&
+        upper.toLowerCase() == character) {
+      pattern.write('[$character$upper]');
+    } else {
+      pattern.write(character);
+    }
+  }
+  return '${pattern.toString()}*';
+}
+
 mixin DatabaseBills {
   Future<Database> get database;
   Future<String> _defaultGodownUuid(DatabaseExecutor executor);
@@ -376,6 +411,266 @@ mixin DatabaseBills {
           'transaction_reference': refByBillUuid[map['uuid']],
         }, itemsByBillId[map['id']] ?? const []),
     ];
+  }
+
+  /// List rows carry bill headers only. Items and payment references are
+  /// fetched when opening a bill or duplicating a cancelled one.
+  Future<List<BillPageEntry>> getBillPage({
+    required String shopId,
+    required int limit,
+    BillPageCursor? after,
+    bool cancelled = false,
+    String search = '',
+    BillDateRange? dateRange,
+    BillStatusFilter? status,
+    BillMethodFilter? method,
+  }) async {
+    final db = await database;
+    final conditions = [
+      'b.shop_id = ?',
+      if (cancelled)
+        'b.lifecycle_status = ?'
+      else
+        'b.deleted_at IS NULL AND b.lifecycle_status <> ?',
+      if (status == BillStatusFilter.outstanding)
+        _outstandingBalance
+      else if (status != null)
+        'b.payment_status = ?',
+      if (dateRange != null) 'b.created_at >= ? AND b.created_at < ?',
+    ];
+    final args = <Object?>[
+      shopId,
+      Bill.lifecycleCancelled,
+      ?status?.code,
+      if (dateRange != null) ...[dateRange.start, dateRange.end],
+    ];
+    if (method == BillMethodFilter.credit) {
+      conditions.add('b.document_type <> ? AND $_outstandingBalance');
+      args.add(Bill.documentCreditNote);
+    } else if (method != null) {
+      if (cancelled) {
+        // Cancellation deletes every payment row, including older reversals.
+        // The bill retains the last method from before cancellation.
+        conditions.add('ABS(b.paid_amount) > 0.005 AND b.payment_method = ?');
+        args.add(method.name);
+      } else {
+        const livePayments =
+            'FROM bill_payments p WHERE p.bill_uuid = b.uuid '
+            'AND p.shop_id = b.shop_id AND p.deleted_at IS NULL';
+        conditions.add('''
+          (EXISTS (SELECT 1 $livePayments
+                   AND p.payment_method = ? AND ABS(p.amount) > 0.005)
+           OR (NOT EXISTS (SELECT 1 $livePayments)
+               AND ABS(b.paid_amount) > 0.005 AND b.payment_method = ?))
+        ''');
+        args.addAll([method.name, method.name]);
+      }
+    }
+    final needle = search.trim().toLowerCase();
+    if (needle.isNotEmpty) {
+      final pattern = _billSearchPattern(needle);
+      const date = "substr(b.created_at, 1, 10)";
+      const month =
+          "substr('janfebmaraprmayjunjulaugsepoctnovdec', "
+          "(CAST(substr(b.created_at, 6, 2) AS INTEGER) - 1) * 3 + 1, 3)";
+      const displayDate =
+          "substr(b.created_at, 9, 2) || ' ' || $month || ' ' || substr(b.created_at, 1, 4)";
+      final matches = [
+        'LOWER(b.bill_number)',
+        "CASE WHEN b.bill_number GLOB 'SHOP-LOCAL-local-*' "
+            "THEN 'inv-' || LOWER(substr(b.bill_number, 18)) ELSE '' END",
+        'LOWER(b.customer_name)',
+        if (cancelled) "LOWER(COALESCE(b.cancel_reason, ''))",
+        date,
+        displayDate,
+      ];
+      conditions.add(
+        '(${matches.map((column) => '$column GLOB ?').join(' OR ')})',
+      );
+      args.addAll(List.filled(matches.length, pattern));
+    }
+    final matching = conditions.join(' AND ');
+    final cursorClause = after == null
+        ? ''
+        : cancelled
+        ? "AND (COALESCE(b.cancelled_at, ''), b.created_at, b.id) < (?, ?, ?)"
+        : 'AND (b.created_at, b.id) < (?, ?)';
+    final orderBy = cancelled
+        ? 'b.cancelled_at DESC, b.created_at DESC, b.id DESC'
+        : 'b.created_at DESC, b.id DESC';
+
+    return db.transaction((txn) async {
+      final rows = await txn.rawQuery(
+        '''
+        SELECT b.* FROM bills b
+        WHERE $matching $cursorClause
+        ORDER BY $orderBy LIMIT ?
+        ''',
+        [
+          ...args,
+          if (after != null) ...[
+            if (cancelled) after.cancelledAt ?? '',
+            after.createdAt,
+            after.id,
+          ],
+          limit,
+        ],
+      );
+      final dayTotals = <String, BillDayTotal>{};
+      if (!cancelled && rows.isNotEmpty) {
+        // Use the same filter, without the cursor or limit, to count the
+        // whole day even when its matching bills span several pages.
+        final newest = DateTime.parse(_billRowDay(rows.first));
+        final end = DateTime(newest.year, newest.month, newest.day + 1);
+        final totals = await txn.rawQuery(
+          '''
+          SELECT substr(b.created_at, 1, 10) AS day,
+                 COUNT(*) AS bill_count, SUM(b.total_amount) AS total
+          FROM bills b
+          WHERE $matching AND b.created_at >= ? AND b.created_at < ?
+          GROUP BY day
+          ''',
+          [
+            ...args,
+            _billRowDay(rows.last),
+            end.toIso8601String().substring(0, 10),
+          ],
+        );
+        for (final row in totals) {
+          dayTotals[row['day'] as String] = (
+            count: row['bill_count'] as int,
+            total: (row['total'] as num).toDouble(),
+          );
+        }
+      }
+      return [
+        for (final row in rows)
+          (
+            bill: Bill.fromMap(row, const []),
+            cursor: (
+              createdAt: row['created_at'] as String,
+              id: row['id'] as int,
+              cancelledAt: row['cancelled_at'] as String?,
+            ),
+            waitingToSync: row['sync_dirty'] == 1,
+            dayTotal: cancelled ? null : dayTotals[_billRowDay(row)],
+          ),
+      ];
+    });
+  }
+
+  String _billRowDay(Map<String, Object?> row) =>
+      (row['created_at'] as String).substring(0, 10);
+
+  Future<List<Bill>> getBillsForHomeSearch(String shopId) async {
+    final db = await database;
+    final rows = await db.query(
+      'bills',
+      columns: [
+        'id',
+        'uuid',
+        'shop_id',
+        'bill_number',
+        'customer_name',
+        'customer_phone',
+        'created_at',
+        'total_amount',
+        'item_count',
+        'is_paid',
+        'paid_amount',
+        'balance_due',
+        'payment_status',
+        'document_type',
+      ],
+      where: 'shop_id = ? AND deleted_at IS NULL',
+      whereArgs: [shopId],
+    );
+    return rows.map((row) => Bill.fromMap(row, const [])).toList();
+  }
+
+  Future<({int active, int cancelled, int unpaid, double balance})>
+  getBillListSummary(String shopId) async {
+    final db = await database;
+    final row = (await db.rawQuery(
+      '''
+      SELECT COUNT(CASE WHEN deleted_at IS NULL THEN 1 END) AS active,
+             COUNT(CASE WHEN lifecycle_status = ? THEN 1 END) AS cancelled,
+             COUNT(CASE WHEN deleted_at IS NULL AND $_outstandingBalance THEN 1 END) AS unpaid,
+             COALESCE(SUM(CASE WHEN deleted_at IS NULL AND $_outstandingBalance
+                               THEN balance_due END), 0) AS balance
+      FROM bills WHERE shop_id = ?
+      ''',
+      [Bill.lifecycleCancelled, shopId],
+    )).single;
+    return (
+      active: row['active'] as int,
+      cancelled: row['cancelled'] as int,
+      unpaid: row['unpaid'] as int,
+      balance: (row['balance'] as num).toDouble(),
+    );
+  }
+
+  Future<List<({String customer, double balance})>> getUnpaidCustomerTotals({
+    required String shopId,
+    required int limit,
+    required int offset,
+  }) async {
+    final db = await database;
+    final rows = await db.rawQuery(
+      '''
+      SELECT COALESCE(NULLIF(TRIM(customer_name), ''), 'Walk-in Customer') AS customer,
+             SUM(balance_due) AS balance
+      FROM bills
+      WHERE shop_id = ? AND deleted_at IS NULL AND $_outstandingBalance
+      GROUP BY customer ORDER BY balance DESC, customer ASC
+      LIMIT ? OFFSET ?
+      ''',
+      [shopId, limit, offset],
+    );
+    return [
+      for (final row in rows)
+        (
+          customer: row['customer'] as String,
+          balance: (row['balance'] as num).toDouble(),
+        ),
+    ];
+  }
+
+  Future<({Bill bill, List<BillPayment> payments, bool waitingToSync})?>
+  getActiveBillDetails(Bill entry) async {
+    final db = await database;
+    return db.transaction((txn) async {
+      if (entry.shopId != await _activeShopId(txn)) return null;
+      final rows = await txn.query(
+        'bills',
+        where: 'id = ? AND uuid = ? AND shop_id = ? AND deleted_at IS NULL',
+        whereArgs: [entry.id, entry.uuid, entry.shopId],
+        limit: 1,
+      );
+      if (rows.isEmpty) return null;
+      final bill = rows.single;
+      final items = await _itemsByBillId(txn, rows, includeDeleted: false);
+      final paymentRows = await txn.query(
+        'bill_payments',
+        where: 'shop_id = ? AND bill_uuid = ? AND deleted_at IS NULL',
+        whereArgs: [entry.shopId, entry.uuid],
+        orderBy: 'received_at DESC, id DESC',
+      );
+      final payments = paymentRows.map(BillPayment.fromMap).toList();
+      final reference = payments
+          .map((payment) => payment.paymentReference)
+          .whereType<String>()
+          .where((value) => value.isNotEmpty)
+          .firstOrNull;
+      return (
+        bill: Bill.fromMap({
+          ...bill,
+          'transaction_reference': reference,
+        }, items[bill['id']] ?? const []),
+        payments: payments,
+        waitingToSync: bill['sync_dirty'] == 1,
+      );
+    });
   }
 
   /// Bills dated [from]..[to] (yyyy-MM-dd, inclusive), oldest first, with
@@ -1767,32 +2062,56 @@ mixin DatabaseBills {
     return Sqflite.firstIntValue(r) ?? 0;
   }
 
-  Future<List<Bill>> getUnpaidBills({int? limit}) async {
+  Future<List<Bill>> getUnpaidBills({
+    int? limit,
+    String? shopId,
+    bool oldestFirst = false,
+    bool highestBalanceFirst = false,
+  }) async {
     final db = await database;
+    final shop = shopId ?? await _activeShopId(db);
     final billMaps = await db.query(
       'bills',
-      where: 'deleted_at IS NULL AND is_paid = ?',
-      whereArgs: [0],
-      orderBy: 'created_at DESC',
+      where: 'shop_id = ? AND deleted_at IS NULL AND $_outstandingBalance',
+      whereArgs: [shop],
+      orderBy: highestBalanceFirst
+          ? 'balance_due DESC, created_at DESC, id DESC'
+          : oldestFirst
+          ? 'created_at ASC, id ASC'
+          : 'created_at DESC, id DESC',
       limit: limit,
     );
-    final bills = <Bill>[];
-    for (final map in billMaps) {
-      final itemMaps = await db.query(
-        'bill_items',
-        where: 'deleted_at IS NULL AND bill_id = ?',
-        whereArgs: [map['id']],
+    final items = await _itemsByBillId(db, billMaps, includeDeleted: false);
+    final refs = await _latestPaymentRefByBillUuid(db, billMaps);
+    return [
+      for (final map in billMaps)
+        Bill.fromMap({
+          ...map,
+          'transaction_reference': refs[map['uuid']],
+        }, items[map['id']] ?? const []),
+    ];
+  }
+
+  /// Predicts the next invoice number on this device without reserving it.
+  Future<String> previewNextBillNumber({DateTime? date}) async {
+    final db = await database;
+    return db.transaction((txn) async {
+      final shopId = await _activeShopId(txn);
+      final preview = await _allocateBillNumber(
+        txn,
+        date ?? DateTime.now(),
+        shopId: shopId,
+        reserve: false,
       );
-      final items = itemMaps.map((m) => BillItem.fromMap(m)).toList();
-      bills.add(Bill.fromMap(map, items));
-    }
-    return bills;
+      return preview.number;
+    });
   }
 
   Future<_BillNumberAllocation> _allocateBillNumber(
     DatabaseExecutor executor,
     DateTime createdAt, {
     required String shopId,
+    bool reserve = true,
   }) async {
     var rows = await executor.query(
       'invoice_series',
@@ -1802,7 +2121,7 @@ mixin DatabaseBills {
       orderBy: 'id ASC',
       limit: 1,
     );
-    if (rows.isEmpty) {
+    if (reserve && rows.isEmpty) {
       await _seedDefaultInvoiceSeries(executor);
       rows = await executor.query(
         'invoice_series',
@@ -1813,11 +2132,11 @@ mixin DatabaseBills {
         limit: 1,
       );
     }
-    if (rows.isEmpty) {
+    if (reserve && rows.isEmpty) {
       throw StateError('No active invoice series is configured');
     }
 
-    final series = rows.single;
+    final series = rows.isEmpty ? const <String, Object?>{} : rows.single;
     final resetKey = InvoiceNumbering.resetKey(
       createdAt,
       series['reset_period']?.toString(),
@@ -1858,14 +2177,16 @@ mixin DatabaseBills {
       number = format(sequence);
     }
 
-    await executor.update(
-      'invoice_series',
-      // This device's own counter (its numbers carry its device letter), so
-      // it is local-only: not synced and no updated_at bump.
-      {'next_sequence': sequence + 1, 'last_sequence_key': resetKey},
-      where: 'id = ?',
-      whereArgs: [series['id']],
-    );
+    if (reserve) {
+      await executor.update(
+        'invoice_series',
+        // This device's own counter (its numbers carry its device letter), so
+        // it is local-only: not synced and no updated_at bump.
+        {'next_sequence': sequence + 1, 'last_sequence_key': resetKey},
+        where: 'id = ?',
+        whereArgs: [series['id']],
+      );
+    }
     return _BillNumberAllocation(
       number: number,
       seriesUuid: series['uuid']?.toString(),

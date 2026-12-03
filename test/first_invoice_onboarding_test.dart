@@ -140,15 +140,17 @@ void main() {
   }
 
   testWidgets(
-    'owner sees saved-data next action, draft does not complete it and staff sees no setup guide',
+    'new shops have one item setup action and Home has no duplicate billing buttons',
     (tester) async {
       tester.view.physicalSize = const Size(1000, 2000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       var add = 0;
-      var invoice = 0;
-      Future<void> mount(int refresh) async {
+      final addItem = find.bySemanticsIdentifier(TestKeys.homeAddProductBtn);
+      final guide = find.byKey(const ValueKey('onboarding-guidance'));
+
+      Future<void> mount(int refresh, {required bool showGuide}) async {
         await tester.pumpWidget(
           MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -156,8 +158,6 @@ void main() {
             home: HomeScreen(
               refreshToken: refresh,
               onNavigate: (_) {},
-              onScan: () {},
-              onFirstInvoice: () => invoice++,
               onAddProduct: () => add++,
             ),
           ),
@@ -165,29 +165,17 @@ void main() {
         await until(
           tester,
           () =>
-              find
-                  .bySemanticsIdentifier(TestKeys.homeAddProductBtn)
-                  .evaluate()
-                  .isNotEmpty &&
-              (refresh == 0
-                  ? find
-                        .byKey(const ValueKey('onboarding-add-product'))
-                        .evaluate()
-                        .isNotEmpty
-                  : refresh < 3
-                  ? find
-                        .byKey(const ValueKey('onboarding-first-invoice'))
-                        .evaluate()
-                        .isNotEmpty
-                  : find
-                        .byKey(const ValueKey('onboarding-guidance'))
-                        .evaluate()
-                        .isEmpty),
+              addItem.evaluate().isNotEmpty &&
+              guide.evaluate().isNotEmpty == showGuide,
         );
+        expect(addItem, findsOneWidget);
+        expect(find.text('Create Bill / Invoice'), findsNothing);
+        expect(find.text('Scan & Bill'), findsNothing);
+        expect(find.text('Create your first invoice'), findsNothing);
       }
 
-      await mount(0);
-      await tester.tap(find.byKey(const ValueKey('onboarding-add-product')));
+      await mount(0, showGuide: true);
+      await tester.tap(addItem);
       expect(add, 1);
       await tester.runAsync(
         () => db.insertProduct(
@@ -199,26 +187,9 @@ void main() {
           ),
         ),
       );
-      await mount(1);
-      await tester.tap(find.byKey(const ValueKey('onboarding-first-invoice')));
-      expect(invoice, 1);
-      await tester.runAsync(
-        () => db.saveCartDraft([
-          BillItem(productName: 'Draft', sellingPriceSnapshot: 118),
-        ]),
-      );
-      await mount(2);
-      expect(
-        find.byKey(const ValueKey('onboarding-first-invoice')),
-        findsOneWidget,
-      );
-      db.isAdminMutationAllowed = () => false;
-      await mount(3);
-      expect(find.byKey(const ValueKey('onboarding-guidance')), findsNothing);
-      db.isAdminMutationAllowed = () => true;
-      await tester.runAsync(() => db.insertBill(original(), []));
-      await mount(4);
-      expect(find.byKey(const ValueKey('onboarding-guidance')), findsNothing);
+      await mount(1, showGuide: false);
+      await tester.tap(addItem);
+      expect(add, 2);
       await tester.pumpWidget(const SizedBox());
       await settle(tester);
     },

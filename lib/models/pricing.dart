@@ -1,14 +1,18 @@
 import 'product.dart';
 import 'shop_profile.dart';
 
+const billEntryGstRates = <double>[0, 0.25, 3, 5, 12, 18, 28, 40];
+
 /// Shop-wide tax facts that shape every price.
 class GlobalPricingSettings {
   final bool gstRegistered;
   final bool showPurchasePriceGlobally;
+  final double defaultGstPercent;
 
   const GlobalPricingSettings({
     this.gstRegistered = false,
     this.showPurchasePriceGlobally = false,
+    this.defaultGstPercent = 18,
   });
 
   factory GlobalPricingSettings.fromStoredValues(Map<String, String?> values) {
@@ -16,19 +20,25 @@ class GlobalPricingSettings {
       values['gst_scheme'],
       fallbackRegistered: values['gst_registered'] == '1',
     );
+    final rate = double.tryParse(values['default_gst_percent'] ?? '');
     return GlobalPricingSettings(
       gstRegistered: scheme == GstScheme.regular,
       showPurchasePriceGlobally: values['show_purchase_price_globally'] == '1',
+      defaultGstPercent: rate != null && billEntryGstRates.contains(rate)
+          ? rate
+          : 18,
     );
   }
 
   GlobalPricingSettings copyWith({
     bool? gstRegistered,
     bool? showPurchasePriceGlobally,
+    double? defaultGstPercent,
   }) => GlobalPricingSettings(
     gstRegistered: gstRegistered ?? this.gstRegistered,
     showPurchasePriceGlobally:
         showPurchasePriceGlobally ?? this.showPurchasePriceGlobally,
+    defaultGstPercent: defaultGstPercent ?? this.defaultGstPercent,
   );
 }
 

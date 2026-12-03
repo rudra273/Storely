@@ -86,8 +86,6 @@ class TestKeys {
   static const productSortBtn = 'btn_product_sort';
 
   // Home screen
-  static const homeScanBillBtn = 'btn_home_scan_bill';
-  static const homeNewBillBtn = 'btn_home_new_bill';
   static const homeAddProductBtn = 'btn_home_add_product';
   static const homeNotificationsBtn = 'btn_home_notifications';
 

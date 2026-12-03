@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 import '../db/database_helper.dart';
 import '../models/godown.dart';
+import '../models/bill_settings.dart';
 import '../models/item_settings.dart';
 import '../models/product.dart';
 import '../models/product_purchase.dart';
@@ -75,6 +76,7 @@ Future<void> openNewPurchaseFlow(BuildContext context) =>
 
 class ProductsScreen extends StatefulWidget {
   final String? initialProductUuid;
+  final bool initialLowStockOnly;
   final CheckoutScope? searchScope;
   final int refreshToken;
   final bool isActiveMainTab;
@@ -85,6 +87,7 @@ class ProductsScreen extends StatefulWidget {
   const ProductsScreen({
     super.key,
     this.initialProductUuid,
+    this.initialLowStockOnly = false,
     this.searchScope,
     this.refreshToken = 0,
     this.isActiveMainTab = true,
@@ -115,7 +118,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   double _lowStockThreshold = 5;
   DateTime? _selectedPurchaseDate;
   _ProductSortMode _sortMode = _ProductSortMode.lastAdded;
-  bool _lowStockOnly = false;
+  late bool _lowStockOnly = widget.initialLowStockOnly;
 
   /// [ItemType.product], [ItemType.service], or null for both.
   String? _typeFilter;
@@ -1886,10 +1889,18 @@ class _ProductsScreenState extends State<ProductsScreen> {
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(context.l10n.navProducts),
+                    Text(
+                      widget.initialLowStockOnly && _lowStockOnly
+                          ? context.l10n.needsAttention
+                          : context.l10n.navProducts,
+                    ),
                     if (_allProducts.isNotEmpty) ...[
                       const SizedBox(width: AppSpacing.sm),
-                      HeaderCount(_allProducts.length),
+                      HeaderCount(
+                        widget.initialLowStockOnly && _lowStockOnly
+                            ? _filtered.length
+                            : _allProducts.length,
+                      ),
                     ],
                   ],
                 ),
@@ -2023,7 +2034,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
             children: [
               _FilterPill(
                 key: const ValueKey('items-filter-low-stock'),
-                label: 'Low Stock',
+                label: context.l10n.homeLowStockFilter,
                 icon: Icons.trending_down_rounded,
                 active: _lowStockOnly,
                 onTap: () {

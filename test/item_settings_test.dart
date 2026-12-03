@@ -151,6 +151,8 @@ void main() {
 
     testWidgets('holds godowns, item labels and units', (tester) async {
       await pumpSettings(tester);
+      final units = find.byKey(const ValueKey('item-settings-units'));
+      await tester.scrollUntilVisible(units, 240);
       expect(
         find.byKey(const ValueKey('item-settings-godowns')),
         findsOneWidget,
@@ -159,7 +161,7 @@ void main() {
         find.byKey(const ValueKey('item-settings-labels')),
         findsOneWidget,
       );
-      expect(find.byKey(const ValueKey('item-settings-units')), findsOneWidget);
+      expect(units, findsOneWidget);
     });
   });
 

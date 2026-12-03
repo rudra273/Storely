@@ -1,6 +1,7 @@
 import 'portable_preference_keys.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/home_dashboard_period.dart';
 
 /// Sort options for the home Unpaid Bills section.
 enum UnpaidBillsSort {
@@ -26,18 +27,21 @@ class HomeSectionPrefs extends ChangeNotifier {
   static final HomeSectionPrefs instance = HomeSectionPrefs._();
   HomeSectionPrefs._();
 
+  static const _periodKey = 'home_dashboard_period';
   static const _unpaidCountKey = 'home_unpaid_count';
   static const _unpaidSortKey = 'home_unpaid_sort';
   static const _unpaidHiddenKey = 'home_unpaid_hidden';
   static const _attentionCountKey = 'home_attention_count';
   static const _attentionHiddenKey = 'home_attention_hidden';
 
+  HomeDashboardPeriod _period = HomeDashboardPeriod.today;
   int _unpaidCount = 3;
   UnpaidBillsSort _unpaidSort = UnpaidBillsSort.newest;
   bool _unpaidHidden = false;
   int _attentionCount = 3;
   bool _attentionHidden = false;
 
+  HomeDashboardPeriod get period => _period;
   int get unpaidCount => _unpaidCount;
   UnpaidBillsSort get unpaidSort => _unpaidSort;
   bool get unpaidHidden => _unpaidHidden;
@@ -49,11 +53,25 @@ class HomeSectionPrefs extends ChangeNotifier {
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
+    final storedPeriod = prefs.getString(_periodKey);
+    _period = HomeDashboardPeriod.values.firstWhere(
+      (period) => period.name == storedPeriod,
+      orElse: () => HomeDashboardPeriod.today,
+    );
     _unpaidCount = prefs.getInt(_unpaidCountKey) ?? 3;
     _unpaidSort = UnpaidBillsSort.fromStorage(prefs.getString(_unpaidSortKey));
     _unpaidHidden = prefs.getBool(_unpaidHiddenKey) ?? false;
     _attentionCount = prefs.getInt(_attentionCountKey) ?? 3;
     _attentionHidden = prefs.getBool(_attentionHiddenKey) ?? false;
+  }
+
+  Future<void> setPeriod(HomeDashboardPeriod value) async {
+    if (_period == value) return;
+    final prefs = await SharedPreferences.getInstance();
+    final saved = await prefs.setString(_periodKey, value.name);
+    if (!saved) throw StateError('Could not save the Home period');
+    _period = value;
+    notifyListeners();
   }
 
   Future<void> setUnpaidCount(int value) async {

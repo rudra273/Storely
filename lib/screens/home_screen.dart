@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 import '../db/database_helper.dart';
 import '../models/bill.dart';
+import '../models/home_dashboard_period.dart';
 import '../models/party.dart';
 import '../models/product.dart';
 import 'analytics_screen.dart';
@@ -22,19 +23,17 @@ import 'home/home_section_settings.dart';
 import '../services/home_section_prefs.dart';
 import '../utils/money.dart';
 
+part 'home/home_dashboard_widgets.dart';
+
 class HomeScreen extends StatefulWidget {
   final int refreshToken;
   final ValueChanged<int> onNavigate;
-  final VoidCallback onScan;
-  final VoidCallback? onFirstInvoice;
   final VoidCallback onAddProduct;
 
   const HomeScreen({
     super.key,
     this.refreshToken = 0,
     required this.onNavigate,
-    required this.onScan,
-    this.onFirstInvoice,
     required this.onAddProduct,
   });
 
@@ -48,21 +47,25 @@ class _HomeScreenState extends State<HomeScreen> {
   /// False until the first load finishes, so zeros never flash as if the
   /// shop had no data.
   bool _loaded = false;
+  bool _loadFailed = false;
+  bool _searchFailed = false;
   bool _searchLoaded = false;
   int _needsActionCount = 0;
   List<Product> _searchProducts = [];
   List<Bill> _unpaidBills = [];
   List<Bill> _bills = [];
   List<PartySummary> _parties = [];
-  int _productCount = 0;
+  int _runningLow = 0;
+  double _outstanding = 0;
   bool _hasFirstProduct = false;
   bool _hasSavedOriginalInvoice = false;
   (String?, CloudMembership, String?, String?)? _cloudSearchIdentity;
   int _loadGeneration = 0;
+  int _searchGeneration = 0;
   CheckoutScope? _loadedSearchScope;
-  int _todayBillCount = 0;
-  double _todaySales = 0;
-  double _todayCollected = 0;
+  HomeFinancials? _financials;
+  HomeDashboardPeriod? _loadedPeriod;
+  bool _savingPeriod = false;
   String? _shopName;
   final _homeSearchCtrl = TextEditingController();
   String _homeSearchQuery = '';
@@ -87,11 +90,33 @@ class _HomeScreenState extends State<HomeScreen> {
     if (identity == _cloudSearchIdentity || !mounted) return;
     _cloudSearchIdentity = identity;
     _homeSearchCtrl.clear();
+    setState(() {
+      _loaded = false;
+      _shopName = null;
+    });
     _loadData();
   }
 
   void _onPrefsChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    _loadData(refreshSearch: false);
+  }
+
+  Future<void> _setPeriod(HomeDashboardPeriod period) async {
+    if (_savingPeriod) return;
+    _savingPeriod = true;
+    try {
+      await HomeSectionPrefs.instance.setPeriod(period);
+    } catch (error) {
+      debugPrint('Could not save Home period: $error');
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.actionFailed)));
+    } finally {
+      _savingPeriod = false;
+    }
   }
 
   void _onSearchChanged() {
@@ -116,26 +141,10 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  List<Bill> get _displayedUnpaidBills {
-    final prefs = HomeSectionPrefs.instance;
-    final list = [..._unpaidBills];
-    switch (prefs.unpaidSort) {
-      case UnpaidBillsSort.newest:
-        list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      case UnpaidBillsSort.oldest:
-        list.sort((a, b) => a.createdAt.compareTo(b.createdAt));
-      case UnpaidBillsSort.highest:
-        list.sort((a, b) => b.balanceDue.compareTo(a.balanceDue));
-    }
-    return list.take(prefs.unpaidCount).toList();
-  }
-
-  List<Product> get _displayedLowStock =>
-      _lowStockProducts.take(HomeSectionPrefs.instance.attentionCount).toList();
-
   Future<void> _editLowStockThreshold() async {
     final db = DatabaseHelper.instance;
     var baseline = await db.captureSettingsEditBaseline();
+    if (!mounted) return;
     final threshold = await db.getLowStockThreshold();
     if (!mounted) return;
     await showNeedsAttentionSettings(
@@ -146,76 +155,147 @@ class _HomeScreenState extends State<HomeScreen> {
           value,
           baseline: baseline,
         );
-        await _loadData();
+        if (mounted) await _loadData();
       },
     );
   }
 
-  Future<void> _loadData() async {
+  Future<void> _loadData({bool refreshSearch = true}) async {
+    if (!mounted) return;
     final generation = ++_loadGeneration;
-    if (mounted) setState(() => _searchLoaded = false);
+    if (_loadFailed) setState(() => _loadFailed = false);
+    if (refreshSearch && _searchOpen) _loadSearchData();
     final db = DatabaseHelper.instance;
-    final scope = await db.captureCheckoutScope();
-    final progress = await db.getFirstInvoiceProgress();
-    final products = await db.getAllProducts();
-    final searchProducts = await db.getProductsForHomeSearch(scope.shopId);
-    final parties = await db.getPartySummaries();
-    final bills = await db.getAllBills();
-    final shopName = await db.getShopName();
-    final lowStockThreshold = await db.getLowStockThreshold();
-    final todaySales = await db.getTodaySales();
-    final todayCollected = await db.getTodayCollected();
-    final todayBillCount = await db.getTodayBillCount();
-    final needsAction = await NeedsAction.load();
-    final unpaidBills = bills.where((bill) => bill.balanceDue > 0).toList();
-    if (!mounted || generation != _loadGeneration) return;
-    if (!await isCurrentHomeSearchScope(scope)) return;
-    if (!mounted || generation != _loadGeneration) return;
+    final prefs = HomeSectionPrefs.instance;
+    final period = prefs.period;
+    final dates = period.ranges(DateTime.now());
+    try {
+      final scope = await db.captureCheckoutScope();
+      if (!mounted || generation != _loadGeneration) return;
+      final threshold = await db.getLowStockThreshold();
+      if (!mounted || generation != _loadGeneration) return;
+      final (
+        progress,
+        runningLow,
+        lowStock,
+        unpaid,
+        outstanding,
+        shopName,
+        financials,
+        needsActionCount,
+      ) = await (
+        db.getFirstInvoiceProgress(),
+        db.getLowStockCount(shopId: scope.shopId, threshold: threshold),
+        db.getLowStockProducts(
+          shopId: scope.shopId,
+          threshold: threshold,
+          limit: prefs.attentionCount,
+        ),
+        db.getUnpaidBills(
+          shopId: scope.shopId,
+          limit: prefs.unpaidCount,
+          oldestFirst: prefs.unpaidSort == UnpaidBillsSort.oldest,
+          highestBalanceFirst: prefs.unpaidSort == UnpaidBillsSort.highest,
+        ),
+        db.kpiUnpaidBillsValue(shopId: scope.shopId),
+        db.getShopName(),
+        db.getHomeFinancials(
+          shopId: scope.shopId,
+          current: dates.current,
+          previous: dates.previous,
+          includeProfit:
+              CloudService.instance.state.value.isAdmin &&
+              (db.isAdminMutationAllowed?.call() ?? true),
+        ),
+        NeedsAction.loadCount(),
+      ).wait;
+      if (!mounted || generation != _loadGeneration) return;
+      final current = await isCurrentHomeSearchScope(scope);
+      if (!mounted || generation != _loadGeneration || !current) return;
+      setState(() {
+        _loaded = true;
+        _needsActionCount = needsActionCount;
+        _runningLow = runningLow;
+        _outstanding = (outstanding['total'] as num).toDouble();
+        _hasFirstProduct = progress.hasProducts;
+        _hasSavedOriginalInvoice = progress.hasInvoice;
+        _financials = financials;
+        _loadedPeriod = period;
+        _unpaidBills = unpaid;
+        _shopName = shopName;
+        _lowStockProducts = lowStock;
+      });
+    } catch (error) {
+      debugPrint('Home failed to load: $error');
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() => _loadFailed = true);
+    }
+  }
+
+  Future<void> _loadSearchData() async {
+    final generation = ++_searchGeneration;
     setState(() {
-      _loaded = true;
-      _searchLoaded = true;
-      _loadedSearchScope = scope;
-      _needsActionCount = needsAction.length;
-      _searchProducts = searchProducts;
-      _productCount = products.length;
-      _hasFirstProduct = progress.hasProducts;
-      _hasSavedOriginalInvoice = progress.hasInvoice;
-      _todaySales = todaySales;
-      _todayCollected = todayCollected;
-      _todayBillCount = todayBillCount;
-      _unpaidBills = unpaidBills;
-      _bills = bills;
-      _parties = parties;
-      _shopName = shopName;
-      _lowStockProducts = products
-          .where((p) => p.isLowStock(lowStockThreshold))
-          .toList();
+      _searchLoaded = false;
+      _searchFailed = false;
     });
+    final db = DatabaseHelper.instance;
+    try {
+      final scope = await db.captureCheckoutScope();
+      if (!mounted || generation != _searchGeneration) return;
+      final (products, bills, parties) = await (
+        db.getProductsForHomeSearch(scope.shopId),
+        db.getBillsForHomeSearch(scope.shopId),
+        db.getPartySummaries(),
+      ).wait;
+      if (!mounted || generation != _searchGeneration) return;
+      final current = await isCurrentHomeSearchScope(scope);
+      if (!mounted || generation != _searchGeneration || !current) return;
+      setState(() {
+        _searchLoaded = true;
+        _loadedSearchScope = scope;
+        _searchProducts = products;
+        _bills = bills;
+        _parties = parties;
+      });
+    } catch (error) {
+      debugPrint('Home search failed to load: $error');
+      if (!mounted || generation != _searchGeneration) return;
+      setState(() => _searchFailed = true);
+    }
   }
 
   void _toggleSearch() {
-    setState(() {
-      _searchOpen = !_searchOpen;
-      if (!_searchOpen) {
-        _homeSearchCtrl.clear();
-        _homeSearchQuery = '';
-        FocusScope.of(context).unfocus();
-      }
-    });
+    if (_searchOpen) {
+      _closeSearch();
+      return;
+    }
+    setState(() => _searchOpen = true);
+    _loadSearchData();
   }
 
   void _closeSearch() {
+    _searchGeneration++;
     _homeSearchCtrl.clear();
     FocusScope.of(context).unfocus();
     setState(() {
       _searchOpen = false;
       _homeSearchQuery = '';
+      _searchLoaded = false;
+      _loadedSearchScope = null;
+      _searchProducts = [];
+      _bills = [];
+      _parties = [];
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final showSearchResults = _searchOpen && _homeSearchQuery.isNotEmpty;
+    final period = HomeSectionPrefs.instance.period;
+    final showItemSetup =
+        !_hasFirstProduct &&
+        !_hasSavedOriginalInvoice &&
+        (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true);
 
     return PopScope(
       canPop: !_searchOpen,
@@ -286,13 +366,25 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: showSearchResults
                         ? [
-                            if (!_searchLoaded)
+                            if (_searchFailed)
+                              AppErrorState(
+                                title: context.l10n.homeSearchLoadFailed,
+                                onRetry: _loadSearchData,
+                              )
+                            else if (!_searchLoaded)
                               const SizedBox(
                                 height: 240,
                                 child: AppSkeletonList(rows: 3, rowHeight: 80),
                               )
                             else
                               _HomeSearchResults(results: _searchResults),
+                          ]
+                        : _loadFailed
+                        ? [
+                            AppErrorState(
+                              title: context.l10n.homeLoadFailed,
+                              onRetry: _loadData,
+                            ),
                           ]
                         : !_loaded
                         ? [
@@ -302,41 +394,38 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ]
                         : [
-                            if (!_hasSavedOriginalInvoice &&
-                                (DatabaseHelper.instance.isAdminMutationAllowed
-                                        ?.call() ??
-                                    true)) ...[
-                              _FirstInvoiceGuide(
-                                hasProduct: _hasFirstProduct,
-                                onAddProduct: widget.onAddProduct,
-                                onInvoice:
-                                    widget.onFirstInvoice ?? widget.onScan,
-                              ),
-                              const SizedBox(height: AppSpacing.lg),
-                            ],
-                            _SalesHero(
-                              sales: _todaySales,
-                              collected: _todayCollected,
-                              billCount: _todayBillCount,
+                            _HomePeriodPicker(
+                              selected: period,
+                              onSelected: _setPeriod,
                             ),
-                            const SizedBox(height: AppSpacing.md),
-                            _StatsRow(
-                              productCount: _productCount,
-                              billCount: _todayBillCount,
-                              onProducts: () => widget.onNavigate(1),
+                            const SizedBox(height: AppSpacing.sm),
+                            _SalesHero(
+                              period: period,
+                              financials: _loadedPeriod == period
+                                  ? _financials
+                                  : null,
                               onBills: _openBills,
+                            ),
+                            if (showItemSetup) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              _FirstItemGuide(
+                                onAddProduct: widget.onAddProduct,
+                              ),
+                            ],
+                            const SizedBox(height: AppSpacing.md),
+                            _HomeStatusTiles(
+                              runningLow: _runningLow,
+                              outstanding: _outstanding,
+                              onNeedsAttention: _openNeedsAttention,
+                              onUnpaid: _openUnpaidBills,
                             ),
                             const SizedBox(height: AppSpacing.xxl),
                             _QuickActionsSection(
-                              onScan: widget.onScan,
-                              onAddProduct: widget.onAddProduct,
+                              onAddProduct: showItemSetup
+                                  ? null
+                                  : widget.onAddProduct,
                               onQrSheet: _openQrSheet,
                               onReports: _openReports,
-                            ),
-                            const SizedBox(height: AppSpacing.xxl),
-                            _WorkspaceShortcutsSection(
-                              onBills: _openBills,
-                              onItemSettings: _openItemSettings,
                               onExpenses: _openExpenses,
                             ),
                             if (!HomeSectionPrefs.instance.unpaidHidden) ...[
@@ -344,12 +433,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               SectionHeader(
                                 title: context.l10n.unpaidBills,
                                 actionLabel: context.l10n.viewAll,
-                                onAction: _openBills,
+                                onAction: _openUnpaidBills,
                                 onMenu: () => showUnpaidBillsSettings(context),
                               ),
                               const SizedBox(height: AppSpacing.md),
                               _UnpaidBillsSection(
-                                bills: _displayedUnpaidBills,
+                                bills: _unpaidBills,
                                 onTap: (bill) async {
                                   if (await showBillQuickSheet(context, bill) &&
                                       mounted) {
@@ -375,7 +464,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                               const SizedBox(height: AppSpacing.md),
                               _NeedsAttentionSection(
-                                products: _displayedLowStock,
+                                products: _lowStockProducts,
                                 onUpdate: _loadData,
                               ),
                             ] else ...[
@@ -588,10 +677,26 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) _loadData();
   }
 
-  Future<void> _openBills() async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const BillsScreen()));
+  Future<void> _openBills({bool unpaidOnly = false}) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BillsScreen(initialUnpaidOnly: unpaidOnly),
+      ),
+    );
+    if (mounted) _loadData();
+  }
+
+  Future<void> _openUnpaidBills() => _openBills(unpaidOnly: true);
+
+  Future<void> _openNeedsAttention() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ProductsScreen(
+          initialLowStockOnly: true,
+          isActiveMainTab: false,
+        ),
+      ),
+    );
     if (mounted) _loadData();
   }
 
@@ -601,7 +706,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (products.isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Add items first!')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.addProductsFirst)));
       return;
     }
     Navigator.push(
@@ -622,13 +727,6 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       MaterialPageRoute<void>(builder: (_) => const ExpensesScreen()),
     );
-  }
-
-  Future<void> _openItemSettings() async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const ItemSettingsScreen()));
-    if (mounted) _loadData();
   }
 }
 
@@ -777,299 +875,9 @@ class _HiddenSectionStrip extends StatelessWidget {
   }
 }
 
-// ── Workspace Shortcuts ───────────────────────────────────────────────────────
-
-class _WorkspaceShortcutsSection extends StatelessWidget {
-  final VoidCallback onBills;
-  final VoidCallback onItemSettings;
-  final VoidCallback onExpenses;
-
-  const _WorkspaceShortcutsSection({
-    required this.onBills,
-    required this.onItemSettings,
-    required this.onExpenses,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(title: context.l10n.workspace),
-        const SizedBox(height: AppSpacing.md),
-        Row(
-          children: [
-            _WorkspaceTile(
-              key: const ValueKey('home-bills'),
-              icon: Icons.receipt_long_outlined,
-              label: context.l10n.navBills,
-              subtitle: 'Sales & dues',
-              color: AppColors.inkMutedOf(context),
-              onTap: onBills,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _WorkspaceTile(
-              icon: Icons.tune_rounded,
-              label: 'Items',
-              subtitle: 'Settings',
-              color: AppColors.inkMutedOf(context),
-              onTap: onItemSettings,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _WorkspaceTile(
-              icon: Icons.account_balance_wallet_outlined,
-              label: context.l10n.expenses,
-              subtitle: context.l10n.rentSalary,
-              color: AppColors.inkMutedOf(context),
-              onTap: onExpenses,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _WorkspaceTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String subtitle;
-  final Color color;
-  final VoidCallback? onTap;
-
-  const _WorkspaceTile({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.subtitle,
-    required this.color,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onTap != null;
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Opacity(
-          opacity: enabled ? 1 : 0.55,
-          child: Column(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: enabled
-                      ? color.withValues(alpha: 0.12)
-                      : AppColors.surfaceOf(context),
-                  borderRadius: AppRadius.mdRadius,
-                  border: Border.all(color: AppColors.borderOf(context)),
-                ),
-                child: Icon(icon, color: color, size: 24),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                label,
-                style: AppText.caption.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.inkOf(context),
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                subtitle,
-                style: AppText.caption.copyWith(fontSize: 11),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Sales Hero ──────────────────────────────────────────────────────────────
-
-class _SalesHero extends StatelessWidget {
-  final double sales;
-  final double collected;
-  final int billCount;
-
-  const _SalesHero({
-    required this.sales,
-    required this.collected,
-    required this.billCount,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      color: AppColors.isDark(context)
-          ? AppColors.darkSurfaceRaised
-          : AppColors.navy,
-      borderRadius: AppRadius.lgRadius,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l10n.todaysBookedSales,
-                  style: AppText.label.copyWith(
-                    color: Colors.white60,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  rupees(sales),
-                  style: AppText.display.copyWith(
-                    color: Colors.white,
-                    fontSize: 30,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  billCount == 0
-                      ? context.l10n.noBillsToday
-                      : context.l10n.collectedBills(
-                          rupees(collected),
-                          billCount,
-                        ),
-                  style: AppText.caption.copyWith(color: Colors.white60),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: AppColors.amber.withValues(alpha: 0.15),
-              borderRadius: AppRadius.mdRadius,
-            ),
-            child: const Icon(
-              Icons.trending_up_rounded,
-              color: AppColors.amber,
-              size: 28,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Stats Row ────────────────────────────────────────────────────────────────
-
-class _StatsRow extends StatelessWidget {
-  final int productCount;
-  final int billCount;
-  final VoidCallback onProducts;
-  final VoidCallback onBills;
-
-  const _StatsRow({
-    required this.productCount,
-    required this.billCount,
-    required this.onProducts,
-    required this.onBills,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _StatTile(
-            label: context.l10n.navProducts,
-            value: '$productCount',
-            subtitle: 'in catalog',
-            icon: Icons.inventory_2_outlined,
-            onTap: onProducts,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: _StatTile(
-            label: context.l10n.billsToday,
-            value: '$billCount',
-            subtitle: 'transactions',
-            icon: Icons.receipt_long_outlined,
-            onTap: onBills,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  final String label, value, subtitle;
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  const _StatTile({
-    required this.label,
-    required this.value,
-    required this.subtitle,
-    required this.icon,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            decoration: BoxDecoration(
-              color: AppColors.bgOf(context),
-              borderRadius: AppRadius.smRadius,
-            ),
-            child: Icon(icon, size: 16, color: AppColors.inkMutedOf(context)),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.inkOf(context),
-                  height: 1.1,
-                ),
-              ),
-              Text(label, style: AppText.caption),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Quick Actions ────────────────────────────────────────────────────────────
-
-class _FirstInvoiceGuide extends StatelessWidget {
-  final bool hasProduct;
+class _FirstItemGuide extends StatelessWidget {
   final VoidCallback onAddProduct;
-  final VoidCallback onInvoice;
-  const _FirstInvoiceGuide({
-    required this.hasProduct,
-    required this.onAddProduct,
-    required this.onInvoice,
-  });
+  const _FirstItemGuide({required this.onAddProduct});
 
   @override
   Widget build(BuildContext context) => AppCard(
@@ -1080,153 +888,23 @@ class _FirstInvoiceGuide extends StatelessWidget {
         Text('Get your shop ready', style: AppText.subtitle),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          hasProduct
-              ? 'Pick items, choose payment and review the invoice before saving.'
-              : 'Start with a name, selling price and opening stock. You can bill offline.',
+          'Start with a name, selling price and opening stock. You can bill offline.',
           style: AppText.caption,
         ),
         const SizedBox(height: AppSpacing.md),
-        FilledButton.icon(
-          key: ValueKey(
-            hasProduct ? 'onboarding-first-invoice' : 'onboarding-add-product',
-          ),
-          onPressed: hasProduct ? onInvoice : onAddProduct,
-          icon: Icon(
-            hasProduct ? Icons.receipt_long_outlined : Icons.add_rounded,
-          ),
-          label: Text(
-            hasProduct ? 'Create your first invoice' : 'Add your first item',
+        TestKeys.tag(
+          TestKeys.homeAddProductBtn,
+          button: true,
+          FilledButton.icon(
+            key: const ValueKey('onboarding-add-product'),
+            onPressed: onAddProduct,
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Add your first item'),
           ),
         ),
       ],
     ),
   );
-}
-
-class _QuickActionsSection extends StatelessWidget {
-  final VoidCallback onScan;
-  final VoidCallback onAddProduct;
-  final VoidCallback onQrSheet;
-  final VoidCallback onReports;
-
-  const _QuickActionsSection({
-    required this.onScan,
-    required this.onAddProduct,
-    required this.onQrSheet,
-    required this.onReports,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(title: context.l10n.quickActions),
-        const SizedBox(height: AppSpacing.md),
-        Row(
-          children: [
-            _QuickActionTile(
-              testId: TestKeys.homeScanBillBtn,
-              icon: Icons.qr_code_scanner_rounded,
-              label: context.l10n.scanAndBill,
-              color: AppColors.amber,
-              filled: false,
-              onTap: onScan,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _QuickActionTile(
-              testId: TestKeys.homeAddProductBtn,
-              icon: Icons.add_rounded,
-              label: context.l10n.addProduct,
-              color: AppColors.amber,
-              filled: false,
-              onTap: onAddProduct,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _QuickActionTile(
-              icon: Icons.grid_view_rounded,
-              label: context.l10n.labels,
-              color: AppColors.amber,
-              filled: false,
-              onTap: onQrSheet,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            _QuickActionTile(
-              icon: Icons.bar_chart_rounded,
-              label: context.l10n.reports,
-              color: AppColors.amber,
-              filled: false,
-              onTap: onReports,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _QuickActionTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final bool filled;
-  final VoidCallback onTap;
-  final String? testId;
-
-  const _QuickActionTile({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.filled,
-    required this.onTap,
-    this.testId,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: TestKeys.tag(
-        testId ?? 'btn_quick_${label.toLowerCase().replaceAll(' ', '_')}',
-        GestureDetector(
-          onTap: onTap,
-          child: Column(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: filled ? color : AppColors.surfaceOf(context),
-                  borderRadius: AppRadius.mdRadius,
-                  border: Border.all(
-                    color: filled
-                        ? Colors.transparent
-                        : AppColors.borderOf(context),
-                  ),
-                ),
-                child: Icon(
-                  icon,
-                  color: filled ? Colors.white : color,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                label,
-                style: AppText.caption.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.inkOf(context),
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-        button: true,
-      ),
-    );
-  }
 }
 
 // ── Unpaid Bills Section ─────────────────────────────────────────────────────

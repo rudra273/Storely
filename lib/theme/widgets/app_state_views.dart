@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 import '../app_colors.dart';
 import '../app_radius.dart';
 import '../app_spacing.dart';
@@ -81,19 +83,17 @@ class AppEmptyState extends StatelessWidget {
 /// Something failed to load: a plain message plus Try again. Technical
 /// details are tucked behind "Details" instead of shown raw.
 class AppErrorState extends StatelessWidget {
-  final String title;
+  final String? title;
   final Object? error;
   final VoidCallback? onRetry;
 
-  const AppErrorState({
-    super.key,
-    this.title = 'Could not load this',
-    this.error,
-    this.onRetry,
-  });
+  const AppErrorState({super.key, this.title, this.error, this.onRetry});
 
   @override
   Widget build(BuildContext context) {
+    final l10n =
+        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+        lookupAppLocalizations(const Locale('en'));
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xxl),
@@ -107,13 +107,13 @@ class AppErrorState extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              title,
+              title ?? l10n.genericLoadFailed,
               textAlign: TextAlign.center,
               style: AppText.subtitle.copyWith(color: AppColors.inkOf(context)),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Your data is safe. Please try again.',
+              l10n.tryAgainMessage,
               textAlign: TextAlign.center,
               style: AppText.caption.copyWith(
                 color: AppColors.inkMutedOf(context),
@@ -124,7 +124,7 @@ class AppErrorState extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try again'),
+                label: Text(l10n.retry),
               ),
             ],
             if (error != null)
@@ -132,17 +132,17 @@ class AppErrorState extends StatelessWidget {
                 onPressed: () => showDialog<void>(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Details'),
+                    title: Text(l10n.details),
                     content: SelectableText('$error'),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Close'),
+                        child: Text(l10n.close),
                       ),
                     ],
                   ),
                 ),
-                child: const Text('Details'),
+                child: Text(l10n.details),
               ),
           ],
         ),

@@ -21,12 +21,93 @@ const _lineNetRevenue =
 const _lineAmount =
     '((bi.taxable_value_snapshot + bi.gst_snapshot) * bi.quantity)';
 
+typedef HomeFinancials = ({
+  double booked,
+  double previousBooked,
+  double collected,
+  double cash,
+  double upi,
+  double card,
+  double other,
+  double? grossProfit,
+});
+
 mixin DatabaseKpi {
   Future<Database> get database;
 
   // ──────────────────────────────────────────
   // 💰 SALES & REVENUE
   // ──────────────────────────────────────────
+
+  Future<HomeFinancials> getHomeFinancials({
+    required String shopId,
+    required HomeDateRange current,
+    required HomeDateRange previous,
+    required bool includeProfit,
+  }) async {
+    final db = await database;
+    return db.transaction((txn) async {
+      Future<double> booked(HomeDateRange dates) async {
+        final rows = await txn.rawQuery(
+          '''
+          SELECT COALESCE(SUM(total_amount), 0) AS total
+          FROM bills
+          WHERE shop_id = ? AND deleted_at IS NULL
+            AND created_at >= ? AND created_at < ?
+          ''',
+          [shopId, dates.start, dates.end],
+        );
+        return (rows.single['total'] as num).toDouble();
+      }
+
+      final sales = await booked(current);
+      final previousSales = await booked(previous);
+      final payments = (await txn.rawQuery(
+        '''
+        SELECT COALESCE(SUM(p.amount), 0) AS total,
+               COALESCE(SUM(CASE WHEN p.payment_method = 'cash' THEN p.amount END), 0) AS cash,
+               COALESCE(SUM(CASE WHEN p.payment_method = 'upi' THEN p.amount END), 0) AS upi,
+               COALESCE(SUM(CASE WHEN p.payment_method = 'card' THEN p.amount END), 0) AS card,
+               COALESCE(SUM(CASE WHEN p.payment_method NOT IN ('cash', 'upi', 'card')
+                                 THEN p.amount END), 0) AS other
+        FROM bill_payments p
+        JOIN bills b ON b.uuid = p.bill_uuid AND b.shop_id = p.shop_id
+        WHERE p.shop_id = ? AND p.deleted_at IS NULL AND b.deleted_at IS NULL
+          AND p.received_at >= ? AND p.received_at < ?
+        ''',
+        [shopId, current.start, current.end],
+      )).single;
+      double? grossProfit;
+      if (includeProfit) {
+        // Reuse the KPI line calculation, but hide the aggregate if any
+        // line has an unknown cost rather than displaying partial profit.
+        final rows = await txn.rawQuery(
+          '''
+          SELECT CASE
+                   WHEN COUNT(*) = COUNT($_lineProfit)
+                   THEN ROUND(SUM($_lineProfit), 2)
+                 END AS profit
+          FROM bills b
+          JOIN bill_items bi ON bi.bill_id = b.id AND bi.shop_id = b.shop_id
+          WHERE b.shop_id = ? AND b.deleted_at IS NULL AND bi.deleted_at IS NULL
+            AND b.created_at >= ? AND b.created_at < ?
+          ''',
+          [shopId, current.start, current.end],
+        );
+        grossProfit = (rows.single['profit'] as num?)?.toDouble();
+      }
+      return (
+        booked: sales,
+        previousBooked: previousSales,
+        collected: (payments['total'] as num).toDouble(),
+        cash: (payments['cash'] as num).toDouble(),
+        upi: (payments['upi'] as num).toDouble(),
+        card: (payments['card'] as num).toDouble(),
+        other: (payments['other'] as num).toDouble(),
+        grossProfit: grossProfit,
+      );
+    });
+  }
 
   Future<double> kpiTotalRevenue({String? from, String? to}) async {
     final db = await database;
@@ -107,14 +188,18 @@ mixin DatabaseKpi {
     return (r.first['v'] as num?)?.toDouble() ?? 0;
   }
 
-  Future<Map<String, dynamic>> kpiUnpaidBillsValue() async {
+  Future<Map<String, dynamic>> kpiUnpaidBillsValue({String? shopId}) async {
     final db = await database;
-    final r = await db.rawQuery('''
+    final r = await db.rawQuery(
+      '''
       SELECT COUNT(*) AS cnt,
              COALESCE(SUM(balance_due), 0) AS total
       FROM bills
-      WHERE deleted_at IS NULL AND balance_due > 0.005
-    ''');
+      WHERE deleted_at IS NULL AND $_outstandingBalance
+        ${shopId == null ? '' : 'AND shop_id = ?'}
+      ''',
+      [?shopId],
+    );
     return {
       'count': (r.first['cnt'] as num?)?.toInt() ?? 0,
       'total': (r.first['total'] as num?)?.toDouble() ?? 0.0,

@@ -13,17 +13,10 @@ import 'package:storely/screens/scan_screen.dart';
 import 'package:storely/utils/checkout_code.dart';
 import 'package:storely/utils/test_keys.dart';
 
+import 'support/create_bill_actions.dart';
+
 Future<void> settleIo(WidgetTester tester) async {
   for (var n = 0; n < 8; n++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 30)),
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
-
-Future<void> waitForFinder(WidgetTester tester, Finder finder) async {
-  for (var n = 0; n < 25 && finder.evaluate().isEmpty; n++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
@@ -430,15 +423,12 @@ void main() {
     }
 
     Future<void> saveRawCheckoutEntries(WidgetTester tester) async {
+      await pickNewBillParty(tester, 'Asha Raw', settleIo);
       await tapVisible(
         tester,
         find.bySemanticsIdentifier(TestKeys.scanBillBtn),
       );
-      await enterField(
-        tester,
-        find.byKey(const ValueKey('checkout-customer')),
-        'Asha Raw',
-      );
+      await tapVisible(tester, billKey('checkout-expand-discount'));
       await enterField(
         tester,
         find.byKey(const ValueKey('checkout-discount')),
@@ -451,7 +441,20 @@ void main() {
         '50.001',
       );
       await tapVisible(tester, find.byKey(const ValueKey('checkout-close')));
-      expect(find.text('Create Bill'), findsNothing);
+      expect(billKey('checkout-close'), findsNothing);
+    }
+
+    Future<void> saveQuickItem(WidgetTester tester, String name) async {
+      await tapVisible(tester, billKey('checkout-quick-item-submit'));
+      final editor = billKey('checkout-quick-item-name');
+      for (var attempt = 0; attempt < 20; attempt++) {
+        if (editor.evaluate().isEmpty &&
+            find.text(name).evaluate().isNotEmpty) {
+          break;
+        }
+        await settleIo(tester);
+      }
+      expect(editor, findsNothing);
     }
 
     testWidgets(
@@ -462,22 +465,22 @@ void main() {
         await saveRawCheckoutEntries(tester);
 
         await submitSearchCode(tester, 'MISSING-CANCEL-101');
-        expect(find.text('Item not found'), findsOneWidget);
-        await tapVisible(
-          tester,
-          find.byKey(const ValueKey('checkout-create-product')),
-        );
-        await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
         expect(
-          fieldText(tester, find.byKey(const ValueKey('quick-add-barcode'))),
+          fieldText(
+            tester,
+            find.byKey(const ValueKey('checkout-quick-item-barcode')),
+          ),
           'MISSING-CANCEL-101',
         );
 
         await tapVisible(
           tester,
-          find.byKey(const ValueKey('quick-add-cancel')),
+          find.byKey(const ValueKey('checkout-quick-item-cancel')),
         );
-        expect(find.byKey(const ValueKey('quick-add-name')), findsNothing);
+        expect(
+          find.byKey(const ValueKey('checkout-quick-item-name')),
+          findsNothing,
+        );
 
         final draft = await loadActiveDraft(tester);
         expect(draft.cart.items.single.productUuid, original.uuid);
@@ -493,7 +496,7 @@ void main() {
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
         );
         expect(
-          fieldText(tester, find.byKey(const ValueKey('checkout-customer'))),
+          tester.widget<Text>(billKey('checkout-party-summary')).data,
           'Asha Raw',
         );
         expect(
@@ -516,43 +519,36 @@ void main() {
         await saveRawCheckoutEntries(tester);
 
         await submitSearchCode(tester, 'MISSING-102');
-        await tapVisible(
-          tester,
-          find.byKey(const ValueKey('checkout-create-product')),
-        );
-        await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
         expect(
-          fieldText(tester, find.byKey(const ValueKey('quick-add-barcode'))),
+          fieldText(
+            tester,
+            find.byKey(const ValueKey('checkout-quick-item-barcode')),
+          ),
           'MISSING-102',
         );
 
         await enterField(
           tester,
-          find.byKey(const ValueKey('quick-add-name')),
+          find.byKey(const ValueKey('checkout-quick-item-name')),
           'Edited Dal',
         );
-        await tapVisible(
-          tester,
-          find.byKey(const ValueKey('item-tab-pricing')),
-        );
         await enterField(
           tester,
-          find.byKey(const ValueKey('quick-add-price')),
+          find.byKey(const ValueKey('checkout-quick-item-price')),
           '20',
         );
-        await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
+        await tapVisible(tester, find.text('More'));
         await enterField(
           tester,
-          find.byKey(const ValueKey('quick-add-qty')),
+          billKey('checkout-quick-item-opening-stock'),
           '3',
         );
         await enterField(
           tester,
-          find.byKey(const ValueKey('quick-add-barcode')),
+          find.byKey(const ValueKey('checkout-quick-item-barcode')),
           'EDITED-103',
         );
-        await tapVisible(tester, find.byKey(const ValueKey('quick-add-save')));
-        expect(find.byKey(const ValueKey('quick-add-name')), findsNothing);
+        await saveQuickItem(tester, 'Edited Dal');
 
         final products = (await tester.runAsync(db.getAllProducts))!;
         final saved = products.singleWhere((p) => p.barcode == 'EDITED-103');
@@ -573,9 +569,10 @@ void main() {
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
         );
         expect(
-          fieldText(tester, find.byKey(const ValueKey('checkout-customer'))),
+          tester.widget<Text>(billKey('checkout-party-summary')).data,
           'Asha Raw',
         );
+        await tapVisible(tester, billKey('checkout-expand-discount'));
         expect(
           fieldText(tester, find.byKey(const ValueKey('checkout-discount'))),
           '10',
@@ -610,53 +607,35 @@ void main() {
     );
 
     testWidgets(
-      'zero-stock tracked product stays in catalog, is not added to cart and shows snackbar',
+      'a quick item without opening stock is billable without tracking stock',
       (tester) async {
         final original = await seedRiceWithDraft(tester);
         await mountScanScreen(tester);
 
         await submitSearchCode(tester, 'ZERO-STOCK-01');
-        await tapVisible(
-          tester,
-          find.byKey(const ValueKey('checkout-create-product')),
-        );
         await enterField(
           tester,
-          find.byKey(const ValueKey('quick-add-name')),
+          find.byKey(const ValueKey('checkout-quick-item-name')),
           'Zero Stock Sugar',
         );
-        await tapVisible(
-          tester,
-          find.byKey(const ValueKey('item-tab-pricing')),
-        );
         await enterField(
           tester,
-          find.byKey(const ValueKey('quick-add-price')),
+          find.byKey(const ValueKey('checkout-quick-item-price')),
           '45',
         );
-        await tapVisible(tester, find.byKey(const ValueKey('item-tab-stock')));
-        await enterField(
-          tester,
-          find.byKey(const ValueKey('quick-add-qty')),
-          '0',
-        );
-        await tapVisible(tester, find.byKey(const ValueKey('quick-add-save')));
-        final zeroSnack = find.text(
-          'Item saved. Add stock before adding it to this bill.',
-        );
-        await waitForFinder(tester, zeroSnack);
-
-        expect(find.byKey(const ValueKey('quick-add-name')), findsNothing);
-        expect(zeroSnack, findsOneWidget);
+        await saveQuickItem(tester, 'Zero Stock Sugar');
         final products = (await tester.runAsync(db.getAllProducts))!;
         final zero = products.singleWhere((p) => p.barcode == 'ZERO-STOCK-01');
-        expect(zero.trackStock, isTrue);
+        expect(zero.trackStock, isFalse);
         expect(zero.quantity, 0);
         expect(find.text('Zero Stock Sugar'), findsOneWidget);
 
         final draft = await loadActiveDraft(tester);
-        expect(draft.cart.items.single.productUuid, original.uuid);
-        expect(draft.cart.items.single.quantity, 2);
+        expect(draft.cart.items.map((line) => line.productUuid), [
+          original.uuid,
+          zero.uuid,
+        ]);
+        expect(draft.cart.items.map((line) => line.quantity), [2, 1]);
 
         await unmountScanScreen(tester);
       },
@@ -681,10 +660,8 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Item not found'), findsNothing);
-        expect(
-          find.byKey(const ValueKey('checkout-create-product')),
-          findsNothing,
-        );
+        expect(billKey('checkout-quick-item'), findsOneWidget);
+        expect(billKey('checkout-quick-item-barcode'), findsNothing);
 
         await submitSearchCode(tester, 'Basmati');
         expect(
@@ -713,16 +690,12 @@ void main() {
 
         await submitSearchCode(tester, 'STAFF-MISSING-01');
         expect(
-          find.text(
-            'No product matches "STAFF-MISSING-01". Only a shop owner or admin can add new products.',
-          ),
+          find.text('Only the owner or an admin can add new items.'),
           findsOneWidget,
         );
         expect(find.text('Item not found'), findsNothing);
-        expect(
-          find.byKey(const ValueKey('checkout-create-product')),
-          findsNothing,
-        );
+        expect(billKey('checkout-quick-item'), findsNothing);
+        expect(billKey('checkout-quick-item-barcode'), findsNothing);
 
         await unmountScanScreen(tester);
       },

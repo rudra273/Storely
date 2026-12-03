@@ -10,6 +10,8 @@ import 'package:storely/models/sale_quantity.dart';
 import 'package:storely/screens/scan_screen.dart';
 import 'package:storely/utils/test_keys.dart';
 
+import 'support/create_bill_actions.dart';
+
 Future<void> settleIo(WidgetTester tester) async {
   for (var n = 0; n < 8; n++) {
     await tester.runAsync(
@@ -19,8 +21,27 @@ Future<void> settleIo(WidgetTester tester) async {
   }
 }
 
+Future<void> waitFor(WidgetTester tester, Finder finder) async {
+  for (var attempt = 0; attempt < 15 && finder.evaluate().isEmpty; attempt++) {
+    await settleIo(tester);
+  }
+  expect(finder, findsOneWidget);
+}
+
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  await waitFor(tester, finder);
   await tester.ensureVisible(finder);
+  await tester.pump();
+  bool enabled() => switch (tester.widget(finder)) {
+    FilledButton(:final onPressed) => onPressed != null,
+    IconButton(:final onPressed) => onPressed != null,
+    TextButton(:final onPressed) => onPressed != null,
+    _ => true,
+  };
+  for (var attempt = 0; attempt < 15 && !enabled(); attempt++) {
+    await settleIo(tester);
+  }
+  expect(enabled(), isTrue, reason: '$finder should accept taps');
   await tester.tap(finder);
   await tester.pump();
 }
@@ -75,7 +96,7 @@ void main() {
     await settleIo(tester);
     await tester.tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));
     await settleIo(tester);
-    expect(find.text('Create Bill'), findsOneWidget);
+    await waitFor(tester, billKey('checkout-close'));
   }
 
   testWidgets(
@@ -103,6 +124,7 @@ void main() {
       );
       final amount = find.byKey(const ValueKey('checkout-partial-amount'));
       await tester.enterText(amount, '50.000');
+      await settleIo(tester);
       await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
       expect(tester.widget<TextField>(amount).controller!.text, '50.000');
       expect(find.textContaining('at most two decimal places'), findsOneWidget);
@@ -133,10 +155,14 @@ void main() {
       expect(tester.widget<TextField>(amount).controller!.text, '25.01');
       // The party bar on Create Bill shows the same name.
       expect(
-        find.widgetWithText(TextField, 'Original customer'),
+        find.descendant(
+          of: billKey('checkout-party-summary'),
+          matching: find.text('Original customer'),
+          matchRoot: true,
+        ),
         findsOneWidget,
       );
-      expect(find.textContaining('Checkout details are kept.'), findsOneWidget);
+      await waitFor(tester, find.textContaining('Checkout details are kept.'));
       expect(await tester.runAsync(db.getAllBills), isEmpty);
       await tester.runAsync(() => sql.execute('DROP TRIGGER fail_checkout'));
       await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
@@ -159,7 +185,7 @@ void main() {
       await tester.runAsync(
         () => sql.update('bill_settings', {'round_off_total': 0}),
       );
-      await tapVisible(tester, find.text('Paid full'));
+      await tapVisible(tester, find.text('Paid in full'));
       await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
       await settleIo(tester);
       expect(await tester.runAsync(db.getAllBills), isEmpty);
@@ -170,7 +196,11 @@ void main() {
       await settleIo(tester);
       // The party bar on Create Bill shows the same name.
       expect(
-        find.widgetWithText(TextField, 'Original customer'),
+        find.descendant(
+          of: billKey('checkout-party-summary'),
+          matching: find.text('Original customer'),
+          matchRoot: true,
+        ),
         findsOneWidget,
       );
       final settlement = tester
@@ -195,9 +225,13 @@ void main() {
       await settleIo(tester);
     },
   );
-  Future<void> reopenSheet(WidgetTester tester) async {
-    await tester.tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));
+  Future<void> reopenSheet(
+    WidgetTester tester, {
+    bool expectSheet = true,
+  }) async {
+    await tapVisible(tester, find.bySemanticsIdentifier(TestKeys.scanBillBtn));
     await settleIo(tester);
+    if (expectSheet) await waitFor(tester, billKey('checkout-close'));
   }
 
   Future<void> mountRestored(WidgetTester tester) async {
@@ -240,8 +274,8 @@ void main() {
     final quantity = find.byKey(const ValueKey('sale-quantity-input'));
     await tester.enterText(quantity, '1.2345');
     await settleIo(tester);
-    await reopenSheet(tester);
-    expect(find.text('Create Bill'), findsNothing);
+    await reopenSheet(tester, expectSheet: false);
+    expect(billKey('checkout-close'), findsNothing);
     expect(await tester.runAsync(db.getAllBills), isEmpty);
 
     await tester.pumpWidget(const SizedBox());
@@ -254,7 +288,7 @@ void main() {
         home: const ScanScreen(initialMode: BillingEntryMode.manual),
       ),
     );
-    await settleIo(tester);
+    await waitFor(tester, quantity);
     expect(tester.widget<TextField>(quantity).controller!.text, '1.2345');
     await tester.enterText(quantity, '1.1250');
     FocusManager.instance.primaryFocus?.unfocus();
@@ -264,7 +298,7 @@ void main() {
     expect(cart!.cart.items.single.quantity, 1.125);
     expect(cart.cart.items.single.draftQuantityInput, isNull);
     await reopenSheet(tester);
-    expect(find.text('Create Bill'), findsOneWidget);
+    expect(billKey('checkout-close'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await settleIo(tester);
   });
@@ -273,10 +307,11 @@ void main() {
     'raw checkout fields survive sheet close and physical database reopen',
     (tester) async {
       await open(tester);
-      await tester.enterText(
-        find.byKey(const ValueKey('checkout-customer')),
-        ' Asha raw ',
-      );
+      await tapVisible(tester, billKey('checkout-close'));
+      await settleIo(tester);
+      await pickNewBillParty(tester, 'Asha raw', settleIo);
+      await reopenSheet(tester);
+      await tapVisible(tester, billKey('checkout-expand-discount'));
       await tester.enterText(
         find.byKey(const ValueKey('checkout-discount')),
         '12.50',
@@ -286,6 +321,7 @@ void main() {
         find.byKey(const ValueKey('checkout-partial-amount')),
         '50.000',
       );
+      await tapVisible(tester, billKey('checkout-payment-details'));
       await tapVisible(tester, find.text('Online'));
       await tester.enterText(
         find.byKey(const ValueKey('checkout-reference')),
@@ -300,11 +336,8 @@ void main() {
       await settleIo(tester);
       await reopenSheet(tester);
       expect(
-        tester
-            .widget<TextField>(find.byKey(const ValueKey('checkout-customer')))
-            .controller!
-            .text,
-        ' Asha raw ',
+        tester.widget<Text>(billKey('checkout-party-summary')).data,
+        'Asha raw',
       );
       expect(
         tester
@@ -333,12 +366,10 @@ void main() {
       );
       expect(savedCart!.state['source_bill_uuid'], 'original');
       expect(
-        tester
-            .widget<TextField>(find.byKey(const ValueKey('checkout-customer')))
-            .controller!
-            .text,
-        ' Asha raw ',
+        tester.widget<Text>(billKey('checkout-party-summary')).data,
+        'Asha raw',
       );
+      await tapVisible(tester, billKey('checkout-expand-discount'));
       expect(
         tester
             .widget<TextField>(find.byKey(const ValueKey('checkout-discount')))

@@ -113,13 +113,33 @@ class NeedsAction {
     return NeedsActionSnapshot(workspace, items);
   }
 
-  static Future<List<NeedsActionItem>> _loadItems() async {
+  static Future<int> loadCount() async {
+    try {
+      final workspace = await NeedsActionWorkspace.capture();
+      return await workspace.read(() async {
+        final db = DatabaseHelper.instance;
+        final overdue =
+            CloudService.instance.state.value.isAdmin &&
+            (db.isAdminMutationAllowed?.call() ?? true) &&
+            await db.hasOverdueReceivables(asOf: DateTime.now());
+        final otherItems = await _loadItems(includeOverdueDetails: false);
+        return otherItems.length + (overdue ? 1 : 0);
+      });
+    } catch (error) {
+      debugPrint('Needs action count failed: $error');
+      return 0;
+    }
+  }
+
+  static Future<List<NeedsActionItem>> _loadItems({
+    bool includeOverdueDetails = true,
+  }) async {
     final db = DatabaseHelper.instance;
     final items = <NeedsActionItem>[];
     final cloud = CloudService.instance.state.value;
     final canReadBusiness =
         cloud.isAdmin && (db.isAdminMutationAllowed?.call() ?? true);
-    if (canReadBusiness) {
+    if (canReadBusiness && includeOverdueDetails) {
       final ageing = await db.receivablesAgeing();
       final overdue = overdueAgeingRows(ageing);
       if (overdue.isNotEmpty) {
@@ -136,6 +156,8 @@ class NeedsAction {
           ),
         );
       }
+    }
+    if (canReadBusiness) {
       final expiring = await expiringAlertBatches();
       if (expiring.isNotEmpty) {
         final expired = expiring

@@ -6,6 +6,65 @@ mixin DatabaseProducts {
   Future<String> _defaultGodownUuid(DatabaseExecutor executor);
   Future<GlobalPricingSettings> getGlobalPricingSettings();
 
+  Future<List<Product>> searchCheckoutProducts(
+    CheckoutScope scope,
+    String query, {
+    int limit = 30,
+  }) async {
+    final search = query.trim();
+    if (search.isEmpty) return const [];
+    final db = await database;
+    return db.transaction((txn) async {
+      await _assertCheckoutScope(txn, scope);
+      final rows = await _queryProducts(
+        txn,
+        where: '''
+          p.shop_id = ? AND (
+            instr(lower(p.name), lower(?)) > 0 OR
+            instr(lower(p.product_code), lower(?)) > 0 OR
+            instr(lower(p.barcode), lower(?)) > 0 OR
+            instr(lower(p.hsn_code), lower(?)) > 0 OR
+            instr(lower(c.name), lower(?)) > 0
+          )
+        ''',
+        whereArgs: [
+          scope.shopId,
+          for (var field = 0; field < 5; field++) search,
+        ],
+        orderBy: 'p.name COLLATE NOCASE, p.id',
+        scopedRelations: true,
+        limit: limit,
+      );
+      return rows.map(Product.fromMap).toList();
+    });
+  }
+
+  Future<List<Product>> getCheckoutCartProducts(
+    CheckoutScope scope,
+    Set<Object> references,
+  ) async {
+    if (references.isEmpty) return const [];
+    final db = await database;
+    return db.transaction((txn) async {
+      await _assertCheckoutScope(txn, scope);
+      final result = <Product>[];
+      const batchSize = 100;
+      final allIds = references.toList();
+      for (var start = 0; start < allIds.length; start += batchSize) {
+        final batch = allIds.skip(start).take(batchSize).toList();
+        final rows = await _queryProducts(
+          txn,
+          where:
+              'p.shop_id = ? AND (${batch.map((id) => id is int ? 'p.id = ?' : 'p.uuid = ?').join(' OR ')})',
+          whereArgs: [scope.shopId, ...batch],
+          scopedRelations: true,
+        );
+        result.addAll(rows.map(Product.fromMap));
+      }
+      return result;
+    });
+  }
+
   /// Saves a new item; its opening stock goes into [godownUuid] (the
   /// default godown when null) dated [purchaseDate].
   Future<int> insertProduct(
@@ -187,6 +246,51 @@ mixin DatabaseProducts {
     final db = await database;
     final maps = await _queryProducts(db, orderBy: 'p.created_at ASC');
     return maps.map((map) => Product.fromMap(map)).toList();
+  }
+
+  Future<int> getProductCount({required String shopId}) async {
+    final db = await database;
+    final rows = await db.rawQuery(
+      'SELECT COUNT(*) FROM products WHERE shop_id = ? AND deleted_at IS NULL',
+      [shopId],
+    );
+    return Sqflite.firstIntValue(rows) ?? 0;
+  }
+
+  // Match Product.isLowStock's tolerance for SQLite REAL rounding.
+  static const _reorderLevel = 'COALESCE(p.reorder_level, ?)';
+  static const _lowStockCondition =
+      'p.shop_id = ? AND COALESCE(p.track_stock, 1) <> 0 AND p.quantity_cache <= '
+      '$_reorderLevel + 4.440892098500626e-16 * '
+      'MAX(1.0, ABS(p.quantity_cache), ABS($_reorderLevel))';
+
+  Future<int> getLowStockCount({
+    required String shopId,
+    required double threshold,
+  }) async {
+    final db = await database;
+    final rows = await db.rawQuery(
+      'SELECT COUNT(*) FROM products p WHERE p.deleted_at IS NULL AND $_lowStockCondition',
+      [shopId, threshold, threshold],
+    );
+    return Sqflite.firstIntValue(rows) ?? 0;
+  }
+
+  Future<List<Product>> getLowStockProducts({
+    required String shopId,
+    required double threshold,
+    required int limit,
+  }) async {
+    final db = await database;
+    final rows = await _queryProducts(
+      db,
+      where: _lowStockCondition,
+      whereArgs: [shopId, threshold, threshold],
+      orderBy: 'p.created_at ASC, p.id ASC',
+      limit: limit,
+      scopedRelations: true,
+    );
+    return rows.map(Product.fromMap).toList();
   }
 
   Future<Map<int, ProductPurchaseSummary>> getProductPurchaseSummaries() async {
