@@ -764,17 +764,23 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get search;
 
-  /// No description provided for @frequentlySold.
+  /// No description provided for @createBillInvoice.
   ///
   /// In en, this message translates to:
-  /// **'Frequently sold first'**
-  String get frequentlySold;
+  /// **'Create Bill / Invoice'**
+  String get createBillInvoice;
 
-  /// No description provided for @manualBill.
+  /// No description provided for @billEntryCreated.
   ///
   /// In en, this message translates to:
-  /// **'Manual Bill'**
-  String get manualBill;
+  /// **'Use Create Bill / Invoice to search or scan item labels.'**
+  String get billEntryCreated;
+
+  /// No description provided for @billItemSearchHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by item name, code, barcode, HSN, or category.'**
+  String get billItemSearchHelp;
 
   /// No description provided for @duplicateBill.
   ///
@@ -821,7 +827,7 @@ abstract class AppLocalizations {
   /// No description provided for @addProductsFirst.
   ///
   /// In en, this message translates to:
-  /// **'Add items before manual billing'**
+  /// **'Add items first'**
   String get addProductsFirst;
 
   /// No description provided for @noMatchingProducts.
@@ -2903,7 +2909,7 @@ abstract class AppLocalizations {
   /// No description provided for @billsHelpEntry.
   ///
   /// In en, this message translates to:
-  /// **'Use New Bill for manual billing, or Scan & Bill from home for product labels.'**
+  /// **'Use Create Bill / Invoice to search or scan item labels.'**
   String get billsHelpEntry;
 
   /// No description provided for @billsHelpDraft.
@@ -3151,6 +3157,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filters · {count} active'**
   String billFiltersCount(int count);
+
+  /// No description provided for @searchBillItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items by name, code or barcode'**
+  String get searchBillItemHint;
+
+  /// No description provided for @searchOrAddParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or add party'**
+  String get searchOrAddParty;
+
+  /// No description provided for @walkInCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in / Cash'**
+  String get walkInCash;
+
+  /// No description provided for @saveAndNewBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & New'**
+  String get saveAndNewBill;
+
+  /// No description provided for @addBillItem.
+  ///
+  /// In en, this message translates to:
+  /// **'ADD'**
+  String get addBillItem;
+
+  /// No description provided for @enterBillAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter amount instead'**
+  String get enterBillAmount;
+
+  /// No description provided for @billSaleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get billSaleDescription;
+
+  /// No description provided for @billAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (₹)'**
+  String get billAmount;
+
+  /// No description provided for @saleDescriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get saleDescriptionOptional;
+
+  /// No description provided for @saveToMyItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to my items'**
+  String get saveToMyItems;
+
+  /// No description provided for @billItemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get billItemName;
+
+  /// No description provided for @billUnitPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get billUnitPrice;
+
+  /// No description provided for @billOpeningStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get billOpeningStock;
+
+  /// No description provided for @billItemCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get billItemCost;
+
+  /// No description provided for @billItemBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode'**
+  String get billItemBarcode;
+
+  /// No description provided for @billItemMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get billItemMore;
+
+  /// No description provided for @billNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get billNotes;
+
+  /// No description provided for @billDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill date'**
+  String get billDateLabel;
+
+  /// No description provided for @billToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get billToday;
+
+  /// No description provided for @billEditDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit for this bill'**
+  String get billEditDetails;
+
+  /// No description provided for @billUseExactCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Use exact code'**
+  String get billUseExactCode;
+
+  /// No description provided for @billItemInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name and valid positive amount.'**
+  String get billItemInvalid;
+
+  /// No description provided for @billItemOptionalInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the cost and opening stock.'**
+  String get billItemOptionalInvalid;
+
+  /// No description provided for @billCustomAdminOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner or an admin can bill items outside the item list.'**
+  String get billCustomAdminOnly;
+
+  /// No description provided for @billSaveAnotherSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill saved'**
+  String get billSaveAnotherSuccess;
+
+  /// No description provided for @billItemCreationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add this item.'**
+  String get billItemCreationError;
+
+  /// No description provided for @billDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill details'**
+  String get billDetails;
+
+  /// No description provided for @billSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not search. Please try again.'**
+  String get billSearchFailed;
+
+  /// No description provided for @billDefaultGst.
+  ///
+  /// In en, this message translates to:
+  /// **'Default GST rate'**
+  String get billDefaultGst;
+
+  /// No description provided for @billEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get billEdit;
+
+  /// No description provided for @billNoItemAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner or an admin can add new items.'**
+  String get billNoItemAccess;
+
+  /// No description provided for @billPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get billPrice;
+
+  /// No description provided for @billAddNewParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new customer'**
+  String get billAddNewParty;
+
+  /// No description provided for @billUseForThisBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Use for this bill'**
+  String get billUseForThisBill;
+
+  /// No description provided for @billNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get billNameRequired;
+
+  /// No description provided for @billPartyBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get billPartyBalance;
+
+  /// No description provided for @billNoPartyMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching parties'**
+  String get billNoPartyMatches;
+
+  /// No description provided for @billBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get billBack;
+
+  /// No description provided for @billPaymentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment details'**
+  String get billPaymentDetails;
+
+  /// No description provided for @billFeeDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get billFeeDiscount;
+
+  /// No description provided for @billPartyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (optional)'**
+  String get billPartyPhone;
+
+  /// No description provided for @billAddItemQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Add “{query}” as new item'**
+  String billAddItemQuery(String query);
+
+  /// No description provided for @billCheckoutItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items ({count})'**
+  String billCheckoutItems(int count);
+
+  /// No description provided for @billFooterItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 item} other{{count} items}}'**
+  String billFooterItemCount(int count);
+
+  /// No description provided for @billShiftedDefaultRoundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Round off: {rule}'**
+  String billShiftedDefaultRoundOff(String rule);
+
+  /// No description provided for @billQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get billQuantity;
+
+  /// No description provided for @billUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get billUnit;
+
+  /// No description provided for @billGstRate.
+  ///
+  /// In en, this message translates to:
+  /// **'GST rate'**
+  String get billGstRate;
+
+  /// No description provided for @billHsn.
+  ///
+  /// In en, this message translates to:
+  /// **'HSN'**
+  String get billHsn;
+
+  /// No description provided for @billPaidInFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in full'**
+  String get billPaidInFull;
+
+  /// No description provided for @billNoStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Item saved. Add stock before adding it to this bill.'**
+  String get billNoStock;
+
+  /// No description provided for @billItemSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Item saved'**
+  String get billItemSaved;
+
+  /// No description provided for @billCheckoutInvalidItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid price, quantity and discount.'**
+  String get billCheckoutInvalidItem;
+
+  /// No description provided for @billUpcomingNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Next invoice number'**
+  String get billUpcomingNumber;
+
+  /// No description provided for @billOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get billOutOfStock;
+
+  /// No description provided for @billPaymentCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get billPaymentCash;
+
+  /// No description provided for @billPaymentUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI'**
+  String get billPaymentUpi;
+
+  /// No description provided for @billPaymentCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get billPaymentCard;
+
+  /// No description provided for @billPaymentBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get billPaymentBank;
+
+  /// No description provided for @billPaymentOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get billPaymentOnline;
+
+  /// No description provided for @billCashReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get billCashReceived;
+
+  /// No description provided for @billPaymentReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction reference'**
+  String get billPaymentReference;
+
+  /// No description provided for @billGstTaxPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'GST'**
+  String get billGstTaxPreview;
+
+  /// No description provided for @billPriceMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax mode'**
+  String get billPriceMode;
+
+  /// No description provided for @billInvoiceNumberUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice number unavailable'**
+  String get billInvoiceNumberUnavailable;
+
+  /// No description provided for @billLineTaxDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill default'**
+  String get billLineTaxDefault;
+
+  /// No description provided for @billLineInclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'Incl.'**
+  String get billLineInclusive;
+
+  /// No description provided for @billLineExclusive.
+  ///
+  /// In en, this message translates to:
+  /// **'Excl.'**
+  String get billLineExclusive;
+
+  /// No description provided for @billLineCustomerPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price for {customer}'**
+  String billLineCustomerPrice(String customer);
+
+  /// No description provided for @billLineRegularPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal price {price}. Leave empty to use it.'**
+  String billLineRegularPrice(String price);
+
+  /// No description provided for @billApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get billApply;
 }
 
 class _AppLocalizationsDelegate

@@ -14,6 +14,9 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
   List<String> _categories = const [];
   Map<String, CategoryPricingSettings> _categoryTax = const {};
   bool _loading = true;
+  bool _savingTax = false;
+  GlobalPricingSettings _pricing = const GlobalPricingSettings();
+  String _defaultBillTaxMode = BillSettings.taxModeInclusive;
 
   bool get _canEdit =>
       DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
@@ -28,6 +31,8 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
     final db = DatabaseHelper.instance;
     try {
       final settings = await db.getItemSettings();
+      final pricing = await db.getGlobalPricingSettings();
+      final billSettings = await db.getBillSettings();
       final categories = await db.getCategories();
       final categoryTax = <String, CategoryPricingSettings>{};
       for (final name in categories) {
@@ -37,6 +42,8 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
       if (!mounted) return;
       setState(() {
         _settings = settings;
+        _pricing = pricing;
+        _defaultBillTaxMode = billSettings.defaultTaxMode;
         _categories = categories;
         _categoryTax = categoryTax;
         _loading = false;
@@ -74,6 +81,37 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
     );
     if (label == null || label == _settings.serialLabel || !mounted) return;
     await _update(_settings.copyWith(serialLabel: label));
+  }
+
+  Future<void> _saveTaxDefaults({double? defaultRate, String? taxMode}) async {
+    if (!_canEdit || _savingTax) return;
+    setState(() => _savingTax = true);
+    final db = DatabaseHelper.instance;
+    try {
+      final baseline = await db.captureSettingsEditBaseline();
+      if (defaultRate != null) {
+        final settings = await db.getGlobalPricingSettings();
+        await db.saveGlobalPricingSettings(
+          settings.copyWith(defaultGstPercent: defaultRate),
+          baseline: baseline,
+        );
+      } else if (taxMode != null) {
+        final settings = await db.getBillSettings();
+        await db.saveBillSettings(
+          settings.copyWith(defaultTaxMode: taxMode),
+          baseline: baseline,
+        );
+      }
+      if (!mounted) return;
+      setState(() {
+        _pricing = _pricing.copyWith(defaultGstPercent: defaultRate);
+        _defaultBillTaxMode = taxMode ?? _defaultBillTaxMode;
+      });
+    } catch (error) {
+      if (mounted) _showSnack('Could not save: ${friendlyError(error)}');
+    } finally {
+      if (mounted) setState(() => _savingTax = false);
+    }
   }
 
   Future<void> _editCategoryTax(String name) async {
@@ -172,10 +210,11 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final settings = _settings;
+    final l10n = context.l10n;
     final onChanged = _canEdit ? _update : null;
     return Scaffold(
       backgroundColor: AppColors.surfaceOf(context),
-      appBar: AppBar(title: const Text('Item settings')),
+      appBar: AppBar(title: Text(l10n.storeTaxPricing)),
       body: _loading
           ? const AppSkeletonList()
           : ListView(
@@ -203,6 +242,62 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
                             onChanged(settings.copyWith(partyWisePrice: value)),
                 ),
                 const _SettingsHeader('Tax'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  child: Column(
+                    children: [
+                      DropdownButtonFormField<String>(
+                        key: ValueKey(
+                          'settings-default-tax-mode-$_defaultBillTaxMode',
+                        ),
+                        initialValue: _defaultBillTaxMode,
+                        decoration: InputDecoration(
+                          labelText: l10n.bsDefaultTaxMode,
+                        ),
+                        items: [
+                          DropdownMenuItem(
+                            value: BillSettings.taxModeInclusive,
+                            child: Text(l10n.bsTaxInclusive),
+                          ),
+                          DropdownMenuItem(
+                            value: BillSettings.taxModeExclusive,
+                            child: Text(l10n.bsTaxExclusive),
+                          ),
+                        ],
+                        onChanged: _canEdit && !_savingTax
+                            ? (mode) => _saveTaxDefaults(taxMode: mode)
+                            : null,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      DropdownButtonFormField<double>(
+                        key: ValueKey(
+                          'settings-bill-default-gst-${_pricing.defaultGstPercent}',
+                        ),
+                        initialValue: _pricing.gstRegistered
+                            ? _pricing.defaultGstPercent
+                            : 0,
+                        decoration: InputDecoration(
+                          labelText: l10n.billDefaultGst,
+                        ),
+                        items: [
+                          for (final rate in billEntryGstRates)
+                            DropdownMenuItem(
+                              value: rate,
+                              child: Text(
+                                '${rate.toString().replaceFirst(RegExp(r'\.0$'), '')}%',
+                              ),
+                            ),
+                        ],
+                        onChanged:
+                            _canEdit && !_savingTax && _pricing.gstRegistered
+                            ? (rate) => _saveTaxDefaults(defaultRate: rate)
+                            : null,
+                      ),
+                    ],
+                  ),
+                ),
                 _SettingSwitch(
                   key: const ValueKey('item-setting-category-gst'),
                   title: 'Category GST',

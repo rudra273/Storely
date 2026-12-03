@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 import '../db/database_helper.dart';
 import '../models/godown.dart';
+import '../models/bill_settings.dart';
 import '../models/item_settings.dart';
 import '../models/product.dart';
 import '../models/product_purchase.dart';

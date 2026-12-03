@@ -8,24 +8,14 @@ class _ManualEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            icon,
-            size: 38,
-            color: AppColors.inkMutedOf(context).withValues(alpha: 0.4),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppColors.inkMutedOf(context),
-              fontSize: 13,
-            ),
-          ),
+          Icon(icon, color: AppColors.inkMutedOf(context)),
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(child: Text(message, style: AppText.caption)),
         ],
       ),
     );
@@ -35,77 +25,86 @@ class _ManualEmptyState extends StatelessWidget {
 class _ManualProductTile extends StatelessWidget {
   final Product product;
   final VoidCallback onAdd;
+  final BillItem? item;
+  final ValueChanged<int>? onAdjust;
+  final ValueChanged<String>? onQuantity;
+  final bool enabled;
 
-  const _ManualProductTile({required this.product, required this.onAdd});
+  const _ManualProductTile({
+    required this.product,
+    required this.onAdd,
+    required this.item,
+    required this.onAdjust,
+    required this.onQuantity,
+    required this.enabled,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final isOut = product.quantity == 0;
+    final line = item;
     return Material(
       color: AppColors.softBgOf(context),
       borderRadius: AppRadius.mdRadius,
       child: InkWell(
-        onTap: onAdd,
+        onTap: enabled && line == null ? onAdd : null,
         borderRadius: AppRadius.mdRadius,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       product.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14,
-                      ),
+                      style: AppText.subtitle,
                     ),
-                    const SizedBox(height: 2),
                     Text(
                       [
                         product.priceLabel,
-                        if (product.itemCode != null) product.itemCode!,
-                        if (product.barcode != null) product.barcode!,
-                      ].join(' • '),
+                        ?product.itemCode,
+                        ?product.barcode,
+                        if (product.trackStock && product.quantity <= 0)
+                          context.l10n.billOutOfStock,
+                      ].join(' · '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: AppColors.inkMutedOf(context),
-                        fontSize: 12,
-                      ),
+                      style: AppText.caption,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    isOut ? context.l10n.outOfStock : product.quantityLabel,
-                    style: TextStyle(
-                      color: isOut
-                          ? AppColors.error
-                          : AppColors.inkMutedOf(context),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                    ),
+              if (line == null)
+                TextButton(
+                  key: ValueKey('checkout-product-add-${product.id}'),
+                  onPressed: enabled ? onAdd : null,
+                  child: Text(context.l10n.addBillItem),
+                )
+              else ...[
+                IconButton(
+                  onPressed: enabled ? () => onAdjust?.call(-1) : null,
+                  icon: const Icon(Icons.remove),
+                ),
+                SizedBox(
+                  width: 42,
+                  child: _QuantityInput(
+                    key: ObjectKey(line),
+                    fieldKey: ValueKey('checkout-product-qty-${product.id}'),
+                    quantity: line.quantity,
+                    invalidInput: line.draftQuantityInput,
+                    enabled: enabled,
+                    onChanged: (value) => onQuantity?.call(value),
                   ),
-                  const SizedBox(height: 4),
-                  Icon(
-                    Icons.add_circle_rounded,
-                    color: AppColors.brandOf(context),
-                    size: 22,
-                  ),
-                ],
-              ),
+                ),
+                IconButton(
+                  onPressed: enabled ? () => onAdjust?.call(1) : null,
+                  icon: const Icon(Icons.add),
+                ),
+              ],
             ],
           ),
         ),

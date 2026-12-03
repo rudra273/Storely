@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../theme/app_theme.dart';
@@ -111,7 +112,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                   '2. Set Bill Settings, and Item settings if you need them.\n'
                   '3. Add suppliers, categories, and units as needed.\n'
                   '4. Add stock through Products > New Purchase.\n'
-                  '5. Create bills from Scan & Bill or Manual Bill.',
+                  '5. ${context.l10n.billEntryCreated}',
                   style: AppText.body.copyWith(height: 1.5),
                 ),
               ],

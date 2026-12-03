@@ -28,16 +28,12 @@ part 'home/home_dashboard_widgets.dart';
 class HomeScreen extends StatefulWidget {
   final int refreshToken;
   final ValueChanged<int> onNavigate;
-  final VoidCallback onScan;
-  final VoidCallback? onFirstInvoice;
   final VoidCallback onAddProduct;
 
   const HomeScreen({
     super.key,
     this.refreshToken = 0,
     required this.onNavigate,
-    required this.onScan,
-    this.onFirstInvoice,
     required this.onAddProduct,
   });
 
@@ -296,6 +292,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final showSearchResults = _searchOpen && _homeSearchQuery.isNotEmpty;
     final period = HomeSectionPrefs.instance.period;
+    final showItemSetup =
+        !_hasFirstProduct &&
+        !_hasSavedOriginalInvoice &&
+        (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true);
 
     return PopScope(
       canPop: !_searchOpen,
@@ -394,18 +394,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ]
                         : [
-                            if (!_hasSavedOriginalInvoice &&
-                                (DatabaseHelper.instance.isAdminMutationAllowed
-                                        ?.call() ??
-                                    true)) ...[
-                              _FirstInvoiceGuide(
-                                hasProduct: _hasFirstProduct,
-                                onAddProduct: widget.onAddProduct,
-                                onInvoice:
-                                    widget.onFirstInvoice ?? widget.onScan,
-                              ),
-                              const SizedBox(height: AppSpacing.lg),
-                            ],
                             _HomePeriodPicker(
                               selected: period,
                               onSelected: _setPeriod,
@@ -418,6 +406,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                   : null,
                               onBills: _openBills,
                             ),
+                            if (showItemSetup) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              _FirstItemGuide(
+                                onAddProduct: widget.onAddProduct,
+                              ),
+                            ],
                             const SizedBox(height: AppSpacing.md),
                             _HomeStatusTiles(
                               runningLow: _runningLow,
@@ -427,8 +421,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             const SizedBox(height: AppSpacing.xxl),
                             _QuickActionsSection(
-                              onScan: widget.onScan,
-                              onAddProduct: widget.onAddProduct,
+                              onAddProduct: showItemSetup
+                                  ? null
+                                  : widget.onAddProduct,
                               onQrSheet: _openQrSheet,
                               onReports: _openReports,
                               onExpenses: _openExpenses,
@@ -880,15 +875,9 @@ class _HiddenSectionStrip extends StatelessWidget {
   }
 }
 
-class _FirstInvoiceGuide extends StatelessWidget {
-  final bool hasProduct;
+class _FirstItemGuide extends StatelessWidget {
   final VoidCallback onAddProduct;
-  final VoidCallback onInvoice;
-  const _FirstInvoiceGuide({
-    required this.hasProduct,
-    required this.onAddProduct,
-    required this.onInvoice,
-  });
+  const _FirstItemGuide({required this.onAddProduct});
 
   @override
   Widget build(BuildContext context) => AppCard(
@@ -899,22 +888,18 @@ class _FirstInvoiceGuide extends StatelessWidget {
         Text('Get your shop ready', style: AppText.subtitle),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          hasProduct
-              ? 'Pick items, choose payment and review the invoice before saving.'
-              : 'Start with a name, selling price and opening stock. You can bill offline.',
+          'Start with a name, selling price and opening stock. You can bill offline.',
           style: AppText.caption,
         ),
         const SizedBox(height: AppSpacing.md),
-        FilledButton.icon(
-          key: ValueKey(
-            hasProduct ? 'onboarding-first-invoice' : 'onboarding-add-product',
-          ),
-          onPressed: hasProduct ? onInvoice : onAddProduct,
-          icon: Icon(
-            hasProduct ? Icons.receipt_long_outlined : Icons.add_rounded,
-          ),
-          label: Text(
-            hasProduct ? 'Create your first invoice' : 'Add your first item',
+        TestKeys.tag(
+          TestKeys.homeAddProductBtn,
+          button: true,
+          FilledButton.icon(
+            key: const ValueKey('onboarding-add-product'),
+            onPressed: onAddProduct,
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Add your first item'),
           ),
         ),
       ],

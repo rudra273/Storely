@@ -355,10 +355,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search => 'Search';
 
   @override
-  String get frequentlySold => 'Frequently sold first';
+  String get createBillInvoice => 'Create Bill / Invoice';
 
   @override
-  String get manualBill => 'Manual Bill';
+  String get billEntryCreated =>
+      'Use Create Bill / Invoice to search or scan item labels.';
+
+  @override
+  String get billItemSearchHelp =>
+      'Search by item name, code, barcode, HSN, or category.';
 
   @override
   String get duplicateBill => 'Duplicate Bill';
@@ -382,7 +387,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemAdded => 'Item added!';
 
   @override
-  String get addProductsFirst => 'Add items before manual billing';
+  String get addProductsFirst => 'Add items first';
 
   @override
   String get noMatchingProducts => 'No matching items';
@@ -1516,7 +1521,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billsHelpEntry =>
-      'Use New Bill for manual billing, or Scan & Bill from home for product labels.';
+      'Use Create Bill / Invoice to search or scan item labels.';
 
   @override
   String get billsHelpDraft =>
@@ -1668,4 +1673,239 @@ class AppLocalizationsEn extends AppLocalizations {
   String billFiltersCount(int count) {
     return 'Filters · $count active';
   }
+
+  @override
+  String get searchBillItemHint => 'Search items by name, code or barcode';
+
+  @override
+  String get searchOrAddParty => 'Search or add party';
+
+  @override
+  String get walkInCash => 'Walk-in / Cash';
+
+  @override
+  String get saveAndNewBill => 'Save & New';
+
+  @override
+  String get addBillItem => 'ADD';
+
+  @override
+  String get enterBillAmount => 'Enter amount instead';
+
+  @override
+  String get billSaleDescription => 'Sale';
+
+  @override
+  String get billAmount => 'Amount (₹)';
+
+  @override
+  String get saleDescriptionOptional => 'Description (optional)';
+
+  @override
+  String get saveToMyItems => 'Save to my items';
+
+  @override
+  String get billItemName => 'Item name';
+
+  @override
+  String get billUnitPrice => 'Unit price';
+
+  @override
+  String get billOpeningStock => 'Opening stock';
+
+  @override
+  String get billItemCost => 'Cost';
+
+  @override
+  String get billItemBarcode => 'Barcode';
+
+  @override
+  String get billItemMore => 'More';
+
+  @override
+  String get billNotes => 'Notes';
+
+  @override
+  String get billDateLabel => 'Bill date';
+
+  @override
+  String get billToday => 'Today';
+
+  @override
+  String get billEditDetails => 'Edit for this bill';
+
+  @override
+  String get billUseExactCode => 'Use exact code';
+
+  @override
+  String get billItemInvalid => 'Enter a name and valid positive amount.';
+
+  @override
+  String get billItemOptionalInvalid => 'Check the cost and opening stock.';
+
+  @override
+  String get billCustomAdminOnly =>
+      'Only the owner or an admin can bill items outside the item list.';
+
+  @override
+  String get billSaveAnotherSuccess => 'Bill saved';
+
+  @override
+  String get billItemCreationError => 'Could not add this item.';
+
+  @override
+  String get billDetails => 'Bill details';
+
+  @override
+  String get billSearchFailed => 'Could not search. Please try again.';
+
+  @override
+  String get billDefaultGst => 'Default GST rate';
+
+  @override
+  String get billEdit => 'Edit';
+
+  @override
+  String get billNoItemAccess =>
+      'Only the owner or an admin can add new items.';
+
+  @override
+  String get billPrice => 'Price';
+
+  @override
+  String get billAddNewParty => 'Add new customer';
+
+  @override
+  String get billUseForThisBill => 'Use for this bill';
+
+  @override
+  String get billNameRequired => 'Enter a name';
+
+  @override
+  String get billPartyBalance => 'Balance';
+
+  @override
+  String get billNoPartyMatches => 'No matching parties';
+
+  @override
+  String get billBack => 'Back';
+
+  @override
+  String get billPaymentDetails => 'Payment details';
+
+  @override
+  String get billFeeDiscount => 'Discount';
+
+  @override
+  String get billPartyPhone => 'Phone (optional)';
+
+  @override
+  String billAddItemQuery(String query) {
+    return 'Add “$query” as new item';
+  }
+
+  @override
+  String billCheckoutItems(int count) {
+    return 'Items ($count)';
+  }
+
+  @override
+  String billFooterItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billShiftedDefaultRoundOff(String rule) {
+    return 'Round off: $rule';
+  }
+
+  @override
+  String get billQuantity => 'Quantity';
+
+  @override
+  String get billUnit => 'Unit';
+
+  @override
+  String get billGstRate => 'GST rate';
+
+  @override
+  String get billHsn => 'HSN';
+
+  @override
+  String get billPaidInFull => 'Paid in full';
+
+  @override
+  String get billNoStock =>
+      'Item saved. Add stock before adding it to this bill.';
+
+  @override
+  String get billItemSaved => 'Item saved';
+
+  @override
+  String get billCheckoutInvalidItem =>
+      'Enter a valid price, quantity and discount.';
+
+  @override
+  String get billUpcomingNumber => 'Next invoice number';
+
+  @override
+  String get billOutOfStock => 'Out of stock';
+
+  @override
+  String get billPaymentCash => 'Cash';
+
+  @override
+  String get billPaymentUpi => 'UPI';
+
+  @override
+  String get billPaymentCard => 'Card';
+
+  @override
+  String get billPaymentBank => 'Bank transfer';
+
+  @override
+  String get billPaymentOnline => 'Online';
+
+  @override
+  String get billCashReceived => 'Cash received';
+
+  @override
+  String get billPaymentReference => 'Transaction reference';
+
+  @override
+  String get billGstTaxPreview => 'GST';
+
+  @override
+  String get billPriceMode => 'Tax mode';
+
+  @override
+  String get billInvoiceNumberUnavailable => 'Invoice number unavailable';
+
+  @override
+  String get billLineTaxDefault => 'Bill default';
+
+  @override
+  String get billLineInclusive => 'Incl.';
+
+  @override
+  String get billLineExclusive => 'Excl.';
+
+  @override
+  String billLineCustomerPrice(String customer) {
+    return 'Price for $customer';
+  }
+
+  @override
+  String billLineRegularPrice(String price) {
+    return 'Normal price $price. Leave empty to use it.';
+  }
+
+  @override
+  String get billApply => 'Apply';
 }

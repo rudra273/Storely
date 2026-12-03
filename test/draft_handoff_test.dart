@@ -504,7 +504,7 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('handoff-claim-h-claim')));
         await _settleIo(tester);
 
-        expect(find.text('Filter Coffee'), findsNWidgets(2));
+        expect(find.text('Filter Coffee'), findsOneWidget);
         expect(find.text('Took over cart from Web Desk'), findsOneWidget);
 
         final hydratedCart = await tester.runAsync(() async {
@@ -516,18 +516,11 @@ void main() {
         expect(hydratedCart.cart.items.single.quantity, 3);
         expect((hydratedCart.state['raw'] as Map)['name'], 'Meera');
 
-        // Open checkout sheet and verify customer metadata hydrated into form.
+        // Open checkout and verify the picked party survived the handoff.
         await tester.tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));
         await _settleIo(tester);
-        // Hydrated into the checkout form and the Create Bill party bar.
-        expect(find.widgetWithText(TextField, 'Meera'), findsOneWidget);
-        expect(
-          find.descendant(
-            of: find.byKey(const ValueKey('bill-party-bar')),
-            matching: find.text('Meera'),
-          ),
-          findsOneWidget,
-        );
+        final summary = find.byKey(const ValueKey('checkout-party-summary'));
+        expect(tester.widget<Text>(summary).data, 'Meera');
 
         await tester.pumpWidget(const SizedBox());
         await _settleIo(tester);

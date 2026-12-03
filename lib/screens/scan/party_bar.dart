@@ -4,7 +4,7 @@ part of '../scan_screen.dart';
 const walkInPartyLabel = 'Walk-in / Cash';
 
 /// Compact, always-visible party bar at the top of Create Bill.
-/// Defaults to [walkInPartyLabel]; tapping picks, searches or adds a party.
+/// Defaults to walk-in; tapping picks, searches or adds a party.
 class _PartyBar extends StatelessWidget {
   final String name;
   final String phone;
@@ -50,13 +50,13 @@ class _PartyBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Customer',
+                    context.l10n.searchOrAddParty,
                     style: AppText.caption.copyWith(
                       color: AppColors.inkMutedOf(context),
                     ),
                   ),
                   Text(
-                    isWalkIn ? walkInPartyLabel : name.trim(),
+                    isWalkIn ? context.l10n.walkInCash : name.trim(),
                     key: const ValueKey('bill-party-name'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -70,13 +70,6 @@ class _PartyBar extends StatelessWidget {
                       ),
                     ),
                 ],
-              ),
-            ),
-            Text(
-              isWalkIn ? 'Add' : 'Change',
-              style: AppText.caption.copyWith(
-                color: AppColors.brandOf(context),
-                fontWeight: FontWeight.w700,
               ),
             ),
             Icon(
@@ -119,10 +112,13 @@ Map<String, dynamic> _customerPartyFields(PartySummary customer) => {
 /// Pick a saved customer, search, add a new one (name + phone, saved with the
 /// bill), or go back to walk-in. Pops the checkout raw fields to apply.
 class _PartyPickerSheet extends StatefulWidget {
-  final List<PartySummary> customers;
+  final Future<List<PartySummary>> Function(String) searchCustomers;
   final String currentName;
 
-  const _PartyPickerSheet({required this.customers, required this.currentName});
+  const _PartyPickerSheet({
+    required this.searchCustomers,
+    required this.currentName,
+  });
 
   @override
   State<_PartyPickerSheet> createState() => _PartyPickerSheetState();
@@ -132,13 +128,15 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
   final _searchController = TextEditingController();
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController(text: '+91 ');
+  late Future<List<PartySummary>> _matches;
   bool _adding = false;
   String? _nameError;
 
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(() => setState(() {}));
+    _matches = widget.searchCustomers('');
+    _searchController.addListener(_search);
   }
 
   @override
@@ -149,17 +147,10 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
     super.dispose();
   }
 
-  List<PartySummary> get _matches {
-    final query = _searchController.text.trim().toLowerCase();
-    final digits = query.replaceAll(RegExp(r'[^0-9]'), '');
-    final list = query.isEmpty
-        ? widget.customers
-        : widget.customers.where(
-            (c) =>
-                c.party.name.toLowerCase().contains(query) ||
-                (digits.length >= 3 && (c.party.phone ?? '').contains(digits)),
-          );
-    return list.take(50).toList();
+  void _search() {
+    setState(() {
+      _matches = widget.searchCustomers(_searchController.text.trim());
+    });
   }
 
   void _startAdding() {
@@ -178,7 +169,7 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
   void _submitNew() {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      setState(() => _nameError = 'Enter a name');
+      setState(() => _nameError = context.l10n.billNameRequired);
       return;
     }
     Navigator.pop(context, {
@@ -190,7 +181,7 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final matches = _matches;
+    final l10n = context.l10n;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -202,7 +193,7 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Customer', style: AppText.title),
+          Text(l10n.searchOrAddParty, style: AppText.title),
           const SizedBox(height: AppSpacing.md),
           if (_adding) ...[
             TextField(
@@ -211,7 +202,7 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
               autofocus: true,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                labelText: 'Customer name',
+                labelText: l10n.customerName,
                 errorText: _nameError,
               ),
             ),
@@ -220,7 +211,7 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
               key: const ValueKey('party-new-phone'),
               controller: _phoneController,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Phone (optional)'),
+              decoration: InputDecoration(labelText: l10n.billPartyPhone),
             ),
             const SizedBox(height: AppSpacing.lg),
             Row(
@@ -228,7 +219,7 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => setState(() => _adding = false),
-                    child: const Text('Back'),
+                    child: Text(l10n.billBack),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
@@ -236,7 +227,7 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
                   child: FilledButton(
                     key: const ValueKey('party-new-save'),
                     onPressed: _submitNew,
-                    child: const Text('Use for this bill'),
+                    child: Text(l10n.billUseForThisBill),
                   ),
                 ),
               ],
@@ -245,9 +236,9 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
             TextField(
               key: const ValueKey('party-search'),
               controller: _searchController,
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search_rounded),
-                hintText: 'Search name or phone',
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search_rounded),
+                hintText: l10n.searchOrAddParty,
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -255,7 +246,7 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
               key: const ValueKey('party-walk-in'),
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.storefront_outlined),
-              title: const Text(walkInPartyLabel),
+              title: Text(l10n.walkInCash),
               trailing: widget.currentName.trim().isEmpty
                   ? const Icon(Icons.check_rounded)
                   : null,
@@ -265,48 +256,56 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
               key: const ValueKey('party-add-new'),
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.person_add_alt_1_outlined),
-              title: const Text('Add new customer'),
+              title: Text(l10n.billAddNewParty),
               onTap: _startAdding,
             ),
             const Divider(),
             Flexible(
-              child: matches.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
+              child: FutureBuilder<List<PartySummary>>(
+                future: _matches,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const LinearProgressIndicator();
+                  }
+                  final matches = snapshot.data ?? const [];
+                  if (snapshot.hasError || matches.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.all(AppSpacing.md),
                       child: Text(
-                        widget.customers.isEmpty
-                            ? 'No saved customers yet'
-                            : 'No matching customers',
-                        textAlign: TextAlign.center,
+                        snapshot.hasError
+                            ? l10n.billSearchFailed
+                            : l10n.billNoPartyMatches,
                         style: AppText.caption,
                       ),
-                    )
-                  : ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: matches.length,
-                      itemBuilder: (_, index) {
-                        final customer = matches[index];
-                        return ListTile(
-                          key: ValueKey(
-                            'party-customer-${customer.party.uuid}',
-                          ),
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.person_outline_rounded),
-                          title: Text(customer.party.name),
-                          subtitle: customer.party.phone == null
-                              ? null
-                              : Text(customer.party.phone!),
-                          trailing:
-                              customer.party.name == widget.currentName.trim()
-                              ? const Icon(Icons.check_rounded)
-                              : null,
-                          onTap: () => Navigator.pop(
-                            context,
-                            _customerPartyFields(customer),
-                          ),
-                        );
-                      },
-                    ),
+                    );
+                  }
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: matches.length,
+                    itemBuilder: (_, index) {
+                      final customer = matches[index];
+                      return ListTile(
+                        key: ValueKey('party-customer-${customer.party.uuid}'),
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.person_outline_rounded),
+                        title: Text(customer.party.name),
+                        subtitle: customer.party.phone == null
+                            ? null
+                            : Text(customer.party.phone!),
+                        trailing: Text(
+                          rupees(customer.balance),
+                          semanticsLabel:
+                              '${l10n.billPartyBalance} ${rupees(customer.balance)}',
+                        ),
+                        onTap: () => Navigator.pop(
+                          context,
+                          _customerPartyFields(customer),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
             ),
           ],
         ],

@@ -179,10 +179,12 @@ class _AppShellState extends State<AppShell> {
     });
   }
 
-  void _openScanner({BillingEntryMode? initialMode}) {
+  void _openScanner() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => ScanScreen(initialMode: initialMode)),
+      MaterialPageRoute(
+        builder: (_) => const ScanScreen(focusSearchOnOpen: true),
+      ),
     ).then((_) {
       if (!mounted) return;
       setState(() {
@@ -218,9 +220,6 @@ class _AppShellState extends State<AppShell> {
       HomeScreen(
         refreshToken: _homeRefreshToken,
         onNavigate: _switchTab,
-        onScan: _openScanner,
-        onFirstInvoice: () =>
-            _openScanner(initialMode: BillingEntryMode.manual),
         onAddProduct: _openProductPurchaseFlow,
       ),
       ProductsScreen(

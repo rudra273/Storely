@@ -269,14 +269,12 @@ class _HomeStatusTile extends StatelessWidget {
 }
 
 class _QuickActionsSection extends StatelessWidget {
-  final VoidCallback onScan;
-  final VoidCallback onAddProduct;
+  final VoidCallback? onAddProduct;
   final VoidCallback onQrSheet;
   final VoidCallback onReports;
   final VoidCallback onExpenses;
 
   const _QuickActionsSection({
-    required this.onScan,
     required this.onAddProduct,
     required this.onQrSheet,
     required this.onReports,
@@ -287,18 +285,8 @@ class _QuickActionsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final actions = [
-      (
-        TestKeys.homeScanBillBtn,
-        Icons.qr_code_scanner_rounded,
-        l10n.scanAndBill,
-        onScan,
-      ),
-      (
-        TestKeys.homeAddProductBtn,
-        Icons.add_rounded,
-        l10n.addProduct,
-        onAddProduct,
-      ),
+      if (onAddProduct case final add?)
+        (TestKeys.homeAddProductBtn, Icons.add_rounded, l10n.addProduct, add),
       (
         'btn_quick_expenses',
         Icons.account_balance_wallet_outlined,

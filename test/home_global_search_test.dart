@@ -152,7 +152,6 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: HomeScreen(
             onNavigate: (_) => fail('Must open exact detail'),
-            onScan: () {},
             onAddProduct: () {},
           ),
         ),
@@ -253,7 +252,6 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: HomeScreen(
           onNavigate: (_) => fail('No generic route'),
-          onScan: () {},
           onAddProduct: () {},
         ),
       ),
@@ -304,7 +302,6 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: HomeScreen(
             onNavigate: (_) => fail('No catalog route for staff'),
-            onScan: () {},
             onAddProduct: () {},
           ),
         ),
@@ -340,7 +337,6 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: HomeScreen(
             onNavigate: (_) => fail('No stale navigation'),
-            onScan: () {},
             onAddProduct: () {},
           ),
         ),
@@ -381,11 +377,7 @@ void main() {
           theme: StorelyTheme.light(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: HomeScreen(
-            onNavigate: (_) {},
-            onScan: () {},
-            onAddProduct: () {},
-          ),
+          home: HomeScreen(onNavigate: (_) {}, onAddProduct: () {}),
         ),
       );
       await tester.tap(find.byIcon(Icons.search_rounded));

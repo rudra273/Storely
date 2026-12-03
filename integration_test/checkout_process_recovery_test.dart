@@ -13,6 +13,8 @@ import 'package:storely/screens/scan_screen.dart';
 import 'package:storely/theme/app_theme.dart';
 import 'package:storely/utils/test_keys.dart';
 
+import 'support/create_bill_actions.dart';
+
 const stage = String.fromEnvironment('CHECKOUT_PROCESS_STAGE');
 
 void main() {
@@ -67,11 +69,12 @@ void main() {
 
     final product = (await db.getAllProducts()).single;
     if (stage == 'prepare') {
-      await tap(find.text('Process Recovery Rice'));
+      await addBillProduct(tester, product.name, product.id!);
+      await addBillCustomer(tester, 'Process Survivor');
       await tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));
-      await enter('checkout-customer', 'Process Survivor');
       await tap(find.text('Partial'));
       await enter('checkout-partial-amount', '50.001');
+      await tap(key('checkout-payment-details'));
       await tap(key('checkout-method-bank'));
       await enter('checkout-reference', 'SURVIVE-REF');
       final draft = (await db.loadCheckoutCart(
@@ -90,10 +93,7 @@ void main() {
       ))!;
       expect(draft.state['step'], 'checkout');
       await tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));
-      expect(
-        tester.widget<TextField>(key('checkout-customer')).controller!.text,
-        'Process Survivor',
-      );
+      expect(find.text('Process Survivor').hitTestable(), findsOneWidget);
       expect(
         tester
             .widget<TextField>(key('checkout-partial-amount'))

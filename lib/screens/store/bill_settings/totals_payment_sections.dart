@@ -79,17 +79,6 @@ class TotalsTaxSection extends StatelessWidget {
           (v) => s.copyWith(showAmountInWords: v),
         ),
         BillSettingsChoices<String>(
-          key: const ValueKey('settings-default-tax-mode'),
-          keyPrefix: 'settings-default-tax-mode',
-          label: l10n.bsDefaultTaxMode,
-          options: [
-            (BillSettings.taxModeInclusive, l10n.bsTaxInclusive),
-            (BillSettings.taxModeExclusive, l10n.bsTaxExclusive),
-          ],
-          selected: s.defaultTaxMode,
-          onSelected: (v) => onChanged(s.copyWith(defaultTaxMode: v)),
-        ),
-        BillSettingsChoices<String>(
           key: const ValueKey('settings-round-off-mode'),
           keyPrefix: 'settings-round-off-mode',
           label: l10n.bsRoundOff,

@@ -16,6 +16,8 @@ import 'package:storely/screens/shared/record_payment_dialog.dart';
 import 'package:storely/utils/bill_pdf_generator.dart';
 import 'package:storely/utils/test_keys.dart';
 
+import 'support/create_bill_actions.dart';
+
 Future<void> settleIo(WidgetTester tester) async {
   for (var n = 0; n < 8; n++) {
     await tester.runAsync(
@@ -194,7 +196,7 @@ void main() {
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
         );
-        await tapVisible(tester, find.text('Paid full'));
+        await tapVisible(tester, find.text('Paid in full'));
         await tapVisible(
           tester,
           find.byKey(const ValueKey('checkout-method-upi')),
@@ -242,7 +244,7 @@ void main() {
         tester,
         find.bySemanticsIdentifier(TestKeys.scanBillBtn),
       );
-      await tapVisible(tester, find.text('Paid full'));
+      await tapVisible(tester, find.text('Paid in full'));
       await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
       await waitForCompletion(tester);
 
@@ -304,7 +306,7 @@ void main() {
         tester,
         find.bySemanticsIdentifier(TestKeys.scanBillBtn),
       );
-      await tapVisible(tester, find.text('Paid full'));
+      await tapVisible(tester, find.text('Paid in full'));
       await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
       await waitForCompletion(tester);
 
@@ -314,20 +316,18 @@ void main() {
       await unmountScanScreen(tester);
     });
 
-    testWidgets('editing the picked name drops the party link', (tester) async {
+    testWidgets('selecting a new party drops the former party link', (
+      tester,
+    ) async {
       await seedProductWithDraft(tester);
       await mountScanScreen(tester);
       await pickSavedParty(tester);
+      await pickNewBillParty(tester, 'Someone Else', settleIo);
       await tapVisible(
         tester,
         find.bySemanticsIdentifier(TestKeys.scanBillBtn),
       );
-      await enterField(
-        tester,
-        find.byKey(const ValueKey('checkout-customer')),
-        'Someone Else',
-      );
-      await tapVisible(tester, find.text('Paid full'));
+      await tapVisible(tester, find.text('Paid in full'));
       await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
       await waitForCompletion(tester);
 
@@ -346,7 +346,8 @@ void main() {
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
         );
-        await tapVisible(tester, find.text('Paid full'));
+        await tapVisible(tester, find.text('Paid in full'));
+        await tapVisible(tester, billKey('checkout-payment-details'));
         await enterField(
           tester,
           find.byKey(const ValueKey('checkout-cash-received')),
@@ -372,8 +373,9 @@ void main() {
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
         );
-        await tapVisible(tester, find.text('Paid full'));
+        await tapVisible(tester, find.text('Paid in full'));
 
+        await tapVisible(tester, billKey('checkout-payment-details'));
         for (final method in checkoutPaymentMethods) {
           expect(
             find.byKey(ValueKey('checkout-method-$method')),
@@ -498,7 +500,8 @@ void main() {
         var cart = await loadActiveCart(tester);
         expect(cart.state['step'], 'checkout');
 
-        await tapVisible(tester, find.text('Paid full'));
+        await tapVisible(tester, find.text('Paid in full'));
+        await tapVisible(tester, billKey('checkout-payment-details'));
         await enterField(
           tester,
           find.byKey(const ValueKey('checkout-cash-received')),
@@ -509,7 +512,7 @@ void main() {
         expect(cart.state['raw']['method'], 'cash');
 
         await tapVisible(tester, find.byKey(const ValueKey('checkout-close')));
-        expect(find.text('Create Bill'), findsNothing);
+        expect(billKey('checkout-close'), findsNothing);
         cart = await loadActiveCart(tester);
         expect(cart.state['step'], 'items');
         expect(cart.state['raw']['cash'], '500.25');
@@ -519,12 +522,12 @@ void main() {
         await mountScanScreen(tester);
 
         // Must not auto-open modal sheet on mount; scanBillBtn remains clickable.
-        expect(find.text('Create Bill'), findsNothing);
+        expect(billKey('checkout-close'), findsNothing);
         await tapVisible(
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
         );
-        expect(find.text('Create Bill'), findsOneWidget);
+        expect(billKey('checkout-close'), findsOneWidget);
         expect(
           tester
               .widget<TextField>(
@@ -601,6 +604,7 @@ void main() {
           find.byKey(const ValueKey('checkout-partial-amount')),
           '50.00',
         );
+        await tapVisible(tester, billKey('checkout-payment-details'));
         await tapVisible(
           tester,
           find.byKey(const ValueKey('checkout-method-bank')),
@@ -697,16 +701,16 @@ void main() {
     testWidgets(
       'New Bill after duplicate clears cart, draft, settlement, method, cash/ref, and duplicate lineage',
       (tester) async {
-        await tester.runAsync(() async {
-          await db.insertProduct(
+        final productId = await tester.runAsync(
+          () => db.insertProduct(
             Product(
               name: 'Fresh Milk',
               sellingPrice: 60,
               purchasePrice: 40,
               quantity: 20,
             ),
-          );
-        });
+          ),
+        );
         final sourceBill = Bill(
           uuid: 'dup-source-uuid',
           totalAmount: 60,
@@ -730,7 +734,7 @@ void main() {
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
         );
-        await tapVisible(tester, find.text('Paid full'));
+        await tapVisible(tester, find.text('Paid in full'));
         await tapVisible(
           tester,
           find.byKey(const ValueKey('checkout-method-upi')),
@@ -756,25 +760,26 @@ void main() {
           find.byKey(const ValueKey('checkout-completion-new')),
         );
         expect(find.text('Bill Created!'), findsNothing);
-        expect(find.text('Manual Bill'), findsOneWidget);
+        expect(find.text('Create Bill / Invoice'), findsOneWidget);
         expect(await tester.runAsync(db.loadCartDraft), isEmpty);
 
         // Start a brand-new bill from the product list.
-        await tapVisible(tester, find.text('Fresh Milk'));
+        await enterField(
+          tester,
+          billKey('checkout-product-search'),
+          'Fresh Milk',
+        );
+        await tapVisible(tester, billKey('checkout-product-add-$productId'));
         await tapVisible(
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
         );
 
         expect(
-          tester
-              .widget<TextField>(
-                find.byKey(const ValueKey('checkout-customer')),
-              )
-              .controller!
-              .text,
-          isEmpty,
+          tester.widget<Text>(billKey('checkout-party-summary')).data,
+          'Walk-in / Cash',
         );
+        await tapVisible(tester, billKey('checkout-expand-discount'));
         expect(
           tester
               .widget<TextField>(
@@ -794,9 +799,9 @@ void main() {
               ),
             )
             .single;
-        expect(settlement.selected, isEmpty);
+        expect(settlement.selected, {Bill.statusPaid});
 
-        await tapVisible(tester, find.text('Paid full'));
+        await tapVisible(tester, billKey('checkout-payment-details'));
         expect(
           tester
               .widget<ChoiceChip>(

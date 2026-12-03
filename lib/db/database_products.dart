@@ -6,6 +6,65 @@ mixin DatabaseProducts {
   Future<String> _defaultGodownUuid(DatabaseExecutor executor);
   Future<GlobalPricingSettings> getGlobalPricingSettings();
 
+  Future<List<Product>> searchCheckoutProducts(
+    CheckoutScope scope,
+    String query, {
+    int limit = 30,
+  }) async {
+    final search = query.trim();
+    if (search.isEmpty) return const [];
+    final db = await database;
+    return db.transaction((txn) async {
+      await _assertCheckoutScope(txn, scope);
+      final rows = await _queryProducts(
+        txn,
+        where: '''
+          p.shop_id = ? AND (
+            instr(lower(p.name), lower(?)) > 0 OR
+            instr(lower(p.product_code), lower(?)) > 0 OR
+            instr(lower(p.barcode), lower(?)) > 0 OR
+            instr(lower(p.hsn_code), lower(?)) > 0 OR
+            instr(lower(c.name), lower(?)) > 0
+          )
+        ''',
+        whereArgs: [
+          scope.shopId,
+          for (var field = 0; field < 5; field++) search,
+        ],
+        orderBy: 'p.name COLLATE NOCASE, p.id',
+        scopedRelations: true,
+        limit: limit,
+      );
+      return rows.map(Product.fromMap).toList();
+    });
+  }
+
+  Future<List<Product>> getCheckoutCartProducts(
+    CheckoutScope scope,
+    Set<Object> references,
+  ) async {
+    if (references.isEmpty) return const [];
+    final db = await database;
+    return db.transaction((txn) async {
+      await _assertCheckoutScope(txn, scope);
+      final result = <Product>[];
+      const batchSize = 100;
+      final allIds = references.toList();
+      for (var start = 0; start < allIds.length; start += batchSize) {
+        final batch = allIds.skip(start).take(batchSize).toList();
+        final rows = await _queryProducts(
+          txn,
+          where:
+              'p.shop_id = ? AND (${batch.map((id) => id is int ? 'p.id = ?' : 'p.uuid = ?').join(' OR ')})',
+          whereArgs: [scope.shopId, ...batch],
+          scopedRelations: true,
+        );
+        result.addAll(rows.map(Product.fromMap));
+      }
+      return result;
+    });
+  }
+
   /// Saves a new item; its opening stock goes into [godownUuid] (the
   /// default godown when null) dated [purchaseDate].
   Future<int> insertProduct(

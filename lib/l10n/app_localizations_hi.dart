@@ -355,10 +355,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get search => 'खोजें';
 
   @override
-  String get frequentlySold => 'ज़्यादा बिकने वाले पहले';
+  String get createBillInvoice => 'बिल / इनवॉइस बनाएं';
 
   @override
-  String get manualBill => 'बिल बनाएं';
+  String get billEntryCreated =>
+      'सामान खोजने या स्कैन करने के लिए बिल / इनवॉइस बनाएं चुनें।';
+
+  @override
+  String get billItemSearchHelp =>
+      'नाम, कोड, बारकोड, एचएसएन या श्रेणी से सामान खोजें।';
 
   @override
   String get duplicateBill => 'बिल की कॉपी';
@@ -382,7 +387,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get itemAdded => 'सामान जुड़ गया!';
 
   @override
-  String get addProductsFirst => 'बिल बनाने से पहले सामान जोड़ें';
+  String get addProductsFirst => 'पहले सामान जोड़ें';
 
   @override
   String get noMatchingProducts => 'कोई मिलता सामान नहीं';
@@ -1517,7 +1522,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get billsHelpEntry =>
-      'बिल हाथ से बनाने के लिए नया बिल चुनें। सामान के लेबल स्कैन करने के लिए होम से स्कैन और बिल चुनें।';
+      'सामान खोजने या स्कैन करने के लिए बिल / इनवॉइस बनाएं चुनें।';
 
   @override
   String get billsHelpDraft =>
@@ -1669,4 +1674,238 @@ class AppLocalizationsHi extends AppLocalizations {
   String billFiltersCount(int count) {
     return 'फ़िल्टर · $count चालू';
   }
+
+  @override
+  String get searchBillItemHint => 'नाम, कोड या बारकोड से सामान खोजें';
+
+  @override
+  String get searchOrAddParty => 'पार्टी खोजें या जोड़ें';
+
+  @override
+  String get walkInCash => 'बिना पार्टी / नकद';
+
+  @override
+  String get saveAndNewBill => 'सहेजें और नया बनाएं';
+
+  @override
+  String get addBillItem => 'जोड़ें';
+
+  @override
+  String get enterBillAmount => 'सिर्फ राशि डालें';
+
+  @override
+  String get billSaleDescription => 'बिक्री';
+
+  @override
+  String get billAmount => 'राशि (₹)';
+
+  @override
+  String get saleDescriptionOptional => 'विवरण (वैकल्पिक)';
+
+  @override
+  String get saveToMyItems => 'मेरे सामान में सहेजें';
+
+  @override
+  String get billItemName => 'सामान का नाम';
+
+  @override
+  String get billUnitPrice => 'प्रति इकाई कीमत';
+
+  @override
+  String get billOpeningStock => 'शुरुआती स्टॉक';
+
+  @override
+  String get billItemCost => 'लागत';
+
+  @override
+  String get billItemBarcode => 'बारकोड';
+
+  @override
+  String get billItemMore => 'और विकल्प';
+
+  @override
+  String get billNotes => 'नोट';
+
+  @override
+  String get billDateLabel => 'बिल की तारीख';
+
+  @override
+  String get billToday => 'आज';
+
+  @override
+  String get billEditDetails => 'इस बिल के लिए बदलें';
+
+  @override
+  String get billUseExactCode => 'यही कोड इस्तेमाल करें';
+
+  @override
+  String get billItemInvalid => 'नाम और सही धनात्मक राशि डालें।';
+
+  @override
+  String get billItemOptionalInvalid => 'लागत और शुरुआती स्टॉक जांचें।';
+
+  @override
+  String get billCustomAdminOnly =>
+      'सिर्फ मालिक या एडमिन सूची से बाहर का सामान बिल में जोड़ सकते हैं।';
+
+  @override
+  String get billSaveAnotherSuccess => 'बिल सहेजा गया';
+
+  @override
+  String get billItemCreationError => 'यह सामान नहीं जोड़ा जा सका।';
+
+  @override
+  String get billDetails => 'बिल का विवरण';
+
+  @override
+  String get billSearchFailed => 'खोज नहीं हो सकी। फिर से कोशिश करें।';
+
+  @override
+  String get billDefaultGst => 'डिफ़ॉल्ट जीएसटी दर';
+
+  @override
+  String get billEdit => 'बदलें';
+
+  @override
+  String get billNoItemAccess =>
+      'सिर्फ मालिक या एडमिन नया सामान जोड़ सकते हैं।';
+
+  @override
+  String get billPrice => 'कीमत';
+
+  @override
+  String get billAddNewParty => 'नया ग्राहक जोड़ें';
+
+  @override
+  String get billUseForThisBill => 'इस बिल के लिए चुनें';
+
+  @override
+  String get billNameRequired => 'नाम दर्ज करें';
+
+  @override
+  String get billPartyBalance => 'बकाया';
+
+  @override
+  String get billNoPartyMatches => 'कोई पार्टी नहीं मिली';
+
+  @override
+  String get billBack => 'वापस';
+
+  @override
+  String get billPaymentDetails => 'भुगतान का विवरण';
+
+  @override
+  String get billFeeDiscount => 'छूट';
+
+  @override
+  String get billPartyPhone => 'फ़ोन (वैकल्पिक)';
+
+  @override
+  String billAddItemQuery(String query) {
+    return '“$query” को नया सामान बनाएं';
+  }
+
+  @override
+  String billCheckoutItems(int count) {
+    return 'सामान ($count)';
+  }
+
+  @override
+  String billFooterItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सामान',
+      one: '1 सामान',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billShiftedDefaultRoundOff(String rule) {
+    return 'राउंड ऑफ़: $rule';
+  }
+
+  @override
+  String get billQuantity => 'मात्रा';
+
+  @override
+  String get billUnit => 'इकाई';
+
+  @override
+  String get billGstRate => 'जीएसटी दर';
+
+  @override
+  String get billHsn => 'एचएसएन';
+
+  @override
+  String get billPaidInFull => 'पूरा भुगतान';
+
+  @override
+  String get billNoStock =>
+      'सामान सहेजा गया। बिल में जोड़ने से पहले स्टॉक डालें।';
+
+  @override
+  String get billItemSaved => 'सामान सहेजा गया';
+
+  @override
+  String get billCheckoutInvalidItem => 'सही कीमत, मात्रा और छूट दर्ज करें।';
+
+  @override
+  String get billUpcomingNumber => 'अगला इनवॉइस नंबर';
+
+  @override
+  String get billOutOfStock => 'स्टॉक में नहीं';
+
+  @override
+  String get billPaymentCash => 'नकद';
+
+  @override
+  String get billPaymentUpi => 'यूपीआई';
+
+  @override
+  String get billPaymentCard => 'कार्ड';
+
+  @override
+  String get billPaymentBank => 'बैंक ट्रांसफ़र';
+
+  @override
+  String get billPaymentOnline => 'ऑनलाइन';
+
+  @override
+  String get billCashReceived => 'मिली हुई नकद राशि';
+
+  @override
+  String get billPaymentReference => 'लेनदेन का संदर्भ';
+
+  @override
+  String get billGstTaxPreview => 'जीएसटी';
+
+  @override
+  String get billPriceMode => 'टैक्स का तरीका';
+
+  @override
+  String get billInvoiceNumberUnavailable => 'इनवॉइस नंबर उपलब्ध नहीं';
+
+  @override
+  String get billLineTaxDefault => 'बिल की दर';
+
+  @override
+  String get billLineInclusive => 'शामिल';
+
+  @override
+  String get billLineExclusive => 'अलग';
+
+  @override
+  String billLineCustomerPrice(String customer) {
+    return '$customer की कीमत';
+  }
+
+  @override
+  String billLineRegularPrice(String price) {
+    return 'सामान्य कीमत $price। इसे इस्तेमाल करने के लिए खाली छोड़ें।';
+  }
+
+  @override
+  String get billApply => 'लागू करें';
 }

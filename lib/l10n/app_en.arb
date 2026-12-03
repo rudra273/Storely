@@ -135,8 +135,9 @@
     }
   },
   "search": "Search",
-  "frequentlySold": "Frequently sold first",
-  "manualBill": "Manual Bill",
+  "createBillInvoice": "Create Bill / Invoice",
+  "billEntryCreated": "Use Create Bill / Invoice to search or scan item labels.",
+  "billItemSearchHelp": "Search by item name, code, barcode, HSN, or category.",
   "duplicateBill": "Duplicate Bill",
   "clear": "Clear",
   "total": "Total",
@@ -144,7 +145,7 @@
   "keepBilling": "Keep Billing",
   "noItemsYet": "No items added yet",
   "itemAdded": "Item added!",
-  "addProductsFirst": "Add items before manual billing",
+  "addProductsFirst": "Add items first",
   "noMatchingProducts": "No matching items",
   "pointCamera": "Point camera at item QR code",
   "heldBills": "Held bills",
@@ -653,7 +654,7 @@
   "billsHelp": "Bills Help",
   "billsHelpIntro": "Bills keep the sale record, payment status, and printable invoice together.",
   "billsHelpCreate": "Create bills",
-  "billsHelpEntry": "Use New Bill for manual billing, or Scan & Bill from home for product labels.",
+  "billsHelpEntry": "Use Create Bill / Invoice to search or scan item labels.",
   "billsHelpDraft": "Until Generate Bill, the billing screen is an editable draft.",
   "billsHelpPrices": "Products added to a bill use price snapshots so old bills do not change when product prices change later.",
   "billsHelpSettings": "Bill settings in Store control invoice title, numbering, logo, signature, and visible fields.",
@@ -747,6 +748,119 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "searchBillItemHint": "Search items by name, code or barcode",
+  "searchOrAddParty": "Search or add party",
+  "walkInCash": "Walk-in / Cash",
+  "saveAndNewBill": "Save & New",
+  "addBillItem": "ADD",
+  "enterBillAmount": "Enter amount instead",
+  "billSaleDescription": "Sale",
+  "billAmount": "Amount (₹)",
+  "saleDescriptionOptional": "Description (optional)",
+  "saveToMyItems": "Save to my items",
+  "billItemName": "Item name",
+  "billUnitPrice": "Unit price",
+  "billOpeningStock": "Opening stock",
+  "billItemCost": "Cost",
+  "billItemBarcode": "Barcode",
+  "billItemMore": "More",
+  "billNotes": "Notes",
+  "billDateLabel": "Bill date",
+  "billToday": "Today",
+  "billEditDetails": "Edit for this bill",
+  "billUseExactCode": "Use exact code",
+  "billItemInvalid": "Enter a name and valid positive amount.",
+  "billItemOptionalInvalid": "Check the cost and opening stock.",
+  "billCustomAdminOnly": "Only the owner or an admin can bill items outside the item list.",
+  "billSaveAnotherSuccess": "Bill saved",
+  "billItemCreationError": "Could not add this item.",
+  "billDetails": "Bill details",
+  "billSearchFailed": "Could not search. Please try again.",
+  "billDefaultGst": "Default GST rate",
+  "billEdit": "Edit",
+  "billNoItemAccess": "Only the owner or an admin can add new items.",
+  "billPrice": "Price",
+  "billAddNewParty": "Add new customer",
+  "billUseForThisBill": "Use for this bill",
+  "billNameRequired": "Enter a name",
+  "billPartyBalance": "Balance",
+  "billNoPartyMatches": "No matching parties",
+  "billBack": "Back",
+  "billPaymentDetails": "Payment details",
+  "billFeeDiscount": "Discount",
+  "billPartyPhone": "Phone (optional)",
+  "billAddItemQuery": "Add “{query}” as new item",
+  "billCheckoutItems": "Items ({count})",
+  "billFooterItemCount": "{count, plural, one{1 item} other{{count} items}}",
+  "billShiftedDefaultRoundOff": "Round off: {rule}",
+  "billQuantity": "Quantity",
+  "billUnit": "Unit",
+  "billGstRate": "GST rate",
+  "billHsn": "HSN",
+  "billPaidInFull": "Paid in full",
+  "billNoStock": "Item saved. Add stock before adding it to this bill.",
+  "billItemSaved": "Item saved",
+  "billCheckoutInvalidItem": "Enter a valid price, quantity and discount.",
+  "billUpcomingNumber": "Next invoice number",
+  "billOutOfStock": "Out of stock",
+  "billPaymentCash": "Cash",
+  "billPaymentUpi": "UPI",
+  "billPaymentCard": "Card",
+  "billPaymentBank": "Bank transfer",
+  "billPaymentOnline": "Online",
+  "billCashReceived": "Cash received",
+  "billPaymentReference": "Transaction reference",
+  "billGstTaxPreview": "GST",
+  "billPriceMode": "Tax mode",
+  "billInvoiceNumberUnavailable": "Invoice number unavailable",
+  "@billAddItemQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "@billCheckoutItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@billFooterItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@billShiftedDefaultRoundOff": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "billLineTaxDefault": "Bill default",
+  "billLineInclusive": "Incl.",
+  "billLineExclusive": "Excl.",
+  "billLineCustomerPrice": "Price for {customer}",
+  "billLineRegularPrice": "Normal price {price}. Leave empty to use it.",
+  "billApply": "Apply",
+  "@billLineCustomerPrice": {
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      }
+    }
+  },
+  "@billLineRegularPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
       }
     }
   }

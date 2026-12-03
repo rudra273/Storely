@@ -4,6 +4,7 @@ part of '../scan_screen.dart';
 /// text is only rewritten when the quantity changes from outside (the +/-
 /// buttons, or a stock clamp) and no longer matches what the user typed.
 class _QuantityInput extends StatefulWidget {
+  final Key fieldKey;
   final double quantity;
   final String? invalidInput;
   final bool enabled;
@@ -11,6 +12,7 @@ class _QuantityInput extends StatefulWidget {
 
   const _QuantityInput({
     super.key,
+    this.fieldKey = const ValueKey('sale-quantity-input'),
     required this.quantity,
     required this.invalidInput,
     required this.enabled,
@@ -58,7 +60,7 @@ class _QuantityInputState extends State<_QuantityInput> {
   @override
   Widget build(BuildContext context) {
     return TextField(
-      key: const ValueKey('sale-quantity-input'),
+      key: widget.fieldKey,
       controller: _controller,
       enabled: widget.enabled,
       textAlign: TextAlign.center,

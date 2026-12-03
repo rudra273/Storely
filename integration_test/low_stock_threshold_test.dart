@@ -82,11 +82,7 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(await db.getLowStockThreshold(), 5.5001);
 
-      final home = HomeScreen(
-        onNavigate: (_) {},
-        onScan: () {},
-        onAddProduct: () {},
-      );
+      final home = HomeScreen(onNavigate: (_) {}, onAddProduct: () {});
       await open(home);
       final attention = find.widgetWithText(SectionHeader, 'Needs Attention');
       await tester.scrollUntilVisible(

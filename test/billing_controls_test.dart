@@ -16,6 +16,8 @@ import 'package:storely/screens/scan_screen.dart';
 import 'package:storely/utils/exact_decimal.dart';
 import 'package:storely/utils/test_keys.dart';
 
+import 'support/create_bill_actions.dart';
+
 String _uuid(int value) =>
     '00000000-0000-4000-8000-${value.toString().padLeft(12, '0')}';
 
@@ -54,33 +56,33 @@ void main() {
       expect(ExactDecimal.parse('-1.005').roundMoney().toFixed(2), '-1.01');
       expect(ExactDecimal.parse('2.675').roundMoney().toFixed(2), '2.68');
       expect(
-        ExactDecimal.parse('100.01')
-            .roundUpToMultiple(ExactDecimal.fromInt(1))
-            .toFixed(2),
+        ExactDecimal.parse(
+          '100.01',
+        ).roundUpToMultiple(ExactDecimal.fromInt(1)).toFixed(2),
         '101.00',
       );
       expect(
-        ExactDecimal.parse('-101.00')
-            .roundUpToMultiple(ExactDecimal.fromInt(10))
-            .toFixed(2),
+        ExactDecimal.parse(
+          '-101.00',
+        ).roundUpToMultiple(ExactDecimal.fromInt(10)).toFixed(2),
         '-110.00',
       );
       expect(
-        ExactDecimal.parse('100.99')
-            .roundDownToMultiple(ExactDecimal.fromInt(1))
-            .toFixed(2),
+        ExactDecimal.parse(
+          '100.99',
+        ).roundDownToMultiple(ExactDecimal.fromInt(1)).toFixed(2),
         '100.00',
       );
       expect(
-        ExactDecimal.parse('102.50')
-            .roundNearestToMultiple(ExactDecimal.fromInt(5))
-            .toFixed(2),
+        ExactDecimal.parse(
+          '102.50',
+        ).roundNearestToMultiple(ExactDecimal.fromInt(5)).toFixed(2),
         '105.00',
       );
       expect(
-        ExactDecimal.parse('100.25')
-            .roundNearestToMultiple(ExactDecimal.parse('0.50'))
-            .toFixed(2),
+        ExactDecimal.parse(
+          '100.25',
+        ).roundNearestToMultiple(ExactDecimal.parse('0.50')).toFixed(2),
         '100.50',
       );
     });
@@ -331,9 +333,9 @@ void main() {
       expect(settings.defaultTaxMode, BillSettings.taxModeInclusive);
       expect(settings.roundOffIncrement, 1.0);
 
-      final billCols = (await upgraded.rawQuery('PRAGMA table_info(bills)'))
-          .map((r) => r['name'])
-          .toSet();
+      final billCols = (await upgraded.rawQuery(
+        'PRAGMA table_info(bills)',
+      )).map((r) => r['name']).toSet();
       expect(
         billCols,
         containsAll([
@@ -344,9 +346,9 @@ void main() {
           'round_off_increment',
         ]),
       );
-      final itemCols = (await upgraded.rawQuery('PRAGMA table_info(bill_items)'))
-          .map((r) => r['name'])
-          .toSet();
+      final itemCols = (await upgraded.rawQuery(
+        'PRAGMA table_info(bill_items)',
+      )).map((r) => r['name']).toSet();
       expect(
         itemCols,
         containsAll([
@@ -431,12 +433,19 @@ void main() {
         await _settle(tester);
 
         // Edit per-line controls: 10% line discount
-        await _tapVisible(tester, find.byKey(const ValueKey('cart-item-edit-0')));
+        await _tapVisible(
+          tester,
+          find.byKey(const ValueKey('cart-item-edit-0')),
+        );
         await _settle(tester);
         await tester.enterText(
           find.byKey(const ValueKey('line-discount-value')),
           '10',
         );
+        await tester.pump();
+        expect(find.text('- ₹20.00'), findsOneWidget);
+        FocusManager.instance.primaryFocus?.unfocus();
+        await _settle(tester);
         await _tapVisible(
           tester,
           find.byKey(const ValueKey('line-controls-apply')),
@@ -447,10 +456,17 @@ void main() {
         // Open checkout sheet
         await tester.tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));
         await _settle(tester);
-        expect(find.text('Create Bill'), findsOneWidget);
+        expect(billKey('checkout-close'), findsOneWidget);
 
         // Switch document discount mode to ₹ and enter 10
-        await _tapVisible(tester, find.text('₹'));
+        await _tapVisible(tester, billKey('checkout-expand-discount'));
+        await _tapVisible(
+          tester,
+          find.descendant(
+            of: billKey('checkout-discount-mode'),
+            matching: find.text('₹'),
+          ),
+        );
         await tester.enterText(
           find.byKey(const ValueKey('checkout-discount')),
           '10',
@@ -458,10 +474,12 @@ void main() {
         await tester.pump();
 
         // Switch document tax mode to Tax exclusive
-        await _tapVisible(tester, find.text('Tax exclusive'));
+        await _tapVisible(tester, billKey('checkout-expand-more'));
+        await _tapVisible(tester, find.text('GST exclusive'));
         await tester.pump();
 
         // Switch round-off mode to Up and increment to ₹5
+        await _tapVisible(tester, billKey('checkout-expand-round-off'));
         await _tapVisible(
           tester,
           find.byKey(const ValueKey('checkout-round-off-mode-up')),
@@ -480,7 +498,7 @@ void main() {
         expect(grandTotalText.data, contains('205'));
 
         // Select Paid full and save
-        await _tapVisible(tester, find.text('Paid full'));
+        await _tapVisible(tester, find.text('Paid in full'));
         await _settle(tester);
         await _tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
         await _settle(tester);

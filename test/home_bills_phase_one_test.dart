@@ -303,11 +303,7 @@ void main() {
         theme: StorelyTheme.light(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: HomeScreen(
-          onNavigate: (_) {},
-          onScan: () {},
-          onAddProduct: () {},
-        ),
+        home: HomeScreen(onNavigate: (_) {}, onAddProduct: () {}),
       ),
     );
     await waitFor(tester, find.text('Could not load Home'));
