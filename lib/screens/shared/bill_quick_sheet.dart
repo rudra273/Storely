@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../db/database_helper.dart';
+import '../../l10n/l10n.dart';
 import '../../models/bill.dart';
 import '../../services/bill_share.dart';
 import '../../services/dues_reminder.dart';
@@ -84,7 +85,7 @@ class _BillQuickSheetState extends State<_BillQuickSheet> {
 
   Future<void> _share() async {
     try {
-      await BillShare.sharePdf(bill);
+      await BillShare.showShareSheet(context, bill);
     } catch (error) {
       if (mounted) _toast(friendlyError(error));
     }
@@ -92,6 +93,9 @@ class _BillQuickSheetState extends State<_BillQuickSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n =
+        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+        lookupAppLocalizations(const Locale('en'));
     final age = DateTime.now().difference(bill.createdAt).inDays;
     return SafeArea(
       child: Padding(
@@ -154,7 +158,7 @@ class _BillQuickSheetState extends State<_BillQuickSheet> {
                   child: OutlinedButton.icon(
                     onPressed: _busy ? null : _share,
                     icon: const Icon(Icons.ios_share_rounded),
-                    label: const Text('Share bill'),
+                    label: Text(l10n.homeShareBill),
                   ),
                 ),
               ],

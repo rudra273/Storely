@@ -15,14 +15,19 @@ class _ShopPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final gstScheme =
+        profile?.gstScheme ??
+        (gstRegistered ? GstScheme.regular : GstScheme.unregistered);
     final details = [
       if (profile?.phone != null) profile!.phone!,
       if (profile?.email != null) profile!.email!,
       if (profile?.gstin != null) 'GSTIN ${profile!.gstin}',
-      GstScheme.label(
-        profile?.gstScheme ??
-            (gstRegistered ? GstScheme.regular : GstScheme.unregistered),
-      ),
+      switch (gstScheme) {
+        GstScheme.regular => l10n.storeGstRegularStatus,
+        GstScheme.composition => l10n.storeGstCompositionStatus,
+        _ => l10n.storeGstUnregisteredStatus,
+      },
     ];
     return _StorePanel(
       child: Row(
@@ -35,11 +40,11 @@ class _ShopPanel extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text('Shop', style: AppText.caption),
+                    Text(l10n.storeShop, style: AppText.caption),
                     if (roleLabel != null) ...[
                       const SizedBox(width: AppSpacing.sm),
                       StatusPill(
-                        label: roleLabel!.toUpperCase(),
+                        label: _storeRoleLabel(l10n, roleLabel!).toUpperCase(),
                         variant: roleLabel == 'owner' || roleLabel == 'admin'
                             ? PillVariant.warning
                             : PillVariant.info,
@@ -49,7 +54,7 @@ class _ShopPanel extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  profile?.name ?? 'No shop name',
+                  profile?.name ?? l10n.storeNoShopName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.title,
@@ -70,11 +75,11 @@ class _ShopPanel extends StatelessWidget {
             IconButton.filledTonal(
               onPressed: onEdit,
               icon: const Icon(Icons.edit_rounded),
-              tooltip: 'Edit shop profile',
+              tooltip: l10n.storeEditShop,
             )
           else
             Tooltip(
-              message: 'Only admin or owner can edit',
+              message: l10n.storeEditShopRestricted,
               child: Icon(
                 Icons.lock_outline_rounded,
                 color: AppColors.inkMutedOf(context).withValues(alpha: 0.5),
@@ -179,14 +184,14 @@ class _OptionRow extends StatelessWidget {
             IconButton(
               onPressed: onEdit,
               icon: const Icon(Icons.edit_outlined, size: 18),
-              tooltip: 'Edit',
+              tooltip: context.l10n.edit,
               visualDensity: VisualDensity.compact,
             ),
             IconButton(
               onPressed: onDelete,
               icon: const Icon(Icons.delete_outline, size: 18),
               color: AppColors.error,
-              tooltip: 'Delete',
+              tooltip: context.l10n.delete,
               visualDensity: VisualDensity.compact,
             ),
           ],

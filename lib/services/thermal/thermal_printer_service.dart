@@ -190,8 +190,12 @@ class ThermalPrinterService extends ChangeNotifier {
 }
 
 /// Short label for settings rows.
-String printerLabel(ThermalPrinterService printer) => printer.isConfigured
-    ? '${printer.printerName ?? 'Printer'} · '
+String printerLabel(
+  ThermalPrinterService printer, {
+  String notConfigured = 'Not set',
+  String fallbackName = 'Printer',
+}) => printer.isConfigured
+    ? '${printer.printerName ?? fallbackName} · '
           '${printer.connectionType == PrinterConnectionType.usb ? 'USB · ' : ''}'
           '${printer.paper == ReceiptPaper.mm58 ? '58' : '80'} mm'
-    : 'Not set';
+    : notConfigured;

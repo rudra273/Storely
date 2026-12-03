@@ -11,11 +11,14 @@ class _AmountRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          Text(label, style: AppText.caption),
-          const Spacer(),
-          Text(
-            value,
-            style: AppText.caption.copyWith(fontWeight: FontWeight.w600),
+          Expanded(child: Text(label, style: AppText.caption)),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: AppText.caption.copyWith(fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -54,31 +57,77 @@ class _ActionButton extends StatelessWidget {
   }
 }
 
-class _EditBuyerDetailsSheet extends StatelessWidget {
-  final bool isB2b;
-  final TextEditingController nameCtrl;
-  final TextEditingController phoneCtrl;
-  final TextEditingController gstinCtrl;
-  final TextEditingController legalNameCtrl;
-  final TextEditingController tradeNameCtrl;
-  final TextEditingController addressCtrl;
-  final TextEditingController stateCodeCtrl;
-  final TextEditingController notesCtrl;
+typedef _BillBuyerDetails = ({
+  String customerName,
+  String customerPhone,
+  String customerGstin,
+  String customerGstLegalName,
+  String customerGstTradeName,
+  String customerAddressSnapshot,
+  String placeOfSupplyStateCode,
+  String notes,
+});
 
-  const _EditBuyerDetailsSheet({
-    required this.isB2b,
-    required this.nameCtrl,
-    required this.phoneCtrl,
-    required this.gstinCtrl,
-    required this.legalNameCtrl,
-    required this.tradeNameCtrl,
-    required this.addressCtrl,
-    required this.stateCodeCtrl,
-    required this.notesCtrl,
-  });
+class _EditBuyerDetailsSheet extends StatefulWidget {
+  final Bill bill;
+
+  const _EditBuyerDetailsSheet({required this.bill});
+
+  @override
+  State<_EditBuyerDetailsSheet> createState() => _EditBuyerDetailsSheetState();
+}
+
+class _EditBuyerDetailsSheetState extends State<_EditBuyerDetailsSheet> {
+  Bill get bill => widget.bill;
+  late final nameCtrl = TextEditingController(
+    text: _isWalkIn(bill.customerName) ? '' : bill.customerName,
+  );
+  late final phoneCtrl = TextEditingController(text: bill.customerPhone);
+  late final gstinCtrl = TextEditingController(text: bill.customerGstin);
+  late final legalNameCtrl = TextEditingController(
+    text: bill.customerGstLegalName,
+  );
+  late final tradeNameCtrl = TextEditingController(
+    text: bill.customerGstTradeName,
+  );
+  late final addressCtrl = TextEditingController(
+    text: bill.customerAddressSnapshot,
+  );
+  late final stateCodeCtrl = TextEditingController(
+    text: bill.placeOfSupplyStateCode,
+  );
+  late final notesCtrl = TextEditingController(text: bill.notes);
+
+  @override
+  void dispose() {
+    nameCtrl.dispose();
+    phoneCtrl.dispose();
+    gstinCtrl.dispose();
+    legalNameCtrl.dispose();
+    tradeNameCtrl.dispose();
+    addressCtrl.dispose();
+    stateCodeCtrl.dispose();
+    notesCtrl.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final _BillBuyerDetails changes = (
+      customerName: nameCtrl.text,
+      customerPhone: phoneCtrl.text,
+      customerGstin: gstinCtrl.text,
+      customerGstLegalName: legalNameCtrl.text,
+      customerGstTradeName: tradeNameCtrl.text,
+      customerAddressSnapshot: addressCtrl.text,
+      placeOfSupplyStateCode: stateCodeCtrl.text,
+      notes: notesCtrl.text,
+    );
+    Navigator.pop(context, changes);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SafeArea(
       top: false,
       child: Padding(
@@ -109,58 +158,55 @@ class _EditBuyerDetailsSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Edit Buyer Details',
+                  l10n.editBuyerDetails,
                   style: AppText.title.copyWith(fontSize: 18),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  'Only buyer details can be changed. Items, amounts, and GST stay locked.',
-                  style: AppText.caption,
-                ),
+                Text(l10n.editBuyerDetailsHint, style: AppText.caption),
                 const SizedBox(height: AppSpacing.lg),
                 TextField(
                   controller: nameCtrl,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Customer Name',
-                    prefixIcon: Icon(Icons.person_outline),
+                  decoration: InputDecoration(
+                    labelText: l10n.customerName,
+                    prefixIcon: const Icon(Icons.person_outline),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextField(
                   controller: phoneCtrl,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Phone',
-                    prefixIcon: Icon(Icons.phone_outlined),
+                  decoration: InputDecoration(
+                    labelText: l10n.bsCustomerPhone,
+                    prefixIcon: const Icon(Icons.phone_outlined),
                   ),
                 ),
-                if (isB2b) ...[
+                if (bill.billType == Bill.typeB2b) ...[
                   const SizedBox(height: AppSpacing.md),
                   TextField(
                     controller: gstinCtrl,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                      labelText: 'GSTIN',
-                      prefixIcon: Icon(Icons.badge_outlined),
+                    decoration: InputDecoration(
+                      labelText: l10n.customerGstin,
+                      prefixIcon: const Icon(Icons.badge_outlined),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   TextField(
                     controller: legalNameCtrl,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'GST Legal Name',
-                      prefixIcon: Icon(Icons.business_center_outlined),
+                    decoration: InputDecoration(
+                      labelText: l10n.legalName,
+                      prefixIcon: const Icon(Icons.business_center_outlined),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   TextField(
                     controller: tradeNameCtrl,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'GST Trade Name',
-                      prefixIcon: Icon(Icons.storefront_outlined),
+                    decoration: InputDecoration(
+                      labelText: l10n.bsTradeName,
+                      prefixIcon: const Icon(Icons.storefront_outlined),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -169,18 +215,18 @@ class _EditBuyerDetailsSheet extends StatelessWidget {
                     textCapitalization: TextCapitalization.sentences,
                     minLines: 1,
                     maxLines: 3,
-                    decoration: const InputDecoration(
-                      labelText: 'Address',
-                      prefixIcon: Icon(Icons.location_on_outlined),
+                    decoration: InputDecoration(
+                      labelText: l10n.businessAddress,
+                      prefixIcon: const Icon(Icons.location_on_outlined),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   TextField(
                     controller: stateCodeCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Place of Supply (State Code)',
-                      prefixIcon: Icon(Icons.map_outlined),
+                    decoration: InputDecoration(
+                      labelText: l10n.placeOfSupplyCode,
+                      prefixIcon: const Icon(Icons.map_outlined),
                     ),
                   ),
                 ],
@@ -192,9 +238,9 @@ class _EditBuyerDetailsSheet extends StatelessWidget {
                   minLines: 1,
                   maxLines: 3,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Notes (optional)',
-                    prefixIcon: Icon(Icons.notes_outlined),
+                  decoration: InputDecoration(
+                    labelText: l10n.billNotesOptional,
+                    prefixIcon: const Icon(Icons.notes_outlined),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -202,15 +248,15 @@ class _EditBuyerDetailsSheet extends StatelessWidget {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () => Navigator.pop(context, false),
-                        child: const Text('Cancel'),
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(l10n.cancel),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: FilledButton(
-                        onPressed: () => Navigator.pop(context, true),
-                        child: const Text('Save'),
+                        onPressed: _save,
+                        child: Text(l10n.save),
                       ),
                     ),
                   ],
@@ -243,20 +289,6 @@ class _PaymentChip extends StatelessWidget {
           : isPartial
           ? PillVariant.warning
           : PillVariant.unpaid,
-    );
-  }
-}
-
-class _MethodChip extends StatelessWidget {
-  final String method;
-  const _MethodChip({required this.method});
-
-  @override
-  Widget build(BuildContext context) {
-    final online = method == 'online';
-    return StatusPill(
-      label: _paymentMethodLabel(method),
-      variant: online ? PillVariant.info : PillVariant.warning,
     );
   }
 }

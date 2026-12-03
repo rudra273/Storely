@@ -1,28 +1,94 @@
+import 'package:flutter/widgets.dart';
+
+import '../l10n/l10n.dart';
+
+/// Stable search targets keep matching independent of the displayed locale.
+enum SettingsSearchTarget {
+  shopProfile(
+    'shop name address phone email GSTIN business details दुकान का नाम पता फ़ोन ईमेल जीएसटी',
+  ),
+  billSettings(
+    'billing invoice layout logo footer signature number paper size '
+    'template design theme colour color copies duplicate triplicate '
+    'numbering invoice number prefix thermal receipt style '
+    'बिलिंग इनवॉइस चालान नंबर लोगो फ़ुटर हस्ताक्षर डिज़ाइन पेपर आकार रसीद की शैली',
+  ),
+  printer(
+    'printing thermal bluetooth usb otg 58 mm 80 mm paper test print '
+    'प्रिंटर प्रिंटिंग थर्मल ब्लूटूथ यूएसबी 58 मिमी 80 मिमी परीक्षण प्रिंट',
+  ),
+  taxPricing(
+    'tax pricing GST default GST tax mode category units inclusive exclusive '
+    'टैक्स जीएसटी टैक्स मोड श्रेणी इकाई कीमत मूल्य दर',
+  ),
+  categories('catalog category कैटलॉग श्रेणी सामान'),
+  purchases('catalog purchase returns stock-in खरीद आपूर्तिकर्ता वापसी'),
+  lowStock(
+    'catalog low stock threshold inventory warning कम भंडार स्टॉक सीमा न्यूनतम स्टॉक',
+  ),
+  audit('data & security activity audit history logs ऑडिट गतिविधि इतिहास'),
+  backup(
+    'data & security file export import backup restore बैकअप फ़ाइल बहाल निर्यात आयात',
+  ),
+  appSettings(
+    'data & security theme appearance dark light language lock security '
+    'थीम भाषा डार्क लाइट लॉक सुरक्षा',
+  ),
+  account('account sign in login premium subscription खाता लॉगिन प्रीमियम'),
+  signIn('account sign in login premium subscription खाता लॉगिन प्रीमियम'),
+  cloudSync('account cloud backup sync synchronization खाता क्लाउड बैकअप सिंक'),
+  members(
+    'account staff invite members access permissions खाता कर्मचारी सदस्य टीम अनुमति',
+  ),
+  reportProblem('help & about support error मदद सहायता समस्या'),
+  privacy('help & about privacy data policy मदद गोपनीयता डेटा'),
+  about('help & about app version मदद संस्करण');
+
+  const SettingsSearchTarget(this.aliases);
+  final String aliases;
+
+  String title(AppLocalizations l10n) => switch (this) {
+    shopProfile => l10n.storeShopProfile,
+    billSettings => l10n.bsTitle,
+    printer => l10n.prTitle,
+    taxPricing => l10n.storeTaxPricing,
+    categories => l10n.storeCategories,
+    purchases => l10n.storePurchases,
+    lowStock => l10n.storeLowStock,
+    audit => l10n.storeAudit,
+    backup => l10n.storeBackup,
+    appSettings => l10n.storeAppSettings,
+    account => l10n.storeAccount,
+    signIn => l10n.storeSignIn,
+    cloudSync => l10n.storeCloudSync,
+    members => l10n.storeMembers,
+    reportProblem => l10n.storeReportProblem,
+    privacy => l10n.storePrivacy,
+    about => l10n.storeAbout,
+  };
+
+  Iterable<String> _labels(AppLocalizations l10n) sync* {
+    yield title(l10n);
+    if (this == appSettings) {
+      yield l10n.storeAppearanceLanguage;
+      yield l10n.storeSecurity;
+    }
+  }
+
+  static final _searchTerms = {
+    for (final target in values)
+      target: [
+        ...target._labels(lookupAppLocalizations(const Locale('en'))),
+        ...target._labels(lookupAppLocalizations(const Locale('hi'))),
+        target.aliases,
+      ].join(' ').toLowerCase(),
+  };
+}
+
 /// Search only task labels and fixed aliases, never stored settings values.
-bool matchesSettingsSearch(String query, String title) {
+bool matchesSettingsSearch(String query, SettingsSearchTarget target) {
   final needle = String.fromCharCodes(
     query.trim().runes.take(60),
   ).toLowerCase();
-  if (needle.isEmpty) return true;
-  final aliases = switch (title) {
-    'Shop Profile' => 'shop name address phone email GSTIN business details',
-    'Low-stock alert' =>
-      'catalog low-stock low stock threshold inventory warning',
-    'Bill Settings' =>
-      'billing invoice layout logo footer signature number paper size '
-          'template design theme colour color copies duplicate triplicate '
-          'numbering invoice number prefix thermal receipt style',
-    'App Settings' =>
-      'data & security theme appearance dark light language lock security '
-          'receipt printer printing thermal bluetooth usb otg 58 mm 80 mm '
-          'paper receipt style test print',
-    'Backup & restore' => 'data & security file export import backup restore',
-    'Cloud Backup & Sync' => 'account cloud backup sync synchronization',
-    'Team Members' => 'account staff invite members access permissions',
-    'Categories' => 'catalog',
-    'Report a problem' || 'Privacy policy' || 'About' => 'help & about',
-    'Account' || 'Sign In' => 'account sign in login premium subscription',
-    _ => '',
-  };
-  return '$title $aliases'.toLowerCase().contains(needle);
+  return SettingsSearchTarget._searchTerms[target]!.contains(needle);
 }

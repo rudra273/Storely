@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../db/database_helper.dart';
+import '../l10n/l10n.dart';
 import '../services/kpi_prefs.dart';
 import '../theme/app_theme.dart';
 import 'kpi_widgets.dart';
@@ -273,22 +274,20 @@ typedef _KpiBuilder =
 final Map<String, _KpiBuilder> _kpiBuilders = {
   // ── Sales & Revenue ─────────────────────────────────────────────────────
   'total_revenue': (ctx, db, from, to) => _KpiTile<double>(
-    title: 'Total Revenue',
+    title: ctx.l10n.booked,
     load: () => db.kpiTotalRevenue(from: from, to: to),
     builder: (v) => KpiCardRow(
       left: KpiCard(
-        title: 'SALES',
+        title: ctx.l10n.booked,
         value: fmtRupee(v),
-        subtitle: 'All bills, paid or not',
         icon: Icons.currency_rupee_rounded,
       ),
       right: _KpiTile<double>(
-        title: 'Collected',
+        title: ctx.l10n.collected,
         load: () => db.kpiCollected(from: from, to: to),
         builder: (c) => KpiCard(
-          title: 'COLLECTED',
+          title: ctx.l10n.collected,
           value: fmtRupee(c),
-          subtitle: 'Payments received',
           icon: Icons.account_balance_wallet_rounded,
         ),
       ),

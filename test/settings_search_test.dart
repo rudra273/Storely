@@ -5,6 +5,11 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/settings_search.dart';
+import 'package:storely/models/bill.dart';
+import 'package:storely/models/bill_settings.dart';
+import 'package:storely/models/invoice_numbering.dart';
+import 'package:storely/screens/products_screen.dart';
+import 'package:storely/screens/store/printer_setup_screen.dart';
 import 'package:storely/screens/store_screen.dart';
 import 'package:storely/services/cloud_service.dart';
 import 'package:storely/theme/app_theme.dart';
@@ -31,35 +36,89 @@ void main() {
     await deleteDatabase(await DatabaseHelper.databasePath());
     DatabaseHelper.databaseFileName = 'storely.db';
   });
-  test('task aliases use literal case-insensitive labels only', () {
+  test('task aliases use literal labels in both languages', () {
     for (final pair in [
-      (' GSTIN ', 'Shop Profile'),
-      ('threshold', 'Low-stock alert'),
-      ('footer', 'Bill Settings'),
-      ('paper size', 'Bill Settings'),
-      ('template', 'Bill Settings'),
-      ('theme colour', 'Bill Settings'),
-      ('color', 'Bill Settings'),
-      ('copies', 'Bill Settings'),
-      ('numbering', 'Bill Settings'),
-      ('prefix', 'Bill Settings'),
-      ('printer', 'App Settings'),
-      ('usb', 'App Settings'),
-      ('test print', 'App Settings'),
-      ('theme', 'App Settings'),
-      ('catalog', 'Categories'),
-      ('Data & security', 'App Settings'),
-      ('Help & about', 'Privacy policy'),
+      (' GSTIN ', SettingsSearchTarget.shopProfile),
+      ('दुकान की जानकारी', SettingsSearchTarget.shopProfile),
+      ('threshold', SettingsSearchTarget.lowStock),
+      ('न्यूनतम स्टॉक', SettingsSearchTarget.lowStock),
+      ('footer', SettingsSearchTarget.billSettings),
+      ('paper size', SettingsSearchTarget.billSettings),
+      ('template', SettingsSearchTarget.billSettings),
+      ('theme colour', SettingsSearchTarget.billSettings),
+      ('color', SettingsSearchTarget.billSettings),
+      ('copies', SettingsSearchTarget.billSettings),
+      ('numbering', SettingsSearchTarget.billSettings),
+      ('prefix', SettingsSearchTarget.billSettings),
+      ('बिल सेटिंग्स', SettingsSearchTarget.billSettings),
+      ('printer', SettingsSearchTarget.printer),
+      ('usb', SettingsSearchTarget.printer),
+      ('test print', SettingsSearchTarget.printer),
+      ('ब्लूटूथ', SettingsSearchTarget.printer),
+      ('कर और कीमतें', SettingsSearchTarget.taxPricing),
+      ('GST', SettingsSearchTarget.taxPricing),
+      ('theme', SettingsSearchTarget.appSettings),
+      ('Appearance & language', SettingsSearchTarget.appSettings),
+      ('दिखावट और भाषा', SettingsSearchTarget.appSettings),
+      ('catalog', SettingsSearchTarget.categories),
+      ('Data & security', SettingsSearchTarget.appSettings),
+      ('Help & about', SettingsSearchTarget.privacy),
     ]) {
       expect(matchesSettingsSearch(pair.$1, pair.$2), isTrue);
     }
-    expect(matchesSettingsSearch('.*', 'Bill Settings'), isFalse);
     expect(
-      matchesSettingsSearch('Private Sapphire Shop', 'Shop Profile'),
+      matchesSettingsSearch('printer', SettingsSearchTarget.appSettings),
       isFalse,
     );
-    expect(matchesSettingsSearch('   ', 'Bill Settings'), isTrue);
+    expect(
+      matchesSettingsSearch('.*', SettingsSearchTarget.billSettings),
+      isFalse,
+    );
+    expect(
+      matchesSettingsSearch(
+        'Private Sapphire Shop',
+        SettingsSearchTarget.shopProfile,
+      ),
+      isFalse,
+    );
+    expect(
+      matchesSettingsSearch('   ', SettingsSearchTarget.billSettings),
+      isTrue,
+    );
   });
+
+  test(
+    'next bill preview skips collisions, uses device letter and never reserves a number',
+    () async {
+      final now = DateTime.now();
+      final fy = InvoiceNumbering.financialYear(now);
+      await db.saveDefaultInvoiceSeriesSettings(
+        const InvoiceSeriesSettings(nextSequence: 4),
+      );
+      await db.setDeviceCode(await db.currentShopId(), 'B');
+      await db.insertBill(
+        Bill(billNumber: 'INV/$fy/B0004', totalAmount: 100, itemCount: 0),
+        [],
+      );
+
+      expect(await db.previewNextBillNumber(date: now), 'INV/$fy/B0005');
+      expect(await db.previewNextBillNumber(date: now), 'INV/$fy/B0005');
+      expect((await db.getDefaultInvoiceSeriesSettings()).nextSequence, 4);
+
+      final saved = await db.insertBill(
+        Bill(createdAt: now, totalAmount: 100, itemCount: 0),
+        [],
+      );
+      expect((await db.getBillById(saved))!.billNumber, 'INV/$fy/B0005');
+      final nextYear = DateTime(now.year + (now.month >= 4 ? 1 : 0), 4, 1);
+      final nextFY = InvoiceNumbering.financialYear(nextYear);
+      expect(
+        await db.previewNextBillNumber(date: nextYear),
+        'INV/$nextFY/B0001',
+      );
+    },
+  );
+
   Future<void> ready(WidgetTester tester, Finder finder) async {
     for (var i = 0; i < 150 && finder.evaluate().isEmpty; i++) {
       await tester.runAsync(
@@ -73,7 +132,10 @@ void main() {
   final search = find.byKey(const ValueKey('store-settings-search'));
   Finder label(String text) =>
       find.byWidgetPredicate((w) => w is Text && w.data == text);
-  Future<void> mount(WidgetTester tester) async {
+  Future<void> mount(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+  }) async {
     tester.view.physicalSize = const Size(1000, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -81,6 +143,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: StorelyTheme.light(),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const StoreScreen(),
@@ -139,6 +202,19 @@ void main() {
         shopRole: 'staff',
       );
       await mount(tester);
+      final english = lookupAppLocalizations(const Locale('en'));
+      final account = label(english.storeAccount.toUpperCase());
+      expect(
+        tester.getTopLeft(account).dy,
+        greaterThan(tester.getTopLeft(label('Private Sapphire Shop')).dy),
+      );
+      expect(
+        tester.getTopLeft(label(english.storeCloudSync)).dy,
+        lessThan(
+          tester.getTopLeft(label(english.storeBilling.toUpperCase())).dy,
+        ),
+      );
+      expect(label(english.storeSyncNow), findsOneWidget);
       await tester.enterText(search, 'members');
       await tester.pump();
       expect(label('No matching settings'), findsOneWidget);
@@ -155,6 +231,9 @@ void main() {
       await tester.pump();
       expect(label('Team Members'), findsOneWidget);
       expect(label('Cloud Backup & Sync'), findsNothing);
+      await tester.enterText(search, '');
+      await tester.pump();
+      expect(label(english.storeSyncing), findsOneWidget);
       await unmount(tester);
     },
   );
@@ -172,6 +251,75 @@ void main() {
       await ready(tester, label('Shop changed. Search settings again.'));
       expect(label('Needs Attention'), findsNothing);
       expect(tester.widget<TextField>(search).controller!.text, isEmpty);
+      await unmount(tester);
+    },
+  );
+  testWidgets(
+    'Hindi Billing rows show the thermal design and open the existing settings pages',
+    (tester) async {
+      await tester.runAsync(
+        () => db.saveBillSettings(
+          BillSettings(
+            paperSize: BillSettings.paper80mm,
+            thermalTemplate: 'compact',
+          ),
+        ),
+      );
+      await mount(tester, locale: const Locale('hi'));
+      final hindi = lookupAppLocalizations(const Locale('hi'));
+      final preview = await tester.runAsync(db.previewNextBillNumber);
+      expect(label('$preview · ${hindi.storeDesignCompact}'), findsOneWidget);
+      expect(label(hindi.prNotChosen), findsOneWidget);
+      expect(
+        tester.getTopLeft(label(hindi.bsTitle)).dy,
+        lessThan(tester.getTopLeft(label(hindi.prTitle)).dy),
+      );
+      expect(
+        tester.getTopLeft(label(hindi.prTitle)).dy,
+        lessThan(tester.getTopLeft(label(hindi.storeTaxPricing)).dy),
+      );
+
+      await tester.enterText(search, 'USB');
+      await tester.pump();
+      expect(label(hindi.prTitle), findsOneWidget);
+      expect(label(hindi.storeAppSettings), findsNothing);
+      await tester.tap(label(hindi.prTitle));
+      await ready(tester, find.byType(PrinterSetupScreen));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      await tester.enterText(search, 'कीमतें');
+      await tester.pump();
+      expect(label(hindi.storeTaxPricing), findsOneWidget);
+      await tester.tap(label(hindi.storeTaxPricing));
+      await ready(tester, find.byType(ItemSettingsScreen));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      await tester.enterText(search, hindi.storeAppearanceLanguage);
+      await tester.pump();
+      await tester.tap(label(hindi.storeAppSettings));
+      await ready(tester, label(hindi.storeLock));
+      final appearance = label(hindi.storeAppearanceLanguage.toUpperCase());
+      final security = label(hindi.storeSecurity.toUpperCase());
+      expect(appearance, findsOneWidget);
+      expect(security, findsOneWidget);
+      expect(
+        tester.getTopLeft(appearance).dy,
+        lessThan(tester.getTopLeft(label(hindi.storeTheme)).dy),
+      );
+      expect(
+        tester.getTopLeft(label(hindi.language)).dy,
+        lessThan(tester.getTopLeft(security).dy),
+      );
+      expect(
+        tester.getTopLeft(security).dy,
+        lessThan(tester.getTopLeft(label(hindi.storeLock)).dy),
+      );
+      expect(label(hindi.prTitle), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await unmount(tester);
     },
   );

@@ -25,24 +25,23 @@ class _CancelBillDialogState extends State<_CancelBillDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
       icon: Icon(Icons.block_rounded, color: AppColors.error, size: 32),
-      title: const Text('Cancel Bill'),
+      title: Text(l10n.cancelBill),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            'Cancel ${widget.billLabel}? Stock and customer ledger will be reversed.',
-          ),
+          Text(l10n.cancelBillQuestion(widget.billLabel)),
           const SizedBox(height: AppSpacing.md),
           TextField(
             controller: _reasonCtrl,
             textCapitalization: TextCapitalization.sentences,
             minLines: 2,
             maxLines: 3,
-            decoration: const InputDecoration(
-              labelText: 'Reason',
-              prefixIcon: Icon(Icons.notes_outlined),
+            decoration: InputDecoration(
+              labelText: l10n.cancelReasonLabel,
+              prefixIcon: const Icon(Icons.notes_outlined),
             ),
           ),
         ],
@@ -50,14 +49,14 @@ class _CancelBillDialogState extends State<_CancelBillDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Keep Bill'),
+          child: Text(l10n.keepBill),
         ),
         TestKeys.tag(
           TestKeys.confirmBtn,
           FilledButton(
             onPressed: () => Navigator.pop(context, _reasonCtrl.text),
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Cancel Bill'),
+            child: Text(l10n.cancelBill),
           ),
           button: true,
         ),
@@ -84,24 +83,25 @@ class _TransactionIdDialogState extends State<_TransactionIdDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('Transaction ID'),
+      title: Text(l10n.transactionId),
       content: TextField(
         controller: _ctrl,
         textCapitalization: TextCapitalization.characters,
-        decoration: const InputDecoration(
-          labelText: 'Transaction ID (optional)',
-          prefixIcon: Icon(Icons.receipt_long_outlined),
+        decoration: InputDecoration(
+          labelText: l10n.txnIdOptional,
+          prefixIcon: const Icon(Icons.receipt_long_outlined),
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Skip'),
+          child: Text(l10n.skip),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _ctrl.text),
-          child: const Text('Save'),
+          child: Text(l10n.save),
         ),
       ],
     );

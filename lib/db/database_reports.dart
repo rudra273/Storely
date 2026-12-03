@@ -266,6 +266,23 @@ mixin DatabaseReports {
     );
   }
 
+  Future<bool> hasOverdueReceivables({required DateTime asOf}) async {
+    final db = await database;
+    final shopId = await _activeShopId(db);
+    final cutoff = DateTime(asOf.year, asOf.month, asOf.day - 30);
+    final rows = await db.rawQuery(
+      '''
+      SELECT EXISTS(
+        SELECT 1 FROM bills WHERE shop_id = ? AND created_at < ?
+          AND deleted_at IS NULL AND balance_due > 0.005
+          AND document_type <> 'credit_note'
+      )
+      ''',
+      [shopId, cutoff.toIso8601String().substring(0, 10)],
+    );
+    return Sqflite.firstIntValue(rows) == 1;
+  }
+
   /// Unpaid balances per customer, by bill age on [asOf] (default today).
   Future<List<AgeingRow>> receivablesAgeing({DateTime? asOf}) async {
     final db = await database;

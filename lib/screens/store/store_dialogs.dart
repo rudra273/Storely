@@ -49,17 +49,18 @@ class _NameDialogState extends State<_NameDialog> {
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.done,
           decoration: InputDecoration(labelText: widget.label),
-          validator: (value) =>
-              value == null || value.trim().isEmpty ? 'Required' : null,
+          validator: (value) => value == null || value.trim().isEmpty
+              ? context.l10n.required
+              : null,
           onFieldSubmitted: (_) => _submit(),
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
-        FilledButton(onPressed: _submit, child: const Text('Save')),
+        FilledButton(onPressed: _submit, child: Text(context.l10n.save)),
       ],
     );
   }
@@ -116,7 +117,7 @@ class _NumberDialogState extends State<_NumberDialog> {
       if (mounted) {
         setState(
           () => _saveError = error is FormatException
-              ? error.message
+              ? context.l10n.storeInvalidThreshold
               : friendlyError(error),
         );
       }
@@ -143,11 +144,11 @@ class _NumberDialogState extends State<_NumberDialog> {
             decoration: InputDecoration(
               labelText: widget.label,
               errorText: _saveError,
-              suffixText: 'units',
+              suffixText: context.l10n.storeStockUnits,
             ),
             validator: (value) {
               return LowStockThreshold.parse(value) == null
-                  ? 'Enter a value from 0 to 999999999 with up to 4 decimal places'
+                  ? context.l10n.storeInvalidThreshold
                   : null;
             },
             onFieldSubmitted: (_) => _submit(),
@@ -156,12 +157,12 @@ class _NumberDialogState extends State<_NumberDialog> {
         actions: [
           TextButton(
             onPressed: _saving ? null : () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             key: const ValueKey('low-stock-threshold-save'),
             onPressed: _saving ? null : _submit,
-            child: const Text('Save'),
+            child: Text(context.l10n.save),
           ),
         ],
       ),

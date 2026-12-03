@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../app_colors.dart';
 import '../app_spacing.dart';
 
@@ -27,7 +28,12 @@ class AppInfoAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      tooltip: 'Help',
+      tooltip:
+          Localizations.of<AppLocalizations>(
+            context,
+            AppLocalizations,
+          )?.helpTooltip ??
+          lookupAppLocalizations(const Locale('en')).helpTooltip,
       icon: Icon(Icons.info_outline_rounded, color: iconColor),
       onPressed: () => showAppInfoDialog(
         context,
@@ -76,7 +82,13 @@ Future<void> showAppInfoDialog(
       actions: [
         FilledButton(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Got it'),
+          child: Text(
+            Localizations.of<AppLocalizations>(
+                  ctx,
+                  AppLocalizations,
+                )?.helpGotIt ??
+                lookupAppLocalizations(const Locale('en')).helpGotIt,
+          ),
         ),
       ],
     ),

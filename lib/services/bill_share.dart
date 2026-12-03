@@ -5,6 +5,8 @@ import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../db/database_helper.dart';
+import '../invoice/invoice_view.dart';
+import '../invoice/templates/invoice_template.dart';
 import '../l10n/l10n.dart';
 import '../models/bill.dart';
 import '../models/bill_settings.dart';
@@ -24,15 +26,28 @@ class BillShare {
     Bill bill, {
     String? paperSizeOverride,
     InvoiceOptions? options,
+  }) async => (await _renderPdf(
+    bill,
+    paperSizeOverride: paperSizeOverride,
+    options: options,
+  )).bytes;
+
+  static Future<({Uint8List bytes, InvoicePaper paper})> _renderPdf(
+    Bill bill, {
+    String? paperSizeOverride,
+    InvoiceOptions? options,
   }) async {
     final db = DatabaseHelper.instance;
     final saved = await db.getBillSettings();
-    return BillPdfGenerator.generate(
+    final settings = options?.applyTo(saved) ?? saved;
+    final paper = paperSizeOverride ?? settings.paperSize;
+    final bytes = await BillPdfGenerator.generate(
       bill: bill,
       shop: await db.getShopProfile(),
-      settings: options?.applyTo(saved) ?? saved,
-      paperSizeOverride: paperSizeOverride,
+      settings: settings,
+      paperSizeOverride: paper,
     );
+    return (bytes: bytes, paper: InvoicePaper.parse(paper));
   }
 
   static Future<void> sharePdf(
@@ -63,14 +78,15 @@ class BillShare {
     String? paperSizeOverride,
     InvoiceOptions? options,
   }) async {
-    final bytes = await pdfBytes(
+    final document = await _renderPdf(
       bill,
       paperSizeOverride: paperSizeOverride,
       options: options,
     );
     await Printing.layoutPdf(
       name: printJobName(bill),
-      onLayout: (_) async => bytes,
+      format: PageSpec.of(document.paper).format,
+      onLayout: (_) async => document.bytes,
     );
   }
 
@@ -192,7 +208,9 @@ class BillShare {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Share ${bill.billNumber.isNotEmpty ? bill.billNumber : 'invoice'}',
+                  bill.billNumber.isNotEmpty
+                      ? sheetContext.l10n.shareNamedBill(bill.billNumber)
+                      : sheetContext.l10n.shareInvoice,
                   style: Theme.of(sheetContext).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 12),
@@ -223,8 +241,12 @@ class BillShare {
                 const SizedBox(height: 12),
                 ListTile(
                   leading: const Icon(Icons.picture_as_pdf_outlined),
-                  title: const Text('Share as PDF'),
-                  subtitle: Text('Paper: ${BillSettings.paperLabel(paper)}'),
+                  title: Text(sheetContext.l10n.shareAsPdf),
+                  subtitle: Text(
+                    sheetContext.l10n.sharePaperFormat(
+                      BillSettings.paperLabel(paper),
+                    ),
+                  ),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     sharePdf(bill, paperSizeOverride: paper, options: options);
@@ -232,7 +254,7 @@ class BillShare {
                 ),
                 ListTile(
                   leading: const Icon(Icons.image_outlined),
-                  title: const Text('Share as image (WhatsApp-ready)'),
+                  title: Text(sheetContext.l10n.shareAsImage),
                   subtitle: Text('PNG · ${BillSettings.paperLabel(paper)}'),
                   onTap: () {
                     Navigator.pop(sheetContext);
@@ -267,7 +289,7 @@ class BillShare {
                 if (onWhatsApp != null)
                   ListTile(
                     leading: const Icon(Icons.chat_outlined),
-                    title: const Text('Send WhatsApp text summary'),
+                    title: Text(sheetContext.l10n.shareWhatsAppSummary),
                     onTap: () {
                       Navigator.pop(sheetContext);
                       onWhatsApp();

@@ -3,138 +3,146 @@ part of '../bills_screen.dart';
 // ── Unpaid summary (collapsible) ──────────────────────────────────────────────
 
 class _UnpaidSummary extends StatelessWidget {
-  final List<Bill> bills;
-  const _UnpaidSummary({required this.bills});
+  final int count;
+  final double balance;
+  final VoidCallback onViewUnpaid;
+  final VoidCallback onViewCustomers;
+
+  const _UnpaidSummary({
+    required this.count,
+    required this.balance,
+    required this.onViewUnpaid,
+    required this.onViewCustomers,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final unpaid = bills.where((b) => !b.isPaid).toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    if (unpaid.isEmpty) return const SizedBox.shrink();
-
-    final customerTotals = <String, double>{};
-    for (final b in unpaid) {
-      final name = b.customerName.trim().isEmpty
-          ? 'Walk-in'
-          : b.customerName.trim();
-      customerTotals[name] = (customerTotals[name] ?? 0) + b.balanceDue;
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: AppCard(
-        padding: EdgeInsets.zero,
-        child: Material(
-          type: MaterialType.transparency,
-          child: Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
-              ),
-              leading: const LeadingIconChip(
-                icon: Icons.warning_amber_rounded,
-                color: AppColors.error,
-              ),
-              title: Text(
-                'Unpaid Bills Summary',
-                style: AppText.subtitle.copyWith(color: AppColors.error),
-              ),
-              subtitle: Text(
-                '${unpaid.length} pending bill${unpaid.length != 1 ? 's' : ''}',
-                style: AppText.caption,
-              ),
-              childrenPadding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                0,
-                AppSpacing.lg,
-                AppSpacing.lg,
-              ),
-              children: [
-                const Divider(height: 1),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  'TOTAL DUE BY CUSTOMER',
-                  style: AppText.label.copyWith(letterSpacing: 0.8),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                ...customerTotals.entries.map(
-                  (e) => Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.xs,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(e.key, style: AppText.body)),
-                        Text(
-                          rupees(e.value),
-                          style: AppText.subtitle.copyWith(
-                            color: AppColors.error,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  'ALL UNPAID BILLS',
-                  style: AppText.label.copyWith(letterSpacing: 0.8),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                ...unpaid.map(
-                  (b) => Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.xs,
-                    ),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 44,
-                          child: Text(
-                            DateFormat('dd MMM').format(b.createdAt),
-                            style: AppText.caption,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                b.customerName,
-                                style: AppText.body.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                '#${b.billNumber.length > 4 ? b.billNumber.substring(b.billNumber.length - 4) : b.billNumber}',
-                                style: AppText.caption,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          rupees(b.balanceDue, decimals: 0),
-                          style: AppText.body.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.error,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+    final l10n = context.l10n;
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(title: l10n.unpaidBillsSummary),
+          Text(
+            '${l10n.pendingBillsCount(count)} · ${rupees(balance)}',
+            style: AppText.subtitle.copyWith(color: AppColors.error),
           ),
-        ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              OutlinedButton(
+                onPressed: onViewUnpaid,
+                child: Text(l10n.unpaidBills),
+              ),
+              TextButton(
+                onPressed: onViewCustomers,
+                child: Text(l10n.dueByCustomer),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
+}
+
+class _UnpaidCustomerTotals extends StatefulWidget {
+  final String shopId;
+  const _UnpaidCustomerTotals({required this.shopId});
+
+  @override
+  State<_UnpaidCustomerTotals> createState() => _UnpaidCustomerTotalsState();
+}
+
+class _UnpaidCustomerTotalsState extends State<_UnpaidCustomerTotals> {
+  static const _pageSize = 50;
+  final _totals = <({String customer, double balance})>[];
+  bool _loading = false;
+  bool _failed = false;
+  bool _hasMore = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMore();
+  }
+
+  Future<void> _loadMore() async {
+    if (_loading || !_hasMore) return;
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final page = await DatabaseHelper.instance.getUnpaidCustomerTotals(
+        shopId: widget.shopId,
+        limit: _pageSize + 1,
+        offset: _totals.length,
+      );
+      if (!mounted) return;
+      setState(() {
+        _totals.addAll(page.take(_pageSize));
+        _hasMore = page.length > _pageSize;
+        _loading = false;
+      });
+    } catch (error) {
+      debugPrint('Customer balances failed to load: $error');
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: FractionallySizedBox(
+      heightFactor: 0.7,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SectionHeader(title: context.l10n.dueByCustomer),
+            Expanded(
+              child: _failed && _totals.isEmpty
+                  ? AppErrorState(onRetry: _loadMore)
+                  : ListView.builder(
+                      itemCount: _totals.length + (_hasMore ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (index == _totals.length) {
+                          return _loading
+                              ? const Center(child: CircularProgressIndicator())
+                              : TextButton(
+                                  onPressed: _loadMore,
+                                  child: Text(
+                                    _failed
+                                        ? context.l10n.retry
+                                        : context.l10n.loadMore,
+                                  ),
+                                );
+                        }
+                        final total = _totals[index];
+                        return CompactListRow(
+                          title: _isWalkIn(total.customer)
+                              ? context.l10n.walkIn
+                              : total.customer,
+                          trailing: Text(
+                            rupees(total.balance),
+                            style: AppText.subtitle,
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 // ── Active / Cancelled filter ─────────────────────────────────────────────────
@@ -243,66 +251,22 @@ class _CancelledBillCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              LeadingIconChip(
-                icon: Icons.block_rounded,
-                color: AppColors.inkMutedOf(context),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      bill.customerName.isEmpty ? 'Walk-in' : bill.customerName,
-                      style: AppText.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${_billDisplayId(bill)} · ${bill.itemCount} item${bill.itemCount != 1 ? 's' : ''}',
-                      style: AppText.caption,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  StatusPill(
-                    label: context.l10n.cancelled,
-                    variant: PillVariant.neutral,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    rupees(bill.totalAmount),
-                    style: AppText.subtitle.copyWith(
-                      fontSize: 14,
-                      color: AppColors.inkMutedOf(context),
-                      decoration: TextDecoration.lineThrough,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          _BillRowContent(bill: bill),
           const SizedBox(height: AppSpacing.sm),
           const Divider(height: 1),
           const SizedBox(height: AppSpacing.sm),
           _BillMetaRow(
             icon: Icons.event_busy_outlined,
-            text:
-                'Cancelled ${DateFormat('dd MMM yyyy, hh:mm a').format(cancelledAt)}',
+            text: context.l10n.billCancelledOn(
+              DateFormat.yMMMd(
+                context.l10n.localeName,
+              ).add_jm().format(cancelledAt),
+            ),
           ),
           if (bill.cancelReason != null && bill.cancelReason!.isNotEmpty)
             _BillMetaRow(
               icon: Icons.notes_outlined,
-              text: 'Reason: ${bill.cancelReason}',
+              text: context.l10n.billCancelReason(bill.cancelReason!),
             ),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
@@ -331,12 +295,12 @@ class _CancelledBillCard extends StatelessWidget {
 
 class _DateLabel extends StatelessWidget {
   final String title;
-  const _DateLabel({required this.title});
+  final BillDayTotal dayTotal;
+  const _DateLabel({required this.title, required this.dayTotal});
 
   @override
-  Widget build(BuildContext context) {
-    return Text(title.toUpperCase(), style: AppText.label);
-  }
+  Widget build(BuildContext context) => Text(
+    context.l10n.billDayTotals(title, dayTotal.count, rupees(dayTotal.total)),
+    style: AppText.label,
+  );
 }
-
-// ── Bill card ─────────────────────────────────────────────────────────────────

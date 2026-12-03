@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -6,12 +8,13 @@ import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 import '../db/database_helper.dart';
 import '../models/bill.dart';
+import '../models/bill_filters.dart';
 import '../models/bill_totals.dart';
 import '../models/checkout_settlement.dart';
 import '../models/sale_quantity.dart';
-import '../models/shop_profile.dart';
 import '../services/cloud_service.dart';
 import '../services/bill_share.dart';
+import '../services/home_search.dart';
 import '../services/thermal/thermal_printer_service.dart';
 import 'scan_screen.dart';
 import 'shared/record_payment_dialog.dart';
@@ -21,14 +24,17 @@ import '../utils/money.dart';
 part 'billing/bill_history_sheet.dart';
 part 'billing/bill_list_widgets.dart';
 part 'billing/bill_card.dart';
+part 'billing/bill_detail_page.dart';
 part 'billing/bill_profit_sheet.dart';
 part 'billing/bill_action_widgets.dart';
 part 'billing/bill_formatters.dart';
 part 'billing/bill_dialogs.dart';
+part 'billing/bill_filters_sheet.dart';
 part 'billing/return_sheet.dart';
 
 class BillsScreen extends StatefulWidget {
   final int refreshToken;
+  final bool initialUnpaidOnly;
 
   /// Whether the Bills tab is the one currently shown in the [AppShell].
   /// The shell keeps every tab mounted in an `IndexedStack`, so without this
@@ -39,6 +45,7 @@ class BillsScreen extends StatefulWidget {
   const BillsScreen({
     super.key,
     this.refreshToken = 0,
+    this.initialUnpaidOnly = false,
     this.isActiveMainTab = true,
   });
   @override
@@ -46,23 +53,36 @@ class BillsScreen extends StatefulWidget {
 }
 
 class _BillsScreenState extends State<BillsScreen> {
-  List<Bill> _bills = [];
-  List<Bill> _cancelledBills = [];
+  static const _pageSize = 50;
+  static const _loadMoreDistance = 480.0;
+
+  final _entries = <BillPageEntry>[];
+  final _scrollCtrl = ScrollController();
+  final _searchCtrl = TextEditingController();
+  Timer? _searchDebounce;
+  int _loadGeneration = 0;
+  CheckoutScope? _scope;
+  ({int active, int cancelled, int unpaid, double balance})? _summary;
   bool _showCancelled = false;
+  late _BillFilters _filters = (
+    preset: null,
+    custom: null,
+    status: widget.initialUnpaidOnly ? BillStatusFilter.outstanding : null,
+    method: null,
+  );
+  BillDateRange? _pageDateRange;
   bool _isLoading = true;
+  bool _isLoadingMore = false;
+  bool _hasMore = false;
+  bool _loadFailed = false;
+  bool _loadMoreFailed = false;
   bool _searchOpen = false;
   String _searchQuery = '';
-  final TextEditingController _searchCtrl = TextEditingController();
-
-  @override
-  void dispose() {
-    _searchCtrl.dispose();
-    super.dispose();
-  }
 
   @override
   void initState() {
     super.initState();
+    _scrollCtrl.addListener(_maybeLoadMore);
     _loadBills();
   }
 
@@ -72,51 +92,227 @@ class _BillsScreenState extends State<BillsScreen> {
     if (oldWidget.refreshToken != widget.refreshToken) _loadBills();
   }
 
-  Set<String> _unsyncedBillUuids = const {};
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _scrollCtrl.dispose();
+    _searchCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _loadBills() async {
-    final db = DatabaseHelper.instance;
-    final bills = await db.getAllBills();
-    final cancelled = await db.getCancelledBills();
-    final cloud = CloudService.instance.state.value;
-    final unsynced = cloud.isConfigured && cloud.isSignedIn
-        ? await db.unsyncedBillUuids()
-        : const <String>{};
-    if (mounted) {
+    if (!mounted) return;
+    _searchDebounce?.cancel();
+    final generation = ++_loadGeneration;
+    _pageDateRange = _billDateRange(_filters, DateTime.now());
+    setState(() {
+      _isLoading = true;
+      _isLoadingMore = false;
+      _loadFailed = false;
+      _loadMoreFailed = false;
+    });
+    try {
+      final db = DatabaseHelper.instance;
+      final scope = await db.captureCheckoutScope();
+      if (!mounted || generation != _loadGeneration) return;
+      final (summary, page) = await (
+        db.getBillListSummary(scope.shopId),
+        _readPage(scope.shopId),
+      ).wait;
+      if (!mounted || generation != _loadGeneration) return;
+      if (_scrollCtrl.hasClients) _scrollCtrl.jumpTo(0);
       setState(() {
-        _unsyncedBillUuids = unsynced;
-        _bills = bills;
-        _cancelledBills = cancelled;
+        _scope = scope;
+        _summary = summary;
+        _entries
+          ..clear()
+          ..addAll(page.take(_pageSize));
+        _hasMore = page.length > _pageSize;
         _isLoading = false;
+      });
+    } catch (error) {
+      debugPrint('Bills failed to load: $error');
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() {
+        _isLoading = false;
+        _loadFailed = true;
       });
     }
   }
 
-  Future<void> _cancelBill(Bill bill) async {
-    if (bill.id == null) return;
+  Future<List<BillPageEntry>> _readPage(
+    String shopId, {
+    BillPageCursor? after,
+  }) => DatabaseHelper.instance.getBillPage(
+    shopId: shopId,
+    cancelled: _showCancelled,
+    dateRange: _pageDateRange,
+    status: _filters.status,
+    method: _filters.method,
+    search: _searchQuery,
+    limit: _pageSize + 1,
+    after: after,
+  );
+
+  void _maybeLoadMore() {
+    if (!_scrollCtrl.hasClients ||
+        _scrollCtrl.position.extentAfter > _loadMoreDistance ||
+        _loadMoreFailed) {
+      return;
+    }
+    _loadMore();
+  }
+
+  Future<void> _loadMore() async {
+    final scope = _scope;
+    if (scope == null ||
+        _isLoading ||
+        _loadFailed ||
+        _isLoadingMore ||
+        !_hasMore) {
+      return;
+    }
+    final generation = _loadGeneration;
+    setState(() {
+      _isLoadingMore = true;
+      _loadMoreFailed = false;
+    });
+    try {
+      final page = await _readPage(scope.shopId, after: _entries.last.cursor);
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() {
+        _entries.addAll(page.take(_pageSize));
+        _hasMore = page.length > _pageSize;
+        _isLoadingMore = false;
+      });
+    } catch (error) {
+      debugPrint('Could not load more bills: $error');
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() {
+        _isLoadingMore = false;
+        _loadMoreFailed = true;
+      });
+    }
+  }
+
+  void _changeSearch(String value) {
+    final query = value.trim();
+    if (query == _searchQuery) return;
+    _searchQuery = query;
+    _loadGeneration++;
+    _searchDebounce?.cancel();
+    setState(() {
+      _isLoading = true;
+      _loadFailed = false;
+    });
+    _searchDebounce = Timer(const Duration(milliseconds: 250), _loadBills);
+  }
+
+  void _toggleSearch() {
+    setState(() => _searchOpen = !_searchOpen);
+    if (!_searchOpen) {
+      _searchCtrl.clear();
+      if (_searchQuery.isNotEmpty) {
+        _searchQuery = '';
+        _loadBills();
+      }
+    }
+  }
+
+  void _showTab(bool cancelled) {
+    if (_showCancelled == cancelled) return;
+    setState(() => _showCancelled = cancelled);
+    _loadBills();
+  }
+
+  void _setFilters(_BillFilters filters) {
+    if (_filters == filters) return;
+    setState(() => _filters = filters);
+    _loadBills();
+  }
+
+  void _removeFilter(_BillFilterField field) => _setFilters((
+    preset: field == _BillFilterField.date ? null : _filters.preset,
+    custom: field == _BillFilterField.date ? null : _filters.custom,
+    status: field == _BillFilterField.status ? null : _filters.status,
+    method: field == _BillFilterField.method ? null : _filters.method,
+  ));
+
+  Future<void> _openFilters() async {
+    FocusScope.of(context).unfocus();
+    final filters = await showModalBottomSheet<_BillFilters>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _BillFiltersSheet(initial: _filters),
+    );
+    if (!mounted || filters == null) return;
+    _setFilters(filters);
+  }
+
+  void _showUnpaid() => _setFilters((
+    preset: null,
+    custom: null,
+    status: BillStatusFilter.outstanding,
+    method: null,
+  ));
+
+  Future<void> _openBillDetail(BillPageEntry entry) async {
+    final scope = _scope;
+    if (scope == null) return;
+    var changed = false;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => _BillDetailPage(
+          initial: entry,
+          scope: scope,
+          onChanged: () => changed = true,
+          onCancel: _cancelBill,
+          onEdit: _editBillDetails,
+          onReturn: _returnItems,
+          onRecordPayment: _recordPayment,
+          onStatusChanged: (bill, paid, method, reference) => _updateBillStatus(
+            bill,
+            paid,
+            paymentMethod: method,
+            paymentReference: reference,
+          ),
+          onSendWhatsApp: _sendBillOnWhatsApp,
+          onShare: _shareBillPdf,
+        ),
+      ),
+    );
+    if (mounted && changed) await _loadBills();
+  }
+
+  Future<bool> _cancelBill(Bill bill) async {
+    if (bill.id == null) return false;
     final reason = await showDialog<String>(
       context: context,
       builder: (_) => _CancelBillDialog(billLabel: _billDisplayId(bill)),
     );
-    if (reason == null) return;
+    if (!mounted || reason == null) return false;
     try {
       await DatabaseHelper.instance.cancelBill(
         bill.id!,
-        reason: reason.trim().isEmpty ? 'Correction required' : reason,
+        reason: reason.trim().isEmpty
+            ? context.l10n.correctionRequired
+            : reason,
       );
-      await _loadBills();
+      return true;
     } catch (e) {
       _showActionError(e);
+      return false;
     }
   }
 
-  Future<void> _updateBillStatus(
+  Future<bool> _updateBillStatus(
     Bill bill,
     bool isPaid, {
     String? paymentMethod,
     String? paymentReference,
   }) async {
-    if (bill.id == null) return;
+    if (bill.id == null) return false;
     try {
       await DatabaseHelper.instance.updateBillPaidStatus(
         bill.id!,
@@ -124,18 +320,20 @@ class _BillsScreenState extends State<BillsScreen> {
         paymentMethod: paymentMethod,
         paymentReference: paymentReference,
       );
-      await _loadBills();
+      return true;
     } catch (e) {
       _showActionError(e);
+      return false;
     }
   }
 
-  Future<void> _returnItems(Bill bill) async {
-    if (bill.id == null) return;
+  Future<bool> _returnItems(Bill bill) async {
+    if (bill.id == null) return false;
     final db = DatabaseHelper.instance;
     final returnable = await db.returnableQuantities(bill.id!);
+    if (!mounted) return false;
     final settings = await db.getBillSettings();
-    if (!mounted) return;
+    if (!mounted) return false;
     final request = await showModalBottomSheet<_ReturnRequest>(
       context: context,
       isScrollControlled: true,
@@ -147,7 +345,7 @@ class _BillsScreenState extends State<BillsScreen> {
         roundOff: settings.roundOffTotal,
       ),
     );
-    if (request == null) return;
+    if (!mounted || request == null) return false;
     try {
       final creditNoteId = await db.createCreditNote(
         billId: bill.id!,
@@ -156,22 +354,24 @@ class _BillsScreenState extends State<BillsScreen> {
         refundMethod: request.refundMethod,
         reason: request.reason,
       );
-      await _loadBills();
+      if (!mounted) return true;
       final creditNote = await db.getBillById(creditNoteId);
-      if (!mounted || creditNote == null) return;
+      if (!mounted || creditNote == null) return true;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('Credit note ${creditNote.billNumber} issued'),
+            content: Text(context.l10n.creditNoteIssued(creditNote.billNumber)),
             action: SnackBarAction(
               label: context.l10n.share,
               onPressed: () => BillShare.sharePdf(creditNote),
             ),
           ),
         );
+      return true;
     } catch (e) {
       _showActionError(e);
+      return false;
     }
   }
 
@@ -181,20 +381,20 @@ class _BillsScreenState extends State<BillsScreen> {
     final message = switch (error) {
       ArgumentError(:final message) => '$message',
       StateError(:final message) => message,
-      _ => 'Something went wrong. Please try again.',
+      _ => context.l10n.actionFailed,
     };
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _recordPayment(Bill bill) async {
-    if (bill.id == null || bill.balanceDue <= 0) return;
+  Future<bool> _recordPayment(Bill bill) async {
+    if (bill.id == null || bill.balanceDue <= 0) return false;
     final entry = await showDialog<PaymentEntry>(
       context: context,
       builder: (_) => RecordPaymentDialog(balanceDue: bill.balanceDue),
     );
-    if (entry == null) return;
+    if (!mounted || entry == null) return false;
     try {
       await DatabaseHelper.instance.recordBillPayment(
         bill.id!,
@@ -202,9 +402,10 @@ class _BillsScreenState extends State<BillsScreen> {
         paymentMethod: entry.method,
         paymentReference: entry.reference,
       );
-      await _loadBills();
+      return true;
     } catch (e) {
       _showActionError(e);
+      return false;
     }
   }
 
@@ -223,122 +424,98 @@ class _BillsScreenState extends State<BillsScreen> {
       context,
       MaterialPageRoute(builder: (_) => ScanScreen(initialMode: mode)),
     );
-    await _loadBills();
+    if (mounted) await _loadBills();
   }
 
   Future<void> _duplicateBill(Bill bill) async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ScanScreen(
-          initialMode: BillingEntryMode.manual,
-          duplicateFromBill: bill,
+    try {
+      final fresh = await DatabaseHelper.instance.getBillById(bill.id!);
+      if (!mounted ||
+          fresh == null ||
+          fresh.uuid != bill.uuid ||
+          fresh.shopId != bill.shopId ||
+          !fresh.isCancelled) {
+        return;
+      }
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ScanScreen(
+            initialMode: BillingEntryMode.manual,
+            duplicateFromBill: fresh,
+          ),
         ),
-      ),
-    );
-    await _loadBills();
+      );
+      if (mounted) await _loadBills();
+    } catch (error) {
+      _showActionError(error);
+    }
   }
 
-  Future<void> _editBillDetails(Bill bill) async {
-    if (bill.id == null) return;
+  Future<bool> _editBillDetails(Bill bill) async {
+    if (bill.id == null) return false;
     final isB2b = bill.billType == Bill.typeB2b;
-    final nameCtrl = TextEditingController(
-      text: bill.customerName == 'Walk-in Customer' ? '' : bill.customerName,
-    );
-    final phoneCtrl = TextEditingController(text: bill.customerPhone ?? '');
-    final gstinCtrl = TextEditingController(text: bill.customerGstin ?? '');
-    final legalNameCtrl = TextEditingController(
-      text: bill.customerGstLegalName ?? '',
-    );
-    final tradeNameCtrl = TextEditingController(
-      text: bill.customerGstTradeName ?? '',
-    );
-    final addressCtrl = TextEditingController(
-      text: bill.customerAddressSnapshot ?? '',
-    );
-    final stateCodeCtrl = TextEditingController(
-      text: bill.placeOfSupplyStateCode ?? '',
-    );
-    final notesCtrl = TextEditingController(text: bill.notes ?? '');
     try {
-      final saved = await showModalBottomSheet<bool>(
+      final changes = await showModalBottomSheet<_BillBuyerDetails>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (ctx) => _EditBuyerDetailsSheet(
-          isB2b: isB2b,
-          nameCtrl: nameCtrl,
-          phoneCtrl: phoneCtrl,
-          gstinCtrl: gstinCtrl,
-          legalNameCtrl: legalNameCtrl,
-          tradeNameCtrl: tradeNameCtrl,
-          addressCtrl: addressCtrl,
-          stateCodeCtrl: stateCodeCtrl,
-          notesCtrl: notesCtrl,
-        ),
+        builder: (_) => _EditBuyerDetailsSheet(bill: bill),
       );
-      if (saved != true) return;
+      if (!mounted || changes == null) return false;
       await DatabaseHelper.instance.updateBillCustomerDetails(
         bill.id!,
-        customerName: nameCtrl.text,
-        customerPhone: phoneCtrl.text,
-        customerGstin: gstinCtrl.text,
-        customerGstLegalName: legalNameCtrl.text,
-        customerGstTradeName: tradeNameCtrl.text,
-        customerAddressSnapshot: addressCtrl.text,
-        placeOfSupplyStateCode: stateCodeCtrl.text,
-        notes: notesCtrl.text,
+        customerName: changes.customerName,
+        customerPhone: changes.customerPhone,
+        customerGstin: changes.customerGstin,
+        customerGstLegalName: changes.customerGstLegalName,
+        customerGstTradeName: changes.customerGstTradeName,
+        customerAddressSnapshot: changes.customerAddressSnapshot,
+        placeOfSupplyStateCode: changes.placeOfSupplyStateCode,
+        notes: changes.notes,
         isB2b: isB2b,
       );
-      await _loadBills();
-      if (!mounted) return;
+      if (!mounted) return true;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Buyer details updated'),
+        SnackBar(
+          content: Text(context.l10n.buyerDetailsUpdated),
           behavior: SnackBarBehavior.floating,
         ),
       );
+      return true;
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) return false;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(friendlyError(e))));
-    } finally {
-      nameCtrl.dispose();
-      phoneCtrl.dispose();
-      gstinCtrl.dispose();
-      legalNameCtrl.dispose();
-      tradeNameCtrl.dispose();
-      addressCtrl.dispose();
-      stateCodeCtrl.dispose();
-      notesCtrl.dispose();
+      return false;
     }
   }
 
   Future<void> _sendBillOnWhatsApp(Bill bill) async {
     final phone = _whatsAppPhone(bill.customerPhone);
     if (phone == null) return;
+    final shop = await DatabaseHelper.instance.getShopProfile();
+    if (!mounted) return;
     final uri = Uri.https('wa.me', '/$phone', {
-      'text': _buildBillMessage(
-        bill,
-        await DatabaseHelper.instance.getShopProfile(),
-      ),
+      'text': BillShare.buildWhatsAppMessage(bill, shop),
     });
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Unable to open WhatsApp')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.whatsappOpenFailed)));
     }
   }
 
-  Future<void> _shareBillPdf(Bill bill) => BillShare.showShareSheet(
-    context,
-    bill,
-    onWhatsApp: _whatsAppPhone(bill.customerPhone) != null
-        ? () => _sendBillOnWhatsApp(bill)
-        : null,
-  );
+  Future<void> _shareBillPdf(BuildContext detailContext, Bill bill) =>
+      BillShare.showShareSheet(
+        detailContext,
+        bill,
+        onWhatsApp: _whatsAppPhone(bill.customerPhone) != null
+            ? () => _sendBillOnWhatsApp(bill)
+            : null,
+      );
 
   String? _whatsAppPhone(String? value) {
     final phone = value?.replaceAll(RegExp(r'[^0-9]'), '');
@@ -347,8 +524,34 @@ class _BillsScreenState extends State<BillsScreen> {
     return phone;
   }
 
-  String _buildBillMessage(Bill bill, ShopProfile? shop) =>
-      BillShare.buildWhatsAppMessage(bill, shop);
+  Future<void> _showBillsHelp() {
+    return showAppInfoDialog(
+      context,
+      title: context.l10n.billsHelp,
+      intro: context.l10n.billsHelpIntro,
+      sections: [
+        AppInfoSection(
+          title: context.l10n.billsHelpCreate,
+          points: [
+            context.l10n.billsHelpEntry,
+            context.l10n.billsHelpDraft,
+            context.l10n.billsHelpPrices,
+            context.l10n.billsHelpSettings,
+          ],
+        ),
+        AppInfoSection(
+          title: context.l10n.billsHelpAfter,
+          points: [
+            context.l10n.billsHelpLocked,
+            context.l10n.billsHelpCorrection,
+            context.l10n.billsHelpPayment,
+            context.l10n.billsHelpPdf,
+            context.l10n.billsHelpWhatsApp,
+          ],
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -356,13 +559,7 @@ class _BillsScreenState extends State<BillsScreen> {
       canPop: !_searchOpen,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        if (_searchOpen) {
-          setState(() {
-            _searchOpen = false;
-            _searchCtrl.clear();
-            _searchQuery = '';
-          });
-        }
+        if (_searchOpen) _toggleSearch();
       },
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -387,113 +584,63 @@ class _BillsScreenState extends State<BillsScreen> {
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
                     ),
-                    onChanged: (val) =>
-                        setState(() => _searchQuery = val.trim().toLowerCase()),
+                    onChanged: _changeSearch,
                   ),
                   textField: true,
                 )
               : Text(context.l10n.navBills),
           actions: [
             IconButton(
-              onPressed: () {
-                setState(() {
-                  _searchOpen = !_searchOpen;
-                  if (!_searchOpen) {
-                    _searchCtrl.clear();
-                    _searchQuery = '';
-                  }
-                });
-              },
+              tooltip: _searchOpen ? context.l10n.close : context.l10n.search,
+              onPressed: _toggleSearch,
               icon: Icon(_searchOpen ? Icons.close : Icons.search),
             ),
-            if (!_searchOpen)
-              IconButton(
-                tooltip: 'Bill settings',
-                onPressed: _openBillSettings,
-                icon: const Icon(Icons.tune_rounded),
-              ),
-            const AppInfoAction(
-              title: 'Bills Help',
-              intro:
-                  'Bills keep the sale record, payment status, and printable invoice together.',
-              sections: [
-                AppInfoSection(
-                  title: 'Create bills',
-                  points: [
-                    'Use New Bill for manual billing, or Scan & Bill from home for product labels.',
-                    'Until Generate Bill, the billing screen is an editable draft.',
-                    'Products added to a bill use price snapshots so old bills do not change when product prices change later.',
-                    'Bill settings in Store control invoice title, numbering, logo, signature, and visible fields.',
-                  ],
+            IconButton(
+              tooltip: _filters.count == 0
+                  ? context.l10n.billFilters
+                  : context.l10n.billFiltersCount(_filters.count),
+              onPressed: _openFilters,
+              icon: ExcludeSemantics(
+                child: Badge.count(
+                  count: _filters.count,
+                  isLabelVisible: _filters.count > 0,
+                  child: const Icon(Icons.tune_rounded),
                 ),
-                AppInfoSection(
-                  title: 'After saving',
-                  points: [
-                    'Final bills are locked for amount, GST, item, and customer snapshot corrections.',
-                    'For mistakes, cancel the old bill with a reason and duplicate it as a new bill.',
-                    'Unpaid and partial bills can be updated with Record Payment.',
-                    'Share PDF creates a printable invoice from the saved bill data.',
-                    'WhatsApp sharing uses the customer phone saved on the bill.',
-                  ],
+              ),
+            ),
+            PopupMenuButton<_BillsMenuAction>(
+              tooltip: context.l10n.more,
+              onSelected: (action) => switch (action) {
+                _BillsMenuAction.settings => _openBillSettings(),
+                _BillsMenuAction.help => _showBillsHelp(),
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: _BillsMenuAction.settings,
+                  child: Text(context.l10n.bsTitle),
+                ),
+                PopupMenuItem(
+                  value: _BillsMenuAction.help,
+                  child: Text(context.l10n.billsHelp),
                 ),
               ],
             ),
-            const SizedBox(width: 8),
           ],
         ),
         body: RefreshIndicator(
           color: AppColors.amber,
           onRefresh: _loadBills,
           child: CustomScrollView(
+            controller: _scrollCtrl,
             physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              if (_isLoading)
-                const SliverFillRemaining(child: AppSkeletonList())
-              else if (_bills.isEmpty && _cancelledBills.isEmpty)
-                SliverFillRemaining(child: _buildEmpty())
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    96,
-                  ),
-                  // A lazy list: only the bill cards on screen are built and
-                  // laid out, so shops with thousands of bills scroll fine.
-                  sliver: SliverList(
-                    delegate: SliverChildListDelegate([
-                      // Always shown so the Cancelled tab stays reachable even
-                      // when there are no cancelled bills yet (count shows 0).
-                      _BillFilterTabs(
-                        showCancelled: _showCancelled,
-                        activeCount: _bills.length,
-                        cancelledCount: _cancelledBills.length,
-                        onChanged: (showCancelled) =>
-                            setState(() => _showCancelled = showCancelled),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      if (_showCancelled) ...[
-                        ..._buildCancelledBillCards(),
-                      ] else ...[
-                        if (_searchQuery.isEmpty) ...[
-                          _UnpaidSummary(bills: _bills),
-                        ],
-                        ..._buildGroupedBillCards(),
-                      ],
-                    ], addAutomaticKeepAlives: false),
-                  ),
-                ),
-            ],
+            slivers: _buildBillSlivers(),
           ),
         ),
-        // Hidden only when there are no bills of any kind (the full-page empty
-        // state has its own Create button). When only cancelled bills remain, the
-        // FAB must stay so a new bill is still reachable.
         floatingActionButton:
             !widget.isActiveMainTab ||
                 _isLoading ||
-                (_bills.isEmpty && _cancelledBills.isEmpty)
+                _loadFailed ||
+                (_summary?.active == 0 && _summary?.cancelled == 0)
             ? null
             : TestKeys.tag(
                 TestKeys.createBillBtn,
@@ -508,106 +655,175 @@ class _BillsScreenState extends State<BillsScreen> {
     );
   }
 
-  List<Widget> _buildGroupedBillCards() {
-    final widgets = <Widget>[];
-    String? currentGroup;
-
-    final filtered = _bills.where((b) {
-      if (_searchQuery.isEmpty) return true;
-      final nameMatches = b.customerName.toLowerCase().contains(_searchQuery);
-      final numMatches = b.billNumber.toLowerCase().contains(_searchQuery);
-      final dateMatches = DateFormat(
-        'dd MMM yyyy',
-      ).format(b.createdAt).toLowerCase().contains(_searchQuery);
-      return nameMatches || numMatches || dateMatches;
-    }).toList();
-
-    for (final bill in filtered) {
-      final group = _dateGroupTitle(bill.createdAt);
-      if (group != currentGroup) {
-        currentGroup = group;
-        if (widgets.isNotEmpty) {
-          widgets.add(const SizedBox(height: AppSpacing.xl));
-        }
-        widgets.add(_DateLabel(title: group));
-        widgets.add(const SizedBox(height: AppSpacing.sm));
-      }
-      widgets.add(
-        TestKeys.tag(
-          TestKeys.billRow(bill.id ?? bill.billNumber),
-          _BillCard(
-            bill: bill,
-            waitingToSync: _unsyncedBillUuids.contains(bill.uuid),
-            onCancel: () => _cancelBill(bill),
-            onEdit: () => _editBillDetails(bill),
-            onStatusChanged: (isPaid, method, reference) => _updateBillStatus(
-              bill,
-              isPaid,
-              paymentMethod: method,
-              paymentReference: reference,
-            ),
-            onRecordPayment: () => _recordPayment(bill),
-            onReturn:
-                !bill.isCreditNote && CloudService.instance.state.value.isAdmin
-                ? () => _returnItems(bill)
-                : null,
-            onSendWhatsApp: () => _sendBillOnWhatsApp(bill),
-            onSharePdf: () => _shareBillPdf(bill),
-          ),
-        ),
-      );
+  List<Widget> _buildBillSlivers() {
+    if (_isLoading) {
+      return const [SliverFillRemaining(child: AppSkeletonList())];
     }
-    return widgets;
-  }
-
-  List<Widget> _buildCancelledBillCards() {
-    final filtered = _cancelledBills.where((b) {
-      if (_searchQuery.isEmpty) return true;
-      final nameMatches = b.customerName.toLowerCase().contains(_searchQuery);
-      final numMatches = b.billNumber.toLowerCase().contains(_searchQuery);
-      final reasonMatches =
-          b.cancelReason?.toLowerCase().contains(_searchQuery) ?? false;
-      return nameMatches || numMatches || reasonMatches;
-    }).toList();
-
-    if (filtered.isEmpty) {
+    if (_loadFailed) {
       return [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-          child: Center(
-            child: Text(
-              _searchQuery.isEmpty
-                  ? 'No cancelled bills'
-                  : 'No cancelled bills match your search',
-              style: AppText.body.copyWith(
-                color: AppColors.inkMutedOf(context),
-              ),
-            ),
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: AppErrorState(
+            title: context.l10n.billsLoadFailed,
+            onRetry: _loadBills,
           ),
         ),
       ];
     }
-
+    final summary = _summary!;
+    if (summary.active == 0 &&
+        summary.cancelled == 0 &&
+        _filters.count == 0 &&
+        _searchQuery.isEmpty) {
+      return [SliverFillRemaining(child: _buildEmpty())];
+    }
+    const sidePadding = EdgeInsets.symmetric(horizontal: AppSpacing.lg);
     return [
-      for (final bill in filtered)
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: _CancelledBillCard(
-            bill: bill,
-            onDuplicate: () => _duplicateBill(bill),
+      SliverPadding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        sliver: SliverToBoxAdapter(
+          child: _BillFilterTabs(
+            showCancelled: _showCancelled,
+            activeCount: summary.active,
+            cancelledCount: summary.cancelled,
+            onChanged: _showTab,
           ),
         ),
+      ),
+      if (!_showCancelled &&
+          _filters.count == 0 &&
+          _searchQuery.isEmpty &&
+          summary.unpaid > 0)
+        SliverPadding(
+          padding: sidePadding,
+          sliver: SliverToBoxAdapter(
+            child: _UnpaidSummary(
+              count: summary.unpaid,
+              balance: summary.balance,
+              onViewUnpaid: _showUnpaid,
+              onViewCustomers: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                useSafeArea: true,
+                builder: (_) => _UnpaidCustomerTotals(shopId: _scope!.shopId),
+              ),
+            ),
+          ),
+        ),
+      if (_filters.count > 0)
+        SliverPadding(
+          padding: sidePadding,
+          sliver: SliverToBoxAdapter(
+            child: _BillFilterChips(filters: _filters, onRemove: _removeFilter),
+          ),
+        ),
+      if (_entries.isEmpty)
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: AppEmptyState(
+            icon: Icons.receipt_long_outlined,
+            title: _searchQuery.isNotEmpty
+                ? context.l10n.noMatchingBills
+                : !_showCancelled &&
+                      _filters.status == BillStatusFilter.outstanding &&
+                      _filters.count == 1
+                ? context.l10n.allBillsPaid
+                : _filters.count > 0
+                ? context.l10n.noBillsMatchFilters
+                : _showCancelled
+                ? context.l10n.noCancelledBills
+                : context.l10n.noBillsYet,
+          ),
+        )
+      else
+        SliverPadding(
+          padding: sidePadding,
+          sliver: SliverList.builder(
+            itemCount: _entries.length,
+            itemBuilder: (_, index) => _buildBillRow(index),
+          ),
+        ),
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.lg,
+          AppSpacing.xxl,
+        ),
+        sliver: SliverToBoxAdapter(
+          child: _isLoadingMore
+              ? const Center(child: CircularProgressIndicator())
+              : _loadMoreFailed
+              ? Center(
+                  child: TextButton(
+                    onPressed: _loadMore,
+                    child: Text(context.l10n.retry),
+                  ),
+                )
+              : null,
+        ),
+      ),
+      const SliverToBoxAdapter(child: SizedBox(height: kToolbarHeight)),
     ];
+  }
+
+  Widget _buildBillRow(int index) {
+    final entry = _entries[index];
+    final bill = entry.bill;
+    if (_showCancelled) {
+      return Padding(
+        key: ValueKey(bill.uuid),
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: _CancelledBillCard(
+          bill: bill,
+          onDuplicate: () => _duplicateBill(bill),
+        ),
+      );
+    }
+    final showDate =
+        index == 0 ||
+        !DateUtils.isSameDay(
+          _entries[index - 1].bill.createdAt,
+          bill.createdAt,
+        );
+    final cloud = CloudService.instance.state.value;
+    return Padding(
+      key: ValueKey(bill.uuid),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (showDate)
+            Padding(
+              padding: EdgeInsets.only(
+                top: index == 0 ? 0 : AppSpacing.md,
+                bottom: AppSpacing.sm,
+              ),
+              child: _DateLabel(
+                title: _dateGroupTitle(bill.createdAt),
+                dayTotal: entry.dayTotal!,
+              ),
+            ),
+          TestKeys.tag(
+            TestKeys.billRow(bill.id ?? bill.billNumber),
+            _BillListRow(
+              bill: bill,
+              waitingToSync:
+                  entry.waitingToSync && cloud.isConfigured && cloud.isSignedIn,
+              onTap: () => _openBillDetail(entry),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   String _dateGroupTitle(DateTime date) {
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final billDate = DateTime(date.year, date.month, date.day);
-    final daysAgo = today.difference(billDate).inDays;
-    if (daysAgo == 0) return 'Today';
-    if (daysAgo == 1) return 'Yesterday';
-    return DateFormat('dd MMM yyyy').format(date);
+    if (DateUtils.isSameDay(now, date)) return context.l10n.today;
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    if (DateUtils.isSameDay(yesterday, date)) return context.l10n.yesterday;
+    return DateFormat.yMMMd(context.l10n.localeName).format(date);
   }
 
   Widget _buildEmpty() {
@@ -628,4 +844,4 @@ class _BillsScreenState extends State<BillsScreen> {
   }
 }
 
-// ── Search bar ────────────────────────────────────────────────────────────────
+enum _BillsMenuAction { settings, help }

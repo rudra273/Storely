@@ -47,11 +47,9 @@ class _ShopProfileSheetState extends State<_ShopProfileSheet> {
     if (!_formKey.currentState!.validate()) return;
     if (_gstScheme != GstScheme.unregistered &&
         _cleanOptional(_gstinCtrl.text) == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Add a GSTIN to mark the shop as GST registered'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.storeGstinRequired)));
       return;
     }
     final current = widget.profile;
@@ -84,8 +82,9 @@ class _ShopProfileSheetState extends State<_ShopProfileSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return _SettingsSheetFrame(
-      title: 'Shop Profile',
+      title: l10n.storeShopProfile,
       child: Form(
         key: _formKey,
         child: Column(
@@ -95,34 +94,34 @@ class _ShopProfileSheetState extends State<_ShopProfileSheet> {
               controller: _nameCtrl,
               autofocus: widget.profile.name.isEmpty,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Shop Name *',
-                prefixIcon: Icon(Icons.storefront_outlined, size: 18),
+              decoration: InputDecoration(
+                labelText: '${l10n.shopName} *',
+                prefixIcon: const Icon(Icons.storefront_outlined, size: 18),
               ),
               validator: (value) =>
-                  value == null || value.trim().isEmpty ? 'Required' : null,
+                  value == null || value.trim().isEmpty ? l10n.required : null,
             ),
             const SizedBox(height: 10),
             TextFormField(
               controller: _phoneCtrl,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                labelText: 'Phone',
-                prefixIcon: Icon(Icons.phone_outlined, size: 18),
+              decoration: InputDecoration(
+                labelText: l10n.bsShopPhone,
+                prefixIcon: const Icon(Icons.phone_outlined, size: 18),
               ),
             ),
             const SizedBox(height: 10),
             TextFormField(
               controller: _emailCtrl,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                prefixIcon: Icon(Icons.email_outlined, size: 18),
+              decoration: InputDecoration(
+                labelText: l10n.bsShopEmail,
+                prefixIcon: const Icon(Icons.email_outlined, size: 18),
               ),
               validator: (value) {
                 final email = value?.trim() ?? '';
                 if (email.isEmpty) return null;
-                return email.contains('@') ? null : 'Invalid email';
+                return email.contains('@') ? null : l10n.storeInvalidEmail;
               },
             ),
             const SizedBox(height: 10),
@@ -146,9 +145,9 @@ class _ShopProfileSheetState extends State<_ShopProfileSheet> {
               minLines: 2,
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Address',
-                prefixIcon: Icon(Icons.location_on_outlined, size: 18),
+              decoration: InputDecoration(
+                labelText: l10n.bsShopAddress,
+                prefixIcon: const Icon(Icons.location_on_outlined, size: 18),
               ),
             ),
             const SizedBox(height: 8),
@@ -159,18 +158,18 @@ class _ShopProfileSheetState extends State<_ShopProfileSheet> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SegmentedButton<String>(
-                      segments: const [
+                      segments: [
                         ButtonSegment(
                           value: GstScheme.regular,
-                          label: Text('Regular'),
+                          label: _OneLine(l10n.storeGstRegular),
                         ),
                         ButtonSegment(
                           value: GstScheme.composition,
-                          label: Text('Composition'),
+                          label: _OneLine(l10n.storeGstComposition),
                         ),
                         ButtonSegment(
                           value: GstScheme.unregistered,
-                          label: Text('Not registered'),
+                          label: _OneLine(l10n.storeGstUnregistered),
                         ),
                       ],
                       selected: {_gstScheme},
@@ -179,9 +178,7 @@ class _ShopProfileSheetState extends State<_ShopProfileSheet> {
                         final scheme = value.first;
                         if (scheme != GstScheme.unregistered && !hasGstin) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Add a GSTIN above first'),
-                            ),
+                            SnackBar(content: Text(l10n.storeGstinFirst)),
                           );
                           return;
                         }
@@ -190,14 +187,9 @@ class _ShopProfileSheetState extends State<_ShopProfileSheet> {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(switch (_gstScheme) {
-                      GstScheme.regular =>
-                        'Bills are TAX INVOICES with CGST/SGST or IGST',
-                      GstScheme.composition =>
-                        'Bills are BILLS OF SUPPLY with no tax. '
-                            'Purchase GST is included in cost',
-                      _ =>
-                        'Bills show no GST. '
-                            'Purchase GST is included in cost',
+                      GstScheme.regular => l10n.storeGstRegularHint,
+                      GstScheme.composition => l10n.storeGstCompositionHint,
+                      _ => l10n.storeGstUnregisteredHint,
                     }, style: AppText.caption),
                   ],
                 );
@@ -211,7 +203,7 @@ class _ShopProfileSheetState extends State<_ShopProfileSheet> {
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                child: const Text('Save Shop'),
+                child: Text(l10n.storeSaveShop),
               ),
               button: true,
             ),
