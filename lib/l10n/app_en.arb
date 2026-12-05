@@ -863,5 +863,13 @@
         "type": "String"
       }
     }
+  },
+  "billPickerStock": "Stock: {qty}",
+  "@billPickerStock": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
   }
 }

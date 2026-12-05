@@ -580,5 +580,6 @@
   "billLineExclusive": "अलग",
   "billLineCustomerPrice": "{customer} की कीमत",
   "billLineRegularPrice": "सामान्य कीमत {price}। इसे इस्तेमाल करने के लिए खाली छोड़ें।",
-  "billApply": "लागू करें"
+  "billApply": "लागू करें",
+  "billPickerStock": "स्टॉक: {qty}"
 }

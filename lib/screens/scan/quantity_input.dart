@@ -70,6 +70,9 @@ class _QuantityInputState extends State<_QuantityInput> {
         filled: false,
         contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 8),
         border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        disabledBorder: InputBorder.none,
       ),
       style: TextStyle(
         fontWeight: FontWeight.w700,

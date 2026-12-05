@@ -1908,4 +1908,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billApply => 'Apply';
+
+  @override
+  String billPickerStock(String qty) {
+    return 'Stock: $qty';
+  }
 }

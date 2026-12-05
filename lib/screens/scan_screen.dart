@@ -37,11 +37,13 @@ part 'scan/bill_draft.dart';
 part 'scan/bill_checkout_sheet.dart';
 part 'scan/quantity_input.dart';
 part 'scan/party_bar.dart';
+part 'scan/item_picker.dart';
 
 enum BillingEntryMode { scan, manual }
 
 class ScanScreen extends StatefulWidget {
-  /// Null opens the mode the shop used last (Scan or Search).
+  /// Whether the item picker starts with the camera (Scan) or the search
+  /// list; null uses the shop's last choice.
   final BillingEntryMode? initialMode;
   final Bill? duplicateFromBill;
   final bool focusSearchOnOpen;
@@ -65,6 +67,9 @@ class _ScanScreenState extends State<ScanScreen> {
   static const _sameCodeHoldWindow = Duration(milliseconds: 1500);
 
   final _productSearchCtrl = TextEditingController();
+
+  /// The bill total typed on an empty bill (an amount-only sale).
+  final _amountCtrl = TextEditingController();
   final List<BillItem> _items = [];
   late final Future<CheckoutScope> _checkoutScope;
   CheckoutCart? _checkoutCart;
@@ -97,6 +102,13 @@ class _ScanScreenState extends State<ScanScreen> {
       ? _partyPrices
       : const {};
   List<Product> _filteredProducts = [];
+
+  /// Every shop item, shown by the picker before anything is typed.
+  List<Product>? _allProducts;
+  double _lowStockThreshold = 5;
+
+  /// The full-screen "Add items" picker is showing instead of the bill.
+  late bool _pickerOpen;
   late BillingEntryMode _entryMode;
   bool _isProcessing = false;
   bool _isSavingBill = false;
@@ -130,6 +142,8 @@ class _ScanScreenState extends State<ScanScreen> {
               (AppSettingsService.instance.billingSearchFirst
                   ? BillingEntryMode.manual
                   : BillingEntryMode.scan);
+    // Billing always opens on the bill page; items are added in the picker.
+    _pickerOpen = false;
     if (widget.duplicateFromBill != null) {
       _items.addAll(widget.duplicateFromBill!.items.map(_copyItemForNewBill));
       _draftReady = true;
@@ -184,6 +198,7 @@ class _ScanScreenState extends State<ScanScreen> {
     _productSearchCtrl.removeListener(_applyProductSearch);
     CloudService.instance.state.removeListener(_onCloudStateChanged);
     _productSearchCtrl.dispose();
+    _amountCtrl.dispose();
     super.dispose();
   }
 
@@ -440,6 +455,11 @@ class _ScanScreenState extends State<ScanScreen> {
             'Restored your unsaved bill (${draft.length} '
             'item${draft.length == 1 ? '' : 's'})',
           ),
+          // An action keeps a snackbar up until tapped; close it by itself
+          // and let it be swiped away.
+          persist: false,
+          duration: const Duration(seconds: 4),
+          dismissDirection: DismissDirection.horizontal,
           action: SnackBarAction(
             label: context.l10n.discard,
             onPressed: () {
@@ -781,6 +801,69 @@ class _ScanScreenState extends State<ScanScreen> {
 
   void _applyProductSearch() => unawaited(_searchProducts());
 
+  Future<void> _loadPickerProducts() async {
+    final revision = ++_productSearchRevision;
+    setState(() {
+      _productSearchFailed = false;
+      _isLoadingProducts = true;
+    });
+    try {
+      final db = DatabaseHelper.instance;
+      final products = await db.listCheckoutProducts(await _checkoutScope);
+      final threshold = await db.getLowStockThreshold();
+      if (!mounted) return;
+      _allProducts = products;
+      _lowStockThreshold = threshold.toDouble();
+      if (revision != _productSearchRevision) return;
+      setState(() => _isLoadingProducts = false);
+    } catch (error, stack) {
+      AppLog.error('Load checkout products', error, stack);
+      if (!mounted || revision != _productSearchRevision) return;
+      setState(() {
+        _isLoadingProducts = false;
+        _productSearchFailed = true;
+      });
+    }
+  }
+
+  void _openPicker({bool? scan}) {
+    if (_pendingCheckoutBlocksEdit()) return;
+    setState(() {
+      _pickerOpen = true;
+      if (scan != null) {
+        _entryMode = scan ? BillingEntryMode.scan : BillingEntryMode.manual;
+      }
+      _showAddedStatus = false;
+    });
+    unawaited(_loadPickerProducts());
+  }
+
+  void _closePicker() {
+    FocusScope.of(context).unfocus();
+    _scanCooldownTimer?.cancel();
+    _productSearchCtrl.clear();
+    setState(() {
+      _pickerOpen = false;
+      _isProcessing = false;
+      _showAddedStatus = false;
+    });
+  }
+
+  void _togglePickerScan() {
+    final scan = _entryMode != BillingEntryMode.scan;
+    if (scan) FocusScope.of(context).unfocus();
+    setState(() {
+      _entryMode = scan ? BillingEntryMode.scan : BillingEntryMode.manual;
+      _showAddedStatus = false;
+    });
+    AppSettingsService.instance.setBillingSearchFirst(!scan);
+  }
+
+  /// What the picker lists: every item, or the matches for the query.
+  List<Product> get _pickerProducts => _productSearchCtrl.text.trim().isEmpty
+      ? (_allProducts ?? const [])
+      : _filteredProducts;
+
   Future<void> _searchProducts() async {
     final search = _productSearchCtrl.text.trim();
     final revision = ++_productSearchRevision;
@@ -789,7 +872,12 @@ class _ScanScreenState extends State<ScanScreen> {
       _isLoadingProducts = search.isNotEmpty;
       _filteredProducts = const [];
     });
-    if (search.isEmpty) return;
+    if (search.isEmpty) {
+      if (_pickerOpen && _allProducts == null) {
+        unawaited(_loadPickerProducts());
+      }
+      return;
+    }
     try {
       final scope = await _checkoutScope;
       final products = await DatabaseHelper.instance.searchCheckoutProducts(
@@ -1025,6 +1113,7 @@ class _ScanScreenState extends State<ScanScreen> {
       _addBillItem(item);
       if (barcode != null) _productSearchCtrl.clear();
       await _flushCart();
+      if (mounted && _pickerOpen) await _loadPickerProducts();
       if (mounted && _productSearchCtrl.text.isNotEmpty) _applyProductSearch();
     } catch (error, stack) {
       AppLog.error('Quick bill item', error, stack);
@@ -1117,6 +1206,8 @@ class _ScanScreenState extends State<ScanScreen> {
   /// Selling past the recorded stock is allowed (counts often lag the
   /// shelf); this only warns, and stock goes negative.
   void _showStockLimitMessage(String productName, double available) {
+    // The picker shows stock on every row, so it needs no warning.
+    if (_pickerOpen) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -1449,8 +1540,9 @@ class _ScanScreenState extends State<ScanScreen> {
         'step': 'checkout',
       });
       if (!mounted) return;
-      final completed =
-          await showModalBottomSheet<
+      var addItemsAfter = false;
+      final completed = await Navigator.of(context)
+          .push<
             ({
               _BillDraft draft,
               int id,
@@ -1459,66 +1551,64 @@ class _ScanScreenState extends State<ScanScreen> {
               bool startNew,
             })
           >(
-            context: context,
-            isScrollControlled: true,
-            enableDrag: false,
-            isDismissible: false,
-            useSafeArea: true,
-            backgroundColor: AppColors.surfaceOf(context),
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            builder: (_) => _BillCheckoutSheet(
-              items: cartItems,
-              initialState: _checkoutState,
-              onRawChanged: (raw) => _persistCheckoutState({
-                ..._checkoutState,
-                'version': 1,
-                'step': 'checkout',
-                'source_bill_uuid':
-                    _checkoutState['source_bill_uuid'] ??
-                    _effectiveDuplicateFromBill?.uuid,
-                'raw': raw,
-                'reviewed_items': HeldBill.encodeItems(cartItems),
-                'reviewed_context': baseline.toLocalMap(),
-              }),
-              onSave: save,
-              onReview: () async {
-                final next = await DatabaseHelper.instance
-                    .captureSettingsEditBaseline();
-                if (next.shopId != baseline.shopId ||
-                    await DatabaseHelper.instance.getCloudSyncState(
-                          'preference_owner',
-                        ) !=
-                        owner) {
-                  throw StateError(
-                    'Return to the original shop and account before reviewing.',
-                  );
-                }
-                final nextShop = await DatabaseHelper.instance.getShopProfile();
-                final nextSettings = await DatabaseHelper.instance
-                    .getBillSettings();
-                baseline = next;
-                shop = nextShop;
-                settings = nextSettings;
-                await _persistCheckoutState({
+            MaterialPageRoute(
+              builder: (_) => _BillCheckoutSheet(
+                onAddItems: () {
+                  addItemsAfter = true;
+                  Navigator.of(context).pop();
+                },
+                items: cartItems,
+                initialState: _checkoutState,
+                onRawChanged: (raw) => _persistCheckoutState({
                   ..._checkoutState,
-                  'pending': null,
-                });
-                frozenBill = null;
-                frozenItems = null;
-                frozenTotals = null;
-                attemptId = const Uuid().v4();
-              },
-              totalsFor: totalsFor,
-              defaultTaxMode: settings.defaultTaxMode,
-              defaultRoundOffMode: settings.roundOffMode,
-              defaultRoundOffIncrement: settings.roundOffIncrement,
-              maxFixedDiscount: maxFixedDiscount,
-              canBackdate:
-                  DatabaseHelper.instance.isAdminMutationAllowed == null ||
-                  DatabaseHelper.instance.isAdminMutationAllowed!(),
-              initialBill: _effectiveDuplicateFromBill,
+                  'version': 1,
+                  'step': 'checkout',
+                  'source_bill_uuid':
+                      _checkoutState['source_bill_uuid'] ??
+                      _effectiveDuplicateFromBill?.uuid,
+                  'raw': raw,
+                  'reviewed_items': HeldBill.encodeItems(cartItems),
+                  'reviewed_context': baseline.toLocalMap(),
+                }),
+                onSave: save,
+                onReview: () async {
+                  final next = await DatabaseHelper.instance
+                      .captureSettingsEditBaseline();
+                  if (next.shopId != baseline.shopId ||
+                      await DatabaseHelper.instance.getCloudSyncState(
+                            'preference_owner',
+                          ) !=
+                          owner) {
+                    throw StateError(
+                      'Return to the original shop and account before reviewing.',
+                    );
+                  }
+                  final nextShop = await DatabaseHelper.instance
+                      .getShopProfile();
+                  final nextSettings = await DatabaseHelper.instance
+                      .getBillSettings();
+                  baseline = next;
+                  shop = nextShop;
+                  settings = nextSettings;
+                  await _persistCheckoutState({
+                    ..._checkoutState,
+                    'pending': null,
+                  });
+                  frozenBill = null;
+                  frozenItems = null;
+                  frozenTotals = null;
+                  attemptId = const Uuid().v4();
+                },
+                totalsFor: totalsFor,
+                defaultTaxMode: settings.defaultTaxMode,
+                defaultRoundOffMode: settings.roundOffMode,
+                defaultRoundOffIncrement: settings.roundOffIncrement,
+                maxFixedDiscount: maxFixedDiscount,
+                canBackdate:
+                    DatabaseHelper.instance.isAdminMutationAllowed == null ||
+                    DatabaseHelper.instance.isAdminMutationAllowed!(),
+                initialBill: _effectiveDuplicateFromBill,
+              ),
             ),
           );
       if (completed == null) {
@@ -1530,6 +1620,7 @@ class _ScanScreenState extends State<ScanScreen> {
             'step': 'items',
           });
         }
+        if (mounted && addItemsAfter) _openPicker(scan: false);
         return;
       }
       if (!mounted) return;
@@ -1716,50 +1807,6 @@ class _ScanScreenState extends State<ScanScreen> {
     return digits.padLeft(2, '0').substring(0, 2);
   }
 
-  Widget _buildModeSelector() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: SegmentedButton<BillingEntryMode>(
-        segments: [
-          ButtonSegment(
-            value: BillingEntryMode.scan,
-            icon: Icon(Icons.qr_code_scanner_rounded),
-            label: Text(context.l10n.navScan),
-          ),
-          ButtonSegment(
-            value: BillingEntryMode.manual,
-            icon: Icon(Icons.search_rounded),
-            label: Text(context.l10n.search),
-          ),
-        ],
-        selected: {_entryMode},
-        style: SegmentedButton.styleFrom(
-          backgroundColor: AppColors.isDark(context)
-              ? AppColors.darkSurfaceRaised
-              : AppColors.navyLight,
-          selectedBackgroundColor: AppColors.amber,
-          foregroundColor: Colors.white,
-          selectedForegroundColor: Colors.white,
-        ),
-        onSelectionChanged: (selection) {
-          setState(() {
-            _entryMode = selection.first;
-            _showAddedStatus = false;
-          });
-          AppSettingsService.instance.setBillingSearchFirst(
-            selection.first == BillingEntryMode.manual,
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildEntryPanel(double height) {
-    return _entryMode == BillingEntryMode.scan
-        ? _buildScanPanel(height)
-        : _buildManualPanel(height);
-  }
-
   Widget _buildScanPanel(double height) {
     return Container(
       height: height,
@@ -1782,10 +1829,7 @@ class _ScanScreenState extends State<ScanScreen> {
                   ? 'Camera permission is off. Allow it in Settings, or add '
                         'items by search.'
                   : 'Camera is not available. Add items by search.',
-              onUseSearch: () {
-                setState(() => _entryMode = BillingEntryMode.manual);
-                AppSettingsService.instance.setBillingSearchFirst(true);
-              },
+              onUseSearch: _togglePickerScan,
             ),
           ),
           Center(
@@ -1831,113 +1875,11 @@ class _ScanScreenState extends State<ScanScreen> {
     );
   }
 
-  Widget _buildManualPanel(double height) {
-    final query = _productSearchCtrl.text.trim();
-    final l10n = context.l10n;
-    final cartByProduct = {
-      for (var index = 0; index < _items.length; index++)
-        ?_items[index].productId: index,
-    };
-    return SizedBox(
-      height: height,
-      child: AppCard(
-        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: TextField(
-                key: const ValueKey('checkout-product-search'),
-                controller: _productSearchCtrl,
-                autofocus: widget.focusSearchOnOpen,
-                onSubmitted: _submitExactCode,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  labelText: l10n.searchProducts,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: checkoutBarcodeCandidate(query) == null
-                      ? null
-                      : IconButton(
-                          key: const ValueKey('checkout-use-exact-code'),
-                          tooltip: l10n.billUseExactCode,
-                          onPressed: _isProcessing || _recoveringCode
-                              ? null
-                              : () => _submitExactCode(query, exactOnly: true),
-                          icon: const Icon(Icons.qr_code_scanner_rounded),
-                        ),
-                ),
-              ),
-            ),
-            if (query.isEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.sm),
-                  child: Text(l10n.searchBillItemHint, style: AppText.caption),
-                ),
-              )
-            else ...[
-              if (_canAddCustomLines)
-                SliverToBoxAdapter(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton.icon(
-                      key: const ValueKey('checkout-quick-item'),
-                      onPressed: () => _openQuickBillItem(query: query),
-                      icon: const Icon(Icons.add_rounded),
-                      label: Text(l10n.billAddItemQuery(query)),
-                    ),
-                  ),
-                ),
-              if (_isLoadingProducts)
-                const SliverToBoxAdapter(child: LinearProgressIndicator())
-              else if (_filteredProducts.isEmpty)
-                SliverToBoxAdapter(
-                  child: _ManualEmptyState(
-                    icon: Icons.search_off_rounded,
-                    message: _productSearchFailed
-                        ? l10n.billSearchFailed
-                        : l10n.noMatchingProducts,
-                  ),
-                )
-              else
-                SliverList.separated(
-                  itemCount: _filteredProducts.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.sm),
-                  itemBuilder: (_, index) {
-                    final product = _filteredProducts[index];
-                    final cartIndex = cartByProduct[product.id];
-                    return _ManualProductTile(
-                      product: product,
-                      onAdd: () => _addProductToBill(product),
-                      item: cartIndex == null ? null : _items[cartIndex],
-                      onAdjust: cartIndex == null
-                          ? null
-                          : (delta) => _updateQty(cartIndex, delta),
-                      onQuantity: cartIndex == null
-                          ? null
-                          : (value) => _setQty(cartIndex, value),
-                      enabled: _checkoutState['pending'] == null,
-                    );
-                  },
-                ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildInvoiceSummary() {
     final l10n = context.l10n;
     final date = _billDate;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xs,
-        AppSpacing.lg,
-        0,
-      ),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.sm, 0),
       child: Row(
         children: [
           Expanded(
@@ -1952,14 +1894,16 @@ class _ScanScreenState extends State<ScanScreen> {
                   ).format(date),
               ].join(' · '),
               key: const ValueKey('checkout-invoice-preview'),
-              style: AppText.caption.copyWith(color: Colors.white),
+              style: AppText.caption.copyWith(
+                color: AppColors.inkMutedOf(context),
+              ),
             ),
           ),
           if (_canAddCustomLines)
             TextButton(
               key: const ValueKey('checkout-invoice-date-edit'),
               onPressed: _editBillDate,
-              style: TextButton.styleFrom(foregroundColor: Colors.white),
+              style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
               child: Text(l10n.billEdit),
             ),
         ],
@@ -1969,12 +1913,14 @@ class _ScanScreenState extends State<ScanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppColors.isDark(context);
-    final headerSurface = isDark ? AppColors.darkBg : AppColors.navy;
     return PopScope(
-      canPop: _items.isEmpty,
+      canPop: !_pickerOpen && _items.isEmpty,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
+        if (_pickerOpen) {
+          _closePicker();
+          return;
+        }
         final action = await _confirmExit();
         if (action == null || !context.mounted) return;
         try {
@@ -2004,184 +1950,172 @@ class _ScanScreenState extends State<ScanScreen> {
           ).showSnackBar(SnackBar(content: Text(error.toString())));
         }
       },
-      child: Scaffold(
-        backgroundColor: headerSurface,
-        appBar: AppBar(
-          title: Text(
-            _effectiveDuplicateFromBill != null
-                ? context.l10n.duplicateBill
-                : context.l10n.createBillInvoice,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+      child: _pickerOpen ? _buildPicker() : _buildBillPage(),
+    );
+  }
+
+  Widget _buildPicker() {
+    return _ItemPickerView(
+      searchCtrl: _productSearchCtrl,
+      products: _pickerProducts,
+      loading: _isLoadingProducts,
+      failed: _productSearchFailed,
+      items: _items,
+      subtotal: _subtotal,
+      canAddCustomLines: _canAddCustomLines,
+      enabled: _checkoutState['pending'] == null,
+      busy: _isProcessing || _recoveringCode,
+      scanOpen: _entryMode == BillingEntryMode.scan,
+      lowStockThreshold: _lowStockThreshold,
+      scanner: _buildScanPanel(220),
+      onBack: _closePicker,
+      onToggleScan: _togglePickerScan,
+      onSubmit: _submitExactCode,
+      onQuickAdd: (query) => _openQuickBillItem(query: query),
+      onAdd: _addProductToBill,
+      onAdjust: _updateQty,
+      onQuantity: _setQty,
+      onEditLine: _showLineControlsSheet,
+      onDone: _closePicker,
+    );
+  }
+
+  Widget _buildBillPage() {
+    final isDark = AppColors.isDark(context);
+    return Scaffold(
+      backgroundColor: AppColors.bgOf(context),
+      appBar: AppBar(
+        backgroundColor: AppColors.surfaceOf(context),
+        foregroundColor: AppColors.inkOf(context),
+        systemOverlayStyle: isDark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        titleTextStyle: AppText.title.copyWith(color: AppColors.inkOf(context)),
+        title: Text(
+          _effectiveDuplicateFromBill != null
+              ? context.l10n.duplicateBill
+              : context.l10n.createBillInvoice,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          AppInfoAction(
+            title: 'Billing Help',
+            intro:
+                'Build the bill first, then complete checkout with customer and payment details.',
+            sections: [
+              AppInfoSection(
+                title: context.l10n.addItems,
+                points: [
+                  'Scan mode reads Storely product labels and barcode values.',
+                  context.l10n.billItemSearchHelp,
+                  'Use quantity controls on each bill row before completing the bill.',
+                ],
+              ),
+              AppInfoSection(
+                title: context.l10n.completeBill,
+                points: [
+                  'Before Generate Bill, this screen is your editable draft.',
+                  'Complete Bill opens checkout for customer, discount, and payment details.',
+                  'Saved bills keep price, GST, and profit snapshots from the moment of billing.',
+                  'For corrections after saving, cancel the old bill and duplicate it as a new bill.',
+                  'Selling more than the recorded stock shows a warning; stock then goes negative.',
+                ],
+              ),
+            ],
           ),
-          backgroundColor: headerSurface,
-          foregroundColor: Colors.white,
-          actions: [
-            AppInfoAction(
-              title: 'Billing Help',
-              intro:
-                  'Build the bill first, then complete checkout with customer and payment details.',
-              sections: [
-                AppInfoSection(
-                  title: context.l10n.addItems,
-                  points: [
-                    'Scan mode reads Storely product labels and barcode values.',
-                    context.l10n.billItemSearchHelp,
-                    'Use quantity controls on each bill row before completing the bill.',
-                  ],
+          if (_heldCount > 0 || _canUseCloudHandoff)
+            IconButton(
+              key: const ValueKey('checkout-held-list'),
+              tooltip: _heldCount + _cloudHandoffCount > 0
+                  ? context.l10n.heldCount(_heldCount + _cloudHandoffCount)
+                  : context.l10n.heldBills,
+              onPressed: _openHeldBills,
+              icon: Badge(
+                isLabelVisible: _heldCount + _cloudHandoffCount > 0,
+                label: Text('${_heldCount + _cloudHandoffCount}'),
+                backgroundColor: AppColors.amber,
+                child: const Icon(Icons.inventory_2_outlined),
+              ),
+            ),
+          if (_items.isNotEmpty)
+            PopupMenuButton<String>(
+              key: const ValueKey('checkout-more-menu'),
+              onSelected: (value) {
+                if (value == 'hold') unawaited(_holdCart());
+                if (value == 'clear') _clearWithUndo();
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  key: const ValueKey('checkout-hold'),
+                  value: 'hold',
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.pause_circle_outline_rounded),
+                    title: Text(context.l10n.holdBill),
+                  ),
                 ),
-                AppInfoSection(
-                  title: context.l10n.completeBill,
-                  points: [
-                    'Before Generate Bill, this screen is your editable draft.',
-                    'Complete Bill opens checkout for customer, discount, and payment details.',
-                    'Saved bills keep price, GST, and profit snapshots from the moment of billing.',
-                    'For corrections after saving, cancel the old bill and duplicate it as a new bill.',
-                    'Selling more than the recorded stock shows a warning; stock then goes negative.',
-                  ],
+                PopupMenuItem(
+                  key: const ValueKey('checkout-clear'),
+                  value: 'clear',
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.clear_all_rounded),
+                    title: Text(context.l10n.clear),
+                  ),
                 ),
               ],
             ),
-            if (_heldCount > 0 || _canUseCloudHandoff)
-              TextButton.icon(
-                key: const ValueKey('checkout-held-list'),
-                onPressed: _openHeldBills,
-                icon: const Icon(
-                  Icons.inventory_rounded,
-                  color: AppColors.amber,
+        ],
+      ),
+      body: Column(
+        children: [
+          Material(
+            color: AppColors.surfaceOf(context),
+            child: Column(
+              children: [
+                _buildInvoiceSummary(),
+                _PartyBar(
+                  name: _partyFields['name']?.toString() ?? '',
+                  phone: _partyFields['phone']?.toString() ?? '',
+                  onTap: _pickParty,
                 ),
-                label: Text(
-                  _heldCount + _cloudHandoffCount > 0
-                      ? context.l10n.heldCount(_heldCount + _cloudHandoffCount)
-                      : context.l10n.heldBills,
-                  style: const TextStyle(color: AppColors.amber),
-                ),
-              ),
-            if (_items.isNotEmpty)
-              IconButton(
-                key: const ValueKey('checkout-hold'),
-                tooltip: context.l10n.holdBill,
-                onPressed: _holdCart,
-                icon: const Icon(
-                  Icons.pause_circle_outline_rounded,
-                  color: AppColors.amber,
-                ),
-              ),
-            if (_items.isNotEmpty)
-              TextButton(
-                onPressed: _clearWithUndo,
-                child: Text(
-                  context.l10n.clear,
-                  style: TextStyle(color: AppColors.amber),
-                ),
-              ),
-          ],
-        ),
-        body: Column(
-          children: [
-            _buildInvoiceSummary(),
-            _PartyBar(
-              name: _partyFields['name']?.toString() ?? '',
-              phone: _partyFields['phone']?.toString() ?? '',
-              onTap: _pickParty,
-            ),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final keyboardOpen =
-                      MediaQuery.viewInsetsOf(context).bottom > 0;
-                  final resultHeight = keyboardOpen
-                      ? constraints.maxHeight - 72
-                      : constraints.maxHeight * 0.58;
-                  final searching = _productSearchCtrl.text.trim().isNotEmpty;
-                  final panelHeight = resultHeight
-                      .clamp(
-                        0.0,
-                        _entryMode == BillingEntryMode.manual && !searching
-                            ? 108.0
-                            : 320.0,
-                      )
-                      .toDouble();
-
-                  return Column(
-                    children: [
-                      const SizedBox(height: AppSpacing.sm),
-                      _buildModeSelector(),
-                      _buildEntryPanel(panelHeight),
-                      const SizedBox(height: AppSpacing.sm),
-                      Expanded(child: _buildBillItemsPanel()),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-        // ── Bottom Total + Complete Button ──
-        bottomNavigationBar: _items.isNotEmpty
-            ? Container(
-                color: AppColors.bgOf(context),
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.sm,
-                  AppSpacing.lg,
-                  AppSpacing.sm,
-                ),
-                child: SafeArea(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xl,
-                      vertical: AppSpacing.md,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.isDark(context)
-                          ? AppColors.darkSurfaceRaised
-                          : AppColors.navy,
-                      borderRadius: AppRadius.lgRadius,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${context.l10n.billFooterItemCount(_items.length)} · ${rupees(_subtotal)}',
-                            style: AppText.subtitle.copyWith(
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        TestKeys.tag(
-                          TestKeys.scanBillBtn,
-                          FilledButton.icon(
-                            onPressed: _openBillSheet,
-                            icon: const Icon(Icons.receipt_long_rounded),
-                            label: Text(
-                              _checkoutState['pending'] != null
-                                  ? 'Recover pending checkout'
-                                  : context.l10n.bill,
-                              style: TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.amber,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 14,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                          ),
-                          button: true,
-                        ),
-                      ],
-                    ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                  ),
+                  child: _BillSearchField(
+                    onSearch: () => _openPicker(scan: false),
+                    onScan: () => _openPicker(scan: true),
                   ),
                 ),
-              )
-            : null,
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Expanded(child: _buildBillItemsPanel()),
+        ],
       ),
+      // ── Bottom Total + Complete Button ──
+      bottomNavigationBar: _items.isEmpty
+          ? (_canAddCustomLines
+                ? _AmountBar(
+                    controller: _amountCtrl,
+                    billLabel: context.l10n.bill,
+                    onBill: _billTypedAmount,
+                  )
+                : null)
+          : _PickerFooter(
+              summary:
+                  '${context.l10n.billFooterItemCount(_items.length)} · ${rupees(_subtotal)}',
+              billLabel: _checkoutState['pending'] != null
+                  ? 'Recover pending checkout'
+                  : context.l10n.bill,
+              onBill: _openBillSheet,
+            ),
     );
   }
 
@@ -2225,6 +2159,11 @@ class _ScanScreenState extends State<ScanScreen> {
           content: Text(
             'Cleared ${removed.length} item${removed.length == 1 ? '' : 's'}',
           ),
+          // An action keeps a snackbar up until tapped; close it by itself
+          // and let it be swiped away.
+          persist: false,
+          duration: const Duration(seconds: 4),
+          dismissDirection: DismissDirection.horizontal,
           action: SnackBarAction(
             label: context.l10n.undo,
             onPressed: () {
@@ -2337,189 +2276,163 @@ class _ScanScreenState extends State<ScanScreen> {
     return parts.isEmpty ? null : parts.join(' · ');
   }
 
-  Widget _buildBillItemsPanel() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppRadius.lg),
-        ),
+  /// Bills the amount typed on an empty bill as one "Sale" line, tax
+  /// included at the shop's default GST, then opens checkout.
+  Future<void> _billTypedAmount() async {
+    final amount = double.tryParse(_amountCtrl.text.trim());
+    if (amount == null ||
+        !amount.isFinite ||
+        amount <= 0 ||
+        amount > 999999999 ||
+        !_canAddCustomLines ||
+        _items.isNotEmpty ||
+        _pendingCheckoutBlocksEdit()) {
+      return;
+    }
+    final l10n = context.l10n;
+    final pricing = await DatabaseHelper.instance.getGlobalPricingSettings();
+    if (!mounted || _items.isNotEmpty) return;
+    FocusScope.of(context).unfocus();
+    _addBillItem(
+      BillItem(
+        uuid: const Uuid().v4(),
+        productName: l10n.billSaleDescription,
+        sellingPriceSnapshot: double.parse(amount.toStringAsFixed(2)),
+        costSnapshot: 0,
+        purchasePriceSnapshot: 0,
+        gstPercentSnapshot: pricing.gstRegistered
+            ? pricing.defaultGstPercent
+            : 0,
+        taxMode: Bill.taxModeInclusive,
       ),
-      child: _items.isEmpty
-          ? Center(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(context.l10n.noItemsYet, style: AppText.body),
-                    if (_canAddCustomLines)
-                      TextButton.icon(
-                        key: const ValueKey('checkout-amount'),
-                        onPressed: () => _openQuickBillItem(amountOnly: true),
-                        icon: const Icon(Icons.payments_outlined),
-                        label: Text(context.l10n.enterBillAmount),
-                      ),
-                  ],
+    );
+    _amountCtrl.clear();
+    await _openBillSheet();
+  }
+
+  void _removeLine(BillItem item) {
+    if (_pendingCheckoutBlocksEdit()) return;
+    final index = _items.indexOf(item);
+    if (index < 0) return;
+    setState(() => _items.removeAt(index));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Removed ${item.productName}'),
+          // An action keeps a snackbar up until tapped; close it by itself
+          // and let it be swiped away.
+          persist: false,
+          duration: const Duration(seconds: 4),
+          dismissDirection: DismissDirection.horizontal,
+          action: SnackBarAction(
+            label: context.l10n.undo,
+            onPressed: () {
+              if (!mounted || _items.contains(item)) return;
+              setState(
+                () => _items.insert(index.clamp(0, _items.length), item),
+              );
+            },
+          ),
+        ),
+      );
+  }
+
+  Widget _buildBillItemsPanel() {
+    final l10n = context.l10n;
+    if (_items.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.shopping_basket_outlined,
+                size: 40,
+                color: AppColors.inkFaintOf(context),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                l10n.noItemsYet,
+                style: AppText.body.copyWith(
+                  color: AppColors.inkMutedOf(context),
                 ),
               ),
-            )
-          : Column(
+            ],
+          ),
+        ),
+      );
+    }
+    final enabled = _checkoutState['pending'] == null;
+    return Material(
+      color: AppColors.surfaceOf(context),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.xs,
+              AppSpacing.xs,
+              0,
+            ),
+            child: Row(
               children: [
-                if (_canUseCloudHandoff)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: OutlinedButton.icon(
-                        key: const ValueKey('checkout-send-handoff'),
-                        onPressed: _isSendingHandoff ? null : _sendDraftHandoff,
-                        icon: _isSendingHandoff
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.devices_rounded, size: 18),
-                        label: const Text('Send to another device'),
-                      ),
+                Expanded(
+                  child: Text(
+                    l10n.billCheckoutItems(_items.length),
+                    style: AppText.label.copyWith(
+                      color: AppColors.inkMutedOf(context),
                     ),
                   ),
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-                    itemCount: _items.length,
-                    itemBuilder: (_, i) {
-                      final item = _items[i];
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceOf(context),
-                          borderRadius: AppRadius.mdRadius,
-                          border: Border.all(
-                            color: AppColors.borderOf(context),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.productName,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    item.priceLabel,
-                                    style: TextStyle(
-                                      color: AppColors.inkMutedOf(context),
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                  if (_lineControlsBadge(item)
-                                      case final badge?)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 2),
-                                      child: Text(
-                                        badge,
-                                        style: TextStyle(
-                                          color: AppColors.amber,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  if (item.draftQuantityInput != null ||
-                                      saleQuantityThousandths(
-                                            item.quantity.toString(),
-                                          ) ==
-                                          null)
-                                    Text(
-                                      saleQuantityGuidance,
-                                      style: TextStyle(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.error,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            // Qty controls
-                            Container(
-                              decoration: BoxDecoration(
-                                color: AppColors.softBgOf(context),
-                                borderRadius: AppRadius.smRadius,
-                              ),
-                              child: Row(
-                                children: [
-                                  IconButton(
-                                    onPressed: () => _updateQty(i, -1),
-                                    icon: const Icon(Icons.remove, size: 18),
-                                    constraints: const BoxConstraints(
-                                      minWidth: 48,
-                                      minHeight: 48,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: 44,
-                                    child: _QuantityInput(
-                                      key: ObjectKey(item),
-                                      quantity: item.quantity,
-                                      invalidInput: item.draftQuantityInput,
-                                      enabled:
-                                          _checkoutState['pending'] == null,
-                                      onChanged: (quantity) =>
-                                          _setQty(i, quantity),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    onPressed: () => _updateQty(i, 1),
-                                    icon: const Icon(Icons.add, size: 18),
-                                    constraints: const BoxConstraints(
-                                      minWidth: 48,
-                                      minHeight: 48,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              key: ValueKey('cart-item-edit-$i'),
-                              tooltip: context.l10n.billEdit,
-                              onPressed: _checkoutState['pending'] == null
-                                  ? () => _showLineControlsSheet(i)
-                                  : null,
-                              icon: const Icon(Icons.tune_rounded, size: 18),
-                              constraints: const BoxConstraints(
-                                minWidth: 36,
-                                minHeight: 36,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            // Subtotal
-                            Text(
-                              rupees(item.subtotal),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 15,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
                 ),
+                if (_canUseCloudHandoff)
+                  IconButton(
+                    key: const ValueKey('checkout-send-handoff'),
+                    tooltip: 'Send to another device',
+                    onPressed: _isSendingHandoff ? null : _sendDraftHandoff,
+                    icon: _isSendingHandoff
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.devices_rounded, size: 20),
+                  ),
               ],
             ),
+          ),
+          Divider(height: 1, color: AppColors.borderOf(context)),
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+              itemCount: _items.length,
+              separatorBuilder: (_, _) =>
+                  Divider(height: 1, color: AppColors.borderOf(context)),
+              itemBuilder: (_, i) {
+                final item = _items[i];
+                return _BillLineRow(
+                  index: i,
+                  item: item,
+                  badge: _lineControlsBadge(item),
+                  enabled: enabled,
+                  onEdit: () => _showLineControlsSheet(i),
+                  onRemove: () => _removeLine(item),
+                  onAdjust: (delta) {
+                    final next = adjustSaleQuantity(item.quantity, delta);
+                    if (delta < 0 && next != null && next <= 0) {
+                      _removeLine(item);
+                    } else {
+                      _updateQty(i, delta);
+                    }
+                  },
+                  onQuantity: (value) => _setQty(i, value),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

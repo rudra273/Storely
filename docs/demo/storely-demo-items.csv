@@ -1,0 +1,21 @@
+product_name,product_code,barcode,category,unit,quantity,purchase_price,selling_price,gst_percent,hsn_code,reorder_level
+Aashirvaad Atta 5 kg,DEMO-001,8900000000101,Grocery,pkt,30,210,245,5,1101,5
+Basmati Rice 1 kg,DEMO-002,8900000000102,Grocery,kg,40,85,110,5,1006,8
+Toor Dal 1 kg,DEMO-003,8900000000103,Grocery,kg,25,120,145,5,0713,5
+Sugar 1 kg,DEMO-004,8900000000104,Grocery,kg,50,38,46,5,1701,10
+Rock Salt 1 kg,DEMO-005,8900000000105,Grocery,pkt,35,18,25,0,2501,5
+Sunflower Oil 1 L,DEMO-006,8900000000106,Grocery,btl,20,125,150,5,1512,4
+Tea Powder 250 g,DEMO-007,8900000000107,Beverages,pkt,24,95,120,5,0902,5
+Instant Coffee 50 g,DEMO-008,8900000000108,Beverages,jar,15,130,165,18,2101,3
+Glucose Biscuits,DEMO-009,8900000000109,Snacks,pcs,60,8,10,18,1905,12
+Potato Chips 52 g,DEMO-010,8900000000110,Snacks,pcs,48,15,20,12,2005,10
+Instant Noodles,DEMO-011,8900000000111,Snacks,pcs,72,11,14,12,1902,15
+Dark Chocolate 40 g,DEMO-012,8900000000112,Snacks,pcs,30,32,40,18,1806,6
+Bath Soap 100 g,DEMO-013,8900000000113,Personal Care,pcs,45,28,35,18,3401,8
+Shampoo 180 ml,DEMO-014,8900000000114,Personal Care,btl,18,140,175,18,3305,4
+Toothpaste 150 g,DEMO-015,8900000000115,Personal Care,pcs,26,78,95,18,3306,5
+Detergent Powder 1 kg,DEMO-016,8900000000116,Home Care,pkt,22,95,120,18,3402,5
+Dishwash Bar,DEMO-017,8900000000117,Home Care,pcs,40,8,10,18,3402,8
+Floor Cleaner 1 L,DEMO-018,8900000000118,Home Care,btl,12,150,185,18,3402,3
+Milk 500 ml,DEMO-019,8900000000119,Dairy,pkt,3,26,30,0,0401,10
+Butter 100 g,DEMO-020,8900000000120,Dairy,pcs,0,52,60,12,0405,4

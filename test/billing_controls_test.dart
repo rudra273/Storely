@@ -451,7 +451,7 @@ void main() {
           find.byKey(const ValueKey('line-controls-apply')),
         );
         await _settle(tester);
-        expect(find.text('10% off'), findsOneWidget);
+        expect(find.textContaining('10% off'), findsOneWidget);
 
         // Open checkout sheet
         await tester.tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));

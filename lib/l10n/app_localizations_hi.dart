@@ -1908,4 +1908,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get billApply => 'लागू करें';
+
+  @override
+  String billPickerStock(String qty) {
+    return 'स्टॉक: $qty';
+  }
 }

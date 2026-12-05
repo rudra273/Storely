@@ -1,0 +1,680 @@
+part of '../scan_screen.dart';
+
+/// Full-screen "Add items" picker: one list where each row's ADD turns into
+/// a quantity stepper, so the list itself is the cart. A sticky footer shows
+/// the running total and finishes the bill.
+class _ItemPickerView extends StatelessWidget {
+  final TextEditingController searchCtrl;
+  final List<Product> products;
+  final bool loading;
+  final bool failed;
+  final List<BillItem> items;
+  final double subtotal;
+  final bool canAddCustomLines;
+  final bool enabled;
+  final bool busy;
+  final bool scanOpen;
+  final num lowStockThreshold;
+  final Widget scanner;
+  final VoidCallback onBack;
+  final VoidCallback onToggleScan;
+  final ValueChanged<String> onSubmit;
+  final ValueChanged<String> onQuickAdd;
+  final ValueChanged<Product> onAdd;
+  final void Function(int index, int delta) onAdjust;
+  final void Function(int index, String value) onQuantity;
+  final ValueChanged<int> onEditLine;
+  final VoidCallback onDone;
+
+  const _ItemPickerView({
+    required this.searchCtrl,
+    required this.products,
+    required this.loading,
+    required this.failed,
+    required this.items,
+    required this.subtotal,
+    required this.canAddCustomLines,
+    required this.enabled,
+    required this.busy,
+    required this.scanOpen,
+    required this.lowStockThreshold,
+    required this.scanner,
+    required this.onBack,
+    required this.onToggleScan,
+    required this.onSubmit,
+    required this.onQuickAdd,
+    required this.onAdd,
+    required this.onAdjust,
+    required this.onQuantity,
+    required this.onEditLine,
+    required this.onDone,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final query = searchCtrl.text.trim();
+    final cartByProduct = {
+      for (var index = 0; index < items.length; index++)
+        ?items[index].productId: index,
+    };
+    return Scaffold(
+      backgroundColor: AppColors.surfaceOf(context),
+      appBar: AppBar(
+        backgroundColor: AppColors.surfaceOf(context),
+        foregroundColor: AppColors.inkOf(context),
+        systemOverlayStyle: AppColors.isDark(context)
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        titleSpacing: 0,
+        leading: IconButton(
+          key: const ValueKey('checkout-picker-back'),
+          tooltip: l10n.billBack,
+          onPressed: onBack,
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
+        title: TextField(
+          key: const ValueKey('checkout-product-search'),
+          controller: searchCtrl,
+          autofocus: !scanOpen,
+          onSubmitted: onSubmit,
+          textInputAction: TextInputAction.search,
+          style: AppText.body.copyWith(color: AppColors.inkOf(context)),
+          decoration: InputDecoration(
+            hintText: l10n.searchBillItemHint,
+            prefixIcon: const Icon(Icons.search_rounded),
+            filled: true,
+            fillColor: AppColors.softBgOf(context),
+            isDense: true,
+            border: OutlineInputBorder(
+              borderRadius: AppRadius.mdRadius,
+              borderSide: BorderSide.none,
+            ),
+            suffixIcon: query.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: l10n.clear,
+                    onPressed: searchCtrl.clear,
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+          ),
+        ),
+        actions: [
+          IconButton(
+            key: const ValueKey('checkout-picker-scan'),
+            tooltip: l10n.scanBarcode,
+            isSelected: scanOpen,
+            onPressed: onToggleScan,
+            icon: const Icon(Icons.qr_code_scanner_rounded),
+            selectedIcon: const Icon(
+              Icons.qr_code_scanner_rounded,
+              color: AppColors.amber,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+        ],
+      ),
+      body: Column(
+        children: [
+          if (scanOpen)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.xs,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              child: scanner,
+            ),
+          if (canAddCustomLines && query.isNotEmpty)
+            ListTile(
+              key: const ValueKey('checkout-quick-item'),
+              dense: true,
+              enabled: enabled && !busy,
+              leading: const Icon(Icons.add_rounded, color: AppColors.amber),
+              title: Text(
+                l10n.billAddItemQuery(query),
+                style: AppText.subtitle.copyWith(color: AppColors.amber),
+              ),
+              onTap: () => onQuickAdd(query),
+            ),
+          if (loading) const LinearProgressIndicator(minHeight: 2),
+          Expanded(
+            child: products.isEmpty
+                ? (loading
+                      ? const SizedBox.shrink()
+                      : _ManualEmptyState(
+                          icon: Icons.search_off_rounded,
+                          message: failed
+                              ? l10n.billSearchFailed
+                              : query.isEmpty
+                              ? l10n.noItemsYet
+                              : l10n.noMatchingProducts,
+                        ))
+                : ListView.separated(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                    itemCount: products.length,
+                    separatorBuilder: (_, _) => Divider(
+                      height: 1,
+                      indent: 72,
+                      color: AppColors.borderOf(context),
+                    ),
+                    itemBuilder: (_, index) {
+                      final product = products[index];
+                      final cartIndex = cartByProduct[product.id];
+                      return _PickerProductRow(
+                        product: product,
+                        item: cartIndex == null ? null : items[cartIndex],
+                        lowStock: product.isLowStock(lowStockThreshold),
+                        enabled: enabled,
+                        onAdd: () => onAdd(product),
+                        onAdjust: cartIndex == null
+                            ? null
+                            : (delta) => onAdjust(cartIndex, delta),
+                        onQuantity: cartIndex == null
+                            ? null
+                            : (value) => onQuantity(cartIndex, value),
+                        onEdit: cartIndex == null
+                            ? null
+                            : () => onEditLine(cartIndex),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: items.isEmpty
+          ? null
+          : _PickerFooter(
+              summary:
+                  '${l10n.billFooterItemCount(items.length)} · ${rupees(subtotal)}',
+              onDone: onDone,
+            ),
+    );
+  }
+}
+
+class _PickerProductRow extends StatelessWidget {
+  final Product product;
+  final BillItem? item;
+  final bool lowStock;
+  final bool enabled;
+  final VoidCallback onAdd;
+  final ValueChanged<int>? onAdjust;
+  final ValueChanged<String>? onQuantity;
+  final VoidCallback? onEdit;
+
+  const _PickerProductRow({
+    required this.product,
+    required this.item,
+    required this.lowStock,
+    required this.enabled,
+    required this.onAdd,
+    required this.onAdjust,
+    required this.onQuantity,
+    required this.onEdit,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final line = item;
+    final name = product.name.trim();
+    final outOfStock =
+        product.trackStock && product.quantity <= stockQuantityEpsilon;
+    final stockColor = outOfStock
+        ? AppColors.error
+        : lowStock
+        ? AppColors.amber
+        : AppColors.inkMutedOf(context);
+    return InkWell(
+      onTap: !enabled
+          ? null
+          : line == null
+          ? onAdd
+          : onEdit,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: AppColors.softBgOf(context),
+              foregroundColor: AppColors.inkMutedOf(context),
+              child: Text(
+                name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+                style: AppText.subtitle,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.subtitle,
+                  ),
+                  const SizedBox(height: 2),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: product.priceLabel),
+                        if (product.trackStock)
+                          TextSpan(
+                            text:
+                                ' · ${context.l10n.billPickerStock(product.quantityLabel)}',
+                            style: TextStyle(color: stockColor),
+                          ),
+                      ],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.caption,
+                  ),
+                ],
+              ),
+            ),
+            if (line == null)
+              OutlinedButton(
+                key: ValueKey('checkout-product-add-${product.id}'),
+                onPressed: enabled ? onAdd : null,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.amber,
+                  side: const BorderSide(color: AppColors.amber),
+                  visualDensity: VisualDensity.compact,
+                  minimumSize: const Size(72, 36),
+                ),
+                child: Text(context.l10n.addBillItem),
+              )
+            else
+              _CompactStepper(
+                line: line,
+                fieldKey: ValueKey('checkout-product-qty-${product.id}'),
+                enabled: enabled,
+                onAdjust: (delta) => onAdjust?.call(delta),
+                onQuantity: (value) => onQuantity?.call(value),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CompactStepper extends StatelessWidget {
+  final BillItem line;
+  final Key fieldKey;
+  final bool enabled;
+  final ValueChanged<int> onAdjust;
+  final ValueChanged<String> onQuantity;
+
+  const _CompactStepper({
+    required this.line,
+    required this.fieldKey,
+    required this.enabled,
+    required this.onAdjust,
+    required this.onQuantity,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const buttonSize = BoxConstraints(minWidth: 36, minHeight: 36);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.amber),
+        borderRadius: AppRadius.smRadius,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            onPressed: enabled ? () => onAdjust(-1) : null,
+            constraints: buttonSize,
+            padding: EdgeInsets.zero,
+            icon: const Icon(Icons.remove_rounded, size: 18),
+          ),
+          SizedBox(
+            width: 44,
+            child: _QuantityInput(
+              key: ObjectKey(line),
+              fieldKey: fieldKey,
+              quantity: line.quantity,
+              invalidInput: line.draftQuantityInput,
+              enabled: enabled,
+              onChanged: onQuantity,
+            ),
+          ),
+          IconButton(
+            onPressed: enabled ? () => onAdjust(1) : null,
+            constraints: buttonSize,
+            padding: EdgeInsets.zero,
+            icon: const Icon(Icons.add_rounded, size: 18),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PickerFooter extends StatelessWidget {
+  final String summary;
+
+  /// The picker's footer finishes with Done; the bill page's with [onBill].
+  final VoidCallback? onDone;
+  final String? billLabel;
+  final VoidCallback? onBill;
+
+  const _PickerFooter({
+    required this.summary,
+    this.onDone,
+    this.billLabel,
+    this.onBill,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceOf(context),
+        border: Border(top: BorderSide(color: AppColors.borderOf(context))),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  summary,
+                  key: const ValueKey('checkout-picker-summary'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.subtitle,
+                ),
+              ),
+              if (onDone != null)
+                FilledButton(
+                  key: const ValueKey('checkout-picker-done'),
+                  onPressed: onDone,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.amber,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: Text(context.l10n.done),
+                )
+              else
+                TestKeys.tag(
+                  TestKeys.scanBillBtn,
+                  FilledButton(
+                    onPressed: onBill,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.amber,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: Text(billLabel ?? context.l10n.bill),
+                  ),
+                  button: true,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One bill line on the bill page. Line 1: name and line total. Line 2:
+/// quantity × rate, a stepper, line settings and remove. Tapping the name
+/// also opens the line settings.
+class _BillLineRow extends StatelessWidget {
+  final int index;
+  final BillItem item;
+  final String? badge;
+  final bool enabled;
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
+  final ValueChanged<int> onAdjust;
+  final ValueChanged<String> onQuantity;
+
+  const _BillLineRow({
+    required this.index,
+    required this.item,
+    required this.badge,
+    required this.enabled,
+    required this.onEdit,
+    required this.onRemove,
+    required this.onAdjust,
+    required this.onQuantity,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final invalidQuantity =
+        item.draftQuantityInput != null ||
+        saleQuantityThousandths(item.quantity.toString()) == null;
+    final detail = [
+      '${item.quantityLabel} × ${rupees(item.sellingPriceSnapshot)}',
+      ?badge,
+    ].join(' · ');
+    const iconSize = BoxConstraints(minWidth: 40, minHeight: 40);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.xs,
+        AppSpacing.xs,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            key: ValueKey('cart-item-name-$index'),
+            onTap: enabled ? onEdit : null,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      item.productName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.subtitle,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(rupees(item.subtotal), style: AppText.subtitle),
+                ],
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  detail,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.caption,
+                ),
+              ),
+              _CompactStepper(
+                line: item,
+                fieldKey: ValueKey('cart-item-qty-$index'),
+                enabled: enabled,
+                onAdjust: onAdjust,
+                onQuantity: onQuantity,
+              ),
+              IconButton(
+                key: ValueKey('cart-item-edit-$index'),
+                tooltip: l10n.billEdit,
+                onPressed: enabled ? onEdit : null,
+                constraints: iconSize,
+                icon: const Icon(Icons.tune_rounded, size: 20),
+              ),
+              IconButton(
+                key: ValueKey('cart-item-remove-$index'),
+                tooltip: l10n.delete,
+                onPressed: enabled ? onRemove : null,
+                constraints: iconSize,
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  size: 20,
+                  color: AppColors.error,
+                ),
+              ),
+            ],
+          ),
+          if (invalidQuantity)
+            Text(
+              saleQuantityGuidance,
+              style: AppText.caption.copyWith(color: AppColors.error),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Search box on the bill page. It opens the full-screen item list with the
+/// keyboard up; the scanner icon opens it with the camera.
+class _BillSearchField extends StatelessWidget {
+  final VoidCallback onSearch;
+  final VoidCallback onScan;
+
+  const _BillSearchField({required this.onSearch, required this.onScan});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Material(
+      color: AppColors.softBgOf(context),
+      borderRadius: AppRadius.mdRadius,
+      child: InkWell(
+        key: const ValueKey('checkout-add-items'),
+        borderRadius: AppRadius.mdRadius,
+        onTap: onSearch,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: AppSpacing.md),
+          child: Row(
+            children: [
+              Icon(Icons.search_rounded, color: AppColors.inkMutedOf(context)),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  l10n.searchBillItemHint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.body.copyWith(
+                    color: AppColors.inkMutedOf(context),
+                  ),
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('checkout-open-scan'),
+                tooltip: l10n.scanBarcode,
+                onPressed: onScan,
+                icon: const Icon(Icons.qr_code_scanner_rounded),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bottom bar of an empty bill: type the bill total straight in.
+class _AmountBar extends StatelessWidget {
+  final TextEditingController controller;
+  final String billLabel;
+  final VoidCallback onBill;
+
+  const _AmountBar({
+    required this.controller,
+    required this.billLabel,
+    required this.onBill,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceOf(context),
+        border: Border(top: BorderSide(color: AppColors.borderOf(context))),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  key: const ValueKey('checkout-amount-field'),
+                  controller: controller,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  textInputAction: TextInputAction.done,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d*\.?\d{0,2}'),
+                    ),
+                  ],
+                  onSubmitted: (_) => onBill(),
+                  style: AppText.subtitle,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    labelText: l10n.total,
+                    prefixText: '₹ ',
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller,
+                builder: (context, value, _) => TestKeys.tag(
+                  TestKeys.scanBillBtn,
+                  FilledButton(
+                    key: const ValueKey('checkout-amount-bill'),
+                    onPressed: (double.tryParse(value.text) ?? 0) > 0
+                        ? onBill
+                        : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.amber,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: Text(billLabel),
+                  ),
+                  button: true,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

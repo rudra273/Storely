@@ -39,6 +39,27 @@ mixin DatabaseProducts {
     });
   }
 
+  /// Every item of the checkout shop by name, for the bill item picker
+  /// before anything is typed.
+  Future<List<Product>> listCheckoutProducts(
+    CheckoutScope scope, {
+    int limit = 500,
+  }) async {
+    final db = await database;
+    return db.transaction((txn) async {
+      await _assertCheckoutScope(txn, scope);
+      final rows = await _queryProducts(
+        txn,
+        where: 'p.shop_id = ?',
+        whereArgs: [scope.shopId],
+        orderBy: 'p.name COLLATE NOCASE, p.id',
+        scopedRelations: true,
+        limit: limit,
+      );
+      return rows.map(Product.fromMap).toList();
+    });
+  }
+
   Future<List<Product>> getCheckoutCartProducts(
     CheckoutScope scope,
     Set<Object> references,

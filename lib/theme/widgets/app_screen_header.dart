@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../app_colors.dart';
 
 /// Unified compact navy screen header, usable as:
@@ -40,42 +41,47 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
     final collapsed = range == 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
     final expanded = 1.0 - collapsed;
 
-    return Container(
-      color: AppColors.darkBg,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child:
-                    titleOverride ??
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildTitle(fontSize: _lerp(20, 16, collapsed)),
-                        if (subtitle != null)
-                          Opacity(
-                            opacity: expanded,
-                            child: Text(
-                              subtitle!,
-                              style: const TextStyle(
-                                color: Colors.white60,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
+    // The header is dark, so ask for white status bar icons. Without this
+    // the bar keeps whatever an earlier screen set (dark icons on Home).
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Container(
+        color: AppColors.darkBg,
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child:
+                      titleOverride ??
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildTitle(fontSize: _lerp(20, 16, collapsed)),
+                          if (subtitle != null)
+                            Opacity(
+                              opacity: expanded,
+                              child: Text(
+                                subtitle!,
+                                style: const TextStyle(
+                                  color: Colors.white60,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                      ],
-                    ),
-              ),
-              ...?actions,
-            ],
+                        ],
+                      ),
+                ),
+                ...?actions,
+              ],
+            ),
           ),
         ),
       ),

@@ -3583,6 +3583,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Apply'**
   String get billApply;
+
+  /// No description provided for @billPickerStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock: {qty}'**
+  String billPickerStock(String qty);
 }
 
 class _AppLocalizationsDelegate

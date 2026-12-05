@@ -527,6 +527,17 @@ void main() {
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
         );
+        // The reopened database answers its first checkout reads slowly.
+        for (
+          var attempt = 0;
+          attempt < 60 && billKey('checkout-close').evaluate().isEmpty;
+          attempt++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 30)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+        }
         expect(billKey('checkout-close'), findsOneWidget);
         expect(
           tester
@@ -763,13 +774,15 @@ void main() {
         expect(find.text('Create Bill / Invoice'), findsOneWidget);
         expect(await tester.runAsync(db.loadCartDraft), isEmpty);
 
-        // Start a brand-new bill from the product list.
+        // Start a brand-new bill from the item picker.
+        await tapVisible(tester, billKey('checkout-add-items'));
         await enterField(
           tester,
           billKey('checkout-product-search'),
           'Fresh Milk',
         );
         await tapVisible(tester, billKey('checkout-product-add-$productId'));
+        await closeItemPicker(tester);
         await tapVisible(
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),

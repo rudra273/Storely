@@ -293,6 +293,8 @@ void main() {
       expect(find.byKey(const ValueKey('checkout-held-list')), findsNothing);
 
       // Hold the bill locally and verify _HeldBillsSheet hides Cloud handoffs.
+      await tester.tap(find.byKey(const ValueKey('checkout-more-menu')));
+      await _settleIo(tester);
       await tester.tap(find.byKey(const ValueKey('checkout-hold')));
       await _settleIo(tester);
 

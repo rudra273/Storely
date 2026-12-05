@@ -16,3 +16,13 @@ Future<void> pickNewBillParty(
   await tester.tap(billKey('party-new-save'));
   await settle(tester);
 }
+
+/// Leaves the item picker (if open) for the bill page, where Bill lives.
+Future<void> closeItemPicker(WidgetTester tester) async {
+  final back = find.byKey(const ValueKey('checkout-picker-back'));
+  if (back.evaluate().isEmpty) return;
+  await tester.tap(back);
+  for (var i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
