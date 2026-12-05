@@ -11,15 +11,12 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-List<SettingsSearchTarget> _accountSettingsTargets(CloudState state) => [
-  state.isSignedIn ? SettingsSearchTarget.account : SettingsSearchTarget.signIn,
-  SettingsSearchTarget.cloudSync,
-  if (state.isConfigured &&
-      state.isSignedIn &&
-      state.membership == CloudMembership.member &&
-      state.isAdmin)
-    SettingsSearchTarget.members,
-];
+/// Team members is its own row, shown only to a shop's owners and admins.
+bool _showsMembers(CloudState state) =>
+    state.isConfigured &&
+    state.isSignedIn &&
+    state.membership == CloudMembership.member &&
+    state.isAdmin;
 
 String _storeRoleLabel(AppLocalizations l10n, String role) => switch (role) {
   'owner' => l10n.storeRoleOwner,
@@ -28,21 +25,12 @@ String _storeRoleLabel(AppLocalizations l10n, String role) => switch (role) {
   _ => role,
 };
 
-/// The "Account" settings section: sign-in, cloud backup/sync, and (for
-/// owners/admins) team members — rendered as standard [_StoreActionRow]s so it
-/// matches the rest of the Store screen instead of a one-off panel.
-class _AccountSection extends StatelessWidget {
-  final String query;
-  final VoidCallback onSetup;
-  final VoidCallback onSyncStatus;
-  final VoidCallback onMembers;
+/// The single "Account" row: who is signed in and how sync is doing. It opens
+/// the cloud sheet, which holds sign in, sync status, premium and sign out.
+class _AccountRow extends StatelessWidget {
+  final VoidCallback onTap;
 
-  const _AccountSection({
-    this.query = '',
-    required this.onSetup,
-    required this.onSyncStatus,
-    required this.onMembers,
-  });
+  const _AccountRow({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -54,74 +42,53 @@ class _AccountSection extends StatelessWidget {
       builder: (context, _) {
         final state = CloudService.instance.state.value;
         final l10n = context.l10n;
+        final status = SyncStatus.instance;
+        final signedIn = state.isConfigured && state.isSignedIn;
         final email = state.user?.email;
-        final role = state.shopRole;
-        final accountSubtitle = email == null
-            ? l10n.storeSignInHint
-            : [
-                email,
-                if (role != null && role.isNotEmpty)
-                  _storeRoleLabel(l10n, role),
-              ].join(' • ');
 
         final lastSync = state.lastSyncedAt?.toLocal();
-        final String syncSubtitle;
-        if (state.error != null) {
-          syncSubtitle = l10n.storeSyncFailed;
+        final String syncLine;
+        if (!signedIn) {
+          syncLine = l10n.storeSignInHint;
         } else if (state.isSyncing) {
-          syncSubtitle = l10n.storeSyncing;
-        } else if (!state.isConfigured || !state.isSignedIn) {
-          syncSubtitle = l10n.storeSyncSignIn;
+          syncLine = l10n.storeSyncing;
         } else if (lastSync != null) {
-          final status = SyncStatus.instance;
           final time = MaterialLocalizations.of(
             context,
           ).formatTimeOfDay(TimeOfDay.fromDateTime(lastSync));
-          syncSubtitle = [
+          syncLine = [
             l10n.storeSyncLast(time),
             if (status.pendingTotal > 0)
               l10n.storeSyncPending(status.pendingTotal),
-            if (status.conflicts.isNotEmpty)
-              l10n.storeSyncConflicts(status.conflicts.length),
           ].join(' · ');
         } else {
-          syncSubtitle = l10n.storeSyncNow;
+          syncLine = l10n.storeSyncNow;
         }
-        final canSync =
-            state.isConfigured && state.isSignedIn && !state.isSyncing;
 
-        final targets = _accountSettingsTargets(
-          state,
-        ).where((target) => matchesSettingsSearch(query, target));
-        return Column(
-          children: [
-            for (final target in targets)
-              Padding(
-                padding: EdgeInsets.only(
-                  top: target == targets.first ? 0 : AppSpacing.sm,
-                ),
-                child: switch (target) {
-                  SettingsSearchTarget.cloudSync => _StoreActionRow(
-                    title: target.title(l10n),
-                    subtitle: syncSubtitle,
-                    icon: Icons.cloud_sync_outlined,
-                    onTap: canSync ? onSyncStatus : onSetup,
-                  ),
-                  SettingsSearchTarget.members => _StoreActionRow(
-                    title: target.title(l10n),
-                    subtitle: l10n.storeMembersHint,
-                    icon: Icons.group_outlined,
-                    onTap: onMembers,
-                  ),
-                  _ => _StoreActionRow(
-                    title: target.title(l10n),
-                    subtitle: accountSubtitle,
-                    icon: Icons.person_outline_rounded,
-                    onTap: onSetup,
-                  ),
-                },
-              ),
-          ],
+        final StatusPill? attention;
+        if (signedIn && state.error != null) {
+          attention = StatusPill(
+            label: l10n.storeSyncFailedShort,
+            variant: PillVariant.out,
+          );
+        } else if (signedIn && status.conflicts.isNotEmpty) {
+          attention = StatusPill(
+            label: l10n.storeSyncConflicts(status.conflicts.length),
+            variant: PillVariant.warning,
+          );
+        } else {
+          attention = null;
+        }
+
+        return _SettingsRow(
+          key: const ValueKey('store-account'),
+          title: signedIn && email != null ? email : l10n.storeSignIn,
+          subtitle: syncLine,
+          attention: attention,
+          icon: signedIn
+              ? Icons.cloud_done_outlined
+              : Icons.person_outline_rounded,
+          onTap: onTap,
         );
       },
     );

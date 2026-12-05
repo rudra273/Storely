@@ -127,6 +127,51 @@
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },
+        "city": {
+          "wire": "city",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "state_code": {
+          "wire": "state_code",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "pincode": {
+          "wire": "pincode",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "pan": {
+          "wire": "pan",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "business_types": {
+          "wire": "business_types",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "industry_type": {
+          "wire": "industry_type",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "tds_enabled": {
+          "wire": "tds_enabled",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "tcs_enabled": {
+          "wire": "tcs_enabled",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
+        "extra_details": {
+          "wire": "extra_details",
+          "kind": "mirrored",
+          "restore": "Preserve the stored business value."
+        },
         "created_at": {
           "wire": "created_at",
           "kind": "mirrored",

@@ -94,14 +94,7 @@ class ApiCloudBackend implements CloudBackend {
 
   @override
   Future<void> registerShop(ShopRegistration shop) async {
-    await api.postJson('/v1/shops', {
-      'name': shop.name,
-      'shop_id': shop.shopId,
-      'phone': shop.phone,
-      'email': shop.email,
-      'gstin': shop.gstin,
-      'address': shop.address,
-    });
+    await api.postJson('/v1/shops', shopRegistrationJson(shop));
   }
 
   @override
@@ -161,3 +154,24 @@ class ApiCloudBackend implements CloudBackend {
   @override
   Future<void> dispose() async => api.dispose();
 }
+
+/// The body of POST /v1/shops for [shop].
+Map<String, Object?> shopRegistrationJson(ShopRegistration shop) => {
+  'name': shop.name,
+  'shop_id': shop.shopId,
+  'phone': shop.phone,
+  'email': shop.email,
+  'gstin': shop.gstin,
+  'address': shop.address,
+  if (shop.profile case final p?) ...{
+    'city': p.city,
+    'state_code': p.stateCode,
+    'pincode': p.pincode,
+    'pan': p.pan,
+    'business_types': p.businessTypes,
+    'industry_type': p.industryType,
+    'tds_enabled': p.tdsEnabled,
+    'tcs_enabled': p.tcsEnabled,
+    'extra_details': [for (final d in p.extraDetails) d.toJson()],
+  },
+};

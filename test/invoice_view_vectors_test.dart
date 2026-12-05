@@ -172,8 +172,43 @@ List<_Case> _cases() {
         thermalTemplate: 'compact',
       ),
     ),
+    _Case(
+      'store_profile_address',
+      'store address from street, city, pincode and state, plus PAN',
+      gst.bill,
+      _profileShop(gst.shop!),
+      gst.settings,
+    ),
+    _Case(
+      'store_profile_thermal',
+      'store full address on an 80mm receipt',
+      gst.bill,
+      _profileShop(gst.shop!),
+      gst.settings.copyWith(paperSize: BillSettings.paper80mm),
+    ),
   ];
 }
+
+/// [shop] with the full store profile filled in.
+ShopProfile _profileShop(ShopProfile shop) => ShopProfile(
+  uuid: shop.uuid,
+  name: shop.name,
+  phone: shop.phone,
+  email: shop.email,
+  gstin: shop.gstin,
+  address: '  14   Market Road ',
+  city: 'Pune',
+  pincode: '411001',
+  stateCode: '27',
+  pan: 'aaaaa0000a',
+  businessTypes: const [BusinessType.retailer],
+  industryType: 'hardware',
+  tcsEnabled: true,
+  extraDetails: const [ShopExtraDetail('MSME', 'UDYAM-MH-01-0000001')],
+  gstScheme: shop.gstScheme,
+  createdAt: shop.createdAt,
+  updatedAt: shop.updatedAt,
+);
 
 // ───────────────────────── input rows ─────────────────────────
 

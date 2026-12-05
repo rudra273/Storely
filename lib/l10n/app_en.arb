@@ -180,7 +180,7 @@
   "welcomeJoin": "Sign in to join a shop you were added to",
   "startFresh": "Start Fresh",
   "joinExistingShop": "Join Existing Shop",
-  "shopName": "Shop Name",
+  "shopName": "Store Name",
   "required": "Required",
   "continueLabel": "Continue",
   "back": "Back",
@@ -259,12 +259,12 @@
   "bsResetNever": "Never",
   "bsDeviceNote": "On a second phone a letter is added before the number (INV/2627/B0001), so two phones never issue the same number. GST allows 16 characters.",
   "bsBusinessDetails": "Business details",
-  "bsShopLogo": "Shop logo",
-  "bsShopName": "Shop name",
-  "bsShopAddress": "Shop address",
-  "bsShopPhone": "Shop phone",
-  "bsShopEmail": "Shop email",
-  "bsShopGstin": "Shop GSTIN",
+  "bsShopLogo": "Store logo",
+  "bsShopName": "Store name",
+  "bsShopAddress": "Store address",
+  "bsShopPhone": "Store phone",
+  "bsShopEmail": "Store email",
+  "bsShopGstin": "Store GSTIN",
   "bsSignature": "Signature",
   "bsImageAdded": "Image added",
   "bsImageNone": "No image yet",
@@ -483,10 +483,10 @@
   "editBuyerDetails": "Edit buyer details",
   "editBuyerDetailsHint": "Only buyer details can be changed. Items, amounts, and GST stay locked.",
   "billNotesOptional": "Notes (optional)",
-  "storeShopProfile": "Shop Profile",
-  "storeShop": "Shop",
-  "storeNoShopName": "No shop name",
-  "storeEditShop": "Edit shop profile",
+  "storeShopProfile": "Store Profile",
+  "storeShop": "Store",
+  "storeNoShopName": "No store name",
+  "storeEditShop": "Edit store profile",
   "storeEditShopRestricted": "Only admin or owner can edit",
   "storeRoleOwner": "Owner",
   "storeRoleAdmin": "Admin",
@@ -500,10 +500,10 @@
   "storeGstRegularHint": "Bills are TAX INVOICES with CGST/SGST or IGST",
   "storeGstCompositionHint": "Bills are BILLS OF SUPPLY with no tax. Purchase GST is included in cost",
   "storeGstUnregisteredHint": "Bills show no GST. Purchase GST is included in cost",
-  "storeGstinRequired": "Add a GSTIN to mark the shop as GST registered",
+  "storeGstinRequired": "Add a GSTIN to mark the store as GST registered",
   "storeGstinFirst": "Add a GSTIN above first",
   "storeInvalidEmail": "Invalid email",
-  "storeSaveShop": "Save Shop",
+  "storeSaveShop": "Save",
   "storeBilling": "Billing",
   "storeTaxPricing": "Tax & pricing",
   "storeTaxPricingHint": "GST, tax mode and pricing defaults",
@@ -634,7 +634,7 @@
   "storeHelp": "Store Help",
   "storeHelpIntro": "Store is where you set the business rules used by products, bills, and sync.",
   "storeHelpSetup": "Before daily use",
-  "storeHelpProfile": "Fill Shop Profile first so bills show the right business details.",
+  "storeHelpProfile": "Fill Store Profile first so bills show the right business details.",
   "storeHelpSuppliers": "Add suppliers in Parties before purchases for supplier-wise stock history.",
   "storeHelpPricing": "Open Tax & pricing to set category GST and units.",
   "storeHelpSettings": "Settings",
@@ -871,5 +871,122 @@
         "type": "String"
       }
     }
-  }
+  },
+  "spLogo": "Logo",
+  "spUploadLogo": "Upload logo",
+  "spChangeLogo": "Change logo",
+  "spRemoveLogo": "Remove logo",
+  "spContact": "Contact",
+  "spTax": "GST & tax",
+  "spAddress": "Business address",
+  "spBusiness": "Business",
+  "spMoreDetails": "More details",
+  "spMoreDetailsHint": "Add details like MSME number or website. They are saved with your profile.",
+  "spPan": "PAN",
+  "spInvalidPan": "PAN looks wrong (e.g. ABCDE1234F)",
+  "spInvalidGstin": "GSTIN looks wrong (e.g. 22AAAAA0000A1Z5)",
+  "spPanFromGstin": "PAN filled from GSTIN",
+  "spStreet": "Street, building, area",
+  "spCity": "City",
+  "spPincode": "Pincode",
+  "spInvalidPincode": "Pincode must be 6 digits",
+  "spState": "State",
+  "spBusinessType": "Business type",
+  "spIndustry": "Industry type",
+  "spIndustryNone": "Not set",
+  "spTdsTcs": "TDS / TCS",
+  "spTds": "TDS (tax deducted at source)",
+  "spTcs": "TCS (tax collected at source)",
+  "spTdsTcsHint": "Saved on your profile. Adding TDS/TCS to bills and payments is coming soon.",
+  "spDetailName": "Name",
+  "spDetailValue": "Value",
+  "spAddDetail": "Add detail",
+  "spRemoveDetail": "Remove",
+  "spDiscardTitle": "Discard changes?",
+  "spDiscardBody": "Your store profile changes are not saved.",
+  "spDiscard": "Discard",
+  "spKeepEditing": "Keep editing",
+  "spSaved": "Store profile saved",
+  "btRetailer": "Retailer",
+  "btWholesaler": "Wholesaler",
+  "btDistributor": "Distributor",
+  "btManufacturer": "Manufacturer",
+  "btServices": "Services",
+  "indGrocery": "Grocery / Kirana",
+  "indElectronics": "Electronics",
+  "indMobile": "Mobile & accessories",
+  "indHardware": "Hardware & tools",
+  "indClothing": "Clothing & apparel",
+  "indFootwear": "Footwear",
+  "indPharmacy": "Pharmacy / Medical",
+  "indCosmetics": "Cosmetics & beauty",
+  "indStationery": "Books & stationery",
+  "indFurniture": "Furniture & home",
+  "indFood": "Restaurant & food",
+  "indJewellery": "Jewellery",
+  "indAuto": "Automobile & parts",
+  "indOther": "Other",
+  "storeGroupSettings": "Settings",
+  "storeGroupInventory": "Inventory",
+  "storeGroupAccountData": "Account & data",
+  "storeGroupAppHelp": "App & help",
+  "storePremium": "Storely Premium",
+  "storePremiumHint": "Cloud backup, web app and team access",
+  "storeHelpSupport": "Help & support",
+  "storeHelpGuide": "Store guide",
+  "storeSyncFailedShort": "Sync failed",
+  "storeSyncStatus": "Sync status",
+  "reminders": "Reminders",
+  "remOnCount": "{count} on",
+  "@remOnCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remIntro": "Storely reminds you on this phone at the time you choose. The numbers update each time you open the app.",
+  "remDailySales": "Daily sales summary",
+  "remDailySalesHint": "A nudge to check today's sales and payments",
+  "remDues": "Payments to collect",
+  "remDuesHint": "Customers who still owe you money",
+  "remLowStock": "Low stock",
+  "remLowStockHint": "Items at or below your low-stock alert",
+  "remTime": "Time",
+  "remPermissionDenied": "Allow notifications for Storely in your phone settings to get reminders.",
+  "remSaveFailed": "Could not set the reminder. Try again.",
+  "remSalesTitle": "Today's sales",
+  "remSalesBody": "Tap to see today's sales and payments collected.",
+  "remDuesBody": "{count, plural, =1{{amount} to collect from 1 customer.} other{{amount} to collect from {count} customers.}}",
+  "@remDuesBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remDuesBodyPrivate": "{count, plural, =1{1 customer still owes you money.} other{{count} customers still owe you money.}}",
+  "@remDuesBodyPrivate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remLowStockBody": "{count, plural, =1{1 item is low on stock.} other{{count} items are low on stock.}}",
+  "@remLowStockBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remChannel": "Store reminders",
+  "remChannelHint": "Daily sales, payments to collect and low stock",
+  "remExactTitle": "Remind at the exact time",
+  "remExactHint": "Without this, Android may send reminders up to an hour late.",
+  "remExactAllow": "Allow"
 }

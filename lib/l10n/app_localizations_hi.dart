@@ -462,7 +462,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get joinExistingShop => 'मौजूदा दुकान से जुड़ें';
 
   @override
-  String get shopName => 'दुकान का नाम';
+  String get shopName => 'स्टोर का नाम';
 
   @override
   String get required => 'ज़रूरी';
@@ -636,22 +636,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get bsBusinessDetails => 'बिज़नेस विवरण';
 
   @override
-  String get bsShopLogo => 'दुकान का लोगो';
+  String get bsShopLogo => 'स्टोर का लोगो';
 
   @override
-  String get bsShopName => 'दुकान का नाम';
+  String get bsShopName => 'स्टोर का नाम';
 
   @override
-  String get bsShopAddress => 'दुकान का पता';
+  String get bsShopAddress => 'स्टोर का पता';
 
   @override
-  String get bsShopPhone => 'दुकान का फ़ोन';
+  String get bsShopPhone => 'स्टोर का फ़ोन';
 
   @override
-  String get bsShopEmail => 'दुकान का ईमेल';
+  String get bsShopEmail => 'स्टोर का ईमेल';
 
   @override
-  String get bsShopGstin => 'दुकान का GSTIN';
+  String get bsShopGstin => 'स्टोर का GSTIN';
 
   @override
   String get bsSignature => 'हस्ताक्षर';
@@ -1135,16 +1135,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get billNotesOptional => 'नोट (वैकल्पिक)';
 
   @override
-  String get storeShopProfile => 'दुकान की जानकारी';
+  String get storeShopProfile => 'स्टोर प्रोफ़ाइल';
 
   @override
-  String get storeShop => 'दुकान';
+  String get storeShop => 'स्टोर';
 
   @override
-  String get storeNoShopName => 'दुकान का नाम दर्ज नहीं है';
+  String get storeNoShopName => 'स्टोर का नाम दर्ज नहीं है';
 
   @override
-  String get storeEditShop => 'दुकान की जानकारी बदलें';
+  String get storeEditShop => 'स्टोर प्रोफ़ाइल बदलें';
 
   @override
   String get storeEditShopRestricted => 'केवल एडमिन या मालिक बदलाव कर सकते हैं';
@@ -1190,7 +1190,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storeGstinRequired =>
-      'दुकान का GST पंजीकरण दर्ज करने के लिए GSTIN जोड़ें';
+      'स्टोर का GST पंजीकरण दर्ज करने के लिए GSTIN जोड़ें';
 
   @override
   String get storeGstinFirst => 'पहले ऊपर GSTIN जोड़ें';
@@ -1199,7 +1199,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeInvalidEmail => 'ईमेल पता सही नहीं है';
 
   @override
-  String get storeSaveShop => 'दुकान की जानकारी सहेजें';
+  String get storeSaveShop => 'सहेजें';
 
   @override
   String get storeBilling => 'बिलिंग';
@@ -1455,7 +1455,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storeHelpProfile =>
-      'पहले दुकान की जानकारी भरें ताकि बिल पर सही विवरण दिखे।';
+      'पहले स्टोर प्रोफ़ाइल भरें ताकि बिल पर सही विवरण दिखे।';
 
   @override
   String get storeHelpSuppliers =>
@@ -1913,4 +1913,293 @@ class AppLocalizationsHi extends AppLocalizations {
   String billPickerStock(String qty) {
     return 'स्टॉक: $qty';
   }
+
+  @override
+  String get spLogo => 'लोगो';
+
+  @override
+  String get spUploadLogo => 'लोगो जोड़ें';
+
+  @override
+  String get spChangeLogo => 'लोगो बदलें';
+
+  @override
+  String get spRemoveLogo => 'लोगो हटाएँ';
+
+  @override
+  String get spContact => 'संपर्क';
+
+  @override
+  String get spTax => 'GST और टैक्स';
+
+  @override
+  String get spAddress => 'व्यवसाय का पता';
+
+  @override
+  String get spBusiness => 'व्यवसाय';
+
+  @override
+  String get spMoreDetails => 'अन्य विवरण';
+
+  @override
+  String get spMoreDetailsHint =>
+      'MSME नंबर या वेबसाइट जैसे विवरण जोड़ें। ये आपकी प्रोफ़ाइल में सहेजे जाते हैं।';
+
+  @override
+  String get spPan => 'PAN';
+
+  @override
+  String get spInvalidPan => 'PAN सही नहीं लगता (जैसे ABCDE1234F)';
+
+  @override
+  String get spInvalidGstin => 'GSTIN सही नहीं लगता (जैसे 22AAAAA0000A1Z5)';
+
+  @override
+  String get spPanFromGstin => 'PAN, GSTIN से भरा गया';
+
+  @override
+  String get spStreet => 'गली, बिल्डिंग, इलाका';
+
+  @override
+  String get spCity => 'शहर';
+
+  @override
+  String get spPincode => 'पिनकोड';
+
+  @override
+  String get spInvalidPincode => 'पिनकोड 6 अंकों का होना चाहिए';
+
+  @override
+  String get spState => 'राज्य';
+
+  @override
+  String get spBusinessType => 'व्यवसाय का प्रकार';
+
+  @override
+  String get spIndustry => 'उद्योग का प्रकार';
+
+  @override
+  String get spIndustryNone => 'चुना नहीं';
+
+  @override
+  String get spTdsTcs => 'TDS / TCS';
+
+  @override
+  String get spTds => 'TDS (स्रोत पर काटा गया टैक्स)';
+
+  @override
+  String get spTcs => 'TCS (स्रोत पर लिया गया टैक्स)';
+
+  @override
+  String get spTdsTcsHint =>
+      'आपकी प्रोफ़ाइल में सहेजा गया। बिल और भुगतान में TDS/TCS जल्द आ रहा है।';
+
+  @override
+  String get spDetailName => 'नाम';
+
+  @override
+  String get spDetailValue => 'मान';
+
+  @override
+  String get spAddDetail => 'विवरण जोड़ें';
+
+  @override
+  String get spRemoveDetail => 'हटाएँ';
+
+  @override
+  String get spDiscardTitle => 'बदलाव छोड़ दें?';
+
+  @override
+  String get spDiscardBody => 'स्टोर प्रोफ़ाइल के बदलाव सहेजे नहीं गए हैं।';
+
+  @override
+  String get spDiscard => 'छोड़ें';
+
+  @override
+  String get spKeepEditing => 'बदलते रहें';
+
+  @override
+  String get spSaved => 'स्टोर प्रोफ़ाइल सहेजी गई';
+
+  @override
+  String get btRetailer => 'रिटेलर';
+
+  @override
+  String get btWholesaler => 'होलसेलर';
+
+  @override
+  String get btDistributor => 'डिस्ट्रीब्यूटर';
+
+  @override
+  String get btManufacturer => 'निर्माता';
+
+  @override
+  String get btServices => 'सेवाएँ';
+
+  @override
+  String get indGrocery => 'किराना';
+
+  @override
+  String get indElectronics => 'इलेक्ट्रॉनिक्स';
+
+  @override
+  String get indMobile => 'मोबाइल और एक्सेसरीज़';
+
+  @override
+  String get indHardware => 'हार्डवेयर और औज़ार';
+
+  @override
+  String get indClothing => 'कपड़े';
+
+  @override
+  String get indFootwear => 'जूते-चप्पल';
+
+  @override
+  String get indPharmacy => 'दवा / मेडिकल';
+
+  @override
+  String get indCosmetics => 'कॉस्मेटिक्स और ब्यूटी';
+
+  @override
+  String get indStationery => 'किताबें और स्टेशनरी';
+
+  @override
+  String get indFurniture => 'फ़र्नीचर और घर';
+
+  @override
+  String get indFood => 'रेस्टोरेंट और खाना';
+
+  @override
+  String get indJewellery => 'ज्वेलरी';
+
+  @override
+  String get indAuto => 'ऑटोमोबाइल और पार्ट्स';
+
+  @override
+  String get indOther => 'अन्य';
+
+  @override
+  String get storeGroupSettings => 'सेटिंग्स';
+
+  @override
+  String get storeGroupInventory => 'स्टॉक और सामान';
+
+  @override
+  String get storeGroupAccountData => 'खाता और डेटा';
+
+  @override
+  String get storeGroupAppHelp => 'ऐप और मदद';
+
+  @override
+  String get storePremium => 'Storely प्रीमियम';
+
+  @override
+  String get storePremiumHint => 'क्लाउड बैकअप, वेब ऐप और टीम एक्सेस';
+
+  @override
+  String get storeHelpSupport => 'मदद और सहायता';
+
+  @override
+  String get storeHelpGuide => 'स्टोर गाइड';
+
+  @override
+  String get storeSyncFailedShort => 'सिंक नहीं हुआ';
+
+  @override
+  String get storeSyncStatus => 'सिंक की स्थिति';
+
+  @override
+  String get reminders => 'रिमाइंडर';
+
+  @override
+  String remOnCount(int count) {
+    return '$count चालू';
+  }
+
+  @override
+  String get remIntro =>
+      'Storely आपके चुने समय पर इसी फ़ोन पर याद दिलाता है। ऐप खोलने पर गिनती अपडेट हो जाती है।';
+
+  @override
+  String get remDailySales => 'रोज़ की बिक्री का सार';
+
+  @override
+  String get remDailySalesHint => 'आज की बिक्री और मिले पैसे देखने की याद';
+
+  @override
+  String get remDues => 'वसूली बाकी';
+
+  @override
+  String get remDuesHint => 'ग्राहक जिनसे पैसे लेने बाकी हैं';
+
+  @override
+  String get remLowStock => 'कम स्टॉक';
+
+  @override
+  String get remLowStockHint => 'कम स्टॉक की सीमा पर या उससे कम सामान';
+
+  @override
+  String get remTime => 'समय';
+
+  @override
+  String get remPermissionDenied =>
+      'रिमाइंडर पाने के लिए फ़ोन की सेटिंग्स में Storely की सूचनाएँ चालू करें।';
+
+  @override
+  String get remSaveFailed => 'रिमाइंडर सेट नहीं हो सका। फिर से कोशिश करें।';
+
+  @override
+  String get remSalesTitle => 'आज की बिक्री';
+
+  @override
+  String get remSalesBody => 'आज की बिक्री और मिले पैसे देखने के लिए टैप करें।';
+
+  @override
+  String remDuesBody(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ग्राहकों से $amount लेने बाकी हैं।',
+      one: '1 ग्राहक से $amount लेने बाकी हैं।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remDuesBodyPrivate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ग्राहकों से पैसे लेने बाकी हैं।',
+      one: '1 ग्राहक से पैसे लेने बाकी हैं।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remLowStockBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सामान का स्टॉक कम है।',
+      one: '1 सामान का स्टॉक कम है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remChannel => 'स्टोर रिमाइंडर';
+
+  @override
+  String get remChannelHint => 'रोज़ की बिक्री, बाकी वसूली और कम स्टॉक';
+
+  @override
+  String get remExactTitle => 'ठीक समय पर याद दिलाएँ';
+
+  @override
+  String get remExactHint =>
+      'इसके बिना Android रिमाइंडर एक घंटे तक देर से भेज सकता है।';
+
+  @override
+  String get remExactAllow => 'अनुमति दें';
 }

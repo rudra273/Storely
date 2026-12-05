@@ -45,8 +45,8 @@ class StatementPdfGenerator {
             shop?.name ?? 'Storely',
             style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
           ),
-          if ((shop?.address ?? '').isNotEmpty)
-            pw.Text(shop!.address!, style: const pw.TextStyle(fontSize: 9)),
+          if ((shop?.fullAddress ?? '').isNotEmpty)
+            pw.Text(shop!.fullAddress!, style: const pw.TextStyle(fontSize: 9)),
           if ((shop?.phone ?? '').isNotEmpty)
             pw.Text(
               'Phone: ${shop!.phone}',

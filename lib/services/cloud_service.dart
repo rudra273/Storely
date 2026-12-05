@@ -536,6 +536,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         email: profile?.email,
         gstin: profile?.gstin,
         address: profile?.address,
+        profile: profile,
         createdAt: profile?.createdAt,
         updatedAt: profile?.updatedAt,
       ),

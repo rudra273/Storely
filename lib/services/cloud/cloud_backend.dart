@@ -1,3 +1,4 @@
+import '../../models/shop_profile.dart';
 import '../sync/sync_backend.dart';
 
 /// The signed-in person, whatever service they signed in to.
@@ -65,6 +66,10 @@ class ShopRegistration {
   final String? email;
   final String? gstin;
   final String? address;
+
+  /// The rest of the store profile, so the first upload keeps it: the
+  /// server's registration row is newer than this device's own row.
+  final ShopProfile? profile;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -75,6 +80,7 @@ class ShopRegistration {
     this.email,
     this.gstin,
     this.address,
+    this.profile,
     this.createdAt,
     this.updatedAt,
   });

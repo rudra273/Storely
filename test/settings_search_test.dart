@@ -58,6 +58,9 @@ void main() {
       ('कर और कीमतें', SettingsSearchTarget.taxPricing),
       ('GST', SettingsSearchTarget.taxPricing),
       ('theme', SettingsSearchTarget.appSettings),
+      ('report a problem', SettingsSearchTarget.help),
+      ('समस्या', SettingsSearchTarget.help),
+      ('premium', SettingsSearchTarget.premium),
       ('Appearance & language', SettingsSearchTarget.appSettings),
       ('दिखावट और भाषा', SettingsSearchTarget.appSettings),
       ('catalog', SettingsSearchTarget.categories),
@@ -185,10 +188,16 @@ void main() {
         (await tester.runAsync(db.captureSettingsEditBaseline))!.toLocalMap(),
         before!.toLocalMap(),
       );
+      await tester.enterText(search, 'report a problem');
+      await tester.pump();
+      expect(label('Help & support'), findsOneWidget);
+      expect(label('INVENTORY'), findsNothing);
       await tester.enterText(search, '');
       await tester.pump();
       expect(label('Bill Settings'), findsOneWidget);
       expect(label('Low-stock alert'), findsOneWidget);
+      expect(label('Storely Premium'), findsOneWidget);
+      expect(label('SETTINGS'), findsOneWidget);
       await unmount(tester);
     },
   );
@@ -203,16 +212,16 @@ void main() {
       );
       await mount(tester);
       final english = lookupAppLocalizations(const Locale('en'));
-      final account = label(english.storeAccount.toUpperCase());
+      final account = label(english.storeGroupAccountData.toUpperCase());
       expect(
         tester.getTopLeft(account).dy,
-        greaterThan(tester.getTopLeft(label('Private Sapphire Shop')).dy),
+        greaterThan(
+          tester.getTopLeft(label(english.storeGroupSettings.toUpperCase())).dy,
+        ),
       );
       expect(
-        tester.getTopLeft(label(english.storeCloudSync)).dy,
-        lessThan(
-          tester.getTopLeft(label(english.storeBilling.toUpperCase())).dy,
-        ),
+        tester.getTopLeft(label('staff@test.invalid')).dy,
+        greaterThan(tester.getTopLeft(account).dy),
       );
       expect(label(english.storeSyncNow), findsOneWidget);
       await tester.enterText(search, 'members');
@@ -268,15 +277,16 @@ void main() {
       await mount(tester, locale: const Locale('hi'));
       final hindi = lookupAppLocalizations(const Locale('hi'));
       final preview = await tester.runAsync(db.previewNextBillNumber);
-      expect(label('$preview · ${hindi.storeDesignCompact}'), findsOneWidget);
+      expect(label(preview!), findsOneWidget);
+      expect(label(hindi.storeDesignCompact), findsOneWidget);
       expect(label(hindi.prNotChosen), findsOneWidget);
       expect(
         tester.getTopLeft(label(hindi.bsTitle)).dy,
-        lessThan(tester.getTopLeft(label(hindi.prTitle)).dy),
+        lessThan(tester.getTopLeft(label(hindi.storeTaxPricing)).dy),
       );
       expect(
-        tester.getTopLeft(label(hindi.prTitle)).dy,
-        lessThan(tester.getTopLeft(label(hindi.storeTaxPricing)).dy),
+        tester.getTopLeft(label(hindi.storeTaxPricing)).dy,
+        lessThan(tester.getTopLeft(label(hindi.prTitle)).dy),
       );
 
       await tester.enterText(search, 'USB');

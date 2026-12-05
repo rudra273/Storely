@@ -29,6 +29,11 @@
 
     <!-- Camera — required by mobile_scanner for QR / barcode scanning -->
     <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Store reminders: re-set daily reminders after the phone restarts. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Optional: the user may allow on-time reminders from the Reminders
+         screen ("Alarms & reminders"). Without it they can be up to an hour late. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
 
     <!-- File access for file_picker (CSV / Excel import) on Android ≤ 12 (API 32).
          On Android 13+ the system document picker handles access without this. -->
@@ -83,6 +88,15 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
     </application>
 
     <!-- Required to query activities that can process text, see:

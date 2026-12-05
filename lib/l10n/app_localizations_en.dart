@@ -460,7 +460,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinExistingShop => 'Join Existing Shop';
 
   @override
-  String get shopName => 'Shop Name';
+  String get shopName => 'Store Name';
 
   @override
   String get required => 'Required';
@@ -633,22 +633,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bsBusinessDetails => 'Business details';
 
   @override
-  String get bsShopLogo => 'Shop logo';
+  String get bsShopLogo => 'Store logo';
 
   @override
-  String get bsShopName => 'Shop name';
+  String get bsShopName => 'Store name';
 
   @override
-  String get bsShopAddress => 'Shop address';
+  String get bsShopAddress => 'Store address';
 
   @override
-  String get bsShopPhone => 'Shop phone';
+  String get bsShopPhone => 'Store phone';
 
   @override
-  String get bsShopEmail => 'Shop email';
+  String get bsShopEmail => 'Store email';
 
   @override
-  String get bsShopGstin => 'Shop GSTIN';
+  String get bsShopGstin => 'Store GSTIN';
 
   @override
   String get bsSignature => 'Signature';
@@ -1138,16 +1138,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billNotesOptional => 'Notes (optional)';
 
   @override
-  String get storeShopProfile => 'Shop Profile';
+  String get storeShopProfile => 'Store Profile';
 
   @override
-  String get storeShop => 'Shop';
+  String get storeShop => 'Store';
 
   @override
-  String get storeNoShopName => 'No shop name';
+  String get storeNoShopName => 'No store name';
 
   @override
-  String get storeEditShop => 'Edit shop profile';
+  String get storeEditShop => 'Edit store profile';
 
   @override
   String get storeEditShopRestricted => 'Only admin or owner can edit';
@@ -1193,7 +1193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeGstinRequired =>
-      'Add a GSTIN to mark the shop as GST registered';
+      'Add a GSTIN to mark the store as GST registered';
 
   @override
   String get storeGstinFirst => 'Add a GSTIN above first';
@@ -1202,7 +1202,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeInvalidEmail => 'Invalid email';
 
   @override
-  String get storeSaveShop => 'Save Shop';
+  String get storeSaveShop => 'Save';
 
   @override
   String get storeBilling => 'Billing';
@@ -1454,7 +1454,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeHelpProfile =>
-      'Fill Shop Profile first so bills show the right business details.';
+      'Fill Store Profile first so bills show the right business details.';
 
   @override
   String get storeHelpSuppliers =>
@@ -1913,4 +1913,295 @@ class AppLocalizationsEn extends AppLocalizations {
   String billPickerStock(String qty) {
     return 'Stock: $qty';
   }
+
+  @override
+  String get spLogo => 'Logo';
+
+  @override
+  String get spUploadLogo => 'Upload logo';
+
+  @override
+  String get spChangeLogo => 'Change logo';
+
+  @override
+  String get spRemoveLogo => 'Remove logo';
+
+  @override
+  String get spContact => 'Contact';
+
+  @override
+  String get spTax => 'GST & tax';
+
+  @override
+  String get spAddress => 'Business address';
+
+  @override
+  String get spBusiness => 'Business';
+
+  @override
+  String get spMoreDetails => 'More details';
+
+  @override
+  String get spMoreDetailsHint =>
+      'Add details like MSME number or website. They are saved with your profile.';
+
+  @override
+  String get spPan => 'PAN';
+
+  @override
+  String get spInvalidPan => 'PAN looks wrong (e.g. ABCDE1234F)';
+
+  @override
+  String get spInvalidGstin => 'GSTIN looks wrong (e.g. 22AAAAA0000A1Z5)';
+
+  @override
+  String get spPanFromGstin => 'PAN filled from GSTIN';
+
+  @override
+  String get spStreet => 'Street, building, area';
+
+  @override
+  String get spCity => 'City';
+
+  @override
+  String get spPincode => 'Pincode';
+
+  @override
+  String get spInvalidPincode => 'Pincode must be 6 digits';
+
+  @override
+  String get spState => 'State';
+
+  @override
+  String get spBusinessType => 'Business type';
+
+  @override
+  String get spIndustry => 'Industry type';
+
+  @override
+  String get spIndustryNone => 'Not set';
+
+  @override
+  String get spTdsTcs => 'TDS / TCS';
+
+  @override
+  String get spTds => 'TDS (tax deducted at source)';
+
+  @override
+  String get spTcs => 'TCS (tax collected at source)';
+
+  @override
+  String get spTdsTcsHint =>
+      'Saved on your profile. Adding TDS/TCS to bills and payments is coming soon.';
+
+  @override
+  String get spDetailName => 'Name';
+
+  @override
+  String get spDetailValue => 'Value';
+
+  @override
+  String get spAddDetail => 'Add detail';
+
+  @override
+  String get spRemoveDetail => 'Remove';
+
+  @override
+  String get spDiscardTitle => 'Discard changes?';
+
+  @override
+  String get spDiscardBody => 'Your store profile changes are not saved.';
+
+  @override
+  String get spDiscard => 'Discard';
+
+  @override
+  String get spKeepEditing => 'Keep editing';
+
+  @override
+  String get spSaved => 'Store profile saved';
+
+  @override
+  String get btRetailer => 'Retailer';
+
+  @override
+  String get btWholesaler => 'Wholesaler';
+
+  @override
+  String get btDistributor => 'Distributor';
+
+  @override
+  String get btManufacturer => 'Manufacturer';
+
+  @override
+  String get btServices => 'Services';
+
+  @override
+  String get indGrocery => 'Grocery / Kirana';
+
+  @override
+  String get indElectronics => 'Electronics';
+
+  @override
+  String get indMobile => 'Mobile & accessories';
+
+  @override
+  String get indHardware => 'Hardware & tools';
+
+  @override
+  String get indClothing => 'Clothing & apparel';
+
+  @override
+  String get indFootwear => 'Footwear';
+
+  @override
+  String get indPharmacy => 'Pharmacy / Medical';
+
+  @override
+  String get indCosmetics => 'Cosmetics & beauty';
+
+  @override
+  String get indStationery => 'Books & stationery';
+
+  @override
+  String get indFurniture => 'Furniture & home';
+
+  @override
+  String get indFood => 'Restaurant & food';
+
+  @override
+  String get indJewellery => 'Jewellery';
+
+  @override
+  String get indAuto => 'Automobile & parts';
+
+  @override
+  String get indOther => 'Other';
+
+  @override
+  String get storeGroupSettings => 'Settings';
+
+  @override
+  String get storeGroupInventory => 'Inventory';
+
+  @override
+  String get storeGroupAccountData => 'Account & data';
+
+  @override
+  String get storeGroupAppHelp => 'App & help';
+
+  @override
+  String get storePremium => 'Storely Premium';
+
+  @override
+  String get storePremiumHint => 'Cloud backup, web app and team access';
+
+  @override
+  String get storeHelpSupport => 'Help & support';
+
+  @override
+  String get storeHelpGuide => 'Store guide';
+
+  @override
+  String get storeSyncFailedShort => 'Sync failed';
+
+  @override
+  String get storeSyncStatus => 'Sync status';
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String remOnCount(int count) {
+    return '$count on';
+  }
+
+  @override
+  String get remIntro =>
+      'Storely reminds you on this phone at the time you choose. The numbers update each time you open the app.';
+
+  @override
+  String get remDailySales => 'Daily sales summary';
+
+  @override
+  String get remDailySalesHint =>
+      'A nudge to check today\'s sales and payments';
+
+  @override
+  String get remDues => 'Payments to collect';
+
+  @override
+  String get remDuesHint => 'Customers who still owe you money';
+
+  @override
+  String get remLowStock => 'Low stock';
+
+  @override
+  String get remLowStockHint => 'Items at or below your low-stock alert';
+
+  @override
+  String get remTime => 'Time';
+
+  @override
+  String get remPermissionDenied =>
+      'Allow notifications for Storely in your phone settings to get reminders.';
+
+  @override
+  String get remSaveFailed => 'Could not set the reminder. Try again.';
+
+  @override
+  String get remSalesTitle => 'Today\'s sales';
+
+  @override
+  String get remSalesBody =>
+      'Tap to see today\'s sales and payments collected.';
+
+  @override
+  String remDuesBody(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$amount to collect from $count customers.',
+      one: '$amount to collect from 1 customer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remDuesBodyPrivate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers still owe you money.',
+      one: '1 customer still owes you money.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remLowStockBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items are low on stock.',
+      one: '1 item is low on stock.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remChannel => 'Store reminders';
+
+  @override
+  String get remChannelHint => 'Daily sales, payments to collect and low stock';
+
+  @override
+  String get remExactTitle => 'Remind at the exact time';
+
+  @override
+  String get remExactHint =>
+      'Without this, Android may send reminders up to an hour late.';
+
+  @override
+  String get remExactAllow => 'Allow';
 }

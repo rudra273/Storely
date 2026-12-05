@@ -355,6 +355,16 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
             state.shopRole == 'owner' || state.shopRole == 'admin';
         return [
           _CloudAccountCard(state: state, compact: false),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              key: const ValueKey('cloud-sync-status'),
+              onPressed: () => showSyncStatusSheet(context),
+              icon: const Icon(Icons.cloud_sync_outlined),
+              label: Text(context.l10n.storeSyncStatus),
+            ),
+          ),
           if (canUpload) ...[
             const SizedBox(height: 10),
             SizedBox(
@@ -658,9 +668,4 @@ String _formatCloudTime(DateTime value) {
   final hour = value.hour.toString().padLeft(2, '0');
   final minute = value.minute.toString().padLeft(2, '0');
   return 'last sync $hour:$minute';
-}
-
-String? _cleanOptional(String value) {
-  final trimmed = value.trim().replaceAll(RegExp(r'\s+'), ' ');
-  return trimmed.isEmpty ? null : trimmed;
 }

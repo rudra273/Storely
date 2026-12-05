@@ -34,6 +34,9 @@ before touching anything cloud-related.
   changes are edited straight into storelyapi's `0001_initial` baseline files, and
   new SQLite columns go straight into `CREATE TABLE` in `lib/db/database_schema.dart`
   (no new revisions, no backfills). After that release, additive migrations again.
+  So phones already installed (dev/test devices, Play users) keep opening, also
+  add the new columns to the app-start column check in `_ensureSchema` (e.g.
+  `_ensureStoreProfileColumns`, built on `_ensureColumns`): add-if-missing only.
   Legacy `supabase/` files are historical references, not an active migration target.
 - Security first: everything is encrypted in transit, and every phase passes the
   security gate in plan.md section 6. Develop locally in Docker.

@@ -11,12 +11,14 @@ import 'screens/store_screen.dart';
 import 'screens/scan_screen.dart';
 import 'screens/startup_error_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'screens/reminder_host.dart';
 import 'services/app_settings_service.dart';
 import 'services/cloud_service.dart';
 import 'services/home_section_prefs.dart';
 import 'services/thermal/thermal_printer_service.dart';
 import 'services/kpi_prefs.dart';
 import 'services/sync_status.dart';
+import 'services/reminder_service.dart';
 import 'services/app_log.dart';
 import 'theme/app_theme.dart';
 import 'l10n/l10n.dart';
@@ -53,6 +55,8 @@ Future<void> _start() async {
       AppLog.error('Cloud init', error, stack);
     }
     await ThermalPrinterService.instance.load();
+    // Reminders are optional: init logs and carries on if it fails.
+    await ReminderService.instance.init();
     unawaited(SyncStatus.instance.refresh());
   } catch (error, stack) {
     AppLog.error('Startup', error, stack);
@@ -150,7 +154,7 @@ class _AppGateState extends State<AppGate> {
     }
     return _isFirstLaunch
         ? WelcomeScreen(onComplete: _completeWelcome)
-        : const AppShell();
+        : const ReminderHost(child: AppShell());
   }
 }
 

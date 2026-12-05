@@ -72,6 +72,7 @@ mixin DatabaseSchema {
     await _ensureV29Columns(db);
     await _ensureV30Columns(db);
     await _ensureV31Columns(db);
+    await _ensureStoreProfileColumns(db);
     await _runOneShotMigrations(db);
     await _ensureSyncTracking(db);
   }
@@ -425,6 +426,15 @@ mixin DatabaseSchema {
         email TEXT,
         gstin TEXT,
         address TEXT,
+        city TEXT,
+        state_code TEXT,
+        pincode TEXT,
+        pan TEXT,
+        business_types TEXT,
+        industry_type TEXT,
+        tds_enabled INTEGER NOT NULL DEFAULT 0,
+        tcs_enabled INTEGER NOT NULL DEFAULT 0,
+        extra_details TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         deleted_at TEXT
@@ -1171,6 +1181,22 @@ mixin DatabaseSchema {
 
   /// v31 items: product/service type, GST taxability and cess on items,
   /// category tax defaults, and cess snapshots on bills and bill lines.
+  /// Store profile fields added after some installs already had a shops
+  /// table. Additive only; empty on old rows.
+  Future<void> _ensureStoreProfileColumns(DatabaseExecutor executor) async {
+    await _ensureColumns(executor, 'shops', {
+      'city': 'TEXT',
+      'state_code': 'TEXT',
+      'pincode': 'TEXT',
+      'pan': 'TEXT',
+      'business_types': 'TEXT',
+      'industry_type': 'TEXT',
+      'tds_enabled': 'INTEGER NOT NULL DEFAULT 0',
+      'tcs_enabled': 'INTEGER NOT NULL DEFAULT 0',
+      'extra_details': 'TEXT',
+    });
+  }
+
   Future<void> _ensureV31Columns(DatabaseExecutor executor) async {
     await _ensureColumns(executor, 'products', {
       'item_type': "TEXT NOT NULL DEFAULT 'product'",

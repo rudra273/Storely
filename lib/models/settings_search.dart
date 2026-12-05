@@ -5,7 +5,8 @@ import '../l10n/l10n.dart';
 /// Stable search targets keep matching independent of the displayed locale.
 enum SettingsSearchTarget {
   shopProfile(
-    'shop name address phone email GSTIN business details दुकान का नाम पता फ़ोन ईमेल जीएसटी',
+    'shop store profile name address city pincode state phone email GSTIN PAN logo business type industry TDS TCS MSME website details '
+    'दुकान की जानकारी दुकान का नाम स्टोर प्रोफ़ाइल पता शहर पिनकोड राज्य फ़ोन ईमेल जीएसटी पैन',
   ),
   billSettings(
     'billing invoice layout logo footer signature number paper size '
@@ -16,6 +17,10 @@ enum SettingsSearchTarget {
   printer(
     'printing thermal bluetooth usb otg 58 mm 80 mm paper test print '
     'प्रिंटर प्रिंटिंग थर्मल ब्लूटूथ यूएसबी 58 मिमी 80 मिमी परीक्षण प्रिंट',
+  ),
+  reminders(
+    'reminders notification alert daily sales summary dues payments collect low stock time '
+    'रिमाइंडर सूचना याद बिक्री वसूली कम स्टॉक समय',
   ),
   taxPricing(
     'tax pricing GST default GST tax mode category units inclusive exclusive '
@@ -40,7 +45,13 @@ enum SettingsSearchTarget {
   members(
     'account staff invite members access permissions खाता कर्मचारी सदस्य टीम अनुमति',
   ),
-  reportProblem('help & about support error मदद सहायता समस्या'),
+  premium(
+    'premium subscription plan upgrade cloud web app प्रीमियम सदस्यता क्लाउड',
+  ),
+  help(
+    'help & about support report a problem error bug guide '
+    'मदद सहायता समस्या रिपोर्ट गाइड',
+  ),
   privacy('help & about privacy data policy मदद गोपनीयता डेटा'),
   about('help & about app version मदद संस्करण');
 
@@ -51,6 +62,7 @@ enum SettingsSearchTarget {
     shopProfile => l10n.storeShopProfile,
     billSettings => l10n.bsTitle,
     printer => l10n.prTitle,
+    reminders => l10n.reminders,
     taxPricing => l10n.storeTaxPricing,
     categories => l10n.storeCategories,
     purchases => l10n.storePurchases,
@@ -62,13 +74,15 @@ enum SettingsSearchTarget {
     signIn => l10n.storeSignIn,
     cloudSync => l10n.storeCloudSync,
     members => l10n.storeMembers,
-    reportProblem => l10n.storeReportProblem,
+    premium => l10n.storePremium,
+    help => l10n.storeHelpSupport,
     privacy => l10n.storePrivacy,
     about => l10n.storeAbout,
   };
 
   Iterable<String> _labels(AppLocalizations l10n) sync* {
     yield title(l10n);
+    if (this == help) yield l10n.storeReportProblem;
     if (this == appSettings) {
       yield l10n.storeAppearanceLanguage;
       yield l10n.storeSecurity;

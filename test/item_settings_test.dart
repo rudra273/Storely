@@ -8,15 +8,20 @@ import 'package:storely/models/item_settings.dart';
 import 'package:storely/models/pricing.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/products_screen.dart';
+import 'package:storely/theme/app_theme.dart';
 
 Future<void> _settle(WidgetTester tester) async {
-  for (var n = 0; n < 8; n++) {
+  // At least a few rounds, then keep going while the page is still loading:
+  // the first database open of a run can take longer than a fixed wait.
+  for (var n = 0; n < 8 || (n < 100 && _loading.evaluate().isNotEmpty); n++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
+
+final _loading = find.byType(AppSkeletonList);
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);

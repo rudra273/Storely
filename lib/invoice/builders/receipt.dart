@@ -38,7 +38,7 @@ ReceiptView receiptView(
           ),
     shopLines: [
       for (final line in [
-        shop?.address,
+        shop?.fullAddress,
         if ((shop?.phone ?? '').isNotEmpty) 'Ph: ${shop!.phone}',
         if ((shop?.gstin ?? '').isNotEmpty) 'GSTIN: ${shop!.gstin}',
       ])
@@ -116,7 +116,7 @@ ReceiptView receiptView(
     itemCount: bill.items.length,
     showShopName: settings.showShopName,
     visibleShopLines: [
-      if (settings.showShopAddress) ?InvoiceFormat.cleanText(shop?.address),
+      if (settings.showShopAddress) ?InvoiceFormat.cleanText(shop?.fullAddress),
       if (settings.showShopPhone && (shop?.phone ?? '').trim().isNotEmpty)
         'Ph: ${shop!.phone!.trim()}',
       if (settings.showShopGstin &&
