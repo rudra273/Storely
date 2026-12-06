@@ -2262,6 +2262,15 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get hsnExempt => 'कर मुक्त (शून्य GST)';
+
+  @override
+  String get hsnExemptShort => 'कर मुक्त';
+
+  @override
+  String get hsnUseExempt => 'कर मुक्त चुनें';
+
+  @override
   String hsnTaxHint(String code, String date) {
     return '$code के लिए सुझाई गई ($date तक की दरें)। बिल बनाने से पहले जाँच लें।';
   }

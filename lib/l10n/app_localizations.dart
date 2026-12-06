@@ -4202,6 +4202,24 @@ abstract class AppLocalizations {
   /// **'HSN/SAC list as of {date}. No GST rate suggestions yet: check rates with your CA.'**
   String hsnCodesAsOf(String date);
 
+  /// No description provided for @hsnExempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax exempt (nil GST)'**
+  String get hsnExempt;
+
+  /// No description provided for @hsnExemptShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Exempt'**
+  String get hsnExemptShort;
+
+  /// No description provided for @hsnUseExempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as tax exempt'**
+  String get hsnUseExempt;
+
   /// No description provided for @hsnTaxHint.
   ///
   /// In en, this message translates to:

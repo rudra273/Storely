@@ -222,7 +222,10 @@ class _Results extends StatelessWidget {
         final code = hits[i];
         final rates = reference.ratesFor(code.code);
         final rateText = {
-          for (final r in rates) '${gstRateText(r.rate)}%',
+          for (final r in rates)
+            r.isExempt
+                ? context.l10n.hsnExemptShort
+                : '${gstRateText(r.rate)}%',
         }.join(' / ');
         return ListTile(
           key: ValueKey('hsn-result-${code.code}'),
@@ -342,7 +345,9 @@ class _RateCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            rate.cess == null || rate.cess == 0
+            rate.isExempt
+                ? l10n.hsnExempt
+                : rate.cess == null || rate.cess == 0
                 ? 'GST $percent%'
                 : 'GST $percent% + Cess ${gstRateText(rate.cess!)}%',
             style: AppText.subtitle,
@@ -367,7 +372,9 @@ class _RateCard extends StatelessWidget {
           if (onUse != null)
             FilledButton(
               onPressed: onUse,
-              child: Text(l10n.hsnUseRate(percent)),
+              child: Text(
+                rate.isExempt ? l10n.hsnUseExempt : l10n.hsnUseRate(percent),
+              ),
             )
           else
             Text(

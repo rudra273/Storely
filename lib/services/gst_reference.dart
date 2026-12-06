@@ -63,6 +63,10 @@ class GstRateRow {
     required this.effectiveFrom,
   });
 
+  /// Nil rows come from the exemption notification (10/2025-CT(R)): the item
+  /// is Tax Exempt, not taxable at 0%.
+  bool get isExempt => rate == 0;
+
   /// Length of the longest prefix covering [code], or 0 when none does.
   int matchLength(String code) {
     var best = 0;

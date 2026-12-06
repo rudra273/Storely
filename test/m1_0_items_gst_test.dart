@@ -588,6 +588,73 @@ void main() {
       expect(saved.itemType, ItemType.product);
     });
 
+    testWidgets('a nil (exempt) suggestion makes the item Tax Exempt', (
+      tester,
+    ) async {
+      GstReference.testLoader = () async => GstReference.parse(
+        jsonEncode({
+          'version': 1,
+          'as_of': '2026-12-06',
+          'sources': ['test'],
+          'codes': [
+            ['1006', 'Rice'],
+          ],
+          'rates': [
+            [
+              'g-9-2025-s1-48',
+              'goods',
+              ['1006'],
+              'Rice',
+              5,
+              null,
+              'pre-packaged and labelled',
+              '9/2025-CT(R) Sch I S.No. 48',
+              '2025-09-22',
+            ],
+            [
+              'g-10-2025-67',
+              'goods',
+              ['1006'],
+              'Rice',
+              0,
+              null,
+              'other than pre-packaged and labelled',
+              '10/2025-CT(R) S.No. 67',
+              '2025-09-22',
+            ],
+          ],
+          'sha256': 'x',
+        }),
+      );
+      addTearDown(() => GstReference.testLoader = null);
+      await pumpForm(tester);
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-name')),
+        'Loose rice',
+      );
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-price')),
+        '50',
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('item-hsn-search')));
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('hsn-search-field')),
+        '1006',
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Exempt / 5%'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const ValueKey('hsn-result-1006')));
+      expect(find.text('Tax exempt (nil GST)'), findsOneWidget);
+      await tapVisible(tester, find.text('Mark as tax exempt'));
+      await tapVisible(tester, find.byKey(const ValueKey('quick-add-save')));
+      final saved = (await tester.runAsync(db.getAllProducts))!.single;
+      expect(saved.hsnCode, '1006');
+      expect(saved.taxType, TaxType.exempt);
+    });
+
     testWidgets('Generate fills a unique code and asks before replacing', (
       tester,
     ) async {

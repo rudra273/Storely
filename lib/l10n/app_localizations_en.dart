@@ -2266,6 +2266,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get hsnExempt => 'Tax exempt (nil GST)';
+
+  @override
+  String get hsnExemptShort => 'Exempt';
+
+  @override
+  String get hsnUseExempt => 'Mark as tax exempt';
+
+  @override
   String hsnTaxHint(String code, String date) {
     return 'Suggested for $code (rates as of $date). Check before billing.';
   }

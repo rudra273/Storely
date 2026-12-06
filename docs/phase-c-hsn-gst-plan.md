@@ -2,8 +2,15 @@
 
 Status (6 Dec 2026): tooling, API endpoint and app finder built. GSTN HSN
 directory imported (21,928 HSN + 681 SAC codes, file dated 1 Dec 2026) with a
-starter `search_words.csv` (everyday, Hinglish and Hindi words). Rate table
-not built yet: waiting for the CBIC notifications below and their review.
+starter `search_words.csv` (everyday, Hinglish and Hindi words).
+Rate table, **common goods only** (owner's choice, 6 Dec 2026): 171 rows in
+`gst_rates.csv` covering the goods in `search_words.csv`, each with its exact
+notification entry. Read from 9/2025 (+ 18 Sep 2025 corrigendum, 01/2026,
+02/2026) and 10/2025 (+ corrigendum, 03/2026); PDFs and SHA256SUMS in
+`storelyapi/reference/gst/source/` (git-ignored). Not covered: services, tobacco,
+bricks, handicrafts, and goods outside the common list (code-only there).
+Nil rows (10/2025) set the item to Tax Exempt. **Needs owner + CA review
+before release.**
 
 ## What exists today
 

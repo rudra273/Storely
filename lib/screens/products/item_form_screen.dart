@@ -247,11 +247,13 @@ class _ItemFormScreenState extends State<ItemFormScreen>
       _itemType = pick.code.isService ? ItemType.service : ItemType.product;
       final rate = pick.rate;
       if (rate != null) {
-        _tax = TaxSelection(
-          taxType: TaxType.taxable,
-          gstPercent: rate.rate,
-          cessPercent: rate.cess ?? 0,
-        ).normalised();
+        _tax = rate.isExempt
+            ? const TaxSelection(taxType: TaxType.exempt)
+            : TaxSelection(
+                taxType: TaxType.taxable,
+                gstPercent: rate.rate,
+                cessPercent: rate.cess ?? 0,
+              ).normalised();
         _taxHint = l10n.hsnTaxHint(pick.code.code, pick.asOf ?? '-');
       }
       _dirty = true;

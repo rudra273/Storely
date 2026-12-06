@@ -1036,6 +1036,9 @@
       }
     }
   },
+  "hsnExempt": "Tax exempt (nil GST)",
+  "hsnExemptShort": "Exempt",
+  "hsnUseExempt": "Mark as tax exempt",
   "hsnTaxHint": "Suggested for {code} (rates as of {date}). Check before billing.",
   "@hsnTaxHint": {
     "placeholders": {
