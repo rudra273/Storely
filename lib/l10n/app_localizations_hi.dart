@@ -2202,4 +2202,71 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get remExactAllow => 'अनुमति दें';
+
+  @override
+  String get hsnSearchTitle => 'HSN / SAC खोजें';
+
+  @override
+  String get hsnSearchTooltip => 'HSN/SAC कोड खोजें';
+
+  @override
+  String get hsnSearchHint => 'कोड या सामान का नाम, जैसे चावल, chappal या 1006';
+
+  @override
+  String get hsnSearchEmpty =>
+      'कोड या सामान का नाम लिखें, हिंदी या अंग्रेज़ी में।';
+
+  @override
+  String get hsnNoResults => 'कोई कोड नहीं मिला। कम या आसान शब्द लिखें।';
+
+  @override
+  String get hsnUnavailable =>
+      'Storely के इस संस्करण में HSN सूची अभी नहीं है। कोड खुद लिखें।';
+
+  @override
+  String get hsnLoadFailed => 'HSN सूची नहीं खुल सकी। कोड खुद लिखें।';
+
+  @override
+  String get hsnRatesTitle => 'सुझाई गई GST दरें';
+
+  @override
+  String get hsnNoRates => 'इस कोड के लिए कोई दर सुझाव नहीं है। GST खुद चुनें।';
+
+  @override
+  String get hsnUseCodeOnly => 'सिर्फ़ कोड लगाएँ';
+
+  @override
+  String hsnUseRate(String rate) {
+    return '$rate% GST लगाएँ';
+  }
+
+  @override
+  String get hsnRateNotAllowed => 'Storely में अभी इस दर पर बिल नहीं बनता';
+
+  @override
+  String get hsnBackToResults => 'नतीजों पर वापस';
+
+  @override
+  String hsnAsOf(String date) {
+    return '$date तक की दरें। ये सिर्फ़ सुझाव हैं: अपने CA से जाँच लें।';
+  }
+
+  @override
+  String hsnUnder(String code, String description) {
+    return '$code के अंतर्गत: $description';
+  }
+
+  @override
+  String hsnCodesAsOf(String date) {
+    return '$date तक की HSN/SAC सूची। GST दरों के सुझाव अभी नहीं हैं: दरें अपने CA से जाँच लें।';
+  }
+
+  @override
+  String hsnTaxHint(String code, String date) {
+    return '$code के लिए सुझाई गई ($date तक की दरें)। बिल बनाने से पहले जाँच लें।';
+  }
+
+  @override
+  String get hsnOffline =>
+      'इंटरनेट नहीं है। HSN सूची (लगभग 0.5 MB) एक बार डाउनलोड करने के लिए इंटरनेट चालू करें; उसके बाद यह बिना इंटरनेट चलेगी। आप कोड खुद भी लिख सकते हैं।';
 }

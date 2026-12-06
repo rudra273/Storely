@@ -26,6 +26,7 @@ import 'shared/tax_selector.dart';
 import '../utils/money.dart';
 import '../services/home_search.dart';
 
+import 'products/hsn_search_sheet.dart';
 part 'products/product_models.dart';
 part 'products/product_formatters.dart';
 part 'products/product_filter_widgets.dart';

@@ -232,6 +232,32 @@ class _ItemFormScreenState extends State<ItemFormScreen>
     });
   }
 
+  /// Offline HSN/SAC finder: fills the code, and the GST rate only when the
+  /// user picked one of the suggested rate rows.
+  Future<void> _findHsn() async {
+    final typed = _hsnController.text.trim();
+    final pick = await showHsnSearchSheet(
+      context,
+      initialQuery: typed.isNotEmpty ? typed : _nameController.text.trim(),
+    );
+    if (!mounted || pick == null) return;
+    final l10n = context.l10n;
+    setState(() {
+      _hsnController.text = pick.code.code;
+      _itemType = pick.code.isService ? ItemType.service : ItemType.product;
+      final rate = pick.rate;
+      if (rate != null) {
+        _tax = TaxSelection(
+          taxType: TaxType.taxable,
+          gstPercent: rate.rate,
+          cessPercent: rate.cess ?? 0,
+        ).normalised();
+        _taxHint = l10n.hsnTaxHint(pick.code.code, pick.asOf ?? '-');
+      }
+      _dirty = true;
+    });
+  }
+
   Future<void> _addCategory() async {
     final value = await showDialog<String>(
       context: context,
@@ -598,6 +624,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
                     _itemType = value;
                     _dirty = true;
                   }),
+                  onFindHsn: _findHsn,
                 ),
               ),
               SliverPersistentHeader(
@@ -929,6 +956,7 @@ class _ItemFormHeader extends StatelessWidget {
   final FormFieldValidator<String> nameValidator;
   final String itemType;
   final ValueChanged<String> onItemTypeChanged;
+  final VoidCallback onFindHsn;
 
   const _ItemFormHeader({
     required this.nameController,
@@ -939,6 +967,7 @@ class _ItemFormHeader extends StatelessWidget {
     required this.nameValidator,
     required this.itemType,
     required this.onItemTypeChanged,
+    required this.onFindHsn,
   });
 
   @override
@@ -987,6 +1016,12 @@ class _ItemFormHeader extends StatelessWidget {
                     ],
                     decoration: InputDecoration(
                       hintText: isService ? 'Ex: 998729' : 'Ex: 1006',
+                      suffixIcon: IconButton(
+                        key: const ValueKey('item-hsn-search'),
+                        tooltip: context.l10n.hsnSearchTooltip,
+                        icon: const Icon(Icons.search_rounded),
+                        onPressed: onFindHsn,
+                      ),
                     ),
                   ),
                 ),

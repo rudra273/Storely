@@ -988,5 +988,64 @@
   "remChannelHint": "Daily sales, payments to collect and low stock",
   "remExactTitle": "Remind at the exact time",
   "remExactHint": "Without this, Android may send reminders up to an hour late.",
-  "remExactAllow": "Allow"
+  "remExactAllow": "Allow",
+  "hsnSearchTitle": "Find HSN / SAC",
+  "hsnSearchTooltip": "Find HSN/SAC code",
+  "hsnSearchHint": "Code or item name, e.g. chawal, shoes or 1006",
+  "hsnSearchEmpty": "Type a code or the item's name, in English or Hindi.",
+  "hsnNoResults": "No code matches. Try fewer or simpler words.",
+  "hsnUnavailable": "The HSN list isn't in this version of Storely yet. Type the code yourself.",
+  "hsnLoadFailed": "Could not open the HSN list. Type the code yourself.",
+  "hsnRatesTitle": "Suggested GST rates",
+  "hsnNoRates": "No rate suggestion for this code. Set GST yourself.",
+  "hsnUseCodeOnly": "Use code only",
+  "hsnUseRate": "Use {rate}% GST",
+  "@hsnUseRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "hsnRateNotAllowed": "Storely can't bill at this rate yet",
+  "hsnBackToResults": "Back to results",
+  "hsnAsOf": "Rates as of {date}. Suggestions only: check with your CA.",
+  "@hsnAsOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hsnUnder": "Under {code}: {description}",
+  "@hsnUnder": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "hsnCodesAsOf": "HSN/SAC list as of {date}. No GST rate suggestions yet: check rates with your CA.",
+  "@hsnCodesAsOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hsnTaxHint": "Suggested for {code} (rates as of {date}). Check before billing.",
+  "@hsnTaxHint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hsnOffline": "No internet. Connect once to download the HSN list (about 0.5 MB); after that it works offline. You can also type the code yourself."
 }

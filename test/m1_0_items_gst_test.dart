@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:storely/services/gst_reference.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/bill.dart';
@@ -521,6 +522,70 @@ void main() {
       expect(saved.gstPercent, 18);
       expect(saved.hsnCode, '999721');
       expect(saved.sellingPrice, 150);
+    });
+
+    testWidgets('the HSN finder fills the code and the picked GST rate', (
+      tester,
+    ) async {
+      GstReference.testLoader = () async => GstReference.parse(
+        jsonEncode({
+          'version': 1,
+          'as_of': '2026-12-06',
+          'sources': ['test'],
+          'codes': [
+            ['6403', 'Footwear with uppers of leather'],
+            ['9954', 'Construction services'],
+          ],
+          'rates': [
+            [
+              'g-2',
+              'goods',
+              ['6403'],
+              'Footwear',
+              18,
+              null,
+              'sale value exceeding Rs 2500 per pair',
+              'src',
+              '2025-09-22',
+            ],
+          ],
+          'sha256': 'x',
+        }),
+      );
+      addTearDown(() => GstReference.testLoader = null);
+      await pumpForm(tester);
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-name')),
+        'Leather shoes',
+      );
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-price')),
+        '3200',
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('item-hsn-search')));
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('hsn-search-field')),
+        'footwear',
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tapVisible(tester, find.byKey(const ValueKey('hsn-result-6403')));
+      await tapVisible(tester, find.text('Use 18% GST'));
+      expect(
+        tester
+            .widget<TextFormField>(find.byKey(const ValueKey('item-hsn')))
+            .controller!
+            .text,
+        '6403',
+      );
+      expect(find.textContaining('Suggested for 6403'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const ValueKey('quick-add-save')));
+      final saved = (await tester.runAsync(db.getAllProducts))!.single;
+      expect(saved.hsnCode, '6403');
+      expect(saved.gstPercent, 18);
+      expect(saved.itemType, ItemType.product);
     });
 
     testWidgets('Generate fills a unique code and asks before replacing', (

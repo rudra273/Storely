@@ -667,5 +667,40 @@
   "remChannelHint": "रोज़ की बिक्री, बाकी वसूली और कम स्टॉक",
   "remExactTitle": "ठीक समय पर याद दिलाएँ",
   "remExactHint": "इसके बिना Android रिमाइंडर एक घंटे तक देर से भेज सकता है।",
-  "remExactAllow": "अनुमति दें"
+  "remExactAllow": "अनुमति दें",
+  "hsnSearchTitle": "HSN / SAC खोजें",
+  "hsnSearchTooltip": "HSN/SAC कोड खोजें",
+  "hsnSearchHint": "कोड या सामान का नाम, जैसे चावल, chappal या 1006",
+  "hsnSearchEmpty": "कोड या सामान का नाम लिखें, हिंदी या अंग्रेज़ी में।",
+  "hsnNoResults": "कोई कोड नहीं मिला। कम या आसान शब्द लिखें।",
+  "hsnUnavailable": "Storely के इस संस्करण में HSN सूची अभी नहीं है। कोड खुद लिखें।",
+  "hsnLoadFailed": "HSN सूची नहीं खुल सकी। कोड खुद लिखें।",
+  "hsnRatesTitle": "सुझाई गई GST दरें",
+  "hsnNoRates": "इस कोड के लिए कोई दर सुझाव नहीं है। GST खुद चुनें।",
+  "hsnUseCodeOnly": "सिर्फ़ कोड लगाएँ",
+  "hsnUseRate": "{rate}% GST लगाएँ",
+  "hsnRateNotAllowed": "Storely में अभी इस दर पर बिल नहीं बनता",
+  "hsnBackToResults": "नतीजों पर वापस",
+  "hsnAsOf": "{date} तक की दरें। ये सिर्फ़ सुझाव हैं: अपने CA से जाँच लें।",
+  "hsnUnder": "{code} के अंतर्गत: {description}",
+  "@hsnUnder": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "hsnCodesAsOf": "{date} तक की HSN/SAC सूची। GST दरों के सुझाव अभी नहीं हैं: दरें अपने CA से जाँच लें।",
+  "@hsnCodesAsOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hsnTaxHint": "{code} के लिए सुझाई गई ({date} तक की दरें)। बिल बनाने से पहले जाँच लें।",
+  "hsnOffline": "इंटरनेट नहीं है। HSN सूची (लगभग 0.5 MB) एक बार डाउनलोड करने के लिए इंटरनेट चालू करें; उसके बाद यह बिना इंटरनेट चलेगी। आप कोड खुद भी लिख सकते हैं।"
 }

@@ -4105,6 +4105,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow'**
   String get remExactAllow;
+
+  /// No description provided for @hsnSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find HSN / SAC'**
+  String get hsnSearchTitle;
+
+  /// No description provided for @hsnSearchTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Find HSN/SAC code'**
+  String get hsnSearchTooltip;
+
+  /// No description provided for @hsnSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Code or item name, e.g. chawal, shoes or 1006'**
+  String get hsnSearchHint;
+
+  /// No description provided for @hsnSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a code or the item\'s name, in English or Hindi.'**
+  String get hsnSearchEmpty;
+
+  /// No description provided for @hsnNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No code matches. Try fewer or simpler words.'**
+  String get hsnNoResults;
+
+  /// No description provided for @hsnUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The HSN list isn\'t in this version of Storely yet. Type the code yourself.'**
+  String get hsnUnavailable;
+
+  /// No description provided for @hsnLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the HSN list. Type the code yourself.'**
+  String get hsnLoadFailed;
+
+  /// No description provided for @hsnRatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested GST rates'**
+  String get hsnRatesTitle;
+
+  /// No description provided for @hsnNoRates.
+  ///
+  /// In en, this message translates to:
+  /// **'No rate suggestion for this code. Set GST yourself.'**
+  String get hsnNoRates;
+
+  /// No description provided for @hsnUseCodeOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Use code only'**
+  String get hsnUseCodeOnly;
+
+  /// No description provided for @hsnUseRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {rate}% GST'**
+  String hsnUseRate(String rate);
+
+  /// No description provided for @hsnRateNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely can\'t bill at this rate yet'**
+  String get hsnRateNotAllowed;
+
+  /// No description provided for @hsnBackToResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to results'**
+  String get hsnBackToResults;
+
+  /// No description provided for @hsnAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Rates as of {date}. Suggestions only: check with your CA.'**
+  String hsnAsOf(String date);
+
+  /// No description provided for @hsnUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Under {code}: {description}'**
+  String hsnUnder(String code, String description);
+
+  /// No description provided for @hsnCodesAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'HSN/SAC list as of {date}. No GST rate suggestions yet: check rates with your CA.'**
+  String hsnCodesAsOf(String date);
+
+  /// No description provided for @hsnTaxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested for {code} (rates as of {date}). Check before billing.'**
+  String hsnTaxHint(String code, String date);
+
+  /// No description provided for @hsnOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Connect once to download the HSN list (about 0.5 MB); after that it works offline. You can also type the code yourself.'**
+  String get hsnOffline;
 }
 
 class _AppLocalizationsDelegate
