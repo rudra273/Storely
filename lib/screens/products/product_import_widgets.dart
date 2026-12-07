@@ -36,10 +36,8 @@ class _ProductSuggestionList extends StatelessWidget {
             dense: true,
             leading: CircleAvatar(
               radius: 17,
-              backgroundColor: AppColors.brandOf(context),
-              foregroundColor: AppColors.isDark(context)
-                  ? Colors.black
-                  : Colors.white,
+              backgroundColor: AppColors.accentOf(context),
+              foregroundColor: AppColors.onAccentOf(context),
               child: const Icon(Icons.inventory_2_outlined, size: 17),
             ),
             title: Text(

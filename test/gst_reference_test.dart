@@ -388,6 +388,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.ensureVisible(find.text('Use 18% GST'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Use 18% GST'));
     await tester.pumpAndSettle();
     expect(picked.single!.code.code, '6403');

@@ -44,10 +44,8 @@ class _AddOptionDialogState extends State<_AddOptionDialog> {
         FilledButton(
           onPressed: _submit,
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.brandOf(context),
-            foregroundColor: AppColors.isDark(context)
-                ? Colors.black
-                : Colors.white,
+            backgroundColor: AppColors.accentOf(context),
+            foregroundColor: AppColors.onAccentOf(context),
           ),
           child: const Text('Add'),
         ),

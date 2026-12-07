@@ -253,10 +253,8 @@ class _BillCreatedDialogState extends State<_BillCreatedDialog> {
           key: const ValueKey('checkout-completion-done'),
           onPressed: () => Navigator.pop(context, _BillCreatedAction.done),
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.brandOf(context),
-            foregroundColor: AppColors.isDark(context)
-                ? Colors.black
-                : Colors.white,
+            backgroundColor: AppColors.accentOf(context),
+            foregroundColor: AppColors.onAccentOf(context),
           ),
           child: Text(context.l10n.done),
         ),

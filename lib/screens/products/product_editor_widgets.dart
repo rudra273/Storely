@@ -270,10 +270,8 @@ class _ProductSheetActionBar extends StatelessWidget {
                   : 'Add',
             ),
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.brandOf(context),
-              foregroundColor: AppColors.isDark(context)
-                  ? Colors.black
-                  : Colors.white,
+              backgroundColor: AppColors.accentOf(context),
+              foregroundColor: AppColors.onAccentOf(context),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
