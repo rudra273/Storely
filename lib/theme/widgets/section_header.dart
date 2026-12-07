@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../app_colors.dart';
+import '../app_spacing.dart';
 import '../app_text.dart';
 
 class SectionHeader extends StatelessWidget {
@@ -21,35 +22,54 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tint = AppColors.tintOf(context);
     return Row(
       children: [
-        Text(title, style: AppText.title.copyWith(fontSize: 15)),
-        const Spacer(),
-        if (actionLabel != null && onAction != null)
-          GestureDetector(
-            onTap: onAction,
+        Expanded(
+          child: Semantics(
+            header: true,
             child: Text(
-              actionLabel!,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.amber,
-              ),
+              title,
+              style: AppText.title3.copyWith(color: AppColors.labelOf(context)),
+            ),
+          ),
+        ),
+        if (actionLabel != null && onAction != null)
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              foregroundColor: tint,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _plainLabel(actionLabel!),
+                  style: AppText.subheadline.copyWith(
+                    color: tint,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, size: 20, color: tint),
+              ],
             ),
           ),
         if (onMenu != null)
           IconButton(
             onPressed: onMenu,
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            tooltip: MaterialLocalizations.of(context).showMenuTooltip,
             icon: Icon(
               Icons.more_vert_rounded,
               size: 20,
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ),
       ],
     );
   }
+
+  /// Older labels carry their own arrow ("View All →"); the chevron replaces it.
+  static String _plainLabel(String label) =>
+      label.replaceAll(RegExp(r'\s*[→›>]\s*$'), '');
 }

@@ -34,6 +34,12 @@ class _HomePeriodPicker extends StatelessWidget {
   }
 }
 
+/// Text colours on the hero card: ink on the gold tile (light), white on
+/// the graphite tile (dark), like the app icon's Default and Dark versions.
+(Color, Color) _heroInk(BuildContext context) => AppColors.isDark(context)
+    ? (AppColors.labelDark, AppColors.secondaryLabelDark)
+    : (AppColors.onAccent, AppColors.onAccent.withValues(alpha: 0.8));
+
 class _SalesHero extends StatelessWidget {
   final HomeDashboardPeriod period;
   final HomeFinancials? financials;
@@ -48,14 +54,15 @@ class _SalesHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    const foreground = Colors.white;
-    const muted = Colors.white70;
+    final (foreground, muted) = _heroInk(context);
     final values = financials;
     return AppCard(
-      color: AppColors.isDark(context)
-          ? AppColors.darkSurfaceRaised
-          : AppColors.navy,
-      borderRadius: AppRadius.lgRadius,
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: AppColors.heroGradientOf(context),
+      ),
+      showBorder: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -80,18 +87,27 @@ class _SalesHero extends StatelessWidget {
             ],
           ),
           if (values == null)
-            const LinearProgressIndicator()
+            LinearProgressIndicator(
+              color: foreground,
+              backgroundColor: foreground.withValues(alpha: 0.2),
+            )
           else ...[
             Text(
               rupees(values.booked),
-              style: AppText.display.copyWith(color: foreground),
+              style: AppText.display.copyWith(
+                color: foreground,
+                fontFeatures: AppText.tabular,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               _comparison(l10n, values),
               style: AppText.caption.copyWith(color: muted),
             ),
-            const Divider(height: AppSpacing.xxl, color: Colors.white24),
+            Divider(
+              height: AppSpacing.xxl,
+              color: foreground.withValues(alpha: 0.2),
+            ),
             _HeroAmount(label: l10n.collected, value: values.collected),
             const SizedBox(height: AppSpacing.sm),
             Wrap(
@@ -109,7 +125,10 @@ class _SalesHero extends StatelessWidget {
               ],
             ),
             if (values.grossProfit case final profit?) ...[
-              const Divider(height: AppSpacing.xxl, color: Colors.white24),
+              Divider(
+                height: AppSpacing.xxl,
+                color: foreground.withValues(alpha: 0.2),
+              ),
               _HeroAmount(label: l10n.homeGrossProfit, value: profit),
             ],
           ],
@@ -137,12 +156,13 @@ class _HeroAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final (foreground, _) = _heroInk(context);
     return Row(
       children: [
         Expanded(
           child: Text(
             label,
-            style: AppText.subtitle.copyWith(color: Colors.white),
+            style: AppText.subtitle.copyWith(color: foreground),
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
@@ -150,7 +170,10 @@ class _HeroAmount extends StatelessWidget {
           child: Text(
             rupees(value),
             textAlign: TextAlign.end,
-            style: AppText.subtitle.copyWith(color: Colors.white),
+            style: AppText.subtitle.copyWith(
+              color: foreground,
+              fontFeatures: AppText.tabular,
+            ),
           ),
         ),
       ],
@@ -166,13 +189,17 @@ class _CollectionAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final (foreground, muted) = _heroInk(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppText.caption.copyWith(color: Colors.white70)),
+        Text(label, style: AppText.caption.copyWith(color: muted)),
         Text(
           rupees(value),
-          style: AppText.caption.copyWith(color: Colors.white),
+          style: AppText.caption.copyWith(
+            color: foreground,
+            fontFeatures: AppText.tabular,
+          ),
         ),
       ],
     );

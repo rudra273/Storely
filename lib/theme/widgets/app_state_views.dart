@@ -40,10 +40,10 @@ class AppEmptyState extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: AppColors.borderOf(context),
+                color: AppColors.accentSoftOf(context),
                 borderRadius: AppRadius.lgRadius,
               ),
-              child: Icon(icon, size: 36, color: AppColors.inkFaintOf(context)),
+              child: Icon(icon, size: 36, color: AppColors.tintOf(context)),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
@@ -56,7 +56,7 @@ class AppEmptyState extends StatelessWidget {
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: AppText.caption.copyWith(
+                style: AppText.subheadline.copyWith(
                   color: AppColors.inkMutedOf(context),
                 ),
               ),
@@ -100,10 +100,10 @@ class AppErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline_rounded,
               size: 48,
-              color: AppColors.error,
+              color: AppColors.dangerOf(context),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(

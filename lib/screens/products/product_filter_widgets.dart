@@ -427,7 +427,6 @@ class _ItemsBottomActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppColors.isDark(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: Row(
@@ -440,8 +439,6 @@ class _ItemsBottomActions extends StatelessWidget {
                 key: const ValueKey('items-create-new'),
                 onPressed: onCreate,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.amber,
-                  foregroundColor: AppColors.navy,
                   minimumSize: const Size.fromHeight(52),
                   shape: const StadiumBorder(),
                   elevation: 3,
@@ -449,9 +446,7 @@ class _ItemsBottomActions extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.md,
                   ),
-                  textStyle: AppText.label.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  textStyle: AppText.headline,
                 ),
                 icon: const Icon(Icons.add_circle_rounded, size: 20),
                 label: const Text(
@@ -471,20 +466,16 @@ class _ItemsBottomActions extends StatelessWidget {
               key: const ValueKey('items-bulk-action'),
               onPressed: onBulkAction,
               style: FilledButton.styleFrom(
-                backgroundColor: isDark
-                    ? AppColors.darkSurfaceRaised
-                    : AppColors.navy,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.surfaceElevatedOf(context),
+                foregroundColor: AppColors.labelOf(context),
                 minimumSize: const Size.fromHeight(52),
                 shape: StadiumBorder(
-                  side: isDark
-                      ? const BorderSide(color: AppColors.darkBorderStrong)
-                      : BorderSide.none,
+                  side: BorderSide(color: AppColors.separatorOf(context)),
                 ),
                 elevation: 3,
                 shadowColor: Colors.black26,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                textStyle: AppText.label.copyWith(fontWeight: FontWeight.w800),
+                textStyle: AppText.headline,
               ),
               icon: const Icon(Icons.drive_folder_upload_outlined, size: 20),
               label: const Text(

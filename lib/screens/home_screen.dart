@@ -320,15 +320,16 @@ class _HomeScreenState extends State<HomeScreen> {
                       ? _HomeSearchField(controller: _homeSearchCtrl)
                       : null,
                   actions: [
-                    if (!_searchOpen) const SyncStatusIcon(color: Colors.white),
+                    if (!_searchOpen)
+                      SyncStatusIcon(color: AppColors.labelOf(context)),
                     IconButton(
                       onPressed: _toggleSearch,
                       icon: Icon(
                         _searchOpen
                             ? Icons.close_rounded
                             : Icons.search_rounded,
-                        color: Colors.white,
-                        size: 22,
+                        color: AppColors.labelOf(context),
+                        size: 24,
                       ),
                     ),
                     TestKeys.tag(
@@ -346,10 +347,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Badge(
                           isLabelVisible: _needsActionCount > 0,
                           label: Text('$_needsActionCount'),
-                          child: const Icon(
+                          child: Icon(
                             Icons.notifications_outlined,
-                            color: Colors.white,
-                            size: 22,
+                            color: AppColors.labelOf(context),
+                            size: 24,
                           ),
                         ),
                       ),
@@ -748,16 +749,15 @@ class _HomeSearchField extends StatelessWidget {
         maxLength: 60,
         autofocus: true,
         textInputAction: TextInputAction.search,
-        style: const TextStyle(color: Colors.white, fontSize: 16),
-        cursorColor: AppColors.amber,
+        style: AppText.body.copyWith(color: AppColors.labelOf(context)),
+        cursorColor: AppColors.tintOf(context),
         decoration: InputDecoration(
           counterText: '',
           isCollapsed: true,
           filled: false,
           hintText: context.l10n.searchEverything,
-          hintStyle: TextStyle(
-            color: Colors.white.withValues(alpha: 0.5),
-            fontSize: 16,
+          hintStyle: AppText.body.copyWith(
+            color: AppColors.secondaryLabelOf(context),
           ),
           border: InputBorder.none,
           enabledBorder: InputBorder.none,

@@ -146,7 +146,7 @@ void main() {
       expect(await rows(b), isEmpty);
       expect(
         AppSettingsService.instance.themePreference,
-        AppThemePreference.light,
+        AppThemePreference.system,
       );
       expect(AppSettingsService.instance.language, AppLanguage.system);
       expect(HomeSectionPrefs.instance.attentionHidden, isFalse);
@@ -154,7 +154,7 @@ void main() {
       await PortablePreferencesService.onAuthChanged(null);
       expect(
         AppSettingsService.instance.themePreference,
-        AppThemePreference.light,
+        AppThemePreference.system,
       );
       expect(AppSettingsService.instance.language, AppLanguage.system);
       expect(await db.getCloudSyncState('preference_owner'), b);
@@ -176,7 +176,7 @@ void main() {
       await PortablePreferencesService.onAuthChanged(null);
       expect(
         AppSettingsService.instance.themePreference,
-        AppThemePreference.light,
+        AppThemePreference.system,
       );
       expect(AppSettingsService.instance.language, AppLanguage.system);
       await bind(b, restoring: false);
@@ -196,13 +196,13 @@ void main() {
       await PortablePreferencesService.onAuthChanged(null);
       expect(
         AppSettingsService.instance.themePreference,
-        AppThemePreference.light,
+        AppThemePreference.system,
       );
       auth = b;
       await PortablePreferencesService.onAuthChanged(b);
       expect(
         AppSettingsService.instance.themePreference,
-        AppThemePreference.light,
+        AppThemePreference.system,
       );
       auth = a;
       await PortablePreferencesService.onAuthChanged(a);
@@ -234,7 +234,7 @@ void main() {
       await PortablePreferencesService.apply();
       expect(
         AppSettingsService.instance.themePreference,
-        AppThemePreference.light,
+        AppThemePreference.system,
       );
       expect(AppSettingsService.instance.language, AppLanguage.system);
       expect(HomeSectionPrefs.instance.unpaidCount, 3);
@@ -269,7 +269,7 @@ void main() {
       expect(await rows(b), isEmpty);
       expect(
         AppSettingsService.instance.themePreference,
-        AppThemePreference.light,
+        AppThemePreference.system,
       );
       await PortablePreferencesService.prepare(b, restoring: false);
       expect(await rows(b), isEmpty);
@@ -457,14 +457,14 @@ void main() {
       await PortablePreferencesService.onAuthChanged(null);
       expect(
         AppSettingsService.instance.themePreference,
-        AppThemePreference.light,
+        AppThemePreference.system,
       );
       expect(await db.getCloudSyncState('preference_owner'), a);
       auth = b;
       await PortablePreferencesService.onAuthChanged(b);
       expect(
         AppSettingsService.instance.themePreference,
-        AppThemePreference.light,
+        AppThemePreference.system,
       );
     },
   );
@@ -487,7 +487,7 @@ void main() {
       await bind(a, restoring: false);
       expect(
         AppSettingsService.instance.themePreference,
-        AppThemePreference.light,
+        AppThemePreference.system,
       );
       expect(
         await db.portablePreferencesForScope(
@@ -566,7 +566,7 @@ void main() {
       await PortablePreferencesService.clearVisibleProjection(expectedUser: b);
       expect(
         AppSettingsService.instance.themePreference,
-        AppThemePreference.light,
+        AppThemePreference.system,
       );
     },
   );

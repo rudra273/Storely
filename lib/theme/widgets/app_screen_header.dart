@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../app_colors.dart';
+import '../app_spacing.dart';
+import '../app_text.dart';
 
 /// Unified compact screen header, usable as:
 /// 1. A SliverPersistentHeader delegate (for scroll-collapsing headers)
@@ -26,10 +28,11 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
   });
 
   @override
-  double get minExtent => topPadding + 40;
+  double get minExtent => topPadding + 52;
 
+  /// Large title (28) with room for the shop name under it.
   @override
-  double get maxExtent => topPadding + (subtitle != null ? 64 : 48);
+  double get maxExtent => topPadding + (subtitle != null ? 76 : 60);
 
   @override
   Widget build(
@@ -40,47 +43,64 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
     final range = maxExtent - minExtent;
     final collapsed = range == 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
     final expanded = 1.0 - collapsed;
+    final dark = AppColors.isDark(context);
 
-    // The header is dark, so ask for white status bar icons. Without this
-    // the bar keeps whatever an earlier screen set (dark icons on Home).
+    // Light header: dark status bar icons in light mode, light in dark mode.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Container(
-        color: AppColors.warmCharcoal,
+      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.backgroundOf(context),
+          border: Border(
+            bottom: BorderSide(
+              color: collapsed > 0.5 || overlapsContent
+                  ? AppColors.separatorOf(context)
+                  : Colors.transparent,
+              width: 0.5,
+            ),
+          ),
+        ),
         child: SafeArea(
           bottom: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child:
-                      titleOverride ??
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildTitle(fontSize: _lerp(20, 16, collapsed)),
-                          if (subtitle != null)
-                            Opacity(
-                              opacity: expanded,
-                              child: Text(
-                                subtitle!,
-                                style: const TextStyle(
-                                  color: Colors.white60,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+            padding: const EdgeInsetsDirectional.only(
+              start: AppSpacing.lg,
+              end: AppSpacing.xs,
+            ),
+            child: IconTheme.merge(
+              data: IconThemeData(color: AppColors.labelOf(context)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child:
+                        titleOverride ??
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildTitle(
+                              context,
+                              fontSize: _lerp(28, 20, collapsed),
                             ),
-                        ],
-                      ),
-                ),
-                ...?actions,
-              ],
+                            if (subtitle != null && expanded > 0.05)
+                              Opacity(
+                                opacity: expanded,
+                                child: Text(
+                                  subtitle!,
+                                  style: AppText.subheadline.copyWith(
+                                    color: AppColors.secondaryLabelOf(context),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                          ],
+                        ),
+                  ),
+                  ...?actions,
+                ],
+              ),
             ),
           ),
         ),
@@ -90,23 +110,28 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   double _lerp(double a, double b, double t) => a + (b - a) * t;
 
-  Widget _buildTitle({required double fontSize}) {
+  Widget _buildTitle(BuildContext context, {required double fontSize}) {
     final base = TextStyle(
-      color: Colors.white,
+      color: AppColors.labelOf(context),
       fontSize: fontSize,
       fontWeight: FontWeight.w700,
-      height: 1.15,
+      height: 1.2,
     );
-    // Brand: render trailing "ly" of "Storely" in amber.
+    // Brand wordmark: "ly" in the logo's deep gold (decorative; the word is
+    // still read as "Storely").
     if (title == 'Storely') {
       return Text.rich(
         TextSpan(
           style: base,
-          children: const [
-            TextSpan(text: 'Store'),
+          children: [
+            const TextSpan(text: 'Store'),
             TextSpan(
               text: 'ly',
-              style: TextStyle(color: AppColors.logoGold),
+              style: TextStyle(
+                color: AppColors.isDark(context)
+                    ? AppColors.accentDark
+                    : AppColors.heroEnd,
+              ),
             ),
           ],
         ),
@@ -131,17 +156,14 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
       old.titleOverride != titleOverride;
 }
 
-/// Simple navy AppBar for secondary/modal screens (not collapsing).
+/// Simple app bar for secondary/modal screens (not collapsing).
 PreferredSizeWidget navyAppBar({
   required String title,
   List<Widget>? actions,
   bool showBack = true,
 }) {
   return AppBar(
-    title: Text(
-      title,
-      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-    ),
+    title: Text(title),
     elevation: 0,
     scrolledUnderElevation: 0,
     automaticallyImplyLeading: showBack,
@@ -149,7 +171,7 @@ PreferredSizeWidget navyAppBar({
   );
 }
 
-/// A count shown next to a dark header's title (e.g. number of products).
+/// A count shown next to a header's title (e.g. number of products).
 class HeaderCount extends StatelessWidget {
   final int count;
 
@@ -158,18 +180,18 @@ class HeaderCount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.14),
+        color: AppColors.fillOf(context),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         '$count',
         semanticsLabel: '$count items',
-        style: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w700,
-          fontSize: 13,
+        style: AppText.footnote.copyWith(
+          color: AppColors.secondaryLabelOf(context),
+          fontWeight: FontWeight.w600,
+          fontFeatures: AppText.tabular,
         ),
       ),
     );

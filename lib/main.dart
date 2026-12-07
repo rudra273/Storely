@@ -31,7 +31,7 @@ Future<void> main() async {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
+      statusBarIconBrightness: Brightness.dark,
     ),
   );
   await AppLog.init();
@@ -269,21 +269,12 @@ class _BottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppColors.isDark(context);
-    final surface = AppColors.surfaceOf(context);
-    final shadowColor = isDark ? Colors.black : AppColors.navy;
-
     return Container(
       decoration: BoxDecoration(
-        color: surface,
-        border: Border(top: BorderSide(color: AppColors.borderOf(context))),
-        boxShadow: [
-          BoxShadow(
-            color: shadowColor.withValues(alpha: isDark ? 0.5 : 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, -4),
-          ),
-        ],
+        color: AppColors.surfaceElevatedOf(context),
+        border: Border(
+          top: BorderSide(color: AppColors.separatorOf(context), width: 0.5),
+        ),
       ),
       child: SafeArea(
         child: Padding(
@@ -318,24 +309,18 @@ class _BottomNavBar extends StatelessWidget {
                 GestureDetector(
                   onTap: onScanTap,
                   child: Container(
-                    width: 48,
-                    height: 48,
+                    width: 52,
+                    height: 52,
                     margin: const EdgeInsets.only(bottom: 4),
                     decoration: BoxDecoration(
-                      color: AppColors.amber,
+                      color: AppColors.accentOf(context),
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.amber.withValues(alpha: 0.4),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                      boxShadow: AppShadows.soft,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.qr_code_scanner_rounded,
-                      color: Colors.white,
-                      size: 24,
+                      color: AppColors.onAccentOf(context),
+                      size: 26,
                     ),
                   ),
                 ),
@@ -388,28 +373,46 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = AppColors.brandOf(context);
-    final inactiveColor = AppColors.inkMutedOf(context);
+    final activeColor = AppColors.labelOf(context);
+    final inactiveColor = AppColors.secondaryLabelOf(context);
 
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: 60,
+        width: 64,
+        height: AppSpacing.minTouch + 8,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              isActive ? activeIcon : icon,
-              color: isActive ? activeColor : inactiveColor,
-              size: 24,
+            AnimatedContainer(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
+              width: 56,
+              height: 30,
+              decoration: BoxDecoration(
+                color: isActive
+                    ? AppColors.accentSoftOf(context)
+                    : Colors.transparent,
+                borderRadius: AppRadius.pillRadius,
+              ),
+              child: Icon(
+                isActive ? activeIcon : icon,
+                color: isActive
+                    ? AppColors.onAccentSoftOf(context)
+                    : inactiveColor,
+                size: 24,
+              ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+              maxLines: 1,
+              overflow: TextOverflow.visible,
+              softWrap: false,
+              style: AppText.caption1.copyWith(
+                fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
                 color: isActive ? activeColor : inactiveColor,
               ),
             ),

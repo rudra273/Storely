@@ -410,10 +410,6 @@ class _PickerFooter extends StatelessWidget {
                 FilledButton(
                   key: const ValueKey('checkout-picker-done'),
                   onPressed: onDone,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.amber,
-                    foregroundColor: Colors.white,
-                  ),
                   child: Text(context.l10n.done),
                 )
               else
@@ -421,10 +417,6 @@ class _PickerFooter extends StatelessWidget {
                   TestKeys.scanBillBtn,
                   FilledButton(
                     onPressed: onBill,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.amber,
-                      foregroundColor: Colors.white,
-                    ),
                     child: Text(billLabel ?? context.l10n.bill),
                   ),
                   button: true,
@@ -662,10 +654,6 @@ class _AmountBar extends StatelessWidget {
                     onPressed: (double.tryParse(value.text) ?? 0) > 0
                         ? onBill
                         : null,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.amber,
-                      foregroundColor: Colors.white,
-                    ),
                     child: Text(billLabel),
                   ),
                   button: true,

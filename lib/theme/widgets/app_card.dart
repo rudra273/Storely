@@ -3,7 +3,7 @@ import '../app_colors.dart';
 import '../app_radius.dart';
 import '../app_spacing.dart';
 
-/// A clean white card with a 1px border. No shadow.
+/// A white card with a hairline border, radius 16, no shadow.
 /// Use [onTap] to make it interactive (adds ripple).
 class AppCard extends StatelessWidget {
   final Widget child;
@@ -13,6 +13,12 @@ class AppCard extends StatelessWidget {
   final BorderRadius? borderRadius;
   final EdgeInsetsGeometry? margin;
 
+  /// Fills the card instead of [color] (the Home hero card).
+  final Gradient? gradient;
+
+  /// The hairline edge. Turn off for filled cards (hero, accent tiles).
+  final bool showBorder;
+
   const AppCard({
     super.key,
     required this.child,
@@ -21,17 +27,22 @@ class AppCard extends StatelessWidget {
     this.color,
     this.borderRadius,
     this.margin,
+    this.gradient,
+    this.showBorder = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? AppRadius.mdRadius;
+    final radius = borderRadius ?? AppRadius.lgRadius;
     final box = Container(
       margin: margin,
       decoration: BoxDecoration(
-        color: color ?? AppColors.surfaceOf(context),
+        color: gradient == null ? color ?? AppColors.surfaceOf(context) : null,
+        gradient: gradient,
         borderRadius: radius,
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: showBorder
+            ? Border.all(color: AppColors.cardBorderOf(context))
+            : null,
       ),
       clipBehavior: Clip.antiAlias,
       child: onTap != null

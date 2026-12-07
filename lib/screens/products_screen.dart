@@ -1870,14 +1870,15 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   TextField(
                     controller: _searchCtrl,
                     autofocus: true,
-                    style: const TextStyle(color: Colors.white, fontSize: 16),
-                    cursorColor: AppColors.amber,
+                    style: AppText.body.copyWith(
+                      color: AppColors.labelOf(context),
+                    ),
+                    cursorColor: AppColors.tintOf(context),
                     decoration: InputDecoration(
                       isCollapsed: true,
                       hintText: 'Search items...',
-                      hintStyle: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
-                        fontSize: 16,
+                      hintStyle: AppText.body.copyWith(
+                        color: AppColors.secondaryLabelOf(context),
                       ),
                       filled: false,
                       border: InputBorder.none,

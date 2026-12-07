@@ -126,21 +126,27 @@ class StorelyTheme {
         onInverseSurface: isDark ? AppColors.label : AppColors.labelDark,
         inversePrimary: isDark ? AppColors.accent : AppColors.accentDark,
       ),
-      // Light large-title headers come with the shared header in Phase 1;
-      // until then app bars stay dark so every screen matches.
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         centerTitle: false,
-        backgroundColor: AppColors.label,
-        foregroundColor: Colors.white,
+        backgroundColor: bg,
+        foregroundColor: ink,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        scrolledUnderElevation: 0,
-        titleTextStyle: TextStyle(
-          fontWeight: FontWeight.w600,
-          fontSize: 20,
-          height: 25 / 20,
-          color: Colors.white,
+        scrolledUnderElevation: 0.5,
+        shadowColor: separator,
+        iconTheme: IconThemeData(color: ink),
+        actionsIconTheme: IconThemeData(color: ink),
+        titleTextStyle: AppText.title3.copyWith(
+          color: ink,
+          fontWeight: FontWeight.w700,
         ),
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: isDark
+            ? SystemUiOverlayStyle.light.copyWith(
+                statusBarColor: Colors.transparent,
+              )
+            : SystemUiOverlayStyle.dark.copyWith(
+                statusBarColor: Colors.transparent,
+              ),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: raisedSurface,
