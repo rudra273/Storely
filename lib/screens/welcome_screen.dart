@@ -189,17 +189,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Align(
-                  child: Container(
-                    width: 72,
-                    height: 72,
-                    decoration: const BoxDecoration(
-                      color: AppColors.navy,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.storefront_rounded,
-                      color: AppColors.amber,
-                      size: 36,
+                  child: ClipRRect(
+                    borderRadius: AppRadius.lgRadius,
+                    child: Image.asset(
+                      Theme.of(context).brightness == Brightness.dark
+                          ? 'assets/icon/app/storely-clear-dark.png'
+                          : 'assets/icon/android/storely.png',
+                      width: 72,
+                      height: 72,
+                      excludeFromSemantics: true,
                     ),
                   ),
                 ),
@@ -219,7 +217,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       ? context.l10n.welcomeCreate
                       : context.l10n.welcomeChoice,
                   textAlign: TextAlign.center,
-                  style: AppText.body.copyWith(color: AppColors.inkMuted),
+                  style: AppText.body.copyWith(
+                    color: AppColors.inkMutedOf(context),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xxxl),
                 if (_mode == _WelcomeMode.choice) _choiceActions(),

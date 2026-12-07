@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <path fill="#1C1C1E" d="M0 0h1024v1024H0z"/>
+  <!-- Shopfront and the three locator squares of a scan mark. -->
+  <rect x="214" y="376" width="596" height="423" rx="67" fill="#FEDF43"/>
+  <g fill="#1C1C1E" fill-rule="evenodd">
+    <path d="M404 521h98v98h-98z M434 551v38h38v-38z"/>
+    <path d="M528 521h98v98h-98z M558 551v38h38v-38z"/>
+    <path d="M404 645h98v98h-98z M434 675v38h38v-38z"/>
+    <path d="M528 645h38v60h60v38h-98z M588 645h38v38h-38z"/>
+  </g>
+  <!-- Five joined fabric panels make one scalloped awning. -->
+  <path fill="#FFDA76" d="M299 222h426q27 0 39 24l77 143v19a66 66 0 0 1-132 0 66 66 0 0 1-132 0 65 65 0 0 1-130 0 66 66 0 0 1-132 0 66 66 0 0 1-132 0v-19l77-143q12-24 39-24z"/>
+  <path fill="#FFF5D7" d="M363 222h94l-10 167v19a66 66 0 0 1-132 0v-19z M567 222h94l48 167v19a66 66 0 0 1-132 0v-19z"/>
+</svg>

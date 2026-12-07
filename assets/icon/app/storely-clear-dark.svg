@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- In-app logo for dark theme (Figma "Storely icon - Clear (dark)"). Full bleed; the app rounds the corners. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A3A3C"/>
+      <stop offset="1" stop-color="#242426"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1024v1024H0z"/>
+  <!-- Storefront and a simplified scan mark. -->
+  <rect x="214" y="376" width="596" height="423" rx="67" fill="#FFFFFF" fill-opacity="0.3"/>
+  <path fill="#FFFFFF" fill-opacity="0.9" fill-rule="evenodd" d="M397 515h104v104h-104z M431 549v36h36v-36z M523 515h104v104h-104z M557 549v36h36v-36z M397 641h104v104h-104z M431 675v36h36v-36z M523 641h52v52h-52z M575 693h52v52h-52z"/>
+  <!-- Awning: panels 1, 3 and 5, then panels 2 and 4 on top. -->
+  <path fill="#FFFFFF" fill-opacity="0.52" d="M299 222h426q27 0 39 24l77 143v19a66 66 0 0 1-132 0 66 66 0 0 1-132 0 65 65 0 0 1-130 0 66 66 0 0 1-132 0 66 66 0 0 1-132 0v-19l77-143q12-24 39-24z"/>
+  <path fill="#FFFFFF" fill-opacity="0.8" d="M363 222h94l-10 167v19a66 66 0 0 1-132 0v-19z M567 222h94l48 167v19a66 66 0 0 1-132 0v-19z"/>
+</svg>

@@ -1,6 +1,19 @@
 flutter_native_splash:
-  color: "#F8F4ED"
-  image: "assets/icon/storely.png"
+  color: "#FFFFFF"
+  color_dark: "#1C1C1E"
+  image: "assets/icon/android/splash-legacy.png"
+  image_dark: "assets/icon/android/splash-legacy-dark.png"
   android: true
   ios: true
   web: true
+  color_android: "#FFFFFF"
+  color_dark_android: "#1C1C1E"
+  image_android: "assets/icon/android/splash-legacy.png"
+  image_dark_android: "assets/icon/android/splash-legacy-dark.png"
+  android_12:
+    color: "#FFFFFF"
+    color_dark: "#1C1C1E"
+    image: "assets/icon/android/splash-android12.png"
+    image_dark: "assets/icon/android/splash-android12.png"
+    icon_background_color: "#E6A821"
+    icon_background_color_dark: "#2C2C2E"

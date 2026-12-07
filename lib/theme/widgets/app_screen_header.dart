@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../app_colors.dart';
 
-/// Unified compact navy screen header, usable as:
+/// Unified compact screen header, usable as:
 /// 1. A SliverPersistentHeader delegate (for scroll-collapsing headers)
 /// 2. A plain AppBar-style widget for simple screens
 ///
@@ -46,7 +46,7 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Container(
-        color: AppColors.darkBg,
+        color: AppColors.warmCharcoal,
         child: SafeArea(
           bottom: false,
           child: Padding(
@@ -106,7 +106,7 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
             TextSpan(text: 'Store'),
             TextSpan(
               text: 'ly',
-              style: TextStyle(color: AppColors.amber),
+              style: TextStyle(color: AppColors.logoGold),
             ),
           ],
         ),
@@ -127,6 +127,7 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
       old.title != title ||
       old.subtitle != subtitle ||
       old.topPadding != topPadding ||
+      old.actions != actions ||
       old.titleOverride != titleOverride;
 }
 

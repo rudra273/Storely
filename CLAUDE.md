@@ -7,8 +7,8 @@ products and create bills. Local SQLite (`lib/db`) + optional cloud sync
 The UI design system lives in `lib/theme/` (colors, spacing, radius, typography,
 shared widgets). Consume those tokens and shared widgets — do not hand-roll
 `Container` decorations, magic spacing/radius numbers, or one-off card styles.
-The app is light/white themed with a gold/amber (`#F5A623`) + navy accent
-palette. Do not change the bottom navigation (`AppShell` / `_BottomNavBar` in
+The UI uses the [Terracotta logo palette](docs/android-logo.md). Light mode
+uses terracotta for primary actions, and dark mode uses muted gold. Do not change the bottom navigation (`AppShell` / `_BottomNavBar` in
 `lib/main.dart`) or app flows/navigation without being asked.
 
 ---

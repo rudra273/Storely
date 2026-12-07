@@ -30,8 +30,8 @@ class StorelyTheme {
     inkFaint: AppColors.inkFaint,
     border: AppColors.border,
     borderStrong: AppColors.borderStrong,
-    primary: AppColors.navy,
-    primaryContainer: AppColors.navyLight,
+    primary: AppColors.terracotta,
+    primaryContainer: const Color(0xFFF5DFD6),
     onPrimary: Colors.white,
     navSurface: Colors.white,
   );
@@ -46,7 +46,7 @@ class StorelyTheme {
     inkFaint: AppColors.darkInkFaint,
     border: AppColors.darkBorder,
     borderStrong: AppColors.darkBorderStrong,
-    primary: AppColors.amber,
+    primary: AppColors.mutedGold,
     primaryContainer: AppColors.darkSurfaceRaised,
     onPrimary: Colors.black,
     navSurface: AppColors.darkSurface,
@@ -86,12 +86,12 @@ class StorelyTheme {
         primary: primary,
         onPrimary: onPrimary,
         primaryContainer: primaryContainer,
-        onPrimaryContainer: isDark ? AppColors.darkInk : Colors.white,
-        secondary: AppColors.amber,
+        onPrimaryContainer: isDark ? AppColors.darkInk : AppColors.terracotta,
+        secondary: AppColors.logoGold,
         onSecondary: Colors.black,
         secondaryContainer: isDark
             ? const Color(0xFF3A2A00)
-            : const Color(0xFFFFF3D6),
+            : AppColors.awningCream,
         onSecondaryContainer: isDark
             ? const Color(0xFFFFE4A3)
             : const Color(0xFF6B4D00),
@@ -114,7 +114,7 @@ class StorelyTheme {
       ),
       appBarTheme: AppBarTheme(
         centerTitle: false,
-        backgroundColor: AppColors.darkBg,
+        backgroundColor: AppColors.warmCharcoal,
         foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -123,9 +123,7 @@ class StorelyTheme {
           fontSize: 20,
           color: Colors.white,
         ),
-        systemOverlayStyle: isDark
-            ? SystemUiOverlayStyle.light
-            : SystemUiOverlayStyle.light,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: navSurface,
@@ -195,7 +193,7 @@ class StorelyTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.amber,
+          foregroundColor: primary,
           textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         ),
       ),

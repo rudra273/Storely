@@ -44,15 +44,15 @@ class StatusPill extends StatelessWidget {
     // nearly invisible on the dark surface, so resolve them per-theme.
     final infoFg = AppColors.brandOf(context);
     final neutralFg = AppColors.inkMutedOf(context);
+    final warningFg = AppColors.isDark(context)
+        ? AppColors.mutedGold
+        : AppColors.warningInk;
     return switch (variant) {
       PillVariant.out => (
         AppColors.error.withValues(alpha: 0.1),
         AppColors.error,
       ),
-      PillVariant.low => (
-        AppColors.amber.withValues(alpha: 0.12),
-        AppColors.amber,
-      ),
+      PillVariant.low => (AppColors.amber.withValues(alpha: 0.12), warningFg),
       PillVariant.paid => (
         AppColors.success.withValues(alpha: 0.1),
         AppColors.success,
@@ -67,7 +67,7 @@ class StatusPill extends StatelessWidget {
       ),
       PillVariant.warning => (
         AppColors.amber.withValues(alpha: 0.12),
-        AppColors.amber,
+        warningFg,
       ),
       PillVariant.info => (infoFg.withValues(alpha: 0.1), infoFg),
       PillVariant.neutral => (neutralFg.withValues(alpha: 0.14), neutralFg),

@@ -306,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: RefreshIndicator(
-          color: AppColors.amber,
+          color: AppColors.brandOf(context),
           onRefresh: _loadData,
           child: CustomScrollView(
             slivers: [
@@ -542,7 +542,7 @@ class _HomeScreenState extends State<HomeScreen> {
       results.add(
         _HomeSearchResult(
           icon: Icons.inventory_2_outlined,
-          color: AppColors.navy,
+          color: AppColors.brandOf(context),
           title: product.name,
           subtitle: 'Item · ${product.quantityLabel} in stock',
           trailing: rupees(product.sellingPrice, decimals: 0),

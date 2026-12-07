@@ -118,14 +118,14 @@ class _StoreAvatar extends StatelessWidget {
       height: 48,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.amber.withValues(alpha: 0.12),
+        color: AppColors.brandOf(context).withValues(alpha: 0.12),
         borderRadius: AppRadius.mdRadius,
       ),
       child: initial == null
-          ? const Icon(Icons.storefront_rounded, color: AppColors.amber)
+          ? Icon(Icons.storefront_rounded, color: AppColors.brandOf(context))
           : Text(
               initial,
-              style: AppText.title.copyWith(color: AppColors.amber),
+              style: AppText.title.copyWith(color: AppColors.brandOf(context)),
             ),
     );
     final bytes = logo;

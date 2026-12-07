@@ -54,9 +54,9 @@ Future<void> showAppInfoDialog(
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      icon: const Icon(
+      icon: Icon(
         Icons.info_outline_rounded,
-        color: AppColors.amber,
+        color: AppColors.brandOf(ctx),
         size: 32,
       ),
       title: Text(title),
@@ -127,7 +127,7 @@ class _InfoSectionView extends StatelessWidget {
                     height: 6,
                     margin: const EdgeInsets.only(top: 7, right: 10),
                     decoration: BoxDecoration(
-                      color: AppColors.amber,
+                      color: AppColors.brandOf(context),
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
