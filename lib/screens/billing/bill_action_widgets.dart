@@ -138,7 +138,7 @@ class _EditBuyerDetailsSheetState extends State<_EditBuyerDetailsSheet> {
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
           decoration: BoxDecoration(
-            color: AppColors.surfaceOf(context),
+            color: AppColors.surfaceElevatedOf(context),
             borderRadius: AppRadius.xlRadius,
           ),
           child: SingleChildScrollView(

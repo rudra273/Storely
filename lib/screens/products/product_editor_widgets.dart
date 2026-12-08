@@ -34,7 +34,7 @@ class _ProductSheetHeader extends StatelessWidget {
                     title,
                     style: const TextStyle(
                       fontSize: 19,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -128,25 +128,9 @@ class _EditorSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: AppColors.brandOf(context).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Icon(icon, size: 17, color: AppColors.brandOf(context)),
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
+              AppIconTile(icon: icon),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(child: Text(title, style: AppText.headline)),
               if (trailing != null)
                 Flexible(
                   child: Align(
@@ -175,17 +159,19 @@ class _ModePill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: active
-            ? AppColors.success.withValues(alpha: 0.12)
-            : AppColors.amber.withValues(alpha: 0.13),
-        borderRadius: BorderRadius.circular(999),
+        color:
+            (active
+                    ? AppColors.successOf(context)
+                    : AppColors.warningOf(context))
+                .withValues(alpha: AppColors.isDark(context) ? 0.2 : 0.12),
+        borderRadius: AppRadius.pillRadius,
       ),
       child: Text(
         label,
-        style: TextStyle(
-          color: active ? AppColors.success : AppColors.amber,
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
+        style: AppText.caption2.copyWith(
+          color: active
+              ? AppColors.successOf(context)
+              : AppColors.warningOf(context),
         ),
       ),
     );
@@ -223,18 +209,16 @@ class _ProductSheetActionBar extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: AppColors.amber.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
+                color: AppColors.accentSoftOf(context),
+                borderRadius: AppRadius.mdRadius,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Selling Price',
-                    style: TextStyle(
-                      color: AppColors.inkMutedOf(context),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                    style: AppText.footnote.copyWith(
+                      color: AppColors.onAccentSoftOf(context),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -242,10 +226,9 @@ class _ProductSheetActionBar extends StatelessWidget {
                     '${rupees(sellingPrice)}$unitText',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppColors.brandOf(context),
-                      fontWeight: FontWeight.w900,
-                      fontSize: 15,
+                    style: AppText.headline.copyWith(
+                      color: AppColors.onAccentSoftOf(context),
+                      fontFeatures: AppText.tabular,
                     ),
                   ),
                 ],
@@ -364,10 +347,8 @@ class _SourcePill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: brand.withValues(
-            alpha: AppColors.isDark(context) ? 0.16 : 0.08,
-          ),
-          borderRadius: BorderRadius.circular(999),
+          color: AppColors.fillOf(context),
+          borderRadius: AppRadius.pillRadius,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -385,11 +366,7 @@ class _SourcePill extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: brand,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: AppText.caption2.copyWith(color: brand),
               ),
             ),
           ],

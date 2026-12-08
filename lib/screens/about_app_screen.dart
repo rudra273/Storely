@@ -47,10 +47,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
             ),
             child: Row(
               children: [
-                const LeadingIconChip(
-                  icon: Icons.verified_outlined,
-                  color: AppColors.amber,
-                ),
+                const AppIconTile(icon: Icons.verified_outlined),
                 const SizedBox(width: AppSpacing.md),
                 Text('Version', style: AppText.subtitle),
                 const Spacer(),

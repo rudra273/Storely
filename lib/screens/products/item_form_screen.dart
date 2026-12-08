@@ -1076,7 +1076,6 @@ class _ItemFormTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = AppColors.brandOf(context);
     final hairline = BorderSide(color: AppColors.borderOf(context));
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -1084,9 +1083,9 @@ class _ItemFormTabBar extends StatelessWidget {
       ),
       child: TabBar(
         controller: controller,
-        labelColor: brand,
-        unselectedLabelColor: AppColors.inkMutedOf(context),
-        indicatorColor: AppColors.amber,
+        labelColor: AppColors.labelOf(context),
+        unselectedLabelColor: AppColors.secondaryLabelOf(context),
+        indicatorColor: AppColors.accentOf(context),
         indicatorWeight: indicatorWeight,
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
@@ -1197,18 +1196,11 @@ class _TypePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = AppColors.brandOf(context);
     return Material(
       color: selected
-          ? brand.withValues(alpha: AppColors.isDark(context) ? 0.18 : 0.08)
-          : AppColors.softBgOf(context),
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.pillRadius,
-        side: BorderSide(
-          color: selected ? brand : Colors.transparent,
-          width: 1.5,
-        ),
-      ),
+          ? AppColors.accentSoftOf(context)
+          : AppColors.fillOf(context),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.pillRadius),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
@@ -1218,8 +1210,10 @@ class _TypePill extends StatelessWidget {
             child: Text(
               label,
               style: AppText.label.copyWith(
-                color: selected ? brand : AppColors.inkOf(context),
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                color: selected
+                    ? AppColors.onAccentSoftOf(context)
+                    : AppColors.labelOf(context),
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
           ),

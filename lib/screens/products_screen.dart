@@ -595,7 +595,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
           height: MediaQuery.sizeOf(ctx).height * 0.62,
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           decoration: BoxDecoration(
-            color: AppColors.surfaceOf(ctx),
+            color: AppColors.surfaceElevatedOf(ctx),
             borderRadius: AppRadius.xlRadius,
           ),
           clipBehavior: Clip.antiAlias,

@@ -169,7 +169,7 @@ class _ReminderCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              LeadingIconChip(icon: icon, color: AppColors.amber),
+              AppIconTile(icon: icon),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -216,14 +216,11 @@ class _ExactCard extends StatelessWidget {
     final l10n = context.l10n;
     return AppCard(
       key: const ValueKey('reminder-exact'),
-      color: AppColors.amber.withValues(alpha: 0.08),
+      color: AppColors.accentSoftOf(context),
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          const LeadingIconChip(
-            icon: Icons.alarm_rounded,
-            color: AppColors.amber,
-          ),
+          const AppIconTile(icon: Icons.alarm_rounded),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(

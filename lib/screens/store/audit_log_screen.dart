@@ -132,7 +132,7 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
                     ),
                   )
                 : RefreshIndicator(
-                    color: AppColors.amber,
+                    color: AppColors.tintOf(context),
                     onRefresh: _load,
                     child: ListView.separated(
                       padding: const EdgeInsets.fromLTRB(

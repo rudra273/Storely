@@ -415,7 +415,9 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
           title: 'GROSS MARGIN',
           value: fmtPct(margin),
           subtitle: 'Target > 20%',
-          valueColor: margin >= 20 ? AppColors.success : AppColors.amber,
+          valueColor: margin >= 20
+              ? AppColors.successOf(ctx)
+              : AppColors.warningOf(ctx),
         ),
       ),
     ),
@@ -603,7 +605,7 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
           )
           .toList(),
       badgeCount: rows.length,
-      badgeColor: AppColors.amber,
+      badgeColor: AppColors.warningOf(ctx),
     ),
   ),
   'inventory_turnover': (ctx, db, from, to) => _KpiTile<double>(
@@ -613,7 +615,7 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
       title: 'INVENTORY TURNOVER RATE',
       value: '${v.toStringAsFixed(2)}×',
       subtitle: 'Target > 4× per year',
-      valueColor: v >= 4 ? AppColors.success : AppColors.amber,
+      valueColor: v >= 4 ? AppColors.successOf(ctx) : AppColors.warningOf(ctx),
       icon: Icons.loop_rounded,
     ),
   ),
@@ -741,7 +743,9 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
           title: 'AVG BILLS / CUSTOMER',
           value: fmtNum(avgB),
           subtitle: 'Target > 2',
-          valueColor: avgB >= 2 ? AppColors.success : AppColors.amber,
+          valueColor: avgB >= 2
+              ? AppColors.successOf(ctx)
+              : AppColors.warningOf(ctx),
         ),
       ),
     ),
@@ -773,7 +777,9 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
           title: 'AVG ITEMS / BILL',
           value: fmtNum(avg),
           subtitle: 'Target > 3',
-          valueColor: avg >= 3 ? AppColors.success : AppColors.amber,
+          valueColor: avg >= 3
+              ? AppColors.successOf(ctx)
+              : AppColors.warningOf(ctx),
         ),
       ),
     ),
@@ -913,7 +919,7 @@ class _KpiCustomizeSheetState extends State<_KpiCustomizeSheet> {
                             'Customize Dashboard',
                             style: TextStyle(
                               fontSize: 18,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: AppColors.inkOf(context),
                             ),
                           ),
@@ -974,7 +980,7 @@ class _KpiCustomizeSheetState extends State<_KpiCustomizeSheet> {
               category.label,
               style: TextStyle(
                 fontSize: 14,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AppColors.inkOf(context),
               ),
             ),
@@ -1002,10 +1008,8 @@ class _KpiCustomizeSheetState extends State<_KpiCustomizeSheet> {
           subtitle: def.cost == KpiCost.heavy
               ? Text(
                   'Heavier to calculate on large data',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppColors.amber,
-                    fontWeight: FontWeight.w600,
+                  style: AppText.footnote.copyWith(
+                    color: AppColors.warningOf(context),
                   ),
                 )
               : null,

@@ -27,7 +27,7 @@ Future<HsnPick?> showHsnSearchSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.surfaceOf(context),
+    backgroundColor: AppColors.surfaceElevatedOf(context),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
     ),

@@ -1,6 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import '../main.dart';
+import '../theme/app_theme.dart';
 import '../utils/money.dart';
 
 // ── Formatters ──────────────────────────────────────────────────────────────
@@ -37,12 +37,8 @@ class KpiSectionHeader extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AppColors.navy, AppColors.navyLight],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(12),
+              color: AppColors.accentSoftOf(context),
+              borderRadius: AppRadius.mdRadius,
             ),
             child: Center(
               child: Text(emoji, style: const TextStyle(fontSize: 20)),
@@ -51,10 +47,9 @@ class KpiSectionHeader extends StatelessWidget {
           const SizedBox(width: 12),
           Text(
             title,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: AppColors.inkOf(context),
+            style: AppText.title3.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.labelOf(context),
             ),
           ),
         ],
@@ -76,17 +71,8 @@ class KpiPanel extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surfaceOf(context),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderOf(context)),
-        boxShadow: AppColors.isDark(context)
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+        borderRadius: AppRadius.lgRadius,
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       child: child,
     );
@@ -99,12 +85,7 @@ class _PanelTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: TextStyle(
-      fontSize: 13,
-      fontWeight: FontWeight.w700,
-      color: AppColors.inkOf(context),
-      letterSpacing: 0.2,
-    ),
+    style: AppText.headline.copyWith(color: AppColors.labelOf(context)),
   );
 }
 
@@ -127,15 +108,13 @@ class KpiEmpty extends StatelessWidget {
                 Icon(
                   Icons.bar_chart_rounded,
                   size: 36,
-                  color: AppColors.textMuted.withValues(alpha: 0.3),
+                  color: AppColors.tertiaryLabelOf(context),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'No data available',
-                  style: TextStyle(
-                    color: AppColors.textMuted,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
+                  style: AppText.subheadline.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
                   ),
                 ),
               ],
@@ -174,17 +153,18 @@ class KpiCard extends StatelessWidget {
           Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 14, color: AppColors.textMuted),
-                const SizedBox(width: 5),
+                Icon(
+                  icon,
+                  size: 16,
+                  color: AppColors.secondaryLabelOf(context),
+                ),
+                const SizedBox(width: AppSpacing.xs),
               ],
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textMuted,
-                    letterSpacing: 0.6,
+                  style: AppText.footnote.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
                   ),
                 ),
               ),
@@ -193,17 +173,18 @@ class KpiCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value,
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              color: valueColor ?? AppColors.inkOf(context),
+            style: AppText.title1.copyWith(
+              color: valueColor ?? AppColors.labelOf(context),
+              fontFeatures: AppText.tabular,
             ),
           ),
           if (subtitle != null) ...[
             const SizedBox(height: 3),
             Text(
               subtitle!,
-              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+              style: AppText.footnote.copyWith(
+                color: AppColors.secondaryLabelOf(context),
+              ),
             ),
           ],
         ],
@@ -675,16 +656,16 @@ class KpiGaugeCard extends StatelessWidget {
     final Color c;
     if (higherIsBetter) {
       c = value >= 70
-          ? AppColors.success
+          ? AppColors.successOf(context)
           : value >= 40
-          ? AppColors.amber
-          : AppColors.error;
+          ? AppColors.warningOf(context)
+          : AppColors.dangerOf(context);
     } else {
       c = value <= 5
-          ? AppColors.success
+          ? AppColors.successOf(context)
           : value <= 15
-          ? AppColors.amber
-          : AppColors.error;
+          ? AppColors.warningOf(context)
+          : AppColors.dangerOf(context);
     }
     return KpiPanel(
       child: Column(
@@ -703,7 +684,7 @@ class KpiGaugeCard extends StatelessWidget {
                       fmtPct(value),
                       style: TextStyle(
                         fontSize: 30,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: c,
                       ),
                     ),

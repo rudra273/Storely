@@ -201,7 +201,7 @@ class _TemplateTile extends StatelessWidget {
                   borderRadius: AppRadius.smRadius,
                   border: Border.all(
                     color: selected
-                        ? AppColors.amber
+                        ? AppColors.accentOf(context)
                         : AppColors.borderStrongOf(context),
                     width: selected ? 2 : 1,
                   ),
@@ -220,10 +220,10 @@ class _TemplateTile extends StatelessWidget {
               Row(
                 children: [
                   if (selected) ...[
-                    const Icon(
+                    Icon(
                       Icons.check_circle_rounded,
                       size: 14,
-                      color: AppColors.amber,
+                      color: AppColors.tintOf(context),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                   ],

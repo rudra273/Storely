@@ -677,7 +677,7 @@ class _ScanScreenState extends State<ScanScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: AppColors.surfaceOf(context),
+      backgroundColor: AppColors.surfaceElevatedOf(context),
       builder: (_) => _HeldBillsSheet(
         held: held,
         onDelete: (bill) async {

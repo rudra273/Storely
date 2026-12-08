@@ -218,7 +218,7 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
                       'Cloud Sync',
                       style: TextStyle(
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     _buildBanner(state),

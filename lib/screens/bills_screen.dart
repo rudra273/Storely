@@ -338,7 +338,7 @@ class _BillsScreenState extends State<BillsScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: AppColors.surfaceOf(context),
+      backgroundColor: AppColors.surfaceElevatedOf(context),
       builder: (_) => _ReturnSheet(
         bill: bill,
         returnable: returnable,

@@ -488,7 +488,7 @@ class _StoreScreenState extends State<StoreScreen> {
               margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
               decoration: BoxDecoration(
-                color: AppColors.surfaceOf(ctx),
+                color: AppColors.surfaceElevatedOf(ctx),
                 borderRadius: AppRadius.xlRadius,
                 border: isDark
                     ? Border.all(color: AppColors.cardBorderOf(ctx))

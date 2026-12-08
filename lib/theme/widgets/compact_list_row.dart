@@ -108,6 +108,11 @@ class CompactListCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceOf(context),
         borderRadius: AppRadius.lgRadius,
+      ),
+      // The border is drawn over the rows so their fill cannot cover it at
+      // the rounded corners.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: AppRadius.lgRadius,
         border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       clipBehavior: Clip.antiAlias,

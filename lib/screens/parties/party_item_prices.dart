@@ -113,8 +113,6 @@ class _PartyItemPricesScreenState extends State<PartyItemPricesScreen> {
           ? FloatingActionButton.extended(
               key: const ValueKey('party-item-price-add'),
               onPressed: _add,
-              backgroundColor: AppColors.amber,
-              foregroundColor: AppColors.navy,
               icon: const Icon(Icons.add_rounded),
               label: const Text('Add item price'),
             )

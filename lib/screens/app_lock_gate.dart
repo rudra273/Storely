@@ -164,7 +164,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                     width: 72,
                     height: 72,
                     decoration: BoxDecoration(
-                      color: AppColors.brandOf(context).withValues(alpha: 0.12),
+                      color: AppColors.accentSoftOf(context),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(

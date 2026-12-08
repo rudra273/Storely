@@ -634,9 +634,9 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                     : Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.add_photo_alternate_outlined,
-                            color: AppColors.amber,
+                            color: AppColors.tintOf(context),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(

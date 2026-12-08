@@ -336,7 +336,7 @@ class _SettingsSheetFrame extends StatelessWidget {
           MediaQuery.viewInsetsOf(context).bottom + 20,
         ),
         decoration: BoxDecoration(
-          color: AppColors.surfaceOf(context),
+          color: AppColors.surfaceElevatedOf(context),
           borderRadius: AppRadius.xlRadius,
           border: isDark
               ? Border.all(color: AppColors.cardBorderOf(context))

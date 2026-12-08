@@ -165,7 +165,7 @@ class _MembersSheetState extends State<_MembersSheet> {
                       'Members',
                       style: TextStyle(
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -433,7 +433,7 @@ class _InviteMemberSheetState extends State<_InviteMemberSheet> {
               const SizedBox(height: 18),
               const Text(
                 'Invite member',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 14),
               TextField(

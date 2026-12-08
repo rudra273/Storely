@@ -40,10 +40,14 @@ class AppCard extends StatelessWidget {
         color: gradient == null ? color ?? AppColors.surfaceOf(context) : null,
         gradient: gradient,
         borderRadius: radius,
-        border: showBorder
-            ? Border.all(color: AppColors.cardBorderOf(context))
-            : null,
       ),
+      // Drawn over the content so a filled child cannot cover the corners.
+      foregroundDecoration: showBorder
+          ? BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(color: AppColors.cardBorderOf(context)),
+            )
+          : null,
       clipBehavior: Clip.antiAlias,
       child: onTap != null
           ? Material(
