@@ -1,0 +1,280 @@
+import 'package:flutter/material.dart';
+
+import '../../config/cloud_defaults.dart';
+import '../../l10n/l10n.dart';
+import '../../services/auth/google_auth.dart';
+import '../../services/cloud_service.dart';
+import '../../theme/app_theme.dart';
+import '../shared/cloud_account_dialogs.dart';
+
+/// First-run step 2 (and whenever the phone is signed out): sign in with Google.
+///
+/// Everyone signs in. A person who already belongs to a shop (an owner on a new
+/// phone, or staff the owner invited) syncs that shop and goes straight in;
+/// anyone else goes on to create their shop. "Join a business" explains how
+/// staff get in: the owner invites their Gmail, then they sign in here.
+class LoginScreen extends StatefulWidget {
+  /// Called once signed in; `joinedShop` is true when the account already
+  /// belongs to a shop (its data was synced to this phone).
+  final void Function({required bool joinedShop}) onSignedIn;
+
+  const LoginScreen({super.key, required this.onSignedIn});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  bool _busy = false;
+  String? _error;
+
+  bool get _available => CloudDefaults.isAvailable && GoogleAuth.isConfigured;
+
+  Future<void> _signIn() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final l10n = context.l10n;
+    try {
+      final cloud = CloudService.instance;
+      try {
+        await cloud.signInWithGoogle(syncAfterAuth: false);
+      } on CloudMfaRequired {
+        if (!mounted) return;
+        final ok = await showMfaDialog(context, syncAfterAuth: false);
+        if (!ok) {
+          if (mounted) setState(() => _busy = false);
+          return;
+        }
+      }
+      final joinedShop = await cloud.currentUserHasShopMembership();
+      if (joinedShop) await cloud.syncNow(reason: 'Signed in');
+      if (!mounted) return;
+      widget.onSignedIn(joinedShop: joinedShop);
+    } on GoogleAuthCancelled {
+      if (mounted) setState(() => _busy = false);
+    } on GoogleAuthUnavailable catch (error) {
+      debugPrint('$error');
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = l10n.loginGoogleUnavailable;
+      });
+    } catch (error) {
+      debugPrint('Sign-in failed: $error');
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = l10n.loginFailed;
+      });
+    }
+  }
+
+  Future<void> _showJoinHelp() async {
+    final signIn = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => _JoinBusinessSheet(canSignIn: _available),
+    );
+    if (signIn == true && mounted) await _signIn();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.xxl),
+                children: [
+                  const SizedBox(height: AppSpacing.xxxl),
+                  Align(
+                    child: ClipRRect(
+                      borderRadius: AppRadius.lgRadius,
+                      child: Image.asset(
+                        dark
+                            ? 'assets/icon/app/storely-clear-dark.png'
+                            : 'assets/icon/android/storely.png',
+                        width: 72,
+                        height: 72,
+                        excludeFromSemantics: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+                  Text(
+                    l10n.welcomeTitle,
+                    textAlign: TextAlign.center,
+                    style: AppText.display.copyWith(
+                      color: AppColors.labelOf(context),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.loginSubtitle,
+                    textAlign: TextAlign.center,
+                    style: AppText.body.copyWith(
+                      color: AppColors.secondaryLabelOf(context),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxxl),
+                  KeyedSubtree(
+                    key: const ValueKey('login-google'),
+                    child: FilledButton.icon(
+                      onPressed: _busy || !_available ? null : _signIn,
+                      icon: _busy
+                          ? const SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.account_circle_outlined),
+                      label: Text(l10n.loginWithGoogle),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(
+                          AppSpacing.buttonHeight,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (!_available) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    _Notice(text: l10n.loginNotAvailable),
+                  ],
+                  if (_error != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    _Notice(text: _error!, error: true),
+                  ],
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xxl,
+                0,
+                AppSpacing.xxl,
+                AppSpacing.lg,
+              ),
+              child: TextButton.icon(
+                onPressed: _busy ? null : _showJoinHelp,
+                icon: const Icon(Icons.group_add_outlined),
+                label: Text(l10n.loginJoinBusiness),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size.fromHeight(AppSpacing.minTouch),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  final String text;
+  final bool error;
+
+  const _Notice({required this.text, this.error = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: AppText.footnote.copyWith(
+        color: error
+            ? AppColors.dangerOf(context)
+            : AppColors.secondaryLabelOf(context),
+      ),
+    );
+  }
+}
+
+/// How staff join: the owner invites their Gmail, then they sign in.
+class _JoinBusinessSheet extends StatelessWidget {
+  final bool canSignIn;
+
+  const _JoinBusinessSheet({required this.canSignIn});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xxl,
+          0,
+          AppSpacing.xxl,
+          AppSpacing.xxl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.joinBusinessTitle,
+              style: AppText.title2.copyWith(color: AppColors.labelOf(context)),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            _Step(number: 1, text: l10n.joinBusinessStep1),
+            const SizedBox(height: AppSpacing.md),
+            _Step(number: 2, text: l10n.joinBusinessStep2),
+            const SizedBox(height: AppSpacing.xxl),
+            FilledButton(
+              onPressed: canSignIn
+                  ? () => Navigator.of(context).pop(true)
+                  : null,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+              ),
+              child: Text(l10n.loginWithGoogle),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Step extends StatelessWidget {
+  final int number;
+  final String text;
+
+  const _Step({required this.number, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          radius: 14,
+          backgroundColor: AppColors.accentSoftOf(context),
+          child: Text(
+            '$number',
+            style: AppText.footnote.copyWith(
+              color: AppColors.onAccentSoftOf(context),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Text(
+            text,
+            style: AppText.body.copyWith(color: AppColors.labelOf(context)),
+          ),
+        ),
+      ],
+    );
+  }
+}

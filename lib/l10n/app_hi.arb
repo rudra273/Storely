@@ -709,5 +709,16 @@
   "decreaseQuantity": "मात्रा घटाएँ",
   "increaseQuantity": "मात्रा बढ़ाएँ",
   "clearSearch": "खोज साफ़ करें",
-  "homeBusinessNamePlaceholder": "व्यवसाय का नाम"
+  "homeBusinessNamePlaceholder": "व्यवसाय का नाम",
+  "onboardLanguageTitle": "अपनी भाषा चुनें",
+  "onboardLanguageHint": "Choose your language. इसे बाद में स्टोर सेटिंग में बदल सकते हैं।",
+  "loginSubtitle": "बिलिंग शुरू करने के लिए साइन इन करें। बिल आपके फ़ोन में रहते हैं और बिना इंटरनेट भी चलते हैं।",
+  "loginWithGoogle": "Google से जारी रखें",
+  "loginJoinBusiness": "किसी व्यवसाय से जुड़ें",
+  "loginNotAvailable": "ऐप के इस संस्करण में साइन-इन सेट नहीं है।",
+  "loginGoogleUnavailable": "इस फ़ोन पर Google साइन-इन नहीं हुआ। Google Play services जाँचें और फिर कोशिश करें।",
+  "loginFailed": "साइन इन नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।",
+  "joinBusinessTitle": "स्टाफ़ के रूप में व्यवसाय से जुड़ें",
+  "joinBusinessStep1": "मालिक से कहें कि स्टोर → सदस्य से आपका Gmail पता आमंत्रित करें।",
+  "joinBusinessStep2": "फिर उसी Google खाते से यहाँ जारी रखें। आप अपने-आप उनके व्यवसाय से जुड़ जाएँगे।"
 }

@@ -4255,6 +4255,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Business name'**
   String get homeBusinessNamePlaceholder;
+
+  /// No description provided for @onboardLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get onboardLanguageTitle;
+
+  /// No description provided for @onboardLanguageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'अपनी भाषा चुनें. You can change it later in Store settings.'**
+  String get onboardLanguageHint;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to start billing. Bills stay on your phone and work offline.'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get loginWithGoogle;
+
+  /// No description provided for @loginJoinBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a business'**
+  String get loginJoinBusiness;
+
+  /// No description provided for @loginNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in is not set up in this build of the app.'**
+  String get loginNotAvailable;
+
+  /// No description provided for @loginGoogleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in did not work on this phone. Check Google Play services and try again.'**
+  String get loginGoogleUnavailable;
+
+  /// No description provided for @loginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in. Check your internet and try again.'**
+  String get loginFailed;
+
+  /// No description provided for @joinBusinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a business as staff'**
+  String get joinBusinessTitle;
+
+  /// No description provided for @joinBusinessStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the owner to invite your Gmail address from Store → Members.'**
+  String get joinBusinessStep1;
+
+  /// No description provided for @joinBusinessStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Then continue with that Google account here. You join their business automatically.'**
+  String get joinBusinessStep2;
 }
 
 class _AppLocalizationsDelegate

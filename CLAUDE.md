@@ -31,8 +31,12 @@ before touching anything cloud-related.
 | API server | `/Users/rudra/projects/storelyapi` | Python 3.14, FastAPI, PostgreSQL 18 |
 | Web app | `/Users/rudra/projects/storelyweb` | React, TypeScript, Vite, Node 26 |
 
-- The Flutter app stays offline-first; local-only mode must keep working with no
-  account and no server. Cloud sync goes through `SyncBackend`
+- Everyone signs in (decided 8 Dec 2026): language → Google sign-in → create shop
+  (`AppGate` in `lib/main.dart`). Android shows Google only; email + password
+  stays on the web. Phone-number sign-in comes later as another identity
+  (`app.user_identities` in storelyapi). Setup: `docs/google-sign-in-setup.md`.
+- The Flutter app stays offline-first: after the first sign-in, billing keeps
+  working with no internet. Cloud sync goes through `SyncBackend`
   (`lib/services/sync/sync_backend.dart`); new backend = new implementation.
 - The web app is cloud-only and talks only to `storelyapi`, never to Supabase.
 - Android uses only the Storely API. No alternate backend SDK, keys or setup UI.

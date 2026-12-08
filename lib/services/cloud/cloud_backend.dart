@@ -136,6 +136,9 @@ abstract class CloudBackend {
   bool get supportsEmailCodes;
 
   Future<CloudUser> signIn(String email, String password);
+
+  /// Sign in with a Google ID token; throws [CloudMfaRequired] like [signIn].
+  Future<CloudUser> signInWithGoogle(String idToken);
   Future<SignUpResult> signUp(String email, String password);
   Future<void> signOut();
 

@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'auth/google_auth.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -436,6 +437,18 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     await _signedIn(user, 'Signed in', syncAfterAuth);
   }
 
+  /// Shows Google's account picker and signs in to Storely with that account.
+  ///
+  /// Turns on the Storely API first if this phone never used it. Throws
+  /// [GoogleAuthCancelled] if the person backs out, and [CloudMfaRequired] when
+  /// the account has two-factor on (finish with [completeMfa]).
+  Future<void> signInWithGoogle({bool syncAfterAuth = true}) async {
+    if (!state.value.isConfigured) await useStorelyCloud();
+    final idToken = await GoogleAuth.idToken();
+    final user = await _requireBackend().signInWithGoogle(idToken);
+    await _signedIn(user, 'Signed in', syncAfterAuth);
+  }
+
   /// Second step of signing in, after [CloudMfaRequired].
   @override
   Future<void> completeMfa(String code, {bool syncAfterAuth = true}) async {
@@ -756,6 +769,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     if (backend != null) {
       await backend.signOut();
     }
+    await GoogleAuth.signOut();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_apiUserKey);
     await _updatePreferenceAuth(null);

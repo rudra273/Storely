@@ -1054,5 +1054,16 @@
   "decreaseQuantity": "Decrease quantity",
   "increaseQuantity": "Increase quantity",
   "clearSearch": "Clear search",
-  "homeBusinessNamePlaceholder": "Business name"
+  "homeBusinessNamePlaceholder": "Business name",
+  "onboardLanguageTitle": "Choose your language",
+  "onboardLanguageHint": "अपनी भाषा चुनें. You can change it later in Store settings.",
+  "loginSubtitle": "Sign in to start billing. Bills stay on your phone and work offline.",
+  "loginWithGoogle": "Continue with Google",
+  "loginJoinBusiness": "Join a business",
+  "loginNotAvailable": "Sign-in is not set up in this build of the app.",
+  "loginGoogleUnavailable": "Google sign-in did not work on this phone. Check Google Play services and try again.",
+  "loginFailed": "Could not sign in. Check your internet and try again.",
+  "joinBusinessTitle": "Join a business as staff",
+  "joinBusinessStep1": "Ask the owner to invite your Gmail address from Store → Members.",
+  "joinBusinessStep2": "Then continue with that Google account here. You join their business automatically."
 }

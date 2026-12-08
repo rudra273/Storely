@@ -149,6 +149,22 @@ class ApiClient {
     return LoginResult.signedIn(await _acceptSession(data));
   }
 
+  /// Sign in (or sign up) with a Google ID token. Same answer as [login].
+  Future<LoginResult> googleLogin(
+    String idToken, {
+    String deviceLabel = 'Android',
+  }) async {
+    final data = await postJson('/v1/auth/google', {
+      'id_token': idToken,
+      'client': 'mobile',
+      'device_label': deviceLabel,
+    }, auth: false);
+    if (data['mfa_required'] == true) {
+      return LoginResult.needsMfa(data['mfa_token'].toString());
+    }
+    return LoginResult.signedIn(await _acceptSession(data));
+  }
+
   Future<ApiUser> completeMfa(String mfaToken, String code) async {
     final data = await postJson('/v1/auth/mfa/verify', {
       'mfa_token': mfaToken,

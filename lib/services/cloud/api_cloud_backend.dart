@@ -52,6 +52,17 @@ class ApiCloudBackend implements CloudBackend {
   }
 
   @override
+  Future<CloudUser> signInWithGoogle(String idToken) async {
+    final result = await api.googleLogin(idToken, deviceLabel: deviceLabel);
+    if (result.needsMfa) {
+      _mfaToken = result.mfaToken;
+      throw const CloudMfaRequired();
+    }
+    _mfaToken = null;
+    return _asCloud(result.user)!;
+  }
+
+  @override
   Future<CloudUser> completeMfa(String code) async {
     final token = _mfaToken;
     if (token == null) {

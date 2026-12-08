@@ -4,7 +4,9 @@ import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:storely/db/database_helper.dart';
-import 'package:storely/main.dart' show AppGate;
+import 'package:storely/main.dart' show AppShell;
+import 'package:storely/screens/reminder_host.dart';
+import 'package:storely/screens/welcome_screen.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/services/app_settings_service.dart';
 import 'package:storely/services/home_section_prefs.dart';
@@ -62,6 +64,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      var shopCreated = false;
       try {
         expect(await db.hasCompletedShopSetup(), isFalse);
         await tester.pumpWidget(
@@ -70,10 +73,17 @@ void main() {
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const AppGate(),
+            // Sign-in (Google) cannot run in an automated test, so start at
+            // the create-shop step that follows it, then the app itself.
+            home: StatefulBuilder(
+              builder: (context, setState) => shopCreated
+                  ? const ReminderHost(child: AppShell())
+                  : WelcomeScreen(
+                      onComplete: () => setState(() => shopCreated = true),
+                    ),
+            ),
           ),
         );
-        await tap(find.text('Start Fresh'));
         final shopField = find.descendant(
           of: find.bySemanticsIdentifier(TestKeys.welcomeShopNameField),
           matching: find.byType(TextFormField),

@@ -2294,4 +2294,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeBusinessNamePlaceholder => 'Business name';
+
+  @override
+  String get onboardLanguageTitle => 'Choose your language';
+
+  @override
+  String get onboardLanguageHint =>
+      'अपनी भाषा चुनें. You can change it later in Store settings.';
+
+  @override
+  String get loginSubtitle =>
+      'Sign in to start billing. Bills stay on your phone and work offline.';
+
+  @override
+  String get loginWithGoogle => 'Continue with Google';
+
+  @override
+  String get loginJoinBusiness => 'Join a business';
+
+  @override
+  String get loginNotAvailable =>
+      'Sign-in is not set up in this build of the app.';
+
+  @override
+  String get loginGoogleUnavailable =>
+      'Google sign-in did not work on this phone. Check Google Play services and try again.';
+
+  @override
+  String get loginFailed =>
+      'Could not sign in. Check your internet and try again.';
+
+  @override
+  String get joinBusinessTitle => 'Join a business as staff';
+
+  @override
+  String get joinBusinessStep1 =>
+      'Ask the owner to invite your Gmail address from Store → Members.';
+
+  @override
+  String get joinBusinessStep2 =>
+      'Then continue with that Google account here. You join their business automatically.';
 }

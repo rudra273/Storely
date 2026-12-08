@@ -11,6 +11,8 @@ import 'screens/store_screen.dart';
 import 'screens/scan_screen.dart';
 import 'screens/startup_error_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'screens/onboarding/language_screen.dart';
+import 'screens/onboarding/login_screen.dart';
 import 'screens/reminder_host.dart';
 import 'services/app_settings_service.dart';
 import 'services/cloud_service.dart';
@@ -97,6 +99,11 @@ class StorelyApp extends StatelessWidget {
   }
 }
 
+/// Decides the first screen: language → sign in → create shop → the app.
+///
+/// Everyone signs in (Google). The language is asked once; sign-in is asked
+/// again whenever the phone is signed out. Billing keeps working offline once
+/// signed in.
 class AppGate extends StatefulWidget {
   const AppGate({super.key});
 
@@ -104,57 +111,62 @@ class AppGate extends StatefulWidget {
   State<AppGate> createState() => _AppGateState();
 }
 
+enum _GateStage { loading, language, login, createShop, app }
+
 class _AppGateState extends State<AppGate> {
-  bool _isLoading = true;
-  bool _isFirstLaunch = true;
+  _GateStage _stage = _GateStage.loading;
 
   @override
   void initState() {
     super.initState();
-    _checkFirstLaunch();
+    CloudService.instance.state.addListener(_onCloudChanged);
+    _decide();
   }
 
-  Future<void> _checkFirstLaunch() async {
-    final needsSetup = !await DatabaseHelper.instance.hasCompletedShopSetup();
-    // A returning user who is already signed in to cloud has onboarded, even if
-    // their local shop name hasn't synced yet (newly-invited staff). At cold
-    // start membership isn't resolved, so use signed-in as the durable signal.
-    final signedInToCloud = CloudService.instance.state.value.isSignedIn;
-    if (mounted) {
-      setState(() {
-        _isFirstLaunch = needsSetup && !signedInToCloud;
-        _isLoading = false;
-      });
+  @override
+  void dispose() {
+    CloudService.instance.state.removeListener(_onCloudChanged);
+    super.dispose();
+  }
+
+  /// Signed out (from Store, or the server ended the session): back to login.
+  void _onCloudChanged() {
+    if (_stage == _GateStage.app &&
+        !CloudService.instance.state.value.isSignedIn) {
+      setState(() => _stage = _GateStage.login);
     }
   }
 
-  Future<void> _completeWelcome() async {
-    // A user who joined a cloud shop has finished setup even if the shop's name
-    // hasn't synced to this device yet (a newly-invited staff member starts with
-    // an empty/'My Shop' local profile). Treat cloud membership as done so the
-    // welcome screen doesn't loop back on itself.
-    final cloudState = CloudService.instance.state.value;
-    final joinedCloudShop =
-        cloudState.isSignedIn &&
-        cloudState.membership == CloudMembership.member;
-    final needsSetup = !await DatabaseHelper.instance.hasCompletedShopSetup();
-    if (mounted) {
-      setState(() {
-        _isFirstLaunch = needsSetup && !joinedCloudShop;
-      });
+  Future<void> _decide({bool joinedShop = false}) async {
+    final _GateStage next;
+    if (!AppSettingsService.instance.languageChosen) {
+      next = _GateStage.language;
+    } else if (!CloudService.instance.state.value.isSignedIn) {
+      next = _GateStage.login;
+    } else {
+      // A person who joined a cloud shop has finished setup even if the shop's
+      // name hasn't synced to this phone yet (newly invited staff).
+      final cloud = CloudService.instance.state.value;
+      final member = joinedShop || cloud.membership == CloudMembership.member;
+      final needsSetup = !await DatabaseHelper.instance.hasCompletedShopSetup();
+      next = needsSetup && !member ? _GateStage.createShop : _GateStage.app;
     }
+    if (mounted) setState(() => _stage = next);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return Scaffold(
+    return switch (_stage) {
+      _GateStage.loading => Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      );
-    }
-    return _isFirstLaunch
-        ? WelcomeScreen(onComplete: _completeWelcome)
-        : const ReminderHost(child: AppShell());
+      ),
+      _GateStage.language => LanguageScreen(onContinue: _decide),
+      _GateStage.login => LoginScreen(
+        onSignedIn: ({required joinedShop}) => _decide(joinedShop: joinedShop),
+      ),
+      _GateStage.createShop => WelcomeScreen(onComplete: _decide),
+      _GateStage.app => const ReminderHost(child: AppShell()),
+    };
   }
 }
 

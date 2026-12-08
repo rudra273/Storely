@@ -2290,4 +2290,43 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeBusinessNamePlaceholder => 'व्यवसाय का नाम';
+
+  @override
+  String get onboardLanguageTitle => 'अपनी भाषा चुनें';
+
+  @override
+  String get onboardLanguageHint =>
+      'Choose your language. इसे बाद में स्टोर सेटिंग में बदल सकते हैं।';
+
+  @override
+  String get loginSubtitle =>
+      'बिलिंग शुरू करने के लिए साइन इन करें। बिल आपके फ़ोन में रहते हैं और बिना इंटरनेट भी चलते हैं।';
+
+  @override
+  String get loginWithGoogle => 'Google से जारी रखें';
+
+  @override
+  String get loginJoinBusiness => 'किसी व्यवसाय से जुड़ें';
+
+  @override
+  String get loginNotAvailable => 'ऐप के इस संस्करण में साइन-इन सेट नहीं है।';
+
+  @override
+  String get loginGoogleUnavailable =>
+      'इस फ़ोन पर Google साइन-इन नहीं हुआ। Google Play services जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get loginFailed =>
+      'साइन इन नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get joinBusinessTitle => 'स्टाफ़ के रूप में व्यवसाय से जुड़ें';
+
+  @override
+  String get joinBusinessStep1 =>
+      'मालिक से कहें कि स्टोर → सदस्य से आपका Gmail पता आमंत्रित करें।';
+
+  @override
+  String get joinBusinessStep2 =>
+      'फिर उसी Google खाते से यहाँ जारी रखें। आप अपने-आप उनके व्यवसाय से जुड़ जाएँगे।';
 }
