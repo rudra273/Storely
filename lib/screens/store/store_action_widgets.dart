@@ -59,7 +59,7 @@ class _StoreHeader extends StatelessWidget {
                 if (roleLabel != null) ...[
                   const SizedBox(height: AppSpacing.xs),
                   StatusPill(
-                    label: _storeRoleLabel(l10n, roleLabel!).toUpperCase(),
+                    label: _storeRoleLabel(l10n, roleLabel!),
                     variant: roleLabel == 'owner' || roleLabel == 'admin'
                         ? PillVariant.warning
                         : PillVariant.info,
@@ -75,14 +75,14 @@ class _StoreHeader extends StatelessWidget {
               children: [
                 Text(
                   l10n.storeShopProfile,
-                  style: AppText.caption.copyWith(
-                    color: AppColors.amber,
-                    fontWeight: FontWeight.w700,
+                  style: AppText.subheadline.copyWith(
+                    color: AppColors.tintOf(context),
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
-                  color: AppColors.amber,
+                  color: AppColors.tintOf(context),
                   size: 20,
                 ),
               ],
@@ -118,14 +118,17 @@ class _StoreAvatar extends StatelessWidget {
       height: 48,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.brandOf(context).withValues(alpha: 0.12),
+        color: AppColors.accentSoftOf(context),
         borderRadius: AppRadius.mdRadius,
       ),
       child: initial == null
-          ? Icon(Icons.storefront_rounded, color: AppColors.brandOf(context))
+          ? Icon(Icons.storefront_rounded, color: AppColors.tintOf(context))
           : Text(
               initial,
-              style: AppText.title.copyWith(color: AppColors.brandOf(context)),
+              style: AppText.title3.copyWith(
+                color: AppColors.onAccentSoftOf(context),
+                fontWeight: FontWeight.w700,
+              ),
             ),
     );
     final bytes = logo;
@@ -157,17 +160,16 @@ class _PremiumRow extends StatelessWidget {
     return AppCard(
       key: const ValueKey('store-premium'),
       onTap: onTap,
-      color: AppColors.amber.withValues(alpha: 0.08),
+      color: AppColors.isDark(context)
+          ? AppColors.accentSoftDark
+          : AppColors.accentSoft.withValues(alpha: 0.5),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.md,
       ),
       child: Row(
         children: [
-          const LeadingIconChip(
-            icon: Icons.workspace_premium_rounded,
-            color: AppColors.amber,
-          ),
+          const AppIconTile(icon: Icons.workspace_premium_rounded),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -289,7 +291,7 @@ class _OptionRow extends StatelessWidget {
             IconButton(
               onPressed: onDelete,
               icon: const Icon(Icons.delete_outline, size: 18),
-              color: AppColors.error,
+              color: AppColors.dangerOf(context),
               tooltip: context.l10n.delete,
               visualDensity: VisualDensity.compact,
             ),
@@ -307,7 +309,7 @@ class _PanelIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LeadingIconChip(icon: icon, color: AppColors.amber);
+    return AppIconTile(icon: icon);
   }
 }
 
@@ -335,9 +337,9 @@ class _SettingsSheetFrame extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: AppColors.surfaceOf(context),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: AppRadius.xlRadius,
           border: isDark
-              ? Border.all(color: AppColors.borderOf(context))
+              ? Border.all(color: AppColors.cardBorderOf(context))
               : Border.all(color: Colors.transparent),
         ),
         child: SingleChildScrollView(
@@ -358,10 +360,8 @@ class _SettingsSheetFrame extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 title,
-                style: TextStyle(
-                  color: AppColors.brandOf(context),
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
+                style: AppText.title3.copyWith(
+                  color: AppColors.labelOf(context),
                 ),
               ),
               const SizedBox(height: 16),

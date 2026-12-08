@@ -28,7 +28,6 @@ class _ProductRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = AppColors.brandOf(context);
     final muted = AppColors.inkMutedOf(context);
     final details = <String>[
       if (product.category != null) product.category!,
@@ -40,9 +39,7 @@ class _ProductRow extends StatelessWidget {
     final withoutTax = product.salesTaxMode == PriceTaxMode.withoutTax;
 
     return Material(
-      color: isSelected
-          ? brand.withValues(alpha: AppColors.isDark(context) ? 0.18 : 0.06)
-          : Colors.transparent,
+      color: isSelected ? AppColors.accentSoftOf(context) : Colors.transparent,
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
@@ -64,7 +61,9 @@ class _ProductRow extends StatelessWidget {
                         ? Icons.check_circle_rounded
                         : Icons.radio_button_unchecked_rounded,
                     size: 22,
-                    color: isSelected ? brand : AppColors.inkFaintOf(context),
+                    color: isSelected
+                        ? AppColors.onAccentSoftOf(context)
+                        : AppColors.tertiaryLabelOf(context),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
@@ -222,8 +221,10 @@ class _StockBadge extends StatelessWidget {
           Text(
             isOut ? context.l10n.outOfStock : context.l10n.lowStock,
             style: AppText.caption.copyWith(
-              color: isOut ? AppColors.error : AppColors.amber,
-              fontWeight: FontWeight.w700,
+              color: isOut
+                  ? AppColors.dangerOf(context)
+                  : AppColors.warningOf(context),
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

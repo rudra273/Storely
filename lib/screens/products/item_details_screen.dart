@@ -156,7 +156,7 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
           FilledButton(
             key: const ValueKey('item-delete-confirm'),
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: StorelyTheme.destructiveButton(context),
             child: Text(context.l10n.delete),
           ),
         ],

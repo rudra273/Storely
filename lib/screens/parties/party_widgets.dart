@@ -5,8 +5,12 @@ part of '../parties_screen.dart';
   BuildContext context,
   double balance,
 ) {
-  if (balance > 0.005) return (label: 'To Collect', color: AppColors.success);
-  if (balance < -0.005) return (label: 'To Pay', color: AppColors.error);
+  if (balance > 0.005) {
+    return (label: 'To Collect', color: AppColors.successOf(context));
+  }
+  if (balance < -0.005) {
+    return (label: 'To Pay', color: AppColors.dangerOf(context));
+  }
   return (label: 'Settled', color: AppColors.inkMutedOf(context));
 }
 
@@ -38,7 +42,7 @@ class _PartyTotals extends StatelessWidget {
               key: const ValueKey('parties-to-collect'),
               label: 'To Collect',
               amount: toCollect,
-              color: AppColors.success,
+              color: AppColors.successOf(context),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -47,7 +51,7 @@ class _PartyTotals extends StatelessWidget {
               key: const ValueKey('parties-to-pay'),
               label: 'To Pay',
               amount: toPay,
-              color: AppColors.error,
+              color: AppColors.dangerOf(context),
             ),
           ),
         ],
@@ -77,12 +81,18 @@ class _TotalTile extends StatelessWidget {
         children: [
           Text(
             label,
-            style: AppText.caption.copyWith(
-              color: AppColors.inkMutedOf(context),
+            style: AppText.subheadline.copyWith(
+              color: AppColors.secondaryLabelOf(context),
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          Text(rupees(amount), style: AppText.title.copyWith(color: color)),
+          Text(
+            rupees(amount),
+            style: AppText.title2.copyWith(
+              color: color,
+              fontFeatures: AppText.tabular,
+            ),
+          ),
         ],
       ),
     );
@@ -152,7 +162,7 @@ class _PartyTypeFilter extends StatelessWidget {
                   onDeleted: null,
                   backgroundColor: category == null
                       ? null
-                      : AppColors.amber.withValues(alpha: 0.18),
+                      : AppColors.accentSoftOf(context),
                 ),
               ),
           ],
@@ -191,7 +201,7 @@ class _PartyRow extends StatelessWidget {
           ?party.category,
           ?_displayPhone(party.phone),
         ].join(' · '),
-        style: AppText.caption.copyWith(color: muted),
+        style: AppText.subheadline.copyWith(color: muted),
       ),
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -199,7 +209,10 @@ class _PartyRow extends StatelessWidget {
         children: [
           Text(
             rupees(summary.balance.abs()),
-            style: AppText.subtitle.copyWith(color: tone.color),
+            style: AppText.headline.copyWith(
+              color: tone.color,
+              fontFeatures: AppText.tabular,
+            ),
           ),
           Text(tone.label, style: AppText.caption.copyWith(color: muted)),
         ],
@@ -215,10 +228,14 @@ class _PartyAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = party.isSupplier ? AppColors.navy : AppColors.amber;
+    // Customers on cream, suppliers on grey; the initial is always ink.
     return CircleAvatar(
-      backgroundColor: color.withValues(alpha: 0.14),
-      foregroundColor: AppColors.isDark(context) ? Colors.white : color,
+      backgroundColor: party.isSupplier
+          ? AppColors.fillOf(context)
+          : AppColors.accentSoftOf(context),
+      foregroundColor: party.isSupplier
+          ? AppColors.labelOf(context)
+          : AppColors.onAccentSoftOf(context),
       child: Text(
         party.name.isEmpty ? '?' : party.name.characters.first.toUpperCase(),
         style: AppText.subtitle,

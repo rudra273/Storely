@@ -20,6 +20,16 @@ export 'widgets/app_info_action.dart';
 export 'widgets/app_state_views.dart';
 
 class StorelyTheme {
+  /// Filled red button for confirming a delete or discard. White text on
+  /// red in light mode, black on the brighter red in dark mode.
+  static ButtonStyle destructiveButton(BuildContext context) =>
+      FilledButton.styleFrom(
+        backgroundColor: AppColors.dangerOf(context),
+        foregroundColor: AppColors.isDark(context)
+            ? Colors.black
+            : Colors.white,
+      );
+
   static ThemeData light() => _build(
     brightness: Brightness.light,
     bg: AppColors.background,

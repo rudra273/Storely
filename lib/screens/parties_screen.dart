@@ -231,13 +231,9 @@ class _PartiesScreenState extends State<PartiesScreen> {
                       key: const ValueKey('parties-create'),
                       onPressed: _create,
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.amber,
-                        foregroundColor: AppColors.navy,
                         minimumSize: const Size.fromHeight(52),
                         shape: const StadiumBorder(),
-                        textStyle: AppText.label.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                        textStyle: AppText.headline,
                       ),
                       icon: const Icon(Icons.person_add_alt_1_rounded),
                       label: const Text('Create Party'),

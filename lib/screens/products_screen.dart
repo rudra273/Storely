@@ -423,7 +423,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: StorelyTheme.destructiveButton(context),
             child: Text(context.l10n.delete),
           ),
         ],
@@ -596,7 +596,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           decoration: BoxDecoration(
             color: AppColors.surfaceOf(ctx),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: AppRadius.xlRadius,
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -608,10 +608,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     Expanded(
                       child: Text(
                         'Scan Barcode',
-                        style: TextStyle(
-                          color: AppColors.inkOf(ctx),
-                          fontWeight: FontWeight.w900,
-                          fontSize: 18,
+                        style: AppText.title3.copyWith(
+                          color: AppColors.labelOf(ctx),
                         ),
                       ),
                     ),
@@ -1081,9 +1079,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   final discard = await showDialog<bool>(
                     context: ctx,
                     builder: (dialogCtx) => AlertDialog(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.warning_amber_rounded,
-                        color: AppColors.amber,
+                        color: AppColors.warningOf(dialogCtx),
                         size: 34,
                       ),
                       title: const Text('Discard changes?'),
@@ -1097,9 +1095,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         ),
                         FilledButton(
                           onPressed: () => Navigator.pop(dialogCtx, true),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.error,
-                          ),
+                          style: StorelyTheme.destructiveButton(context),
                           child: Text(context.l10n.discard),
                         ),
                       ],

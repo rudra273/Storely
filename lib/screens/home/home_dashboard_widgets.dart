@@ -231,7 +231,6 @@ class _HomeStatusTiles extends StatelessWidget {
             label: l10n.homeCustomersOwe,
             value: rupees(outstanding),
             icon: Icons.receipt_long_outlined,
-            color: AppColors.error,
             onTap: onUnpaid,
           ),
         ),
@@ -242,7 +241,6 @@ class _HomeStatusTiles extends StatelessWidget {
             label: l10n.homeRunningLow,
             value: '$runningLow',
             icon: Icons.inventory_2_outlined,
-            color: AppColors.amber,
             onTap: onNeedsAttention,
           ),
         ),
@@ -255,7 +253,6 @@ class _HomeStatusTile extends StatelessWidget {
   final String label;
   final String value;
   final IconData icon;
-  final Color color;
   final VoidCallback onTap;
 
   const _HomeStatusTile({
@@ -263,7 +260,6 @@ class _HomeStatusTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
-    required this.color,
     required this.onTap,
   });
 
@@ -278,17 +274,25 @@ class _HomeStatusTile extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              LeadingIconChip(icon: icon, color: color),
+              AppIconTile(icon: icon),
               Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.tertiaryLabelOf(context),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(value, style: AppText.title),
+          Text(
+            value,
+            style: AppText.title2.copyWith(fontFeatures: AppText.tabular),
+          ),
           const SizedBox(height: AppSpacing.xs),
-          Text(label, style: AppText.caption),
+          Text(
+            label,
+            style: AppText.subheadline.copyWith(
+              color: AppColors.secondaryLabelOf(context),
+            ),
+          ),
         ],
       ),
     );
@@ -374,7 +378,7 @@ class _QuickActionTile extends StatelessWidget {
           ),
           child: Column(
             children: [
-              LeadingIconChip(icon: icon, color: AppColors.brandOf(context)),
+              AppIconTile(icon: icon),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 label,

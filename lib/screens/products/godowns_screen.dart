@@ -79,7 +79,7 @@ class _GodownsScreenState extends State<GodownsScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: StorelyTheme.destructiveButton(context),
             child: Text(context.l10n.delete),
           ),
         ],

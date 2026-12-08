@@ -489,9 +489,9 @@ class _StoreScreenState extends State<StoreScreen> {
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
               decoration: BoxDecoration(
                 color: AppColors.surfaceOf(ctx),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: AppRadius.xlRadius,
                 border: isDark
-                    ? Border.all(color: AppColors.borderOf(ctx))
+                    ? Border.all(color: AppColors.cardBorderOf(ctx))
                     : null,
               ),
               child: Column(
@@ -513,10 +513,8 @@ class _StoreScreenState extends State<StoreScreen> {
                       Expanded(
                         child: Text(
                           title,
-                          style: TextStyle(
-                            color: AppColors.brandOf(ctx),
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                          style: AppText.title3.copyWith(
+                            color: AppColors.labelOf(ctx),
                           ),
                         ),
                       ),
@@ -575,7 +573,7 @@ class _StoreScreenState extends State<StoreScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: StorelyTheme.destructiveButton(context),
             child: Text(ctx.l10n.delete),
           ),
         ],
@@ -865,7 +863,7 @@ class _StoreScreenState extends State<StoreScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
-              color: AppColors.amber,
+              color: AppColors.tintOf(context),
               onRefresh: _loadStoreData,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),

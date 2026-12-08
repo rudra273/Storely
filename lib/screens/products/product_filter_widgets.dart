@@ -67,15 +67,15 @@ class _ActiveFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = AppColors.brandOf(context);
     return InputChip(
       label: Text(
         label,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: isClearAction ? AppColors.inkMutedOf(context) : brand,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
+        style: AppText.footnote.copyWith(
+          color: isClearAction
+              ? AppColors.secondaryLabelOf(context)
+              : AppColors.onAccentSoftOf(context),
+          fontWeight: FontWeight.w600,
         ),
       ),
       deleteIcon: Icon(
@@ -84,11 +84,9 @@ class _ActiveFilterChip extends StatelessWidget {
       ),
       onDeleted: onDeleted,
       backgroundColor: isClearAction
-          ? AppColors.surfaceOf(context)
-          : brand.withValues(alpha: AppColors.isDark(context) ? 0.16 : 0.08),
-      side: BorderSide(
-        color: isClearAction ? AppColors.borderStrongOf(context) : brand,
-      ),
+          ? AppColors.fillOf(context)
+          : AppColors.accentSoftOf(context),
+      side: BorderSide.none,
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
@@ -115,31 +113,30 @@ class _FilterSheetSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
-        border: Border.all(color: AppColors.borderOf(context)),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.surfaceOf(context),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
+        borderRadius: AppRadius.lgRadius,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: AppColors.brandOf(context)),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
+              Icon(icon, size: 20, color: AppColors.tintOf(context)),
+              const SizedBox(width: AppSpacing.sm),
+              Text(title, style: AppText.headline),
             ],
           ),
           const SizedBox(height: 10),
           if (options.isEmpty)
-            Text(emptyText, style: const TextStyle(color: AppColors.textMuted))
+            Text(
+              emptyText,
+              style: AppText.subheadline.copyWith(
+                color: AppColors.secondaryLabelOf(context),
+              ),
+            )
           else
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 164),
@@ -157,25 +154,9 @@ class _FilterSheetSection extends StatelessWidget {
                             label: Text(
                               option,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
                             ),
                             selected: selected.contains(option),
                             onSelected: (value) => onChanged(option, value),
-                            selectedColor: AppColors.brandOf(context)
-                                .withValues(
-                                  alpha: AppColors.isDark(context)
-                                      ? 0.22
-                                      : 0.12,
-                                ),
-                            checkmarkColor: AppColors.brandOf(context),
-                            side: BorderSide(
-                              color: selected.contains(option)
-                                  ? AppColors.brandOf(context)
-                                  : AppColors.borderOf(context),
-                            ),
-                            backgroundColor: AppColors.surfaceOf(context),
                             materialTapTargetSize:
                                 MaterialTapTargetSize.shrinkWrap,
                           ),
@@ -205,35 +186,31 @@ class _PurchaseDateFilterTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
-        border: Border.all(color: AppColors.borderOf(context)),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.surfaceOf(context),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
+        borderRadius: AppRadius.lgRadius,
       ),
       child: Row(
         children: [
           Icon(
             Icons.event_outlined,
-            size: 18,
-            color: AppColors.brandOf(context),
+            size: 20,
+            color: AppColors.tintOf(context),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Purchase Date',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
-                ),
+                const Text('Purchase Date', style: AppText.headline),
                 const SizedBox(height: 2),
                 Text(
                   date == null ? 'Any date' : _formatFullDate(date!),
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
-                    fontWeight: FontWeight.w700,
+                  style: AppText.subheadline.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
                   ),
                 ),
               ],
@@ -247,13 +224,6 @@ class _PurchaseDateFilterTile extends StatelessWidget {
             ),
           OutlinedButton(
             onPressed: onPick,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.brandOf(context),
-              side: BorderSide(color: AppColors.borderStrongOf(context)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
             child: Text(date == null ? 'Choose' : 'Change'),
           ),
         ],
@@ -276,7 +246,9 @@ class _ItemsFilterBar extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.surfaceOf(context),
-        border: Border(bottom: BorderSide(color: AppColors.borderOf(context))),
+        border: Border(
+          bottom: BorderSide(color: AppColors.separatorOf(context), width: 0.5),
+        ),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -297,7 +269,7 @@ class _ItemsFilterBar extends StatelessWidget {
   }
 }
 
-/// Rounded filter pill; filled with the brand tint when [active].
+/// Rounded filter pill; cream when [active].
 class _FilterPill extends StatelessWidget {
   final String label;
   final IconData? icon;
@@ -316,15 +288,14 @@ class _FilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = AppColors.brandOf(context);
-    final foreground = active ? brand : AppColors.inkOf(context);
+    final foreground = active
+        ? AppColors.onAccentSoftOf(context)
+        : AppColors.labelOf(context);
     return Material(
       color: active
-          ? brand.withValues(alpha: AppColors.isDark(context) ? 0.18 : 0.08)
-          : AppColors.softBgOf(context),
-      shape: StadiumBorder(
-        side: BorderSide(color: active ? brand : Colors.transparent),
-      ),
+          ? AppColors.accentSoftOf(context)
+          : AppColors.fillOf(context),
+      shape: const StadiumBorder(),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
@@ -398,17 +369,18 @@ class _SheetOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = AppColors.brandOf(context);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       title: Text(
         label,
         style: AppText.body.copyWith(
-          color: selected ? brand : AppColors.inkOf(context),
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          color: AppColors.labelOf(context),
+          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
         ),
       ),
-      trailing: selected ? Icon(Icons.check_rounded, color: brand) : null,
+      trailing: selected
+          ? Icon(Icons.check_rounded, color: AppColors.tintOf(context))
+          : null,
       onTap: onTap,
     );
   }

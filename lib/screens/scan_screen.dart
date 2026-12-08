@@ -2139,7 +2139,7 @@ class _ScanScreenState extends State<ScanScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, 'discard'),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: StorelyTheme.destructiveButton(context),
             child: Text(context.l10n.discard),
           ),
         ],

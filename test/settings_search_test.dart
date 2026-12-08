@@ -191,13 +191,13 @@ void main() {
       await tester.enterText(search, 'report a problem');
       await tester.pump();
       expect(label('Help & support'), findsOneWidget);
-      expect(label('INVENTORY'), findsNothing);
+      expect(label('Inventory'), findsNothing);
       await tester.enterText(search, '');
       await tester.pump();
       expect(label('Bill Settings'), findsOneWidget);
       expect(label('Low-stock alert'), findsOneWidget);
       expect(label('Storely Premium'), findsOneWidget);
-      expect(label('SETTINGS'), findsOneWidget);
+      expect(label('Settings'), findsOneWidget);
       await unmount(tester);
     },
   );
@@ -212,12 +212,10 @@ void main() {
       );
       await mount(tester);
       final english = lookupAppLocalizations(const Locale('en'));
-      final account = label(english.storeGroupAccountData.toUpperCase());
+      final account = label(english.storeGroupAccountData);
       expect(
         tester.getTopLeft(account).dy,
-        greaterThan(
-          tester.getTopLeft(label(english.storeGroupSettings.toUpperCase())).dy,
-        ),
+        greaterThan(tester.getTopLeft(label(english.storeGroupSettings)).dy),
       );
       expect(
         tester.getTopLeft(label('staff@test.invalid')).dy,

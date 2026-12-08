@@ -102,21 +102,11 @@ class _ChoiceChips<T> extends StatelessWidget {
           label: Text(labelOf(v)),
           selected: isSel,
           onSelected: (_) => onSelected(v),
-          showCheckmark: false,
-          labelStyle: TextStyle(
-            fontWeight: FontWeight.w700,
+          labelStyle: AppText.subheadline.copyWith(
+            fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
             color: isSel
-                ? AppColors.brandOf(context)
-                : AppColors.inkMutedOf(context),
-          ),
-          selectedColor: AppColors.brandOf(
-            context,
-          ).withValues(alpha: AppColors.isDark(context) ? 0.22 : 0.12),
-          backgroundColor: AppColors.softBgOf(context),
-          side: BorderSide(
-            color: isSel
-                ? AppColors.brandOf(context)
-                : AppColors.borderOf(context),
+                ? AppColors.onAccentSoftOf(context)
+                : AppColors.labelOf(context),
           ),
         );
       }).toList(),
@@ -155,7 +145,6 @@ Future<void> showUnpaidBillsSettings(BuildContext context) {
             contentPadding: EdgeInsets.zero,
             value: prefs.unpaidHidden,
             onChanged: prefs.setUnpaidHidden,
-            activeThumbColor: AppColors.amber,
             title: Text(
               'Hide this section',
               style: AppText.body.copyWith(color: AppColors.inkOf(ctx)),
@@ -295,7 +284,9 @@ class _NeedsAttentionSheetState extends State<_NeedsAttentionSheet> {
             const SizedBox(height: AppSpacing.sm),
             Text(
               _thresholdError!,
-              style: AppText.caption.copyWith(color: AppColors.error),
+              style: AppText.caption.copyWith(
+                color: AppColors.dangerOf(context),
+              ),
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
@@ -311,7 +302,6 @@ class _NeedsAttentionSheetState extends State<_NeedsAttentionSheet> {
             contentPadding: EdgeInsets.zero,
             value: prefs.attentionHidden,
             onChanged: prefs.setAttentionHidden,
-            activeThumbColor: AppColors.amber,
             title: Text(
               'Hide this section',
               style: AppText.body.copyWith(color: AppColors.inkOf(context)),

@@ -551,7 +551,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
           FilledButton(
             key: const ValueKey('item-form-discard'),
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: StorelyTheme.destructiveButton(context),
             child: Text(context.l10n.discard),
           ),
         ],

@@ -131,7 +131,7 @@ class _BillDetailPageState extends State<_BillDetailPage> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+              style: StorelyTheme.destructiveButton(context),
               child: Text(l10n.markUnpaid),
             ),
           ],

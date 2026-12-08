@@ -55,7 +55,7 @@ class _CancelBillDialogState extends State<_CancelBillDialog> {
           TestKeys.confirmBtn,
           FilledButton(
             onPressed: () => Navigator.pop(context, _reasonCtrl.text),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: StorelyTheme.destructiveButton(context),
             child: Text(l10n.cancelBill),
           ),
           button: true,

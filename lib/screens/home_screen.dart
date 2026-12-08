@@ -543,7 +543,7 @@ class _HomeScreenState extends State<HomeScreen> {
       results.add(
         _HomeSearchResult(
           icon: Icons.inventory_2_outlined,
-          color: AppColors.brandOf(context),
+          color: AppColors.tintOf(context),
           title: product.name,
           subtitle: 'Item · ${product.quantityLabel} in stock',
           trailing: rupees(product.sellingPrice, decimals: 0),
@@ -556,7 +556,7 @@ class _HomeScreenState extends State<HomeScreen> {
       results.add(
         _HomeSearchResult(
           icon: Icons.receipt_long_outlined,
-          color: AppColors.amber,
+          color: AppColors.tintOf(context),
           title: _cleanBillNumber(bill),
           subtitle: 'Bill · ${bill.customerName}',
           trailing: rupees(bill.totalAmount, decimals: 0),
@@ -570,7 +570,7 @@ class _HomeScreenState extends State<HomeScreen> {
       results.add(
         _HomeSearchResult(
           icon: Icons.people_outline_rounded,
-          color: AppColors.success,
+          color: AppColors.tintOf(context),
           title: summary.party.name,
           subtitle: PartyType.label(summary.party.type),
           trailing: balance.abs() < 0.005
@@ -791,9 +791,10 @@ class _HomeSearchResults extends StatelessWidget {
               subtitle: result.subtitle,
               trailing: Text(
                 result.trailing,
-                style: AppText.caption.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.inkOf(context),
+                style: AppText.subheadline.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.labelOf(context),
+                  fontFeatures: AppText.tabular,
                 ),
               ),
               onTap: result.onTap,
@@ -927,10 +928,7 @@ class _UnpaidBillsSection extends StatelessWidget {
           .map(
             (bill) => CompactListRow(
               onTap: () => onTap(bill),
-              leading: const LeadingIconChip(
-                icon: Icons.pending_actions_outlined,
-                color: AppColors.error,
-              ),
+              leading: const AppIconTile(icon: Icons.pending_actions_outlined),
               title: bill.customerName.isEmpty
                   ? context.l10n.walkIn
                   : bill.customerName,
@@ -943,10 +941,9 @@ class _UnpaidBillsSection extends StatelessWidget {
                 children: [
                   Text(
                     rupees(bill.balanceDue, decimals: 0),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                      color: AppColors.inkOf(context),
+                    style: AppText.headline.copyWith(
+                      color: AppColors.labelOf(context),
+                      fontFeatures: AppText.tabular,
                     ),
                   ),
                   bill.paymentStatus == Bill.statusPartial
@@ -1040,7 +1037,11 @@ class _LowStockRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final isOut = product.quantity == 0;
     return CompactListRow(
-      leading: StatusDot(color: isOut ? AppColors.error : AppColors.amber),
+      leading: StatusDot(
+        color: isOut
+            ? AppColors.dangerOf(context)
+            : AppColors.warningOf(context),
+      ),
       title: product.name,
       subtitle: isOut ? 'Out of stock' : 'Only ${product.quantityLabel} left',
       trailing: StatusPill(
