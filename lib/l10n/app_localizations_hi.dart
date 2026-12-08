@@ -2287,4 +2287,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get clearSearch => 'खोज साफ़ करें';
+
+  @override
+  String get homeBusinessNamePlaceholder => 'व्यवसाय का नाम';
 }

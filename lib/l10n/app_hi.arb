@@ -708,5 +708,6 @@
   "hsnOffline": "इंटरनेट नहीं है। HSN सूची (लगभग 0.5 MB) एक बार डाउनलोड करने के लिए इंटरनेट चालू करें; उसके बाद यह बिना इंटरनेट चलेगी। आप कोड खुद भी लिख सकते हैं।",
   "decreaseQuantity": "मात्रा घटाएँ",
   "increaseQuantity": "मात्रा बढ़ाएँ",
-  "clearSearch": "खोज साफ़ करें"
+  "clearSearch": "खोज साफ़ करें",
+  "homeBusinessNamePlaceholder": "व्यवसाय का नाम"
 }

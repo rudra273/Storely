@@ -7,11 +7,13 @@ import '../models/bill.dart';
 import '../models/home_dashboard_period.dart';
 import '../models/party.dart';
 import '../models/product.dart';
+import '../models/shop_profile.dart';
 import 'analytics_screen.dart';
 import 'qr_sheet_screen.dart';
 import 'notifications_screen.dart';
 import 'bills_screen.dart';
 import 'expenses_screen.dart';
+import 'store/store_profile_screen.dart';
 import 'shared/sync_status_widgets.dart';
 import 'shared/bill_quick_sheet.dart';
 import '../services/needs_action.dart';
@@ -232,6 +234,41 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// Opens the store profile from the header's business name; same data and
+  /// screen as Store → profile. Reloads Home after a save so the name updates.
+  Future<void> _openStoreProfile() async {
+    final db = DatabaseHelper.instance;
+    try {
+      final (baseline, profile, pricing) = await (
+        db.captureSettingsEditBaseline(),
+        db.getShopProfile(),
+        db.getGlobalPricingSettings(),
+      ).wait;
+      if (!mounted) return;
+      final saved = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => StoreProfileScreen(
+            baseline: baseline,
+            profile:
+                profile ??
+                ShopProfile(
+                  name: _shopName ?? '',
+                  gstRegistered: pricing.gstRegistered,
+                ),
+          ),
+        ),
+      );
+      if (!mounted || saved != true) return;
+      _loadData();
+    } catch (error) {
+      debugPrint('Home failed to open store profile: $error');
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.genericLoadFailed)));
+    }
+  }
+
   Future<void> _loadSearchData() async {
     final generation = ++_searchGeneration;
     setState(() {
@@ -313,9 +350,14 @@ class _HomeScreenState extends State<HomeScreen> {
               SliverPersistentHeader(
                 pinned: true,
                 delegate: AppScreenHeaderDelegate(
-                  title: 'Storely',
-                  subtitle: _shopName,
+                  title: (_shopName?.trim().isNotEmpty ?? false)
+                      ? _shopName!.trim()
+                      : context.l10n.homeBusinessNamePlaceholder,
                   topPadding: MediaQuery.paddingOf(context).top,
+                  onTitleTap: CloudService.instance.state.value.isAdmin
+                      ? _openStoreProfile
+                      : null,
+                  titleTapHint: context.l10n.storeEditShop,
                   titleOverride: _searchOpen
                       ? _HomeSearchField(controller: _homeSearchCtrl)
                       : null,

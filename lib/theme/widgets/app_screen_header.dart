@@ -18,12 +18,21 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
   /// borderless search field shown after tapping the header search icon.
   final Widget? titleOverride;
 
+  /// When set, the title becomes a button (with a trailing chevron) that
+  /// calls this — e.g. Home's business name opening the store profile.
+  final VoidCallback? onTitleTap;
+
+  /// Screen-reader hint for [onTitleTap], e.g. "Edit store profile".
+  final String? titleTapHint;
+
   const AppScreenHeaderDelegate({
     required this.title,
     this.subtitle,
     required this.topPadding,
     this.actions,
     this.titleOverride,
+    this.onTitleTap,
+    this.titleTapHint,
   });
 
   @override
@@ -65,36 +74,42 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.2,
               child: IconTheme.merge(
-                data: IconThemeData(color: AppColors.labelOf(context), size: 22),
+                data: IconThemeData(
+                  color: AppColors.labelOf(context),
+                  size: 22,
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
                       child:
                           titleOverride ??
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildTitle(
-                                context,
-                                fontSize: _lerp(22, 20, collapsed),
-                              ),
-                              if (subtitle != null && expanded > 0.1)
-                                Opacity(
-                                  opacity: expanded,
-                                  child: Text(
-                                    subtitle!,
-                                    style: AppText.footnote.copyWith(
-                                      color: AppColors.secondaryLabelOf(
-                                        context,
-                                      ),
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
+                          _tappable(
+                            context,
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _titleRow(
+                                  context,
+                                  fontSize: _lerp(22, 20, collapsed),
                                 ),
-                            ],
+                                if (subtitle != null && expanded > 0.1)
+                                  Opacity(
+                                    opacity: expanded,
+                                    child: Text(
+                                      subtitle!,
+                                      style: AppText.footnote.copyWith(
+                                        color: AppColors.secondaryLabelOf(
+                                          context,
+                                        ),
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
                     ),
                     ...?actions,
@@ -109,6 +124,48 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
   }
 
   double _lerp(double a, double b, double t) => a + (b - a) * t;
+
+  /// Title plus, when tappable, a chevron hinting that it opens something.
+  Widget _titleRow(BuildContext context, {required double fontSize}) {
+    final title = _buildTitle(context, fontSize: fontSize);
+    if (onTitleTap == null) return title;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: title),
+        const SizedBox(width: AppSpacing.xs),
+        Icon(
+          Icons.chevron_right_rounded,
+          size: 22,
+          color: AppColors.secondaryLabelOf(context),
+        ),
+      ],
+    );
+  }
+
+  /// Wraps the title area in a 48 dp button when [onTitleTap] is set.
+  Widget _tappable(BuildContext context, Widget child) {
+    final onTap = onTitleTap;
+    if (onTap == null) return child;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Semantics(
+        button: true,
+        hint: titleTapHint,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: AppRadius.smRadius,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppSpacing.minTouch),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _buildTitle(BuildContext context, {required double fontSize}) {
     final base = TextStyle(
@@ -153,7 +210,9 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
       old.subtitle != subtitle ||
       old.topPadding != topPadding ||
       old.actions != actions ||
-      old.titleOverride != titleOverride;
+      old.titleOverride != titleOverride ||
+      old.onTitleTap != onTitleTap ||
+      old.titleTapHint != titleTapHint;
 }
 
 /// Simple app bar for secondary/modal screens (not collapsing).

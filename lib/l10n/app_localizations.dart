@@ -4249,6 +4249,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear search'**
   String get clearSearch;
+
+  /// No description provided for @homeBusinessNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get homeBusinessNamePlaceholder;
 }
 
 class _AppLocalizationsDelegate
