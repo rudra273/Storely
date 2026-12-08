@@ -106,9 +106,9 @@ class _ItemPickerView extends StatelessWidget {
             isSelected: scanOpen,
             onPressed: onToggleScan,
             icon: const Icon(Icons.qr_code_scanner_rounded),
-            selectedIcon: const Icon(
+            selectedIcon: Icon(
               Icons.qr_code_scanner_rounded,
-              color: AppColors.amber,
+              color: AppColors.tintOf(context),
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -131,10 +131,15 @@ class _ItemPickerView extends StatelessWidget {
               key: const ValueKey('checkout-quick-item'),
               dense: true,
               enabled: enabled && !busy,
-              leading: const Icon(Icons.add_rounded, color: AppColors.amber),
+              leading: Icon(
+                Icons.add_rounded,
+                color: AppColors.tintOf(context),
+              ),
               title: Text(
                 l10n.billAddItemQuery(query),
-                style: AppText.subtitle.copyWith(color: AppColors.amber),
+                style: AppText.subtitle.copyWith(
+                  color: AppColors.tintOf(context),
+                ),
               ),
               onTap: () => onQuickAdd(query),
             ),
@@ -224,10 +229,10 @@ class _PickerProductRow extends StatelessWidget {
     final outOfStock =
         product.trackStock && product.quantity <= stockQuantityEpsilon;
     final stockColor = outOfStock
-        ? AppColors.error
+        ? AppColors.dangerOf(context)
         : lowStock
-        ? AppColors.amber
-        : AppColors.inkMutedOf(context);
+        ? AppColors.warningOf(context)
+        : AppColors.secondaryLabelOf(context);
     return InkWell(
       onTap: !enabled
           ? null
@@ -287,8 +292,9 @@ class _PickerProductRow extends StatelessWidget {
                 key: ValueKey('checkout-product-add-${product.id}'),
                 onPressed: enabled ? onAdd : null,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.amber,
-                  side: const BorderSide(color: AppColors.amber),
+                  backgroundColor: AppColors.accentSoftOf(context),
+                  foregroundColor: AppColors.onAccentSoftOf(context),
+                  side: BorderSide.none,
                   visualDensity: VisualDensity.compact,
                   minimumSize: const Size(72, 36),
                 ),
@@ -329,7 +335,7 @@ class _CompactStepper extends StatelessWidget {
     const buttonSize = BoxConstraints(minWidth: 36, minHeight: 36);
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.amber),
+        border: Border.all(color: AppColors.accentOf(context), width: 1.5),
         borderRadius: AppRadius.smRadius,
       ),
       child: Row(

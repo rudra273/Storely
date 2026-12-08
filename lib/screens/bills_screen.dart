@@ -629,7 +629,7 @@ class _BillsScreenState extends State<BillsScreen> {
           ],
         ),
         body: RefreshIndicator(
-          color: AppColors.amber,
+          color: AppColors.tintOf(context),
           onRefresh: _loadBills,
           child: CustomScrollView(
             controller: _scrollCtrl,

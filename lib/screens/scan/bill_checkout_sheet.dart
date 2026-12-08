@@ -7,24 +7,25 @@ class _CheckoutError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final danger = AppColors.dangerOf(context);
     return Container(
       key: const ValueKey('checkout-error'),
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.error.withValues(alpha: 0.08),
+        color: danger.withValues(alpha: AppColors.isDark(context) ? 0.2 : 0.08),
         borderRadius: AppRadius.mdRadius,
-        border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+        border: Border.all(color: danger.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: AppColors.error, size: 20),
+          Icon(Icons.error_outline, color: danger, size: 20),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               message,
-              style: AppText.body.copyWith(color: AppColors.error),
+              style: AppText.subheadline.copyWith(color: danger),
             ),
           ),
         ],
@@ -1057,7 +1058,9 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                       selected: {?_paymentStatus},
                       style: _paymentStatus == null && _checkoutError != null
                           ? SegmentedButton.styleFrom(
-                              side: const BorderSide(color: AppColors.error),
+                              side: BorderSide(
+                                color: AppColors.dangerOf(context),
+                              ),
                             )
                           : null,
                       onSelectionChanged: (value) => setState(() {
@@ -1185,7 +1188,8 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                               'Change to return ${rupeesFromPaise(changePaise)}',
                               key: const ValueKey('checkout-change-due'),
                               style: AppText.subtitle.copyWith(
-                                color: AppColors.success,
+                                color: AppColors.successOf(context),
+                                fontFeatures: AppText.tabular,
                               ),
                             ),
                           ),

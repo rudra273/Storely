@@ -26,7 +26,10 @@ class _UnpaidSummary extends StatelessWidget {
           SectionHeader(title: l10n.unpaidBillsSummary),
           Text(
             '${l10n.pendingBillsCount(count)} · ${rupees(balance)}',
-            style: AppText.subtitle.copyWith(color: AppColors.error),
+            style: AppText.subtitle.copyWith(
+              color: AppColors.dangerOf(context),
+              fontFeatures: AppText.tabular,
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
@@ -211,7 +214,9 @@ class _FilterChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         decoration: BoxDecoration(
           color: selected ? AppColors.surfaceOf(context) : Colors.transparent,
@@ -223,8 +228,8 @@ class _FilterChip extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           '$label ($count)',
-          style: AppText.body.copyWith(
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          style: AppText.subheadline.copyWith(
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             color: selected
                 ? AppColors.inkOf(context)
                 : AppColors.inkMutedOf(context),

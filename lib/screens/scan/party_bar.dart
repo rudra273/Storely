@@ -37,11 +37,10 @@ class _PartyBar extends StatelessWidget {
         ),
         child: Row(
           children: [
-            LeadingIconChip(
+            AppIconTile(
               icon: isWalkIn
                   ? Icons.storefront_outlined
                   : Icons.person_outline_rounded,
-              color: isWalkIn ? AppColors.inkMutedOf(context) : AppColors.amber,
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(

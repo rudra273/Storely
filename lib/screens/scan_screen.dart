@@ -1812,9 +1812,9 @@ class _ScanScreenState extends State<ScanScreen> {
       height: height,
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: AppRadius.xlRadius,
         border: Border.all(
-          color: AppColors.amber.withValues(alpha: 0.5),
+          color: AppColors.accent.withValues(alpha: 0.6),
           width: 2,
         ),
       ),
@@ -1838,10 +1838,10 @@ class _ScanScreenState extends State<ScanScreen> {
               height: 200,
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: AppColors.amber.withValues(alpha: 0.7),
+                  color: AppColors.accent.withValues(alpha: 0.8),
                   width: 2,
                 ),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: AppRadius.lgRadius,
               ),
             ),
           ),
@@ -1857,8 +1857,10 @@ class _ScanScreenState extends State<ScanScreen> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.success,
-                    borderRadius: BorderRadius.circular(20),
+                    // Fixed dark green: white text stays readable in both
+                    // modes over the camera.
+                    color: AppColors.successLight,
+                    borderRadius: AppRadius.pillRadius,
                   ),
                   child: Text(
                     context.l10n.itemAdded,
@@ -2034,7 +2036,8 @@ class _ScanScreenState extends State<ScanScreen> {
               icon: Badge(
                 isLabelVisible: _heldCount + _cloudHandoffCount > 0,
                 label: Text('${_heldCount + _cloudHandoffCount}'),
-                backgroundColor: AppColors.amber,
+                backgroundColor: AppColors.accentOf(context),
+                textColor: AppColors.onAccentOf(context),
                 child: const Icon(Icons.inventory_2_outlined),
               ),
             ),

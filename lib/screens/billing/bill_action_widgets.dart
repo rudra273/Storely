@@ -50,7 +50,7 @@ class _ActionButton extends StatelessWidget {
         style: TextButton.styleFrom(
           foregroundColor: color,
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          textStyle: AppText.subheadline.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -139,7 +139,7 @@ class _EditBuyerDetailsSheetState extends State<_EditBuyerDetailsSheet> {
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
           decoration: BoxDecoration(
             color: AppColors.surfaceOf(context),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: AppRadius.xlRadius,
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -157,10 +157,7 @@ class _EditBuyerDetailsSheetState extends State<_EditBuyerDetailsSheet> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  l10n.editBuyerDetails,
-                  style: AppText.title.copyWith(fontSize: 18),
-                ),
+                Text(l10n.editBuyerDetails, style: AppText.title3),
                 const SizedBox(height: 4),
                 Text(l10n.editBuyerDetailsHint, style: AppText.caption),
                 const SizedBox(height: AppSpacing.lg),
