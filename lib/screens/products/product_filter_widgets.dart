@@ -350,7 +350,9 @@ class _SheetSectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Text(
         text,
-        style: AppText.label.copyWith(color: AppColors.inkMutedOf(context)),
+        style: AppText.label.copyWith(
+          color: AppColors.secondaryLabelOf(context),
+        ),
       ),
     );
   }

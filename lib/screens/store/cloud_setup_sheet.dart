@@ -194,7 +194,7 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
                   top: Radius.circular(24),
                 ),
                 border: isDark
-                    ? Border.all(color: AppColors.borderOf(context))
+                    ? Border.all(color: AppColors.cardBorderOf(context))
                     : null,
               ),
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
@@ -208,7 +208,7 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
                         height: 4,
                         width: 42,
                         decoration: BoxDecoration(
-                          color: AppColors.borderStrongOf(context),
+                          color: AppColors.separatorOf(context),
                           borderRadius: BorderRadius.circular(99),
                         ),
                       ),
@@ -390,9 +390,9 @@ class _StorelyCloudBlurb extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,7 +400,7 @@ class _StorelyCloudBlurb extends StatelessWidget {
           Icon(
             Icons.verified_user_outlined,
             size: 18,
-            color: AppColors.brandOf(context),
+            color: AppColors.tintOf(context),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -409,7 +409,7 @@ class _StorelyCloudBlurb extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 height: 1.4,
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -429,9 +429,9 @@ class _FirstSyncChoicePrompt extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -439,7 +439,7 @@ class _FirstSyncChoicePrompt extends StatelessWidget {
           Icon(
             Icons.cloud_sync_outlined,
             size: 18,
-            color: AppColors.brandOf(context),
+            color: AppColors.tintOf(context),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -449,7 +449,7 @@ class _FirstSyncChoicePrompt extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 height: 1.4,
-                color: AppColors.inkOf(context),
+                color: AppColors.labelOf(context),
                 fontWeight: FontWeight.w500,
               ),
             ),

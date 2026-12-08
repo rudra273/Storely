@@ -335,13 +335,13 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
                     subtitle: Text(
                       'Ex: IMEI, Serial no., Chassis no.',
                       style: AppText.caption.copyWith(
-                        color: AppColors.inkMutedOf(context),
+                        color: AppColors.secondaryLabelOf(context),
                       ),
                     ),
                     trailing: Text(
                       settings.serialLabel,
                       style: AppText.subtitle.copyWith(
-                        color: AppColors.brandOf(context),
+                        color: AppColors.tintOf(context),
                       ),
                     ),
                     onTap: _canEdit ? _renameSerial : null,
@@ -407,7 +407,7 @@ class _SettingsHeader extends StatelessWidget {
       child: Text(
         title.toUpperCase(),
         style: AppText.caption.copyWith(
-          color: AppColors.inkMutedOf(context),
+          color: AppColors.secondaryLabelOf(context),
           fontWeight: FontWeight.w700,
           letterSpacing: 0.6,
         ),
@@ -439,7 +439,9 @@ class _SettingSwitch extends StatelessWidget {
       title: Text(title, style: AppText.body),
       subtitle: Text(
         subtitle,
-        style: AppText.caption.copyWith(color: AppColors.inkMutedOf(context)),
+        style: AppText.caption.copyWith(
+          color: AppColors.secondaryLabelOf(context),
+        ),
       ),
       value: value,
       onChanged: onChanged,
@@ -463,11 +465,11 @@ class _SettingsLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      leading: Icon(icon, color: AppColors.brandOf(context)),
+      leading: Icon(icon, color: AppColors.tintOf(context)),
       title: Text(title, style: AppText.body),
       trailing: Icon(
         Icons.chevron_right_rounded,
-        color: AppColors.inkMutedOf(context),
+        color: AppColors.secondaryLabelOf(context),
       ),
       onTap: onTap,
     );
@@ -488,7 +490,7 @@ class _CategoryGstList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     if (categories.isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -584,7 +586,7 @@ class _CategoryGstSheetState extends State<_CategoryGstSheet> {
                   ? 'New items in this category start with this tax.'
                   : 'Off: new items start with no GST.',
               style: AppText.caption.copyWith(
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ),
             value: _hasTax,
@@ -726,7 +728,7 @@ class _UnitsScreenState extends State<_UnitsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     return Scaffold(
       backgroundColor: AppColors.surfaceOf(context),
       appBar: AppBar(title: const Text('Units')),

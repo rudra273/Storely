@@ -217,7 +217,7 @@ class _Results extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       itemCount: hits.length,
       separatorBuilder: (_, _) =>
-          Divider(height: 1, color: AppColors.borderOf(context)),
+          Divider(height: 1, color: AppColors.cardBorderOf(context)),
       itemBuilder: (context, i) {
         final code = hits[i];
         final rates = reference.ratesFor(code.code);
@@ -365,7 +365,7 @@ class _RateCard extends StatelessWidget {
           Text(
             '${rate.source} · ${rate.effectiveFrom}',
             style: AppText.caption.copyWith(
-              color: AppColors.inkFaintOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),

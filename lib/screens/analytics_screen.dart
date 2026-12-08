@@ -195,7 +195,7 @@ class _EmptyDashboard extends StatelessWidget {
             Icon(
               Icons.dashboard_customize_rounded,
               size: 48,
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
             const SizedBox(height: 16),
             Text(
@@ -203,7 +203,7 @@ class _EmptyDashboard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppColors.inkOf(context),
+                color: AppColors.labelOf(context),
               ),
             ),
             const SizedBox(height: 6),
@@ -211,7 +211,7 @@ class _EmptyDashboard extends StatelessWidget {
               'Tap the tune icon to choose which KPIs to show.',
               style: TextStyle(
                 fontSize: 13,
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ),
           ],
@@ -394,7 +394,7 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
         title: 'Busy Day of Week (Revenue)',
         data: data,
         isRupee: true,
-        barColor: AppColors.amber,
+        barColor: AppColors.accent,
       );
     },
   ),
@@ -525,7 +525,7 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
             title: 'Top 10 by Units Sold',
             items: items,
             isRupee: false,
-            barColor: AppColors.brandOf(ctx),
+            barColor: AppColors.tintOf(ctx),
           );
         },
       ),
@@ -903,7 +903,7 @@ class _KpiCustomizeSheetState extends State<_KpiCustomizeSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.borderOf(context),
+                  color: AppColors.cardBorderOf(context),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -920,7 +920,7 @@ class _KpiCustomizeSheetState extends State<_KpiCustomizeSheet> {
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.inkOf(context),
+                              color: AppColors.labelOf(context),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -929,7 +929,7 @@ class _KpiCustomizeSheetState extends State<_KpiCustomizeSheet> {
                             'Hidden KPIs are not calculated.',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.inkMutedOf(context),
+                              color: AppColors.secondaryLabelOf(context),
                             ),
                           ),
                         ],
@@ -981,7 +981,7 @@ class _KpiCustomizeSheetState extends State<_KpiCustomizeSheet> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: AppColors.inkOf(context),
+                color: AppColors.labelOf(context),
               ),
             ),
           ],
@@ -995,14 +995,14 @@ class _KpiCustomizeSheetState extends State<_KpiCustomizeSheet> {
             await prefs.setEnabled(def.id, v ?? false);
             if (mounted) setState(() {});
           },
-          activeColor: AppColors.brandOf(context),
+          activeColor: AppColors.tintOf(context),
           controlAffinity: ListTileControlAffinity.leading,
           title: Text(
             def.title,
             style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w600,
-              color: AppColors.inkOf(context),
+              color: AppColors.labelOf(context),
             ),
           ),
           subtitle: def.cost == KpiCost.heavy

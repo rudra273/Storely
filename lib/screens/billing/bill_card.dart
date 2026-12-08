@@ -80,7 +80,7 @@ class _BillRowContent extends StatelessWidget {
                     rupees(bill.totalAmount),
                     style: cancelled
                         ? AppText.subtitle.copyWith(
-                            color: AppColors.inkMutedOf(context),
+                            color: AppColors.secondaryLabelOf(context),
                             decoration: TextDecoration.lineThrough,
                           )
                         : AppText.subtitle,
@@ -99,7 +99,7 @@ class _BillRowContent extends StatelessWidget {
                           message: context.l10n.waitingToSync,
                           child: Icon(
                             Icons.cloud_upload_outlined,
-                            color: AppColors.inkMutedOf(context),
+                            color: AppColors.secondaryLabelOf(context),
                             size: AppSpacing.lg,
                           ),
                         ),
@@ -151,7 +151,11 @@ class _BillMetaRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: AppSpacing.lg, color: AppColors.inkMutedOf(context)),
+          Icon(
+            icon,
+            size: AppSpacing.lg,
+            color: AppColors.secondaryLabelOf(context),
+          ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: Text(text, style: AppText.caption)),
         ],

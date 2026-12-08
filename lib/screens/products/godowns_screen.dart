@@ -143,7 +143,9 @@ class _GodownsIntro extends StatelessWidget {
       child: Text(
         'Stock is tracked per godown. Sales, purchases and imports use the '
         'default godown; move stock between godowns from an item.',
-        style: AppText.caption.copyWith(color: AppColors.inkMutedOf(context)),
+        style: AppText.caption.copyWith(
+          color: AppColors.secondaryLabelOf(context),
+        ),
       ),
     );
   }
@@ -171,16 +173,13 @@ class _GodownRow extends StatelessWidget {
         left: AppSpacing.lg,
         right: AppSpacing.xs,
       ),
-      leading: Icon(
-        Icons.warehouse_outlined,
-        color: AppColors.brandOf(context),
-      ),
+      leading: Icon(Icons.warehouse_outlined, color: AppColors.tintOf(context)),
       title: Text(godown.name, style: AppText.body),
       subtitle: godown.isDefault
           ? Text(
               'Default · sales and purchases use this',
               style: AppText.caption.copyWith(
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             )
           : null,

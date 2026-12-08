@@ -1,8 +1,8 @@
 # UI redesign plan (yellow brand, Apple HIG practices)
 
-Status: **plan, not started** (8 Dec 2026). No code changes until this plan is
-approved. Android only; Apple's Human Interface Guidelines (HIG) are the design
-reference, not a target platform.
+Status: **done** (phases 0–5 shipped 8 Dec 2026). Android only; Apple's Human
+Interface Guidelines (HIG) are the design reference, not a target platform.
+Section 1 describes the app as it was before the redesign.
 
 References read for this plan: HIG Typography, Dark Mode, Icons, Materials,
 Motion, Right to left, Accessibility, Onboarding, plus Color and App icons.
@@ -343,12 +343,26 @@ screenshots on the emulator (plus 200 % text for phases 2–3).
 
 | Phase | Scope | Notes |
 | --- | --- | --- |
-| **0. Tokens** | Rewrite `AppColors` (semantic tokens §3, light + dark), `AppText` (§4), radius/touch constants, `StorelyTheme` component themes. Old names (`terracotta`, `amber`, `navy`, `brandOf` …) become deprecated aliases that point at the new tokens, so nothing breaks. Contrast unit test. | Whole app turns yellow/neutral at once, before any screen work. |
-| **1. Shared widgets** | Header (§6.1), bottom nav restyle (§6.2), `AppCard`, `AppListSection`/`AppListRow`, icon tile, buttons, pills, sheets, states. | Nav is restyle-only. |
-| **2. Main tabs** | Home → Items → Parties → Store, then Billing (Scan, item picker, checkout, bill detail). Replace hard-coded colours, sizes and radii with tokens as each file is touched. | Largest phase; one PR per tab. |
-| **3. Secondary screens and sheets** | Reports, Expenses, Purchases, Godowns, settings pages, all bottom sheets and dialogs. | |
-| **4. Accessibility and motion pass** | 200 % text fixes, TalkBack labels, touch targets, reduce-motion, directional insets in shared widgets. | Checklist §9 on every screen. |
-| **5. Clean-up and docs** | Remove deprecated colour aliases, update `CLAUDE.md` (drop "Terracotta"), widget/golden tests, before/after screenshots. | |
+| **0. Tokens** ✓ | Rewrite `AppColors` (semantic tokens §3, light + dark), `AppText` (§4), radius/touch constants, `StorelyTheme` component themes. Old names (`terracotta`, `amber`, `navy`, `brandOf` …) become deprecated aliases that point at the new tokens, so nothing breaks. Contrast unit test. | Whole app turns yellow/neutral at once, before any screen work. |
+| **1. Shared widgets** ✓ | Header (§6.1), bottom nav restyle (§6.2), `AppCard`, `AppListSection`/`AppListRow`, icon tile, buttons, pills, sheets, states. | Nav is restyle-only. |
+| **2. Main tabs** ✓ | Home → Items → Parties → Store, then Billing (Scan, item picker, checkout, bill detail). Replace hard-coded colours, sizes and radii with tokens as each file is touched. | Largest phase; one PR per tab. |
+| **3. Secondary screens and sheets** ✓ | Reports, Expenses, Purchases, Godowns, settings pages, all bottom sheets and dialogs. | |
+| **4. Accessibility and motion pass** ✓ | 200 % text fixes, TalkBack labels, touch targets, reduce-motion, directional insets in shared widgets. | Checklist §9 on every screen. |
+| **5. Clean-up and docs** ✓ | Remove deprecated colour aliases, update `CLAUDE.md` (drop "Terracotta"), widget/golden tests, before/after screenshots. | Aliases removed; contrast and 200 % text tests instead of golden images. |
+
+### 12.1 What shipped, and what is left
+
+- Every legacy colour name (`terracotta`, `amber`, `navy`, `brandOf`,
+  `inkOf`, `bgOf` …) is gone; code uses the semantic tokens. `AppColors.success`
+  / `error` / `warning` remain as shared constants for `const` contexts.
+- Appearance now defaults to System (D4). Page transitions are skipped when
+  the phone removes animations. Header and tab-bar text grow at most 20 %.
+- Tests: `test/theme/color_contrast_test.dart` (every text pair ≥ 4.5 : 1) and
+  `test/large_text_test.dart` (main tabs at 200 % text, light and dark).
+- Left for later: about 200 left/right paddings in screens (switch to
+  start/end when a screen is next edited); settings rows shorten their
+  trailing value at 200 %; Reports card titles are stored in capitals; a few
+  chart axis labels are 9–10 px; no TalkBack walk-through yet.
 
 Not in scope: changing flows, navigation structure, features or the database.
 

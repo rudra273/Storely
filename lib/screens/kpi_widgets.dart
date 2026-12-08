@@ -231,7 +231,7 @@ class KpiHorizBarList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) return KpiEmpty(title: title);
     final maxVal = items.map((e) => e.value).fold(0.0, (a, b) => a > b ? a : b);
-    final color = barColor ?? AppColors.amber;
+    final color = barColor ?? AppColors.accent;
     return KpiPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,7 +265,7 @@ class KpiHorizBarList extends StatelessWidget {
                         isRupee ? fmtRupee(item.value) : fmtNum(item.value),
                         style: const TextStyle(
                           fontSize: 12,
-                          color: AppColors.textMuted,
+                          color: AppColors.secondaryLabel,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -277,7 +277,7 @@ class KpiHorizBarList extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: fraction,
                       minHeight: 7,
-                      backgroundColor: AppColors.borderStrongOf(context),
+                      backgroundColor: AppColors.separatorOf(context),
                       valueColor: AlwaysStoppedAnimation<Color>(color),
                     ),
                   ),
@@ -368,7 +368,7 @@ class KpiDonut extends StatelessWidget {
                             fmtRupee(s.value),
                             style: const TextStyle(
                               fontSize: 11,
-                              color: AppColors.textMuted,
+                              color: AppColors.secondaryLabel,
                             ),
                           ),
                         ],
@@ -404,7 +404,7 @@ class KpiBarChart extends StatelessWidget {
   Widget build(BuildContext context) {
     if (data.isEmpty) return KpiEmpty(title: title);
     final maxVal = data.map((e) => e.value).fold(0.0, (a, b) => a > b ? a : b);
-    final color = barColor ?? AppColors.brandOf(context);
+    final color = barColor ?? AppColors.tintOf(context);
     return KpiPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,7 +421,7 @@ class KpiBarChart extends StatelessWidget {
                   enabled: true,
                   touchTooltipData: BarTouchTooltipData(
                     getTooltipColor: (_) =>
-                        AppColors.navy.withValues(alpha: 0.9),
+                        AppColors.label.withValues(alpha: 0.9),
                     getTooltipItem: (group, groupIndex, rod, rodIndex) =>
                         BarTooltipItem(
                           isRupee ? fmtRupee(rod.toY) : fmtNum(rod.toY),
@@ -462,7 +462,7 @@ class KpiBarChart extends StatelessWidget {
                             short,
                             style: const TextStyle(
                               fontSize: 9,
-                              color: AppColors.textMuted,
+                              color: AppColors.secondaryLabel,
                             ),
                           ),
                         );
@@ -474,7 +474,7 @@ class KpiBarChart extends StatelessWidget {
                   show: true,
                   drawVerticalLine: false,
                   getDrawingHorizontalLine: (_) => FlLine(
-                    color: AppColors.borderOf(context),
+                    color: AppColors.cardBorderOf(context),
                     strokeWidth: 1,
                   ),
                 ),
@@ -536,7 +536,7 @@ class KpiLineChart extends StatelessWidget {
                   enabled: true,
                   touchTooltipData: LineTouchTooltipData(
                     getTooltipColor: (_) =>
-                        AppColors.navy.withValues(alpha: 0.9),
+                        AppColors.label.withValues(alpha: 0.9),
                     getTooltipItems: (spots) => spots
                         .map(
                           (s) => LineTooltipItem(
@@ -555,7 +555,7 @@ class KpiLineChart extends StatelessWidget {
                   show: true,
                   drawVerticalLine: false,
                   getDrawingHorizontalLine: (_) => FlLine(
-                    color: AppColors.borderOf(context),
+                    color: AppColors.cardBorderOf(context),
                     strokeWidth: 1,
                   ),
                 ),
@@ -592,7 +592,7 @@ class KpiLineChart extends StatelessWidget {
                             short,
                             style: const TextStyle(
                               fontSize: 9,
-                              color: AppColors.textMuted,
+                              color: AppColors.secondaryLabel,
                             ),
                           ),
                         );
@@ -609,21 +609,21 @@ class KpiLineChart extends StatelessWidget {
                         .map((e) => FlSpot(e.key.toDouble(), e.value.value))
                         .toList(),
                     isCurved: true,
-                    color: AppColors.amber,
+                    color: AppColors.accent,
                     barWidth: 3,
                     dotData: FlDotData(
                       show: data.length <= 12,
                       getDotPainter: (spot, percent, bar, index) =>
                           FlDotCirclePainter(
                             radius: 3,
-                            color: AppColors.amber,
+                            color: AppColors.accent,
                             strokeColor: Colors.white,
                             strokeWidth: 2,
                           ),
                     ),
                     belowBarData: BarAreaData(
                       show: true,
-                      color: AppColors.amber.withValues(alpha: 0.08),
+                      color: AppColors.accent.withValues(alpha: 0.08),
                     ),
                   ),
                 ],
@@ -693,7 +693,7 @@ class KpiGaugeCard extends StatelessWidget {
                         'Target: $target',
                         style: const TextStyle(
                           fontSize: 11,
-                          color: AppColors.textMuted,
+                          color: AppColors.secondaryLabel,
                         ),
                       ),
                   ],
@@ -708,7 +708,7 @@ class KpiGaugeCard extends StatelessWidget {
                     CircularProgressIndicator(
                       value: (value / 100).clamp(0.0, 1.0),
                       strokeWidth: 7,
-                      backgroundColor: AppColors.borderStrongOf(context),
+                      backgroundColor: AppColors.separatorOf(context),
                       valueColor: AlwaysStoppedAnimation<Color>(c),
                     ),
                     Text(
@@ -730,7 +730,7 @@ class KpiGaugeCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: (value / 100).clamp(0.0, 1.0),
               minHeight: 5,
-              backgroundColor: AppColors.borderStrongOf(context),
+              backgroundColor: AppColors.separatorOf(context),
               valueColor: AlwaysStoppedAnimation<Color>(c),
             ),
           ),
@@ -801,7 +801,7 @@ class KpiDataTableCard extends StatelessWidget {
               headingTextStyle: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textMuted,
+                color: AppColors.secondaryLabel,
               ),
               columns: columns.map((c) => DataColumn(label: Text(c))).toList(),
               rows: rows.map((r) {

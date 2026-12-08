@@ -353,10 +353,10 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.bgOf(context),
+        backgroundColor: AppColors.backgroundOf(context),
         appBar: AppBar(
           backgroundColor: AppColors.surfaceOf(context),
-          foregroundColor: AppColors.inkOf(context),
+          foregroundColor: AppColors.labelOf(context),
           systemOverlayStyle: dark
               ? SystemUiOverlayStyle.light
               : SystemUiOverlayStyle.dark,
@@ -364,7 +364,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
           scrolledUnderElevation: 0,
           title: Text(
             l10n.storeShopProfile,
-            style: AppText.title.copyWith(color: AppColors.inkOf(context)),
+            style: AppText.title.copyWith(color: AppColors.labelOf(context)),
           ),
         ),
         body: Form(
@@ -579,7 +579,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
             decoration: BoxDecoration(
               color: AppColors.surfaceOf(context),
               border: Border(
-                top: BorderSide(color: AppColors.borderOf(context)),
+                top: BorderSide(color: AppColors.cardBorderOf(context)),
               ),
             ),
             child: TestKeys.tag(
@@ -602,7 +602,7 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
 
   Widget _identityCard(AppLocalizations l10n) {
     final logo = _logo;
-    final ink = AppColors.inkOf(context);
+    final ink = AppColors.labelOf(context);
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
@@ -618,9 +618,9 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
                 width: 84,
                 height: 84,
                 decoration: BoxDecoration(
-                  color: AppColors.bgOf(context),
+                  color: AppColors.backgroundOf(context),
                   borderRadius: AppRadius.mdRadius,
-                  border: Border.all(color: AppColors.borderOf(context)),
+                  border: Border.all(color: AppColors.cardBorderOf(context)),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: logo != null

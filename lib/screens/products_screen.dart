@@ -375,7 +375,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       child: Text(
                         'No categories yet. Add one from an item\'s Other tab.',
                         style: AppText.caption.copyWith(
-                          color: AppColors.inkMutedOf(ctx),
+                          color: AppColors.secondaryLabelOf(ctx),
                         ),
                       ),
                     ),

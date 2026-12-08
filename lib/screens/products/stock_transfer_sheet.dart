@@ -117,7 +117,7 @@ class _StockTransferSheetState extends State<_StockTransferSheet> {
           Text(
             widget.product.name,
             style: AppText.caption.copyWith(
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),

@@ -12,7 +12,7 @@ class BillSettingsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -67,7 +67,7 @@ class BillSettingsSwitch extends StatelessWidget {
           : Text(
               subtitle!,
               style: AppText.caption.copyWith(
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ),
       value: value,
@@ -141,7 +141,7 @@ class BillSettingsAssetRow extends StatelessWidget {
                 TextButton.icon(
                   onPressed: onClear,
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.inkMutedOf(context),
+                    foregroundColor: AppColors.secondaryLabelOf(context),
                   ),
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
                   label: Text(l10n.bsImageRemove),
@@ -180,7 +180,7 @@ class BillSettingsChoices<T> extends StatelessWidget {
           Text(
             label,
             style: AppText.caption.copyWith(
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ),
           const SizedBox(height: AppSpacing.xs),

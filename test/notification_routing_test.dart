@@ -62,11 +62,7 @@ void main() {
       await db.setCloudSyncState('preference_owner', 'other-owner');
       await expectLater(workspace.verify(), throwsStateError);
       expect(
-        db.adjustStock(
-          product.id!,
-          delta: -1,
-          expectedScope: workspace.scope,
-        ),
+        db.adjustStock(product.id!, delta: -1, expectedScope: workspace.scope),
         throwsStateError,
       );
       expect((await db.getProductById(product.id!))!.quantity, 2);

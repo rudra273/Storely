@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 /// Apple's system greys, and terracotta is used only for lines and glyphs.
 /// See docs/ui-redesign-plan.md section 3.
 ///
-/// New code should use the semantic `...Of(context)` helpers (they return the
-/// light or dark value). The plain constants are the light-mode values.
+/// Use the `...Of(context)` helpers: they return the light or dark value.
+/// Plain constants are light-mode values (or named `...Dark`).
 class AppColors {
   // ---------------------------------------------------------------------------
   // Brand (logo colours)
@@ -69,52 +69,17 @@ class AppColors {
   static const warningLight = Color(0xFFB25000);
   static const warningDark = Color(0xFFFFB340);
 
-  // ---------------------------------------------------------------------------
-  // Legacy names. They point at the new palette so existing screens change
-  // colour at once; screens move to the semantic helpers phase by phase.
-  // ---------------------------------------------------------------------------
-
-  static const terracotta = tint;
-  static const logoGold = accent;
-  static const mutedGold = heroEnd;
-  static const awningCream = accentSoft;
-  static const warmCharcoal = label;
-  static const warningInk = warningLight;
-
-  static const navy = label;
-  static const navyLight = surfaceElevatedDark;
-  static const amber = accent;
-
-  static const ink = label;
-  static const inkMuted = secondaryLabel;
-  static const inkFaint = secondaryLabel;
-
-  static const textDark = ink;
-  static const textMuted = inkMuted;
-  static const cream = bg;
-  static const creamDark = cardBorder;
-
-  static const bg = background;
   static const surface = Color(0xFFFFFFFF);
 
-  static const border = cardBorder;
-  static const borderStrong = separator;
+  /// Stronger dark-mode divider (outlined controls).
+  static const separatorStrongDark = Color(0xFF48484A);
 
-  // Shared by light and dark until screens use successOf / dangerOf, so these
-  // are tuned to read on both white and #1C1C1E.
+  // Status colours shared by light and dark, for const contexts. Tuned to
+  // read on both white and #1C1C1E; prefer successOf / dangerOf /
+  // warningOf where a BuildContext is available.
   static const success = Color(0xFF1F8F3A);
   static const error = Color(0xFFDC2626);
   static const warning = warningLight;
-
-  static const darkBg = backgroundDark;
-  static const darkSurface = surfaceDarkBase;
-  static const darkSurfaceRaised = surfaceElevatedDark;
-  static const darkInput = fillDark;
-  static const darkInk = labelDark;
-  static const darkInkMuted = secondaryLabelDark;
-  static const darkInkFaint = secondaryLabelDark;
-  static const darkBorder = cardBorderDark;
-  static const darkBorderStrong = Color(0xFF48484A);
 
   // ---------------------------------------------------------------------------
   // Context helpers
@@ -160,21 +125,10 @@ class AppColors {
   static Color warningOf(BuildContext context) =>
       _pick(context, warningLight, warningDark);
 
-  // Legacy helpers.
-  static Color bgOf(BuildContext context) => backgroundOf(context);
   static Color surfaceOf(BuildContext context) =>
       _pick(context, surface, surfaceDarkBase);
-  static Color raisedSurfaceOf(BuildContext context) =>
-      surfaceElevatedOf(context);
-  static Color inkOf(BuildContext context) => labelOf(context);
-  static Color inkMutedOf(BuildContext context) => secondaryLabelOf(context);
-  static Color inkFaintOf(BuildContext context) => secondaryLabelOf(context);
-  static Color borderOf(BuildContext context) => cardBorderOf(context);
-  static Color borderStrongOf(BuildContext context) =>
-      _pick(context, separator, darkBorderStrong);
 
-  /// Legacy: now the line/glyph colour ([tintOf]). Do not use as a fill.
-  static Color brandOf(BuildContext context) => tintOf(context);
-  static Color softBgOf(BuildContext context) =>
+  /// Quiet grey fill behind secondary panels and pills.
+  static Color softFillOf(BuildContext context) =>
       _pick(context, softFill, surfaceElevatedDark);
 }

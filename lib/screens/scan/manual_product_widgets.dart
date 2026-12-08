@@ -13,7 +13,7 @@ class _ManualEmptyState extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: AppColors.inkMutedOf(context)),
+          Icon(icon, color: AppColors.secondaryLabelOf(context)),
           const SizedBox(width: AppSpacing.sm),
           Flexible(child: Text(message, style: AppText.caption)),
         ],
@@ -43,14 +43,14 @@ class _ScannerUnavailable extends StatelessWidget {
               Icon(
                 Icons.no_photography_outlined,
                 size: 36,
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 message,
                 textAlign: TextAlign.center,
                 style: AppText.caption.copyWith(
-                  color: AppColors.inkMutedOf(context),
+                  color: AppColors.secondaryLabelOf(context),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),

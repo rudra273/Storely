@@ -17,7 +17,10 @@ void main() {
   test('amount in words follows the Indian system', () {
     expect(amountInWords(0), 'Rupees Zero Only');
     expect(amountInWords(177), 'Rupees One Hundred Seventy Seven Only');
-    expect(amountInWords(1846), 'Rupees One Thousand Eight Hundred Forty Six Only');
+    expect(
+      amountInWords(1846),
+      'Rupees One Thousand Eight Hundred Forty Six Only',
+    );
     expect(
       amountInWords(125000.5),
       'Rupees One Lakh Twenty Five Thousand and Fifty Paise Only',

@@ -51,7 +51,7 @@ class _PartyBar extends StatelessWidget {
                   Text(
                     context.l10n.searchOrAddParty,
                     style: AppText.caption.copyWith(
-                      color: AppColors.inkMutedOf(context),
+                      color: AppColors.secondaryLabelOf(context),
                     ),
                   ),
                   Text(
@@ -65,7 +65,7 @@ class _PartyBar extends StatelessWidget {
                     Text(
                       phone.trim(),
                       style: AppText.caption.copyWith(
-                        color: AppColors.inkMutedOf(context),
+                        color: AppColors.secondaryLabelOf(context),
                       ),
                     ),
                 ],
@@ -73,7 +73,7 @@ class _PartyBar extends StatelessWidget {
             ),
             Icon(
               Icons.chevron_right_rounded,
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ],
         ),

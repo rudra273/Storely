@@ -168,7 +168,7 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
                 style: AppText.caption,
               ),
               value: _appLockEnabled,
-              activeThumbColor: AppColors.brandOf(context),
+              activeThumbColor: AppColors.tintOf(context),
               onChanged: _checkingAppLock ? null : _setAppLock,
             ),
           ),

@@ -84,7 +84,7 @@ class _ShortcutTile extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: AppColors.brandOf(context)),
+              Icon(icon, color: AppColors.tintOf(context)),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 label,

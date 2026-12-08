@@ -62,7 +62,7 @@ class _ItemPickerView extends StatelessWidget {
       backgroundColor: AppColors.surfaceOf(context),
       appBar: AppBar(
         backgroundColor: AppColors.surfaceOf(context),
-        foregroundColor: AppColors.inkOf(context),
+        foregroundColor: AppColors.labelOf(context),
         systemOverlayStyle: AppColors.isDark(context)
             ? SystemUiOverlayStyle.light
             : SystemUiOverlayStyle.dark,
@@ -79,12 +79,12 @@ class _ItemPickerView extends StatelessWidget {
           autofocus: !scanOpen,
           onSubmitted: onSubmit,
           textInputAction: TextInputAction.search,
-          style: AppText.body.copyWith(color: AppColors.inkOf(context)),
+          style: AppText.body.copyWith(color: AppColors.labelOf(context)),
           decoration: InputDecoration(
             hintText: l10n.searchBillItemHint,
             prefixIcon: const Icon(Icons.search_rounded),
             filled: true,
-            fillColor: AppColors.softBgOf(context),
+            fillColor: AppColors.softFillOf(context),
             isDense: true,
             border: OutlineInputBorder(
               borderRadius: AppRadius.mdRadius,
@@ -164,7 +164,7 @@ class _ItemPickerView extends StatelessWidget {
                     separatorBuilder: (_, _) => Divider(
                       height: 1,
                       indent: 72,
-                      color: AppColors.borderOf(context),
+                      color: AppColors.cardBorderOf(context),
                     ),
                     itemBuilder: (_, index) {
                       final product = products[index];
@@ -248,8 +248,8 @@ class _PickerProductRow extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 20,
-              backgroundColor: AppColors.softBgOf(context),
-              foregroundColor: AppColors.inkMutedOf(context),
+              backgroundColor: AppColors.softFillOf(context),
+              foregroundColor: AppColors.secondaryLabelOf(context),
               child: Text(
                 name.isEmpty ? '?' : name.characters.first.toUpperCase(),
                 style: AppText.subtitle,
@@ -393,7 +393,7 @@ class _PickerFooter extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.surfaceOf(context),
-        border: Border(top: BorderSide(color: AppColors.borderOf(context))),
+        border: Border(top: BorderSide(color: AppColors.cardBorderOf(context))),
       ),
       child: SafeArea(
         top: false,
@@ -564,7 +564,7 @@ class _BillSearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Material(
-      color: AppColors.softBgOf(context),
+      color: AppColors.softFillOf(context),
       borderRadius: AppRadius.mdRadius,
       child: InkWell(
         key: const ValueKey('checkout-add-items'),
@@ -574,7 +574,10 @@ class _BillSearchField extends StatelessWidget {
           padding: const EdgeInsetsDirectional.only(start: AppSpacing.md),
           child: Row(
             children: [
-              Icon(Icons.search_rounded, color: AppColors.inkMutedOf(context)),
+              Icon(
+                Icons.search_rounded,
+                color: AppColors.secondaryLabelOf(context),
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
@@ -582,7 +585,7 @@ class _BillSearchField extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.body.copyWith(
-                    color: AppColors.inkMutedOf(context),
+                    color: AppColors.secondaryLabelOf(context),
                   ),
                 ),
               ),
@@ -618,7 +621,7 @@ class _AmountBar extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.surfaceOf(context),
-        border: Border(top: BorderSide(color: AppColors.borderOf(context))),
+        border: Border(top: BorderSide(color: AppColors.cardBorderOf(context))),
       ),
       child: SafeArea(
         top: false,

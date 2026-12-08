@@ -11,7 +11,7 @@ part of '../parties_screen.dart';
   if (balance < -0.005) {
     return (label: 'To Pay', color: AppColors.dangerOf(context));
   }
-  return (label: 'Settled', color: AppColors.inkMutedOf(context));
+  return (label: 'Settled', color: AppColors.secondaryLabelOf(context));
 }
 
 /// Totals across all parties: what customers owe and what is owed.

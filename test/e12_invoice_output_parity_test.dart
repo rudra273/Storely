@@ -24,7 +24,9 @@ Bill _sampleBill({
     customerName: 'Acme Retail',
     customerPhone: '9876543210',
     subtotalAmount: 210.0,
-    discountPercent: discountMode == Bill.discountModePercent ? discountValue : 0,
+    discountPercent: discountMode == Bill.discountModePercent
+        ? discountValue
+        : 0,
     discountMode: discountMode,
     discountValue: discountValue,
     discountAmount: discountAmount,
@@ -86,116 +88,131 @@ void main() {
       }
     });
 
-    test('BillPdfGenerator produces valid PDF bytes for A4, A5, 80mm, 58mm and VOID bills', () async {
-      final bill = _sampleBill();
-      final voidBill = _sampleBill(
-        lifecycleStatus: Bill.lifecycleCancelled,
-        cancelReason: 'Duplicate bill',
-      );
-      final shop = _sampleShop();
-
-      for (final paper in [
-        BillSettings.paperA4,
-        BillSettings.paperA5,
-        BillSettings.paper80mm,
-        BillSettings.paper58mm,
-      ]) {
-        final bytes = await BillPdfGenerator.generate(
-          bill: bill,
-          shop: shop,
-          settings: BillSettings(paperSize: paper, termsText: 'No returns'),
-        );
-        expect(bytes.length, greaterThan(500));
-        expect(utf8.decode(bytes.sublist(0, 5)), '%PDF-');
-
-        final voidBytes = await BillPdfGenerator.generate(
-          bill: voidBill,
-          shop: shop,
-          settings: BillSettings(paperSize: paper),
-        );
-        expect(voidBytes.length, greaterThan(500));
-        expect(utf8.decode(voidBytes.sublist(0, 5)), '%PDF-');
-      }
-    });
-
-    test('ReceiptBuilder emits line discounts, fixed-Rs doc discount, notes, and VOID without balance due', () async {
-      final profile = await CapabilityProfile.load();
-      final settings = BillSettings(
-        upiId: 'storely@upi',
-        termsText: 'Goods once sold will not be returned.',
-      );
-
-      final liveBytes = ReceiptBuilder.build(
-        bill: _sampleBill(),
-        shop: _sampleShop(),
-        settings: settings,
-        paper: ReceiptPaper.mm80,
-        profile: profile,
-      );
-      final liveText = latin1.decode(liveBytes, allowInvalid: true);
-      expect(liveText, contains('Prices excl. GST'));
-      expect(liveText, contains('Disc: Rs.24.00'));
-      expect(liveText, contains('Disc (Rs.10.00 off)'));
-      expect(liveText, contains('Balance due'));
-      expect(liveText, contains('Notes: Deliver before 6 PM'));
-
-      final voidBytes = ReceiptBuilder.build(
-        bill: _sampleBill(
+    test(
+      'BillPdfGenerator produces valid PDF bytes for A4, A5, 80mm, 58mm and VOID bills',
+      () async {
+        final bill = _sampleBill();
+        final voidBill = _sampleBill(
           lifecycleStatus: Bill.lifecycleCancelled,
-          cancelReason: 'Wrong party',
-        ),
-        shop: _sampleShop(),
-        settings: settings,
-        paper: ReceiptPaper.mm58,
-        profile: profile,
-      );
-      final voidText = latin1.decode(voidBytes, allowInvalid: true);
-      expect(voidText, contains('VOID: Wrong party'));
-      expect(voidText, isNot(contains('Balance due')));
-      expect(voidText, isNot(contains('Scan to pay')));
-    });
+          cancelReason: 'Duplicate bill',
+        );
+        final shop = _sampleShop();
 
-    test('ReceiptBuilder.needsImageMode inspects bill notes, footer, and terms', () {
-      final base = _sampleBill(notes: 'Plain ASCII note');
-      final shop = _sampleShop();
-      expect(
-        ReceiptBuilder.needsImageMode(base, shop, BillSettings()),
-        isFalse,
-      );
-      expect(
-        ReceiptBuilder.needsImageMode(
-          _sampleBill(notes: 'शाम 6 बजे से पहले'),
-          shop,
-          BillSettings(),
-        ),
-        isTrue,
-      );
-      expect(
-        ReceiptBuilder.needsImageMode(
-          base,
-          shop,
-          BillSettings(termsText: 'धन्यवाद'),
-        ),
-        isTrue,
-      );
-    });
+        for (final paper in [
+          BillSettings.paperA4,
+          BillSettings.paperA5,
+          BillSettings.paper80mm,
+          BillSettings.paper58mm,
+        ]) {
+          final bytes = await BillPdfGenerator.generate(
+            bill: bill,
+            shop: shop,
+            settings: BillSettings(paperSize: paper, termsText: 'No returns'),
+          );
+          expect(bytes.length, greaterThan(500));
+          expect(utf8.decode(bytes.sublist(0, 5)), '%PDF-');
 
-    test('BillShare.buildWhatsAppMessage formats line discounts, fixed doc discount, notes, and VOID', () {
-      final msg = BillShare.buildWhatsAppMessage(_sampleBill(), _sampleShop());
-      expect(msg, contains('Disc: ₹24.00'));
-      expect(msg, contains('Discount (₹10.00 off): -₹10.00'));
-      expect(msg, contains('Notes: Deliver before 6 PM'));
+          final voidBytes = await BillPdfGenerator.generate(
+            bill: voidBill,
+            shop: shop,
+            settings: BillSettings(paperSize: paper),
+          );
+          expect(voidBytes.length, greaterThan(500));
+          expect(utf8.decode(voidBytes.sublist(0, 5)), '%PDF-');
+        }
+      },
+    );
 
-      final voidMsg = BillShare.buildWhatsAppMessage(
-        _sampleBill(
-          lifecycleStatus: Bill.lifecycleCancelled,
-          cancelReason: 'Duplicate',
-        ),
-        _sampleShop(),
-      );
-      expect(voidMsg, contains('VOID INV/2627/0101 (Duplicate)'));
-      expect(voidMsg, contains('Status: Voided'));
-      expect(voidMsg, isNot(contains('Balance:')));
-    });
+    test(
+      'ReceiptBuilder emits line discounts, fixed-Rs doc discount, notes, and VOID without balance due',
+      () async {
+        final profile = await CapabilityProfile.load();
+        final settings = BillSettings(
+          upiId: 'storely@upi',
+          termsText: 'Goods once sold will not be returned.',
+        );
+
+        final liveBytes = ReceiptBuilder.build(
+          bill: _sampleBill(),
+          shop: _sampleShop(),
+          settings: settings,
+          paper: ReceiptPaper.mm80,
+          profile: profile,
+        );
+        final liveText = latin1.decode(liveBytes, allowInvalid: true);
+        expect(liveText, contains('Prices excl. GST'));
+        expect(liveText, contains('Disc: Rs.24.00'));
+        expect(liveText, contains('Disc (Rs.10.00 off)'));
+        expect(liveText, contains('Balance due'));
+        expect(liveText, contains('Notes: Deliver before 6 PM'));
+
+        final voidBytes = ReceiptBuilder.build(
+          bill: _sampleBill(
+            lifecycleStatus: Bill.lifecycleCancelled,
+            cancelReason: 'Wrong party',
+          ),
+          shop: _sampleShop(),
+          settings: settings,
+          paper: ReceiptPaper.mm58,
+          profile: profile,
+        );
+        final voidText = latin1.decode(voidBytes, allowInvalid: true);
+        expect(voidText, contains('VOID: Wrong party'));
+        expect(voidText, isNot(contains('Balance due')));
+        expect(voidText, isNot(contains('Scan to pay')));
+      },
+    );
+
+    test(
+      'ReceiptBuilder.needsImageMode inspects bill notes, footer, and terms',
+      () {
+        final base = _sampleBill(notes: 'Plain ASCII note');
+        final shop = _sampleShop();
+        expect(
+          ReceiptBuilder.needsImageMode(base, shop, BillSettings()),
+          isFalse,
+        );
+        expect(
+          ReceiptBuilder.needsImageMode(
+            _sampleBill(notes: 'शाम 6 बजे से पहले'),
+            shop,
+            BillSettings(),
+          ),
+          isTrue,
+        );
+        expect(
+          ReceiptBuilder.needsImageMode(
+            base,
+            shop,
+            BillSettings(termsText: 'धन्यवाद'),
+          ),
+          isTrue,
+        );
+      },
+    );
+
+    test(
+      'BillShare.buildWhatsAppMessage formats line discounts, fixed doc discount, notes, and VOID',
+      () {
+        final msg = BillShare.buildWhatsAppMessage(
+          _sampleBill(),
+          _sampleShop(),
+        );
+        expect(msg, contains('Disc: ₹24.00'));
+        expect(msg, contains('Discount (₹10.00 off): -₹10.00'));
+        expect(msg, contains('Notes: Deliver before 6 PM'));
+
+        final voidMsg = BillShare.buildWhatsAppMessage(
+          _sampleBill(
+            lifecycleStatus: Bill.lifecycleCancelled,
+            cancelReason: 'Duplicate',
+          ),
+          _sampleShop(),
+        );
+        expect(voidMsg, contains('VOID INV/2627/0101 (Duplicate)'));
+        expect(voidMsg, contains('Status: Voided'));
+        expect(voidMsg, isNot(contains('Balance:')));
+      },
+    );
   });
 }

@@ -20,8 +20,8 @@ class _BillSummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labelColor = isTotal
-        ? AppColors.inkOf(context)
-        : AppColors.inkMutedOf(context);
+        ? AppColors.labelOf(context)
+        : AppColors.secondaryLabelOf(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -158,7 +158,7 @@ class _BillCreatedDialogState extends State<_BillCreatedDialog> {
             const SizedBox(height: AppSpacing.xs),
             Text(
               widget.summary,
-              style: TextStyle(color: AppColors.inkMutedOf(context)),
+              style: TextStyle(color: AppColors.secondaryLabelOf(context)),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.md),
@@ -169,9 +169,9 @@ class _BillCreatedDialogState extends State<_BillCreatedDialog> {
                 vertical: AppSpacing.sm,
               ),
               decoration: BoxDecoration(
-                color: AppColors.softBgOf(context),
+                color: AppColors.softFillOf(context),
                 borderRadius: AppRadius.mdRadius,
-                border: Border.all(color: AppColors.borderOf(context)),
+                border: Border.all(color: AppColors.cardBorderOf(context)),
               ),
               child: Column(
                 children: [

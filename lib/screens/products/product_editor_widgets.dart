@@ -12,7 +12,9 @@ class _ProductSheetHeader extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceOf(context),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border(bottom: BorderSide(color: AppColors.borderOf(context))),
+        border: Border(
+          bottom: BorderSide(color: AppColors.cardBorderOf(context)),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
@@ -22,7 +24,7 @@ class _ProductSheetHeader extends StatelessWidget {
               width: 38,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.borderStrongOf(context),
+                color: AppColors.separatorOf(context),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -43,8 +45,8 @@ class _ProductSheetHeader extends StatelessWidget {
                   tooltip: 'Close',
                   icon: const Icon(Icons.close_rounded),
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.softBgOf(context),
-                    foregroundColor: AppColors.inkOf(context),
+                    backgroundColor: AppColors.softFillOf(context),
+                    foregroundColor: AppColors.labelOf(context),
                     minimumSize: const Size(
                       AppSpacing.minTouch,
                       AppSpacing.minTouch,
@@ -74,16 +76,16 @@ class _PurchaseContextBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: AppRadius.mdRadius,
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       child: Row(
         children: [
           Icon(
             Icons.receipt_long_outlined,
             size: 16,
-            color: AppColors.brandOf(context),
+            color: AppColors.tintOf(context),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -94,7 +96,7 @@ class _PurchaseContextBar extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
-                color: AppColors.brandOf(context),
+                color: AppColors.tintOf(context),
               ),
             ),
           ),
@@ -123,7 +125,7 @@ class _EditorSection extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColors.surfaceOf(context),
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -203,7 +205,7 @@ class _ProductSheetActionBar extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(16, 10, 16, 14 + bottomPadding),
       decoration: BoxDecoration(
         color: AppColors.surfaceOf(context),
-        border: Border(top: BorderSide(color: AppColors.borderOf(context))),
+        border: Border(top: BorderSide(color: AppColors.cardBorderOf(context))),
       ),
       child: Row(
         children: [
@@ -343,7 +345,7 @@ class _SourcePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = AppColors.brandOf(context);
+    final brand = AppColors.tintOf(context);
     return Align(
       alignment: Alignment.centerRight,
       child: Container(

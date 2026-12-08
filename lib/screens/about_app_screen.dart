@@ -57,7 +57,9 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                     final info = snapshot.data;
                     return Text(
                       info == null ? '' : '${info.version}+${info.buildNumber}',
-                      style: AppText.body.copyWith(color: AppColors.inkMuted),
+                      style: AppText.body.copyWith(
+                        color: AppColors.secondaryLabel,
+                      ),
                     );
                   },
                 ),

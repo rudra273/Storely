@@ -501,7 +501,7 @@ class _StoreScreenState extends State<StoreScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.borderStrongOf(ctx),
+                      color: AppColors.separatorOf(ctx),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -532,7 +532,7 @@ class _StoreScreenState extends State<StoreScreen> {
                             child: Text(
                               emptyText,
                               style: TextStyle(
-                                color: AppColors.inkMutedOf(ctx),
+                                color: AppColors.secondaryLabelOf(ctx),
                               ),
                             ),
                           )

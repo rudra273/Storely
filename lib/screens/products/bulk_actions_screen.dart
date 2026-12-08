@@ -26,7 +26,7 @@ class BulkActionsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     void soon() => _comingSoon(context);
     return Scaffold(
-      backgroundColor: AppColors.bgOf(context),
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(title: const Text('Bulk Actions')),
       body: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
@@ -88,7 +88,7 @@ class _BulkTip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -130,7 +130,9 @@ class _BulkGroupHeader extends StatelessWidget {
       ),
       child: Text(
         title,
-        style: AppText.label.copyWith(color: AppColors.inkMutedOf(context)),
+        style: AppText.label.copyWith(
+          color: AppColors.secondaryLabelOf(context),
+        ),
       ),
     );
   }
@@ -144,7 +146,7 @@ class _BulkGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hairline = BorderSide(color: AppColors.borderOf(context));
+    final hairline = BorderSide(color: AppColors.cardBorderOf(context));
     // Material (not a coloured box) so the rows' ink splashes stay visible.
     return Material(
       color: AppColors.surfaceOf(context),
@@ -177,11 +179,11 @@ class _BulkActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     return ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      leading: Icon(icon, color: AppColors.brandOf(context)),
+      leading: Icon(icon, color: AppColors.tintOf(context)),
       title: Text(title, style: AppText.body),
       subtitle: Text(subtitle, style: AppText.caption.copyWith(color: muted)),
       trailing: Row(

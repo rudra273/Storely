@@ -224,7 +224,7 @@ class _PrinterSetupScreenState extends State<PrinterSetupScreen> {
                     ? l10n.prUsbHint
                     : l10n.prBluetoothHint,
                 style: AppText.caption.copyWith(
-                  color: AppColors.inkMutedOf(context),
+                  color: AppColors.secondaryLabelOf(context),
                 ),
               ),
             ),
@@ -245,7 +245,7 @@ class _PrinterSetupScreenState extends State<PrinterSetupScreen> {
                   trailing: candidate == device
                       ? Icon(
                           Icons.check_rounded,
-                          color: AppColors.brandOf(context),
+                          color: AppColors.tintOf(context),
                         )
                       : null,
                   onTap: _busy ? null : () => _choose(candidate),
@@ -333,8 +333,8 @@ class _CurrentPrinter extends StatelessWidget {
             ? Icons.usb_rounded
             : Icons.bluetooth_rounded,
         color: device == null
-            ? AppColors.inkMutedOf(context)
-            : AppColors.brandOf(context),
+            ? AppColors.secondaryLabelOf(context)
+            : AppColors.tintOf(context),
       ),
       title: Text(
         device == null ? l10n.prNotChosen : l10n.prPrintingTo(device.name),
@@ -347,7 +347,7 @@ class _CurrentPrinter extends StatelessWidget {
                   ? l10n.prUsb
                   : l10n.prBluetooth,
               style: AppText.caption.copyWith(
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ),
     );

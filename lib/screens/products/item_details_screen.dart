@@ -314,13 +314,13 @@ class _DetailsHeader extends StatelessWidget {
           Text(
             product.name,
             key: const ValueKey('item-details-name'),
-            style: AppText.title.copyWith(color: AppColors.inkOf(context)),
+            style: AppText.title.copyWith(color: AppColors.labelOf(context)),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
             subtitle,
             style: AppText.caption.copyWith(
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ),
         ],
@@ -347,14 +347,14 @@ class _StockPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     final isOut = product.quantity <= stockQuantityEpsilon;
     final isLow = product.isLowStock(lowStockThreshold);
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: AppRadius.lgRadius,
       ),
       child: !product.trackStock
@@ -373,7 +373,7 @@ class _StockPanel extends StatelessWidget {
                       product.quantityLabel,
                       key: const ValueKey('item-details-stock'),
                       style: AppText.display.copyWith(
-                        color: AppColors.inkOf(context),
+                        color: AppColors.labelOf(context),
                       ),
                     ),
                     if (isOut || isLow) ...[
@@ -505,7 +505,7 @@ class _SummaryCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -517,7 +517,7 @@ class _SummaryCell extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppText.subtitle.copyWith(
-            color: valueColor ?? AppColors.inkOf(context),
+            color: valueColor ?? AppColors.labelOf(context),
           ),
         ),
         if (note != null)
@@ -541,7 +541,7 @@ class _DetailsInfo extends StatelessWidget {
       if (product.description != null) ('Description', product.description!),
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -557,7 +557,7 @@ class _DetailsInfo extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               value,
-              style: AppText.body.copyWith(color: AppColors.inkOf(context)),
+              style: AppText.body.copyWith(color: AppColors.labelOf(context)),
             ),
             const SizedBox(height: AppSpacing.md),
           ],
@@ -608,7 +608,7 @@ class _RecentStockHistory extends StatelessWidget {
                 child: Text(
                   'Stock history',
                   style: AppText.subtitle.copyWith(
-                    color: AppColors.inkOf(context),
+                    color: AppColors.labelOf(context),
                   ),
                 ),
               ),
@@ -626,7 +626,7 @@ class _RecentStockHistory extends StatelessWidget {
               child: Text(
                 'No stock changes yet',
                 style: AppText.caption.copyWith(
-                  color: AppColors.inkMutedOf(context),
+                  color: AppColors.secondaryLabelOf(context),
                 ),
               ),
             )
@@ -665,7 +665,7 @@ class _GodownStockSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     final unitText = unit?.trim() ?? '';
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -683,7 +683,7 @@ class _GodownStockSection extends StatelessWidget {
                 child: Text(
                   'Stock by godown',
                   style: AppText.subtitle.copyWith(
-                    color: AppColors.inkOf(context),
+                    color: AppColors.labelOf(context),
                   ),
                 ),
               ),
@@ -714,7 +714,7 @@ class _GodownStockSection extends StatelessWidget {
                           ? '${entry.godown.name} (default)'
                           : entry.godown.name,
                       style: AppText.body.copyWith(
-                        color: AppColors.inkOf(context),
+                        color: AppColors.labelOf(context),
                       ),
                     ),
                   ),
@@ -724,7 +724,7 @@ class _GodownStockSection extends StatelessWidget {
                     style: AppText.subtitle.copyWith(
                       color: entry.quantity < -stockQuantityEpsilon
                           ? AppColors.error
-                          : AppColors.inkOf(context),
+                          : AppColors.labelOf(context),
                     ),
                   ),
                 ],

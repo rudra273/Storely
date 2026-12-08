@@ -287,7 +287,7 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
                       ),
                       leading: Icon(
                         Icons.price_change_outlined,
-                        color: AppColors.brandOf(context),
+                        color: AppColors.tintOf(context),
                       ),
                       title: const Text('Item prices', style: AppText.body),
                       subtitle: Text(
@@ -296,7 +296,7 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
                             : '${prices.length} item${prices.length == 1 ? '' : 's'} '
                                   'at a special price',
                         style: AppText.caption.copyWith(
-                          color: AppColors.inkMutedOf(context),
+                          color: AppColors.secondaryLabelOf(context),
                         ),
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
@@ -321,7 +321,7 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
                             ? 'Purchases are visible to the shop owner only.'
                             : 'No transactions yet',
                         style: AppText.caption.copyWith(
-                          color: AppColors.inkMutedOf(context),
+                          color: AppColors.secondaryLabelOf(context),
                         ),
                       ),
                     )
@@ -345,7 +345,7 @@ class _PartyHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final party = summary.party;
     final tone = _balanceTone(context, summary.balance);
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     final details = [
       ?_displayPhone(party.phone),
       if (party.gstin case final gstin?) 'GSTIN $gstin',
@@ -519,7 +519,7 @@ class _StatementRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     final date = MaterialLocalizations.of(context).formatMediumDate(entry.date);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),

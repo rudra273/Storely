@@ -105,7 +105,7 @@ class _PartyItemPricesScreenState extends State<PartyItemPricesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     return Scaffold(
       backgroundColor: AppColors.surfaceOf(context),
       appBar: AppBar(title: Text('Prices for ${widget.party.name}')),
@@ -148,7 +148,7 @@ class _PartyItemPricesScreenState extends State<PartyItemPricesScreen> {
                       Text(
                         rupees(item.price),
                         style: AppText.subtitle.copyWith(
-                          color: AppColors.brandOf(context),
+                          color: AppColors.tintOf(context),
                         ),
                       ),
                       if (_canEdit)

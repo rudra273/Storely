@@ -306,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: RefreshIndicator(
-          color: AppColors.brandOf(context),
+          color: AppColors.tintOf(context),
           onRefresh: _loadData,
           child: CustomScrollView(
             slivers: [
@@ -847,23 +847,23 @@ class _HiddenSectionStrip extends StatelessWidget {
         AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: AppRadius.mdRadius,
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       child: Row(
         children: [
           Icon(
             Icons.visibility_off_outlined,
             size: 18,
-            color: AppColors.inkMutedOf(context),
+            color: AppColors.secondaryLabelOf(context),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               '$title hidden',
               style: AppText.body.copyWith(
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1080,12 +1080,12 @@ class _EmptyState extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 20, color: AppColors.inkFaintOf(context)),
+          Icon(icon, size: 20, color: AppColors.secondaryLabelOf(context)),
           const SizedBox(width: AppSpacing.sm),
           Text(
             message,
             style: AppText.caption.copyWith(
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ),
         ],

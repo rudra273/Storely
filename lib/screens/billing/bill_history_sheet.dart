@@ -86,7 +86,9 @@ class _HistoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = warning ? AppColors.error : AppColors.inkMutedOf(context);
+    final color = warning
+        ? AppColors.error
+        : AppColors.secondaryLabelOf(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(

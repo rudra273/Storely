@@ -100,7 +100,9 @@ class _StoreHeader extends StatelessWidget {
               message: l10n.storeEditShopRestricted,
               child: Icon(
                 Icons.lock_outline_rounded,
-                color: AppColors.inkMutedOf(context).withValues(alpha: 0.5),
+                color: AppColors.secondaryLabelOf(
+                  context,
+                ).withValues(alpha: 0.5),
                 size: 22,
               ),
             ),
@@ -196,7 +198,7 @@ class _PremiumRow extends StatelessWidget {
           ),
           Icon(
             Icons.chevron_right_rounded,
-            color: AppColors.inkFaintOf(context),
+            color: AppColors.secondaryLabelOf(context),
             size: 20,
           ),
         ],
@@ -249,7 +251,7 @@ class _SettingsRow extends StatelessWidget {
             ),
           Icon(
             Icons.chevron_right_rounded,
-            color: AppColors.inkFaintOf(context),
+            color: AppColors.secondaryLabelOf(context),
             size: 20,
           ),
         ],
@@ -358,7 +360,7 @@ class _SettingsSheetFrame extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.borderStrongOf(context),
+                    color: AppColors.separatorOf(context),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),

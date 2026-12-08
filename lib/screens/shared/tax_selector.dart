@@ -78,7 +78,9 @@ class TaxSelector extends StatelessWidget {
       children: [
         Text(
           'GST',
-          style: AppText.caption.copyWith(color: AppColors.inkMutedOf(context)),
+          style: AppText.caption.copyWith(
+            color: AppColors.secondaryLabelOf(context),
+          ),
         ),
         const SizedBox(height: AppSpacing.xs),
         Wrap(
@@ -153,7 +155,7 @@ class TaxSelector extends StatelessWidget {
           Text(
             helperText!,
             style: AppText.caption.copyWith(
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ),
         ],
@@ -247,7 +249,7 @@ class _CessPickerSheetState extends State<_CessPickerSheet> {
           Text(
             'Compensation cess is charged on the taxable value, on top of GST.',
             style: AppText.caption.copyWith(
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -367,7 +369,7 @@ class _TaxSelectionSheetState extends State<_TaxSelectionSheet> {
             Text(
               widget.subtitle!,
               style: AppText.caption.copyWith(
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ),
           ],

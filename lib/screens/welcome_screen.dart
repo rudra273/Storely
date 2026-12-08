@@ -206,7 +206,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   context.l10n.welcomeTitle,
                   textAlign: TextAlign.center,
                   style: AppText.display.copyWith(
-                    color: AppColors.inkOf(context),
+                    color: AppColors.labelOf(context),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -218,7 +218,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       : context.l10n.welcomeChoice,
                   textAlign: TextAlign.center,
                   style: AppText.body.copyWith(
-                    color: AppColors.inkMutedOf(context),
+                    color: AppColors.secondaryLabelOf(context),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xxxl),

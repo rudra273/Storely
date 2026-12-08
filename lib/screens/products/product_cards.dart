@@ -28,7 +28,7 @@ class _ProductRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     final details = <String>[
       if (product.category != null) product.category!,
       if (product.barcode != null)
@@ -78,7 +78,7 @@ class _ProductRow extends StatelessWidget {
                           child: Text(
                             product.name,
                             style: AppText.subtitle.copyWith(
-                              color: AppColors.inkOf(context),
+                              color: AppColors.labelOf(context),
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -139,7 +139,7 @@ class _ProductRow extends StatelessWidget {
                   padding: const EdgeInsets.only(left: AppSpacing.xs, top: 2),
                   child: Icon(
                     Icons.chevron_right_rounded,
-                    color: AppColors.inkFaintOf(context),
+                    color: AppColors.secondaryLabelOf(context),
                   ),
                 ),
             ],
@@ -173,14 +173,16 @@ class _PriceCell extends StatelessWidget {
       children: [
         Text(
           label,
-          style: AppText.caption.copyWith(color: AppColors.inkFaintOf(context)),
+          style: AppText.caption.copyWith(
+            color: AppColors.secondaryLabelOf(context),
+          ),
         ),
         Text(
           '$value$unitText',
           style: (emphasised ? AppText.subtitle : AppText.body).copyWith(
             color: emphasised
-                ? AppColors.inkOf(context)
-                : AppColors.inkMutedOf(context),
+                ? AppColors.labelOf(context)
+                : AppColors.secondaryLabelOf(context),
           ),
         ),
       ],

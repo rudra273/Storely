@@ -129,7 +129,7 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
                             ? 'No activity recorded yet.'
                             : 'No matching activity entries.',
                         style: AppText.body.copyWith(
-                          color: AppColors.inkMutedOf(context),
+                          color: AppColors.secondaryLabelOf(context),
                         ),
                       ),
                     ),
@@ -189,7 +189,7 @@ class _AuditEntryCard extends StatelessWidget {
       'stock' => 'Stock',
       _ => entry.entityType,
     };
-    final accent = isWarning ? AppColors.error : AppColors.brandOf(context);
+    final accent = isWarning ? AppColors.error : AppColors.tintOf(context);
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(

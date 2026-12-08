@@ -68,7 +68,7 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
         decoration: BoxDecoration(
           color: AppColors.surfaceOf(context),
           borderRadius: AppRadius.lgRadius,
-          border: Border.all(color: AppColors.borderOf(context)),
+          border: Border.all(color: AppColors.cardBorderOf(context)),
         ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xl),
@@ -81,7 +81,7 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.borderOf(context),
+                    color: AppColors.cardBorderOf(context),
                     borderRadius: AppRadius.pillRadius,
                   ),
                 ),
@@ -90,7 +90,7 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
               Text('${_billDisplayId(bill)} Profit', style: AppText.title),
               const SizedBox(height: AppSpacing.lg),
               AppCard(
-                color: AppColors.bgOf(context),
+                color: AppColors.backgroundOf(context),
                 child: Column(
                   children: [
                     _ProfitRow('Sales (after discount)', revenue),
@@ -131,13 +131,13 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
                               border: OutlineInputBorder(
                                 borderRadius: AppRadius.smRadius,
                                 borderSide: BorderSide(
-                                  color: AppColors.borderOf(context),
+                                  color: AppColors.cardBorderOf(context),
                                 ),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: AppRadius.smRadius,
                                 borderSide: BorderSide(
-                                  color: AppColors.borderOf(context),
+                                  color: AppColors.cardBorderOf(context),
                                 ),
                               ),
                               filled: true,

@@ -1897,7 +1897,7 @@ class _ScanScreenState extends State<ScanScreen> {
               ].join(' · '),
               key: const ValueKey('checkout-invoice-preview'),
               style: AppText.caption.copyWith(
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ),
           ),
@@ -1985,14 +1985,16 @@ class _ScanScreenState extends State<ScanScreen> {
   Widget _buildBillPage() {
     final isDark = AppColors.isDark(context);
     return Scaffold(
-      backgroundColor: AppColors.bgOf(context),
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
         backgroundColor: AppColors.surfaceOf(context),
-        foregroundColor: AppColors.inkOf(context),
+        foregroundColor: AppColors.labelOf(context),
         systemOverlayStyle: isDark
             ? SystemUiOverlayStyle.light
             : SystemUiOverlayStyle.dark,
-        titleTextStyle: AppText.title.copyWith(color: AppColors.inkOf(context)),
+        titleTextStyle: AppText.title.copyWith(
+          color: AppColors.labelOf(context),
+        ),
         title: Text(
           _effectiveDuplicateFromBill != null
               ? context.l10n.duplicateBill
@@ -2353,13 +2355,13 @@ class _ScanScreenState extends State<ScanScreen> {
               Icon(
                 Icons.shopping_basket_outlined,
                 size: 40,
-                color: AppColors.inkFaintOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 l10n.noItemsYet,
                 style: AppText.body.copyWith(
-                  color: AppColors.inkMutedOf(context),
+                  color: AppColors.secondaryLabelOf(context),
                 ),
               ),
             ],
@@ -2385,7 +2387,7 @@ class _ScanScreenState extends State<ScanScreen> {
                   child: Text(
                     l10n.billCheckoutItems(_items.length),
                     style: AppText.label.copyWith(
-                      color: AppColors.inkMutedOf(context),
+                      color: AppColors.secondaryLabelOf(context),
                     ),
                   ),
                 ),
@@ -2405,13 +2407,13 @@ class _ScanScreenState extends State<ScanScreen> {
               ],
             ),
           ),
-          Divider(height: 1, color: AppColors.borderOf(context)),
+          Divider(height: 1, color: AppColors.cardBorderOf(context)),
           Expanded(
             child: ListView.separated(
               padding: const EdgeInsets.only(bottom: AppSpacing.lg),
               itemCount: _items.length,
               separatorBuilder: (_, _) =>
-                  Divider(height: 1, color: AppColors.borderOf(context)),
+                  Divider(height: 1, color: AppColors.cardBorderOf(context)),
               itemBuilder: (_, i) {
                 final item = _items[i];
                 return _BillLineRow(

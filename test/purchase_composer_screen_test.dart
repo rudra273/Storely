@@ -204,12 +204,7 @@ void main() {
       late Product product;
       await tester.runAsync(() async {
         await db.insertProduct(
-          Product(
-            name: 'Tea',
-            quantity: 3,
-            purchasePrice: 2,
-            sellingPrice: 99,
-          ),
+          Product(name: 'Tea', quantity: 3, purchasePrice: 2, sellingPrice: 99),
         );
         product = (await db.getAllProducts()).single;
         draft = await db.openPurchaseDraft();

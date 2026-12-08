@@ -168,9 +168,9 @@ class _BillFilterTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: AppRadius.mdRadius,
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       child: Row(
         children: [
@@ -222,7 +222,7 @@ class _FilterChip extends StatelessWidget {
           color: selected ? AppColors.surfaceOf(context) : Colors.transparent,
           borderRadius: AppRadius.smRadius,
           border: selected
-              ? Border.all(color: AppColors.borderOf(context))
+              ? Border.all(color: AppColors.cardBorderOf(context))
               : null,
         ),
         alignment: Alignment.center,
@@ -231,8 +231,8 @@ class _FilterChip extends StatelessWidget {
           style: AppText.subheadline.copyWith(
             fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             color: selected
-                ? AppColors.inkOf(context)
-                : AppColors.inkMutedOf(context),
+                ? AppColors.labelOf(context)
+                : AppColors.secondaryLabelOf(context),
           ),
         ),
       ),
@@ -280,13 +280,13 @@ class _CancelledBillCard extends StatelessWidget {
                 onPressed: onDuplicate,
                 icon: Icons.copy_rounded,
                 label: context.l10n.duplicateAsNew,
-                color: AppColors.brandOf(context),
+                color: AppColors.tintOf(context),
               ),
               _ActionButton(
                 onPressed: () => showBillHistory(context, bill),
                 icon: Icons.history_rounded,
                 label: context.l10n.history,
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ],
           ),

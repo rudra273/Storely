@@ -255,7 +255,7 @@ class _SettingsSection extends StatelessWidget {
           Text(
             title.toUpperCase(),
             style: AppText.caption.copyWith(
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
               fontWeight: FontWeight.w700,
               letterSpacing: 0.6,
             ),
@@ -264,7 +264,7 @@ class _SettingsSection extends StatelessWidget {
           Text(
             subtitle,
             style: AppText.caption.copyWith(
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ),
         ],
@@ -291,7 +291,7 @@ class _SettingsItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.only(left: AppSpacing.lg),
-      leading: Icon(icon, color: AppColors.inkMutedOf(context)),
+      leading: Icon(icon, color: AppColors.secondaryLabelOf(context)),
       title: Text(title, style: AppText.body),
       onTap: onRename,
       trailing: IconButton(
@@ -311,7 +311,7 @@ class _AddTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = AppColors.brandOf(context);
+    final color = AppColors.tintOf(context);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       leading: Icon(Icons.add_rounded, color: color),

@@ -1076,7 +1076,7 @@ class _ItemFormTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hairline = BorderSide(color: AppColors.borderOf(context));
+    final hairline = BorderSide(color: AppColors.cardBorderOf(context));
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(top: hairline, bottom: hairline),
@@ -1159,7 +1159,7 @@ class _LabeledField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1297,7 +1297,7 @@ class _TaxModeMenu extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         decoration: BoxDecoration(
-          color: AppColors.softBgOf(context),
+          color: AppColors.softFillOf(context),
           borderRadius: AppRadius.smRadius,
         ),
         child: Row(
@@ -1305,13 +1305,13 @@ class _TaxModeMenu extends StatelessWidget {
           children: [
             Text(
               PriceTaxMode.label(value),
-              style: AppText.label.copyWith(color: AppColors.inkOf(context)),
+              style: AppText.label.copyWith(color: AppColors.labelOf(context)),
             ),
             const SizedBox(width: AppSpacing.xs),
             Icon(
               Icons.keyboard_arrow_down_rounded,
               size: 20,
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ],
         ),
@@ -1335,12 +1335,12 @@ class _DateField extends StatelessWidget {
         decoration: InputDecoration(
           suffixIcon: Icon(
             Icons.calendar_month_outlined,
-            color: AppColors.inkMutedOf(context),
+            color: AppColors.secondaryLabelOf(context),
           ),
         ),
         child: Text(
           MaterialLocalizations.of(context).formatMediumDate(date),
-          style: AppText.body.copyWith(color: AppColors.inkOf(context)),
+          style: AppText.body.copyWith(color: AppColors.labelOf(context)),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -1370,14 +1370,14 @@ class _FlatSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
-      secondary: Icon(icon, color: AppColors.brandOf(context)),
+      secondary: Icon(icon, color: AppColors.tintOf(context)),
       title: Text(title, style: AppText.body),
       subtitle: subtitle == null
           ? null
           : Text(
               subtitle!,
               style: AppText.caption.copyWith(
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ),
       value: value,
@@ -1395,7 +1395,7 @@ class _LockedStockRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -1404,7 +1404,7 @@ class _LockedStockRow extends StatelessWidget {
         AppSpacing.md,
       ),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: AppRadius.mdRadius,
       ),
       child: Row(
@@ -1424,7 +1424,7 @@ class _LockedStockRow extends StatelessWidget {
                       stock,
                       key: const ValueKey('item-locked-stock'),
                       style: AppText.subtitle.copyWith(
-                        color: AppColors.inkOf(context),
+                        color: AppColors.labelOf(context),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xs),
@@ -1453,7 +1453,7 @@ class _FormNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
@@ -1490,7 +1490,7 @@ class _ItemFormFooter extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.surfaceOf(context),
-        border: Border(top: BorderSide(color: AppColors.borderOf(context))),
+        border: Border(top: BorderSide(color: AppColors.cardBorderOf(context))),
       ),
       child: SafeArea(
         top: false,

@@ -613,12 +613,12 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
         backgroundColor: AppColors.surfaceOf(context),
         appBar: AppBar(
           backgroundColor: AppColors.surfaceOf(context),
-          foregroundColor: AppColors.inkOf(context),
+          foregroundColor: AppColors.labelOf(context),
           systemOverlayStyle: AppColors.isDark(context)
               ? SystemUiOverlayStyle.light
               : SystemUiOverlayStyle.dark,
           titleTextStyle: AppText.title.copyWith(
-            color: AppColors.inkOf(context),
+            color: AppColors.labelOf(context),
           ),
           leading: IconButton(
             key: const ValueKey('checkout-close'),
@@ -656,7 +656,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                                   _customerController.text.trim().isNotEmpty
                               ? Icons.person_outline_rounded
                               : Icons.storefront_outlined,
-                          color: AppColors.inkMutedOf(context),
+                          color: AppColors.secondaryLabelOf(context),
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
@@ -681,14 +681,14 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                           ),
                       ],
                     ),
-                    Divider(height: 1, color: AppColors.borderOf(context)),
+                    Divider(height: 1, color: AppColors.cardBorderOf(context)),
                     Row(
                       children: [
                         Expanded(
                           child: Text(
                             l10n.billCheckoutItems(itemLines.length),
                             style: AppText.label.copyWith(
-                              color: AppColors.inkMutedOf(context),
+                              color: AppColors.secondaryLabelOf(context),
                             ),
                           ),
                         ),
@@ -724,7 +724,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                           ),
                         ),
                       ),
-                    Divider(height: 1, color: AppColors.borderOf(context)),
+                    Divider(height: 1, color: AppColors.cardBorderOf(context)),
                     _BillSummaryRow(
                       label: l10n.subtotal,
                       value: rupees(totals.subtotal),
@@ -1178,10 +1178,10 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                               vertical: 10,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.softBgOf(context),
+                              color: AppColors.softFillOf(context),
                               borderRadius: AppRadius.smRadius,
                               border: Border.all(
-                                color: AppColors.borderOf(context),
+                                color: AppColors.cardBorderOf(context),
                               ),
                             ),
                             child: Text(
@@ -1315,7 +1315,9 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(
             color: AppColors.surfaceOf(context),
-            border: Border(top: BorderSide(color: AppColors.borderOf(context))),
+            border: Border(
+              top: BorderSide(color: AppColors.cardBorderOf(context)),
+            ),
           ),
           child: SafeArea(
             top: false,

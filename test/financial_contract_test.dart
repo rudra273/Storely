@@ -40,7 +40,9 @@ void main() {
   group('financial_contract_v1 (12 oracle cases)', () {
     final fixture =
         jsonDecode(
-              File('test/fixtures/financial_contract_v1.json').readAsStringSync(),
+              File(
+                'test/fixtures/financial_contract_v1.json',
+              ).readAsStringSync(),
             )
             as Map<String, dynamic>;
     final cases = (fixture['cases'] as List).cast<Map<String, dynamic>>();
@@ -62,7 +64,9 @@ void main() {
               in (input['lines'] as List).cast<Map<String, dynamic>>())
             BillItem(
               productName: 'Fixture item',
-              sellingPriceSnapshot: double.parse(line['selling_price'] as String),
+              sellingPriceSnapshot: double.parse(
+                line['selling_price'] as String,
+              ),
               quantity: double.parse(line['quantity'] as String),
               gstPercentSnapshot: double.parse(line['gst_percent'] as String),
             ),
@@ -74,7 +78,11 @@ void main() {
           interState: input['inter_state'] as bool,
           roundOff: input['round_off'] as bool,
         );
-        expect(asMap(totals), row['expected'], reason: row['rationale'] as String);
+        expect(
+          asMap(totals),
+          row['expected'],
+          reason: row['rationale'] as String,
+        );
       });
     }
   });
@@ -82,7 +90,9 @@ void main() {
   group('financial_contract_v2 (14 oracle cases)', () {
     final fixture =
         jsonDecode(
-              File('test/fixtures/financial_contract_v2.json').readAsStringSync(),
+              File(
+                'test/fixtures/financial_contract_v2.json',
+              ).readAsStringSync(),
             )
             as Map<String, dynamic>;
     final cases = (fixture['cases'] as List).cast<Map<String, dynamic>>();
@@ -108,7 +118,9 @@ void main() {
               in (input['lines'] as List).cast<Map<String, dynamic>>())
             BillItem(
               productName: 'Fixture v2 item',
-              sellingPriceSnapshot: double.parse(line['selling_price'] as String),
+              sellingPriceSnapshot: double.parse(
+                line['selling_price'] as String,
+              ),
               quantity: double.parse(line['quantity'] as String),
               gstPercentSnapshot: double.parse(line['gst_percent'] as String),
               discountMode:

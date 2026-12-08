@@ -41,7 +41,7 @@ class BillPreviewPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Container(
-      color: AppColors.softBgOf(context),
+      color: AppColors.softFillOf(context),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.sm,
@@ -55,7 +55,7 @@ class BillPreviewPanel extends StatelessWidget {
               Text(
                 l10n.bsPreview.toUpperCase(),
                 style: AppText.caption.copyWith(
-                  color: AppColors.inkMutedOf(context),
+                  color: AppColors.secondaryLabelOf(context),
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.6,
                 ),

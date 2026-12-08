@@ -49,7 +49,7 @@ class AppEmptyState extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: AppText.title.copyWith(color: AppColors.inkOf(context)),
+              style: AppText.title.copyWith(color: AppColors.labelOf(context)),
             ),
             if (message != null) ...[
               const SizedBox(height: AppSpacing.sm),
@@ -57,7 +57,7 @@ class AppEmptyState extends StatelessWidget {
                 message!,
                 textAlign: TextAlign.center,
                 style: AppText.subheadline.copyWith(
-                  color: AppColors.inkMutedOf(context),
+                  color: AppColors.secondaryLabelOf(context),
                 ),
               ),
             ],
@@ -109,14 +109,16 @@ class AppErrorState extends StatelessWidget {
             Text(
               title ?? l10n.genericLoadFailed,
               textAlign: TextAlign.center,
-              style: AppText.subtitle.copyWith(color: AppColors.inkOf(context)),
+              style: AppText.subtitle.copyWith(
+                color: AppColors.labelOf(context),
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               l10n.tryAgainMessage,
               textAlign: TextAlign.center,
               style: AppText.caption.copyWith(
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ),
             if (onRetry != null) ...[
@@ -161,7 +163,7 @@ class AppSkeletonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = AppColors.borderOf(context);
+    final color = AppColors.cardBorderOf(context);
     return ListView.separated(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSpacing.lg),

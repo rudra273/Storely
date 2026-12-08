@@ -38,7 +38,7 @@ class NumberingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     final pattern = form.pattern.text.trim();
     final simplePrefix = SimpleNumbering.prefixOf(pattern, series.resetPeriod);
     final isSimple = simplePrefix != null;

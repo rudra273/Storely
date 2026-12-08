@@ -230,7 +230,7 @@ class _BillSettingsScreenState extends State<BillSettingsScreen> {
                       nextSequence: _form.nextSequenceValue ?? 1,
                     ),
                   ),
-                  Divider(height: 1, color: AppColors.borderOf(context)),
+                  Divider(height: 1, color: AppColors.cardBorderOf(context)),
                   Expanded(
                     child: BillSettingsBody(
                       settings: _settings,
@@ -264,7 +264,7 @@ class _SaveBar extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.surfaceOf(context),
-        border: Border(top: BorderSide(color: AppColors.borderOf(context))),
+        border: Border(top: BorderSide(color: AppColors.cardBorderOf(context))),
       ),
       child: SafeArea(
         top: false,

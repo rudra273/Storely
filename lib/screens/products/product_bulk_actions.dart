@@ -20,7 +20,7 @@ class _BulkSelectionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surfaceOf(context),
-      shape: Border(bottom: BorderSide(color: AppColors.borderOf(context))),
+      shape: Border(bottom: BorderSide(color: AppColors.cardBorderOf(context))),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,
@@ -43,7 +43,7 @@ class _BulkSelectionBar extends StatelessWidget {
                 '$count selected',
                 textAlign: TextAlign.center,
                 style: AppText.subtitle.copyWith(
-                  color: AppColors.inkOf(context),
+                  color: AppColors.labelOf(context),
                 ),
               ),
             ),

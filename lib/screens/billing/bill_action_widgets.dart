@@ -151,7 +151,7 @@ class _EditBuyerDetailsSheetState extends State<_EditBuyerDetailsSheet> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.borderStrongOf(context),
+                      color: AppColors.separatorOf(context),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),

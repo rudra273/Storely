@@ -139,7 +139,7 @@ class _MembersSheetState extends State<_MembersSheet> {
             color: AppColors.surfaceOf(context),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             border: isDark
-                ? Border.all(color: AppColors.borderOf(context))
+                ? Border.all(color: AppColors.cardBorderOf(context))
                 : null,
           ),
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
@@ -152,7 +152,7 @@ class _MembersSheetState extends State<_MembersSheet> {
                   height: 4,
                   width: 42,
                   decoration: BoxDecoration(
-                    color: AppColors.borderStrongOf(context),
+                    color: AppColors.separatorOf(context),
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -273,9 +273,9 @@ class _MemberTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       child: Row(
         children: [
@@ -339,9 +339,9 @@ class _InviteTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       child: Row(
         children: [
@@ -412,7 +412,7 @@ class _InviteMemberSheetState extends State<_InviteMemberSheet> {
             color: AppColors.surfaceOf(context),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             border: isDark
-                ? Border.all(color: AppColors.borderOf(context))
+                ? Border.all(color: AppColors.cardBorderOf(context))
                 : null,
           ),
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
@@ -425,7 +425,7 @@ class _InviteMemberSheetState extends State<_InviteMemberSheet> {
                   height: 4,
                   width: 42,
                   decoration: BoxDecoration(
-                    color: AppColors.borderStrongOf(context),
+                    color: AppColors.separatorOf(context),
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
