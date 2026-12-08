@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
@@ -69,6 +72,11 @@ class _HomeScreenState extends State<HomeScreen> {
   HomeDashboardPeriod? _loadedPeriod;
   bool _savingPeriod = false;
   String? _shopName;
+
+  /// Shop logo for the header avatar; decoded only when the stored base64
+  /// changes so reloads don't re-decode the image.
+  String? _shopLogoBase64;
+  Uint8List? _shopLogo;
   final _homeSearchCtrl = TextEditingController();
   String _homeSearchQuery = '';
   bool _searchOpen = false;
@@ -95,6 +103,8 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _loaded = false;
       _shopName = null;
+      _shopLogoBase64 = null;
+      _shopLogo = null;
     });
     _loadData();
   }
@@ -185,6 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
         shopName,
         financials,
         needsActionCount,
+        billSettings,
       ) = await (
         db.getFirstInvoiceProgress(),
         db.getLowStockCount(shopId: scope.shopId, threshold: threshold),
@@ -210,11 +221,18 @@ class _HomeScreenState extends State<HomeScreen> {
               (db.isAdminMutationAllowed?.call() ?? true),
         ),
         NeedsAction.loadCount(),
+        db.getBillSettings(),
       ).wait;
       if (!mounted || generation != _loadGeneration) return;
       final current = await isCurrentHomeSearchScope(scope);
       if (!mounted || generation != _loadGeneration || !current) return;
+      final logoBase64 = billSettings.shopLogoBase64;
+      final logo = logoBase64 == _shopLogoBase64
+          ? _shopLogo
+          : _decodeLogo(logoBase64);
       setState(() {
+        _shopLogoBase64 = logoBase64;
+        _shopLogo = logo;
         _loaded = true;
         _needsActionCount = needsActionCount;
         _runningLow = runningLow;
@@ -231,6 +249,15 @@ class _HomeScreenState extends State<HomeScreen> {
       debugPrint('Home failed to load: $error');
       if (!mounted || generation != _loadGeneration) return;
       setState(() => _loadFailed = true);
+    }
+  }
+
+  static Uint8List? _decodeLogo(String? base64) {
+    if (base64 == null || base64.isEmpty) return null;
+    try {
+      return base64Decode(base64);
+    } on FormatException {
+      return null;
     }
   }
 
@@ -354,6 +381,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       ? _shopName!.trim()
                       : context.l10n.homeBusinessNamePlaceholder,
                   topPadding: MediaQuery.paddingOf(context).top,
+                  leading: StoreAvatar(
+                    name: _shopName ?? '',
+                    logo: _shopLogo,
+                    size: 36,
+                    round: true,
+                  ),
                   onTitleTap: CloudService.instance.state.value.isAdmin
                       ? _openStoreProfile
                       : null,

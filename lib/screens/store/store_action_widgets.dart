@@ -37,7 +37,7 @@ class _StoreHeader extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          _StoreAvatar(name: name, logo: logo),
+          StoreAvatar(name: name, logo: logo),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -113,56 +113,6 @@ class _StoreHeader extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _StoreAvatar extends StatelessWidget {
-  final String name;
-  final Uint8List? logo;
-
-  const _StoreAvatar({required this.name, required this.logo});
-
-  @override
-  Widget build(BuildContext context) {
-    final initial = name.isEmpty
-        ? null
-        : String.fromCharCode(name.runes.first).toUpperCase();
-    final fallback = Container(
-      width: 44,
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.accentOf(context),
-        borderRadius: AppRadius.mdRadius,
-      ),
-      child: initial == null
-          ? Icon(
-              Icons.storefront_rounded,
-              size: 22,
-              color: AppColors.onAccentOf(context),
-            )
-          : Text(
-              initial,
-              style: AppText.title3.copyWith(
-                color: AppColors.onAccentOf(context),
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-    );
-    final bytes = logo;
-    if (bytes == null) return fallback;
-    return ClipRRect(
-      borderRadius: AppRadius.mdRadius,
-      child: Image.memory(
-        bytes,
-        width: 44,
-        height: 44,
-        fit: BoxFit.cover,
-        cacheWidth: 144,
-        gaplessPlayback: true,
-        errorBuilder: (_, _, _) => fallback,
       ),
     );
   }

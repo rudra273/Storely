@@ -18,8 +18,12 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
   /// borderless search field shown after tapping the header search icon.
   final Widget? titleOverride;
 
-  /// When set, the title becomes a button (with a trailing chevron) that
-  /// calls this — e.g. Home's business name opening the store profile.
+  /// Shown before the title, e.g. Home's round shop avatar. Part of the
+  /// [onTitleTap] button when that is set.
+  final Widget? leading;
+
+  /// When set, the leading widget and title become one button that calls
+  /// this — e.g. Home's business name opening the store profile.
   final VoidCallback? onTitleTap;
 
   /// Screen-reader hint for [onTitleTap], e.g. "Edit store profile".
@@ -31,6 +35,7 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.topPadding,
     this.actions,
     this.titleOverride,
+    this.leading,
     this.onTitleTap,
     this.titleTapHint,
   });
@@ -86,29 +91,31 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
                           titleOverride ??
                           _tappable(
                             context,
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _titleRow(
-                                  context,
-                                  fontSize: _lerp(22, 20, collapsed),
-                                ),
-                                if (subtitle != null && expanded > 0.1)
-                                  Opacity(
-                                    opacity: expanded,
-                                    child: Text(
-                                      subtitle!,
-                                      style: AppText.footnote.copyWith(
-                                        color: AppColors.secondaryLabelOf(
-                                          context,
-                                        ),
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                            _withLeading(
+                              Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _buildTitle(
+                                    context,
+                                    fontSize: _lerp(22, 20, collapsed),
                                   ),
-                              ],
+                                  if (subtitle != null && expanded > 0.1)
+                                    Opacity(
+                                      opacity: expanded,
+                                      child: Text(
+                                        subtitle!,
+                                        style: AppText.footnote.copyWith(
+                                          color: AppColors.secondaryLabelOf(
+                                            context,
+                                          ),
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                     ),
@@ -125,20 +132,16 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   double _lerp(double a, double b, double t) => a + (b - a) * t;
 
-  /// Title plus, when tappable, a chevron hinting that it opens something.
-  Widget _titleRow(BuildContext context, {required double fontSize}) {
-    final title = _buildTitle(context, fontSize: fontSize);
-    if (onTitleTap == null) return title;
+  /// Puts [leading] (if any) before the title column.
+  Widget _withLeading(Widget titleColumn) {
+    final lead = leading;
+    if (lead == null) return titleColumn;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Flexible(child: title),
-        const SizedBox(width: AppSpacing.xs),
-        Icon(
-          Icons.chevron_right_rounded,
-          size: 22,
-          color: AppColors.secondaryLabelOf(context),
-        ),
+        lead,
+        const SizedBox(width: AppSpacing.md),
+        Flexible(child: titleColumn),
       ],
     );
   }
@@ -211,6 +214,7 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
       old.topPadding != topPadding ||
       old.actions != actions ||
       old.titleOverride != titleOverride ||
+      old.leading != leading ||
       old.onTitleTap != onTitleTap ||
       old.titleTapHint != titleTapHint;
 }
