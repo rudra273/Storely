@@ -4231,6 +4231,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No internet. Connect once to download the HSN list (about 0.5 MB); after that it works offline. You can also type the code yourself.'**
   String get hsnOffline;
+
+  /// No description provided for @decreaseQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease quantity'**
+  String get decreaseQuantity;
+
+  /// No description provided for @increaseQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase quantity'**
+  String get increaseQuantity;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
 }
 
 class _AppLocalizationsDelegate

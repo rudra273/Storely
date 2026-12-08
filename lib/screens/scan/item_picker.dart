@@ -263,7 +263,7 @@ class _PickerProductRow extends StatelessWidget {
                 children: [
                   Text(
                     product.name,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.subtitle,
                   ),
@@ -295,8 +295,7 @@ class _PickerProductRow extends StatelessWidget {
                   backgroundColor: AppColors.accentSoftOf(context),
                   foregroundColor: AppColors.onAccentSoftOf(context),
                   side: BorderSide.none,
-                  visualDensity: VisualDensity.compact,
-                  minimumSize: const Size(72, 36),
+                  minimumSize: const Size(72, AppSpacing.minTouch),
                 ),
                 child: Text(context.l10n.addBillItem),
               )
@@ -332,7 +331,9 @@ class _CompactStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const buttonSize = BoxConstraints(minWidth: 36, minHeight: 36);
+    // 44 wide (Apple's minimum) and 48 tall (Android's) keeps the stepper
+    // narrow enough to leave room for the item name.
+    const buttonSize = BoxConstraints(minWidth: 44, minHeight: 48);
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border.all(color: AppColors.accentOf(context), width: 1.5),
@@ -343,6 +344,7 @@ class _CompactStepper extends StatelessWidget {
         children: [
           IconButton(
             onPressed: enabled ? () => onAdjust(-1) : null,
+            tooltip: context.l10n.decreaseQuantity,
             constraints: buttonSize,
             padding: EdgeInsets.zero,
             icon: const Icon(Icons.remove_rounded, size: 18),
@@ -360,6 +362,7 @@ class _CompactStepper extends StatelessWidget {
           ),
           IconButton(
             onPressed: enabled ? () => onAdjust(1) : null,
+            tooltip: context.l10n.increaseQuantity,
             constraints: buttonSize,
             padding: EdgeInsets.zero,
             icon: const Icon(Icons.add_rounded, size: 18),
@@ -469,7 +472,7 @@ class _BillLineRow extends StatelessWidget {
       '${item.quantityLabel} × ${rupees(item.sellingPriceSnapshot)}',
       ?badge,
     ].join(' · ');
-    const iconSize = BoxConstraints(minWidth: 40, minHeight: 40);
+    const iconSize = BoxConstraints(minWidth: 44, minHeight: 48);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,

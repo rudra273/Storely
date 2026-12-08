@@ -86,6 +86,9 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
                               _query = '';
                               _load();
                             },
+                            tooltip: MaterialLocalizations.of(
+                              context,
+                            ).clearButtonTooltip,
                             icon: const Icon(Icons.close_rounded),
                           ),
                   ),

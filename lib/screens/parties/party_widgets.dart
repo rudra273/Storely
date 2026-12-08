@@ -183,39 +183,69 @@ class _PartyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final party = summary.party;
     final tone = _balanceTone(context, summary.balance);
-    final muted = AppColors.inkMutedOf(context);
-    return ListTile(
+    final muted = AppColors.secondaryLabelOf(context);
+    final large = AppText.isLarge(context);
+    final balance = Column(
+      crossAxisAlignment: large
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          rupees(summary.balance.abs()),
+          style: AppText.headline.copyWith(
+            color: tone.color,
+            fontFeatures: AppText.tabular,
+          ),
+        ),
+        Text(tone.label, style: AppText.footnote.copyWith(color: muted)),
+      ],
+    );
+    // A plain row instead of ListTile so it grows with the text size; at
+    // 130 %+ the balance moves under the name.
+    return InkWell(
       key: ValueKey('party-row-${party.uuid}'),
       onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      leading: _PartyAvatar(party: party),
-      title: Text(
-        party.name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppText.subtitle.copyWith(color: AppColors.inkOf(context)),
-      ),
-      subtitle: Text(
-        [
-          PartyType.label(party.type),
-          ?party.category,
-          ?_displayPhone(party.phone),
-        ].join(' · '),
-        style: AppText.subheadline.copyWith(color: muted),
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            rupees(summary.balance.abs()),
-            style: AppText.headline.copyWith(
-              color: tone.color,
-              fontFeatures: AppText.tabular,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        child: Row(
+          children: [
+            _PartyAvatar(party: party),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    party.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.headline.copyWith(
+                      color: AppColors.labelOf(context),
+                    ),
+                  ),
+                  Text(
+                    [
+                      PartyType.label(party.type),
+                      ?party.category,
+                      ?_displayPhone(party.phone),
+                    ].join(' · '),
+                    style: AppText.subheadline.copyWith(color: muted),
+                  ),
+                  if (large) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    balance,
+                  ],
+                ],
+              ),
             ),
-          ),
-          Text(tone.label, style: AppText.caption.copyWith(color: muted)),
-        ],
+            if (!large) ...[const SizedBox(width: AppSpacing.md), balance],
+          ],
+        ),
       ),
     );
   }

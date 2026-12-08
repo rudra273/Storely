@@ -45,8 +45,10 @@ class _ProductSheetHeader extends StatelessWidget {
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.softBgOf(context),
                     foregroundColor: AppColors.inkOf(context),
-                    minimumSize: const Size(38, 38),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    minimumSize: const Size(
+                      AppSpacing.minTouch,
+                      AppSpacing.minTouch,
+                    ),
                   ),
                 ),
               ],

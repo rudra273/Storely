@@ -45,7 +45,7 @@ class _StoreHeader extends StatelessWidget {
               children: [
                 Text(
                   name.isEmpty ? l10n.storeNoShopName : name,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.title,
                 ),
@@ -69,7 +69,15 @@ class _StoreHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          if (onEdit != null)
+          // At large text sizes the label would crowd out the shop name;
+          // the chevron alone still says the card opens the profile.
+          if (onEdit != null && AppText.isLarge(context))
+            Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.tintOf(context),
+              semanticLabel: l10n.storeShopProfile,
+            )
+          else if (onEdit != null)
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -286,14 +294,12 @@ class _OptionRow extends StatelessWidget {
               onPressed: onEdit,
               icon: const Icon(Icons.edit_outlined, size: 18),
               tooltip: context.l10n.edit,
-              visualDensity: VisualDensity.compact,
             ),
             IconButton(
               onPressed: onDelete,
               icon: const Icon(Icons.delete_outline, size: 18),
               color: AppColors.dangerOf(context),
               tooltip: context.l10n.delete,
-              visualDensity: VisualDensity.compact,
             ),
           ],
         ),

@@ -1050,5 +1050,8 @@
       }
     }
   },
-  "hsnOffline": "No internet. Connect once to download the HSN list (about 0.5 MB); after that it works offline. You can also type the code yourself."
+  "hsnOffline": "No internet. Connect once to download the HSN list (about 0.5 MB); after that it works offline. You can also type the code yourself.",
+  "decreaseQuantity": "Decrease quantity",
+  "increaseQuantity": "Increase quantity",
+  "clearSearch": "Clear search"
 }

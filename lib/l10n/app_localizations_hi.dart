@@ -2278,4 +2278,13 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get hsnOffline =>
       'इंटरनेट नहीं है। HSN सूची (लगभग 0.5 MB) एक बार डाउनलोड करने के लिए इंटरनेट चालू करें; उसके बाद यह बिना इंटरनेट चलेगी। आप कोड खुद भी लिख सकते हैं।';
+
+  @override
+  String get decreaseQuantity => 'मात्रा घटाएँ';
+
+  @override
+  String get increaseQuantity => 'मात्रा बढ़ाएँ';
+
+  @override
+  String get clearSearch => 'खोज साफ़ करें';
 }

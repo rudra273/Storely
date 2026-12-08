@@ -105,6 +105,13 @@ class StorelyTheme {
       cardColor: surface,
       dividerColor: separator,
       textTheme: baseTextTheme,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: _ReducedMotionTransitions(
+            PredictiveBackPageTransitionsBuilder(),
+          ),
+        },
+      ),
       colorScheme: ColorScheme(
         brightness: brightness,
         primary: accent,
@@ -389,6 +396,32 @@ class StorelyTheme {
         ),
       ),
       iconTheme: IconThemeData(color: ink),
+    );
+  }
+}
+
+/// Uses [inner]'s page transition, or none at all when the phone asks to
+/// remove animations (Android "Remove animations", HIG Motion).
+class _ReducedMotionTransitions extends PageTransitionsBuilder {
+  final PageTransitionsBuilder inner;
+
+  const _ReducedMotionTransitions(this.inner);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return inner.buildTransitions(
+      route,
+      context,
+      animation,
+      secondaryAnimation,
+      child,
     );
   }
 }

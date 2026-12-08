@@ -70,6 +70,13 @@ class AppText {
     height: 13 / 11,
   );
 
+  /// True when the phone's text size is 130 % or more. Rows then stack
+  /// their trailing value under the title and drop optional labels
+  /// (docs/ui-redesign-plan.md section 4).
+  static bool isLarge(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(body.fontSize!) >=
+      body.fontSize! * 1.3;
+
   /// Money: tabular figures so amounts line up in columns.
   static const tabular = [FontFeature.tabularFigures()];
 

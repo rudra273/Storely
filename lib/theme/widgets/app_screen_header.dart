@@ -67,39 +67,46 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
               start: AppSpacing.lg,
               end: AppSpacing.xs,
             ),
-            child: IconTheme.merge(
-              data: IconThemeData(color: AppColors.labelOf(context)),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child:
-                        titleOverride ??
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildTitle(
-                              context,
-                              fontSize: _lerp(28, 20, collapsed),
-                            ),
-                            if (subtitle != null && expanded > 0.05)
-                              Opacity(
-                                opacity: expanded,
-                                child: Text(
-                                  subtitle!,
-                                  style: AppText.subheadline.copyWith(
-                                    color: AppColors.secondaryLabelOf(context),
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+            // Header extents are fixed, so its text grows at most 20 %
+            // (like iOS navigation bars); content below scales fully.
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.2,
+              child: IconTheme.merge(
+                data: IconThemeData(color: AppColors.labelOf(context)),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child:
+                          titleOverride ??
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildTitle(
+                                context,
+                                fontSize: _lerp(28, 20, collapsed),
                               ),
-                          ],
-                        ),
-                  ),
-                  ...?actions,
-                ],
+                              if (subtitle != null && expanded > 0.05)
+                                Opacity(
+                                  opacity: expanded,
+                                  child: Text(
+                                    subtitle!,
+                                    style: AppText.subheadline.copyWith(
+                                      color: AppColors.secondaryLabelOf(
+                                        context,
+                                      ),
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                            ],
+                          ),
+                    ),
+                    ...?actions,
+                  ],
+                ),
               ),
             ),
           ),

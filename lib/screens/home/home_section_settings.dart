@@ -46,7 +46,7 @@ class _SettingsSheet extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  visualDensity: VisualDensity.compact,
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   icon: Icon(
                     Icons.close_rounded,
                     size: 20,

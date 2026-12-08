@@ -2282,4 +2282,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hsnOffline =>
       'No internet. Connect once to download the HSN list (about 0.5 MB); after that it works offline. You can also type the code yourself.';
+
+  @override
+  String get decreaseQuantity => 'Decrease quantity';
+
+  @override
+  String get increaseQuantity => 'Increase quantity';
+
+  @override
+  String get clearSearch => 'Clear search';
 }

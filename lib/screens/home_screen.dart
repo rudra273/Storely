@@ -324,6 +324,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       SyncStatusIcon(color: AppColors.labelOf(context)),
                     IconButton(
                       onPressed: _toggleSearch,
+                      tooltip: _searchOpen
+                          ? context.l10n.clearSearch
+                          : context.l10n.search,
                       icon: Icon(
                         _searchOpen
                             ? Icons.close_rounded

@@ -615,6 +615,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(ctx),
+                      tooltip: MaterialLocalizations.of(ctx).closeButtonTooltip,
                       icon: const Icon(Icons.close_rounded),
                     ),
                   ],

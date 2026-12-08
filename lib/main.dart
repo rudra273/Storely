@@ -276,80 +276,85 @@ class _BottomNavBar extends StatelessWidget {
           top: BorderSide(color: AppColors.separatorOf(context), width: 0.5),
         ),
       ),
+      // Tab labels are the one text kept small (HIG): they grow at most 20 %
+      // so the five tabs always fit; screens scale fully.
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              TestKeys.tag(
-                TestKeys.navHome,
-                _NavItem(
-                  icon: Icons.home_outlined,
-                  activeIcon: Icons.home,
-                  label: context.l10n.navHome,
-                  isActive: currentIndex == 0,
-                  onTap: () => onTabTap(0),
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.2,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                TestKeys.tag(
+                  TestKeys.navHome,
+                  _NavItem(
+                    icon: Icons.home_outlined,
+                    activeIcon: Icons.home,
+                    label: context.l10n.navHome,
+                    isActive: currentIndex == 0,
+                    onTap: () => onTabTap(0),
+                  ),
+                  button: true,
                 ),
-                button: true,
-              ),
-              TestKeys.tag(
-                TestKeys.navProducts,
-                _NavItem(
-                  icon: Icons.inventory_2_outlined,
-                  activeIcon: Icons.inventory_2,
-                  label: context.l10n.navProducts,
-                  isActive: currentIndex == 1,
-                  onTap: () => onTabTap(1),
+                TestKeys.tag(
+                  TestKeys.navProducts,
+                  _NavItem(
+                    icon: Icons.inventory_2_outlined,
+                    activeIcon: Icons.inventory_2,
+                    label: context.l10n.navProducts,
+                    isActive: currentIndex == 1,
+                    onTap: () => onTabTap(1),
+                  ),
+                  button: true,
                 ),
-                button: true,
-              ),
-              TestKeys.tag(
-                TestKeys.navScan,
-                GestureDetector(
-                  onTap: onScanTap,
-                  child: Container(
-                    width: 52,
-                    height: 52,
-                    margin: const EdgeInsets.only(bottom: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.accentOf(context),
-                      shape: BoxShape.circle,
-                      boxShadow: AppShadows.soft,
-                    ),
-                    child: Icon(
-                      Icons.qr_code_scanner_rounded,
-                      color: AppColors.onAccentOf(context),
-                      size: 26,
+                TestKeys.tag(
+                  TestKeys.navScan,
+                  GestureDetector(
+                    onTap: onScanTap,
+                    child: Container(
+                      width: 52,
+                      height: 52,
+                      margin: const EdgeInsets.only(bottom: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.accentOf(context),
+                        shape: BoxShape.circle,
+                        boxShadow: AppShadows.soft,
+                      ),
+                      child: Icon(
+                        Icons.qr_code_scanner_rounded,
+                        color: AppColors.onAccentOf(context),
+                        size: 26,
+                      ),
                     ),
                   ),
+                  label: context.l10n.navScan,
+                  button: true,
                 ),
-                label: context.l10n.navScan,
-                button: true,
-              ),
-              TestKeys.tag(
-                TestKeys.navParties,
-                _NavItem(
-                  icon: Icons.people_outline_rounded,
-                  activeIcon: Icons.people_rounded,
-                  label: context.l10n.navParties,
-                  isActive: currentIndex == 2,
-                  onTap: () => onTabTap(2),
+                TestKeys.tag(
+                  TestKeys.navParties,
+                  _NavItem(
+                    icon: Icons.people_outline_rounded,
+                    activeIcon: Icons.people_rounded,
+                    label: context.l10n.navParties,
+                    isActive: currentIndex == 2,
+                    onTap: () => onTabTap(2),
+                  ),
+                  button: true,
                 ),
-                button: true,
-              ),
-              TestKeys.tag(
-                TestKeys.navStore,
-                _NavItem(
-                  icon: Icons.storefront_outlined,
-                  activeIcon: Icons.storefront,
-                  label: context.l10n.navStore,
-                  isActive: currentIndex == 3,
-                  onTap: () => onTabTap(3),
+                TestKeys.tag(
+                  TestKeys.navStore,
+                  _NavItem(
+                    icon: Icons.storefront_outlined,
+                    activeIcon: Icons.storefront,
+                    label: context.l10n.navStore,
+                    isActive: currentIndex == 3,
+                    onTap: () => onTabTap(3),
+                  ),
+                  button: true,
                 ),
-                button: true,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

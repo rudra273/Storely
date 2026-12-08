@@ -195,7 +195,9 @@ class _TemplateTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 150),
                 height: TemplateGallery._thumbHeight,
                 decoration: BoxDecoration(
                   borderRadius: AppRadius.smRadius,
