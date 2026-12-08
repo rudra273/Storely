@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../app_colors.dart';
+import '../app_radius.dart';
 import '../app_spacing.dart';
 import '../app_text.dart';
 
-/// Unified compact screen header, usable as:
-/// 1. A SliverPersistentHeader delegate (for scroll-collapsing headers)
-/// 2. A plain AppBar-style widget for simple screens
-///
-/// All main screens (Home, Products, Bills, Store) use this.
+/// Unified screen header usable as a pinned SliverPersistentHeader delegate.
+/// Matches [AppBarTheme] across all tabs: crisp white/charcoal surface, hairline
+/// bottom divider, and consistent title typography.
 class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
   final String title;
   final String? subtitle;
@@ -28,11 +27,10 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
   });
 
   @override
-  double get minExtent => topPadding + 52;
+  double get minExtent => topPadding + 56;
 
-  /// Large title (28) with room for the shop name under it.
   @override
-  double get maxExtent => topPadding + (subtitle != null ? 76 : 60);
+  double get maxExtent => topPadding + (subtitle != null ? 64 : 56);
 
   @override
   Widget build(
@@ -45,18 +43,15 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
     final expanded = 1.0 - collapsed;
     final dark = AppColors.isDark(context);
 
-    // Light header: dark status bar icons in light mode, light in dark mode.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.backgroundOf(context),
+          color: AppColors.surfaceOf(context),
           border: Border(
             bottom: BorderSide(
-              color: collapsed > 0.5 || overlapsContent
-                  ? AppColors.separatorOf(context)
-                  : Colors.transparent,
-              width: 0.5,
+              color: AppColors.separatorOf(context),
+              width: 0.75,
             ),
           ),
         ),
@@ -67,12 +62,10 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
               start: AppSpacing.lg,
               end: AppSpacing.xs,
             ),
-            // Header extents are fixed, so its text grows at most 20 %
-            // (like iOS navigation bars); content below scales fully.
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.2,
               child: IconTheme.merge(
-                data: IconThemeData(color: AppColors.labelOf(context)),
+                data: IconThemeData(color: AppColors.labelOf(context), size: 22),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -85,14 +78,14 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
                             children: [
                               _buildTitle(
                                 context,
-                                fontSize: _lerp(28, 20, collapsed),
+                                fontSize: _lerp(22, 20, collapsed),
                               ),
-                              if (subtitle != null && expanded > 0.05)
+                              if (subtitle != null && expanded > 0.1)
                                 Opacity(
                                   opacity: expanded,
                                   child: Text(
                                     subtitle!,
-                                    style: AppText.subheadline.copyWith(
+                                    style: AppText.footnote.copyWith(
                                       color: AppColors.secondaryLabelOf(
                                         context,
                                       ),
@@ -122,10 +115,10 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
       color: AppColors.labelOf(context),
       fontSize: fontSize,
       fontWeight: FontWeight.w700,
-      height: 1.2,
+      letterSpacing: -0.35,
+      height: 1.18,
     );
-    // Brand wordmark: "ly" in the logo's deep gold (decorative; the word is
-    // still read as "Storely").
+    // Brand wordmark: "ly" in the logo gold.
     if (title == 'Storely') {
       return Text.rich(
         TextSpan(
@@ -136,8 +129,8 @@ class AppScreenHeaderDelegate extends SliverPersistentHeaderDelegate {
               text: 'ly',
               style: TextStyle(
                 color: AppColors.isDark(context)
-                    ? AppColors.accentDark
-                    : AppColors.heroEnd,
+                    ? AppColors.brandGoldDark
+                    : AppColors.brandGoldDeep,
               ),
             ),
           ],
@@ -178,7 +171,7 @@ PreferredSizeWidget navyAppBar({
   );
 }
 
-/// A count shown next to a header's title (e.g. number of products).
+/// Compact count badge next to a tab title (e.g. Items 14, Parties 2).
 class HeaderCount extends StatelessWidget {
   final int count;
 
@@ -187,10 +180,11 @@ class HeaderCount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: AppColors.fillOf(context),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.softFillOf(context),
+        borderRadius: AppRadius.pillRadius,
+        border: Border.all(color: AppColors.cardBorderOf(context), width: 0.75),
       ),
       child: Text(
         '$count',

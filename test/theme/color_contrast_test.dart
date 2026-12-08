@@ -12,36 +12,58 @@ double contrast(Color a, Color b) {
 }
 
 void main() {
-  // Text pairs from docs/ui-redesign-plan.md section 3.4. Body text needs
-  // 4.5 : 1 (WCAG AA).
+  // Every primary and secondary text pair must meet WCAG AA (≥ 4.5 : 1).
   const textPairs = <String, (Color, Color)>{
-    'label on white': (AppColors.label, AppColors.background),
+    'label on light canvas': (AppColors.label, AppColors.background),
+    'label on white card': (AppColors.label, AppColors.surface),
     'label on dark surface': (AppColors.labelDark, AppColors.surfaceDarkBase),
-    'secondaryLabel on white': (AppColors.secondaryLabel, AppColors.background),
+    'secondaryLabel on light canvas': (
+      AppColors.secondaryLabel,
+      AppColors.background,
+    ),
+    'secondaryLabel on white card': (
+      AppColors.secondaryLabel,
+      AppColors.surface,
+    ),
     'secondaryLabel on dark surface': (
       AppColors.secondaryLabelDark,
       AppColors.surfaceDarkBase,
     ),
-    'ink on gold accent': (AppColors.onAccent, AppColors.accent),
-    'black on dark accent': (AppColors.onAccentDark, AppColors.accentDark),
-    'ink on cream': (AppColors.onAccentSoft, AppColors.accentSoft),
-    'dark onAccentSoft on dark accentSoft': (
+    'onAccent on light slate accent': (AppColors.onAccent, AppColors.accent),
+    'onAccentDark on dark accent': (
+      AppColors.onAccentDark,
+      AppColors.accentDark,
+    ),
+    'onAccentSoft on light accentSoft': (
+      AppColors.onAccentSoft,
+      AppColors.accentSoft,
+    ),
+    'onAccentSoftDark on dark accentSoft': (
       AppColors.onAccentSoftDark,
       AppColors.accentSoftDark,
     ),
-    'terracotta tint on white': (AppColors.tint, AppColors.background),
-    'terracotta tint on cream tile': (AppColors.tint, AppColors.accentSoft),
-    'dark tint on dark surface': (
-      AppColors.tintDark,
-      AppColors.surfaceDarkBase,
+    'onBrandGold on brandGold': (AppColors.onBrandGold, AppColors.brandGold),
+    'onBrandGoldSoft on brandGoldSoft': (
+      AppColors.onBrandGoldSoft,
+      AppColors.brandGoldSoft,
     ),
-    'dark tint on dark tile': (
-      AppColors.tintDark,
-      AppColors.surfaceElevatedDark,
+    'onBrandGoldSoftDark on brandGoldSoftDark': (
+      AppColors.onBrandGoldSoftDark,
+      AppColors.brandGoldSoftDark,
     ),
-    'success on white': (AppColors.successLight, AppColors.background),
-    'danger on white': (AppColors.dangerLight, AppColors.background),
-    'warning on white': (AppColors.warningLight, AppColors.background),
+    'neutral icon glyph on icon surface (light)': (
+      AppColors.iconGlyph,
+      AppColors.iconSurface,
+    ),
+    'neutral icon glyph on icon surface (dark)': (
+      AppColors.iconGlyphDark,
+      AppColors.iconSurfaceDark,
+    ),
+    'tint on light canvas': (AppColors.tint, AppColors.background),
+    'tint on dark surface': (AppColors.tintDark, AppColors.surfaceDarkBase),
+    'success on light canvas': (AppColors.successLight, AppColors.background),
+    'danger on light canvas': (AppColors.dangerLight, AppColors.background),
+    'warning on light canvas': (AppColors.warningLight, AppColors.background),
     'success on dark': (AppColors.successDark, AppColors.surfaceDarkBase),
     'danger on dark': (AppColors.dangerDark, AppColors.surfaceDarkBase),
     'warning on dark': (AppColors.warningDark, AppColors.surfaceDarkBase),

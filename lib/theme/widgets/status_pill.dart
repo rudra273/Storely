@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../app_colors.dart';
-import '../app_radius.dart';
 import '../app_text.dart';
 
 enum PillVariant { low, out, paid, unpaid, success, warning, info, neutral }
@@ -32,8 +31,11 @@ class StatusPill extends StatelessWidget {
       _ => null,
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: bg, borderRadius: AppRadius.smRadius),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -41,27 +43,33 @@ class StatusPill extends StatelessWidget {
             Icon(icon, size: 12, color: fg),
             const SizedBox(width: 3),
           ],
-          Text(label, style: AppText.caption2.copyWith(color: fg)),
+          Text(
+            label,
+            style: AppText.caption2.copyWith(
+              color: fg,
+              fontFeatures: AppText.tabular,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  /// Status colour as text, the same colour at 12 % (light) / 20 % (dark)
-  /// behind it. Status never relies on colour alone: there is always a word
-  /// and, for problems, an icon.
+  /// Semantic text over a soft semantic wash (10 % light / 18 % dark).
+  /// Status never relies on colour alone: every status includes a word and
+  /// problem states also include an icon.
   (Color bg, Color fg) _colorsFor(BuildContext context) {
-    final alpha = AppColors.isDark(context) ? 0.2 : 0.12;
+    final alpha = AppColors.isDark(context) ? 0.18 : 0.10;
     final fg = switch (variant) {
       PillVariant.out || PillVariant.unpaid => AppColors.dangerOf(context),
       PillVariant.paid || PillVariant.success => AppColors.successOf(context),
       PillVariant.low || PillVariant.warning => AppColors.warningOf(context),
-      PillVariant.info => AppColors.tintOf(context),
+      PillVariant.info => AppColors.onAccentSoftOf(context),
       PillVariant.neutral => AppColors.secondaryLabelOf(context),
     };
     final bg = switch (variant) {
       PillVariant.info => AppColors.accentSoftOf(context),
-      PillVariant.neutral => AppColors.fillOf(context),
+      PillVariant.neutral => AppColors.softFillOf(context),
       _ => fg.withValues(alpha: alpha),
     };
     return (bg, fg);

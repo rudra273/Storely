@@ -7,14 +7,13 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Sentence case at footnote size, inset to line up with the card text.
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg),
+      padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
       child: Semantics(
         header: true,
         child: Text(
           title,
-          style: AppText.footnote.copyWith(
+          style: AppText.label.copyWith(
             color: AppColors.secondaryLabelOf(context),
           ),
         ),

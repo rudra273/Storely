@@ -73,30 +73,57 @@ class _ItemPickerView extends StatelessWidget {
           onPressed: onBack,
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: TextField(
-          key: const ValueKey('checkout-product-search'),
-          controller: searchCtrl,
-          autofocus: !scanOpen,
-          onSubmitted: onSubmit,
-          textInputAction: TextInputAction.search,
-          style: AppText.body.copyWith(color: AppColors.labelOf(context)),
-          decoration: InputDecoration(
-            hintText: l10n.searchBillItemHint,
-            prefixIcon: const Icon(Icons.search_rounded),
-            filled: true,
-            fillColor: AppColors.softFillOf(context),
-            isDense: true,
-            border: OutlineInputBorder(
-              borderRadius: AppRadius.mdRadius,
-              borderSide: BorderSide.none,
+        title: SizedBox(
+          height: 40,
+          child: TextField(
+            key: const ValueKey('checkout-product-search'),
+            controller: searchCtrl,
+            autofocus: !scanOpen,
+            onSubmitted: onSubmit,
+            textInputAction: TextInputAction.search,
+            textAlignVertical: TextAlignVertical.center,
+            style: AppText.body.copyWith(color: AppColors.labelOf(context)),
+            decoration: InputDecoration(
+              hintText: l10n.searchBillItemHint,
+              hintStyle: AppText.body.copyWith(
+                color: AppColors.secondaryLabelOf(context),
+              ),
+              prefixIcon: const Icon(Icons.search_rounded, size: 19),
+              prefixIconConstraints: const BoxConstraints(
+                minWidth: 36,
+                minHeight: 36,
+              ),
+              filled: true,
+              fillColor: AppColors.fillOf(context),
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: 8,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: AppRadius.mdRadius,
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: AppRadius.mdRadius,
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: AppRadius.mdRadius,
+                borderSide: BorderSide(
+                  color: AppColors.cardBorderOf(context),
+                  width: 1,
+                ),
+              ),
+              suffixIcon: query.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: l10n.clear,
+                      onPressed: searchCtrl.clear,
+                      padding: EdgeInsets.zero,
+                      icon: const Icon(Icons.close_rounded, size: 18),
+                    ),
             ),
-            suffixIcon: query.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: l10n.clear,
-                    onPressed: searchCtrl.clear,
-                    icon: const Icon(Icons.close_rounded),
-                  ),
           ),
         ),
         actions: [
@@ -162,9 +189,10 @@ class _ItemPickerView extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: AppSpacing.lg),
                     itemCount: products.length,
                     separatorBuilder: (_, _) => Divider(
-                      height: 1,
-                      indent: 72,
-                      color: AppColors.cardBorderOf(context),
+                      height: 0.75,
+                      thickness: 0.75,
+                      indent: AppSpacing.lg,
+                      color: AppColors.separatorOf(context),
                     ),
                     itemBuilder: (_, index) {
                       final product = products[index];
@@ -225,14 +253,14 @@ class _PickerProductRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final line = item;
-    final name = product.name.trim();
+    final muted = AppColors.secondaryLabelOf(context);
     final outOfStock =
         product.trackStock && product.quantity <= stockQuantityEpsilon;
     final stockColor = outOfStock
         ? AppColors.dangerOf(context)
         : lowStock
         ? AppColors.warningOf(context)
-        : AppColors.secondaryLabelOf(context);
+        : muted;
     return InkWell(
       onTap: !enabled
           ? null
@@ -242,20 +270,10 @@ class _PickerProductRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
-          vertical: AppSpacing.sm,
+          vertical: 11,
         ),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 20,
-              backgroundColor: AppColors.softFillOf(context),
-              foregroundColor: AppColors.secondaryLabelOf(context),
-              child: Text(
-                name.isEmpty ? '?' : name.characters.first.toUpperCase(),
-                style: AppText.subtitle,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,37 +283,56 @@ class _PickerProductRow extends StatelessWidget {
                     product.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.subtitle,
+                    style: AppText.headline.copyWith(
+                      color: AppColors.labelOf(context),
+                    ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 3),
                   Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(text: product.priceLabel),
+                        TextSpan(
+                          text: product.priceLabel,
+                          style: AppText.subheadline.copyWith(
+                            color: AppColors.labelOf(context),
+                            fontWeight: FontWeight.w500,
+                            fontFeatures: AppText.tabular,
+                          ),
+                        ),
                         if (product.trackStock)
                           TextSpan(
                             text:
                                 ' · ${context.l10n.billPickerStock(product.quantityLabel)}',
-                            style: TextStyle(color: stockColor),
+                            style: AppText.footnote.copyWith(color: stockColor),
                           ),
                       ],
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.caption,
                   ),
                 ],
               ),
             ),
+            const SizedBox(width: AppSpacing.md),
             if (line == null)
               OutlinedButton(
                 key: ValueKey('checkout-product-add-${product.id}'),
                 onPressed: enabled ? onAdd : null,
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.accentSoftOf(context),
-                  foregroundColor: AppColors.onAccentSoftOf(context),
-                  side: BorderSide.none,
-                  minimumSize: const Size(72, AppSpacing.minTouch),
+                  backgroundColor: AppColors.surfaceOf(context),
+                  foregroundColor: AppColors.labelOf(context),
+                  side: BorderSide(color: AppColors.cardBorderOf(context)),
+                  minimumSize: const Size(68, 38),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppRadius.smRadius,
+                  ),
+                  textStyle: AppText.subheadline.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 child: Text(context.l10n.addBillItem),
               )
@@ -511,7 +548,9 @@ class _BillLineRow extends StatelessWidget {
                   detail,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.caption,
+                  style: AppText.footnote.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
+                  ),
                 ),
               ),
               _CompactStepper(
@@ -564,8 +603,11 @@ class _BillSearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Material(
-      color: AppColors.softFillOf(context),
-      borderRadius: AppRadius.mdRadius,
+      color: AppColors.surfaceOf(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.mdRadius,
+        side: BorderSide(color: AppColors.cardBorderOf(context)),
+      ),
       child: InkWell(
         key: const ValueKey('checkout-add-items'),
         borderRadius: AppRadius.mdRadius,
@@ -576,6 +618,7 @@ class _BillSearchField extends StatelessWidget {
             children: [
               Icon(
                 Icons.search_rounded,
+                size: 20,
                 color: AppColors.secondaryLabelOf(context),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -589,11 +632,20 @@ class _BillSearchField extends StatelessWidget {
                   ),
                 ),
               ),
+              Container(
+                width: 1,
+                height: 22,
+                color: AppColors.separatorOf(context),
+              ),
               IconButton(
                 key: const ValueKey('checkout-open-scan'),
                 tooltip: l10n.scanBarcode,
                 onPressed: onScan,
-                icon: const Icon(Icons.qr_code_scanner_rounded),
+                icon: Icon(
+                  Icons.qr_code_scanner_rounded,
+                  size: 20,
+                  color: AppColors.labelOf(context),
+                ),
               ),
             ],
           ),
@@ -620,17 +672,19 @@ class _AmountBar extends StatelessWidget {
     final l10n = context.l10n;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surfaceOf(context),
-        border: Border(top: BorderSide(color: AppColors.cardBorderOf(context))),
+        color: AppColors.surfaceElevatedOf(context),
+        border: Border(
+          top: BorderSide(color: AppColors.separatorOf(context), width: 0.75),
+        ),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
-            AppSpacing.sm,
+            10,
             AppSpacing.lg,
-            AppSpacing.sm,
+            10,
           ),
           child: Row(
             children: [
@@ -648,15 +702,18 @@ class _AmountBar extends StatelessWidget {
                     ),
                   ],
                   onSubmitted: (_) => onBill(),
-                  style: AppText.subtitle,
+                  style: AppText.headline.copyWith(
+                    color: AppColors.labelOf(context),
+                    fontFeatures: AppText.tabular,
+                  ),
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: l10n.total,
+                    hintText: l10n.total,
                     prefixText: '₹ ',
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              const SizedBox(width: 10),
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: controller,
                 builder: (context, value, _) => TestKeys.tag(
@@ -666,6 +723,9 @@ class _AmountBar extends StatelessWidget {
                     onPressed: (double.tryParse(value.text) ?? 0) > 0
                         ? onBill
                         : null,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(84, 46),
+                    ),
                     child: Text(billLabel),
                   ),
                   button: true,

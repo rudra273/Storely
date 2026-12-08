@@ -135,7 +135,7 @@ class _StoreScreenState extends State<StoreScreen> {
                 )
                 .toList();
       if (rows.isEmpty) continue;
-      if (result.isNotEmpty) result.add(const SizedBox(height: AppSpacing.xl));
+      if (result.isNotEmpty) result.add(const SizedBox(height: AppSpacing.lg));
       if (group.title != null) {
         result
           ..add(_SectionLabel(title: group.title!))
@@ -871,7 +871,7 @@ class _StoreScreenState extends State<StoreScreen> {
                   AppSpacing.lg,
                   AppSpacing.md,
                   AppSpacing.lg,
-                  112,
+                  AppSpacing.xxl,
                 ),
                 children: [
                   TextField(
@@ -879,21 +879,49 @@ class _StoreScreenState extends State<StoreScreen> {
                     controller: _settingsSearch,
                     maxLength: 60,
                     textInputAction: TextInputAction.search,
+                    style: AppText.body.copyWith(
+                      color: AppColors.labelOf(context),
+                    ),
                     decoration: InputDecoration(
-                      labelText: l10n.storeSearch,
-                      hintText: l10n.storeSearchHint,
+                      hintText: l10n.storeSearch,
                       counterText: '',
-                      prefixIcon: const Icon(Icons.search_rounded),
+                      isDense: true,
+                      filled: true,
+                      fillColor: AppColors.surfaceOf(context),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: 11,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: AppRadius.mdRadius,
+                        borderSide: BorderSide(
+                          color: AppColors.cardBorderOf(context),
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: AppRadius.mdRadius,
+                        borderSide: BorderSide(
+                          color: AppColors.cardBorderOf(context),
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: AppRadius.mdRadius,
+                        borderSide: BorderSide(
+                          color: AppColors.accentOf(context),
+                          width: 1.5,
+                        ),
+                      ),
+                      prefixIcon: const Icon(Icons.search_rounded, size: 20),
                       suffixIcon: _settingsQuery.isEmpty
                           ? null
                           : IconButton(
                               tooltip: l10n.storeClearSearch,
                               onPressed: _settingsSearch.clear,
-                              icon: const Icon(Icons.close_rounded),
+                              icon: const Icon(Icons.close_rounded, size: 18),
                             ),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.md),
                   ..._layoutGroups(_settingsGroups()),
                 ],
               ),

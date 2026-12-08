@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// Radii: sm 8 (pills, small tiles), md 12 (inputs, buttons),
-/// lg 16 (cards, grouped lists), xl 24 (sheets).
+/// Crisp modern radii: sm 8 (chips, icon tiles, pills), md 10 (inputs,
+/// buttons, segmented tracks), lg 14 (cards, grouped lists), xl 20 (sheets).
 class AppRadius {
   static const double sm = 8;
-  static const double md = 12;
-  static const double lg = 16;
-  static const double xl = 24;
+  static const double md = 10;
+  static const double lg = 14;
+  static const double xl = 20;
   static const double pill = 999;
 
   static final smRadius = BorderRadius.circular(sm);

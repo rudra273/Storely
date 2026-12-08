@@ -22,7 +22,7 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = AppColors.tintOf(context);
+    final linkColor = AppColors.secondaryLabelOf(context);
     return Row(
       children: [
         Expanded(
@@ -30,7 +30,9 @@ class SectionHeader extends StatelessWidget {
             header: true,
             child: Text(
               title,
-              style: AppText.title3.copyWith(color: AppColors.labelOf(context)),
+              style: AppText.headline.copyWith(
+                color: AppColors.labelOf(context),
+              ),
             ),
           ),
         ),
@@ -38,8 +40,9 @@ class SectionHeader extends StatelessWidget {
           TextButton(
             onPressed: onAction,
             style: TextButton.styleFrom(
-              foregroundColor: tint,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              foregroundColor: linkColor,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              tapTargetSize: MaterialTapTargetSize.padded,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -47,11 +50,16 @@ class SectionHeader extends StatelessWidget {
                 Text(
                   _plainLabel(actionLabel!),
                   style: AppText.subheadline.copyWith(
-                    color: tint,
+                    color: linkColor,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, size: 20, color: tint),
+                const SizedBox(width: 2),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: AppColors.tertiaryLabelOf(context),
+                ),
               ],
             ),
           ),
@@ -59,8 +67,9 @@ class SectionHeader extends StatelessWidget {
           IconButton(
             onPressed: onMenu,
             tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+            visualDensity: VisualDensity.compact,
             icon: Icon(
-              Icons.more_vert_rounded,
+              Icons.more_horiz_rounded,
               size: 20,
               color: AppColors.secondaryLabelOf(context),
             ),

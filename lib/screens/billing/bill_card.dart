@@ -52,14 +52,21 @@ class _BillRowContent extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Text(time, style: AppText.caption),
+                    Text(
+                      time,
+                      style: AppText.footnote.copyWith(
+                        color: AppColors.secondaryLabelOf(context),
+                      ),
+                    ),
                   ],
                 ),
                 if (!_isWalkIn(bill.customerName)) ...[
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: 2),
                   Text(
                     bill.customerName,
-                    style: AppText.caption,
+                    style: AppText.subheadline.copyWith(
+                      color: AppColors.secondaryLabelOf(context),
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

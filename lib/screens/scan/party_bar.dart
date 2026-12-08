@@ -24,7 +24,7 @@ class _PartyBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
-        AppSpacing.sm,
+        AppSpacing.xs,
         AppSpacing.lg,
         0,
       ),
@@ -33,7 +33,7 @@ class _PartyBar extends StatelessWidget {
         onTap: onTap,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          vertical: 10,
         ),
         child: Row(
           children: [
@@ -50,21 +50,24 @@ class _PartyBar extends StatelessWidget {
                 children: [
                   Text(
                     context.l10n.searchOrAddParty,
-                    style: AppText.caption.copyWith(
+                    style: AppText.footnote.copyWith(
                       color: AppColors.secondaryLabelOf(context),
                     ),
                   ),
+                  const SizedBox(height: 1),
                   Text(
                     isWalkIn ? context.l10n.walkInCash : name.trim(),
                     key: const ValueKey('bill-party-name'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.body.copyWith(fontWeight: FontWeight.w700),
+                    style: AppText.headline.copyWith(
+                      color: AppColors.labelOf(context),
+                    ),
                   ),
                   if (!isWalkIn && hasPhone)
                     Text(
                       phone.trim(),
-                      style: AppText.caption.copyWith(
+                      style: AppText.footnote.copyWith(
                         color: AppColors.secondaryLabelOf(context),
                       ),
                     ),
@@ -73,7 +76,8 @@ class _PartyBar extends StatelessWidget {
             ),
             Icon(
               Icons.chevron_right_rounded,
-              color: AppColors.secondaryLabelOf(context),
+              size: 18,
+              color: AppColors.tertiaryLabelOf(context),
             ),
           ],
         ),

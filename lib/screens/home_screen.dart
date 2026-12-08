@@ -402,7 +402,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               selected: period,
                               onSelected: _setPeriod,
                             ),
-                            const SizedBox(height: AppSpacing.sm),
+                            const SizedBox(height: AppSpacing.md),
                             _SalesHero(
                               period: period,
                               financials: _loadedPeriod == period
@@ -423,7 +423,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               onNeedsAttention: _openNeedsAttention,
                               onUnpaid: _openUnpaidBills,
                             ),
-                            const SizedBox(height: AppSpacing.xxl),
+                            const SizedBox(height: AppSpacing.xl),
                             _QuickActionsSection(
                               onAddProduct: showItemSetup
                                   ? null
@@ -433,14 +433,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               onExpenses: _openExpenses,
                             ),
                             if (!HomeSectionPrefs.instance.unpaidHidden) ...[
-                              const SizedBox(height: AppSpacing.xxl),
+                              const SizedBox(height: AppSpacing.xl),
                               SectionHeader(
                                 title: context.l10n.unpaidBills,
                                 actionLabel: context.l10n.viewAll,
                                 onAction: _openUnpaidBills,
                                 onMenu: () => showUnpaidBillsSettings(context),
                               ),
-                              const SizedBox(height: AppSpacing.md),
+                              const SizedBox(height: AppSpacing.sm),
                               _UnpaidBillsSection(
                                 bills: _unpaidBills,
                                 onTap: (bill) async {
@@ -451,7 +451,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 },
                               ),
                             ] else ...[
-                              const SizedBox(height: AppSpacing.xxl),
+                              const SizedBox(height: AppSpacing.xl),
                               _HiddenSectionStrip(
                                 title: context.l10n.unpaidBills,
                                 onShow: () => HomeSectionPrefs.instance
@@ -459,27 +459,27 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ],
                             if (!HomeSectionPrefs.instance.attentionHidden) ...[
-                              const SizedBox(height: AppSpacing.xxl),
+                              const SizedBox(height: AppSpacing.xl),
                               SectionHeader(
                                 title: context.l10n.needsAttention,
                                 actionLabel: context.l10n.viewAll,
                                 onAction: () => widget.onNavigate(1),
                                 onMenu: _editLowStockThreshold,
                               ),
-                              const SizedBox(height: AppSpacing.md),
+                              const SizedBox(height: AppSpacing.sm),
                               _NeedsAttentionSection(
                                 products: _lowStockProducts,
                                 onUpdate: _loadData,
                               ),
                             ] else ...[
-                              const SizedBox(height: AppSpacing.xxl),
+                              const SizedBox(height: AppSpacing.xl),
                               _HiddenSectionStrip(
                                 title: context.l10n.needsAttention,
                                 onShow: () => HomeSectionPrefs.instance
                                     .setAttentionHidden(false),
                               ),
                             ],
-                            const SizedBox(height: 80),
+                            const SizedBox(height: AppSpacing.xxl),
                           ],
                   ),
                 ),
@@ -889,11 +889,16 @@ class _FirstItemGuide extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Get your shop ready', style: AppText.subtitle),
-        const SizedBox(height: AppSpacing.sm),
+        Text(
+          'Get your shop ready',
+          style: AppText.headline.copyWith(color: AppColors.labelOf(context)),
+        ),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           'Start with a name, selling price and opening stock. You can bill offline.',
-          style: AppText.caption,
+          style: AppText.subheadline.copyWith(
+            color: AppColors.secondaryLabelOf(context),
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         TestKeys.tag(
@@ -902,7 +907,7 @@ class _FirstItemGuide extends StatelessWidget {
           FilledButton.icon(
             key: const ValueKey('onboarding-add-product'),
             onPressed: onAddProduct,
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(Icons.add_rounded, size: 18),
             label: const Text('Add your first item'),
           ),
         ),
@@ -931,7 +936,7 @@ class _UnpaidBillsSection extends StatelessWidget {
           .map(
             (bill) => CompactListRow(
               onTap: () => onTap(bill),
-              leading: const AppIconTile(icon: Icons.pending_actions_outlined),
+              leading: const AppIconTile(icon: Icons.receipt_long_outlined),
               title: bill.customerName.isEmpty
                   ? context.l10n.walkIn
                   : bill.customerName,
@@ -949,6 +954,7 @@ class _UnpaidBillsSection extends StatelessWidget {
                       fontFeatures: AppText.tabular,
                     ),
                   ),
+                  const SizedBox(height: 3),
                   bill.paymentStatus == Bill.statusPartial
                       ? StatusPill(
                           label: context.l10n.partial,
@@ -969,7 +975,7 @@ class _UnpaidBillsSection extends StatelessWidget {
 
 // ── Needs Attention Section ──────────────────────────────────────────────────
 
-class _NeedsAttentionSection extends StatefulWidget {
+class _NeedsAttentionSection extends StatelessWidget {
   final List<Product> products;
   final VoidCallback onUpdate;
 
@@ -979,53 +985,21 @@ class _NeedsAttentionSection extends StatefulWidget {
   });
 
   @override
-  State<_NeedsAttentionSection> createState() => _NeedsAttentionSectionState();
-}
-
-class _NeedsAttentionSectionState extends State<_NeedsAttentionSection> {
-  String _query = '';
-
-  @override
   Widget build(BuildContext context) {
-    if (widget.products.isEmpty) {
+    if (products.isEmpty) {
       return _EmptyState(
         icon: Icons.inventory_2_outlined,
         message: context.l10n.allStockedUp,
       );
     }
 
-    final filtered = _query.isEmpty
-        ? widget.products
-        : widget.products
-              .where((p) => p.name.toLowerCase().contains(_query))
-              .toList();
-
-    return Column(
-      children: [
-        TextField(
-          onChanged: (v) => setState(() => _query = v.toLowerCase()),
-          decoration: InputDecoration(
-            hintText: context.l10n.searchItems,
-            prefixIcon: const Icon(Icons.search, size: 20),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        if (filtered.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(AppSpacing.lg),
-            child: Text(
-              'No items match your search',
-              style: AppText.caption,
-              textAlign: TextAlign.center,
-            ),
-          )
-        else
-          CompactListCard(
-            rows: filtered
-                .map((p) => _LowStockRow(product: p, onUpdate: widget.onUpdate))
-                .toList(),
-          ),
-      ],
+    // Leading widget is an 8 dp StatusDot (plus 16 dp padding + 12 dp gap),
+    // so the inset separator aligns cleanly with the item name.
+    return CompactListCard(
+      separatorIndent: AppSpacing.lg + 8 + AppSpacing.md,
+      rows: products
+          .map((p) => _LowStockRow(product: p, onUpdate: onUpdate))
+          .toList(),
     );
   }
 }

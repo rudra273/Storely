@@ -37,35 +37,43 @@ class AppEmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 72,
-              height: 72,
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
-                color: AppColors.accentSoftOf(context),
+                color: AppColors.surfaceOf(context),
                 borderRadius: AppRadius.lgRadius,
+                border: Border.all(color: AppColors.cardBorderOf(context)),
               ),
-              child: Icon(icon, size: 36, color: AppColors.tintOf(context)),
+              child: Icon(
+                icon,
+                size: 26,
+                color: AppColors.secondaryLabelOf(context),
+              ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md + 2),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: AppText.title.copyWith(color: AppColors.labelOf(context)),
+              style: AppText.title3.copyWith(color: AppColors.labelOf(context)),
             ),
             if (message != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                message!,
-                textAlign: TextAlign.center,
-                style: AppText.subheadline.copyWith(
-                  color: AppColors.secondaryLabelOf(context),
+              const SizedBox(height: AppSpacing.xs + 2),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 280),
+                child: Text(
+                  message!,
+                  textAlign: TextAlign.center,
+                  style: AppText.subheadline.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
+                  ),
                 ),
               ),
             ],
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.lg),
               FilledButton.icon(
                 onPressed: onAction,
-                icon: Icon(actionIcon ?? Icons.add_rounded),
+                icon: Icon(actionIcon ?? Icons.add_rounded, size: 18),
                 label: Text(actionLabel!),
               ),
             ],
@@ -102,14 +110,14 @@ class AppErrorState extends StatelessWidget {
           children: [
             Icon(
               Icons.error_outline_rounded,
-              size: 48,
+              size: 40,
               color: AppColors.dangerOf(context),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
               title ?? l10n.genericLoadFailed,
               textAlign: TextAlign.center,
-              style: AppText.subtitle.copyWith(
+              style: AppText.headline.copyWith(
                 color: AppColors.labelOf(context),
               ),
             ),
@@ -117,7 +125,7 @@ class AppErrorState extends StatelessWidget {
             Text(
               l10n.tryAgainMessage,
               textAlign: TextAlign.center,
-              style: AppText.caption.copyWith(
+              style: AppText.subheadline.copyWith(
                 color: AppColors.secondaryLabelOf(context),
               ),
             ),
@@ -125,7 +133,7 @@ class AppErrorState extends StatelessWidget {
               const SizedBox(height: AppSpacing.lg),
               FilledButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded),
+                icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: Text(l10n.retry),
               ),
             ],
@@ -153,17 +161,16 @@ class AppErrorState extends StatelessWidget {
   }
 }
 
-/// Grey placeholder rows shown while a list loads (cheaper and calmer than
-/// a spinner in the middle of the screen).
+/// Subtle placeholder rows shown while a list loads.
 class AppSkeletonList extends StatelessWidget {
   final int rows;
   final double rowHeight;
 
-  const AppSkeletonList({super.key, this.rows = 6, this.rowHeight = 72});
+  const AppSkeletonList({super.key, this.rows = 6, this.rowHeight = 68});
 
   @override
   Widget build(BuildContext context) {
-    final color = AppColors.cardBorderOf(context);
+    final color = AppColors.fillOf(context);
     return ListView.separated(
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -174,7 +181,7 @@ class AppSkeletonList extends StatelessWidget {
         child: Container(
           height: rowHeight,
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.6),
+            color: color,
             borderRadius: AppRadius.mdRadius,
           ),
         ),

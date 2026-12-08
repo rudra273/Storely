@@ -1881,7 +1881,12 @@ class _ScanScreenState extends State<ScanScreen> {
     final l10n = context.l10n;
     final date = _billDate;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.sm, 0),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.sm,
+        0,
+      ),
       child: Row(
         children: [
           Expanded(
@@ -1896,8 +1901,9 @@ class _ScanScreenState extends State<ScanScreen> {
                   ).format(date),
               ].join(' · '),
               key: const ValueKey('checkout-invoice-preview'),
-              style: AppText.caption.copyWith(
+              style: AppText.footnote.copyWith(
                 color: AppColors.secondaryLabelOf(context),
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -1905,7 +1911,10 @@ class _ScanScreenState extends State<ScanScreen> {
             TextButton(
               key: const ValueKey('checkout-invoice-date-edit'),
               onPressed: _editBillDate,
-              style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.labelOf(context),
+                visualDensity: VisualDensity.compact,
+              ),
               child: Text(l10n.billEdit),
             ),
         ],
@@ -1983,18 +1992,9 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   Widget _buildBillPage() {
-    final isDark = AppColors.isDark(context);
     return Scaffold(
       backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
-        backgroundColor: AppColors.surfaceOf(context),
-        foregroundColor: AppColors.labelOf(context),
-        systemOverlayStyle: isDark
-            ? SystemUiOverlayStyle.light
-            : SystemUiOverlayStyle.dark,
-        titleTextStyle: AppText.title.copyWith(
-          color: AppColors.labelOf(context),
-        ),
         title: Text(
           _effectiveDuplicateFromBill != null
               ? context.l10n.duplicateBill
@@ -2075,32 +2075,24 @@ class _ScanScreenState extends State<ScanScreen> {
       ),
       body: Column(
         children: [
-          Material(
-            color: AppColors.surfaceOf(context),
-            child: Column(
-              children: [
-                _buildInvoiceSummary(),
-                _PartyBar(
-                  name: _partyFields['name']?.toString() ?? '',
-                  phone: _partyFields['phone']?.toString() ?? '',
-                  onTap: _pickParty,
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                  ),
-                  child: _BillSearchField(
-                    onSearch: () => _openPicker(scan: false),
-                    onScan: () => _openPicker(scan: true),
-                  ),
-                ),
-              ],
+          _buildInvoiceSummary(),
+          _PartyBar(
+            name: _partyFields['name']?.toString() ?? '',
+            phone: _partyFields['phone']?.toString() ?? '',
+            onTap: _pickParty,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              10,
+              AppSpacing.lg,
+              AppSpacing.md,
+            ),
+            child: _BillSearchField(
+              onSearch: () => _openPicker(scan: false),
+              onScan: () => _openPicker(scan: true),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
           Expanded(child: _buildBillItemsPanel()),
         ],
       ),
@@ -2352,16 +2344,25 @@ class _ScanScreenState extends State<ScanScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.shopping_basket_outlined,
-                size: 40,
-                color: AppColors.secondaryLabelOf(context),
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceOf(context),
+                  borderRadius: AppRadius.lgRadius,
+                  border: Border.all(color: AppColors.cardBorderOf(context)),
+                ),
+                child: Icon(
+                  Icons.shopping_basket_outlined,
+                  size: 24,
+                  color: AppColors.secondaryLabelOf(context),
+                ),
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 l10n.noItemsYet,
-                style: AppText.body.copyWith(
-                  color: AppColors.secondaryLabelOf(context),
+                style: AppText.headline.copyWith(
+                  color: AppColors.labelOf(context),
                 ),
               ),
             ],

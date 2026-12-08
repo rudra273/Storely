@@ -4,8 +4,8 @@ import '../app_radius.dart';
 import '../app_spacing.dart';
 import '../app_text.dart';
 
-/// One list row for the whole app (docs/ui-redesign-plan.md section 6.4):
-/// optional icon tile, title, subtitle, trailing value. At least 48 dp tall.
+/// Standard list row for Storely: optional leading icon/dot, crisp 15 sp title,
+/// muted 13 sp subtitle, and trailing widget. Minimum 48 dp touch target.
 class CompactListRow extends StatelessWidget {
   final Widget? leading;
   final String title;
@@ -33,7 +33,7 @@ class CompactListRow extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              vertical: 11,
             ),
             child: Row(
               children: [
@@ -69,7 +69,7 @@ class CompactListRow extends StatelessWidget {
                   ),
                 ),
                 if (trailing != null) ...[
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: AppSpacing.sm),
                   trailing!,
                 ],
               ],
@@ -81,17 +81,17 @@ class CompactListRow extends StatelessWidget {
   }
 }
 
-/// Name used by the redesign plan; same widget as [CompactListRow].
+/// Alias matching the design system naming.
 typedef AppListRow = CompactListRow;
 
-/// Groups rows in a white card with inset hairline separators. The
-/// separator starts at the title, not under the icon (like iOS lists).
+/// Groups rows inside a crisp card with hairline inset separators.
 class CompactListCard extends StatelessWidget {
   final List<Widget> rows;
   final EdgeInsetsGeometry? margin;
 
   /// Where separators start, from the card's start edge. Defaults to the
-  /// title column of a row with a 32 dp icon tile.
+  /// title column of a row with an [AppIconTile]; pass a custom indent for
+  /// rows with a [StatusDot] or no leading widget.
   final double separatorIndent;
 
   const CompactListCard({
@@ -109,8 +109,6 @@ class CompactListCard extends StatelessWidget {
         color: AppColors.surfaceOf(context),
         borderRadius: AppRadius.lgRadius,
       ),
-      // The border is drawn over the rows so their fill cannot cover it at
-      // the rounded corners.
       foregroundDecoration: BoxDecoration(
         borderRadius: AppRadius.lgRadius,
         border: Border.all(color: AppColors.cardBorderOf(context)),
@@ -123,8 +121,8 @@ class CompactListCard extends StatelessWidget {
             rows[i],
             if (i < rows.length - 1)
               Divider(
-                height: 0.5,
-                thickness: 0.5,
+                height: 0.75,
+                thickness: 0.75,
                 indent: separatorIndent,
                 color: AppColors.separatorOf(context),
               ),
@@ -135,13 +133,13 @@ class CompactListCard extends StatelessWidget {
   }
 }
 
-/// An inset grouped list: optional header and footer around a
-/// [CompactListCard] (docs/ui-redesign-plan.md section 6.4).
+/// An inset grouped list: optional header and footer around a [CompactListCard].
 class AppListSection extends StatelessWidget {
   final String? header;
   final String? footer;
   final List<Widget> rows;
   final EdgeInsetsGeometry? margin;
+  final double? separatorIndent;
 
   const AppListSection({
     super.key,
@@ -149,11 +147,15 @@ class AppListSection extends StatelessWidget {
     this.footer,
     required this.rows,
     this.margin,
+    this.separatorIndent,
   });
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppText.footnote.copyWith(
+    final headerStyle = AppText.label.copyWith(
+      color: AppColors.secondaryLabelOf(context),
+    );
+    final footerStyle = AppText.footnote.copyWith(
       color: AppColors.secondaryLabelOf(context),
     );
     return Padding(
@@ -165,24 +167,29 @@ class AppListSection extends StatelessWidget {
           if (header != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(
-                start: AppSpacing.lg,
-                end: AppSpacing.lg,
+                start: AppSpacing.xs,
+                end: AppSpacing.xs,
                 bottom: AppSpacing.sm,
               ),
               child: Semantics(
                 header: true,
-                child: Text(header!, style: muted),
+                child: Text(header!, style: headerStyle),
               ),
             ),
-          CompactListCard(rows: rows),
+          CompactListCard(
+            rows: rows,
+            separatorIndent:
+                separatorIndent ??
+                (AppSpacing.lg + AppIconTile.size + AppSpacing.md),
+          ),
           if (footer != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(
-                start: AppSpacing.lg,
-                end: AppSpacing.lg,
+                start: AppSpacing.xs,
+                end: AppSpacing.xs,
                 top: AppSpacing.sm,
               ),
-              child: Text(footer!, style: muted),
+              child: Text(footer!, style: footerStyle),
             ),
         ],
       ),
@@ -190,21 +197,24 @@ class AppListSection extends StatelessWidget {
   }
 }
 
-/// The row icon: a 32 dp rounded tile. Cream with a terracotta glyph in light
-/// mode, graphite with a yellow glyph in dark mode. [danger] and [success]
-/// tint the tile with that status colour instead.
+/// Row icon well: crisp neutral slate surface + neutral glyph by default,
+/// reserving semantic or brand tints strictly for status or brand highlights.
 class AppIconTile extends StatelessWidget {
-  static const double size = 32;
+  static const double size = 34;
 
   final IconData icon;
   final bool danger;
   final bool success;
+  final bool warning;
+  final bool brand;
 
   const AppIconTile({
     super.key,
     required this.icon,
     this.danger = false,
     this.success = false,
+    this.warning = false,
+    this.brand = false,
   });
 
   @override
@@ -212,14 +222,19 @@ class AppIconTile extends StatelessWidget {
     final dark = AppColors.isDark(context);
     final Color glyph;
     final Color tile;
-    if (danger || success) {
+    if (danger || success || warning) {
       glyph = danger
           ? AppColors.dangerOf(context)
+          : warning
+          ? AppColors.warningOf(context)
           : AppColors.successOf(context);
-      tile = glyph.withValues(alpha: dark ? 0.2 : 0.12);
+      tile = glyph.withValues(alpha: dark ? 0.18 : 0.10);
+    } else if (brand) {
+      glyph = AppColors.onBrandGoldSoftOf(context);
+      tile = AppColors.brandGoldSoftOf(context);
     } else {
-      glyph = AppColors.tintOf(context);
-      tile = dark ? AppColors.surfaceElevatedDark : AppColors.accentSoft;
+      glyph = AppColors.iconGlyphOf(context);
+      tile = AppColors.iconSurfaceOf(context);
     }
     return ExcludeSemantics(
       child: Container(
@@ -227,16 +242,15 @@ class AppIconTile extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           color: tile,
-          borderRadius: AppRadius.smRadius,
+          borderRadius: BorderRadius.circular(9),
         ),
-        child: Icon(icon, color: glyph, size: 20),
+        child: Icon(icon, color: glyph, size: 18),
       ),
     );
   }
 }
 
-/// Legacy row icon. Now draws an [AppIconTile]; [color] only matters when it
-/// is a status colour (error / success), which picks the status tile.
+/// Legacy row icon wrapper mapped onto [AppIconTile].
 class LeadingIconChip extends StatelessWidget {
   final IconData icon;
   final Color? color;
@@ -253,6 +267,11 @@ class LeadingIconChip extends StatelessWidget {
     AppColors.successLight,
     AppColors.successDark,
   ];
+  static const _warningColors = [
+    AppColors.warning,
+    AppColors.warningLight,
+    AppColors.warningDark,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -260,6 +279,7 @@ class LeadingIconChip extends StatelessWidget {
       icon: icon,
       danger: _dangerColors.contains(color),
       success: _successColors.contains(color),
+      warning: _warningColors.contains(color),
     );
   }
 }

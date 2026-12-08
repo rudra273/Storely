@@ -20,8 +20,7 @@ export 'widgets/app_info_action.dart';
 export 'widgets/app_state_views.dart';
 
 class StorelyTheme {
-  /// Filled red button for confirming a delete or discard. White text on
-  /// red in light mode, black on the brighter red in dark mode.
+  /// Filled red button for confirming a delete or discard.
   static ButtonStyle destructiveButton(BuildContext context) =>
       FilledButton.styleFrom(
         backgroundColor: AppColors.dangerOf(context),
@@ -55,7 +54,7 @@ class StorelyTheme {
     surface: AppColors.surfaceDarkBase,
     raisedSurface: AppColors.surfaceElevatedDark,
     fill: AppColors.fillDark,
-    softFill: AppColors.surfaceElevatedDark,
+    softFill: AppColors.softFillDark,
     ink: AppColors.labelDark,
     inkMuted: AppColors.secondaryLabelDark,
     border: AppColors.cardBorderDark,
@@ -92,6 +91,7 @@ class StorelyTheme {
       displayColor: ink,
       decorationColor: ink,
     );
+    final buttonText = AppText.callout.copyWith(fontWeight: FontWeight.w600);
     WidgetStateProperty<Color?> selected(Color on, [Color? off]) =>
         WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected) ? on : off,
@@ -145,18 +145,16 @@ class StorelyTheme {
       ),
       appBarTheme: AppBarTheme(
         centerTitle: false,
-        backgroundColor: bg,
+        toolbarHeight: 56,
+        backgroundColor: surface,
         foregroundColor: ink,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        scrolledUnderElevation: 0.5,
-        shadowColor: separator,
-        iconTheme: IconThemeData(color: ink),
-        actionsIconTheme: IconThemeData(color: ink),
-        titleTextStyle: AppText.title3.copyWith(
-          color: ink,
-          fontWeight: FontWeight.w700,
-        ),
+        scrolledUnderElevation: 0,
+        shape: Border(bottom: BorderSide(color: separator, width: 0.75)),
+        iconTheme: IconThemeData(color: ink, size: 22),
+        actionsIconTheme: IconThemeData(color: ink, size: 22),
+        titleTextStyle: AppText.title2.copyWith(color: ink),
         systemOverlayStyle: isDark
             ? SystemUiOverlayStyle.light.copyWith(
                 statusBarColor: Colors.transparent,
@@ -167,7 +165,7 @@ class StorelyTheme {
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: raisedSurface,
-        selectedItemColor: tint,
+        selectedItemColor: ink,
         unselectedItemColor: inkMuted,
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -199,7 +197,7 @@ class StorelyTheme {
         filled: true,
         fillColor: fill,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
+          horizontal: AppSpacing.md + 2,
           vertical: AppSpacing.md,
         ),
         border: OutlineInputBorder(
@@ -212,7 +210,7 @@ class StorelyTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadius.mdRadius,
-          borderSide: BorderSide(color: accent, width: 2),
+          borderSide: BorderSide(color: accent, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: AppRadius.mdRadius,
@@ -220,18 +218,21 @@ class StorelyTheme {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: AppRadius.mdRadius,
-          borderSide: BorderSide(color: danger, width: 2),
+          borderSide: BorderSide(color: danger, width: 1.5),
         ),
         hintStyle: AppText.body.copyWith(color: inkMuted),
         labelStyle: AppText.subheadline.copyWith(color: inkMuted),
-        floatingLabelStyle: AppText.subheadline.copyWith(color: ink),
+        floatingLabelStyle: AppText.footnote.copyWith(
+          color: ink,
+          fontWeight: FontWeight.w600,
+        ),
         errorStyle: AppText.footnote.copyWith(color: danger),
         prefixIconColor: inkMuted,
         suffixIconColor: inkMuted,
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: tint,
-        selectionColor: accent.withValues(alpha: 0.4),
+        cursorColor: accent,
+        selectionColor: accent.withValues(alpha: 0.2),
         selectionHandleColor: accent,
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -246,7 +247,7 @@ class StorelyTheme {
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.md,
           ),
-          textStyle: AppText.headline,
+          textStyle: buttonText,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -256,20 +257,21 @@ class StorelyTheme {
           elevation: 0,
           minimumSize: const Size(64, AppSpacing.minTouch),
           shape: RoundedRectangleBorder(borderRadius: AppRadius.mdRadius),
-          textStyle: AppText.headline,
+          textStyle: buttonText,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: ink,
-          side: BorderSide(color: separator),
+          backgroundColor: surface,
+          side: BorderSide(color: border),
           minimumSize: const Size(64, AppSpacing.minTouch),
           shape: RoundedRectangleBorder(borderRadius: AppRadius.mdRadius),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.md,
           ),
-          textStyle: AppText.headline,
+          textStyle: buttonText,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -291,7 +293,7 @@ class StorelyTheme {
       ),
       dividerTheme: DividerThemeData(
         color: separator,
-        thickness: 0.5,
+        thickness: 0.75,
         space: 1,
       ),
       dataTableTheme: DataTableThemeData(
@@ -302,7 +304,7 @@ class StorelyTheme {
         dataTextStyle: AppText.subheadline.copyWith(color: ink),
         headingRowColor: WidgetStatePropertyAll(softFill),
         dataRowColor: WidgetStatePropertyAll(surface),
-        dividerThickness: 0.5,
+        dividerThickness: 0.75,
       ),
       dropdownMenuTheme: DropdownMenuThemeData(
         menuStyle: MenuStyle(
@@ -315,24 +317,40 @@ class StorelyTheme {
         color: raisedSurface,
         surfaceTintColor: Colors.transparent,
         textStyle: AppText.body.copyWith(color: ink),
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.mdRadius),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.mdRadius,
+          side: BorderSide(color: border),
+        ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           backgroundColor: fill,
           foregroundColor: inkMuted,
-          selectedBackgroundColor: accentSoft,
-          selectedForegroundColor: onAccentSoft,
-          side: BorderSide(color: fill),
+          selectedBackgroundColor: surface,
+          selectedForegroundColor: ink,
+          side: BorderSide(color: border),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.mdRadius),
+          textStyle: AppText.subheadline.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: fill,
-        selectedColor: accentSoft,
-        checkmarkColor: onAccentSoft,
-        labelStyle: AppText.subheadline.copyWith(color: ink),
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.smRadius),
-        side: BorderSide.none,
+        backgroundColor: surface,
+        selectedColor: accent,
+        checkmarkColor: onAccent,
+        labelStyle: AppText.subheadline.copyWith(
+          color: ink,
+          fontWeight: FontWeight.w500,
+        ),
+        secondaryLabelStyle: AppText.subheadline.copyWith(
+          color: onAccent,
+          fontWeight: FontWeight.w600,
+        ),
+        iconTheme: IconThemeData(color: inkMuted, size: 16),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.smRadius,
+          side: BorderSide(color: border),
+        ),
+        side: BorderSide(color: border),
       ),
       tabBarTheme: TabBarThemeData(
         labelColor: ink,
@@ -352,7 +370,7 @@ class StorelyTheme {
         checkColor: WidgetStatePropertyAll(onAccent),
         side: BorderSide(color: inkMuted, width: 1.5),
       ),
-      radioTheme: RadioThemeData(fillColor: selected(tint, inkMuted)),
+      radioTheme: RadioThemeData(fillColor: selected(accent, inkMuted)),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: accent,
         linearTrackColor: fill,
@@ -367,13 +385,11 @@ class StorelyTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: isDark
             ? AppColors.surfaceElevatedDark
-            : AppColors.label,
+            : AppColors.accent,
         contentTextStyle: AppText.subheadline.copyWith(color: Colors.white),
-        actionTextColor: isDark ? AppColors.accentDark : AppColors.accent,
+        actionTextColor: AppColors.brandGold,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.mdRadius),
       ),
-      // The full-screen range picker's date row overflows narrow phones at
-      // 20 pt, so it uses the 17 pt headline.
       datePickerTheme: DatePickerThemeData(
         backgroundColor: raisedSurface,
         surfaceTintColor: Colors.transparent,
@@ -401,7 +417,7 @@ class StorelyTheme {
 }
 
 /// Uses [inner]'s page transition, or none at all when the phone asks to
-/// remove animations (Android "Remove animations", HIG Motion).
+/// remove animations (Android "Remove animations").
 class _ReducedMotionTransitions extends PageTransitionsBuilder {
   final PageTransitionsBuilder inner;
 

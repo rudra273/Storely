@@ -1977,12 +1977,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
             ],
           ],
         ),
-        // The action bar is laid over the body, not put in the floating
-        // action button slot: that slot scales and rotates its child in
-        // every time the tab opens.
-        body: Stack(
+        body: Column(
           children: [
-            Positioned.fill(
+            Expanded(
               child: _isLoading
                   ? const AppSkeletonList()
                   : _allProducts.isEmpty
@@ -1990,14 +1987,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   : _buildContent(),
             ),
             if (!_selectionMode && widget.isActiveMainTab)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: AppSpacing.lg,
-                child: _ItemsBottomActions(
-                  onCreate: _showQuickAdd,
-                  onBulkAction: _openBulkActions,
-                ),
+              _ItemsBottomActions(
+                onCreate: _showQuickAdd,
+                onBulkAction: _openBulkActions,
               ),
           ],
         ),
@@ -2006,14 +1998,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Widget _buildEmpty() {
-    // No CTA here: the bottom action bar already offers Create New Item.
-    return const Padding(
-      padding: EdgeInsets.only(bottom: 96),
-      child: AppEmptyState(
-        icon: Icons.inventory_2_outlined,
-        title: 'No items yet',
-        message: 'Create your first item, or import a list with Bulk Action.',
-      ),
+    // No CTA here: the docked bottom action bar already offers Create New Item.
+    return const AppEmptyState(
+      icon: Icons.inventory_2_outlined,
+      title: 'No items yet',
+      message: 'Create your first item, or import a list with Bulk Action.',
     );
   }
 
@@ -2162,16 +2151,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       : null,
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.only(
-                    top: AppSpacing.xs,
-                    // Room for the floating Create / Bulk Action bar.
-                    bottom: 112,
-                  ),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
                   itemCount: _filtered.length,
-                  separatorBuilder: (_, _) => const Divider(
-                    height: 1,
+                  separatorBuilder: (_, _) => Divider(
+                    height: 0.75,
+                    thickness: 0.75,
                     indent: AppSpacing.lg,
-                    endIndent: AppSpacing.lg,
+                    color: AppColors.separatorOf(context),
                   ),
                   itemBuilder: (_, i) {
                     final product = _filtered[i];

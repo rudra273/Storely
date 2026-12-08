@@ -235,7 +235,7 @@ class _PurchaseDateFilterTile extends StatelessWidget {
 /// Full-page staging screen for a purchase batch: add/import many products
 /// against one supplier+date, then commit them all on Confirm.
 
-/// Horizontally scrolling row of filter pills under the Items app bar.
+/// Horizontally scrolling row of crisp filter chips under the Items app bar.
 class _ItemsFilterBar extends StatelessWidget {
   final List<Widget> children;
 
@@ -245,16 +245,16 @@ class _ItemsFilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surfaceOf(context),
+        color: AppColors.backgroundOf(context),
         border: Border(
-          bottom: BorderSide(color: AppColors.separatorOf(context), width: 0.5),
+          bottom: BorderSide(color: AppColors.separatorOf(context), width: 0.75),
         ),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
+          vertical: 10,
         ),
         child: Row(
           children: [
@@ -269,7 +269,8 @@ class _ItemsFilterBar extends StatelessWidget {
   }
 }
 
-/// Rounded filter pill; cream when [active].
+/// Compact modern filter chip (radius 8, crisp white at rest, deep slate ink
+/// when active) shared visually with Parties.
 class _FilterPill extends StatelessWidget {
   final String label;
   final IconData? icon;
@@ -289,31 +290,36 @@ class _FilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final foreground = active
-        ? AppColors.onAccentSoftOf(context)
+        ? AppColors.onAccentOf(context)
         : AppColors.labelOf(context);
+    final iconColor = active
+        ? AppColors.onAccentOf(context)
+        : AppColors.secondaryLabelOf(context);
     return Material(
-      color: active
-          ? AppColors.accentSoftOf(context)
-          : AppColors.fillOf(context),
-      shape: const StadiumBorder(),
+      color: active ? AppColors.accentOf(context) : AppColors.surfaceOf(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.smRadius,
+        side: BorderSide(
+          color: active
+              ? AppColors.accentOf(context)
+              : AppColors.cardBorderOf(context),
+        ),
+      ),
       child: InkWell(
-        customBorder: const StadiumBorder(),
+        borderRadius: AppRadius.smRadius,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.sm + 2,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
                 Icon(
                   active ? Icons.check_rounded : icon,
-                  size: 16,
-                  color: foreground,
+                  size: 15,
+                  color: iconColor,
                 ),
-                const SizedBox(width: AppSpacing.xs + 2),
+                const SizedBox(width: 5),
               ],
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 160),
@@ -321,15 +327,15 @@ class _FilterPill extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.label.copyWith(
+                  style: AppText.subheadline.copyWith(
                     color: foreground,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
               ),
               if (trailingIcon != null) ...[
-                const SizedBox(width: AppSpacing.xs + 2),
-                Icon(trailingIcon, size: 18, color: foreground),
+                const SizedBox(width: 4),
+                Icon(trailingIcon, size: 16, color: iconColor),
               ],
             ],
           ),
@@ -388,8 +394,8 @@ class _SheetOptionTile extends StatelessWidget {
   }
 }
 
-/// The Items screen's single bottom action area: Create New Item (primary)
-/// and Bulk Action (secondary). There is no second "add" button anywhere.
+/// Grounded bottom action bar for the Items screen: Create New Item (primary)
+/// and Bulk Action (secondary), cleanly separated from scrolling rows.
 class _ItemsBottomActions extends StatelessWidget {
   final VoidCallback onCreate;
   final VoidCallback onBulkAction;
@@ -401,65 +407,76 @@ class _ItemsBottomActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: TestKeys.tag(
-              TestKeys.addProductBtn,
-              FilledButton.icon(
-                key: const ValueKey('items-create-new'),
-                onPressed: onCreate,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                  shape: const StadiumBorder(),
-                  elevation: 3,
-                  shadowColor: Colors.black26,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
+    final buttonText = AppText.callout.copyWith(fontWeight: FontWeight.w600);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceElevatedOf(context),
+        border: Border(
+          top: BorderSide(color: AppColors.separatorOf(context), width: 0.75),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          10,
+          AppSpacing.lg,
+          10,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 5,
+              child: TestKeys.tag(
+                TestKeys.addProductBtn,
+                FilledButton.icon(
+                  key: const ValueKey('items-create-new'),
+                  onPressed: onCreate,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppRadius.mdRadius,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    textStyle: buttonText,
                   ),
-                  textStyle: AppText.headline,
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text(
+                    'Create New Item',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                icon: const Icon(Icons.add_circle_rounded, size: 20),
+                label: 'Create New Item',
+                button: true,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 4,
+              child: OutlinedButton.icon(
+                key: const ValueKey('items-bulk-action'),
+                onPressed: onBulkAction,
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceOf(context),
+                  foregroundColor: AppColors.labelOf(context),
+                  side: BorderSide(color: AppColors.cardBorderOf(context)),
+                  minimumSize: const Size.fromHeight(46),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppRadius.mdRadius,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  textStyle: buttonText,
+                ),
+                icon: const Icon(Icons.drive_folder_upload_outlined, size: 18),
                 label: const Text(
-                  'Create New Item',
+                  'Bulk Action',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              label: 'Create New Item',
-              button: true,
             ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            flex: 2,
-            child: FilledButton.icon(
-              key: const ValueKey('items-bulk-action'),
-              onPressed: onBulkAction,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.surfaceElevatedOf(context),
-                foregroundColor: AppColors.labelOf(context),
-                minimumSize: const Size.fromHeight(52),
-                shape: StadiumBorder(
-                  side: BorderSide(color: AppColors.separatorOf(context)),
-                ),
-                elevation: 3,
-                shadowColor: Colors.black26,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                textStyle: AppText.headline,
-              ),
-              icon: const Icon(Icons.drive_folder_upload_outlined, size: 20),
-              label: const Text(
-                'Bulk Action',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

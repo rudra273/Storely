@@ -255,7 +255,7 @@ class _AppShellState extends State<AppShell> {
   }
 }
 
-// ── Custom Bottom Nav Bar (DO NOT CHANGE) ──
+// ── Custom Bottom Nav Bar ──
 class _BottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTabTap;
@@ -273,16 +273,15 @@ class _BottomNavBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceElevatedOf(context),
         border: Border(
-          top: BorderSide(color: AppColors.separatorOf(context), width: 0.5),
+          top: BorderSide(color: AppColors.separatorOf(context), width: 0.75),
         ),
       ),
-      // Tab labels are the one text kept small (HIG): they grow at most 20 %
-      // so the five tabs always fit; screens scale fully.
+      // Tab labels grow at most 20 % so all five slots always fit cleanly.
       child: SafeArea(
         child: MediaQuery.withClampedTextScaling(
           maxScaleFactor: 1.2,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+            padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
@@ -290,7 +289,7 @@ class _BottomNavBar extends StatelessWidget {
                   TestKeys.navHome,
                   _NavItem(
                     icon: Icons.home_outlined,
-                    activeIcon: Icons.home,
+                    activeIcon: Icons.home_rounded,
                     label: context.l10n.navHome,
                     isActive: currentIndex == 0,
                     onTap: () => onTabTap(0),
@@ -301,7 +300,7 @@ class _BottomNavBar extends StatelessWidget {
                   TestKeys.navProducts,
                   _NavItem(
                     icon: Icons.inventory_2_outlined,
-                    activeIcon: Icons.inventory_2,
+                    activeIcon: Icons.inventory_2_rounded,
                     label: context.l10n.navProducts,
                     isActive: currentIndex == 1,
                     onTap: () => onTabTap(1),
@@ -310,21 +309,24 @@ class _BottomNavBar extends StatelessWidget {
                 ),
                 TestKeys.tag(
                   TestKeys.navScan,
-                  GestureDetector(
-                    onTap: onScanTap,
-                    child: Container(
-                      width: 52,
-                      height: 52,
-                      margin: const EdgeInsets.only(bottom: 4),
-                      decoration: BoxDecoration(
-                        color: AppColors.accentOf(context),
-                        shape: BoxShape.circle,
-                        boxShadow: AppShadows.soft,
-                      ),
-                      child: Icon(
-                        Icons.qr_code_scanner_rounded,
-                        color: AppColors.onAccentOf(context),
-                        size: 26,
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: onScanTap,
+                      customBorder: const CircleBorder(),
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: AppColors.brandGoldOf(context),
+                          shape: BoxShape.circle,
+                          boxShadow: AppShadows.soft,
+                        ),
+                        child: const Icon(
+                          Icons.qr_code_scanner_rounded,
+                          color: AppColors.onBrandGold,
+                          size: 24,
+                        ),
                       ),
                     ),
                   ),
@@ -346,7 +348,7 @@ class _BottomNavBar extends StatelessWidget {
                   TestKeys.navStore,
                   _NavItem(
                     icon: Icons.storefront_outlined,
-                    activeIcon: Icons.storefront,
+                    activeIcon: Icons.storefront_rounded,
                     label: context.l10n.navStore,
                     isActive: currentIndex == 3,
                     onTap: () => onTabTap(3),
@@ -380,44 +382,42 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final activeColor = AppColors.labelOf(context);
     final inactiveColor = AppColors.secondaryLabelOf(context);
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 150);
 
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
         width: 64,
-        height: AppSpacing.minTouch + 8,
+        height: 54,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AnimatedContainer(
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : const Duration(milliseconds: 200),
-              width: 56,
-              height: 30,
+              duration: duration,
+              width: isActive ? 20 : 0,
+              height: 2.5,
+              margin: const EdgeInsets.only(bottom: 5),
               decoration: BoxDecoration(
-                color: isActive
-                    ? AppColors.accentSoftOf(context)
-                    : Colors.transparent,
+                color: isActive ? activeColor : Colors.transparent,
                 borderRadius: AppRadius.pillRadius,
               ),
-              child: Icon(
-                isActive ? activeIcon : icon,
-                color: isActive
-                    ? AppColors.onAccentSoftOf(context)
-                    : inactiveColor,
-                size: 24,
-              ),
             ),
-            const SizedBox(height: 2),
+            Icon(
+              isActive ? activeIcon : icon,
+              color: isActive ? activeColor : inactiveColor,
+              size: 22,
+            ),
+            const SizedBox(height: 3),
             Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.visible,
               softWrap: false,
               style: AppText.caption1.copyWith(
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+                fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                 color: isActive ? activeColor : inactiveColor,
               ),
             ),

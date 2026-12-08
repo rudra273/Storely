@@ -3,20 +3,21 @@ import '../app_colors.dart';
 import '../app_radius.dart';
 import '../app_spacing.dart';
 
-/// A white card with a hairline border, radius 16, no shadow.
-/// Use [onTap] to make it interactive (adds ripple).
+/// Crisp elevated-contrast card on the neutral canvas: radius 14, subtle 1 dp
+/// hairline border, no heavy shadows.
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
   final Color? color;
+  final Color? borderColor;
   final BorderRadius? borderRadius;
   final EdgeInsetsGeometry? margin;
 
-  /// Fills the card instead of [color] (the Home hero card).
+  /// Fills the card instead of [color] (e.g. the Home hero card).
   final Gradient? gradient;
 
-  /// The hairline edge. Turn off for filled cards (hero, accent tiles).
+  /// The hairline edge. Turn off for filled cards when desired.
   final bool showBorder;
 
   const AppCard({
@@ -25,6 +26,7 @@ class AppCard extends StatelessWidget {
     this.padding,
     this.onTap,
     this.color,
+    this.borderColor,
     this.borderRadius,
     this.margin,
     this.gradient,
@@ -34,7 +36,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = borderRadius ?? AppRadius.lgRadius;
-    final box = Container(
+    return Container(
       margin: margin,
       decoration: BoxDecoration(
         color: gradient == null ? color ?? AppColors.surfaceOf(context) : null,
@@ -45,7 +47,10 @@ class AppCard extends StatelessWidget {
       foregroundDecoration: showBorder
           ? BoxDecoration(
               borderRadius: radius,
-              border: Border.all(color: AppColors.cardBorderOf(context)),
+              border: Border.all(
+                color: borderColor ?? AppColors.cardBorderOf(context),
+                width: 1,
+              ),
             )
           : null,
       clipBehavior: Clip.antiAlias,
@@ -66,6 +71,5 @@ class AppCard extends StatelessWidget {
               child: child,
             ),
     );
-    return box;
   }
 }

@@ -47,14 +47,18 @@ class _StoreHeader extends StatelessWidget {
                   name.isEmpty ? l10n.storeNoShopName : name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.title,
+                  style: AppText.title3.copyWith(
+                    color: AppColors.labelOf(context),
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   status,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.caption,
+                  style: AppText.footnote.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
+                  ),
                 ),
                 if (roleLabel != null) ...[
                   const SizedBox(height: AppSpacing.xs),
@@ -74,7 +78,8 @@ class _StoreHeader extends StatelessWidget {
           if (onEdit != null && AppText.isLarge(context))
             Icon(
               Icons.chevron_right_rounded,
-              color: AppColors.tintOf(context),
+              size: 18,
+              color: AppColors.tertiaryLabelOf(context),
               semanticLabel: l10n.storeShopProfile,
             )
           else if (onEdit != null)
@@ -84,14 +89,15 @@ class _StoreHeader extends StatelessWidget {
                 Text(
                   l10n.storeShopProfile,
                   style: AppText.subheadline.copyWith(
-                    color: AppColors.tintOf(context),
+                    color: AppColors.secondaryLabelOf(context),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                const SizedBox(width: 2),
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: AppColors.tintOf(context),
-                  size: 20,
+                  color: AppColors.tertiaryLabelOf(context),
+                  size: 18,
                 ),
               ],
             )
@@ -124,19 +130,23 @@ class _StoreAvatar extends StatelessWidget {
         ? null
         : String.fromCharCode(name.runes.first).toUpperCase();
     final fallback = Container(
-      width: 48,
-      height: 48,
+      width: 44,
+      height: 44,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.accentSoftOf(context),
+        color: AppColors.accentOf(context),
         borderRadius: AppRadius.mdRadius,
       ),
       child: initial == null
-          ? Icon(Icons.storefront_rounded, color: AppColors.tintOf(context))
+          ? Icon(
+              Icons.storefront_rounded,
+              size: 22,
+              color: AppColors.onAccentOf(context),
+            )
           : Text(
               initial,
               style: AppText.title3.copyWith(
-                color: AppColors.onAccentSoftOf(context),
+                color: AppColors.onAccentOf(context),
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -147,8 +157,8 @@ class _StoreAvatar extends StatelessWidget {
       borderRadius: AppRadius.mdRadius,
       child: Image.memory(
         bytes,
-        width: 48,
-        height: 48,
+        width: 44,
+        height: 44,
         fit: BoxFit.cover,
         cacheWidth: 144,
         gaplessPlayback: true,
@@ -158,7 +168,8 @@ class _StoreAvatar extends StatelessWidget {
   }
 }
 
-/// The highlighted "Storely Premium" row under the store header.
+/// The highlighted "Storely Premium" row under the store header: crisp white
+/// card with subtle gold border and one brand-gold icon tile.
 class _PremiumRow extends StatelessWidget {
   final VoidCallback onTap;
 
@@ -170,36 +181,41 @@ class _PremiumRow extends StatelessWidget {
     return AppCard(
       key: const ValueKey('store-premium'),
       onTap: onTap,
-      color: AppColors.isDark(context)
-          ? AppColors.accentSoftDark
-          : AppColors.accentSoft.withValues(alpha: 0.5),
+      borderColor: AppColors.brandGoldBorderOf(context),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
+        vertical: 12,
       ),
       child: Row(
         children: [
-          const AppIconTile(icon: Icons.workspace_premium_rounded),
+          const AppIconTile(icon: Icons.workspace_premium_rounded, brand: true),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.storePremium, style: AppText.subtitle),
+                Text(
+                  l10n.storePremium,
+                  style: AppText.headline.copyWith(
+                    color: AppColors.labelOf(context),
+                  ),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   l10n.storePremiumHint,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.caption,
+                  style: AppText.subheadline.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
+                  ),
                 ),
               ],
             ),
           ),
           Icon(
             Icons.chevron_right_rounded,
-            color: AppColors.secondaryLabelOf(context),
-            size: 20,
+            color: AppColors.tertiaryLabelOf(context),
+            size: 18,
           ),
         ],
       ),
@@ -240,19 +256,22 @@ class _SettingsRow extends StatelessWidget {
           if (attention != null) ...[attention!, const SizedBox(width: 6)],
           if (value != null && value!.isNotEmpty)
             ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 120),
+              constraints: const BoxConstraints(maxWidth: 132),
               child: Text(
                 value!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
-                style: AppText.caption,
+                style: AppText.subheadline.copyWith(
+                  color: AppColors.secondaryLabelOf(context),
+                ),
               ),
             ),
+          const SizedBox(width: 2),
           Icon(
             Icons.chevron_right_rounded,
-            color: AppColors.secondaryLabelOf(context),
-            size: 20,
+            color: AppColors.tertiaryLabelOf(context),
+            size: 18,
           ),
         ],
       ),

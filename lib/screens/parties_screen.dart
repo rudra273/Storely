@@ -129,16 +129,25 @@ class _PartiesScreenState extends State<PartiesScreen> {
   Widget build(BuildContext context) {
     final visible = _visible;
     return Scaffold(
-      backgroundColor: AppColors.surfaceOf(context),
+      backgroundColor: AppColors.backgroundOf(context),
       appBar: AppBar(
         title: _searchOpen
             ? TextField(
                 key: const ValueKey('parties-search'),
                 controller: _searchController,
                 autofocus: true,
-                decoration: const InputDecoration(
+                style: AppText.body.copyWith(color: AppColors.labelOf(context)),
+                cursorColor: AppColors.accentOf(context),
+                decoration: InputDecoration(
+                  isCollapsed: true,
+                  filled: false,
                   hintText: 'Search name or phone',
+                  hintStyle: AppText.body.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
+                  ),
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
                 ),
                 onChanged: (_) => setState(() {}),
               )
@@ -175,9 +184,9 @@ class _PartiesScreenState extends State<PartiesScreen> {
       ),
       body: _loading
           ? const AppSkeletonList()
-          : Stack(
+          : Column(
               children: [
-                Positioned.fill(
+                Expanded(
                   child: _parties.isEmpty
                       ? AppEmptyState(
                           icon: Icons.people_outline_rounded,
@@ -197,7 +206,11 @@ class _PartiesScreenState extends State<PartiesScreen> {
                               onCategoryChanged: (category) =>
                                   setState(() => _category = category),
                             ),
-                            const Divider(height: 1),
+                            Divider(
+                              height: 0.75,
+                              thickness: 0.75,
+                              color: AppColors.separatorOf(context),
+                            ),
                             Expanded(
                               child: visible.isEmpty
                                   ? AppEmptyState(
@@ -208,11 +221,15 @@ class _PartiesScreenState extends State<PartiesScreen> {
                                     )
                                   : ListView.separated(
                                       padding: const EdgeInsets.only(
-                                        bottom: 96,
+                                        bottom: AppSpacing.md,
                                       ),
                                       itemCount: visible.length,
-                                      separatorBuilder: (_, _) =>
-                                          const Divider(height: 1),
+                                      separatorBuilder: (_, _) => Divider(
+                                        height: 0.75,
+                                        thickness: 0.75,
+                                        indent: AppSpacing.lg + 38 + AppSpacing.md,
+                                        color: AppColors.separatorOf(context),
+                                      ),
                                       itemBuilder: (_, index) => _PartyRow(
                                         summary: visible[index],
                                         onTap: () => _open(visible[index]),
@@ -223,20 +240,41 @@ class _PartiesScreenState extends State<PartiesScreen> {
                         ),
                 ),
                 if (_canEdit)
-                  Positioned(
-                    left: AppSpacing.lg,
-                    right: AppSpacing.lg,
-                    bottom: AppSpacing.lg,
-                    child: FilledButton.icon(
-                      key: const ValueKey('parties-create'),
-                      onPressed: _create,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(52),
-                        shape: const StadiumBorder(),
-                        textStyle: AppText.headline,
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceElevatedOf(context),
+                      border: Border(
+                        top: BorderSide(
+                          color: AppColors.separatorOf(context),
+                          width: 0.75,
+                        ),
                       ),
-                      icon: const Icon(Icons.person_add_alt_1_rounded),
-                      label: const Text('Create Party'),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        10,
+                        AppSpacing.lg,
+                        10,
+                      ),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          key: const ValueKey('parties-create'),
+                          onPressed: _create,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(46),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: AppRadius.mdRadius,
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.person_add_alt_1_rounded,
+                            size: 18,
+                          ),
+                          label: const Text('Create Party'),
+                        ),
+                      ),
                     ),
                   ),
               ],

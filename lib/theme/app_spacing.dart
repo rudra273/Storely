@@ -14,5 +14,5 @@ class AppSpacing {
   static const minTouch = 48.0;
 
   /// Primary button height.
-  static const buttonHeight = 52.0;
+  static const buttonHeight = 48.0;
 }
