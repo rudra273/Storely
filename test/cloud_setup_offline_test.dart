@@ -23,10 +23,10 @@ void main() {
       await tester.pumpWidget(
         _app(LoginScreen(onSignedIn: ({required joinedShop}) {})),
       );
-      final google = tester.widget<FilledButton>(
+      final google = tester.widget<ButtonStyleButton>(
         find.descendant(
           of: find.byKey(const ValueKey('login-google')),
-          matching: find.byWidgetPredicate((w) => w is FilledButton),
+          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
         ),
       );
       expect(google.onPressed, isNull);

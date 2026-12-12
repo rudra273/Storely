@@ -2,17 +2,21 @@ import 'package:flutter/material.dart';
 
 import '../../config/cloud_defaults.dart';
 import '../../l10n/l10n.dart';
+import '../../services/app_settings_service.dart';
 import '../../services/auth/google_auth.dart';
 import '../../services/cloud_service.dart';
 import '../../theme/app_theme.dart';
 import '../shared/cloud_account_dialogs.dart';
+import 'google_sign_in_button.dart';
 
 /// First-run step 2 (and whenever the phone is signed out): sign in with Google.
 ///
 /// Everyone signs in. A person who already belongs to a shop (an owner on a new
 /// phone, or staff the owner invited) syncs that shop and goes straight in;
-/// anyone else goes on to create their shop. "Join a business" explains how
-/// staff get in: the owner invites their Gmail, then they sign in here.
+/// anyone else goes on to their own shop. "Join a business" explains how
+/// staff get in: the owner invites their Gmail, then they sign in here. If
+/// that account has no invitation, staff are told so instead of being dropped
+/// into an empty shop of their own.
 class LoginScreen extends StatefulWidget {
   /// Called once signed in; `joinedShop` is true when the account already
   /// belongs to a shop (its data was synced to this phone).
@@ -28,15 +32,23 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _busy = false;
   String? _error;
 
+  /// Set after a "Join a business" sign-in that found no invitation: the
+  /// signed-in account's email.
+  String? _noInviteEmail;
+
   bool get _available => CloudDefaults.isAvailable && GoogleAuth.isConfigured;
 
-  Future<void> _signIn() async {
+  /// [joining] is true when started from "Join a business": an account with
+  /// no invitation then stops at [_NoInvitation] instead of going in.
+  Future<void> _signIn({bool joining = false}) async {
     if (_busy) return;
     setState(() {
       _busy = true;
       _error = null;
     });
     final l10n = context.l10n;
+    // Chosen on the first screen; a new account has no saved language yet.
+    final language = AppSettingsService.instance.language;
     try {
       final cloud = CloudService.instance;
       try {
@@ -51,6 +63,16 @@ class _LoginScreenState extends State<LoginScreen> {
       }
       final joinedShop = await cloud.currentUserHasShopMembership();
       if (joinedShop) await cloud.syncNow(reason: 'Signed in');
+      if (joining && !joinedShop) {
+        await _keepLanguage(language);
+        if (!mounted) return;
+        setState(() {
+          _busy = false;
+          _noInviteEmail = cloud.state.value.user?.email ?? '';
+        });
+        return;
+      }
+      await _keepLanguage(language);
       if (!mounted) return;
       widget.onSignedIn(joinedShop: joinedShop);
     } on GoogleAuthCancelled {
@@ -72,6 +94,68 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Signing in shows the account's own settings. Keep the language picked a
+  /// moment ago when the account has none saved, instead of asking again.
+  Future<void> _keepLanguage(AppLanguage language) async {
+    if (!AppSettingsService.instance.languageChosen) {
+      await AppSettingsService.instance.setLanguage(language);
+    }
+  }
+
+  /// Asks the server again: the owner may have sent the invite just now.
+  Future<void> _checkInviteAgain() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final l10n = context.l10n;
+    final cloud = CloudService.instance;
+    try {
+      final joined = await cloud.currentUserHasShopMembership(
+        checkInvites: true,
+      );
+      if (joined) await cloud.syncNow(reason: 'Joined a business');
+      if (!mounted) return;
+      if (joined) {
+        widget.onSignedIn(joinedShop: true);
+        return;
+      }
+      setState(() {
+        _busy = false;
+        _error = l10n.joinStillNoInvite;
+      });
+    } catch (error) {
+      debugPrint('Invite check failed: $error');
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = l10n.loginFailed;
+      });
+    }
+  }
+
+  /// Signs out of this account and opens Google's account picker again.
+  Future<void> _useAnotherAccount() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await CloudService.instance.signOut();
+    } catch (error) {
+      debugPrint('Sign-out failed: $error');
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _noInviteEmail = null;
+      _error = null;
+    });
+    await _signIn(joining: true);
+  }
+
+  /// Not staff after all: go in with their own shop.
+  void _startOwnBusiness() => widget.onSignedIn(joinedShop: false);
+
   Future<void> _showJoinHelp() async {
     final signIn = await showModalBottomSheet<bool>(
       context: context,
@@ -79,11 +163,22 @@ class _LoginScreenState extends State<LoginScreen> {
       isScrollControlled: true,
       builder: (_) => _JoinBusinessSheet(canSignIn: _available),
     );
-    if (signIn == true && mounted) await _signIn();
+    if (signIn == true && mounted) await _signIn(joining: true);
   }
 
   @override
   Widget build(BuildContext context) {
+    final noInviteEmail = _noInviteEmail;
+    if (noInviteEmail != null) {
+      return _NoInvitation(
+        email: noInviteEmail,
+        busy: _busy,
+        error: _error,
+        onTryAgain: _checkInviteAgain,
+        onUseAnotherAccount: _useAnotherAccount,
+        onStartOwnBusiness: _startOwnBusiness,
+      );
+    }
     final l10n = context.l10n;
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
@@ -129,20 +224,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: AppSpacing.xxxl),
                   KeyedSubtree(
                     key: const ValueKey('login-google'),
-                    child: FilledButton.icon(
+                    child: GoogleSignInButton(
+                      label: l10n.loginWithGoogle,
+                      busy: _busy,
                       onPressed: _busy || !_available ? null : _signIn,
-                      icon: _busy
-                          ? const SizedBox.square(
-                              dimension: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.account_circle_outlined),
-                      label: Text(l10n.loginWithGoogle),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(
-                          AppSpacing.buttonHeight,
-                        ),
-                      ),
                     ),
                   ),
                   if (!_available) ...[
@@ -229,14 +314,11 @@ class _JoinBusinessSheet extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             _Step(number: 2, text: l10n.joinBusinessStep2),
             const SizedBox(height: AppSpacing.xxl),
-            FilledButton(
+            GoogleSignInButton(
+              label: l10n.loginWithGoogle,
               onPressed: canSignIn
                   ? () => Navigator.of(context).pop(true)
                   : null,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
-              ),
-              child: Text(l10n.loginWithGoogle),
             ),
           ],
         ),
@@ -275,6 +357,94 @@ class _Step extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Shown when "Join a business" signed in with an account no shop invited.
+class _NoInvitation extends StatelessWidget {
+  final String email;
+  final bool busy;
+  final String? error;
+  final VoidCallback onTryAgain;
+  final VoidCallback onUseAnotherAccount;
+  final VoidCallback onStartOwnBusiness;
+
+  const _NoInvitation({
+    required this.email,
+    required this.busy,
+    required this.error,
+    required this.onTryAgain,
+    required this.onUseAnotherAccount,
+    required this.onStartOwnBusiness,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final buttonSize = const Size.fromHeight(AppSpacing.buttonHeight);
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: SafeArea(
+        child: ListView(
+          key: const ValueKey('login-no-invite'),
+          padding: const EdgeInsets.all(AppSpacing.xxl),
+          children: [
+            const SizedBox(height: AppSpacing.xxxl),
+            Icon(
+              Icons.mark_email_unread_outlined,
+              size: 56,
+              color: AppColors.tintOf(context),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Text(
+              l10n.joinNoInviteTitle,
+              textAlign: TextAlign.center,
+              style: AppText.title1.copyWith(color: AppColors.labelOf(context)),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.joinNoInviteBody(email),
+              textAlign: TextAlign.center,
+              style: AppText.body.copyWith(
+                color: AppColors.secondaryLabelOf(context),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            FilledButton(
+              key: const ValueKey('login-no-invite-retry'),
+              onPressed: busy ? null : onTryAgain,
+              style: FilledButton.styleFrom(minimumSize: buttonSize),
+              child: busy
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(l10n.joinTryAgain),
+            ),
+            if (error != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              _Notice(text: error!, error: true),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            OutlinedButton(
+              key: const ValueKey('login-no-invite-other'),
+              onPressed: busy ? null : onUseAnotherAccount,
+              style: OutlinedButton.styleFrom(minimumSize: buttonSize),
+              child: Text(l10n.joinUseAnotherAccount),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            TextButton(
+              key: const ValueKey('login-no-invite-own'),
+              onPressed: busy ? null : onStartOwnBusiness,
+              style: TextButton.styleFrom(
+                minimumSize: const Size.fromHeight(AppSpacing.minTouch),
+              ),
+              child: Text(l10n.joinStartOwnBusiness),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

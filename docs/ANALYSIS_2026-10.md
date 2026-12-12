@@ -35,7 +35,7 @@ Legend: 🔴 Critical (data loss, crash, or wrong money) · 🟠 High · 🟡 Me
 
 | # | Sev | Bug | Where | Failure scenario |
 |---|---|---|---|---|
-| D1 | 🔴✅ | `stock_movements` is missing 6 columns on DBs created at v15 | `database_schema.dart:582-609`; `_ensureV16Columns` at `:685` never adds them | A user from 1.0.0/1.0.1 upgrades, and every bill or purchase throws "no column named source_document_type". **Fix is on `origin/dev` 8ec2061, unmerged.** It also needs a `supabase/migrations/` file (CLAUDE.md rule) and a v15→v21 migration test. |
+| D1 | 🔴✅ | `stock_movements` is missing 6 columns on DBs created at v15 | `database_schema.dart:582-609`; `_ensureV16Columns` at `:685` never adds them | A user from 1.0.0/1.0.1 upgrades, and every bill or purchase throws "no column named source_document_type". **Fix is on `origin/dev` 8ec2061, unmerged.** It also needs a v15→v21 migration test. |
 | D2 | 🔴 | The barcode/code unique indexes are never rebuilt on upgraded DBs | same, `IF NOT EXISTS` keeps the old non-unique index | Duplicate barcodes are allowed on old installs. This is also covered by 8ec2061, but its `_clearDuplicateProductValues` silently NULLs duplicates; the user should be told. |
 
 ### 1B. Cloud sync & security
@@ -64,7 +64,7 @@ Legend: 🔴 Critical (data loss, crash, or wrong money) · 🟠 High · 🟡 Me
 - per-row quarantine with a conflict UI;
 - tightened RLS.
 
-All of this ships as additive files in `supabase/migrations/`.
+All of this goes into the storelyapi schema (`migrations/sql/`).
 
 ### 1C. Billing & money
 
@@ -282,7 +282,7 @@ From the emulator run (screenshots in `docs/screenshots/`) and the code audit:
 ## 5. Proposed roadmap
 
 ### Phase 0: Hotfix 1.0.5 (this week, small, low risk)
-1. Merge `origin/dev` 8ec2061 (D1/D2). Add a migration test (v15 fixture → current) and a `supabase/migrations/` note. Surface any NULLed duplicate barcodes to the user.
+1. Merge `origin/dev` 8ec2061 (D1/D2). Add a migration test (v15 fixture → current). Surface any NULLed duplicate barcodes to the user.
 2. B3: clear the cart after save, plus `PopScope` on the success dialog.
 3. B5: fix the scanner re-add. B11: fix the qty-field focus.
 4. B2: skip forward on a bill-number collision, and validate the template against the reset period.
@@ -349,7 +349,7 @@ Products and reports as listed in §4.2 and §4.3:
 - Sync status UI.
 - Startup error screen (R4).
 
-Each phase follows the CLAUDE.md rules: verify with you first; keep `flutter analyze` clean; mounted checks; additive migrations in `supabase/migrations/` + `_ensure…Columns` locally; no change to the bottom nav.
+Each phase follows the CLAUDE.md rules: verify with you first; keep `flutter analyze` clean; mounted checks; schema changes in storelyapi `migrations/sql/` + `_ensure…Columns` locally; no change to the bottom nav.
 
 ---
 

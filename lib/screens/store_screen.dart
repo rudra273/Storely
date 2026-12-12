@@ -607,6 +607,16 @@ class _StoreScreenState extends State<StoreScreen> {
   }
 
   Future<void> _openMembers() async {
+    if (!_membersOnCloud(CloudService.instance.state.value)) {
+      final request = await showModalBottomSheet<bool>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (_) => const _TeamNeedsPremiumSheet(),
+      );
+      if (request == true && mounted) await _openPremium();
+      return;
+    }
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,

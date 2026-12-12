@@ -10,7 +10,6 @@ import 'screens/parties_screen.dart';
 import 'screens/store_screen.dart';
 import 'screens/scan_screen.dart';
 import 'screens/startup_error_screen.dart';
-import 'screens/welcome_screen.dart';
 import 'screens/onboarding/language_screen.dart';
 import 'screens/onboarding/login_screen.dart';
 import 'screens/reminder_host.dart';
@@ -99,11 +98,11 @@ class StorelyApp extends StatelessWidget {
   }
 }
 
-/// Decides the first screen: language → sign in → create shop → the app.
+/// Decides the first screen: language → sign in → the app.
 ///
 /// Everyone signs in (Google). The language is asked once; sign-in is asked
 /// again whenever the phone is signed out. Billing keeps working offline once
-/// signed in.
+/// signed in. The shop name is not asked up front: Home offers it later.
 class AppGate extends StatefulWidget {
   const AppGate({super.key});
 
@@ -111,7 +110,7 @@ class AppGate extends StatefulWidget {
   State<AppGate> createState() => _AppGateState();
 }
 
-enum _GateStage { loading, language, login, createShop, app }
+enum _GateStage { loading, language, login, app }
 
 class _AppGateState extends State<AppGate> {
   _GateStage _stage = _GateStage.loading;
@@ -137,19 +136,14 @@ class _AppGateState extends State<AppGate> {
     }
   }
 
-  Future<void> _decide({bool joinedShop = false}) async {
+  void _decide() {
     final _GateStage next;
     if (!AppSettingsService.instance.languageChosen) {
       next = _GateStage.language;
     } else if (!CloudService.instance.state.value.isSignedIn) {
       next = _GateStage.login;
     } else {
-      // A person who joined a cloud shop has finished setup even if the shop's
-      // name hasn't synced to this phone yet (newly invited staff).
-      final cloud = CloudService.instance.state.value;
-      final member = joinedShop || cloud.membership == CloudMembership.member;
-      final needsSetup = !await DatabaseHelper.instance.hasCompletedShopSetup();
-      next = needsSetup && !member ? _GateStage.createShop : _GateStage.app;
+      next = _GateStage.app;
     }
     if (mounted) setState(() => _stage = next);
   }
@@ -162,9 +156,8 @@ class _AppGateState extends State<AppGate> {
       ),
       _GateStage.language => LanguageScreen(onContinue: _decide),
       _GateStage.login => LoginScreen(
-        onSignedIn: ({required joinedShop}) => _decide(joinedShop: joinedShop),
+        onSignedIn: ({required joinedShop}) => _decide(),
       ),
-      _GateStage.createShop => WelcomeScreen(onComplete: _decide),
       _GateStage.app => const ReminderHost(child: AppShell()),
     };
   }
@@ -237,6 +230,7 @@ class _AppShellState extends State<AppShell> {
         refreshToken: _homeRefreshToken,
         onNavigate: _switchTab,
         onAddProduct: _openProductPurchaseFlow,
+        onCreateBill: _openScanner,
       ),
       ProductsScreen(
         refreshToken: _productsRefreshToken,

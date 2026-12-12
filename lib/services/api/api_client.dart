@@ -243,6 +243,26 @@ class ApiClient {
         : _now().add(Duration(seconds: expiresInSeconds));
   }
 
+  /// False for accounts that only sign in with Google (no password).
+  Future<bool> accountHasPassword() async =>
+      (await getJson('/v1/me'))['has_password'] != false;
+
+  /// Deletes the account on the server. Proof is the [password] or a fresh
+  /// [googleIdToken]; [code] is the second-factor code when two-factor is on.
+  Future<void> deleteAccount({
+    String? password,
+    String? googleIdToken,
+    String? code,
+    required bool deleteOwnedShops,
+  }) async {
+    await deleteJson('/v1/me', {
+      'password': ?password,
+      'google_id_token': ?googleIdToken,
+      'code': ?code,
+      'delete_owned_shops': deleteOwnedShops,
+    });
+  }
+
   Future<void> _forgetSession() async {
     _accessToken = null;
     _accessExpiresAt = null;

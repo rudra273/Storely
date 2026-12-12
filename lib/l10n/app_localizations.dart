@@ -4256,6 +4256,36 @@ abstract class AppLocalizations {
   /// **'Business name'**
   String get homeBusinessNamePlaceholder;
 
+  /// No description provided for @homeNameShopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name your shop'**
+  String get homeNameShopTitle;
+
+  /// No description provided for @homeNameShopDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'It prints at the top of every bill. You can change it any time.'**
+  String get homeNameShopDetail;
+
+  /// No description provided for @homeNameShopAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add shop name'**
+  String get homeNameShopAction;
+
+  /// No description provided for @homeFirstBillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first bill'**
+  String get homeFirstBillTitle;
+
+  /// No description provided for @homeFirstBillDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your items, take the payment, then share or print the bill.'**
+  String get homeFirstBillDetail;
+
   /// No description provided for @onboardLanguageTitle.
   ///
   /// In en, this message translates to:
@@ -4313,7 +4343,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinBusinessStep1.
   ///
   /// In en, this message translates to:
-  /// **'Ask the owner to invite your Gmail address from Store → Members.'**
+  /// **'Ask the owner to invite your Gmail address from Store → Team Members.'**
   String get joinBusinessStep1;
 
   /// No description provided for @joinBusinessStep2.
@@ -4321,6 +4351,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Then continue with that Google account here. You join their business automatically.'**
   String get joinBusinessStep2;
+
+  /// No description provided for @joinNoInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No invitation yet'**
+  String get joinNoInviteTitle;
+
+  /// No description provided for @joinNoInviteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no invitation for {email}. Ask the owner to invite this Gmail address from Store → Team Members, then try again.'**
+  String joinNoInviteBody(String email);
+
+  /// No description provided for @joinTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get joinTryAgain;
+
+  /// No description provided for @joinStillNoInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Still no invitation for this address.'**
+  String get joinStillNoInvite;
+
+  /// No description provided for @joinUseAnotherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another Google account'**
+  String get joinUseAnotherAccount;
+
+  /// No description provided for @joinStartOwnBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Start my own business instead'**
+  String get joinStartOwnBusiness;
+
+  /// No description provided for @teamPremiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Team members need Premium'**
+  String get teamPremiumTitle;
+
+  /// No description provided for @teamPremiumBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff work in your business from their own phones, so it has to be on Storely Cloud. Premium turns on cloud sync and lets you invite staff.'**
+  String get teamPremiumBody;
+
+  /// No description provided for @teamPremiumAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Premium'**
+  String get teamPremiumAction;
+
+  /// No description provided for @inviteEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gmail address'**
+  String get inviteEmailLabel;
+
+  /// No description provided for @inviteEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They join by continuing with Google using this address.'**
+  String get inviteEmailHint;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your Storely account, and the cloud copy of any business where you are the only member. Bills and items on this phone stay. This cannot be undone.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get deleteAccountPassword;
+
+  /// No description provided for @deleteAccountCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code from your authenticator app'**
+  String get deleteAccountCode;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted'**
+  String get deleteAccountDone;
 }
 
 class _AppLocalizationsDelegate

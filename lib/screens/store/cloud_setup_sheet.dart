@@ -158,6 +158,56 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
   Future<void> _signOut() =>
       _run(CloudService.instance.signOut, successMessage: 'Signed out');
 
+  /// Asks, confirms it is them (Google or password), then deletes the account.
+  /// Signing out returns the app to the login screen.
+  Future<void> _deleteAccount() async {
+    final l10n = context.l10n;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.deleteAccountTitle),
+        content: Text(l10n.deleteAccountBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: const ValueKey('delete-account-confirm'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.dangerOf(ctx),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.deleteAccountConfirm),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    var deleted = false;
+    await _run(() async {
+      deleted = await CloudService.instance.deleteAccount(
+        askPassword: () =>
+            _askSecret(l10n.deleteAccountPassword, password: true),
+        askCode: () => _askSecret(l10n.deleteAccountCode),
+      );
+    });
+    if (deleted) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.deleteAccountDone)));
+    }
+  }
+
+  /// A one-field dialog for the password or a two-factor code.
+  Future<String?> _askSecret(String title, {bool password = false}) async {
+    if (!mounted) return null;
+    return showDialog<String>(
+      context: context,
+      builder: (_) => _SecretDialog(title: title, password: password),
+    );
+  }
+
   Future<void> _chooseFirstSync(FirstSyncMode mode) => _run(
     () => CloudService.instance.chooseFirstSync(mode),
     successMessage: mode == FirstSyncMode.uploadExisting
@@ -245,6 +295,21 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
                           icon: const Icon(Icons.logout_rounded),
                           label: const Text('Sign Out'),
                         ),
+                      ),
+                      TextButton.icon(
+                        key: const ValueKey('delete-account'),
+                        onPressed: _isBusy ? null : _deleteAccount,
+                        icon: const Icon(
+                          Icons.person_remove_outlined,
+                          size: 18,
+                        ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.dangerOf(context),
+                          minimumSize: const Size.fromHeight(
+                            AppSpacing.minTouch,
+                          ),
+                        ),
+                        label: Text(context.l10n.deleteAccount),
                       ),
                     ],
                     if (state.isConfigured) ...[
@@ -668,4 +733,54 @@ String _formatCloudTime(DateTime value) {
   final hour = value.hour.toString().padLeft(2, '0');
   final minute = value.minute.toString().padLeft(2, '0');
   return 'last sync $hour:$minute';
+}
+
+/// Asks for one secret (a password or a two-factor code); pops it, or null.
+class _SecretDialog extends StatefulWidget {
+  final String title;
+  final bool password;
+
+  const _SecretDialog({required this.title, required this.password});
+
+  @override
+  State<_SecretDialog> createState() => _SecretDialogState();
+}
+
+class _SecretDialogState extends State<_SecretDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final raw = widget.password ? _controller.text : _controller.text.trim();
+    Navigator.pop(context, raw.isEmpty ? null : raw);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        obscureText: widget.password,
+        keyboardType: widget.password
+            ? TextInputType.visiblePassword
+            : TextInputType.number,
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(onPressed: _submit, child: Text(l10n.continueLabel)),
+      ],
+    );
+  }
 }

@@ -35,11 +35,15 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<int> onNavigate;
   final VoidCallback onAddProduct;
 
+  /// Opens a new bill; when set, Home guides a new shop to its first bill.
+  final VoidCallback? onCreateBill;
+
   const HomeScreen({
     super.key,
     this.refreshToken = 0,
     required this.onNavigate,
     required this.onAddProduct,
+    this.onCreateBill,
   });
 
   @override
@@ -63,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _runningLow = 0;
   double _outstanding = 0;
   bool _hasFirstProduct = false;
+  bool _needsShopName = false;
   bool _hasSavedOriginalInvoice = false;
   (String?, CloudMembership, String?, String?)? _cloudSearchIdentity;
   int _loadGeneration = 0;
@@ -224,6 +229,8 @@ class _HomeScreenState extends State<HomeScreen> {
         db.getBillSettings(),
       ).wait;
       if (!mounted || generation != _loadGeneration) return;
+      final needsShopName = !await db.hasCompletedShopSetup();
+      if (!mounted || generation != _loadGeneration) return;
       final current = await isCurrentHomeSearchScope(scope);
       if (!mounted || generation != _loadGeneration || !current) return;
       final logoBase64 = billSettings.shopLogoBase64;
@@ -238,6 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _runningLow = runningLow;
         _outstanding = (outstanding['total'] as num).toDouble();
         _hasFirstProduct = progress.hasProducts;
+        _needsShopName = needsShopName;
         _hasSavedOriginalInvoice = progress.hasInvoice;
         _financials = financials;
         _loadedPeriod = period;
@@ -485,10 +493,24 @@ class _HomeScreenState extends State<HomeScreen> {
                                   : null,
                               onBills: _openBills,
                             ),
+                            if (_needsShopName &&
+                                CloudService.instance.state.value.isAdmin) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              _ShopNameGuide(onAddName: _openStoreProfile),
+                            ],
                             if (showItemSetup) ...[
                               const SizedBox(height: AppSpacing.md),
                               _FirstItemGuide(
                                 onAddProduct: widget.onAddProduct,
+                              ),
+                            ],
+                            if (widget.onCreateBill != null &&
+                                _loaded &&
+                                _hasFirstProduct &&
+                                !_hasSavedOriginalInvoice) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              _FirstBillGuide(
+                                onCreateBill: widget.onCreateBill!,
                               ),
                             ],
                             const SizedBox(height: AppSpacing.md),
@@ -947,6 +969,80 @@ class _HiddenSectionStrip extends StatelessWidget {
             onPressed: onShow,
             icon: const Icon(Icons.visibility_outlined, size: 18),
             label: const Text('Show'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The shop name is not asked at first run; this asks for it on Home until set.
+class _ShopNameGuide extends StatelessWidget {
+  final VoidCallback onAddName;
+  const _ShopNameGuide({required this.onAddName});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      key: const ValueKey('onboarding-shop-name'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.homeNameShopTitle,
+            style: AppText.headline.copyWith(color: AppColors.labelOf(context)),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.homeNameShopDetail,
+            style: AppText.subheadline.copyWith(
+              color: AppColors.secondaryLabelOf(context),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          FilledButton.icon(
+            key: const ValueKey('onboarding-shop-name-button'),
+            onPressed: onAddName,
+            icon: const Icon(Icons.storefront_outlined, size: 18),
+            label: Text(l10n.homeNameShopAction),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// After the first item and until the first bill: points to the bill screen.
+class _FirstBillGuide extends StatelessWidget {
+  final VoidCallback onCreateBill;
+  const _FirstBillGuide({required this.onCreateBill});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      key: const ValueKey('onboarding-first-bill'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.homeFirstBillTitle,
+            style: AppText.headline.copyWith(color: AppColors.labelOf(context)),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.homeFirstBillDetail,
+            style: AppText.subheadline.copyWith(
+              color: AppColors.secondaryLabelOf(context),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          FilledButton.icon(
+            key: const ValueKey('onboarding-first-bill-button'),
+            onPressed: onCreateBill,
+            icon: const Icon(Icons.receipt_long_outlined, size: 18),
+            label: Text(l10n.createBill),
           ),
         ],
       ),

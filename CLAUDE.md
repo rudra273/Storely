@@ -47,7 +47,6 @@ before touching anything cloud-related.
   So phones already installed (dev/test devices, Play users) keep opening, also
   add the new columns to the app-start column check in `_ensureSchema` (e.g.
   `_ensureStoreProfileColumns`, built on `_ensureColumns`): add-if-missing only.
-  Legacy `supabase/` files are historical references, not an active migration target.
 - Security first: everything is encrypted in transit, and every phase passes the
   security gate in plan.md section 6. Develop locally in Docker.
 - The verify-before-you-build rule below applies in all three projects.

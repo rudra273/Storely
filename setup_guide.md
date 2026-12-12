@@ -11,5 +11,5 @@ automatic merge.
 
 For developer API preview build flags, see [README.md](README.md).
 For phased delivery and acceptance checks, see [plan.md](plan.md).
-Legacy SQL files under `supabase/` are historical references. Do not run destructive
+The cloud schema lives in storelyapi (`migrations/sql/`). Do not run destructive
 reset scripts against existing data as part of Android setup or upgrade.

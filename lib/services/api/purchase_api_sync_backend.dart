@@ -40,21 +40,16 @@ class PurchaseApiSyncBackend extends ApiSyncBackend
     }
     if (result['contract_version'] is! int ||
         result['contract_version'] != 1 ||
-        !result.containsKey('uuid') ||
-        !result.containsKey('request_binding_version')) {
+        !result.containsKey('uuid')) {
       throw const FormatException('Unsupported payment recovery contract');
     }
     if (result['status'] == 'committed' &&
         result['uuid'] is String &&
         (result['uuid'] as String).trim().isNotEmpty &&
-        result['uuid'] == (result['uuid'] as String).trim() &&
-        result['request_binding_version'] is int &&
-        {1, 2}.contains(result['request_binding_version'])) {
+        result['uuid'] == (result['uuid'] as String).trim()) {
       return SupplierPaymentRecovery.committed(result['uuid'] as String);
     }
-    if (result['status'] == 'not_found' &&
-        result['uuid'] == null &&
-        result['request_binding_version'] == null) {
+    if (result['status'] == 'not_found' && result['uuid'] == null) {
       return const SupplierPaymentRecovery.notFound();
     }
     throw const FormatException('Invalid payment recovery proof');

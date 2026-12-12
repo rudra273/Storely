@@ -142,6 +142,17 @@ abstract class CloudBackend {
   Future<SignUpResult> signUp(String email, String password);
   Future<void> signOut();
 
+  /// False for accounts that only sign in with Google (no password).
+  Future<bool> accountHasPassword();
+
+  /// Deletes the signed-in account (see [ApiClient.deleteAccount]).
+  Future<void> deleteAccount({
+    String? password,
+    String? googleIdToken,
+    String? code,
+    required bool deleteOwnedShops,
+  });
+
   /// Second step of signing in when [CloudMfaRequired] was thrown.
   Future<CloudUser> completeMfa(String code);
   Future<void> verifyEmail(String email, String code);
@@ -149,7 +160,9 @@ abstract class CloudBackend {
   Future<void> forgotPassword(String email);
   Future<void> resetPassword(String email, String code, String newPassword);
 
-  Future<bool> hasShopMembership();
+  /// True when the account belongs to any cloud shop. With [checkInvites]
+  /// the server first accepts invites sent since sign-in.
+  Future<bool> hasShopMembership({bool checkInvites = false});
   Future<void> registerShop(ShopRegistration shop);
   Future<String?> fetchRole(String shopId);
 

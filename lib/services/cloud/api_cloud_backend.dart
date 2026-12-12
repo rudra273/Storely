@@ -98,7 +98,25 @@ class ApiCloudBackend implements CloudBackend {
   Future<void> signOut() => api.logout();
 
   @override
-  Future<bool> hasShopMembership() async {
+  Future<bool> accountHasPassword() => api.accountHasPassword();
+
+  @override
+  Future<void> deleteAccount({
+    String? password,
+    String? googleIdToken,
+    String? code,
+    required bool deleteOwnedShops,
+  }) => api.deleteAccount(
+    password: password,
+    googleIdToken: googleIdToken,
+    code: code,
+    deleteOwnedShops: deleteOwnedShops,
+  );
+
+  @override
+  Future<bool> hasShopMembership({bool checkInvites = false}) async {
+    // Loading the profile makes the server accept pending invites.
+    if (checkInvites) await api.getJson('/v1/me');
     final shops = (await api.getJson('/v1/shops'))['value'];
     return shops is List && shops.isNotEmpty;
   }

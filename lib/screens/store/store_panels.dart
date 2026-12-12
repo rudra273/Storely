@@ -22,12 +22,15 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-/// Team members is its own row, shown only to a shop's owners and admins.
+/// Team members is its own row, shown to a shop's owners and admins. Before
+/// the shop is on the cloud (no Premium yet) it explains that staff need
+/// Premium; see [_TeamNeedsPremiumSheet].
 bool _showsMembers(CloudState state) =>
-    state.isConfigured &&
-    state.isSignedIn &&
-    state.membership == CloudMembership.member &&
-    state.isAdmin;
+    state.isConfigured && state.isSignedIn && state.isAdmin;
+
+/// True when the Members sheet can load: the shop is on the cloud.
+bool _membersOnCloud(CloudState state) =>
+    state.membership == CloudMembership.member;
 
 String _storeRoleLabel(AppLocalizations l10n, String role) => switch (role) {
   'owner' => l10n.storeRoleOwner,

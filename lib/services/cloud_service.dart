@@ -217,10 +217,13 @@ class CloudState {
       isSignedIn && membership == CloudMembership.needsRegistration;
 
   /// True when the signed-in user is an owner or admin of the cloud shop.
-  /// Also true when cloud is not configured (local-only mode — no restrictions).
+  /// Also true when cloud is not configured (local-only mode — no restrictions)
+  /// and when the account belongs to no cloud shop: the only shop is the one
+  /// on this phone, and it is theirs.
   bool get isAdmin =>
       !isConfigured ||
       !isSignedIn ||
+      membership == CloudMembership.needsRegistration ||
       shopRole == 'owner' ||
       shopRole == 'admin';
 
@@ -282,6 +285,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   static const _anonKeyKey = 'storely_cloud_anon_key';
   static const _modeKey = 'storely_cloud_backend_mode';
   static const _apiUserKey = 'storely_api_last_user';
+  static const _accessKey = 'storely_last_shop_access';
   static const _lastSyncStateKey = CloudSyncEngine.lastSyncStateKey;
 
   final state = ValueNotifier<CloudState>(const CloudState());
@@ -293,6 +297,8 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   Timer? _debounceTimer;
   Future<void>? _syncInFlight;
   bool _activationInProgress = false;
+  bool _rememberingAccess = false;
+  String? _rememberedAccess;
 
   /// True when sign-up is confirmed with a code typed into the app and passwords
   /// can be reset from the app (the Storely API), not by emailed link.
@@ -312,6 +318,10 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     };
     DatabaseHelper.instance.isAdminMutationAllowed = () => state.value.isAdmin;
     DatabaseHelper.instance.auditActor = () => state.value.user?.email;
+    if (!_rememberingAccess) {
+      _rememberingAccess = true;
+      state.addListener(_rememberAccess);
+    }
     final prefs = await SharedPreferences.getInstance();
     await retireLegacyCloudSettings(prefs);
     final mode = _readMode(prefs);
@@ -523,10 +533,67 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     if (syncAfterAuth) unawaited(syncNow(reason: message));
   }
 
-  Future<bool> currentUserHasShopMembership() async {
+  Future<bool> currentUserHasShopMembership({bool checkInvites = false}) async {
     final backend = _requireBackend();
     if (backend.currentUser == null) return false;
-    return backend.hasShopMembership();
+    final member = await backend.hasShopMembership(checkInvites: checkInvites);
+    if (!member && backend.currentUser != null) {
+      // Confirmed by the server: no cloud shop yet, so the shop on this phone
+      // is theirs to set up (see [CloudState.isAdmin]).
+      state.value = state.value.copyWith(
+        membership: CloudMembership.needsRegistration,
+        clearShopRole: true,
+      );
+    }
+    return member;
+  }
+
+  /// Keeps the last membership and role the server confirmed, so a signed-in
+  /// person keeps their rights after a restart with no internet.
+  void _rememberAccess() {
+    final current = state.value;
+    final userId = current.user?.id;
+    if (userId == null || current.membership == CloudMembership.unknown) {
+      return;
+    }
+    final value = jsonEncode({
+      'user': userId,
+      'membership': current.membership.name,
+      'role': current.shopRole,
+    });
+    if (value == _rememberedAccess) return;
+    _rememberedAccess = value;
+    unawaited(
+      SharedPreferences.getInstance().then(
+        (prefs) => prefs.setString(_accessKey, value),
+      ),
+    );
+  }
+
+  /// Restores [_rememberAccess] for the same person; sync later corrects it.
+  Future<void> _restoreAccess(String? userId) async {
+    if (userId == null || state.value.membership != CloudMembership.unknown) {
+      return;
+    }
+    final raw = (await SharedPreferences.getInstance()).getString(_accessKey);
+    if (raw == null) return;
+    try {
+      final saved = jsonDecode(raw) as Map<String, dynamic>;
+      if (saved['user'] != userId) return;
+      final membership = CloudMembership.values
+          .asNameMap()[saved['membership']];
+      if (membership == null || membership == CloudMembership.unknown) return;
+      if (state.value.user?.id != userId ||
+          state.value.membership != CloudMembership.unknown) {
+        return;
+      }
+      state.value = state.value.copyWith(
+        membership: membership,
+        shopRole: saved['role'] as String?,
+      );
+    } on Object {
+      /* A damaged cache is ignored; the next sync sets the real access. */
+    }
   }
 
   /// Register the local shop in the cloud and make the signed-in user its
@@ -779,6 +846,48 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       message: 'Signed out',
       clearError: true,
     );
+  }
+
+  /// Permanently deletes the signed-in account on the server, with the cloud
+  /// copy of shops only this person is in, then signs this phone out. Data on
+  /// this phone stays. The person proves it is them again: with Google for
+  /// Google accounts, otherwise with [askPassword]. [askCode] is used when the
+  /// account has two-factor on. Returns false if they cancelled a prompt.
+  Future<bool> deleteAccount({
+    required Future<String?> Function() askPassword,
+    required Future<String?> Function() askCode,
+  }) async {
+    final backend = _requireBackend();
+    String? password;
+    String? googleIdToken;
+    if (await backend.accountHasPassword()) {
+      password = await askPassword();
+      if (password == null) return false;
+    } else {
+      try {
+        googleIdToken = await GoogleAuth.idToken();
+      } on GoogleAuthCancelled {
+        return false;
+      }
+    }
+    String? code;
+    while (true) {
+      try {
+        await backend.deleteAccount(
+          password: password,
+          googleIdToken: googleIdToken,
+          code: code,
+          deleteOwnedShops: true,
+        );
+        break;
+      } on ApiException catch (error) {
+        if (error.code != 'invalid_mfa_code' || code != null) rethrow;
+        code = await askCode();
+        if (code == null) return false;
+      }
+    }
+    await signOut();
+    return true;
   }
 
   Future<bool> findWebPremiumRequest() async {
@@ -1242,6 +1351,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       user: backend.currentUser,
       clearUser: backend.currentUser == null,
     );
+    await _restoreAccess(backend.currentUser?.id);
     _userSubscription ??= backend.userChanges.listen((user) async {
       await _updatePreferenceAuth(user?.id);
       if (_backend != backend || backend.currentUser?.id != user?.id) return;

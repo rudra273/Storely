@@ -83,7 +83,6 @@ void main() {
               'contract_version': 1,
               'status': 'not_found',
               'uuid': null,
-              'request_binding_version': null,
             }),
             200,
           );
@@ -275,7 +274,6 @@ void main() {
             'contract_version': 1,
             'status': 'committed',
             'uuid': 'payment-id',
-            'request_binding_version': 2,
           }),
           200,
         );
@@ -291,26 +289,16 @@ void main() {
   );
 
   test(
-    'payment recovery supports v1 proof, not-found and only route fallback',
+    'payment recovery supports committed proof, not-found and only route fallback',
     () async {
       for (final (body, status, expected) in [
         (
-          {
-            'contract_version': 1,
-            'status': 'committed',
-            'uuid': 'p',
-            'request_binding_version': 1,
-          },
+          {'contract_version': 1, 'status': 'committed', 'uuid': 'p'},
           200,
           SupplierPaymentRecoveryStatus.committed,
         ),
         (
-          {
-            'contract_version': 1,
-            'status': 'not_found',
-            'uuid': null,
-            'request_binding_version': null,
-          },
+          {'contract_version': 1, 'status': 'not_found', 'uuid': null},
           200,
           SupplierPaymentRecoveryStatus.notFound,
         ),
@@ -347,30 +335,9 @@ void main() {
     () async {
       for (final body in [
         {'contract_version': 1, 'status': 'not_found'},
-        {
-          'contract_version': 2,
-          'status': 'committed',
-          'uuid': 'p',
-          'request_binding_version': 2,
-        },
-        {
-          'contract_version': 1,
-          'status': 'committed',
-          'uuid': '',
-          'request_binding_version': 2,
-        },
-        {
-          'contract_version': 1,
-          'status': 'committed',
-          'uuid': 'p',
-          'request_binding_version': null,
-        },
-        {
-          'contract_version': 1,
-          'status': 'not_found',
-          'uuid': 'p',
-          'request_binding_version': null,
-        },
+        {'contract_version': 2, 'status': 'committed', 'uuid': 'p'},
+        {'contract_version': 1, 'status': 'committed', 'uuid': ''},
+        {'contract_version': 1, 'status': 'not_found', 'uuid': 'p'},
       ]) {
         final transport = await backend(
           (_) => http.Response(jsonEncode(body), 200),

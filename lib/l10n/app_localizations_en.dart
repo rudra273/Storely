@@ -2296,6 +2296,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeBusinessNamePlaceholder => 'Business name';
 
   @override
+  String get homeNameShopTitle => 'Name your shop';
+
+  @override
+  String get homeNameShopDetail =>
+      'It prints at the top of every bill. You can change it any time.';
+
+  @override
+  String get homeNameShopAction => 'Add shop name';
+
+  @override
+  String get homeFirstBillTitle => 'Create your first bill';
+
+  @override
+  String get homeFirstBillDetail =>
+      'Pick your items, take the payment, then share or print the bill.';
+
+  @override
   String get onboardLanguageTitle => 'Choose your language';
 
   @override
@@ -2329,9 +2346,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinBusinessStep1 =>
-      'Ask the owner to invite your Gmail address from Store → Members.';
+      'Ask the owner to invite your Gmail address from Store → Team Members.';
 
   @override
   String get joinBusinessStep2 =>
       'Then continue with that Google account here. You join their business automatically.';
+
+  @override
+  String get joinNoInviteTitle => 'No invitation yet';
+
+  @override
+  String joinNoInviteBody(String email) {
+    return 'There is no invitation for $email. Ask the owner to invite this Gmail address from Store → Team Members, then try again.';
+  }
+
+  @override
+  String get joinTryAgain => 'Try again';
+
+  @override
+  String get joinStillNoInvite => 'Still no invitation for this address.';
+
+  @override
+  String get joinUseAnotherAccount => 'Use another Google account';
+
+  @override
+  String get joinStartOwnBusiness => 'Start my own business instead';
+
+  @override
+  String get teamPremiumTitle => 'Team members need Premium';
+
+  @override
+  String get teamPremiumBody =>
+      'Staff work in your business from their own phones, so it has to be on Storely Cloud. Premium turns on cloud sync and lets you invite staff.';
+
+  @override
+  String get teamPremiumAction => 'Request Premium';
+
+  @override
+  String get inviteEmailLabel => 'Gmail address';
+
+  @override
+  String get inviteEmailHint =>
+      'They join by continuing with Google using this address.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'This permanently deletes your Storely account, and the cloud copy of any business where you are the only member. Bills and items on this phone stay. This cannot be undone.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete';
+
+  @override
+  String get deleteAccountPassword => 'Enter your password';
+
+  @override
+  String get deleteAccountCode => 'Enter the code from your authenticator app';
+
+  @override
+  String get deleteAccountDone => 'Your account was deleted';
 }

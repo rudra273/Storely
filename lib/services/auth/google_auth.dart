@@ -32,10 +32,8 @@ class GoogleAuth {
 
   static Future<void>? _initialized;
 
-  static Future<void> _init() =>
-      _initialized ??= GoogleSignIn.instance.initialize(
-        serverClientId: serverClientId,
-      );
+  static Future<void> _init() => _initialized ??= GoogleSignIn.instance
+      .initialize(serverClientId: serverClientId);
 
   /// Shows Google's account picker and returns the signed ID token.
   static Future<String> idToken() async {

@@ -189,6 +189,41 @@ void main() {
       expect(await no.backend.hasShopMembership(), isFalse);
     });
 
+    test('a Google account deletes itself with a Google token', () async {
+      final h = signedIn()
+        ..routes['DELETE /v1/me'] = ((_) => http.Response('', 204));
+      await h.backend.signIn('a@b.com', 'pw');
+      h.routes['GET /v1/me'] = ((_) => json({...me, 'has_password': false}));
+      expect(await h.backend.accountHasPassword(), isFalse);
+      await h.backend.deleteAccount(
+        googleIdToken: 'google-id-token',
+        deleteOwnedShops: true,
+      );
+      expect(h.bodies['DELETE /v1/me'], {
+        'google_id_token': 'google-id-token',
+        'delete_owned_shops': true,
+      });
+    });
+
+    test('checking invites reloads the profile, which accepts them', () async {
+      var meCalls = 0;
+      var joined = false;
+      final h = signedIn()
+        ..routes['GET /v1/me'] = ((_) {
+          meCalls++;
+          if (meCalls > 1) joined = true; // the server accepted an invite
+          return json(me);
+        })
+        ..routes['GET /v1/shops'] = ((_) => json([
+          if (joined) {'shop_id': 's'},
+        ]));
+      await h.backend.signIn('a@b.com', 'pw');
+      expect(await h.backend.hasShopMembership(), isFalse);
+      expect(meCalls, 1);
+      expect(await h.backend.hasShopMembership(checkInvites: true), isTrue);
+      expect(meCalls, 2);
+    });
+
     test('registering a shop keeps the phone\'s own shop id', () async {
       final h = signedIn()
         ..routes['POST /v1/shops'] = ((_) =>

@@ -290,6 +290,11 @@ void main() {
     await tester.tap(find.text('Send premium request'));
     await tester.pumpAndSettle();
     expect(calls, 1);
+    // The saved-request card is above the form, scrolled out of view by now.
+    await tester.ensureVisible(
+      find.text('Not sent — retry your saved request', skipOffstage: false),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Not sent — retry your saved request'), findsOneWidget);
     expect(find.text('Retry saved request'), findsOneWidget);
     expect(find.text('Request: pending'), findsNothing);

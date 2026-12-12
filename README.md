@@ -13,8 +13,8 @@ flutter run --dart-define=STORELY_API_URL=https://api.example.com
 
 Use `STORELY_DEV_CA_B64` for a local development CA in debug builds only. No backend
 URL/key setup is exposed to users. Legacy cloud preferences are retired without
-clearing SQLite; API onboarding is explicit. The `supabase/` directory contains
-historical schema/test artifacts only and is not shipped as an app integration.
+clearing SQLite; API onboarding is explicit. The cloud schema lives in
+storelyapi (`migrations/sql/`).
 
 Checks: `flutter analyze`, `flutter test`, `flutter build apk --release`.
 

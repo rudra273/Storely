@@ -2292,6 +2292,23 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeBusinessNamePlaceholder => 'व्यवसाय का नाम';
 
   @override
+  String get homeNameShopTitle => 'अपनी दुकान का नाम लिखें';
+
+  @override
+  String get homeNameShopDetail =>
+      'यह हर बिल के ऊपर छपता है। आप इसे कभी भी बदल सकते हैं।';
+
+  @override
+  String get homeNameShopAction => 'दुकान का नाम जोड़ें';
+
+  @override
+  String get homeFirstBillTitle => 'अपना पहला बिल बनाएं';
+
+  @override
+  String get homeFirstBillDetail =>
+      'सामान चुनें, पैसे लें, फिर बिल शेयर या प्रिंट करें।';
+
+  @override
   String get onboardLanguageTitle => 'अपनी भाषा चुनें';
 
   @override
@@ -2324,9 +2341,68 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get joinBusinessStep1 =>
-      'मालिक से कहें कि स्टोर → सदस्य से आपका Gmail पता आमंत्रित करें।';
+      'मालिक से कहें कि स्टोर → टीम के सदस्य से आपका Gmail पता आमंत्रित करें।';
 
   @override
   String get joinBusinessStep2 =>
       'फिर उसी Google खाते से यहाँ जारी रखें। आप अपने-आप उनके व्यवसाय से जुड़ जाएँगे।';
+
+  @override
+  String get joinNoInviteTitle => 'अभी कोई आमंत्रण नहीं';
+
+  @override
+  String joinNoInviteBody(String email) {
+    return '$email के लिए कोई आमंत्रण नहीं है। मालिक से कहें कि स्टोर → टीम के सदस्य से यह Gmail पता आमंत्रित करें, फिर दोबारा कोशिश करें।';
+  }
+
+  @override
+  String get joinTryAgain => 'फिर कोशिश करें';
+
+  @override
+  String get joinStillNoInvite => 'इस पते के लिए अभी भी कोई आमंत्रण नहीं है।';
+
+  @override
+  String get joinUseAnotherAccount => 'दूसरा Google खाता इस्तेमाल करें';
+
+  @override
+  String get joinStartOwnBusiness => 'इसके बजाय अपना व्यवसाय शुरू करें';
+
+  @override
+  String get teamPremiumTitle => 'टीम के सदस्यों के लिए Premium चाहिए';
+
+  @override
+  String get teamPremiumBody =>
+      'स्टाफ़ अपने फ़ोन से आपके व्यवसाय में काम करता है, इसलिए व्यवसाय Storely Cloud पर होना चाहिए। Premium से क्लाउड सिंक चालू होता है और आप स्टाफ़ को आमंत्रित कर सकते हैं।';
+
+  @override
+  String get teamPremiumAction => 'Premium का अनुरोध करें';
+
+  @override
+  String get inviteEmailLabel => 'Gmail पता';
+
+  @override
+  String get inviteEmailHint =>
+      'वे इसी पते वाले Google खाते से जारी रखकर जुड़ते हैं।';
+
+  @override
+  String get deleteAccount => 'खाता हटाएँ';
+
+  @override
+  String get deleteAccountTitle => 'अपना खाता हटाएँ?';
+
+  @override
+  String get deleteAccountBody =>
+      'इससे आपका Storely खाता हमेशा के लिए हट जाएगा, और उन व्यवसायों की क्लाउड कॉपी भी जिनमें केवल आप सदस्य हैं। इस फ़ोन पर बिल और आइटम बने रहेंगे। इसे वापस नहीं किया जा सकता।';
+
+  @override
+  String get deleteAccountConfirm => 'हटाएँ';
+
+  @override
+  String get deleteAccountPassword => 'अपना पासवर्ड डालें';
+
+  @override
+  String get deleteAccountCode => 'अपने ऑथेंटिकेटर ऐप का कोड डालें';
+
+  @override
+  String get deleteAccountDone => 'आपका खाता हटा दिया गया';
 }
