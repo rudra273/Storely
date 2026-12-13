@@ -12,12 +12,10 @@ request in the existing developer queue; it does not create cloud access or char
    Copy the displayed shop code. The code is visible even without an API configured.
 2. Choose **My existing Android shop** in the web form and paste that code.
 3. A developer reviews the phone/contact request and approves the requesting verified
-   account and premium dates. Status is available on the web under that account.
-4. In an API-enabled Android build, sign in with that same account on Request Premium
-   and use **Find my web request** if needed. The app matches the local shop code.
-5. Confirm the backup/upload checkbox, then activate. A durable local backup precedes
-   the account-bound claim and upload. Existing IDs/data and all 17 synced tables
-   follow the existing restore/round-trip contract; there is no implicit merge.
+   account and premium dates. The shop already syncs on the free plan, so approval
+   turns Premium on at once; nothing is uploaded or activated on the phone. Status
+   is available on the web under that account.
+4. The phone sees Premium on its next sync. Request Premium shows "Premium is on".
 
 An existing-Android request does not offer web activation. An offline-only Android
 build can show/copy the code, but cloud activation still needs the configured API.

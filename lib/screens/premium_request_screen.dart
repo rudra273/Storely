@@ -27,7 +27,6 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
   final _phone = TextEditingController();
   final _form = GlobalKey<FormState>();
   bool _consent = false;
-  bool _uploadConsent = false;
   bool _busy = false;
   bool _loading = true;
   String? _error;
@@ -170,7 +169,7 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
                         ),
                         if (_status == 'pending' || _status == 'contacted')
                           const Text(
-                            'Our team will contact you on the number provided. Your business data stays on this phone.',
+                            'Our team will contact you on the number provided.',
                           ),
                         if (_status == 'rejected')
                           const Text(
@@ -272,7 +271,31 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
                     child: const Text('Find my web request'),
                   ),
                 ],
-                if (_status == 'approved' || _status == 'activated') ...[
+                if (_status == 'activated') ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  const Text(
+                    'Premium is on for this shop. Sync to start using more phones, staff and web editing.',
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  FilledButton(
+                    onPressed: _busy
+                        ? null
+                        : () => _run(() async {
+                            await CloudService.instance.syncNow(
+                              reason: 'Premium is on',
+                            );
+                            if (mounted) {
+                              setState(
+                                () => _message =
+                                    CloudService.instance.state.value.error ??
+                                    'Synced. Premium is on.',
+                              );
+                            }
+                          }),
+                    child: const Text('Sync now'),
+                  ),
+                ],
+                if (_status == 'approved') ...[
                   const SizedBox(height: AppSpacing.lg),
                   ValueListenableBuilder<CloudState>(
                     valueListenable: CloudService.instance.state,
@@ -284,20 +307,11 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   const Text(
-                    'Activation creates a backup on this phone, then uploads your existing products, bills and store data. Held carts and drafts are backed up with their device ownership. Printer and security settings stay on this phone. Interrupted uploads can be retried.',
+                    'Your request is approved. Activate Premium to turn it on for this shop. A backup of this phone is saved first.',
                   ),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _uploadConsent,
-                    onChanged: _busy
-                        ? null
-                        : (v) => setState(() => _uploadConsent = v ?? false),
-                    title: const Text(
-                      'Create a local backup and upload my existing business data.',
-                    ),
-                  ),
+                  const SizedBox(height: AppSpacing.md),
                   FilledButton(
-                    onPressed: _busy || !_uploadConsent
+                    onPressed: _busy
                         ? null
                         : () => _run(() async {
                             await CloudService.instance.activatePremium();
@@ -308,7 +322,7 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
                               );
                             }
                           }),
-                    child: const Text('Back up and activate premium'),
+                    child: const Text('Activate Premium'),
                   ),
                 ],
                 if (_message != null)

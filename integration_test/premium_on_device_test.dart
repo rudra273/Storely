@@ -200,7 +200,7 @@ void main() {
           await db.getCloudSyncState('last_successful_cloud_sync_at'),
           isNull,
         );
-        // Render the actual approved/consent screen and activate using its button.
+        // Render the actual approved screen and activate using its button.
         await tester.pumpWidget(const MaterialApp(home: SizedBox()));
         await tester.pumpAndSettle();
         await tester.pumpWidget(
@@ -210,19 +210,13 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final checkbox = find.widgetWithText(
-          CheckboxListTile,
-          'Create a local backup and upload my existing business data.',
-        );
+        final activate = find.text('Activate Premium');
         await tester.scrollUntilVisible(
-          checkbox,
+          activate,
           300,
           scrollable: find.byType(Scrollable).first,
         );
-        await tester.tap(checkbox);
-        await tester.pump();
-        await tester.ensureVisible(find.text('Back up and activate premium'));
-        await tester.tap(find.text('Back up and activate premium'));
+        await tester.tap(activate);
         for (var i = 0; i < 200; i++) {
           await Future<void>.delayed(const Duration(milliseconds: 100));
           await tester.pump();

@@ -300,4 +300,54 @@ void main() {
     expect(find.text('Request: pending'), findsNothing);
     api.dispose();
   });
+
+  for (final status in ['approved', 'activated']) {
+    testWidgets('a $status request shows the right next step', (tester) async {
+      final store = ReceiptMemory();
+      final api = client(
+        MockClient((request) async {
+          if (request.url.path.endsWith('/status')) {
+            return http.Response(jsonEncode({'status': status}), 200);
+          }
+          return http.Response(jsonEncode({'status': 'pending'}), 201);
+        }),
+      );
+      final service = PremiumRequestService(api: api, store: store);
+      await tester.runAsync(() async {
+        await service.submit(
+          shopId: 'shop-local-123',
+          shopName: 'Local Shop',
+          contactName: 'Owner',
+          phone: '+919876543210',
+        );
+        await service.refresh();
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PremiumRequestScreen(
+            requests: service,
+            shopId: 'shop-local-123',
+            shopName: 'Local Shop',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final premiumOn = find.textContaining(
+        'Premium is on for this shop',
+        skipOffstage: false,
+      );
+      final activate = find.text('Activate Premium', skipOffstage: false);
+      if (status == 'activated') {
+        // Approval already turned Premium on: nothing to activate or upload.
+        expect(premiumOn, findsOneWidget);
+        expect(find.text('Sync now', skipOffstage: false), findsOneWidget);
+        expect(activate, findsNothing);
+      } else {
+        expect(activate, findsOneWidget);
+        expect(premiumOn, findsNothing);
+      }
+      expect(find.byType(CheckboxListTile, skipOffstage: false), findsNothing);
+      api.dispose();
+    });
+  }
 }
