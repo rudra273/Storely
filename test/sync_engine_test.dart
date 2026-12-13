@@ -364,6 +364,19 @@ void main() {
     expect(voids, hasLength(1));
   });
 
+  test('a phone the server forgot registers again on the next sync', () async {
+    await setUpShop();
+    await on('a', () async {
+      final shopId = await db.currentShopId();
+      final deviceId = await db.localDeviceId();
+      expect(server.devicesOf(shopId), contains(deviceId));
+
+      server.forgetDevices(shopId);
+      expect((await sync()).conflicts, isEmpty);
+      expect(server.devicesOf(shopId), [deviceId]);
+    });
+  });
+
   test('two phones billing offline get distinct bill numbers', () async {
     await setUpShop();
     await on('a', () => sell('Rice'));

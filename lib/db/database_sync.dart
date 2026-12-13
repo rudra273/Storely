@@ -342,9 +342,6 @@ mixin DatabaseSync {
     return id;
   }
 
-  Future<bool> hasDeviceCode(String shopId) async =>
-      await getCloudSyncState(_deviceCodeKey(shopId)) != null;
-
   Future<void> setDeviceCode(String shopId, String code) =>
       setCloudSyncState(_deviceCodeKey(shopId), code);
 

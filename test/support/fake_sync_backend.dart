@@ -149,6 +149,12 @@ class FakeSyncBackend implements SyncBackend {
     }
   }
 
+  /// Devices the server knows for [shopId], in registration order.
+  List<String> devicesOf(String shopId) => List.of(_devices[shopId] ?? []);
+
+  /// Forgets every device of [shopId], as a server reset does.
+  void forgetDevices(String shopId) => _devices.remove(shopId);
+
   @override
   Future<String> registerDevice(String shopId, String deviceId) async {
     final devices = _devices.putIfAbsent(shopId, () => []);

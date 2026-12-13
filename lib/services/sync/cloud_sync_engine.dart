@@ -239,14 +239,15 @@ class CloudSyncEngine {
     }
 
     // Each device gets its own bill-number letter before it bills for the
-    // shop, so phones billing offline never issue the same number.
-    if (!await database.hasDeviceCode(shopId)) {
-      final code = await backend.registerDevice(
-        shopId,
-        await database.localDeviceId(),
-      );
-      await database.setDeviceCode(shopId, code);
-    }
+    // shop, so phones billing offline never issue the same number. Register
+    // on every sync (the server returns the same letter each time), so a
+    // phone the server no longer knows registers again before it uploads
+    // held carts, which must name a registered device.
+    final code = await backend.registerDevice(
+      shopId,
+      await database.localDeviceId(),
+    );
+    await database.setDeviceCode(shopId, code);
 
     final lastSync = await database.getCloudSyncState(lastSyncStateKey);
     final canPushAdminTables =
