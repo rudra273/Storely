@@ -20,7 +20,20 @@ the Google Cloud / Play Console accounts can create them.
 ## 2. Web client (the one the server checks)
 
 **APIs & Services → Credentials → Create credentials → OAuth client ID →
-Web application**, name "Storely API". No redirect URIs are needed.
+Web application**, name "Storely API".
+
+The web app signs in by sending the browser to Google's own page, which returns to
+`/auth/google`. Under **Authorized redirect URIs** add every web address you use:
+
+- `https://<your web domain>/auth/google` (production web)
+- `http://localhost:5173/auth/google` and `http://localhost:5174/auth/google`
+  (local `npm run dev`)
+
+Google refuses `.localhost` names such as `app.storely.localhost`, so on the local
+`make dev` address use email sign-in, or test Google on `http://localhost:5173`.
+
+The Android app needs no redirect URI. The web reads the client ID from
+`GET /v1/auth/google/config`, so Vercel needs no extra setting.
 
 Copy its client ID (`…apps.googleusercontent.com`). It is used in two places:
 
