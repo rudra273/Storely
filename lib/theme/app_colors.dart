@@ -16,7 +16,7 @@ class AppColors {
 
   /// Subtle tinted surface for selected chips, toggles, and active highlights.
   static const accentSoft = Color(0xFFE8ECF2);
-  static const accentSoftDark = Color(0xFF252C37);
+  static const accentSoftDark = Color(0xFF22252C);
   static const onAccentSoft = Color(0xFF1B2838);
   static const onAccentSoftDark = Color(0xFFF3F4F6);
 
@@ -43,26 +43,26 @@ class AppColors {
   /// Home hero card gradient: authoritative deep slate in both themes.
   static const heroStart = Color(0xFF1B2838);
   static const heroEnd = Color(0xFF111827);
-  static const heroStartDark = Color(0xFF1E2532);
-  static const heroEndDark = Color(0xFF141923);
+  static const heroStartDark = Color(0xFF1B1E24);
+  static const heroEndDark = Color(0xFF0F1115);
 
   // ---------------------------------------------------------------------------
   // Neutrals & surface hierarchy
   // ---------------------------------------------------------------------------
 
   static const background = Color(0xFFF6F7F9);
-  static const backgroundDark = Color(0xFF0D0F12);
+  static const backgroundDark = Color(0xFF0F1115);
   static const surface = Color(0xFFFFFFFF);
-  static const surfaceDarkBase = Color(0xFF16191E);
-  static const surfaceElevatedDark = Color(0xFF1F242C);
+  static const surfaceDarkBase = Color(0xFF16181D);
+  static const surfaceElevatedDark = Color(0xFF1B1E24);
   static const fill = Color(0xFFEEF0F4);
-  static const fillDark = Color(0xFF242A34);
+  static const fillDark = Color(0xFF22252C);
   static const softFill = Color(0xFFF3F4F6);
-  static const softFillDark = Color(0xFF20252E);
+  static const softFillDark = Color(0xFF1B1E24);
 
   /// Neutral icon wells for standard list rows and actions.
   static const iconSurface = Color(0xFFF1F3F6);
-  static const iconSurfaceDark = Color(0xFF232933);
+  static const iconSurfaceDark = Color(0xFF22252C);
   static const iconGlyph = Color(0xFF374151);
   static const iconGlyphDark = Color(0xFFD1D5DB);
 
@@ -76,12 +76,12 @@ class AppColors {
   static const tertiaryLabelDark = Color(0xFF6B7280);
 
   static const separator = Color(0xFFE5E7EB);
-  static const separatorDark = Color(0xFF2A303B);
+  static const separatorDark = Color(0xFF2A2E36);
   static const cardBorder = Color(0xFFE5E7EB);
-  static const cardBorderDark = Color(0xFF282E38);
+  static const cardBorderDark = Color(0xFF2A2E36);
 
   /// Stronger dark-mode divider (outlined controls).
-  static const separatorStrongDark = Color(0xFF3A414F);
+  static const separatorStrongDark = Color(0xFF3A3F49);
 
   // ---------------------------------------------------------------------------
   // Status (text-safe). Always pair with a word or icon.
