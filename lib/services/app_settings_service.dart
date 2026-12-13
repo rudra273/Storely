@@ -16,7 +16,7 @@ enum AppThemePreference {
   static AppThemePreference fromStorage(String? value) {
     return AppThemePreference.values.firstWhere(
       (preference) => preference.storageValue == value,
-      orElse: () => AppThemePreference.system,
+      orElse: () => AppThemePreference.light,
     );
   }
 }
@@ -46,7 +46,7 @@ class AppSettingsService extends ChangeNotifier {
 
   AppSettingsService._();
 
-  AppThemePreference _themePreference = AppThemePreference.system;
+  AppThemePreference _themePreference = AppThemePreference.light;
   AppLanguage _language = AppLanguage.system;
   bool _languageChosen = false;
 
