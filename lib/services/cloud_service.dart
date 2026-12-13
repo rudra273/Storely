@@ -194,6 +194,20 @@ class CloudState {
   /// or null when not signed in / not yet resolved.
   final String? shopRole;
 
+  /// The shop's plan and cloud usage after the last sync (null until known).
+  final CloudPlan? plan;
+
+  /// Items and bills kept on this phone because the free plan is full.
+  final int heldProducts;
+  final int heldBills;
+
+  /// Every queued row waiting on them (bill lines, payments, stock moves too).
+  final int heldRecords;
+
+  /// Free plan: another phone holds the shop, so this one does not sync
+  /// until the owner moves the shop here (or upgrades).
+  final bool deviceBlocked;
+
   const CloudState({
     this.config,
     this.mode = CloudBackendMode.storelyApi,
@@ -205,9 +219,17 @@ class CloudState {
     this.message,
     this.error,
     this.shopRole,
+    this.plan,
+    this.heldProducts = 0,
+    this.heldBills = 0,
+    this.heldRecords = 0,
+    this.deviceBlocked = false,
   });
 
   bool get isConfigured => config != null;
+
+  /// True when some records are kept on this phone only (free plan full).
+  bool get hasHeldBack => heldProducts > 0 || heldBills > 0;
   bool get isSignedIn => user != null;
   bool get isSyncing => phase == CloudSyncPhase.syncing;
 
@@ -257,6 +279,12 @@ class CloudState {
     bool clearError = false,
     String? shopRole,
     bool clearShopRole = false,
+    CloudPlan? plan,
+    bool clearPlan = false,
+    int? heldProducts,
+    int? heldBills,
+    int? heldRecords,
+    bool? deviceBlocked,
   }) {
     return CloudState(
       config: clearConfig ? null : config ?? this.config,
@@ -272,6 +300,11 @@ class CloudState {
       message: clearMessage ? null : message ?? this.message,
       error: clearError ? null : error ?? this.error,
       shopRole: clearShopRole ? null : shopRole ?? this.shopRole,
+      plan: clearPlan ? null : plan ?? this.plan,
+      heldProducts: heldProducts ?? this.heldProducts,
+      heldBills: heldBills ?? this.heldBills,
+      heldRecords: heldRecords ?? this.heldRecords,
+      deviceBlocked: deviceBlocked ?? this.deviceBlocked,
     );
   }
 }
@@ -606,6 +639,40 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     if (backend.currentUser == null) {
       throw StateError('Sign in before registering a shop.');
     }
+    await _registerLocalShop(backend);
+    state.value = state.value.copyWith(
+      membership: CloudMembership.member,
+      shopRole: 'owner',
+      message: 'Shop registered',
+      clearError: true,
+    );
+    await syncNow(reason: 'Shop registered');
+  }
+
+  /// Free plan: makes this phone the shop's one phone. The other phone stops
+  /// syncing; its records already in the cloud stay.
+  Future<void> moveShopToThisPhone() async {
+    final backend = _requireBackend();
+    if (backend.currentUser == null) {
+      throw StateError('Sign in to move the shop to this phone.');
+    }
+    final database = DatabaseHelper.instance;
+    final shopId = await database.currentShopId();
+    final code = await backend.moveShopToThisDevice(
+      shopId,
+      await database.localDeviceId(),
+    );
+    await database.setDeviceCode(shopId, code);
+    state.value = state.value.copyWith(
+      deviceBlocked: false,
+      message: 'This phone now syncs the shop',
+      clearError: true,
+    );
+    await syncNow(reason: 'Moved to this phone');
+  }
+
+  /// Registers this phone's shop in the cloud with the signed-in user as owner.
+  Future<void> _registerLocalShop(CloudBackend backend) async {
     final profile = await DatabaseHelper.instance.getShopProfile();
     final shopId = await DatabaseHelper.instance.currentShopId();
     await backend.registerShop(
@@ -621,13 +688,6 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         updatedAt: profile?.updatedAt,
       ),
     );
-    state.value = state.value.copyWith(
-      membership: CloudMembership.member,
-      shopRole: 'owner',
-      message: 'Shop registered',
-      clearError: true,
-    );
-    await syncNow(reason: 'Shop registered');
   }
 
   /// Lets an existing owner/admin member re-offer the first-sync data choice.
@@ -1174,29 +1234,18 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       return;
     }
     final preferenceUser = backend.currentUser!.id;
-    // A request never authorizes upload. Even auth-restoration/background events
-    // must wait for the approved account, local backup and explicit consent.
+    // Every signed-in shop syncs (free plan or Premium). A Premium request made
+    // on this phone only means its first sync uploads the existing data.
     if (CloudDefaults.apiAvailable) {
-      Map<String, dynamic>? draft;
       try {
-        draft = await PremiumRequestService.instance.load();
-      } catch (error) {
-        state.value = state.value.copyWith(
-          error: 'Cannot read premium request safely: $error',
-        );
-        return;
-      }
-      if (draft != null &&
-          (draft['body'] as Map)['local_shop_id'] ==
-              await DatabaseHelper.instance.currentShopId()) {
-        if (draft['upload_user'] != backend.currentUser!.id) {
-          state.value = state.value.copyWith(
-            membership: CloudMembership.needsRegistration,
-            message: 'Open your premium request to activate cloud upload.',
-          );
-          return;
+        final draft = await PremiumRequestService.instance.load();
+        if (draft != null &&
+            (draft['body'] as Map)['local_shop_id'] ==
+                await DatabaseHelper.instance.currentShopId()) {
+          firstSyncMode ??= FirstSyncMode.uploadExisting;
         }
-        firstSyncMode ??= FirstSyncMode.uploadExisting;
+      } on Object catch (error, stack) {
+        AppLog.error('Premium request', error, stack); // never blocks sync
       }
     }
     final connected = await _connectivity.checkConnectivity();
@@ -1215,10 +1264,10 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       final knownIsAdmin = knownRole == null
           ? null
           : (knownRole == 'owner' || knownRole == 'admin');
-      final result = await CloudSyncEngine(
+      CloudSyncEngine engine({bool? isAdmin}) => CloudSyncEngine(
         backend: backend.sync,
         database: DatabaseHelper.instance,
-        knownIsAdmin: knownIsAdmin,
+        knownIsAdmin: isAdmin ?? knownIsAdmin,
         prepareUserData: (restoring) async {
           if (backend.currentUser?.id != preferenceUser) {
             throw StateError('Account changed during preference sync.');
@@ -1235,7 +1284,21 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
             await PortablePreferencesService.apply();
           }
         },
-      ).sync(firstSyncMode: firstSyncMode);
+      );
+      var result = await engine().sync(firstSyncMode: firstSyncMode);
+
+      if (result.needsRegistration) {
+        // The account has no cloud shop yet: this phone's shop becomes it, on
+        // the free plan. Nothing in the cloud to merge, so its data uploads.
+        await _registerLocalShop(backend);
+        state.value = state.value.copyWith(
+          membership: CloudMembership.member,
+          shopRole: 'owner',
+        );
+        result = await engine(
+          isAdmin: true,
+        ).sync(firstSyncMode: firstSyncMode ?? FirstSyncMode.uploadExisting);
+      }
 
       if (result.needsRegistration) {
         state.value = state.value.copyWith(
@@ -1260,10 +1323,13 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         return;
       }
 
-      // Fetch the user's role after sync completes.
-      final role = await backend.fetchRole(
-        await DatabaseHelper.instance.currentShopId(),
-      );
+      // Fetch the user's role and plan after sync completes.
+      final shopId = await DatabaseHelper.instance.currentShopId();
+      final role = await backend.fetchRole(shopId);
+      final plan = await backend.fetchPlan(shopId);
+      final heldProducts = result.heldBack['products'] ?? 0;
+      final heldBills = result.heldBack['bills'] ?? 0;
+      final heldRecords = result.heldBack.values.fold(0, (a, b) => a + b);
 
       state.value = state.value.copyWith(
         phase: CloudSyncPhase.idle,
@@ -1271,12 +1337,30 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         firstSyncChoicePending: false,
         lastSyncedAt: result.syncedAt,
         shopRole: role,
-        message: result.conflicts.isEmpty
-            ? 'Cloud sync complete'
-            : 'Synced. ${result.conflicts.length} change(s) could not sync',
+        plan: plan,
+        heldProducts: heldProducts,
+        heldBills: heldBills,
+        heldRecords: heldRecords,
+        deviceBlocked: false,
+        message: result.conflicts.isNotEmpty
+            ? 'Synced. ${result.conflicts.length} change(s) could not sync'
+            : heldProducts + heldBills > 0
+            ? 'Synced. Free plan full: some records are on this phone only'
+            : 'Cloud sync complete',
         clearError: true,
       );
     } catch (error, stack) {
+      if (error is ApiException && error.code == 'free_device_limit') {
+        // Not a fault: the free plan's one phone is another one.
+        state.value = state.value.copyWith(
+          phase: CloudSyncPhase.idle,
+          membership: CloudMembership.member,
+          deviceBlocked: true,
+          message: error.message,
+          clearError: true,
+        );
+        return;
+      }
       // Entitlement expiry pauses transport, not the owner's offline business.
       // Resolve the current role through the unpaid control endpoint, including
       // a fresh sign-in whose local role has not been populated yet.
@@ -1332,6 +1416,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         httpClient: createApiHttpClient(),
         tokens: SecureTokenStore(),
         userAgent: agent,
+        deviceId: DatabaseHelper.instance.localDeviceId,
       ),
       preferredShopId: DatabaseHelper.instance.currentShopId,
     );

@@ -348,6 +348,34 @@ mixin DatabaseSync {
   Future<void> setDeviceCode(String shopId, String code) =>
       setCloudSyncState(_deviceCodeKey(shopId), code);
 
+  /// Bills on this device with an item that uses one of [productUuids]
+  /// (free plan: a bill is held back with the items it sells).
+  Future<Set<String>> billUuidsUsingProducts(Set<String> productUuids) async {
+    if (productUuids.isEmpty) return {};
+    final db = await database;
+    return db.transaction((txn) async {
+      final shopId = await _activeShopId(txn);
+      final ids = productUuids.toList();
+      final bills = <String>{};
+      for (var start = 0; start < ids.length; start += 500) {
+        final part = ids.sublist(
+          start,
+          start + 500 < ids.length ? start + 500 : ids.length,
+        );
+        final rows = await txn.query(
+          'bill_items',
+          columns: ['DISTINCT bill_uuid'],
+          where:
+              'shop_id = ? AND bill_uuid IS NOT NULL AND product_uuid IN '
+              '(${List.filled(part.length, '?').join(',')})',
+          whereArgs: [shopId, ...part],
+        );
+        bills.addAll(rows.map((row) => row['bill_uuid'] as String));
+      }
+      return bills;
+    });
+  }
+
   /// Rows changed on this device and not yet uploaded, in cloud shape.
   Future<List<Map<String, dynamic>>> cloudDirtyRows(String table) async {
     final db = await database;

@@ -50,27 +50,34 @@ class NativeSaleReconciliationReport {
 /// first sync and the device has existing local data, so the user must choose
 /// whether to upload it or start fresh. [conflicts] are rows that could not be
 /// applied or uploaded; everything else synced.
+///
+/// [heldBack] counts items ('products') and bills kept on this device because
+/// the shop's free plan is full; they upload after an upgrade.
 class CloudSyncResult {
   final DateTime? syncedAt;
   final bool needsRegistration;
   final bool needsFirstSyncChoice;
   final List<SyncConflict> conflicts;
+  final Map<String, int> heldBack;
 
   const CloudSyncResult.synced(
     DateTime this.syncedAt, {
     this.conflicts = const [],
+    this.heldBack = const {},
   }) : needsRegistration = false,
        needsFirstSyncChoice = false;
   const CloudSyncResult.needsRegistration()
     : syncedAt = null,
       needsRegistration = true,
       needsFirstSyncChoice = false,
-      conflicts = const [];
+      conflicts = const [],
+      heldBack = const {};
   const CloudSyncResult.needsFirstSyncChoice()
     : syncedAt = null,
       needsRegistration = false,
       needsFirstSyncChoice = true,
-      conflicts = const [];
+      conflicts = const [],
+      heldBack = const {};
 }
 
 /// Two-way sync between the local database and the cloud.
@@ -134,6 +141,32 @@ class CloudSyncEngine {
   static const syncedTables = ['shops', ...storelyCloudTables];
 
   static String _cursorKey(String table) => 'pull_cursor:$table';
+
+  /// Free plan: rows the cloud refused this sync because the plan is full,
+  /// and per table how many. Rows that refer to them wait too.
+  final _held = <String>{};
+  final _heldCounts = <String, int>{};
+  final _heldProducts = <String>{};
+
+  /// Columns through which a row depends on an item or bill.
+  static const _heldLinkColumns = [
+    'product_uuid',
+    'bill_uuid',
+    'source_document_uuid',
+    'entity_uuid',
+  ];
+
+  bool _dependsOnHeld(Map<String, dynamic> row) =>
+      _held.isNotEmpty &&
+      _heldLinkColumns.any((column) => _held.contains(row[column]));
+
+  static String _rowKey(Map<String, dynamic> row) =>
+      (row['uuid'] ?? row['key'])?.toString() ?? '';
+
+  void _hold(String table, String key) {
+    if (_held.add(key)) _heldCounts[table] = (_heldCounts[table] ?? 0) + 1;
+    if (table == 'products') _heldProducts.add(key);
+  }
 
   /// Gives up on this phone's version of one row that keeps failing to
   /// sync: it is no longer uploaded, and its table is pulled again from the
@@ -320,7 +353,11 @@ class CloudSyncEngine {
       syncedAt.toIso8601String(),
     );
     await database.saveSyncConflicts(conflicts);
-    return CloudSyncResult.synced(syncedAt, conflicts: conflicts);
+    return CloudSyncResult.synced(
+      syncedAt,
+      conflicts: conflicts,
+      heldBack: Map.unmodifiable(_heldCounts),
+    );
   }
 
   bool _nativeSaleScopeCurrent() => isUserDataScopeCurrent?.call() != false;
@@ -745,6 +782,13 @@ class CloudSyncEngine {
   ) async {
     final conflicts = <SyncConflict>[];
     for (final receipt in await database.pendingPurchaseDocuments()) {
+      if (_heldProducts.isNotEmpty &&
+          ((receipt.toJson()['items'] as List?) ?? const []).any(
+            (line) => line is Map && _heldProducts.contains(line['product_uuid']),
+          )) {
+        // Free plan: it buys a held-back item, so it waits with that item.
+        continue;
+      }
       if (!await database.purchaseStockUploaded(receipt)) {
         const message =
             'Purchase stock is still waiting to upload. The document is kept pending.';
@@ -973,7 +1017,27 @@ class CloudSyncEngine {
   Future<List<SyncConflict>> _push(String table) async {
     if (table == 'user_preferences') _assertPreferenceTransport();
     final conflicts = <SyncConflict>[];
-    final rows = await database.cloudDirtyRows(table);
+    var rows = await database.cloudDirtyRows(table);
+    if (table == 'bills' && _heldProducts.isNotEmpty) {
+      // A bill that sells a held-back item waits with it.
+      final waiting = await database.billUuidsUsingProducts(_heldProducts);
+      for (final row in rows) {
+        final key = row['uuid']?.toString();
+        if (key != null && waiting.contains(key)) _hold(table, key);
+      }
+    }
+    if (_held.isNotEmpty) {
+      final sending = <Map<String, dynamic>>[];
+      for (final row in rows) {
+        if (_held.contains(row['uuid'])) continue;
+        if (_dependsOnHeld(row)) {
+          _heldCounts[table] = (_heldCounts[table] ?? 0) + 1;
+        } else {
+          sending.add(row);
+        }
+      }
+      rows = sending;
+    }
     for (var start = 0; start < rows.length; start += pushChunkSize) {
       if (table == 'user_preferences') _assertPreferenceTransport();
       final chunk = rows.sublist(
@@ -985,17 +1049,40 @@ class CloudSyncEngine {
       try {
         await backend.upsert(table, chunk);
         await database.markCloudRowsClean(table, chunk);
-      } on SyncRowRejected {
+      } on SyncRowRejected catch (refusal) {
+        final named = refusal.rows;
+        if (named != null) {
+          // The server named the refused rows and kept all the others.
+          final refused = {for (final row in named) row.key: row};
+          await database.markCloudRowsClean(table, [
+            for (final row in chunk)
+              if (!refused.containsKey(_rowKey(row))) row,
+          ]);
+          for (final row in named) {
+            if (row.isFreeLimit) {
+              _hold(table, row.key);
+            } else {
+              conflicts.add(
+                SyncConflict(table: table, key: row.key, message: row.message),
+              );
+            }
+          }
+          continue;
+        }
         // Find the bad rows; upload the rest.
         for (final row in chunk) {
           try {
             await backend.upsert(table, [row]);
             await database.markCloudRowsClean(table, [row]);
           } on SyncRowRejected catch (error) {
+            if (error.isFreeLimit) {
+              _hold(table, _rowKey(row));
+              continue;
+            }
             conflicts.add(
               SyncConflict(
                 table: table,
-                key: (row['uuid'] ?? row['key'])?.toString() ?? '',
+                key: _rowKey(row),
                 message: error.message,
               ),
             );

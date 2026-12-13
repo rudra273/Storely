@@ -35,6 +35,11 @@ before touching anything cloud-related.
   (`AppGate` in `lib/main.dart`). Android shows Google only; email + password
   stays on the web. Phone-number sign-in comes later as another identity
   (`app.user_identities` in storelyapi). Setup: `docs/google-sign-in-setup.md`.
+- Sync is free for everyone (decided 13 Dec 2026). The free plan keeps the first
+  100 items and 500 bills in the cloud (deleted ones count) for the owner on one
+  phone, with read-only web; anything past the limit stays on the phone until an
+  upgrade. Premium removes the limits and adds more phones, staff, web editing and
+  more businesses. Rules: storelyapi `docs/API_CONTRACT.md`, "Free plan".
 - The Flutter app stays offline-first: after the first sign-in, billing keeps
   working with no internet. Cloud sync goes through `SyncBackend`
   (`lib/services/sync/sync_backend.dart`); new backend = new implementation.

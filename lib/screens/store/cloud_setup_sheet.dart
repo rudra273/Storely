@@ -220,6 +220,41 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
     successMessage: 'Checking your existing data…',
   );
 
+  Future<void> _moveShopHere() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Move shop to this phone?'),
+        content: const Text(
+          'The free plan syncs on one phone. The other phone stops syncing; '
+          'everything it already backed up stays in the cloud and comes to '
+          'this phone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Move here'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _run(
+      CloudService.instance.moveShopToThisPhone,
+      successMessage: 'This phone now syncs the shop',
+    );
+  }
+
+  void _openUpgrade() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const PremiumRequestScreen()),
+    );
+  }
+
   Future<void> _disableCloud() => _run(
     CloudService.instance.clearConfig,
     successMessage: 'Cloud sync disabled',
@@ -282,7 +317,7 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
                               ),
                             ),
                       icon: const Icon(Icons.workspace_premium_outlined),
-                      label: const Text('Request Premium / View Request'),
+                      label: const Text('Upgrade to Premium / View Request'),
                     ),
                     const SizedBox(height: 16),
                     ..._buildStage(stage, state),
@@ -384,7 +419,8 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
           _CloudAccountCard(state: state, compact: true),
           const SizedBox(height: 12),
           const Text(
-            'Open your premium request above to activate this shop after approval.',
+            'Setting up free cloud sync for this shop. It finishes on the next '
+            'sync with an internet connection.',
           ),
         ];
       case _CloudStage.firstSyncChoice:
@@ -418,8 +454,20 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
       case _CloudStage.member:
         final canUpload =
             state.shopRole == 'owner' || state.shopRole == 'admin';
+        final plan = state.plan;
         return [
           _CloudAccountCard(state: state, compact: false),
+          if (state.deviceBlocked) ...[
+            const SizedBox(height: AppSpacing.md),
+            _OtherPhoneCard(
+              busy: _isBusy,
+              onMove: state.shopRole == 'owner' ? _moveShopHere : null,
+              onUpgrade: _openUpgrade,
+            ),
+          ] else if (plan != null && plan.isFree) ...[
+            const SizedBox(height: AppSpacing.md),
+            _FreePlanCard(state: state, onUpgrade: _openUpgrade),
+          ],
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
@@ -470,13 +518,188 @@ class _StorelyCloudBlurb extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Storely Premium includes cloud sync and web access. Request approval above, or sign in to an existing premium shop.',
+              'Cloud sync is free for 100 items and 500 bills on one phone, '
+              'with read-only web. Premium removes the limits and adds more '
+              'phones, staff and web editing.',
               style: TextStyle(
                 fontSize: 12,
                 height: 1.4,
                 color: AppColors.secondaryLabelOf(context),
                 fontWeight: FontWeight.w500,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Free plan: how much of the cloud allowance is used, and what is kept on
+/// this phone only because it is full.
+class _FreePlanCard extends StatelessWidget {
+  final CloudState state;
+  final VoidCallback onUpgrade;
+
+  const _FreePlanCard({required this.state, required this.onUpgrade});
+
+  @override
+  Widget build(BuildContext context) {
+    final plan = state.plan!;
+    final held = [
+      if (state.heldProducts > 0)
+        '${state.heldProducts} item${state.heldProducts == 1 ? '' : 's'}',
+      if (state.heldBills > 0)
+        '${state.heldBills} bill${state.heldBills == 1 ? '' : 's'}',
+    ];
+    return AppCard(
+      key: const ValueKey('free-plan-card'),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text('Free plan', style: AppText.headline)),
+              if (state.hasHeldBack)
+                const StatusPill(label: 'Full', variant: PillVariant.warning),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _UsageLine(
+            label: 'Items in cloud',
+            used: plan.productsUsed,
+            limit: plan.productLimit,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _UsageLine(
+            label: 'Bills in cloud',
+            used: plan.billsUsed,
+            limit: plan.billLimit,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            held.isEmpty
+                ? 'One phone. Deleted items and bills count too.'
+                : 'Not backed up: ${held.join(' and ')}, kept on this phone '
+                      'only. Billing keeps working; upgrade to back them up.',
+            style: AppText.footnote.copyWith(
+              color: AppColors.secondaryLabelOf(context),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              key: const ValueKey('free-plan-upgrade'),
+              onPressed: onUpgrade,
+              icon: const Icon(Icons.workspace_premium_outlined),
+              label: const Text('Upgrade to Premium'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UsageLine extends StatelessWidget {
+  final String label;
+  final int used;
+  final int? limit;
+
+  const _UsageLine({required this.label, required this.used, this.limit});
+
+  @override
+  Widget build(BuildContext context) {
+    final cap = limit;
+    final full = cap != null && used >= cap;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(label, style: AppText.subheadline)),
+            Text(
+              cap == null ? '$used' : '$used / $cap',
+              style: AppText.subheadline.copyWith(
+                fontFeatures: AppText.tabular,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        if (cap != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          ClipRRect(
+            borderRadius: AppRadius.pillRadius,
+            child: LinearProgressIndicator(
+              value: cap == 0 ? 1 : (used / cap).clamp(0, 1).toDouble(),
+              minHeight: 6,
+              backgroundColor: AppColors.fillOf(context),
+              color: full
+                  ? AppColors.warningOf(context)
+                  : AppColors.accentOf(context),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Free plan: the shop syncs on another phone, so this one does not.
+class _OtherPhoneCard extends StatelessWidget {
+  final bool busy;
+  final VoidCallback? onMove;
+  final VoidCallback onUpgrade;
+
+  const _OtherPhoneCard({
+    required this.busy,
+    required this.onMove,
+    required this.onUpgrade,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      key: const ValueKey('other-phone-card'),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Syncing on another phone', style: AppText.headline),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            onMove == null
+                ? 'The free plan syncs on one phone. Ask the shop owner to '
+                      'upgrade to Premium to use more phones.'
+                : 'The free plan syncs on one phone. Billing here keeps working '
+                      'offline but is not backed up. Move the shop here, or '
+                      'upgrade to use both phones.',
+            style: AppText.footnote.copyWith(
+              color: AppColors.secondaryLabelOf(context),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (onMove != null) ...[
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                key: const ValueKey('move-shop-here'),
+                onPressed: busy ? null : onMove,
+                icon: const Icon(Icons.phone_android_rounded),
+                label: const Text('Move Shop to This Phone'),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: busy ? null : onUpgrade,
+              icon: const Icon(Icons.workspace_premium_outlined),
+              label: const Text('Upgrade to Premium'),
             ),
           ),
         ],

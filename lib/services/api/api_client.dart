@@ -69,10 +69,18 @@ class ApiClient {
     this.userAgent = 'StorelyApp',
     this.timeout = const Duration(seconds: 30),
     DateTime Function()? now,
+    Future<String> Function()? deviceId,
   }) : baseUrl = _requireHttps(baseUrl),
        _http = httpClient,
        _tokens = tokens,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _deviceId = deviceId;
+
+  /// This install's id, sent on signed-in requests: the free plan allows one
+  /// phone per shop, and the server tells them apart by it.
+  static const deviceHeader = 'x-storely-device';
+  final Future<String> Function()? _deviceId;
+  String? _cachedDeviceId;
 
   final Uri baseUrl;
   final String userAgent;
@@ -398,6 +406,10 @@ class ApiClient {
       ..headers['user-agent'] = userAgent;
     if (auth && _accessToken != null) {
       request.headers['authorization'] = 'Bearer $_accessToken';
+      final deviceId = _deviceId;
+      if (deviceId != null) {
+        request.headers[deviceHeader] = _cachedDeviceId ??= await deviceId();
+      }
     }
     if (idempotencyKey != null) {
       request.headers['idempotency-key'] = idempotencyKey;

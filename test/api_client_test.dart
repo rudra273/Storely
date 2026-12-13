@@ -63,6 +63,37 @@ ApiClient build(
 );
 
 void main() {
+  test('signed-in requests name this phone; sign-in requests do not', () async {
+    final script = Script()
+      ..handlers['POST /v1/auth/login'] = ((_) =>
+          json({'access_token': 'acc', 'refresh_token': 'ref'}))
+      ..handlers['GET /v1/me'] = ((_) => json(meJson))
+      ..handlers['GET /v1/shops'] = ((_) => json({'value': []}));
+    var lookups = 0;
+    final api = ApiClient(
+      baseUrl: Uri.parse('https://api.test'),
+      httpClient: script.client,
+      tokens: MemoryTokenStore(),
+      deviceId: () async {
+        lookups++;
+        return 'install-1234';
+      },
+    );
+    await api.login('a@b.com', 'pw');
+    await api.getJson('/v1/shops');
+    await api.getJson('/v1/shops');
+
+    expect(
+      script.headers['POST /v1/auth/login']![ApiClient.deviceHeader],
+      isNull,
+    );
+    expect(
+      script.headers['GET /v1/shops']![ApiClient.deviceHeader],
+      'install-1234',
+    );
+    expect(lookups, 1); // read once, then reused
+  });
+
   test('account-bound POST retries with the same key and encoded body', () async {
     String token(String subject) =>
         'header.${base64Url.encode(utf8.encode(jsonEncode({'sub': subject})))}.signature';

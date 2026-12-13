@@ -127,6 +127,25 @@ class ApiCloudBackend implements CloudBackend {
   }
 
   @override
+  Future<CloudPlan?> fetchPlan(String shopId) async {
+    try {
+      return CloudPlan.fromEntitlement(
+        await api.getJson('/v1/shops/$shopId/entitlement'),
+      );
+    } on Object {
+      return null; // plan details are shown, never needed for sync to work
+    }
+  }
+
+  @override
+  Future<String> moveShopToThisDevice(String shopId, String deviceId) async {
+    final data = await api.postJson('/v1/shops/$shopId/devices/move', {
+      'device_id': deviceId,
+    });
+    return data['code']?.toString() ?? '';
+  }
+
+  @override
   Future<String?> fetchRole(String shopId) async {
     try {
       return (await api.getJson('/v1/shops/$shopId/role'))['role']?.toString();

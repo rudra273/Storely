@@ -61,19 +61,24 @@ class _AccountRow extends StatelessWidget {
         final email = state.user?.email;
 
         final lastSync = state.lastSyncedAt?.toLocal();
+        final held = state.heldProducts + state.heldBills;
         final String syncLine;
         if (!signedIn) {
           syncLine = l10n.storeSignInHint;
+        } else if (state.deviceBlocked) {
+          syncLine = l10n.storeSyncOtherPhone;
         } else if (state.isSyncing) {
           syncLine = l10n.storeSyncing;
         } else if (lastSync != null) {
           final time = MaterialLocalizations.of(
             context,
           ).formatTimeOfDay(TimeOfDay.fromDateTime(lastSync));
+          // Held-back records stay queued; they are not "pending" uploads.
+          final pending = status.pendingTotal - state.heldRecords;
           syncLine = [
             l10n.storeSyncLast(time),
-            if (status.pendingTotal > 0)
-              l10n.storeSyncPending(status.pendingTotal),
+            if (pending > 0) l10n.storeSyncPending(pending),
+            if (held > 0) l10n.storeSyncHeldBack(held),
           ].join(' · ');
         } else {
           syncLine = l10n.storeSyncNow;
@@ -88,6 +93,16 @@ class _AccountRow extends StatelessWidget {
         } else if (signedIn && status.conflicts.isNotEmpty) {
           attention = StatusPill(
             label: l10n.storeSyncConflicts(status.conflicts.length),
+            variant: PillVariant.warning,
+          );
+        } else if (signedIn && state.deviceBlocked) {
+          attention = StatusPill(
+            label: l10n.storeOtherPhone,
+            variant: PillVariant.info,
+          );
+        } else if (signedIn && state.hasHeldBack) {
+          attention = StatusPill(
+            label: l10n.storeFreePlanFull,
             variant: PillVariant.warning,
           );
         } else {

@@ -12,6 +12,11 @@ class FakeSyncBackend implements SyncBackend {
 
   /// Keys the server refuses (simulates a constraint/permission error).
   final Set<String> rejectKeys = {};
+
+  /// Free plan: new rows past these counts are refused with the
+  /// free-limit code, by name, while the rest of the upload is kept.
+  int? productLimit;
+  int? billLimit;
   final Map<String, List<String>> _devices = {};
   DateTime _clock = DateTime.utc(2026, 1, 1);
   int uploads = 0;
@@ -75,11 +80,27 @@ class FakeSyncBackend implements SyncBackend {
         throw SyncRowRejected('rejected ${keyOf(table, r)}');
       }
     }
-    uploads += incoming.length;
     final store = tables.putIfAbsent(table, () => {});
+    final limit = switch (table) {
+      'products' => productLimit,
+      'bills' => billLimit,
+      _ => null,
+    };
+    final refused = <RejectedRow>[];
     for (final raw in incoming) {
       final key = keyOf(table, raw);
       final old = store[key];
+      if (old == null && limit != null && store.length >= limit) {
+        refused.add(
+          RejectedRow(
+            key,
+            'Free plan full',
+            code: SyncRowRejected.freeLimitCode,
+          ),
+        );
+        continue;
+      }
+      uploads++;
       var row = Map<String, dynamic>.from(raw);
       if (old != null) {
         row = {...old, ...row};
@@ -118,6 +139,13 @@ class FakeSyncBackend implements SyncBackend {
       }
       row['server_updated_at'] = _tick().toIso8601String();
       store[key] = row;
+    }
+    if (refused.isNotEmpty) {
+      throw SyncRowRejected(
+        refused.first.message,
+        code: SyncRowRejected.freeLimitCode,
+        rows: refused,
+      );
     }
   }
 

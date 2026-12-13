@@ -110,9 +110,23 @@ class ApiSyncBackend
     });
     final rejected = data['rejected'];
     if (rejected is List && rejected.isNotEmpty) {
-      // Rows the server accepted are kept (re-sending is harmless); the engine
-      // retries one row at a time to find which ones to report.
-      throw SyncRowRejected((rejected.first as Map)['message'].toString());
+      // Rows the server accepted are kept; the refused ones are named, so the
+      // engine needs no row-by-row retry.
+      final rows = [
+        for (final row in rejected.cast<Map>())
+          RejectedRow(
+            row['key'].toString(),
+            row['message'].toString(),
+            code: row['code']?.toString(),
+          ),
+      ];
+      throw SyncRowRejected(
+        rows.first.message,
+        code: rows.every((row) => row.isFreeLimit)
+            ? SyncRowRejected.freeLimitCode
+            : null,
+        rows: rows,
+      );
     }
   }
 

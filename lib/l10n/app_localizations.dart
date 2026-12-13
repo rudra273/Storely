@@ -2654,6 +2654,30 @@ abstract class AppLocalizations {
   /// **'Tap to sync now'**
   String get storeSyncNow;
 
+  /// No description provided for @storeFreePlanFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Free plan full'**
+  String get storeFreePlanFull;
+
+  /// No description provided for @storeOtherPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Another phone'**
+  String get storeOtherPhone;
+
+  /// No description provided for @storeSyncHeldBack.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on this phone only'**
+  String storeSyncHeldBack(int count);
+
+  /// No description provided for @storeSyncOtherPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing on another phone'**
+  String get storeSyncOtherPhone;
+
   /// No description provided for @storeSyncFailed.
   ///
   /// In en, this message translates to:

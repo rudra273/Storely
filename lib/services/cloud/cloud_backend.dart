@@ -122,6 +122,42 @@ class CloudEmailNotVerified implements Exception {
   String toString() => 'Confirm your email address first.';
 }
 
+/// The shop's plan as the server reports it. On the free plan the cloud keeps
+/// the first [productLimit] items and [billLimit] bills (deleted ones count)
+/// for one phone; Premium has no limits.
+class CloudPlan {
+  final bool premium;
+  final int? productLimit;
+  final int? billLimit;
+  final int productsUsed;
+  final int billsUsed;
+
+  const CloudPlan({
+    required this.premium,
+    this.productLimit,
+    this.billLimit,
+    this.productsUsed = 0,
+    this.billsUsed = 0,
+  });
+
+  /// Reads the server's entitlement response.
+  factory CloudPlan.fromEntitlement(Map<String, dynamic> json) {
+    final limits = json['limits'];
+    final usage = json['usage'];
+    int? read(Object? map, String key) =>
+        map is Map ? (map[key] as num?)?.toInt() : null;
+    return CloudPlan(
+      premium: json['premium'] == true,
+      productLimit: read(limits, 'products'),
+      billLimit: read(limits, 'bills'),
+      productsUsed: read(usage, 'products') ?? 0,
+      billsUsed: read(usage, 'bills') ?? 0,
+    );
+  }
+
+  bool get isFree => !premium;
+}
+
 /// A cloud provider, as the rest of the app sees it. [CloudService] holds exactly
 /// one of these, so screens never learn the transport details.
 abstract class CloudBackend {
@@ -165,6 +201,13 @@ abstract class CloudBackend {
   Future<bool> hasShopMembership({bool checkInvites = false});
   Future<void> registerShop(ShopRegistration shop);
   Future<String?> fetchRole(String shopId);
+
+  /// The shop's plan and cloud usage; null when it cannot be read right now.
+  Future<CloudPlan?> fetchPlan(String shopId);
+
+  /// Free plan: makes this phone the shop's one phone (the old one stops
+  /// syncing) and returns this phone's bill-number letter.
+  Future<String> moveShopToThisDevice(String shopId, String deviceId);
 
   Future<void> inviteMember(String shopId, String email, String role);
   Future<List<ShopMember>> listMembers(String shopId);

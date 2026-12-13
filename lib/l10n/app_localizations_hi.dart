@@ -1382,6 +1382,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeSyncNow => 'अभी सिंक करने के लिए टैप करें';
 
   @override
+  String get storeFreePlanFull => 'फ़्री प्लान भरा';
+
+  @override
+  String get storeOtherPhone => 'दूसरा फ़ोन';
+
+  @override
+  String storeSyncHeldBack(int count) {
+    return '$count सिर्फ़ इस फ़ोन पर';
+  }
+
+  @override
+  String get storeSyncOtherPhone => 'दूसरे फ़ोन पर सिंक हो रहा है';
+
+  @override
   String get storeSyncFailed => 'सिंक नहीं हो सका। जानकारी के लिए टैप करें।';
 
   @override

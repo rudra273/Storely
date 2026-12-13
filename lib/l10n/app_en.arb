@@ -605,6 +605,17 @@
     }
   },
   "storeSyncNow": "Tap to sync now",
+  "storeFreePlanFull": "Free plan full",
+  "storeOtherPhone": "Another phone",
+  "storeSyncHeldBack": "{count} on this phone only",
+  "@storeSyncHeldBack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storeSyncOtherPhone": "Syncing on another phone",
   "storeSyncFailed": "Sync failed. Tap for details.",
   "storeMembers": "Team Members",
   "storeMembersHint": "Invite and manage staff access",

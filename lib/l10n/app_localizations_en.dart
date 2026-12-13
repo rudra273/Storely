@@ -1382,6 +1382,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeSyncNow => 'Tap to sync now';
 
   @override
+  String get storeFreePlanFull => 'Free plan full';
+
+  @override
+  String get storeOtherPhone => 'Another phone';
+
+  @override
+  String storeSyncHeldBack(int count) {
+    return '$count on this phone only';
+  }
+
+  @override
+  String get storeSyncOtherPhone => 'Syncing on another phone';
+
+  @override
   String get storeSyncFailed => 'Sync failed. Tap for details.';
 
   @override

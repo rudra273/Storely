@@ -108,6 +108,81 @@ void main() {
     await on('b', () => sync(admin: false));
   }
 
+  group('free plan', () {
+    test(
+      'items past the limit stay on the phone, with the bills that sell them',
+      () async {
+        await on('a', () async {
+          server.memberShopId = await db.currentShopId();
+          server.productLimit = 2;
+          await addProduct('Rice');
+          await addProduct('Dal');
+          await addProduct('Sugar');
+          await sell('Rice');
+          await sell('Sugar');
+          final result = await sync(mode: FirstSyncMode.uploadExisting);
+
+          expect(result.conflicts, isEmpty);
+          expect(result.heldBack['products'], 1);
+          expect(result.heldBack['bills'], 1);
+          final sugar = await productNamed('Sugar');
+          expect(server.row('products', sugar.uuid), isNull);
+          expect(server.rows('products'), hasLength(2));
+          // The Rice bill synced in full; the Sugar bill waits with Sugar.
+          expect(server.rows('bills'), hasLength(1));
+          expect(server.rows('bill_items'), hasLength(1));
+          expect(
+            server.rows('stock_movements').map((r) => r['product_uuid']),
+            isNot(contains(sugar.uuid)),
+          );
+          // Held rows stay queued, ready for an upgrade.
+          expect(
+            (await db.cloudDirtyRows('products')).map((r) => r['uuid']),
+            [sugar.uuid],
+          );
+
+          // Upgrading lifts the limit: everything held uploads.
+          server.productLimit = null;
+          final upgraded = await sync();
+          expect(upgraded.heldBack, isEmpty);
+          expect(server.rows('products'), hasLength(3));
+          expect(server.rows('bills'), hasLength(2));
+          expect(server.rows('bill_items'), hasLength(2));
+          expect(await db.pendingSyncCounts(), isEmpty);
+        });
+      },
+    );
+
+    test('bills past the limit wait with their lines and payments', () async {
+      await on('a', () async {
+        server.memberShopId = await db.currentShopId();
+        server.billLimit = 1;
+        await addProduct('Rice');
+        await sell('Rice');
+        await sell('Rice');
+        final result = await sync(mode: FirstSyncMode.uploadExisting);
+
+        expect(result.conflicts, isEmpty);
+        expect(result.heldBack['bills'], 1);
+        expect(server.rows('bills'), hasLength(1));
+        final synced = server.rows('bills').single['uuid'];
+        for (final table in ['bill_items', 'bill_payments']) {
+          expect(
+            server.rows(table).map((r) => r['bill_uuid']).toSet(),
+            {synced},
+            reason: table,
+          );
+        }
+        // Edits to records already in the cloud keep syncing.
+        final rice = await productNamed('Rice');
+        await db.updateProduct(rice.copyWith(name: 'Basmati'));
+        final again = await sync();
+        expect(again.heldBack['bills'], 1);
+        expect(server.row('products', rice.uuid)!['name'], 'Basmati');
+      });
+    });
+  });
+
   test('pending counts show what is waiting and clear after sync', () async {
     await setUpShop();
     await on('b', () async {
