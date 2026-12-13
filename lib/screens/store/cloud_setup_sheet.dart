@@ -9,10 +9,7 @@ class _CloudSetupSheet extends StatefulWidget {
 
 /// Which section of the Cloud Sync sheet to show, derived from [CloudState].
 enum _CloudStage {
-  /// No cloud backend configured yet.
-  notConfigured,
-
-  /// Configured but signed out — show the email/password auth form.
+  /// Not signed in. The app's Google login screen takes over from here.
   signedOut,
 
   /// Signed in but attached to no shop — prompt to register a shop.
@@ -26,34 +23,17 @@ enum _CloudStage {
 }
 
 class _CloudSetupSheetState extends State<_CloudSetupSheet> {
-  late final TextEditingController _emailCtrl;
-  late final TextEditingController _passwordCtrl;
   bool _isBusy = false;
   String? _sheetError;
   String? _sheetMessage;
 
-  @override
-  void initState() {
-    super.initState();
-    _emailCtrl = TextEditingController(
-      text: CloudService.instance.state.value.user?.email ?? '',
-    );
-    _passwordCtrl = TextEditingController();
-  }
-
   _CloudStage _stageFor(CloudState state) {
-    if (!state.isConfigured) return _CloudStage.notConfigured;
-    if (!state.isSignedIn) return _CloudStage.signedOut;
+    if (!state.isConfigured || !state.isSignedIn) {
+      return _CloudStage.signedOut;
+    }
     if (state.needsShopRegistration) return _CloudStage.needsRegistration;
     if (state.firstSyncChoicePending) return _CloudStage.firstSyncChoice;
     return _CloudStage.member;
-  }
-
-  @override
-  void dispose() {
-    _emailCtrl.dispose();
-    _passwordCtrl.dispose();
-    super.dispose();
   }
 
   Future<void> _run(
@@ -80,78 +60,6 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
         _isBusy = false;
         _sheetError = _cleanCloudError(error);
       });
-    }
-  }
-
-  /// Enable the bundled Storely Cloud backend in one tap (Option A).
-  Future<void> _enableStorelyCloud() => _run(
-    CloudService.instance.useStorelyCloud,
-    successMessage: 'Storely Cloud enabled',
-  );
-
-  Future<void> _signIn() async {
-    var signedIn = false;
-    await _run(() async {
-      // Confirms the email address or asks for a second-factor code when the
-      // account needs it, before reporting success.
-      signedIn = await signInWithChallenges(
-        context,
-        email: _emailCtrl.text,
-        password: _passwordCtrl.text,
-      );
-    });
-    if (signedIn && mounted) {
-      setState(() => _sheetMessage = 'Signed in. Sync will run automatically.');
-    }
-  }
-
-  Future<void> _signUp() async {
-    setState(() {
-      _isBusy = true;
-      _sheetError = null;
-      _sheetMessage = null;
-    });
-    try {
-      final outcome = await CloudService.instance.signUp(
-        _emailCtrl.text,
-        _passwordCtrl.text,
-      );
-      var confirmed = false;
-      if (outcome == SignUpOutcome.emailCodeSent && mounted) {
-        confirmed = await showEmailCodeDialog(
-          context,
-          email: _emailCtrl.text.trim(),
-        );
-      }
-      if (!mounted) return;
-      setState(() {
-        _isBusy = false;
-        _sheetMessage = switch (outcome) {
-          SignUpOutcome.emailCodeSent when confirmed =>
-            'Email confirmed. You can sign in now.',
-          SignUpOutcome.emailCodeSent =>
-            'Account created. Confirm your email with the code we sent, then sign in.',
-          _ => 'Account created. Check email confirmation if required.',
-        };
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _isBusy = false;
-        _sheetError = _cleanCloudError(error);
-      });
-    }
-  }
-
-  Future<void> _forgotPassword() async {
-    final changed = await showResetPasswordDialog(
-      context,
-      email: _emailCtrl.text.trim(),
-    );
-    if (changed && mounted) {
-      setState(
-        () => _sheetMessage = 'Password changed. Sign in with your new one.',
-      );
     }
   }
 
@@ -255,11 +163,6 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
     );
   }
 
-  Future<void> _disableCloud() => _run(
-    CloudService.instance.clearConfig,
-    successMessage: 'Cloud sync disabled',
-  );
-
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).viewInsets.bottom;
@@ -307,18 +210,6 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
                       ),
                     ),
                     _buildBanner(state),
-                    const SizedBox(height: AppSpacing.md),
-                    OutlinedButton.icon(
-                      onPressed: _isBusy
-                          ? null
-                          : () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const PremiumRequestScreen(),
-                              ),
-                            ),
-                      icon: const Icon(Icons.workspace_premium_outlined),
-                      label: const Text('Upgrade to Premium / View Request'),
-                    ),
                     const SizedBox(height: 16),
                     ..._buildStage(stage, state),
                     if (state.isSignedIn) ...[
@@ -345,17 +236,6 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
                           ),
                         ),
                         label: Text(context.l10n.deleteAccount),
-                      ),
-                    ],
-                    if (state.isConfigured) ...[
-                      const SizedBox(height: 4),
-                      TextButton.icon(
-                        onPressed: _isBusy ? null : _disableCloud,
-                        icon: const Icon(Icons.cloud_off_outlined, size: 18),
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.error,
-                        ),
-                        label: const Text('Disable Cloud Sync'),
                       ),
                     ],
                   ],
@@ -393,26 +273,9 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
 
   List<Widget> _buildStage(_CloudStage stage, CloudState state) {
     switch (stage) {
-      case _CloudStage.notConfigured:
-        return [
-          _EnableCloudSection(
-            storelyCloudAvailable: CloudDefaults.isAvailable,
-            busy: _isBusy,
-            onEnableStorely: _enableStorelyCloud,
-          ),
-        ];
       case _CloudStage.signedOut:
-        return [
-          _AuthSection(
-            emailCtrl: _emailCtrl,
-            passwordCtrl: _passwordCtrl,
-            busy: _isBusy,
-            onSignIn: _signIn,
-            onSignUp: _signUp,
-            onForgotPassword: CloudService.instance.supportsEmailCodes
-                ? _forgotPassword
-                : null,
-          ),
+        return const [
+          Text('You are signed out. Sign in with Google to sync this shop.'),
         ];
       case _CloudStage.needsRegistration:
         return [
@@ -494,49 +357,6 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
   }
 }
 
-class _StorelyCloudBlurb extends StatelessWidget {
-  const _StorelyCloudBlurb();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.softFillOf(context),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorderOf(context)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.verified_user_outlined,
-            size: 18,
-            color: AppColors.tintOf(context),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'Cloud sync is free for 100 items and 500 bills on one phone, '
-              'with read-only web. Premium removes the limits and adds more '
-              'phones, staff and web editing.',
-              style: TextStyle(
-                fontSize: 12,
-                height: 1.4,
-                color: AppColors.secondaryLabelOf(context),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Free plan: how much of the cloud allowance is used, and what is kept on
-/// this phone only because it is full.
 class _FreePlanCard extends StatelessWidget {
   final CloudState state;
   final VoidCallback onUpgrade;
@@ -744,111 +564,6 @@ class _FirstSyncChoicePrompt extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _EnableCloudSection extends StatelessWidget {
-  final bool storelyCloudAvailable;
-  final bool busy;
-  final Future<void> Function() onEnableStorely;
-  const _EnableCloudSection({
-    required this.storelyCloudAvailable,
-    required this.busy,
-    required this.onEnableStorely,
-  });
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const _StorelyCloudBlurb(),
-      const SizedBox(height: 12),
-      if (storelyCloudAvailable)
-        FilledButton.icon(
-          onPressed: busy ? null : onEnableStorely,
-          icon: const Icon(Icons.cloud_done_outlined),
-          label: const Text('Enable Storely Cloud'),
-        )
-      else
-        const Text(
-          'Cloud activation is not available yet. Your data stays on this device.',
-        ),
-    ],
-  );
-}
-
-/// Stage B — configured but signed out. Email/password auth form.
-class _AuthSection extends StatelessWidget {
-  final TextEditingController emailCtrl;
-  final TextEditingController passwordCtrl;
-  final bool busy;
-  final Future<void> Function() onSignIn;
-  final Future<void> Function() onSignUp;
-
-  /// Shown only when the cloud can reset a password from the app.
-  final VoidCallback? onForgotPassword;
-
-  const _AuthSection({
-    required this.emailCtrl,
-    required this.passwordCtrl,
-    required this.busy,
-    required this.onSignIn,
-    required this.onSignUp,
-    this.onForgotPassword,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          controller: emailCtrl,
-          keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(
-            labelText: 'Email',
-            prefixIcon: Icon(Icons.mail_outline_rounded),
-          ),
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: passwordCtrl,
-          obscureText: true,
-          decoration: const InputDecoration(
-            labelText: 'Password',
-            prefixIcon: Icon(Icons.lock_outline_rounded),
-          ),
-        ),
-        if (onForgotPassword != null)
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              key: const Key('cloud-forgot-password'),
-              onPressed: busy ? null : onForgotPassword,
-              child: const Text('Forgot password?'),
-            ),
-          ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: busy ? null : onSignIn,
-                icon: const Icon(Icons.login_rounded),
-                label: const Text('Sign In'),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: busy ? null : onSignUp,
-                icon: const Icon(Icons.person_add_alt_1_outlined),
-                label: const Text('Sign Up'),
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

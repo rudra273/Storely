@@ -25,8 +25,6 @@ class PremiumRequestScreen extends StatefulWidget {
 class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
   final _contact = TextEditingController();
   final _phone = TextEditingController();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
   final _form = GlobalKey<FormState>();
   bool _consent = false;
   bool _uploadConsent = false;
@@ -76,7 +74,7 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
 
   @override
   void dispose() {
-    for (final c in [_contact, _phone, _email, _password]) {
+    for (final c in [_contact, _phone]) {
       c.dispose();
     }
     super.dispose();
@@ -118,47 +116,6 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
     });
   }
 
-  Future<void> _signIn() => _run(() async {
-    await CloudService.instance.useStorelyCloud();
-    if (!mounted) return;
-    final done = await signInWithChallenges(
-      context,
-      email: _email.text,
-      password: _password.text,
-      syncAfterAuth: false,
-    );
-    if (done && (_draft == null || _draft?['channel'] == 'web')) {
-      await CloudService.instance.findWebPremiumRequest();
-    }
-    if (done && mounted) {
-      setState(
-        () => _message = 'Signed in. Confirm the backup and upload below.',
-      );
-    }
-  });
-  Future<void> _signUp() => _run(() async {
-    await CloudService.instance.useStorelyCloud();
-    final result = await CloudService.instance.signUp(
-      _email.text,
-      _password.text,
-      syncAfterAuth: false,
-    );
-    if (!mounted) return;
-    if (result == SignUpOutcome.emailCodeSent) {
-      final confirmed = await showEmailCodeDialog(
-        context,
-        email: _email.text.trim(),
-      );
-      if (mounted) {
-        setState(
-          () => _message = confirmed
-              ? 'Email verified. Tell our team this email for approval, then sign in.'
-              : 'Check your email to finish verification.',
-        );
-      }
-    }
-  });
-
   @override
   Widget build(BuildContext context) {
     final hasDraft = _draft != null && _status != 'rejected';
@@ -188,7 +145,7 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
                 ],
                 const SizedBox(height: AppSpacing.md),
                 const Text(
-                  'Premium adds Storely Cloud and web access. Free use keeps your business data on this phone.',
+                  'The free plan syncs up to 100 items and 500 bills on one phone. Premium removes the limits and adds more phones, staff and web editing.',
                 ),
                 const SizedBox(height: AppSpacing.md),
                 if (!_available)
@@ -293,33 +250,10 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
                   ),
                 if (_available) ...[
                   const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    _status == null
-                        ? 'Requested from the web? Sign in with the same verified account to find the request for this shop code.'
-                        : 'Use the account approved for this shop. A web request stays tied to the account that submitted it.',
+                  const Text(
+                    'Requested from the web? Find the request sent from this account for this shop code.',
                   ),
-                  TextField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Account email',
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: _password,
-                    obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Password'),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  OutlinedButton(
-                    onPressed: _busy ? null : _signUp,
-                    child: const Text('Create and verify account'),
-                  ),
-                  OutlinedButton(
-                    onPressed: _busy ? null : _signIn,
-                    child: const Text('Sign in with approved account'),
-                  ),
+                  const SizedBox(height: AppSpacing.sm),
                   OutlinedButton(
                     onPressed:
                         _busy || !CloudService.instance.state.value.isSignedIn
