@@ -21,8 +21,7 @@ Checks: `flutter analyze`, `flutter test`, `flutter build apk --release`.
 Premium sync covers 17 tables, including held/draft carts and nine portable
 preferences. A clean restore rebuilds local IDs from UUIDs. Other-device carts
 are view-only backups; only their original device can resume them. Printer pairing
-and app lock stay local. See [data mapping](docs/DATA_MODEL_PARITY.md) and
-[restore verification](docs/PHASE12_VERIFICATION.md).
+and app lock stay local. See [data mapping](docs/DATA_MODEL_PARITY.md).
 
 Web premium requests support both existing Android shop codes and new web shops.
 Copy the code from Store → Cloud Backup & Sync → Request Premium; sign in on the
