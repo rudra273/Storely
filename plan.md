@@ -42,13 +42,9 @@ Reference docs, kept on purpose:
 
 ## 1. Loose ends from recent work
 
-- **Developer-only two-factor needs the SQL in production.** It adds the
-  function `app.is_platform_developer()` in `07_platform.sql`. Production is
-  already at alembic head, so `alembic upgrade head` will not add it. Re-run the
-  baseline SQL files on storely-prod (they are safe to re-run), or wipe and
-  bootstrap again. Do this before the API that calls the function goes live.
-- **Merge and deploy:** storelyweb `dev` → `main` (Premium benefits card). The
-  phone branch `package-com-storely` needs a PR into `main`.
+- **Merge and deploy:** storelyapi and storelyweb `dev` → `main` (Premium
+  benefits card, developer-only two-factor). The phone branch
+  `package-com-storely` needs a PR into `main`.
 - **e2e `web-requests.cjs`** approves two requests for the same owner. That now
   returns 409 `already_premium`, so fix the script. The e2e scripts were not
   run after the multi-business change.
