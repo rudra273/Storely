@@ -333,7 +333,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final premiumOn = find.textContaining(
-        'Premium is on for this shop',
+        'Premium is on for your account',
         skipOffstage: false,
       );
       final activate = find.text('Activate Premium', skipOffstage: false);

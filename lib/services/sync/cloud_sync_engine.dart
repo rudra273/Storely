@@ -116,10 +116,8 @@ class CloudSyncEngine {
     this.isUserDataScopeCurrent,
   });
 
-  static const purchaseCursorStateKey = 'purchase_document_sequence';
   static const nativeSaleConflictTable = 'native_sale_postings';
   static const nativeBillingCommandConflictTable = 'native_billing_commands';
-  static const lastSyncStateKey = 'last_successful_cloud_sync_at';
   static const defaultPageSize = 500;
   static const pushChunkSize = 200;
   static const pullOverlap = Duration(minutes: 2);
@@ -139,8 +137,6 @@ class CloudSyncEngine {
   };
 
   static const syncedTables = ['shops', ...storelyCloudTables];
-
-  static String _cursorKey(String table) => 'pull_cursor:$table';
 
   /// Free plan: rows the cloud refused this sync because the plan is full,
   /// and per table how many. Rows that refer to them wait too.
@@ -195,25 +191,31 @@ class CloudSyncEngine {
         'This billing follow-up is reserved for atomic sync. Its local records are preserved.',
       );
     }
+    final shopId = await database.currentShopId();
     await database.markRowSynced(conflict.table, conflict.key);
-    await database.clearCloudSyncState(_cursorKey(conflict.table));
+    await database.clearCloudSyncState(pullCursorKey(shopId, conflict.table));
     final remaining = [
-      for (final c in await database.getSyncConflicts())
+      for (final c in await database.getSyncConflicts(shopId: shopId))
         if (c.table != conflict.table || c.key != conflict.key) c,
     ];
-    await database.saveSyncConflicts(remaining);
+    await database.saveSyncConflicts(remaining, shopId: shopId);
   }
 
-  /// Forget sync progress so the next sync is a first sync again.
-  static Future<void> resetProgress(DatabaseHelper database) async {
-    await database.clearCloudSyncState(lastSyncStateKey);
-    await database.clearCloudSyncState(purchaseCursorStateKey);
+  /// Forget the sync progress of [shopId] (default: the active business) so
+  /// its next sync is a first sync again. Other businesses keep theirs.
+  static Future<void> resetProgress(
+    DatabaseHelper database, {
+    String? shopId,
+  }) async {
+    shopId ??= await database.currentShopId();
+    await database.clearCloudSyncState(lastSyncKey(shopId));
+    await database.clearCloudSyncState(purchaseSequenceKey(shopId));
     await database.clearNativeSaleScope();
     await database.clearNativeBillingCommandsScope();
     for (final table in syncedTables) {
-      await database.clearCloudSyncState(_cursorKey(table));
+      await database.clearCloudSyncState(pullCursorKey(shopId, table));
     }
-    await database.saveSyncConflicts(const []);
+    await database.saveSyncConflicts(const [], shopId: shopId);
   }
 
   Future<CloudSyncResult> sync({FirstSyncMode? firstSyncMode}) async {
@@ -249,7 +251,7 @@ class CloudSyncEngine {
     );
     await database.setDeviceCode(shopId, code);
 
-    final lastSync = await database.getCloudSyncState(lastSyncStateKey);
+    final lastSync = await database.getCloudSyncState(lastSyncKey(shopId));
     final canPushAdminTables =
         knownIsAdmin ?? await backend.isShopAdmin(shopId);
     final firstSync = lastSync == null;
@@ -350,10 +352,10 @@ class CloudSyncEngine {
     }
     final syncedAt = DateTime.now().toUtc();
     await database.setCloudSyncState(
-      lastSyncStateKey,
+      lastSyncKey(shopId),
       syncedAt.toIso8601String(),
     );
-    await database.saveSyncConflicts(conflicts);
+    await database.saveSyncConflicts(conflicts, shopId: shopId);
     return CloudSyncResult.synced(
       syncedAt,
       conflicts: conflicts,
@@ -785,7 +787,8 @@ class CloudSyncEngine {
     for (final receipt in await database.pendingPurchaseDocuments()) {
       if (_heldProducts.isNotEmpty &&
           ((receipt.toJson()['items'] as List?) ?? const []).any(
-            (line) => line is Map && _heldProducts.contains(line['product_uuid']),
+            (line) =>
+                line is Map && _heldProducts.contains(line['product_uuid']),
           )) {
         // Free plan: it buys a held-back item, so it waits with that item.
         continue;
@@ -914,7 +917,7 @@ class CloudSyncEngine {
     }
     var sequence =
         int.tryParse(
-          await database.getCloudSyncState(purchaseCursorStateKey) ?? '',
+          await database.getCloudSyncState(purchaseSequenceKey(shopId)) ?? '',
         ) ??
         0;
     final limit = pageSize > 100 ? 100 : pageSize;
@@ -937,7 +940,10 @@ class CloudSyncEngine {
         if (conflict != null) conflicts.add(conflict);
         sequence = next;
       }
-      await database.setCloudSyncState(purchaseCursorStateKey, '$sequence');
+      await database.setCloudSyncState(
+        purchaseSequenceKey(shopId),
+        '$sequence',
+      );
       if (page.length < limit) break;
     }
     return conflicts;
@@ -956,7 +962,7 @@ class CloudSyncEngine {
         ? await database.ensurePortablePreferenceCursorScope(shopId)
         : null;
     final stored = DateTime.tryParse(
-      await database.getCloudSyncState(_cursorKey(table)) ?? '',
+      await database.getCloudSyncState(pullCursorKey(shopId, table)) ?? '',
     );
     var afterTs = stored == null
         ? DateTime.utc(1970)
@@ -1007,7 +1013,7 @@ class CloudSyncEngine {
         );
       } else {
         await database.setCloudSyncState(
-          _cursorKey(table),
+          pullCursorKey(shopId, table),
           newest.toUtc().toIso8601String(),
         );
       }

@@ -10,9 +10,11 @@ import 'package:storely/models/bill.dart';
 import 'package:storely/models/party.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/home_screen.dart';
+import 'package:storely/screens/onboarding/login_screen.dart';
 import 'package:storely/screens/parties_screen.dart';
 import 'package:storely/screens/products_screen.dart';
 import 'package:storely/screens/store_screen.dart';
+import 'package:storely/services/cloud_service.dart';
 import 'package:storely/services/home_section_prefs.dart';
 import 'package:storely/theme/app_theme.dart';
 
@@ -77,6 +79,72 @@ void main() {
     'Items': () => const ProductsScreen(),
     'Parties': () => const PartiesScreen(),
     'Store': () => const StoreScreen(),
+    'Businesses': () => BusinessesScreen(
+      actions: BusinessActions(
+        load: () async => const BusinessOverview(
+          businesses: [
+            BusinessEntry(
+              shopId: 'a',
+              name: 'Shree Ganesh General and Kirana Store',
+              role: 'owner',
+              premium: true,
+              isOwner: true,
+              onPhone: true,
+              active: true,
+            ),
+            BusinessEntry(
+              shopId: 'b',
+              name: 'Ganesh Wholesale Traders and Distributors',
+              role: 'admin',
+              premium: false,
+              onPhone: false,
+              active: false,
+            ),
+          ],
+          invites: [
+            BusinessInvite(
+              shopId: 'c',
+              shopName: 'Sunita Devi Medical and General Store',
+              role: 'staff',
+            ),
+          ],
+          account: AccountPlan(
+            premium: true,
+            ownedBusinesses: 2,
+            businessLimit: 5,
+          ),
+          offline: true,
+        ),
+        open: (_, _) async {},
+        add: (_, _) async {},
+        join: (_, _) async {},
+      ),
+    ),
+    'Business picker': () => BusinessPicker(
+      choices: const SignInBusinesses(
+        businesses: [
+          CloudBusiness(
+            shopId: 'a',
+            name: 'Shree Ganesh General and Kirana Store',
+            role: 'owner',
+            isOwner: true,
+          ),
+          CloudBusiness(
+            shopId: 'b',
+            name: 'Ganesh Wholesale Traders and Distributors',
+            role: 'staff',
+            isOwner: false,
+          ),
+        ],
+        invites: [],
+        activeShopIsMember: false,
+        phoneHasData: false,
+      ),
+      busy: true,
+      error: 'Could not sign in. Check your internet and try again.',
+      onOpen: (_) {},
+      onJoin: (_) {},
+    ),
   };
 
   for (final dark in [false, true]) {

@@ -136,10 +136,9 @@ void main() {
             isNot(contains(sugar.uuid)),
           );
           // Held rows stay queued, ready for an upgrade.
-          expect(
-            (await db.cloudDirtyRows('products')).map((r) => r['uuid']),
-            [sugar.uuid],
-          );
+          expect((await db.cloudDirtyRows('products')).map((r) => r['uuid']), [
+            sugar.uuid,
+          ]);
 
           // Upgrading lifts the limit: everything held uploads.
           server.productLimit = null;
@@ -167,11 +166,9 @@ void main() {
         expect(server.rows('bills'), hasLength(1));
         final synced = server.rows('bills').single['uuid'];
         for (final table in ['bill_items', 'bill_payments']) {
-          expect(
-            server.rows(table).map((r) => r['bill_uuid']).toSet(),
-            {synced},
-            reason: table,
-          );
+          expect(server.rows(table).map((r) => r['bill_uuid']).toSet(), {
+            synced,
+          }, reason: table);
         }
         // Edits to records already in the cloud keep syncing.
         final rice = await productNamed('Rice');
@@ -480,7 +477,7 @@ void main() {
           throwsException,
         );
         expect(
-          await db.getCloudSyncState(CloudSyncEngine.lastSyncStateKey),
+          await db.getCloudSyncState(lastSyncKey(await db.currentShopId())),
           isNull,
         );
       });

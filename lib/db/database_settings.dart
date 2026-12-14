@@ -324,7 +324,8 @@ mixin DatabaseSettings {
     final rows = await db.query(
       'units',
       columns: ['name'],
-      where: 'deleted_at IS NULL',
+      where: 'shop_id = ? AND deleted_at IS NULL',
+      whereArgs: [await _activeShopId(db)],
       orderBy: 'name ASC',
     );
     final values = <String>{...Product.presetUnits};
@@ -356,8 +357,8 @@ mixin DatabaseSettings {
     await db.update(
       'units',
       {'deleted_at': _nowIso(), 'updated_at': _nowIso()},
-      where: 'LOWER(name) = LOWER(?)',
-      whereArgs: [value],
+      where: 'shop_id = ? AND LOWER(name) = LOWER(?)',
+      whereArgs: [await _activeShopId(db), value],
     );
     notifyDatabaseChanged();
   }

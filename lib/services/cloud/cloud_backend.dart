@@ -158,6 +158,124 @@ class CloudPlan {
   bool get isFree => !premium;
 }
 
+/// A business (shop) the signed-in account belongs to (GET /v1/shops).
+class CloudBusiness {
+  final String shopId;
+  final String name;
+
+  /// 'owner', 'admin' or 'staff'.
+  final String role;
+
+  /// True when the business is on Premium now (its owner's account plan);
+  /// null when the server did not say.
+  final bool? premium;
+  final bool isOwner;
+
+  const CloudBusiness({
+    required this.shopId,
+    required this.name,
+    required this.role,
+    this.premium,
+    required this.isOwner,
+  });
+
+  factory CloudBusiness.fromApi(Map<String, dynamic> map) {
+    final role = map['role']?.toString() ?? 'staff';
+    final plan = map['plan']?.toString();
+    return CloudBusiness(
+      shopId: map['shop_id']?.toString() ?? '',
+      name: map['name']?.toString() ?? '',
+      role: role,
+      premium: plan == null ? null : plan == 'premium',
+      isOwner: map['is_owner'] is bool
+          ? map['is_owner'] as bool
+          : role == 'owner',
+    );
+  }
+}
+
+/// An invitation to join someone else's business (GET /v1/invites/pending).
+class BusinessInvite {
+  final String shopId;
+
+  /// The business's name, when the server sends it.
+  final String? shopName;
+  final String role;
+
+  const BusinessInvite({
+    required this.shopId,
+    this.shopName,
+    required this.role,
+  });
+
+  factory BusinessInvite.fromApi(Map<String, dynamic> map) {
+    final name = (map['shop_name'] ?? map['name'])?.toString().trim();
+    return BusinessInvite(
+      shopId: map['shop_id']?.toString() ?? '',
+      shopName: name == null || name.isEmpty ? null : name,
+      role: map['role']?.toString() ?? 'staff',
+    );
+  }
+}
+
+/// The signed-in account's plan (GET /v1/me). Premium belongs to the account
+/// and covers every business it owns, up to [businessLimit] of them.
+class AccountPlan {
+  final bool premium;
+  final int ownedBusinesses;
+  final int businessLimit;
+
+  const AccountPlan({
+    required this.premium,
+    required this.ownedBusinesses,
+    required this.businessLimit,
+  });
+
+  static const defaultBusinessLimit = 5;
+
+  factory AccountPlan.fromMe(Map<String, dynamic> me) {
+    final raw = me['premium'];
+    final bool premium;
+    if (raw is bool) {
+      premium = raw;
+    } else if (raw is Map) {
+      final status = raw['effective_status']?.toString();
+      premium =
+          raw['plan'] == 'premium' && (status == null || status == 'active');
+    } else {
+      premium = false;
+    }
+    return AccountPlan(
+      premium: premium,
+      ownedBusinesses: (me['owned_businesses'] as num?)?.toInt() ?? 0,
+      businessLimit:
+          (me['business_limit'] as num?)?.toInt() ?? defaultBusinessLimit,
+    );
+  }
+
+  /// The plan as seen through the account's own businesses (GET /v1/shops):
+  /// each one's `plan` is its owner's account plan, so an owned business
+  /// shows this account's Premium.
+  factory AccountPlan.fromBusinesses(List<CloudBusiness> businesses) {
+    final owned = [
+      for (final business in businesses)
+        if (business.isOwner) business,
+    ];
+    return AccountPlan(
+      premium: owned.any((business) => business.premium == true),
+      ownedBusinesses: owned.length,
+      businessLimit: defaultBusinessLimit,
+    );
+  }
+
+  /// An account with no business may always create its first one; another
+  /// one needs Premium and room under the limit.
+  bool get canAddBusiness =>
+      ownedBusinesses == 0 || (premium && ownedBusinesses < businessLimit);
+
+  bool get atLimit => premium && ownedBusinesses >= businessLimit;
+}
+
 /// A cloud provider, as the rest of the app sees it. [CloudService] holds exactly
 /// one of these, so screens never learn the transport details.
 abstract class CloudBackend {
@@ -200,6 +318,21 @@ abstract class CloudBackend {
   /// the server first accepts invites sent since sign-in.
   Future<bool> hasShopMembership({bool checkInvites = false});
   Future<void> registerShop(ShopRegistration shop);
+
+  /// Every business the account belongs to, oldest membership first.
+  Future<List<CloudBusiness>> listBusinesses();
+
+  /// Invitations to the account's email that are not accepted yet.
+  Future<List<BusinessInvite>> listMyInvites();
+
+  /// Accepts the invitation to [shopId]; returns the server's status
+  /// ('joined' or 'already_member').
+  Future<String> acceptInvite(String shopId);
+
+  /// The account's Premium and how many businesses it owns (GET /v1/me).
+  /// Note: the server accepts pending invitations when the profile loads, so
+  /// screens that list invitations use [AccountPlan.fromBusinesses] instead.
+  Future<AccountPlan> fetchAccountPlan();
   Future<String?> fetchRole(String shopId);
 
   /// The shop's plan and cloud usage; null when it cannot be read right now.

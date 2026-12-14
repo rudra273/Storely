@@ -52,6 +52,23 @@ part 'database_audit.dart';
 const _uuid = Uuid();
 const _legacyShopId = 'local-shop';
 
+/// `cloud_sync_state` key of the business (shop) this phone shows. Every
+/// query reads and writes that shop's rows only (see [_activeShopId]).
+const activeShopStateKey = 'active_shop_id';
+
+/// A business (shop) kept on this phone.
+class LocalShop {
+  final String id;
+  final String name;
+
+  /// True when the business opens without internet: it was made on this
+  /// phone, or a sync of it has finished here. A business added from the
+  /// cloud is only a placeholder until its first download completes.
+  final bool ready;
+
+  const LocalShop({required this.id, required this.name, required this.ready});
+}
+
 class DatabaseHelper
     with
         DatabaseSchema,
@@ -125,6 +142,115 @@ class DatabaseHelper
     return _activeShopId(db);
   }
 
+  /// The businesses on this phone, oldest first.
+  Future<List<LocalShop>> localShops() async {
+    final db = await database;
+    final rows = await db.query(
+      'shops',
+      columns: ['uuid', 'name', 'created_at'],
+      where: 'deleted_at IS NULL',
+      orderBy: 'id ASC',
+    );
+    final synced = {
+      for (final row in await db.query(
+        'cloud_sync_state',
+        columns: ['key'],
+        where: 'key LIKE ?',
+        whereArgs: ['${lastSyncKey('')}%'],
+      ))
+        (row['key'] as String).substring(lastSyncKey('').length),
+    };
+    return [
+      for (final row in rows)
+        LocalShop(
+          id: row['uuid'] as String,
+          name: (row['name'] as String?)?.trim().isNotEmpty == true
+              ? (row['name'] as String).trim()
+              : 'My Shop',
+          ready:
+              synced.contains(row['uuid']) ||
+              row['created_at'] != _placeholderTimestamp,
+        ),
+    ];
+  }
+
+  /// True when [shopId] is a business on this phone.
+  Future<bool> hasLocalShop(String shopId) async {
+    final db = await database;
+    final rows = await db.query(
+      'shops',
+      columns: ['id'],
+      where: 'uuid = ? AND deleted_at IS NULL',
+      whereArgs: [shopId],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
+  /// Makes [shopId] (a business on this phone) the one every screen, query
+  /// and sync uses. The caller rebuilds the app so cached state reloads.
+  Future<void> switchShop(String shopId) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'shops',
+        columns: ['id'],
+        where: 'uuid = ? AND deleted_at IS NULL',
+        whereArgs: [shopId],
+        limit: 1,
+      );
+      if (rows.isEmpty) {
+        throw StateError('That business is not on this phone yet.');
+      }
+      await _setActiveShopPointer(txn, shopId);
+    });
+  }
+
+  /// Adds a business to this phone without switching to it.
+  ///
+  /// [fromCloud]: the business already exists in the cloud (another phone or
+  /// the web made it), so its profile, units and settings come from the cloud
+  /// on its first sync; the row here is a placeholder that loses to the cloud
+  /// copy. Otherwise it is a new, empty business: it gets the preset units and
+  /// a default invoice series, and its profile uploads on the next sync.
+  Future<void> addLocalShop({
+    required String shopId,
+    required String name,
+    bool fromCloud = false,
+  }) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final existing = await txn.query(
+        'shops',
+        columns: ['id'],
+        where: 'uuid = ?',
+        whereArgs: [shopId],
+        limit: 1,
+      );
+      if (existing.isNotEmpty) {
+        await txn.update(
+          'shops',
+          {'deleted_at': null},
+          where: 'uuid = ?',
+          whereArgs: [shopId],
+        );
+        return;
+      }
+      final now = _nowIso();
+      await txn.insert('shops', {
+        'uuid': shopId,
+        'name': name.trim().isEmpty ? 'My Shop' : name.trim(),
+        'created_at': fromCloud ? _placeholderTimestamp : now,
+        'updated_at': fromCloud ? _placeholderTimestamp : now,
+        if (fromCloud) 'sync_dirty': DatabaseSchema.syncDirtyFromCloud,
+      });
+      if (!fromCloud) {
+        await _seedPresetUnitsFor(txn, shopId);
+        await _seedDefaultInvoiceSeriesFor(txn, shopId);
+      }
+    });
+  }
+
   /// Joins this device to an existing cloud shop. Only allowed while the
   /// device has no business data (the sync engine checks), so everything
   /// here is untouched defaults: the cloud is the source of truth for the
@@ -137,6 +263,30 @@ class DatabaseHelper
     await db.transaction((txn) async {
       final current = await _activeShopId(txn);
       if (current == shopId) return;
+      final already = await txn.query(
+        'shops',
+        columns: ['id'],
+        where: 'uuid = ?',
+        whereArgs: [shopId],
+        limit: 1,
+      );
+      if (already.isNotEmpty) {
+        // Downloaded before: switch to it; the empty default shop goes.
+        await txn.update(
+          'shops',
+          {'deleted_at': null},
+          where: 'uuid = ?',
+          whereArgs: [shopId],
+        );
+        await txn.update(
+          'shops',
+          {'deleted_at': _nowIso(), 'sync_dirty': 0},
+          where: 'uuid = ?',
+          whereArgs: [current],
+        );
+        await _setActiveShopPointer(txn, shopId);
+        return;
+      }
       final checkout = await txn.rawQuery(
         "SELECT 1 FROM checkout_draft_state m JOIN held_bills h ON h.uuid = m.cart_uuid WHERE m.shop_id = ? AND h.deleted_at IS NULL LIMIT 1",
         [current],
@@ -169,6 +319,7 @@ class DatabaseHelper
         where: 'uuid = ?',
         whereArgs: [current],
       );
+      await _setActiveShopPointer(txn, shopId);
     });
   }
 
@@ -235,6 +386,25 @@ Future<String> _activeShopId(
   DatabaseExecutor executor, {
   bool inImplicitTransaction = false,
 }) async {
+  final pointer = await executor.query(
+    'cloud_sync_state',
+    columns: ['value'],
+    where: 'key = ?',
+    whereArgs: [activeShopStateKey],
+    limit: 1,
+  );
+  final wanted = pointer.isEmpty ? null : pointer.single['value'] as String?;
+  if (wanted != null && wanted.isNotEmpty && wanted != _legacyShopId) {
+    final live = await executor.query(
+      'shops',
+      columns: ['id'],
+      where: 'uuid = ? AND deleted_at IS NULL',
+      whereArgs: [wanted],
+      limit: 1,
+    );
+    if (live.isNotEmpty) return wanted;
+  }
+  // No pointer yet (or its shop is gone): the oldest business on the phone.
   final rows = await executor.query(
     'shops',
     columns: ['id', 'uuid'],
@@ -254,6 +424,30 @@ Future<String> _activeShopId(
     }
   }
   return _createLocalShop(executor);
+}
+
+Future<void> _setActiveShopPointer(
+  DatabaseExecutor executor,
+  String shopId,
+) async {
+  await executor.insert('cloud_sync_state', {
+    'key': activeShopStateKey,
+    'value': shopId,
+    'updated_at': _nowIso(),
+  }, conflictAlgorithm: ConflictAlgorithm.replace);
+}
+
+final _safeShopId = RegExp(r'^[A-Za-z0-9_-]{1,64}$');
+
+/// ` AND <alias>.shop_id = '<active shop>'` for aggregate queries built as
+/// SQL text. Shop ids are UUIDs; anything else is refused, never inlined.
+Future<String> _shopScope(DatabaseExecutor executor, String alias) async {
+  final shopId = await _activeShopId(executor);
+  if (!_safeShopId.hasMatch(shopId)) {
+    throw StateError('Unexpected shop id.');
+  }
+  final column = alias.isEmpty ? 'shop_id' : '$alias.shop_id';
+  return " AND $column = '$shopId'";
 }
 
 Future<String> _createLocalShop(DatabaseExecutor executor) async {

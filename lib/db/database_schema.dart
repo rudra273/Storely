@@ -995,48 +995,11 @@ mixin DatabaseSchema {
     ''');
   }
 
-  Future<void> _seedPresetUnits(DatabaseExecutor executor) async {
-    final now = _nowIso();
-    final shopId = await _activeShopId(executor);
-    for (final unit in Product.presetUnits) {
-      await executor.insert('units', {
-        'uuid': _newUuid(),
-        'shop_id': shopId,
-        'name': unit,
-        'created_at': now,
-        'updated_at': now,
-      }, conflictAlgorithm: ConflictAlgorithm.ignore);
-    }
-  }
+  Future<void> _seedPresetUnits(DatabaseExecutor executor) async =>
+      _seedPresetUnitsFor(executor, await _activeShopId(executor));
 
-  Future<void> _seedDefaultInvoiceSeries(DatabaseExecutor executor) async {
-    final shopId = await _activeShopId(executor);
-    final existing = await executor.query(
-      'invoice_series',
-      columns: ['id'],
-      where: 'shop_id = ? AND deleted_at IS NULL',
-      whereArgs: [shopId],
-      limit: 1,
-    );
-    if (existing.isNotEmpty) return;
-    final now = _nowIso();
-    await executor.insert('invoice_series', {
-      'uuid': _newUuid(),
-      'shop_id': shopId,
-      'name': 'Default',
-      'format_template': InvoiceNumbering.defaultTemplate,
-      'sequence_padding': 4,
-      'reset_period': InvoiceNumbering.defaultResetPeriod,
-      'allocation_mode': 'local_device',
-      'next_sequence': 1,
-      'is_default': 1,
-      'is_active': 1,
-      'device_token_required': 1,
-      'device_id': 'local',
-      'created_at': now,
-      'updated_at': now,
-    });
-  }
+  Future<void> _seedDefaultInvoiceSeries(DatabaseExecutor executor) async =>
+      _seedDefaultInvoiceSeriesFor(executor, await _activeShopId(executor));
 
   Future<void> _ensureV16Columns(DatabaseExecutor executor) async {
     await _ensureColumns(executor, 'categories', {
@@ -1344,5 +1307,56 @@ mixin DatabaseSchema {
         'updated_at': now,
       }, conflictAlgorithm: ConflictAlgorithm.ignore);
     }
+  }
+}
+
+Future<void> _seedPresetUnitsFor(
+  DatabaseExecutor executor,
+  String shopId,
+) async {
+  {
+    final now = _nowIso();
+    for (final unit in Product.presetUnits) {
+      await executor.insert('units', {
+        'uuid': _newUuid(),
+        'shop_id': shopId,
+        'name': unit,
+        'created_at': now,
+        'updated_at': now,
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
+  }
+}
+
+Future<void> _seedDefaultInvoiceSeriesFor(
+  DatabaseExecutor executor,
+  String shopId,
+) async {
+  {
+    final existing = await executor.query(
+      'invoice_series',
+      columns: ['id'],
+      where: 'shop_id = ? AND deleted_at IS NULL',
+      whereArgs: [shopId],
+      limit: 1,
+    );
+    if (existing.isNotEmpty) return;
+    final now = _nowIso();
+    await executor.insert('invoice_series', {
+      'uuid': _newUuid(),
+      'shop_id': shopId,
+      'name': 'Default',
+      'format_template': InvoiceNumbering.defaultTemplate,
+      'sequence_padding': 4,
+      'reset_period': InvoiceNumbering.defaultResetPeriod,
+      'allocation_mode': 'local_device',
+      'next_sequence': 1,
+      'is_default': 1,
+      'is_active': 1,
+      'device_token_required': 1,
+      'device_id': 'local',
+      'created_at': now,
+      'updated_at': now,
+    });
   }
 }

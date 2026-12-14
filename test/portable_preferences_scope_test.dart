@@ -357,11 +357,11 @@ void main() {
       final shop = await db.currentShopId();
       await db.ensurePortablePreferenceCursorScope(shop);
       await db.setCloudSyncState(
-        'pull_cursor:user_preferences',
+        pullCursorKey(await db.currentShopId(), 'user_preferences'),
         '2099-01-01T00:00:00Z',
       );
       await db.setCloudSyncState(
-        'pull_cursor:held_bills',
+        pullCursorKey(await db.currentShopId(), 'held_bills'),
         '2099-01-01T00:00:00Z',
       );
       await bind(b);
@@ -391,11 +391,15 @@ void main() {
         AppThemePreference.dark,
       );
       expect(
-        await db.getCloudSyncState('pull_cursor:held_bills'),
+        await db.getCloudSyncState(
+          pullCursorKey(await db.currentShopId(), 'held_bills'),
+        ),
         '2099-01-01T00:00:00Z',
       );
       expect(
-        await db.getCloudSyncState('pull_cursor:user_preferences'),
+        await db.getCloudSyncState(
+          pullCursorKey(await db.currentShopId(), 'user_preferences'),
+        ),
         '2020-01-01T00:00:00.000Z',
       );
       await bind(a);
@@ -429,12 +433,16 @@ void main() {
       );
       await CloudSyncEngine.useCloudCopy(db, conflict);
       expect(
-        await db.getCloudSyncState('pull_cursor:user_preferences'),
+        await db.getCloudSyncState(
+          pullCursorKey(await db.currentShopId(), 'user_preferences'),
+        ),
         isNull,
       );
       await CloudSyncEngine.resetProgress(db);
       expect(
-        await db.getCloudSyncState('pull_cursor:user_preferences'),
+        await db.getCloudSyncState(
+          pullCursorKey(await db.currentShopId(), 'user_preferences'),
+        ),
         isNull,
       );
     },
@@ -512,7 +520,7 @@ void main() {
       await bind(a);
       final shop = await db.currentShopId();
       await db.setCloudSyncState(
-        'pull_cursor:user_preferences',
+        pullCursorKey(await db.currentShopId(), 'user_preferences'),
         '2099-01-01T00:00:00Z',
       );
       final backend = FakeSyncBackend()..memberShopId = shop;
@@ -544,7 +552,9 @@ void main() {
         AppThemePreference.dark,
       );
       expect(
-        await db.getCloudSyncState('pull_cursor:user_preferences'),
+        await db.getCloudSyncState(
+          pullCursorKey(await db.currentShopId(), 'user_preferences'),
+        ),
         '2020-01-01T00:00:00.000Z',
       );
     },
@@ -601,7 +611,9 @@ void main() {
       );
       expect(await rows(a), isEmpty);
       expect(
-        await db.getCloudSyncState('pull_cursor:user_preferences'),
+        await db.getCloudSyncState(
+          pullCursorKey(await db.currentShopId(), 'user_preferences'),
+        ),
         isNull,
       );
       final scope = await db.ensurePortablePreferenceCursorScope(shop);
@@ -614,7 +626,9 @@ void main() {
         throwsStateError,
       );
       expect(
-        await db.getCloudSyncState('pull_cursor:user_preferences'),
+        await db.getCloudSyncState(
+          pullCursorKey(await db.currentShopId(), 'user_preferences'),
+        ),
         isNull,
       );
     },

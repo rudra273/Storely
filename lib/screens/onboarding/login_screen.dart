@@ -36,6 +36,10 @@ class _LoginScreenState extends State<LoginScreen> {
   /// signed-in account's email.
   String? _noInviteEmail;
 
+  /// Set when the account has several businesses (or invitations) and this
+  /// phone has none open: the person picks one instead of the app guessing.
+  SignInBusinesses? _choices;
+
   bool get _available => CloudDefaults.isAvailable && GoogleAuth.isConfigured;
 
   /// [joining] is true when started from "Join a business": an account with
@@ -61,8 +65,29 @@ class _LoginScreenState extends State<LoginScreen> {
           return;
         }
       }
-      final joinedShop = await cloud.currentUserHasShopMembership();
-      if (joinedShop) await cloud.syncNow(reason: 'Signed in');
+      final found = await cloud.businessesForSignIn();
+      final bool joinedShop;
+      if (found.needsPicker ||
+          (found.businesses.isEmpty && found.invites.length > 1)) {
+        await _keepLanguage(language);
+        if (!mounted) return;
+        setState(() {
+          _busy = false;
+          _choices = found;
+        });
+        return;
+      } else if (found.businesses.isNotEmpty) {
+        joinedShop = true;
+        await cloud.syncNow(reason: 'Signed in');
+      } else if (found.invites.length == 1) {
+        // First sign-in of invited staff: join the one business they were
+        // invited to.
+        await cloud.joinAtSignIn(found.invites.single);
+        joinedShop = true;
+      } else {
+        joinedShop = await cloud.currentUserHasShopMembership();
+        if (joinedShop) await cloud.syncNow(reason: 'Signed in');
+      }
       if (joining && !joinedShop) {
         await _keepLanguage(language);
         if (!mounted) return;
@@ -153,6 +178,28 @@ class _LoginScreenState extends State<LoginScreen> {
     await _signIn(joining: true);
   }
 
+  /// Opens the business (or accepts the invitation) picked in the list.
+  Future<void> _pick(Future<void> Function() open) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final l10n = context.l10n;
+    try {
+      await open();
+      if (!mounted) return;
+      widget.onSignedIn(joinedShop: true);
+    } catch (error) {
+      debugPrint('Opening the business failed: $error');
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = l10n.loginFailed;
+      });
+    }
+  }
+
   /// Not staff after all: go in with their own shop.
   void _startOwnBusiness() => widget.onSignedIn(joinedShop: false);
 
@@ -168,6 +215,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final choices = _choices;
+    if (choices != null) {
+      final cloud = CloudService.instance;
+      return BusinessPicker(
+        choices: choices,
+        busy: _busy,
+        error: _error,
+        onOpen: (business) => _pick(() => cloud.openBusinessAtSignIn(business)),
+        onJoin: (invite) => _pick(() => cloud.joinAtSignIn(invite)),
+      );
+    }
     final noInviteEmail = _noInviteEmail;
     if (noInviteEmail != null) {
       return _NoInvitation(
@@ -442,6 +500,119 @@ class _NoInvitation extends StatelessWidget {
               ),
               child: Text(l10n.joinStartOwnBusiness),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown after sign-in when the account has several businesses (or several
+/// invitations) and this phone has none of them open yet.
+class BusinessPicker extends StatelessWidget {
+  final SignInBusinesses choices;
+  final bool busy;
+  final String? error;
+  final ValueChanged<CloudBusiness> onOpen;
+  final ValueChanged<BusinessInvite> onJoin;
+
+  const BusinessPicker({
+    super.key,
+    required this.choices,
+    required this.busy,
+    required this.error,
+    required this.onOpen,
+    required this.onJoin,
+  });
+
+  String _role(AppLocalizations l10n, String role) => switch (role) {
+    'owner' => l10n.storeRoleOwner,
+    'admin' => l10n.storeRoleAdmin,
+    'staff' => l10n.storeRoleStaff,
+    _ => role,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: SafeArea(
+        child: ListView(
+          key: const ValueKey('login-business-picker'),
+          padding: const EdgeInsets.all(AppSpacing.xxl),
+          children: [
+            const SizedBox(height: AppSpacing.xl),
+            Text(
+              l10n.bizPickTitle,
+              textAlign: TextAlign.center,
+              style: AppText.title1.copyWith(color: AppColors.labelOf(context)),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.bizPickBody,
+              textAlign: TextAlign.center,
+              style: AppText.body.copyWith(
+                color: AppColors.secondaryLabelOf(context),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            if (busy) ...[
+              const LinearProgressIndicator(minHeight: 2),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            if (choices.businesses.isNotEmpty)
+              AppListSection(
+                header: l10n.bizYours,
+                rows: [
+                  for (final business in choices.businesses)
+                    CompactListRow(
+                      key: ValueKey('login-pick-${business.shopId}'),
+                      leading: const AppIconTile(
+                        icon: Icons.storefront_outlined,
+                      ),
+                      title: business.name.trim().isEmpty
+                          ? l10n.bizUnnamed
+                          : business.name.trim(),
+                      subtitle: _role(l10n, business.role),
+                      onTap: busy ? null : () => onOpen(business),
+                      trailing: Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.tertiaryLabelOf(context),
+                        size: 18,
+                      ),
+                    ),
+                ],
+              ),
+            if (choices.invites.isNotEmpty) ...[
+              if (choices.businesses.isNotEmpty)
+                const SizedBox(height: AppSpacing.xl),
+              AppListSection(
+                header: l10n.bizInvitations,
+                rows: [
+                  for (final invite in choices.invites)
+                    CompactListRow(
+                      key: ValueKey('login-join-${invite.shopId}'),
+                      leading: const AppIconTile(
+                        icon: Icons.group_add_outlined,
+                      ),
+                      title: invite.shopName ?? l10n.bizUnnamed,
+                      subtitle: l10n.bizInvitedAs(_role(l10n, invite.role)),
+                      onTap: busy ? null : () => onJoin(invite),
+                      trailing: Text(
+                        l10n.bizJoinButton,
+                        style: AppText.headline.copyWith(
+                          color: AppColors.tintOf(context),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+            if (error != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              _Notice(text: error!, error: true),
+            ],
           ],
         ),
       ),

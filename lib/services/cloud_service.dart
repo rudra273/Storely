@@ -11,6 +11,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 
 import '../config/cloud_defaults.dart';
 import '../db/database_helper.dart';
@@ -28,17 +29,102 @@ import 'portable_preferences_service.dart';
 import 'sync/cloud_sync_engine.dart';
 import 'sync/native_sale_sync_backend.dart';
 import 'sync/purchase_sync_backend.dart';
+import 'sync/sync_backend.dart';
 
 export 'cloud/cloud_backend.dart'
     show
         CloudEmailNotVerified,
         CloudMfaRequired,
         CloudUser,
+        AccountPlan,
+        BusinessInvite,
+        CloudBusiness,
         ShopInvite,
         ShopMember,
         SignUpOutcome;
 export 'sync/cloud_sync_engine.dart'
     show FirstSyncMode, CloudSyncResult, NativeSaleReconciliationReport;
+
+/// Adding a business was refused: the account needs Premium
+/// ([premiumRequired]) or already owns the most businesses Premium allows.
+class AddBusinessRefused implements Exception {
+  final bool premiumRequired;
+  final String message;
+
+  const AddBusinessRefused({
+    required this.premiumRequired,
+    required this.message,
+  });
+
+  @override
+  String toString() => message;
+}
+
+/// One row of Store, Businesses: a business on this phone, in the account,
+/// or both.
+class BusinessEntry {
+  final String shopId;
+  final String name;
+
+  /// The account's role in it ('owner', 'admin', 'staff'); null when the
+  /// cloud could not be asked (offline) or it is on this phone only.
+  final String? role;
+  final bool? premium;
+  final bool isOwner;
+
+  /// On this phone, synced at least once: opens without internet.
+  final bool onPhone;
+  final bool active;
+
+  const BusinessEntry({
+    required this.shopId,
+    required this.name,
+    this.role,
+    this.premium,
+    this.isOwner = false,
+    required this.onPhone,
+    required this.active,
+  });
+}
+
+/// What Store, Businesses shows.
+class BusinessOverview {
+  final List<BusinessEntry> businesses;
+  final List<BusinessInvite> invites;
+
+  /// Null when the account could not be read (offline, signed out).
+  final AccountPlan? account;
+
+  /// True when the cloud lists could not be loaded.
+  final bool offline;
+
+  const BusinessOverview({
+    required this.businesses,
+    this.invites = const [],
+    this.account,
+    this.offline = false,
+  });
+}
+
+/// What signing in found: the account's businesses and open invitations, and
+/// whether this phone already has business data of its own.
+class SignInBusinesses {
+  final List<CloudBusiness> businesses;
+  final List<BusinessInvite> invites;
+  final bool activeShopIsMember;
+  final bool phoneHasData;
+
+  const SignInBusinesses({
+    required this.businesses,
+    required this.invites,
+    required this.activeShopIsMember,
+    required this.phoneHasData,
+  });
+
+  /// Several businesses and none open here: the person picks one.
+  bool get needsPicker =>
+      !activeShopIsMember && !phoneHasData && businesses.length > 1;
+}
 
 /// Thrown when a draft handoff was already claimed or discarded on another device.
 class DraftHandoffAlreadyClaimedException implements Exception {
@@ -319,9 +405,17 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   static const _modeKey = 'storely_cloud_backend_mode';
   static const _apiUserKey = 'storely_api_last_user';
   static const _accessKey = 'storely_last_shop_access';
-  static const _lastSyncStateKey = CloudSyncEngine.lastSyncStateKey;
 
   final state = ValueNotifier<CloudState>(const CloudState());
+
+  /// Goes up each time the phone switches business; the app root is keyed
+  /// on it, so every screen and cached state reloads for the new business.
+  final shopGeneration = ValueNotifier<int>(0);
+
+  /// The business [state]'s role and plan belong to.
+  String? _stateShopId;
+  bool _switching = false;
+  Map<String, dynamic>? _accessCache;
   final _connectivity = Connectivity();
   CloudBackend? _backend;
   StreamSubscription<CloudUser?>? _userSubscription;
@@ -331,7 +425,6 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   Future<void>? _syncInFlight;
   bool _activationInProgress = false;
   bool _rememberingAccess = false;
-  String? _rememberedAccess;
 
   /// True when sign-up is confirmed with a code typed into the app and passwords
   /// can be reset from the app (the Storely API), not by emailed link.
@@ -358,8 +451,9 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     final prefs = await SharedPreferences.getInstance();
     await retireLegacyCloudSettings(prefs);
     final mode = _readMode(prefs);
+    _stateShopId = await DatabaseHelper.instance.currentShopId();
     final lastSync = await DatabaseHelper.instance.getCloudSyncState(
-      _lastSyncStateKey,
+      lastSyncKey(_stateShopId!),
     );
     final config = _resolveConfig(prefs, mode);
     state.value = state.value.copyWith(
@@ -581,48 +675,69 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     return member;
   }
 
-  /// Keeps the last membership and role the server confirmed, so a signed-in
-  /// person keeps their rights after a restart with no internet.
+  /// Keeps the last membership and role the server confirmed, per business,
+  /// so a signed-in person keeps their rights after a restart (or a switch of
+  /// business) with no internet.
   void _rememberAccess() {
     final current = state.value;
     final userId = current.user?.id;
-    if (userId == null || current.membership == CloudMembership.unknown) {
+    final shopId = _stateShopId;
+    if (userId == null ||
+        shopId == null ||
+        current.membership == CloudMembership.unknown) {
       return;
     }
-    final value = jsonEncode({
-      'user': userId,
+    final cache = _accessCache;
+    final shops = cache != null && cache['user'] == userId
+        ? Map<String, dynamic>.from(cache['shops'] as Map? ?? const {})
+        : <String, dynamic>{};
+    final entry = {
       'membership': current.membership.name,
       'role': current.shopRole,
-    });
-    if (value == _rememberedAccess) return;
-    _rememberedAccess = value;
+    };
+    final previous = shops[shopId];
+    if (previous is Map &&
+        previous['membership'] == entry['membership'] &&
+        previous['role'] == entry['role']) {
+      return;
+    }
+    shops[shopId] = entry;
+    final value = {'user': userId, 'shops': shops};
+    _accessCache = value;
     unawaited(
       SharedPreferences.getInstance().then(
-        (prefs) => prefs.setString(_accessKey, value),
+        (prefs) => prefs.setString(_accessKey, jsonEncode(value)),
       ),
     );
   }
 
-  /// Restores [_rememberAccess] for the same person; sync later corrects it.
+  /// Restores [_rememberAccess] for the same person and the active business;
+  /// sync later corrects it.
   Future<void> _restoreAccess(String? userId) async {
     if (userId == null || state.value.membership != CloudMembership.unknown) {
       return;
     }
+    final shopId =
+        _stateShopId ?? await DatabaseHelper.instance.currentShopId();
     final raw = (await SharedPreferences.getInstance()).getString(_accessKey);
     if (raw == null) return;
     try {
       final saved = jsonDecode(raw) as Map<String, dynamic>;
       if (saved['user'] != userId) return;
+      _accessCache = saved;
+      final entry = (saved['shops'] as Map?)?[shopId];
+      if (entry is! Map) return;
       final membership = CloudMembership.values
-          .asNameMap()[saved['membership']];
+          .asNameMap()[entry['membership']];
       if (membership == null || membership == CloudMembership.unknown) return;
       if (state.value.user?.id != userId ||
-          state.value.membership != CloudMembership.unknown) {
+          state.value.membership != CloudMembership.unknown ||
+          _stateShopId != shopId) {
         return;
       }
       state.value = state.value.copyWith(
         membership: membership,
-        shopRole: saved['role'] as String?,
+        shopRole: entry['role'] as String?,
       );
     } on Object {
       /* A damaged cache is ignored; the next sync sets the real access. */
@@ -715,6 +830,352 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
           ? 'Uploading existing data'
           : 'Starting fresh',
       firstSyncMode: mode,
+    );
+  }
+
+  // ── Businesses (Premium: several per account) ─────────────────────────
+
+  Future<bool> _online() async => !(await _connectivity.checkConnectivity())
+      .contains(ConnectivityResult.none);
+
+  /// Store, Businesses: this phone's businesses plus, when online, every
+  /// business of the account, open invitations and the account's plan.
+  Future<BusinessOverview> loadBusinesses() async {
+    final database = DatabaseHelper.instance;
+    final active = await database.currentShopId();
+    final local = await database.localShops();
+    final backend = _backend;
+    List<CloudBusiness>? cloud;
+    var invites = const <BusinessInvite>[];
+    AccountPlan? account;
+    var offline = false;
+    if (backend != null && backend.currentUser != null) {
+      try {
+        cloud = await backend.listBusinesses();
+        invites = [
+          for (final invite in await backend.listMyInvites())
+            if (!cloud.any((b) => b.shopId == invite.shopId)) invite,
+        ];
+        // Read from the business list, not GET /v1/me: loading the profile
+        // makes the server accept pending invitations, and joining must stay
+        // the person's choice. A business's plan is its owner's account plan.
+        account = AccountPlan.fromBusinesses(cloud);
+      } on Object catch (error, stack) {
+        AppLog.error('Load businesses', error, stack);
+        offline = true;
+      }
+    }
+    final localById = {for (final shop in local) shop.id: shop};
+    final entries = <BusinessEntry>[];
+    for (final business in cloud ?? const <CloudBusiness>[]) {
+      final here = localById.remove(business.shopId);
+      entries.add(
+        BusinessEntry(
+          shopId: business.shopId,
+          name: business.name.trim().isEmpty
+              ? here?.name ?? 'My Shop'
+              : business.name.trim(),
+          role: business.role,
+          premium: business.premium,
+          isOwner: business.isOwner,
+          onPhone: here != null && (here.ready || here.id == active),
+          active: business.shopId == active,
+        ),
+      );
+    }
+    // On this phone but not (or not yet known to be) in the account.
+    for (final shop in localById.values) {
+      if (cloud != null && shop.id != active) continue;
+      entries.add(
+        BusinessEntry(
+          shopId: shop.id,
+          name: shop.name,
+          role: shop.id == active ? state.value.shopRole : null,
+          isOwner: shop.id == active && state.value.shopRole == 'owner',
+          onPhone: true,
+          active: shop.id == active,
+        ),
+      );
+    }
+    entries.sort((a, b) => a.active == b.active ? 0 : (a.active ? -1 : 1));
+    return BusinessOverview(
+      businesses: entries,
+      invites: invites,
+      account: account,
+      offline: offline,
+    );
+  }
+
+  /// Opens [shopId]. The current business syncs first when online (never
+  /// blocking offline billing). A business not on this phone yet downloads
+  /// now, which needs internet; if that fails the phone stays on the current
+  /// business. Then the app root rebuilds so everything reloads.
+  Future<void> switchBusiness(
+    String shopId, {
+    String? name,
+    String? role,
+    void Function(String step)? onProgress,
+  }) async {
+    final database = DatabaseHelper.instance;
+    final previous = await database.currentShopId();
+    if (previous == shopId) return;
+    final signedIn = _backend?.currentUser != null;
+    final online = await _online();
+    final local = {for (final s in await database.localShops()) s.id: s};
+    final here = local[shopId];
+    final needsDownload = here == null || !here.ready;
+    if (needsDownload && (!signedIn || !online)) {
+      throw StateError(
+        'Connect to the internet to open this business on this phone '
+        'for the first time.',
+      );
+    }
+    if (_switching) throw StateError('A business switch is already running.');
+    // Upload the current business first, so nothing waits behind the switch.
+    if (signedIn && online) {
+      onProgress?.call('Syncing the current business…');
+      await syncNow(reason: 'Before switching business');
+    }
+    final inFlight = _syncInFlight;
+    if (inFlight != null) await inFlight;
+    _switching = true;
+    try {
+      if (here == null) {
+        await database.addLocalShop(
+          shopId: shopId,
+          name: name ?? 'My Shop',
+          fromCloud: true,
+        );
+      }
+      await database.switchShop(shopId);
+      _resetShopState(shopId, role: role);
+    } finally {
+      _switching = false;
+    }
+    if (needsDownload) {
+      onProgress?.call('Downloading ${name ?? 'the business'}…');
+      await syncNow(reason: 'Downloading business');
+      if (await database.getCloudSyncState(lastSyncKey(shopId)) == null) {
+        final reason =
+            state.value.error ??
+            (state.value.deviceBlocked ? state.value.message : null) ??
+            'Could not download the business.';
+        _switching = true;
+        try {
+          await database.switchShop(previous);
+          _resetShopState(previous);
+        } finally {
+          _switching = false;
+        }
+        await _afterShopChanged();
+        throw StateError(reason);
+      }
+    }
+    await _afterShopChanged();
+    if (!needsDownload && signedIn) {
+      unawaited(syncNow(reason: 'Switched business'));
+    }
+  }
+
+  /// Clears what [state] knew about the previous business.
+  void _resetShopState(String shopId, {String? role}) {
+    _stateShopId = shopId;
+    final signedIn = state.value.isSignedIn;
+    state.value = state.value.copyWith(
+      membership: signedIn ? CloudMembership.member : CloudMembership.unknown,
+      shopRole: role,
+      clearShopRole: role == null,
+      clearPlan: true,
+      firstSyncChoicePending: false,
+      clearLastSyncedAt: true,
+      heldProducts: 0,
+      heldBills: 0,
+      heldRecords: 0,
+      deviceBlocked: false,
+      clearError: true,
+    );
+  }
+
+  /// Reloads everything that belongs to the active business, then bumps
+  /// [shopGeneration] so the screens rebuild from scratch.
+  Future<void> _afterShopChanged() async {
+    final database = DatabaseHelper.instance;
+    final shopId = await database.currentShopId();
+    _stateShopId = shopId;
+    final lastSync = await database.getCloudSyncState(lastSyncKey(shopId));
+    state.value = state.value.copyWith(
+      lastSyncedAt: lastSync == null ? null : DateTime.tryParse(lastSync),
+      clearLastSyncedAt: lastSync == null,
+    );
+    if (state.value.shopRole == null && state.value.isSignedIn) {
+      // Offline: the role last confirmed for this business, if any.
+      final cached = (_accessCache?['shops'] as Map?)?[shopId];
+      if (cached is Map && cached['role'] is String) {
+        state.value = state.value.copyWith(shopRole: cached['role'] as String);
+      }
+    }
+    // Display preferences are kept per business and person.
+    await _updatePreferenceAuth(_backend?.currentUser?.id);
+    await SyncStatus.instance.refresh();
+    shopGeneration.value++;
+  }
+
+  /// Creates another business in the account (Premium owners, up to the
+  /// account's limit) and opens it. Throws [AddBusinessRefused] when the
+  /// account may not add one.
+  Future<String> addBusiness(
+    String name, {
+    void Function(String step)? onProgress,
+  }) async {
+    final backend = _requireBackend();
+    if (backend.currentUser == null) {
+      throw StateError('Sign in to add a business.');
+    }
+    if (!await _online()) {
+      throw StateError('Connect to the internet to add a business.');
+    }
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) throw ArgumentError('Enter the business name.');
+    final shopId = const Uuid().v4();
+    onProgress?.call('Creating the business…');
+    try {
+      await backend.registerShop(
+        ShopRegistration(shopId: shopId, name: trimmed),
+      );
+    } on ApiException catch (error) {
+      if (error.code == 'premium_required') {
+        throw AddBusinessRefused(
+          premiumRequired: true,
+          message: error.message.isEmpty
+              ? 'Another business needs Premium.'
+              : error.message,
+        );
+      }
+      if (error.code == 'business_limit') {
+        throw AddBusinessRefused(
+          premiumRequired: false,
+          message: error.message.isEmpty
+              ? 'You already have the most businesses Premium allows.'
+              : error.message,
+        );
+      }
+      rethrow;
+    }
+    await DatabaseHelper.instance.addLocalShop(shopId: shopId, name: trimmed);
+    // Made on this phone, so it opens without a download; its first sync
+    // uploads it.
+    await _switchToNewBusiness(shopId, onProgress: onProgress);
+    return shopId;
+  }
+
+  Future<void> _switchToNewBusiness(
+    String shopId, {
+    void Function(String step)? onProgress,
+  }) async {
+    if (await _online()) {
+      onProgress?.call('Syncing the current business…');
+      await syncNow(reason: 'Before switching business');
+    }
+    final inFlight = _syncInFlight;
+    if (inFlight != null) await inFlight;
+    _switching = true;
+    try {
+      await DatabaseHelper.instance.switchShop(shopId);
+      _resetShopState(shopId, role: 'owner');
+    } finally {
+      _switching = false;
+    }
+    await _afterShopChanged();
+    unawaited(syncNow(reason: 'Business created'));
+  }
+
+  /// Accepts the invitation to [invite]'s business and opens it.
+  Future<void> joinBusiness(
+    BusinessInvite invite, {
+    void Function(String step)? onProgress,
+  }) async {
+    final backend = _requireBackend();
+    if (backend.currentUser == null) {
+      throw StateError('Sign in to join a business.');
+    }
+    onProgress?.call('Joining…');
+    final status = await backend.acceptInvite(invite.shopId);
+    if (status != 'joined' && status != 'already_member') {
+      throw StateError('The invitation could not be accepted.');
+    }
+    await switchBusiness(
+      invite.shopId,
+      name: invite.shopName,
+      role: invite.role,
+      onProgress: onProgress,
+    );
+  }
+
+  /// Right after sign-in: the account's businesses and invitations, so the
+  /// sign-in screen can ask which business to open instead of guessing.
+  Future<SignInBusinesses> businessesForSignIn() async {
+    final backend = _requireBackend();
+    final database = DatabaseHelper.instance;
+    final businesses = await backend.listBusinesses();
+    final invites = businesses.isEmpty
+        ? await backend.listMyInvites()
+        : const <BusinessInvite>[];
+    final active = await database.currentShopId();
+    return SignInBusinesses(
+      businesses: businesses,
+      invites: invites,
+      activeShopIsMember: businesses.any((b) => b.shopId == active),
+      phoneHasData: await database.hasLocalBusinessDataForCloud(),
+    );
+  }
+
+  /// Opens the business picked at sign-in. An empty phone takes it over
+  /// (its default shop becomes that business); otherwise it is added beside
+  /// the phone's own data. Then it syncs down.
+  Future<void> openBusinessAtSignIn(CloudBusiness business) async {
+    final database = DatabaseHelper.instance;
+    final inFlight = _syncInFlight;
+    if (inFlight != null) await inFlight;
+    if (await database.currentShopId() == business.shopId) {
+      await syncNow(reason: 'Signed in');
+      return;
+    }
+    if (await database.hasLocalBusinessDataForCloud()) {
+      await switchBusiness(
+        business.shopId,
+        name: business.name,
+        role: business.role,
+      );
+      return;
+    }
+    _switching = true;
+    try {
+      await database.adoptCloudShopId(business.shopId);
+      _resetShopState(business.shopId, role: business.role);
+    } finally {
+      _switching = false;
+    }
+    await _afterShopChanged();
+    await syncNow(reason: 'Signed in');
+    final error = state.value.error;
+    if (error != null) throw StateError(error);
+  }
+
+  /// Accepts [invite] at sign-in, for a person who belongs to no business
+  /// yet (the first-sign-in join flow), and syncs it down.
+  Future<void> joinAtSignIn(BusinessInvite invite) async {
+    final backend = _requireBackend();
+    final status = await backend.acceptInvite(invite.shopId);
+    if (status != 'joined' && status != 'already_member') {
+      throw StateError('The invitation could not be accepted.');
+    }
+    await openBusinessAtSignIn(
+      CloudBusiness(
+        shopId: invite.shopId,
+        name: invite.shopName ?? '',
+        role: invite.role,
+        isOwner: false,
+      ),
     );
   }
 
@@ -1230,7 +1691,8 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     final backend = _backend;
     if (backend == null ||
         backend.currentUser == null ||
-        _activationInProgress) {
+        _activationInProgress ||
+        _switching) {
       return;
     }
     final preferenceUser = backend.currentUser!.id;
@@ -1325,6 +1787,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
 
       // Fetch the user's role and plan after sync completes.
       final shopId = await DatabaseHelper.instance.currentShopId();
+      _stateShopId = shopId;
       final role = await backend.fetchRole(shopId);
       final plan = await backend.fetchPlan(shopId);
       final heldProducts = result.heldBack['products'] ?? 0;
@@ -1350,6 +1813,16 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         clearError: true,
       );
     } catch (error, stack) {
+      if (error is ShopChoiceRequired) {
+        // Several businesses and none open here: the person picks one in
+        // Store, Businesses (or the sign-in picker). Nothing is guessed.
+        state.value = state.value.copyWith(
+          phase: CloudSyncPhase.idle,
+          message: error.toString(),
+          clearError: true,
+        );
+        return;
+      }
       if (error is ApiException && error.code == 'free_device_limit') {
         // Not a fault: the free plan's one phone is another one.
         state.value = state.value.copyWith(

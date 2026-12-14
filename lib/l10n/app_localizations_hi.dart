@@ -2419,4 +2419,97 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get deleteAccountDone => 'आपका खाता हटा दिया गया';
+
+  @override
+  String get bizTitle => 'व्यवसाय';
+
+  @override
+  String get bizRowHint => 'व्यवसाय बदलें, जोड़ें या जुड़ें';
+
+  @override
+  String get bizYours => 'आपके व्यवसाय';
+
+  @override
+  String get bizOpenNow => 'खुला';
+
+  @override
+  String get bizNotOnPhone => 'खोलने पर डाउनलोड होगा (इंटरनेट चाहिए)';
+
+  @override
+  String get bizOffline =>
+      'ऑफ़लाइन: इस फ़ोन के व्यवसाय दिख रहे हैं। सभी व्यवसाय और निमंत्रण देखने के लिए इंटरनेट से जुड़ें।';
+
+  @override
+  String get bizAdd => 'व्यवसाय जोड़ें';
+
+  @override
+  String bizUsed(int used, int limit) {
+    return '$limit में से $used व्यवसाय';
+  }
+
+  @override
+  String get bizNameLabel => 'व्यवसाय का नाम';
+
+  @override
+  String get bizNeedsPremiumTitle => 'दूसरे व्यवसाय के लिए प्रीमियम चाहिए';
+
+  @override
+  String bizNeedsPremiumBody(int limit) {
+    return 'प्रीमियम आपके खाते के लिए है और आपके सभी व्यवसायों पर लागू होता है। प्रीमियम के साथ आप $limit व्यवसाय तक रख सकते हैं।';
+  }
+
+  @override
+  String get bizRequestPremium => 'प्रीमियम का अनुरोध करें';
+
+  @override
+  String get bizLimitTitle => 'व्यवसाय की सीमा पूरी';
+
+  @override
+  String bizLimitBody(int limit) {
+    return 'आपके खाते में पहले से $limit व्यवसाय हैं, जो प्रीमियम की सीमा है।';
+  }
+
+  @override
+  String get bizNeedsInternet =>
+      'व्यवसाय जोड़ने या डाउनलोड करने के लिए इंटरनेट से जुड़ें।';
+
+  @override
+  String get bizJoin => 'व्यवसाय से जुड़ें';
+
+  @override
+  String get bizJoinButton => 'जुड़ें';
+
+  @override
+  String get bizNoInvites =>
+      'कोई निमंत्रण नहीं। मालिक से अपने Google ईमेल पर निमंत्रण भेजने को कहें, फिर नीचे खींचकर ताज़ा करें।';
+
+  @override
+  String bizInvitedAs(String role) {
+    return '$role के रूप में निमंत्रण';
+  }
+
+  @override
+  String get bizUnnamed => 'एक व्यवसाय';
+
+  @override
+  String get bizPlanPremium => 'प्रीमियम';
+
+  @override
+  String get bizPlanFree => 'फ़्री प्लान';
+
+  @override
+  String get bizPickTitle => 'कौन सा व्यवसाय?';
+
+  @override
+  String get bizPickBody =>
+      'आपके खाते में एक से ज़्यादा व्यवसाय हैं। इस फ़ोन पर खोलने के लिए एक चुनें। बाद में स्टोर, व्यवसाय में बदल सकते हैं।';
+
+  @override
+  String get bizInvitations => 'निमंत्रण';
+
+  @override
+  String get bizOpening => 'व्यवसाय खुल रहा है…';
+
+  @override
+  String get bizDone => 'हो गया';
 }

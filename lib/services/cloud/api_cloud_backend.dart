@@ -127,6 +127,38 @@ class ApiCloudBackend implements CloudBackend {
   }
 
   @override
+  Future<List<CloudBusiness>> listBusinesses() async {
+    final rows = (await api.getJson('/v1/shops'))['value'];
+    return [
+      if (rows is List)
+        for (final row in rows)
+          CloudBusiness.fromApi(Map<String, dynamic>.from(row as Map)),
+    ];
+  }
+
+  @override
+  Future<List<BusinessInvite>> listMyInvites() async {
+    final rows = (await api.getJson('/v1/invites/pending'))['value'];
+    return [
+      if (rows is List)
+        for (final row in rows)
+          BusinessInvite.fromApi(Map<String, dynamic>.from(row as Map)),
+    ];
+  }
+
+  @override
+  Future<String> acceptInvite(String shopId) async {
+    final result = await api.postJson('/v1/invites/accept', {
+      'shop_id': shopId,
+    });
+    return result['status']?.toString() ?? '';
+  }
+
+  @override
+  Future<AccountPlan> fetchAccountPlan() async =>
+      AccountPlan.fromMe(await api.getJson('/v1/me'));
+
+  @override
   Future<CloudPlan?> fetchPlan(String shopId) async {
     try {
       return CloudPlan.fromEntitlement(

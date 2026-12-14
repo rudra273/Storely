@@ -1106,5 +1106,63 @@
   "deleteAccountConfirm": "Delete",
   "deleteAccountPassword": "Enter your password",
   "deleteAccountCode": "Enter the code from your authenticator app",
-  "deleteAccountDone": "Your account was deleted"
+  "deleteAccountDone": "Your account was deleted",
+  "bizTitle": "Businesses",
+  "bizRowHint": "Switch, add or join a business",
+  "bizYours": "Your businesses",
+  "bizOpenNow": "Open",
+  "bizNotOnPhone": "Downloads when you open it (needs internet)",
+  "bizOffline": "Offline: showing the businesses on this phone. Connect to the internet to see all your businesses and invitations.",
+  "bizAdd": "Add a business",
+  "bizUsed": "{used} of {limit} businesses used",
+  "bizNameLabel": "Business name",
+  "bizNeedsPremiumTitle": "Another business needs Premium",
+  "bizNeedsPremiumBody": "Premium is for your account and covers all your businesses. With Premium you can own up to {limit} businesses.",
+  "bizRequestPremium": "Request Premium",
+  "bizLimitTitle": "Business limit reached",
+  "bizLimitBody": "Your account already owns {limit} businesses, the most Premium allows.",
+  "bizNeedsInternet": "Connect to the internet to add or download a business.",
+  "bizJoin": "Join a business",
+  "bizJoinButton": "Join",
+  "bizNoInvites": "No invitations. Ask the owner to invite your Google email, then pull down to refresh.",
+  "bizInvitedAs": "Invited as {role}",
+  "bizUnnamed": "A business",
+  "bizPlanPremium": "Premium",
+  "bizPlanFree": "Free plan",
+  "bizPickTitle": "Which business?",
+  "bizPickBody": "Your account has more than one business. Choose the one to open on this phone. You can switch later in Store, Businesses.",
+  "bizInvitations": "Invitations",
+  "bizOpening": "Opening the business…",
+  "bizDone": "Done",
+  "@bizUsed": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "@bizNeedsPremiumBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "@bizLimitBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "@bizInvitedAs": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  }
 }

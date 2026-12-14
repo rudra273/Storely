@@ -316,6 +316,7 @@ mixin DatabaseProducts {
 
   Future<Map<int, ProductPurchaseSummary>> getProductPurchaseSummaries() async {
     final db = await database;
+    final shopId = await _activeShopId(db);
     final rows = await db.rawQuery(
       '''
       SELECT s.product_id,
@@ -327,14 +328,14 @@ mixin DatabaseProducts {
         SELECT product_id, MAX(created_at) AS latest_created_at,
                COALESCE(SUM(quantity_delta), 0) AS total_purchased
         FROM stock_movements
-        WHERE deleted_at IS NULL AND movement_type = ?
+        WHERE shop_id = ? AND deleted_at IS NULL AND movement_type = ?
         GROUP BY product_id
       ) totals
         ON totals.product_id = s.product_id
        AND totals.latest_created_at = s.created_at
-      WHERE s.deleted_at IS NULL AND s.movement_type = ?
+      WHERE s.shop_id = ? AND s.deleted_at IS NULL AND s.movement_type = ?
     ''',
-      [StockMovementType.purchase, StockMovementType.purchase],
+      [shopId, StockMovementType.purchase, shopId, StockMovementType.purchase],
     );
     return {
       for (final row in rows)
@@ -365,8 +366,12 @@ mixin DatabaseProducts {
       distinct: true,
       columns: ['product_id'],
       where:
-          "deleted_at IS NULL AND movement_type = ? AND substr(created_at, 1, 10) = ?",
-      whereArgs: [StockMovementType.purchase, _dateOnly(date)],
+          "shop_id = ? AND deleted_at IS NULL AND movement_type = ? AND substr(created_at, 1, 10) = ?",
+      whereArgs: [
+        await _activeShopId(db),
+        StockMovementType.purchase,
+        _dateOnly(date),
+      ],
     );
     return rows.map((row) => row['product_id'] as int).toSet();
   }
@@ -376,9 +381,9 @@ mixin DatabaseProducts {
     final result = await db.query(
       'products',
       where: excludeId != null
-          ? 'deleted_at IS NULL AND LOWER(name) = LOWER(?) AND id != ?'
-          : 'deleted_at IS NULL AND LOWER(name) = LOWER(?)',
-      whereArgs: excludeId != null ? [name, excludeId] : [name],
+          ? 'shop_id = ? AND deleted_at IS NULL AND LOWER(name) = LOWER(?) AND id != ?'
+          : 'shop_id = ? AND deleted_at IS NULL AND LOWER(name) = LOWER(?)',
+      whereArgs: [await _activeShopId(db), name, ?excludeId],
     );
     return result.isEmpty;
   }
@@ -393,9 +398,9 @@ mixin DatabaseProducts {
     final db = await database;
     final rows = await db.rawQuery(
       'SELECT id FROM products '
-      'WHERE (LOWER(product_code) = LOWER(?) OR LOWER(barcode) = LOWER(?))'
+      'WHERE shop_id = ? AND (LOWER(product_code) = LOWER(?) OR LOWER(barcode) = LOWER(?))'
       '${excludeId == null ? '' : ' AND id != ?'} LIMIT 1',
-      [value, value, ?excludeId],
+      [await _activeShopId(db), value, value, ?excludeId],
     );
     return rows.isEmpty;
   }
@@ -1649,8 +1654,8 @@ mixin DatabaseProducts {
     final rows = await executor.query(
       'stock_movements',
       columns: ['id'],
-      where: 'deleted_at IS NULL AND import_batch_key = ?',
-      whereArgs: [batchKey],
+      where: 'shop_id = ? AND deleted_at IS NULL AND import_batch_key = ?',
+      whereArgs: [await _activeShopId(executor), batchKey],
       limit: 1,
     );
     return rows.isNotEmpty;
@@ -1663,8 +1668,8 @@ mixin DatabaseProducts {
     final rows = await executor.query(
       'stock_movements',
       columns: ['id'],
-      where: 'deleted_at IS NULL AND import_batch_key LIKE ?',
-      whereArgs: ['%::$rowSetKey'],
+      where: 'shop_id = ? AND deleted_at IS NULL AND import_batch_key LIKE ?',
+      whereArgs: [await _activeShopId(executor), '%::$rowSetKey'],
       limit: 1,
     );
     return rows.isNotEmpty;
@@ -1747,8 +1752,9 @@ Future<List<Map<String, dynamic>>> _queryProducts(
   String? orderBy,
   int? limit,
   bool scopedRelations = false,
-}) {
-  final conditions = ['p.deleted_at IS NULL'];
+}) async {
+  // Always the active business's items, whatever the caller filters on.
+  final conditions = ['p.deleted_at IS NULL${await _shopScope(executor, 'p')}'];
   if (where != null && where.trim().isNotEmpty) {
     conditions.add('($where)');
   }
@@ -1778,8 +1784,8 @@ Future<CategoryPricingSettings?> _getCategoryPricing(
   if (value == null) return null;
   final rows = await executor.query(
     'categories',
-    where: 'deleted_at IS NULL AND LOWER(name) = LOWER(?)',
-    whereArgs: [value],
+    where: 'shop_id = ? AND deleted_at IS NULL AND LOWER(name) = LOWER(?)',
+    whereArgs: [await _activeShopId(executor), value],
     limit: 1,
   );
   return rows.isEmpty ? null : CategoryPricingSettings.fromMap(rows.first);
@@ -1804,7 +1810,8 @@ Future<List<String>> _getNames(DatabaseExecutor executor, String table) async {
   final rows = await executor.query(
     table,
     columns: ['name'],
-    where: 'deleted_at IS NULL',
+    where: 'shop_id = ? AND deleted_at IS NULL',
+    whereArgs: [await _activeShopId(executor)],
     orderBy: 'name ASC',
   );
   return rows
@@ -1834,8 +1841,8 @@ Future<int> _ensureNameRecord(
   final rows = await executor.query(
     table,
     columns: ['id'],
-    where: 'deleted_at IS NULL AND LOWER(name) = LOWER(?)',
-    whereArgs: [value],
+    where: 'shop_id = ? AND deleted_at IS NULL AND LOWER(name) = LOWER(?)',
+    whereArgs: [await _activeShopId(executor), value],
     limit: 1,
   );
   if (rows.isNotEmpty) return rows.single['id'] as int;
@@ -1865,8 +1872,8 @@ Future<void> _updateNameOption(
     final existing = await txn.query(
       table,
       columns: ['id'],
-      where: 'deleted_at IS NULL AND LOWER(name) = LOWER(?)',
-      whereArgs: [oldValue],
+      where: 'shop_id = ? AND deleted_at IS NULL AND LOWER(name) = LOWER(?)',
+      whereArgs: [await _activeShopId(txn), oldValue],
       limit: 1,
     );
     if (existing.isEmpty) {
@@ -1893,7 +1900,7 @@ Future<void> _softDeleteNameOption(
   await db.update(
     table,
     {'deleted_at': now, 'updated_at': now},
-    where: 'deleted_at IS NULL AND LOWER(name) = LOWER(?)',
-    whereArgs: [value],
+    where: 'shop_id = ? AND deleted_at IS NULL AND LOWER(name) = LOWER(?)',
+    whereArgs: [await _activeShopId(db), value],
   );
 }

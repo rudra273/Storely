@@ -251,7 +251,12 @@ void main() {
         expect(await stateOf(invoice), 'posted');
         verifyNotSentAsRows(invoice, posted: true);
         expect(await helper.pendingSyncCounts(), isEmpty);
-        expect(await helper.getCloudSyncState('pull_cursor:bills'), isNull);
+        expect(
+          await helper.getCloudSyncState(
+            pullCursorKey(await helper.currentShopId(), 'bills'),
+          ),
+          isNull,
+        );
       },
     );
 

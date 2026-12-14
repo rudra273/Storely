@@ -40,6 +40,7 @@ part 'store/members_sheet.dart';
 part 'store/store_action_widgets.dart';
 part 'store/store_dialogs.dart';
 part 'store/app_settings_sheet.dart';
+part 'store/businesses_screen.dart';
 
 class StoreScreen extends StatefulWidget {
   final int refreshToken;
@@ -623,6 +624,13 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
+  Future<void> _openBusinesses() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const BusinessesScreen()),
+    );
+    if (mounted) await _loadStoreData();
+  }
+
   Future<void> _openReceiptPrinter() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(builder: (_) => const PrinterSetupScreen()),
@@ -804,6 +812,14 @@ class _StoreScreenState extends State<StoreScreen> {
             ],
             child: _AccountRow(onTap: () => _openSetting(_openCloudSetup)),
           ),
+          if (cloudState.isSignedIn)
+            _settingsRow(
+              SettingsSearchTarget.businesses,
+              key: const ValueKey('store-businesses'),
+              subtitle: l10n.bizRowHint,
+              icon: Icons.storefront_outlined,
+              onTap: _openBusinesses,
+            ),
           if (_showsMembers(cloudState))
             _settingsRow(
               SettingsSearchTarget.members,

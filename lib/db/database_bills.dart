@@ -394,8 +394,8 @@ mixin DatabaseBills {
     final billMaps = await db.query(
       'bills',
       where:
-          'deleted_at IS NULL${partyId == null ? '' : ' AND customer_id = ?'}',
-      whereArgs: [?partyId],
+          'shop_id = ? AND deleted_at IS NULL${partyId == null ? '' : ' AND customer_id = ?'}',
+      whereArgs: [await _activeShopId(db), ?partyId],
       orderBy: 'created_at DESC',
     );
     final itemsByBillId = await _itemsByBillId(
@@ -1353,11 +1353,11 @@ mixin DatabaseBills {
       '''
       SELECT bi.product_id AS product_id, COUNT(DISTINCT bi.bill_id) AS n
       FROM bill_items bi
-      WHERE bi.deleted_at IS NULL AND bi.product_id IS NOT NULL
+      WHERE bi.shop_id = ? AND bi.deleted_at IS NULL AND bi.product_id IS NOT NULL
         AND substr(bi.created_at, 1, 10) >= ?
       GROUP BY bi.product_id
       ''',
-      [since],
+      [await _activeShopId(db), since],
     );
     return {
       for (final row in rows)
@@ -1372,8 +1372,8 @@ mixin DatabaseBills {
     final db = await database;
     final billMaps = await db.query(
       'bills',
-      where: 'lifecycle_status = ?',
-      whereArgs: [Bill.lifecycleCancelled],
+      where: 'shop_id = ? AND lifecycle_status = ?',
+      whereArgs: [await _activeShopId(db), Bill.lifecycleCancelled],
       orderBy: 'cancelled_at DESC, created_at DESC',
     );
     final itemsByBillId = await _itemsByBillId(
@@ -2018,8 +2018,9 @@ mixin DatabaseBills {
   Future<int> getBillCount() async {
     final db = await database;
     final r = await db.rawQuery(
-      "SELECT COUNT(*) as c FROM bills WHERE deleted_at IS NULL "
+      "SELECT COUNT(*) as c FROM bills WHERE shop_id = ? AND deleted_at IS NULL "
       "AND document_type <> 'credit_note'",
+      [await _activeShopId(db)],
     );
     return Sqflite.firstIntValue(r) ?? 0;
   }
@@ -2028,8 +2029,8 @@ mixin DatabaseBills {
     final db = await database;
     final today = DateTime.now().toIso8601String().substring(0, 10);
     final r = await db.rawQuery(
-      'SELECT COALESCE(SUM(total_amount),0) as s FROM bills WHERE deleted_at IS NULL AND created_at LIKE ?',
-      ['$today%'],
+      'SELECT COALESCE(SUM(total_amount),0) as s FROM bills WHERE shop_id = ? AND deleted_at IS NULL AND created_at LIKE ?',
+      [await _activeShopId(db), '$today%'],
     );
     return (r.first['s'] as num).toDouble();
   }
@@ -2041,12 +2042,12 @@ mixin DatabaseBills {
       '''
       SELECT COALESCE(SUM(p.amount), 0) AS s
       FROM bill_payments p
-      JOIN bills b ON b.uuid = p.bill_uuid
-      WHERE p.deleted_at IS NULL
+      JOIN bills b ON b.uuid = p.bill_uuid AND b.shop_id = p.shop_id
+      WHERE p.shop_id = ? AND p.deleted_at IS NULL
         AND b.deleted_at IS NULL
         AND p.received_at LIKE ?
       ''',
-      ['$today%'],
+      [await _activeShopId(db), '$today%'],
     );
     return (r.first['s'] as num).toDouble();
   }
@@ -2055,9 +2056,9 @@ mixin DatabaseBills {
     final db = await database;
     final today = DateTime.now().toIso8601String().substring(0, 10);
     final r = await db.rawQuery(
-      "SELECT COUNT(*) as c FROM bills WHERE deleted_at IS NULL "
+      "SELECT COUNT(*) as c FROM bills WHERE shop_id = ? AND deleted_at IS NULL "
       "AND document_type <> 'credit_note' AND created_at LIKE ?",
-      ['$today%'],
+      [await _activeShopId(db), '$today%'],
     );
     return Sqflite.firstIntValue(r) ?? 0;
   }

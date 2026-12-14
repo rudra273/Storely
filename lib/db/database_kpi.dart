@@ -111,7 +111,8 @@ mixin DatabaseKpi {
 
   Future<double> kpiTotalRevenue({String? from, String? to}) async {
     final db = await database;
-    final where = _dateWhere('b.created_at', from, to);
+    final where =
+        _dateWhere('b.created_at', from, to) + await _shopScope(db, 'b');
     final r = await db.rawQuery('''
       SELECT COALESCE(SUM(total_amount), 0) AS v
       FROM bills b
@@ -123,7 +124,8 @@ mixin DatabaseKpi {
   /// Payments received in the period, whichever bill they belong to.
   Future<double> kpiCollected({String? from, String? to}) async {
     final db = await database;
-    final where = _dateWhere('p.received_at', from, to);
+    final where =
+        _dateWhere('p.received_at', from, to) + await _shopScope(db, 'p');
     final r = await db.rawQuery('''
       SELECT COALESCE(SUM(p.amount), 0) AS v
       FROM bill_payments p
@@ -138,7 +140,8 @@ mixin DatabaseKpi {
     String? to,
   }) async {
     final db = await database;
-    final where = _dateWhere('b.created_at', from, to);
+    final where =
+        _dateWhere('b.created_at', from, to) + await _shopScope(db, 'b');
     return db.rawQuery('''
       SELECT substr(b.created_at, 1, 10) AS day,
              COALESCE(SUM(b.total_amount), 0) AS revenue
@@ -153,7 +156,8 @@ mixin DatabaseKpi {
     String? to,
   }) async {
     final db = await database;
-    final where = _dateWhere('p.received_at', from, to);
+    final where =
+        _dateWhere('p.received_at', from, to) + await _shopScope(db, 'p');
     return db.rawQuery('''
       SELECT COALESCE(p.payment_method, 'cash') AS method,
              COALESCE(SUM(p.amount), 0) AS total
@@ -166,7 +170,8 @@ mixin DatabaseKpi {
 
   Future<double> kpiAverageOrderValue({String? from, String? to}) async {
     final db = await database;
-    final where = _dateWhere('b.created_at', from, to);
+    final where =
+        _dateWhere('b.created_at', from, to) + await _shopScope(db, 'b');
     final r = await db.rawQuery('''
       SELECT COALESCE(SUM(total_amount), 0) * 1.0
            / NULLIF(SUM((CASE WHEN b.document_type = 'credit_note' THEN 0 ELSE 1 END)), 0) AS v
@@ -178,7 +183,8 @@ mixin DatabaseKpi {
 
   Future<double> kpiDiscountRate({String? from, String? to}) async {
     final db = await database;
-    final where = _dateWhere('b.created_at', from, to);
+    final where =
+        _dateWhere('b.created_at', from, to) + await _shopScope(db, 'b');
     final r = await db.rawQuery('''
       SELECT ROUND(COALESCE(SUM(discount_amount), 0) * 100.0
            / NULLIF(SUM(subtotal_amount), 0), 2) AS v
@@ -190,15 +196,16 @@ mixin DatabaseKpi {
 
   Future<Map<String, dynamic>> kpiUnpaidBillsValue({String? shopId}) async {
     final db = await database;
+    shopId ??= await _activeShopId(db);
     final r = await db.rawQuery(
       '''
       SELECT COUNT(*) AS cnt,
              COALESCE(SUM(balance_due), 0) AS total
       FROM bills
       WHERE deleted_at IS NULL AND $_outstandingBalance
-        ${shopId == null ? '' : 'AND shop_id = ?'}
+        AND shop_id = ?
       ''',
-      [?shopId],
+      [shopId],
     );
     return {
       'count': (r.first['cnt'] as num?)?.toInt() ?? 0,
@@ -211,7 +218,8 @@ mixin DatabaseKpi {
     String? to,
   }) async {
     final db = await database;
-    final where = _dateWhere('bi.created_at', from, to);
+    final where =
+        _dateWhere('bi.created_at', from, to) + await _shopScope(db, 'bi');
     return db.rawQuery('''
       SELECT COALESCE(c.name, 'Uncategorised') AS category,
              COALESCE(SUM($_lineAmount), 0) AS revenue
@@ -228,7 +236,8 @@ mixin DatabaseKpi {
     String? to,
   }) async {
     final db = await database;
-    final where = _dateWhere('b.created_at', from, to);
+    final where =
+        _dateWhere('b.created_at', from, to) + await _shopScope(db, 'b');
     // SQLite: strftime('%w', date) => 0=Sunday, 1=Monday ... 6=Saturday
     return db.rawQuery('''
       SELECT CAST(strftime('%w', substr(b.created_at, 1, 10)) AS INTEGER) AS dow,
@@ -246,7 +255,8 @@ mixin DatabaseKpi {
 
   Future<double> kpiGrossProfit({String? from, String? to}) async {
     final db = await database;
-    final where = _dateWhere('bi.created_at', from, to);
+    final where =
+        _dateWhere('bi.created_at', from, to) + await _shopScope(db, 'bi');
     final r = await db.rawQuery('''
       SELECT ROUND(COALESCE(SUM($_lineProfit), 0), 2) AS v
       FROM bill_items bi
@@ -260,7 +270,8 @@ mixin DatabaseKpi {
     String? to,
   }) async {
     final db = await database;
-    final where = _dateWhere('bi.created_at', from, to);
+    final where =
+        _dateWhere('bi.created_at', from, to) + await _shopScope(db, 'bi');
     return db.rawQuery('''
       SELECT substr(bi.created_at, 1, 7) AS month,
              ROUND(COALESCE(SUM($_lineProfit), 0), 2) AS profit
@@ -272,7 +283,8 @@ mixin DatabaseKpi {
 
   Future<double> kpiGrossMarginPercent({String? from, String? to}) async {
     final db = await database;
-    final where = _dateWhere('bi.created_at', from, to);
+    final where =
+        _dateWhere('bi.created_at', from, to) + await _shopScope(db, 'bi');
     final r = await db.rawQuery('''
       SELECT ROUND(
         COALESCE(SUM($_lineProfit), 0) * 100.0
@@ -287,7 +299,8 @@ mixin DatabaseKpi {
   /// that bill's profit (only when the bill made a profit).
   Future<double> kpiTotalCommissionPaid({String? from, String? to}) async {
     final db = await database;
-    final where = _dateWhere('b.created_at', from, to);
+    final where =
+        _dateWhere('b.created_at', from, to) + await _shopScope(db, 'b');
     final r = await db.rawQuery('''
       SELECT ROUND(COALESCE(SUM(
         CASE WHEN profit > 0 THEN profit * pct / 100.0 ELSE 0 END
@@ -316,7 +329,8 @@ mixin DatabaseKpi {
     int limit = 10,
   }) async {
     final db = await database;
-    final where = _dateWhere('bi.created_at', from, to);
+    final where =
+        _dateWhere('bi.created_at', from, to) + await _shopScope(db, 'bi');
     return db.rawQuery('''
       SELECT bi.product_name AS name,
              ROUND(COALESCE(SUM($_lineProfit), 0), 2) AS profit
@@ -333,7 +347,8 @@ mixin DatabaseKpi {
     int limit = 10,
   }) async {
     final db = await database;
-    final where = _dateWhere('bi.created_at', from, to);
+    final where =
+        _dateWhere('bi.created_at', from, to) + await _shopScope(db, 'bi');
     return db.rawQuery('''
       SELECT bi.product_name AS name,
              ROUND(COALESCE(SUM($_lineProfit), 0), 2) AS profit,
@@ -352,7 +367,8 @@ mixin DatabaseKpi {
     String? to,
   }) async {
     final db = await database;
-    final where = _dateWhere('bi.created_at', from, to);
+    final where =
+        _dateWhere('bi.created_at', from, to) + await _shopScope(db, 'bi');
     return db.rawQuery('''
       SELECT COALESCE(c.name, 'Uncategorised') AS category,
              ROUND(COALESCE(SUM($_lineProfit), 0), 2) AS profit
@@ -368,7 +384,8 @@ mixin DatabaseKpi {
   /// whether or not it has been paid).
   Future<double> kpiGstCollected({String? from, String? to}) async {
     final db = await database;
-    final where = _dateWhere('b.created_at', from, to);
+    final where =
+        _dateWhere('b.created_at', from, to) + await _shopScope(db, 'b');
     final r = await db.rawQuery('''
       SELECT ROUND(COALESCE(SUM(
         b.cgst_amount + b.sgst_amount + b.igst_amount
@@ -388,7 +405,7 @@ mixin DatabaseKpi {
     final r = await db.rawQuery('''
       SELECT ROUND(COALESCE(SUM(quantity_cache * purchase_price), 0), 2) AS v
       FROM products
-      WHERE deleted_at IS NULL
+      WHERE deleted_at IS NULL${await _shopScope(db, '')}
     ''');
     return (r.first['v'] as num?)?.toDouble() ?? 0;
   }
@@ -399,6 +416,7 @@ mixin DatabaseKpi {
       SELECT COUNT(*) AS cnt
       FROM products
       WHERE deleted_at IS NULL AND track_stock = 1 AND quantity_cache <= 0
+        ${await _shopScope(db, '')}
     ''');
     return (r.first['cnt'] as num?)?.toInt() ?? 0;
   }
@@ -415,6 +433,7 @@ mixin DatabaseKpi {
         AND track_stock = 1
         AND quantity_cache > 0
         AND quantity_cache <= COALESCE(reorder_level, ?)
+        ${await _shopScope(db, '')}
       ORDER BY quantity_cache ASC
     ''',
       [threshold],
@@ -424,7 +443,8 @@ mixin DatabaseKpi {
   Future<double> kpiInventoryTurnoverRate({String? from, String? to}) async {
     // Units sold / avg quantity on hand
     final db = await database;
-    final where = _dateWhere('sm.created_at', from, to);
+    final where =
+        _dateWhere('sm.created_at', from, to) + await _shopScope(db, 'sm');
     final soldR = await db.rawQuery('''
       SELECT COALESCE(SUM(ABS(sm.quantity_delta)), 0) AS sold
       FROM stock_movements sm
@@ -432,7 +452,7 @@ mixin DatabaseKpi {
     ''');
     final avgR = await db.rawQuery('''
       SELECT COALESCE(AVG(quantity_cache), 0) AS avg_qty
-      FROM products WHERE deleted_at IS NULL
+      FROM products WHERE deleted_at IS NULL${await _shopScope(db, '')}
     ''');
     final sold = (soldR.first['sold'] as num?)?.toDouble() ?? 0;
     final avg = (avgR.first['avg_qty'] as num?)?.toDouble() ?? 0;
@@ -450,7 +470,7 @@ mixin DatabaseKpi {
       '''
       SELECT p.name, p.quantity_cache AS quantity
       FROM products p
-      WHERE p.deleted_at IS NULL
+      WHERE p.deleted_at IS NULL${await _shopScope(db, 'p')}
         AND p.quantity_cache > 0
         AND p.id NOT IN (
           SELECT DISTINCT product_id FROM bill_items
@@ -470,7 +490,8 @@ mixin DatabaseKpi {
     int limit = 10,
   }) async {
     final db = await database;
-    final where = _dateWhere('sm.created_at', from, to);
+    final where =
+        _dateWhere('sm.created_at', from, to) + await _shopScope(db, 'sm');
     return db.rawQuery('''
       SELECT COALESCE(s.name, 'Unknown') AS name,
              ROUND(COALESCE(SUM(ABS(sm.quantity_delta)), 0), 2) AS units_received,
@@ -486,7 +507,8 @@ mixin DatabaseKpi {
 
   Future<int> kpiStockAdjustmentFrequency({String? from, String? to}) async {
     final db = await database;
-    final where = _dateWhere('sm.created_at', from, to);
+    final where =
+        _dateWhere('sm.created_at', from, to) + await _shopScope(db, 'sm');
     final r = await db.rawQuery('''
       SELECT COUNT(*) AS cnt
       FROM stock_movements sm
@@ -510,6 +532,7 @@ mixin DatabaseKpi {
       LEFT JOIN bills b ON b.customer_id = p.id AND b.deleted_at IS NULL
         AND b.document_type != 'credit_note'
       WHERE p.party_type = 'customer' AND p.deleted_at IS NULL
+        AND p.shop_id = ?
       GROUP BY p.id
     )
   ''';
@@ -518,6 +541,7 @@ mixin DatabaseKpi {
     final db = await database;
     final r = await db.rawQuery(
       '$_customerStats SELECT COUNT(*) AS cnt FROM stats WHERE bill_count > 0',
+      [await _activeShopId(db)],
     );
     return (r.first['cnt'] as num?)?.toInt() ?? 0;
   }
@@ -528,41 +552,50 @@ mixin DatabaseKpi {
       '$_customerStats SELECT COUNT(*) AS cnt FROM stats WHERE 1 = 1'
       '${from == null ? '' : ' AND substr(created_at, 1, 10) >= ?'}'
       '${to == null ? '' : ' AND substr(created_at, 1, 10) <= ?'}',
-      [?from, ?to],
+      [await _activeShopId(db), ?from, ?to],
     );
     return (r.first['cnt'] as num?)?.toInt() ?? 0;
   }
 
   Future<double> kpiRepeatCustomerRate() async {
     final db = await database;
-    final r = await db.rawQuery('''
+    final r = await db.rawQuery(
+      '''
       $_customerStats
       SELECT ROUND(
         CAST(SUM(CASE WHEN bill_count > 1 THEN 1 ELSE 0 END) AS REAL)
         / NULLIF(SUM(CASE WHEN bill_count > 0 THEN 1 ELSE 0 END), 0) * 100, 2
       ) AS v
       FROM stats
-    ''');
+    ''',
+      [await _activeShopId(db)],
+    );
     return (r.first['v'] as num?)?.toDouble() ?? 0;
   }
 
   Future<double> kpiAvgCustomerLifetimeValue() async {
     final db = await database;
-    final r = await db.rawQuery('''
+    final r = await db.rawQuery(
+      '''
       $_customerStats
       SELECT ROUND(COALESCE(AVG(total_purchase_amount), 0), 2) AS v
       FROM stats WHERE bill_count > 0
-    ''');
+    ''',
+      [await _activeShopId(db)],
+    );
     return (r.first['v'] as num?)?.toDouble() ?? 0;
   }
 
   Future<List<Map<String, dynamic>>> kpiTop10CustomersByRevenue() async {
     final db = await database;
-    return db.rawQuery('''
+    return db.rawQuery(
+      '''
       $_customerStats
       SELECT name, phone, total_purchase_amount, bill_count
       FROM stats ORDER BY total_purchase_amount DESC LIMIT 10
-    ''');
+    ''',
+      [await _activeShopId(db)],
+    );
   }
 
   Future<int> kpiLapsedCustomers({int days = 60}) async {
@@ -577,18 +610,21 @@ mixin DatabaseKpi {
       SELECT COUNT(*) AS cnt FROM stats
       WHERE bill_count > 0 AND substr(last_purchase_at, 1, 10) < ?
     ''',
-      [cutoff],
+      [await _activeShopId(db), cutoff],
     );
     return (r.first['cnt'] as num?)?.toInt() ?? 0;
   }
 
   Future<double> kpiAvgBillsPerCustomer() async {
     final db = await database;
-    final r = await db.rawQuery('''
+    final r = await db.rawQuery(
+      '''
       $_customerStats
       SELECT ROUND(COALESCE(AVG(CAST(bill_count AS REAL)), 0), 2) AS v
       FROM stats WHERE bill_count > 0
-    ''');
+    ''',
+      [await _activeShopId(db)],
+    );
     return (r.first['v'] as num?)?.toDouble() ?? 0;
   }
 
@@ -601,7 +637,8 @@ mixin DatabaseKpi {
     String? to,
   }) async {
     final db = await database;
-    final where = _dateWhere('bi.created_at', from, to);
+    final where =
+        _dateWhere('bi.created_at', from, to) + await _shopScope(db, 'bi');
     return db.rawQuery('''
       SELECT bi.product_name AS name,
              ROUND(COALESCE(SUM($_lineAmount), 0), 2) AS revenue,
@@ -618,7 +655,8 @@ mixin DatabaseKpi {
     String? to,
   }) async {
     final db = await database;
-    final where = _dateWhere('bi.created_at', from, to);
+    final where =
+        _dateWhere('bi.created_at', from, to) + await _shopScope(db, 'bi');
     return db.rawQuery('''
       SELECT bi.product_name AS name,
              ROUND(COALESCE(SUM(bi.quantity), 0), 2) AS units_sold
@@ -645,7 +683,7 @@ mixin DatabaseKpi {
       SELECT bi.product_name AS name,
              ROUND(COALESCE(SUM(bi.quantity), 0), 2) AS qty_sold
       FROM bill_items bi
-      WHERE bi.deleted_at IS NULL
+      WHERE bi.deleted_at IS NULL${await _shopScope(db, 'bi')}
         AND substr(bi.created_at, 1, 10) >= ?
       GROUP BY bi.product_id, bi.product_name
       HAVING qty_sold < ?
@@ -657,7 +695,7 @@ mixin DatabaseKpi {
 
   Future<int> kpiNewProductsAdded({String? from, String? to}) async {
     final db = await database;
-    String clause = 'WHERE deleted_at IS NULL';
+    String clause = 'WHERE deleted_at IS NULL${await _shopScope(db, '')}';
     if (from != null) clause += " AND substr(created_at,1,10) >= '$from'";
     if (to != null) clause += " AND substr(created_at,1,10) <= '$to'";
     final r = await db.rawQuery('SELECT COUNT(*) AS cnt FROM products $clause');
@@ -670,7 +708,8 @@ mixin DatabaseKpi {
 
   Future<double> kpiBillsPerDay({String? from, String? to}) async {
     final db = await database;
-    final where = _dateWhere('b.created_at', from, to);
+    final where =
+        _dateWhere('b.created_at', from, to) + await _shopScope(db, 'b');
     final r = await db.rawQuery('''
       SELECT CAST(COUNT(*) AS REAL)
            / NULLIF(COUNT(DISTINCT substr(b.created_at, 1, 10)), 0) AS v
@@ -682,7 +721,8 @@ mixin DatabaseKpi {
 
   Future<double> kpiAvgItemsPerBill({String? from, String? to}) async {
     final db = await database;
-    final where = _dateWhere('b.created_at', from, to);
+    final where =
+        _dateWhere('b.created_at', from, to) + await _shopScope(db, 'b');
     final r = await db.rawQuery('''
       SELECT ROUND(COALESCE(AVG(CAST(b.item_count AS REAL)), 0), 2) AS v
       FROM bills b
@@ -698,14 +738,15 @@ mixin DatabaseKpi {
         CAST(SUM(CASE WHEN deleted_at IS NOT NULL THEN 1 ELSE 0 END) AS REAL)
         / NULLIF(COUNT(*), 0) * 100, 2) AS v
       FROM bills
-      WHERE document_type <> 'credit_note'
+      WHERE document_type <> 'credit_note'${await _shopScope(db, '')}
     ''');
     return (r.first['v'] as num?)?.toDouble() ?? 0;
   }
 
   Future<int> kpiMultiDeviceActivity({String? from, String? to}) async {
     final db = await database;
-    final where = _dateWhere('b.created_at', from, to);
+    final where =
+        _dateWhere('b.created_at', from, to) + await _shopScope(db, 'b');
     final r = await db.rawQuery('''
       SELECT COUNT(DISTINCT b.device_id) AS cnt
       FROM bills b
@@ -721,7 +762,7 @@ mixin DatabaseKpi {
         CAST(SUM(CASE WHEN category_id IS NOT NULL THEN 1 ELSE 0 END) AS REAL)
         / NULLIF(COUNT(*), 0) * 100, 2) AS v
       FROM products
-      WHERE deleted_at IS NULL
+      WHERE deleted_at IS NULL${await _shopScope(db, '')}
     ''');
     return (r.first['v'] as num?)?.toDouble() ?? 0;
   }

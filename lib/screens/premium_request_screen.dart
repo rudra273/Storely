@@ -144,7 +144,7 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
                 ],
                 const SizedBox(height: AppSpacing.md),
                 const Text(
-                  'The free plan syncs up to 100 items and 500 bills on one phone. Premium removes the limits and adds more phones, staff and web editing.',
+                  'Premium is for your account: it covers all your businesses. The free plan syncs up to 100 items and 500 bills per business on one phone. Premium removes the limits, adds more phones, staff and web editing, and lets you own up to 5 businesses.',
                 ),
                 const SizedBox(height: AppSpacing.md),
                 if (!_available)
@@ -274,7 +274,7 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
                 if (_status == 'activated') ...[
                   const SizedBox(height: AppSpacing.lg),
                   const Text(
-                    'Premium is on for this shop. Sync to start using more phones, staff and web editing.',
+                    'Premium is on for your account and all your businesses. Sync to start using more phones, staff and web editing.',
                   ),
                   const SizedBox(height: AppSpacing.md),
                   FilledButton(
@@ -307,7 +307,7 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   const Text(
-                    'Your request is approved. Activate Premium to turn it on for this shop. A backup of this phone is saved first.',
+                    'Your request is approved. Activate Premium to turn it on for your account and all your businesses. A backup of this phone is saved first.',
                   ),
                   const SizedBox(height: AppSpacing.md),
                   FilledButton(

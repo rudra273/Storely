@@ -2424,4 +2424,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountDone => 'Your account was deleted';
+
+  @override
+  String get bizTitle => 'Businesses';
+
+  @override
+  String get bizRowHint => 'Switch, add or join a business';
+
+  @override
+  String get bizYours => 'Your businesses';
+
+  @override
+  String get bizOpenNow => 'Open';
+
+  @override
+  String get bizNotOnPhone => 'Downloads when you open it (needs internet)';
+
+  @override
+  String get bizOffline =>
+      'Offline: showing the businesses on this phone. Connect to the internet to see all your businesses and invitations.';
+
+  @override
+  String get bizAdd => 'Add a business';
+
+  @override
+  String bizUsed(int used, int limit) {
+    return '$used of $limit businesses used';
+  }
+
+  @override
+  String get bizNameLabel => 'Business name';
+
+  @override
+  String get bizNeedsPremiumTitle => 'Another business needs Premium';
+
+  @override
+  String bizNeedsPremiumBody(int limit) {
+    return 'Premium is for your account and covers all your businesses. With Premium you can own up to $limit businesses.';
+  }
+
+  @override
+  String get bizRequestPremium => 'Request Premium';
+
+  @override
+  String get bizLimitTitle => 'Business limit reached';
+
+  @override
+  String bizLimitBody(int limit) {
+    return 'Your account already owns $limit businesses, the most Premium allows.';
+  }
+
+  @override
+  String get bizNeedsInternet =>
+      'Connect to the internet to add or download a business.';
+
+  @override
+  String get bizJoin => 'Join a business';
+
+  @override
+  String get bizJoinButton => 'Join';
+
+  @override
+  String get bizNoInvites =>
+      'No invitations. Ask the owner to invite your Google email, then pull down to refresh.';
+
+  @override
+  String bizInvitedAs(String role) {
+    return 'Invited as $role';
+  }
+
+  @override
+  String get bizUnnamed => 'A business';
+
+  @override
+  String get bizPlanPremium => 'Premium';
+
+  @override
+  String get bizPlanFree => 'Free plan';
+
+  @override
+  String get bizPickTitle => 'Which business?';
+
+  @override
+  String get bizPickBody =>
+      'Your account has more than one business. Choose the one to open on this phone. You can switch later in Store, Businesses.';
+
+  @override
+  String get bizInvitations => 'Invitations';
+
+  @override
+  String get bizOpening => 'Opening the business…';
+
+  @override
+  String get bizDone => 'Done';
 }

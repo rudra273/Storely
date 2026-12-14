@@ -19,34 +19,18 @@ class ApiSyncBackend
 
   @override
   Future<String?> resolveMembershipShopId() async {
-    // 1. Already a member? The server lists the oldest membership first, so the
-    //    answer is stable for people who belong to more than one shop.
-    final shops = await api.getJson('/v1/shops');
-    final mine = shops['value'];
-    if (mine is List && mine.isNotEmpty) {
-      final preferred = await preferredShopId?.call();
-      for (final row in mine) {
-        if ((row as Map)['shop_id'] == preferred) {
-          return _requireCloudAccess(preferred!);
-        }
-      }
-      return _requireCloudAccess((mine.first as Map)['shop_id'].toString());
+    final shops = (await api.getJson('/v1/shops'))['value'];
+    if (shops is! List || shops.isEmpty) return null;
+    final ids = [for (final row in shops) (row as Map)['shop_id'].toString()];
+    // The business open on this phone, when the account belongs to it.
+    final preferred = await preferredShopId?.call();
+    if (preferred != null && ids.contains(preferred)) {
+      return _requireCloudAccess(preferred);
     }
-
-    // 2. Invited somewhere? Accept it and join. Errors propagate, so an invited
-    //    person is never told to "register your shop" by mistake.
-    final pending = (await api.getJson('/v1/invites/pending'))['value'];
-    if (pending is List && pending.isNotEmpty) {
-      final shopId = (pending.first as Map)['shop_id'].toString();
-      final result = await api.postJson('/v1/invites/accept', {
-        'shop_id': shopId,
-      });
-      final status = result['status'];
-      if (status == 'joined' || status == 'already_member') {
-        return _requireCloudAccess(shopId);
-      }
-    }
-    return null;
+    // A first sign-in with one business: that one.
+    if (ids.length == 1) return _requireCloudAccess(ids.single);
+    // Several: never pick one silently.
+    throw ShopChoiceRequired(ids);
   }
 
   Future<String> _requireCloudAccess(String shopId) async {

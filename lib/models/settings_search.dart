@@ -42,6 +42,10 @@ enum SettingsSearchTarget {
   account('account sign in login premium subscription खाता लॉगिन प्रीमियम'),
   signIn('account sign in login premium subscription खाता लॉगिन प्रीमियम'),
   cloudSync('account cloud backup sync synchronization खाता क्लाउड बैकअप सिंक'),
+  businesses(
+    'account business businesses shop shops switch add join multiple branch '
+    'खाता व्यवसाय दुकान दुकानें बदलें जोड़ें जुड़ें शाखा',
+  ),
   members(
     'account staff invite members access permissions खाता कर्मचारी सदस्य टीम अनुमति',
   ),
@@ -73,6 +77,7 @@ enum SettingsSearchTarget {
     account => l10n.storeAccount,
     signIn => l10n.storeSignIn,
     cloudSync => l10n.storeCloudSync,
+    businesses => l10n.bizTitle,
     members => l10n.storeMembers,
     premium => l10n.storePremium,
     help => l10n.storeHelpSupport,

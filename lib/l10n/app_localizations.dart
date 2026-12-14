@@ -4483,6 +4483,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account was deleted'**
   String get deleteAccountDone;
+
+  /// No description provided for @bizTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Businesses'**
+  String get bizTitle;
+
+  /// No description provided for @bizRowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch, add or join a business'**
+  String get bizRowHint;
+
+  /// No description provided for @bizYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your businesses'**
+  String get bizYours;
+
+  /// No description provided for @bizOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get bizOpenNow;
+
+  /// No description provided for @bizNotOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads when you open it (needs internet)'**
+  String get bizNotOnPhone;
+
+  /// No description provided for @bizOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: showing the businesses on this phone. Connect to the internet to see all your businesses and invitations.'**
+  String get bizOffline;
+
+  /// No description provided for @bizAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a business'**
+  String get bizAdd;
+
+  /// No description provided for @bizUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} businesses used'**
+  String bizUsed(int used, int limit);
+
+  /// No description provided for @bizNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get bizNameLabel;
+
+  /// No description provided for @bizNeedsPremiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Another business needs Premium'**
+  String get bizNeedsPremiumTitle;
+
+  /// No description provided for @bizNeedsPremiumBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is for your account and covers all your businesses. With Premium you can own up to {limit} businesses.'**
+  String bizNeedsPremiumBody(int limit);
+
+  /// No description provided for @bizRequestPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Premium'**
+  String get bizRequestPremium;
+
+  /// No description provided for @bizLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business limit reached'**
+  String get bizLimitTitle;
+
+  /// No description provided for @bizLimitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account already owns {limit} businesses, the most Premium allows.'**
+  String bizLimitBody(int limit);
+
+  /// No description provided for @bizNeedsInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to add or download a business.'**
+  String get bizNeedsInternet;
+
+  /// No description provided for @bizJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a business'**
+  String get bizJoin;
+
+  /// No description provided for @bizJoinButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get bizJoinButton;
+
+  /// No description provided for @bizNoInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'No invitations. Ask the owner to invite your Google email, then pull down to refresh.'**
+  String get bizNoInvites;
+
+  /// No description provided for @bizInvitedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited as {role}'**
+  String bizInvitedAs(String role);
+
+  /// No description provided for @bizUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'A business'**
+  String get bizUnnamed;
+
+  /// No description provided for @bizPlanPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get bizPlanPremium;
+
+  /// No description provided for @bizPlanFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free plan'**
+  String get bizPlanFree;
+
+  /// No description provided for @bizPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which business?'**
+  String get bizPickTitle;
+
+  /// No description provided for @bizPickBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has more than one business. Choose the one to open on this phone. You can switch later in Store, Businesses.'**
+  String get bizPickBody;
+
+  /// No description provided for @bizInvitations.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get bizInvitations;
+
+  /// No description provided for @bizOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the business…'**
+  String get bizOpening;
+
+  /// No description provided for @bizDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get bizDone;
 }
 
 class _AppLocalizationsDelegate

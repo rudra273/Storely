@@ -1,0 +1,208 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:storely/l10n/l10n.dart';
+import 'package:storely/screens/onboarding/login_screen.dart';
+import 'package:storely/screens/store_screen.dart';
+import 'package:storely/services/cloud_service.dart';
+import 'package:storely/theme/app_theme.dart';
+
+/// Store, Businesses: who may add a business, and the sign-in picker.
+void main() {
+  const active = BusinessEntry(
+    shopId: 'a',
+    name: 'Main Shop',
+    role: 'owner',
+    isOwner: true,
+    onPhone: true,
+    active: true,
+  );
+  const other = BusinessEntry(
+    shopId: 'b',
+    name: 'Second Shop',
+    role: 'owner',
+    isOwner: true,
+    onPhone: false,
+    active: false,
+  );
+
+  Widget app(Widget home) => MaterialApp(
+    theme: StorelyTheme.light(),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: home,
+  );
+
+  Future<
+    ({
+      List<String> added,
+      List<String> opened,
+      List<String> joined,
+      List<String> premium,
+    })
+  >
+  pumpScreen(WidgetTester tester, AccountPlan? account) async {
+    final added = <String>[];
+    final opened = <String>[];
+    final joined = <String>[];
+    final premium = <String>[];
+    await tester.pumpWidget(
+      app(
+        BusinessesScreen(
+          onRequestPremium: () => premium.add('open'),
+          actions: BusinessActions(
+            load: () async => BusinessOverview(
+              businesses: const [active, other],
+              invites: const [
+                BusinessInvite(shopId: 'c', shopName: 'Uncle', role: 'staff'),
+              ],
+              account: account,
+            ),
+            open: (b, progress) async => opened.add(b.shopId),
+            add: (name, progress) async => added.add(name),
+            join: (invite, progress) async => joined.add(invite.shopId),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return (added: added, opened: opened, joined: joined, premium: premium);
+  }
+
+  testWidgets('a free account is told Premium is needed', (tester) async {
+    final calls = await pumpScreen(
+      tester,
+      const AccountPlan(premium: false, ownedBusinesses: 1, businessLimit: 5),
+    );
+    await tester.tap(find.byKey(const ValueKey('businesses-add')));
+    await tester.pumpAndSettle();
+    expect(find.text('Another business needs Premium'), findsOneWidget);
+    expect(find.textContaining('all your businesses'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('businesses-request-premium')));
+    await tester.pumpAndSettle();
+    expect(calls.premium, ['open']);
+    expect(calls.added, isEmpty);
+  });
+
+  testWidgets('a Premium owner under the limit adds a business', (
+    tester,
+  ) async {
+    final calls = await pumpScreen(
+      tester,
+      const AccountPlan(premium: true, ownedBusinesses: 2, businessLimit: 5),
+    );
+    expect(find.text('2 of 5 businesses used'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('businesses-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '  New Branch ');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(calls.added, ['New Branch']);
+  });
+
+  testWidgets('a Premium owner at the limit is told so, without Premium', (
+    tester,
+  ) async {
+    final calls = await pumpScreen(
+      tester,
+      const AccountPlan(premium: true, ownedBusinesses: 5, businessLimit: 5),
+    );
+    await tester.tap(find.byKey(const ValueKey('businesses-add')));
+    await tester.pumpAndSettle();
+    expect(find.text('Business limit reached'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('businesses-request-premium')),
+      findsNothing,
+    );
+    expect(calls.added, isEmpty);
+  });
+
+  testWidgets('offline, adding asks for internet', (tester) async {
+    final calls = await pumpScreen(tester, null);
+    await tester.tap(find.byKey(const ValueKey('businesses-add')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Connect to the internet'), findsOneWidget);
+    expect(calls.added, isEmpty);
+  });
+
+  testWidgets('opening and joining call through; the open one is marked', (
+    tester,
+  ) async {
+    final calls = await pumpScreen(
+      tester,
+      const AccountPlan(premium: true, ownedBusinesses: 2, businessLimit: 5),
+    );
+    expect(find.text('Open'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('businesses-row-a')));
+    await tester.pumpAndSettle();
+    expect(calls.opened, isEmpty); // already open
+    await tester.tap(find.byKey(const ValueKey('businesses-row-b')));
+    await tester.pumpAndSettle();
+    expect(calls.opened, ['b']);
+    await tester.tap(find.byKey(const ValueKey('businesses-invite-c')));
+    await tester.pumpAndSettle();
+    expect(calls.joined, ['c']);
+  });
+
+  group('sign-in picker', () {
+    const businesses = [
+      CloudBusiness(shopId: 'a', name: 'Main', role: 'owner', isOwner: true),
+      CloudBusiness(shopId: 'b', name: 'Friend', role: 'staff', isOwner: false),
+    ];
+
+    test('asks only with several businesses and nothing open here', () {
+      expect(
+        const SignInBusinesses(
+          businesses: businesses,
+          invites: [],
+          activeShopIsMember: false,
+          phoneHasData: false,
+        ).needsPicker,
+        isTrue,
+      );
+      expect(
+        const SignInBusinesses(
+          businesses: businesses,
+          invites: [],
+          activeShopIsMember: true,
+          phoneHasData: false,
+        ).needsPicker,
+        isFalse,
+      );
+      expect(
+        SignInBusinesses(
+          businesses: businesses.sublist(0, 1),
+          invites: const [],
+          activeShopIsMember: false,
+          phoneHasData: false,
+        ).needsPicker,
+        isFalse,
+      );
+    });
+
+    testWidgets('lists the businesses and opens the one picked', (
+      tester,
+    ) async {
+      final picked = <String>[];
+      await tester.pumpWidget(
+        app(
+          BusinessPicker(
+            choices: const SignInBusinesses(
+              businesses: businesses,
+              invites: [],
+              activeShopIsMember: false,
+              phoneHasData: false,
+            ),
+            busy: false,
+            error: null,
+            onOpen: (b) => picked.add(b.shopId),
+            onJoin: (_) {},
+          ),
+        ),
+      );
+      expect(find.text('Main'), findsOneWidget);
+      expect(find.text('Friend'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('login-pick-b')));
+      expect(picked, ['b']);
+    });
+  });
+}

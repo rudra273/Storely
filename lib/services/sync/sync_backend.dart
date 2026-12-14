@@ -1,6 +1,9 @@
 abstract class SyncBackend {
-  /// The shop the signed-in user belongs to (redeeming a pending invite if
-  /// needed), or null when they belong to none yet.
+  /// The shop to sync: the active business when the signed-in user belongs
+  /// to it, else their only business. Null when they belong to none yet.
+  /// Throws [ShopChoiceRequired] when they belong to several and none is
+  /// the active one: the person picks, the app never guesses. Pending
+  /// invites are not accepted here (see "Join a business").
   Future<String?> resolveMembershipShopId();
 
   /// Throws when the role cannot be determined: guessing "not admin" would
@@ -24,6 +27,17 @@ abstract class SyncBackend {
   /// Short per-install code used in bill numbers ('' for the shop's first
   /// device, then 'B', 'C', ...). Registers [deviceId] on first call.
   Future<String> registerDevice(String shopId, String deviceId);
+}
+
+/// The account belongs to several businesses and this phone's active one is
+/// not among them, so the person must pick which to open.
+class ShopChoiceRequired implements Exception {
+  final List<String> shopIds;
+
+  const ShopChoiceRequired(this.shopIds);
+
+  @override
+  String toString() => 'Choose which business to open in Store, Businesses.';
 }
 
 /// The server refused a write. The rows stay queued and are reported as a

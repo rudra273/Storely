@@ -119,13 +119,24 @@ class _AppGateState extends State<AppGate> {
   void initState() {
     super.initState();
     CloudService.instance.state.addListener(_onCloudChanged);
+    CloudService.instance.shopGeneration.addListener(_onShopSwitched);
     _decide();
   }
 
   @override
   void dispose() {
     CloudService.instance.state.removeListener(_onCloudChanged);
+    CloudService.instance.shopGeneration.removeListener(_onShopSwitched);
     super.dispose();
+  }
+
+  /// Another business was opened: close every screen of the old one and
+  /// rebuild the app below (see the key in [build]), so nothing cached for
+  /// the previous business survives.
+  void _onShopSwitched() {
+    if (!mounted) return;
+    _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    setState(() {});
   }
 
   /// Signed out (from Store, or the server ended the session): back to login.
@@ -158,7 +169,10 @@ class _AppGateState extends State<AppGate> {
       _GateStage.login => LoginScreen(
         onSignedIn: ({required joinedShop}) => _decide(),
       ),
-      _GateStage.app => const ReminderHost(child: AppShell()),
+      _GateStage.app => KeyedSubtree(
+        key: ValueKey('business-${CloudService.instance.shopGeneration.value}'),
+        child: const ReminderHost(child: AppShell()),
+      ),
     };
   }
 }

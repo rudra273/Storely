@@ -21,6 +21,25 @@ const storelyCloudTables = [
   'user_preferences',
 ];
 
+// Sync progress is kept per business (shop): switching businesses never
+// mixes one shop's cursors, last-sync time or conflicts into another's.
+
+/// Pull cursor of [table] for [shopId].
+String pullCursorKey(String shopId, String table) =>
+    'pull_cursor:$shopId:$table';
+
+/// When [shopId] last finished a sync.
+String lastSyncKey(String shopId) => 'last_successful_cloud_sync_at:$shopId';
+
+/// Purchase-document feed position of [shopId].
+String purchaseSequenceKey(String shopId) =>
+    'purchase_document_sequence:$shopId';
+
+String _conflictsKeyFor(String shopId) => 'sync_conflicts:$shopId';
+
+String _preferenceCursorScopeKey(String shopId) =>
+    'user_preferences_cursor_scope:$shopId';
+
 /// Wire tables the Storely API still keeps apart. On this device both live
 /// in `parties`, told apart by `party_type`; their rows keep the same UUIDs.
 const partyWireTypes = {
@@ -94,7 +113,6 @@ mixin DatabaseSync {
     String billUuid,
   );
 
-  static const _conflictsKey = 'sync_conflicts';
   static const _deviceIdKey = 'device_id';
 
   Future<void> bindCloudUserData(
@@ -283,16 +301,16 @@ mixin DatabaseSync {
         'cloud_sync_state',
         columns: ['value'],
         where: 'key = ?',
-        whereArgs: ['user_preferences_cursor_scope'],
+        whereArgs: [_preferenceCursorScopeKey(shopId)],
       );
       if (rows.isEmpty || rows.single['value'] != scope) {
         await txn.delete(
           'cloud_sync_state',
           where: 'key = ?',
-          whereArgs: ['pull_cursor:user_preferences'],
+          whereArgs: [pullCursorKey(shopId, 'user_preferences')],
         );
         await txn.insert('cloud_sync_state', {
-          'key': 'user_preferences_cursor_scope',
+          'key': _preferenceCursorScopeKey(shopId),
           'value': scope,
           'updated_at': _nowIso(),
         }, conflictAlgorithm: ConflictAlgorithm.replace);
@@ -311,12 +329,12 @@ mixin DatabaseSync {
       if (isTransportCurrent?.call() == false) {
         throw StateError('Account changed during preference sync.');
       }
-      if (jsonEncode([await _activeShopId(txn), await _checkoutOwner(txn)]) !=
-          expected) {
+      final shopId = await _activeShopId(txn);
+      if (jsonEncode([shopId, await _checkoutOwner(txn)]) != expected) {
         throw StateError('Preference scope changed during sync.');
       }
       await txn.insert('cloud_sync_state', {
-        'key': 'pull_cursor:user_preferences',
+        'key': pullCursorKey(shopId, 'user_preferences'),
         'value': timestamp,
         'updated_at': _nowIso(),
       }, conflictAlgorithm: ConflictAlgorithm.replace);
@@ -433,12 +451,17 @@ mixin DatabaseSync {
   Future<void> markRowSynced(String table, String key) async {
     if (!['shops', ...storelyCloudTables].contains(table)) return;
     final db = await database;
+    final shopId = await _activeShopId(db);
     await db.update(
       localSyncTable(table),
       // Older than any real edit, so the cloud's copy wins when pulled.
       {'sync_dirty': 0, 'updated_at': DatabaseHelper._placeholderTimestamp},
-      where: table == 'app_settings' ? 'key = ?' : 'uuid = ?',
-      whereArgs: [key],
+      where: table == 'app_settings'
+          ? 'shop_id = ? AND key = ?'
+          : table == 'shops'
+          ? 'uuid = ? AND uuid = ?'
+          : 'shop_id = ? AND uuid = ?',
+      whereArgs: [shopId, key],
     );
   }
 
@@ -447,15 +470,17 @@ mixin DatabaseSync {
     final db = await database;
     final owner = await getCloudSyncState('preference_owner') ?? 'local';
     await db.transaction((txn) async {
+      final shopId = await _activeShopId(txn);
       for (final table in localSyncTrackedTables) {
         final private = table == 'held_bills' || table == 'user_preferences';
+        final scope = table == 'shops' ? 'uuid = ?' : 'shop_id = ?';
         await txn.update(
           table,
           {'sync_dirty': 0},
           where: private
-              ? 'owner_user_id IS NULL OR owner_user_id = ? OR owner_user_id = ?'
-              : null,
-          whereArgs: private ? [owner, 'local'] : null,
+              ? '$scope AND (owner_user_id IS NULL OR owner_user_id = ? OR owner_user_id = ?)'
+              : scope,
+          whereArgs: private ? [shopId, owner, 'local'] : [shopId],
         );
       }
     });
@@ -466,14 +491,17 @@ mixin DatabaseSync {
     final db = await database;
     final counts = <String, int>{};
     final owner = await getCloudSyncState('preference_owner') ?? 'local';
+    final shopId = await _activeShopId(db);
     for (final table in ['shops', ...storelyCloudTables]) {
       final private = table == 'held_bills' || table == 'user_preferences';
       final party = _partyTypeFilter(table);
       final rows = await db.rawQuery(
         'SELECT COUNT(*) AS n FROM ${localSyncTable(table)} '
-        'WHERE sync_dirty = 1${party.where}'
+        'WHERE ${table == 'shops' ? 'uuid' : 'shop_id'} = ? '
+        'AND sync_dirty = 1${party.where}'
         '${private ? " AND (owner_user_id IS NULL OR owner_user_id = ? OR owner_user_id = ?)" : ""}',
         [
+          shopId,
           ...party.args,
           if (private) ...[owner, 'local'],
         ],
@@ -484,13 +512,13 @@ mixin DatabaseSync {
     if (_canMutateAsAdmin()) {
       final rows = await db.rawQuery(
         "SELECT COUNT(*) AS n FROM purchase_documents WHERE shop_id = ? AND sync_state IN ('pending','error')",
-        [await _activeShopId(db)],
+        [shopId],
       );
       final n = (rows.single['n'] as num).toInt();
       if (n > 0) counts['purchase_documents'] = n;
       final payments = await db.rawQuery(
         "SELECT COUNT(*) AS n FROM supplier_payment_queue WHERE shop_id = ? AND sync_state IN ('pending','error')",
-        [await _activeShopId(db)],
+        [shopId],
       );
       final paymentCount = (payments.single['n'] as num).toInt();
       if (paymentCount > 0) counts['supplier_payment_queue'] = paymentCount;
@@ -504,22 +532,29 @@ mixin DatabaseSync {
     final rows = await db.query(
       'bills',
       columns: ['uuid'],
-      where: 'sync_dirty = 1',
+      where: 'shop_id = ? AND sync_dirty = 1',
+      whereArgs: [await _activeShopId(db)],
     );
     return {for (final r in rows) r['uuid'] as String};
   }
 
-  Future<void> saveSyncConflicts(List<SyncConflict> conflicts) async {
+  /// Conflicts of [shopId] (default: the active shop).
+  Future<void> saveSyncConflicts(
+    List<SyncConflict> conflicts, {
+    String? shopId,
+  }) async {
+    shopId ??= await _activeShopId(await database);
     await setCloudSyncState(
-      _conflictsKey,
+      _conflictsKeyFor(shopId),
       conflicts.isEmpty
           ? null
           : jsonEncode([for (final c in conflicts) c.toJson()]),
     );
   }
 
-  Future<List<SyncConflict>> getSyncConflicts() async {
-    final raw = await getCloudSyncState(_conflictsKey);
+  Future<List<SyncConflict>> getSyncConflicts({String? shopId}) async {
+    shopId ??= await _activeShopId(await database);
+    final raw = await getCloudSyncState(_conflictsKeyFor(shopId));
     if (raw == null || raw.isEmpty) return const [];
     final decoded = jsonDecode(raw) as List;
     return [
