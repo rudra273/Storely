@@ -1164,5 +1164,23 @@
         "type": "String"
       }
     }
+  },
+  "bizMine": "My business",
+  "bizMineHint": "Tap to switch or see all your businesses",
+  "premiumUpgradeTitle": "Upgrade to Premium",
+  "premiumUpgradeBody": "One plan for your account and all your businesses.",
+  "premiumBenefitBusinesses": "Multiple businesses, up to {limit}",
+  "premiumBenefitSync": "Unlimited cloud sync, no 100 item or 500 bill limit",
+  "premiumBenefitStaff": "Add staff who sign in on their own phones",
+  "premiumBenefitPhones": "Use your business on more phones",
+  "premiumBenefitWeb": "Add and edit from the web app",
+  "premiumBenefitMore": "And more Premium features as they arrive",
+  "premiumUpgradeAction": "Upgrade to Premium",
+  "@premiumBenefitBusinesses": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
   }
 }

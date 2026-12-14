@@ -9,6 +9,7 @@ import '../../db/database_helper.dart';
 import '../../l10n/l10n.dart';
 import '../../models/gst_states.dart';
 import '../../models/shop_profile.dart';
+import '../store_screen.dart' show MyBusinessSection, openBusinesses;
 import '../../theme/app_theme.dart';
 import '../../utils/test_keys.dart';
 
@@ -378,6 +379,12 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
               AppSpacing.xxxl,
             ),
             children: [
+              MyBusinessSection(
+                name: widget.profile.name,
+                onOpen: () => openBusinesses(context),
+                onAdd: () => openBusinesses(context, add: true),
+              ),
+              const SizedBox(height: AppSpacing.lg),
               _identityCard(l10n),
               _Section(
                 title: l10n.spContact,

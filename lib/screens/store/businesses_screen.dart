@@ -40,7 +40,15 @@ class BusinessesScreen extends StatefulWidget {
   /// Opens the Premium request screen (tests replace it).
   final VoidCallback? onRequestPremium;
 
-  const BusinessesScreen({super.key, this.actions, this.onRequestPremium});
+  /// Starts adding a business as soon as the list has loaded.
+  final bool startWithAdd;
+
+  const BusinessesScreen({
+    super.key,
+    this.actions,
+    this.onRequestPremium,
+    this.startWithAdd = false,
+  });
 
   @override
   State<BusinessesScreen> createState() => _BusinessesScreenState();
@@ -56,6 +64,18 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
   void initState() {
     super.initState();
     _overview = _actions.load();
+    if (widget.startWithAdd) _addWhenLoaded();
+  }
+
+  Future<void> _addWhenLoaded() async {
+    final BusinessOverview overview;
+    try {
+      overview = await _overview;
+    } on Object {
+      return; // The error view shows it.
+    }
+    if (!mounted) return;
+    await _add(overview);
   }
 
   Future<void> _reload() async {
@@ -384,6 +404,10 @@ class _AddBusinessRefusedSheet extends StatelessWidget {
                 color: AppColors.secondaryLabelOf(context),
               ),
             ),
+            if (premiumRequired) ...[
+              const SizedBox(height: AppSpacing.lg),
+              const PremiumBenefitList(),
+            ],
             const SizedBox(height: AppSpacing.xxl),
             if (premiumRequired)
               FilledButton(
@@ -392,7 +416,7 @@ class _AddBusinessRefusedSheet extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
                 ),
-                child: Text(l10n.bizRequestPremium),
+                child: Text(l10n.premiumUpgradeAction),
               )
             else
               FilledButton(
@@ -404,6 +428,169 @@ class _AddBusinessRefusedSheet extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Opens Store, Businesses; with [add] it goes straight to adding one (or to
+/// why it can't be added yet).
+Future<void> openBusinesses(BuildContext context, {bool add = false}) =>
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => BusinessesScreen(startWithAdd: add),
+      ),
+    );
+
+/// "My business": the open business (tap to switch or see all) and the way
+/// to add another. Used on Store and on Store profile.
+class MyBusinessSection extends StatelessWidget {
+  final String name;
+  final VoidCallback onOpen;
+  final VoidCallback onAdd;
+
+  const MyBusinessSection({
+    super.key,
+    required this.name,
+    required this.onOpen,
+    required this.onAdd,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppListSection(
+      key: const ValueKey('my-business'),
+      header: l10n.bizMine,
+      rows: [
+        CompactListRow(
+          key: const ValueKey('my-business-open'),
+          leading: const AppIconTile(icon: Icons.storefront_outlined),
+          title: name.trim().isEmpty ? l10n.bizMine : name.trim(),
+          subtitle: l10n.bizMineHint,
+          trailing: Icon(
+            Icons.chevron_right_rounded,
+            color: AppColors.tertiaryLabelOf(context),
+            size: 18,
+          ),
+          onTap: onOpen,
+        ),
+        CompactListRow(
+          key: const ValueKey('my-business-add'),
+          leading: const AppIconTile(icon: Icons.add_business_outlined),
+          title: l10n.bizAdd,
+          trailing: Icon(
+            Icons.add_rounded,
+            color: AppColors.tintOf(context),
+            size: 22,
+          ),
+          onTap: onAdd,
+        ),
+      ],
+    );
+  }
+}
+
+/// What Premium unlocks, as a short checklist.
+class PremiumBenefitList extends StatelessWidget {
+  const PremiumBenefitList({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final items = <(IconData, String)>[
+      (
+        Icons.add_business_outlined,
+        l10n.premiumBenefitBusinesses(AccountPlan.defaultBusinessLimit),
+      ),
+      (Icons.cloud_done_outlined, l10n.premiumBenefitSync),
+      (Icons.group_add_outlined, l10n.premiumBenefitStaff),
+      (Icons.devices_outlined, l10n.premiumBenefitPhones),
+      (Icons.language_rounded, l10n.premiumBenefitWeb),
+      (Icons.auto_awesome_outlined, l10n.premiumBenefitMore),
+    ];
+    return Column(
+      key: const ValueKey('premium-benefits'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (icon, text) in items)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 20, color: AppColors.tintOf(context)),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: AppText.body.copyWith(
+                      color: AppColors.labelOf(context),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Shown to free accounts on Store: what Premium unlocks and the way to it.
+class PremiumUpgradeCard extends StatelessWidget {
+  final VoidCallback onUpgrade;
+
+  const PremiumUpgradeCard({super.key, required this.onUpgrade});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      key: const ValueKey('premium-upgrade'),
+      borderColor: AppColors.brandGoldBorderOf(context),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              const AppIconTile(
+                icon: Icons.workspace_premium_rounded,
+                brand: true,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  l10n.premiumUpgradeTitle,
+                  style: AppText.headline.copyWith(
+                    color: AppColors.labelOf(context),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.premiumUpgradeBody,
+            style: AppText.subheadline.copyWith(
+              color: AppColors.secondaryLabelOf(context),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          const PremiumBenefitList(),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton(
+            key: const ValueKey('premium-upgrade-action'),
+            onPressed: onUpgrade,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+            ),
+            child: Text(l10n.premiumUpgradeAction),
+          ),
+        ],
       ),
     );
   }

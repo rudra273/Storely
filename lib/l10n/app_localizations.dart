@@ -4645,6 +4645,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get bizDone;
+
+  /// No description provided for @bizMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My business'**
+  String get bizMine;
+
+  /// No description provided for @bizMineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to switch or see all your businesses'**
+  String get bizMineHint;
+
+  /// No description provided for @premiumUpgradeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Premium'**
+  String get premiumUpgradeTitle;
+
+  /// No description provided for @premiumUpgradeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One plan for your account and all your businesses.'**
+  String get premiumUpgradeBody;
+
+  /// No description provided for @premiumBenefitBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple businesses, up to {limit}'**
+  String premiumBenefitBusinesses(int limit);
+
+  /// No description provided for @premiumBenefitSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited cloud sync, no 100 item or 500 bill limit'**
+  String get premiumBenefitSync;
+
+  /// No description provided for @premiumBenefitStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Add staff who sign in on their own phones'**
+  String get premiumBenefitStaff;
+
+  /// No description provided for @premiumBenefitPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your business on more phones'**
+  String get premiumBenefitPhones;
+
+  /// No description provided for @premiumBenefitWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and edit from the web app'**
+  String get premiumBenefitWeb;
+
+  /// No description provided for @premiumBenefitMore.
+  ///
+  /// In en, this message translates to:
+  /// **'And more Premium features as they arrive'**
+  String get premiumBenefitMore;
+
+  /// No description provided for @premiumUpgradeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Premium'**
+  String get premiumUpgradeAction;
 }
 
 class _AppLocalizationsDelegate

@@ -624,10 +624,8 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
-  Future<void> _openBusinesses() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const BusinessesScreen()),
-    );
+  Future<void> _openBusinesses({bool add = false}) async {
+    await openBusinesses(context, add: add);
     if (mounted) await _loadStoreData();
   }
 
@@ -728,10 +726,29 @@ class _StoreScreenState extends State<StoreScreen> {
             ),
           ),
           _SettingsSearchEntry(
+            targets: const [SettingsSearchTarget.businesses],
+            child: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.lg),
+              child: MyBusinessSection(
+                name: _shopProfile?.name ?? '',
+                onOpen: () => _openSetting(_openBusinesses),
+                onAdd: () => _openSetting(() => _openBusinesses(add: true)),
+              ),
+            ),
+          ),
+          _SettingsSearchEntry(
             targets: const [SettingsSearchTarget.premium],
             child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
-              child: _PremiumRow(onTap: () => _openSetting(_openPremium)),
+              padding: const EdgeInsets.only(top: AppSpacing.lg),
+              // Free accounts see what Premium unlocks; Premium ones the row.
+              child: ValueListenableBuilder<CloudState>(
+                valueListenable: CloudService.instance.state,
+                builder: (context, state, _) => state.plan?.isFree == true
+                    ? PremiumUpgradeCard(
+                        onUpgrade: () => _openSetting(_openPremium),
+                      )
+                    : _PremiumRow(onTap: () => _openSetting(_openPremium)),
+              ),
             ),
           ),
         ],
@@ -812,14 +829,6 @@ class _StoreScreenState extends State<StoreScreen> {
             ],
             child: _AccountRow(onTap: () => _openSetting(_openCloudSetup)),
           ),
-          if (cloudState.isSignedIn)
-            _settingsRow(
-              SettingsSearchTarget.businesses,
-              key: const ValueKey('store-businesses'),
-              subtitle: l10n.bizRowHint,
-              icon: Icons.storefront_outlined,
-              onTap: _openBusinesses,
-            ),
           if (_showsMembers(cloudState))
             _settingsRow(
               SettingsSearchTarget.members,

@@ -2512,4 +2512,42 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get bizDone => 'हो गया';
+
+  @override
+  String get bizMine => 'मेरा व्यवसाय';
+
+  @override
+  String get bizMineHint => 'बदलने या अपने सभी व्यवसाय देखने के लिए टैप करें';
+
+  @override
+  String get premiumUpgradeTitle => 'प्रीमियम पर अपग्रेड करें';
+
+  @override
+  String get premiumUpgradeBody =>
+      'आपके खाते और आपके सभी व्यवसायों के लिए एक प्लान।';
+
+  @override
+  String premiumBenefitBusinesses(int limit) {
+    return 'कई व्यवसाय, $limit तक';
+  }
+
+  @override
+  String get premiumBenefitSync =>
+      'असीमित क्लाउड सिंक, 100 आइटम या 500 बिल की कोई सीमा नहीं';
+
+  @override
+  String get premiumBenefitStaff =>
+      'स्टाफ़ जोड़ें, जो अपने फ़ोन पर साइन इन करें';
+
+  @override
+  String get premiumBenefitPhones => 'अपना व्यवसाय और फ़ोन पर चलाएँ';
+
+  @override
+  String get premiumBenefitWeb => 'वेब ऐप से जोड़ें और बदलें';
+
+  @override
+  String get premiumBenefitMore => 'और नई प्रीमियम सुविधाएँ आते ही';
+
+  @override
+  String get premiumUpgradeAction => 'प्रीमियम पर अपग्रेड करें';
 }

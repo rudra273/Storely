@@ -79,6 +79,18 @@ void main() {
     'Items': () => const ProductsScreen(),
     'Parties': () => const PartiesScreen(),
     'Store': () => const StoreScreen(),
+    'My business and Premium': () => Scaffold(
+      body: ListView(
+        children: [
+          MyBusinessSection(
+            name: 'Shree Ganesh General and Kirana Store',
+            onOpen: () {},
+            onAdd: () {},
+          ),
+          PremiumUpgradeCard(onUpgrade: () {}),
+        ],
+      ),
+    ),
     'Businesses': () => BusinessesScreen(
       actions: BusinessActions(
         load: () async => const BusinessOverview(

@@ -774,5 +774,16 @@
   "bizPickBody": "आपके खाते में एक से ज़्यादा व्यवसाय हैं। इस फ़ोन पर खोलने के लिए एक चुनें। बाद में स्टोर, व्यवसाय में बदल सकते हैं।",
   "bizInvitations": "निमंत्रण",
   "bizOpening": "व्यवसाय खुल रहा है…",
-  "bizDone": "हो गया"
+  "bizDone": "हो गया",
+  "bizMine": "मेरा व्यवसाय",
+  "bizMineHint": "बदलने या अपने सभी व्यवसाय देखने के लिए टैप करें",
+  "premiumUpgradeTitle": "प्रीमियम पर अपग्रेड करें",
+  "premiumUpgradeBody": "आपके खाते और आपके सभी व्यवसायों के लिए एक प्लान।",
+  "premiumBenefitBusinesses": "कई व्यवसाय, {limit} तक",
+  "premiumBenefitSync": "असीमित क्लाउड सिंक, 100 आइटम या 500 बिल की कोई सीमा नहीं",
+  "premiumBenefitStaff": "स्टाफ़ जोड़ें, जो अपने फ़ोन पर साइन इन करें",
+  "premiumBenefitPhones": "अपना व्यवसाय और फ़ोन पर चलाएँ",
+  "premiumBenefitWeb": "वेब ऐप से जोड़ें और बदलें",
+  "premiumBenefitMore": "और नई प्रीमियम सुविधाएँ आते ही",
+  "premiumUpgradeAction": "प्रीमियम पर अपग्रेड करें"
 }

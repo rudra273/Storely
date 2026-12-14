@@ -40,7 +40,11 @@ void main() {
       List<String> premium,
     })
   >
-  pumpScreen(WidgetTester tester, AccountPlan? account) async {
+  pumpScreen(
+    WidgetTester tester,
+    AccountPlan? account, {
+    bool startWithAdd = false,
+  }) async {
     final added = <String>[];
     final opened = <String>[];
     final joined = <String>[];
@@ -48,6 +52,7 @@ void main() {
     await tester.pumpWidget(
       app(
         BusinessesScreen(
+          startWithAdd: startWithAdd,
           onRequestPremium: () => premium.add('open'),
           actions: BusinessActions(
             load: () async => BusinessOverview(
@@ -77,10 +82,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Another business needs Premium'), findsOneWidget);
     expect(find.textContaining('all your businesses'), findsOneWidget);
+    expect(find.byKey(const ValueKey('premium-benefits')), findsOneWidget);
+    expect(
+      find.text('Add staff who sign in on their own phones'),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('businesses-request-premium')),
+    );
     await tester.tap(find.byKey(const ValueKey('businesses-request-premium')));
     await tester.pumpAndSettle();
     expect(calls.premium, ['open']);
     expect(calls.added, isEmpty);
+  });
+
+  testWidgets('Add business from Store goes straight to adding', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const AccountPlan(premium: false, ownedBusinesses: 1, businessLimit: 5),
+      startWithAdd: true,
+    );
+    expect(find.text('Another business needs Premium'), findsOneWidget);
+  });
+
+  testWidgets('My business shows the open business and both actions', (
+    tester,
+  ) async {
+    final taps = <String>[];
+    await tester.pumpWidget(
+      app(
+        Scaffold(
+          body: ListView(
+            children: [
+              MyBusinessSection(
+                name: 'Main Shop',
+                onOpen: () => taps.add('open'),
+                onAdd: () => taps.add('add'),
+              ),
+              PremiumUpgradeCard(onUpgrade: () => taps.add('upgrade')),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('My business'), findsOneWidget);
+    expect(find.text('Main Shop'), findsOneWidget);
+    expect(find.text('Multiple businesses, up to 5'), findsOneWidget);
+    expect(
+      find.text('Unlimited cloud sync, no 100 item or 500 bill limit'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('my-business-open')));
+    await tester.tap(find.byKey(const ValueKey('my-business-add')));
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('premium-upgrade-action')),
+    );
+    await tester.tap(find.byKey(const ValueKey('premium-upgrade-action')));
+    expect(taps, ['open', 'add', 'upgrade']);
   });
 
   testWidgets('a Premium owner under the limit adds a business', (

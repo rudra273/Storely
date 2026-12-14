@@ -2517,4 +2517,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizDone => 'Done';
+
+  @override
+  String get bizMine => 'My business';
+
+  @override
+  String get bizMineHint => 'Tap to switch or see all your businesses';
+
+  @override
+  String get premiumUpgradeTitle => 'Upgrade to Premium';
+
+  @override
+  String get premiumUpgradeBody =>
+      'One plan for your account and all your businesses.';
+
+  @override
+  String premiumBenefitBusinesses(int limit) {
+    return 'Multiple businesses, up to $limit';
+  }
+
+  @override
+  String get premiumBenefitSync =>
+      'Unlimited cloud sync, no 100 item or 500 bill limit';
+
+  @override
+  String get premiumBenefitStaff => 'Add staff who sign in on their own phones';
+
+  @override
+  String get premiumBenefitPhones => 'Use your business on more phones';
+
+  @override
+  String get premiumBenefitWeb => 'Add and edit from the web app';
+
+  @override
+  String get premiumBenefitMore => 'And more Premium features as they arrive';
+
+  @override
+  String get premiumUpgradeAction => 'Upgrade to Premium';
 }
