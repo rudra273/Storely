@@ -198,6 +198,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('businesses-row-b')));
     await tester.pumpAndSettle();
     expect(calls.opened, ['b']);
+    // Reloading after a switch must not fail (no error snackbar).
+    expect(find.byType(SnackBar), findsNothing);
     await tester.tap(find.byKey(const ValueKey('businesses-invite-c')));
     await tester.pumpAndSettle();
     expect(calls.joined, ['c']);

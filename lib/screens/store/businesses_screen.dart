@@ -79,8 +79,13 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
   }
 
   Future<void> _reload() async {
+    // Opening another business rebuilds the app, so this screen may be gone.
+    if (!mounted) return;
     final next = _actions.load();
-    setState(() => _overview = next);
+    // A block body: an arrow would return the Future to setState.
+    setState(() {
+      _overview = next;
+    });
     try {
       await next;
     } on Object {

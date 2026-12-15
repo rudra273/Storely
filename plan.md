@@ -42,17 +42,6 @@ Reference docs, kept on purpose:
 
 ## 1. Loose ends from recent work
 
-- **Production update for signed-in Premium requests (16 Dec 2026).** Run this right
-  after merging storelyapi `dev` → `main`, not before (the old API needs the old
-  table). Production has no requests, so nothing is lost. In one transaction:
-  drop `app.submit_premium_request(uuid,bytea,bytea,jsonb)`,
-  `app.premium_request_status(uuid,bytea)`,
-  `app.submit_web_premium_request(uuid,bytea,bytea,text,text,text,text,text)`,
-  `app.review_premium_request(uuid,uuid,text,text,timestamptz,timestamptz,bigint,text)`,
-  `app.claim_premium_request(uuid,bytea)`, `app.claim_web_premium_request(uuid,text,text)`,
-  `app.activate_request_premium(app.premium_requests,text)`,
-  `app.premium_receipt(app.premium_requests)` and the table `app.premium_requests`; then
-  re-run `migrations/sql/07_platform.sql` (safe to re-run).
 - **Merge and deploy:** storelyapi and storelyweb `dev` → `main` (Premium
   benefits card, developer-only two-factor). The phone branch
   `package-com-storely` needs a PR into `main`.
