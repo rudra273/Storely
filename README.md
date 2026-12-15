@@ -23,8 +23,8 @@ preferences. A clean restore rebuilds local IDs from UUIDs. Other-device carts
 are view-only backups; only their original device can resume them. Printer pairing
 and app lock stay local. See [data mapping](docs/DATA_MODEL_PARITY.md).
 
-Web premium requests support both existing Android shop codes and new web shops.
-Copy the code from Store → Cloud Backup & Sync → Request Premium; sign in on the
-API-enabled phone to find an approved web request and back up/activate. New empty
-web shops activate from the web after developer approval. See
+Premium is requested by the signed-in owner for the open business (Store →
+Request Premium; `POST /v1/me/premium-requests`). Approval turns Premium on for
+the account and all its businesses; the phone shows it after its next plan
+refresh. There are no shop codes or claim steps. See
 [request guide](docs/WEB_PREMIUM_REQUESTS.md).

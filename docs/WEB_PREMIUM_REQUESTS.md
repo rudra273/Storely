@@ -8,18 +8,23 @@ request in the existing developer queue; it does not create cloud access or char
 
 ## Existing Android shop
 
-1. In the updated Android app, open Store → Cloud Backup & Sync → Request Premium.
-   Copy the displayed shop code. The code is visible even without an API configured.
-2. Choose **My existing Android shop** in the web form and paste that code.
-3. A developer reviews the phone/contact request and approves the requesting verified
-   account and premium dates. The shop already syncs on the free plan, so approval
-   turns Premium on at once; nothing is uploaded or activated on the phone. Status
-   is available on the web under that account.
-4. The phone sees Premium on its next sync. Request Premium shows "Premium is on".
+Updated 16 Dec 2026: everyone signs in with Google on Android, so the phone
+requests Premium with the signed-in account. Shop codes, anonymous receipt
+requests and the web-request claim ("Find my web request", Activate Premium) are
+gone from the app.
 
-An existing-Android request does not offer web activation. An offline-only Android
-build can show/copy the code, but cloud activation still needs the configured API.
-The ordinary Android receipt request/activation flow also remains supported.
+1. Open Store → Request Premium. The request names the open business (its
+   `shop_id`, name prefilled from the store profile) and asks for a contact name,
+   phone with country code and consent.
+2. The app sends `POST /v1/me/premium-requests` with the account's token and a
+   saved request id, so a retry after a lost response is the same request. Only
+   the business owner can request (403 `not_shop_owner`); an account that already
+   has Premium gets 409 `already_premium`.
+3. Status comes from `GET /v1/me/premium-requests` (the newest request). Approval
+   turns Premium on for the account and all its businesses at once; the screen
+   then refreshes the plan with a sync.
+
+The sections below describe the earlier web flow and its verification run.
 
 ## New shop starting on the web
 

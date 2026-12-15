@@ -12,8 +12,10 @@ import 'package:storely/models/product.dart';
 import 'package:storely/screens/home_screen.dart';
 import 'package:storely/screens/onboarding/login_screen.dart';
 import 'package:storely/screens/parties_screen.dart';
+import 'package:storely/screens/premium_request_screen.dart';
 import 'package:storely/screens/products_screen.dart';
 import 'package:storely/screens/store_screen.dart';
+import 'package:storely/services/cloud/premium_request_service.dart';
 import 'package:storely/services/cloud_service.dart';
 import 'package:storely/services/home_section_prefs.dart';
 import 'package:storely/theme/app_theme.dart';
@@ -132,6 +134,24 @@ void main() {
         join: (_, _) async {},
       ),
     ),
+    'Request Premium form': () => PremiumRequestScreen(
+      requests: _FakePremiumRequests(null),
+      shopId: 'a',
+      shopName: 'Shree Ganesh General and Kirana Store',
+      onPremiumOn: () async {},
+    ),
+    'Request Premium status': () => PremiumRequestScreen(
+      requests: _FakePremiumRequests(
+        const PremiumRequest(
+          id: 'r',
+          status: 'contacted',
+          shopName: 'Shree Ganesh General and Kirana Store',
+        ),
+      ),
+      shopId: 'a',
+      shopName: 'Shree Ganesh General and Kirana Store',
+      onPremiumOn: () async {},
+    ),
     'Business picker': () => BusinessPicker(
       choices: const SignInBusinesses(
         businesses: [
@@ -191,4 +211,27 @@ void main() {
       );
     }
   }
+}
+
+/// Signed in, with [request] as the account's latest Premium request.
+class _FakePremiumRequests extends PremiumRequestService {
+  _FakePremiumRequests(this.request)
+    : super(api: () => null, store: _NoDraft());
+
+  final PremiumRequest? request;
+
+  @override
+  bool get isSignedIn => true;
+
+  @override
+  Future<PremiumRequest?> latest() async => request;
+}
+
+class _NoDraft implements PremiumDraftStore {
+  @override
+  Future<String?> read() async => null;
+  @override
+  Future<void> write(String value) async {}
+  @override
+  Future<void> clear() async {}
 }

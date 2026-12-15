@@ -2,10 +2,8 @@ import 'sync_status.dart';
 import 'app_log.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'auth/google_auth.dart';
-import 'package:path_provider/path_provider.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/widgets.dart';
@@ -23,8 +21,6 @@ import 'cloud/account_actions.dart';
 import 'cloud/api_cloud_backend.dart';
 import 'cloud/cloud_backend.dart';
 import 'cloud/retired_cloud_settings.dart';
-import 'cloud/premium_request_service.dart';
-import 'backup_service.dart';
 import 'portable_preferences_service.dart';
 import 'sync/cloud_sync_engine.dart';
 import 'sync/native_sale_sync_backend.dart';
@@ -423,12 +419,19 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   Timer? _autoSyncTimer;
   Timer? _debounceTimer;
   Future<void>? _syncInFlight;
-  bool _activationInProgress = false;
   bool _rememberingAccess = false;
 
   /// True when sign-up is confirmed with a code typed into the app and passwords
   /// can be reset from the app (the Storely API), not by emailed link.
   bool get supportsEmailCodes => _backend?.supportsEmailCodes ?? false;
+
+  /// The signed-in account's Storely API client (null when signed out). For
+  /// account requests outside sync, such as Premium requests.
+  ApiClient? get accountApi {
+    final backend = _backend;
+    if (backend is! ApiCloudBackend || backend.currentUser == null) return null;
+    return backend.api;
+  }
 
   Future<void> initialize() async {
     PortablePreferencesService.install(
@@ -1411,93 +1414,6 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     return true;
   }
 
-  Future<bool> findWebPremiumRequest() async {
-    final backend = _requireBackend() as ApiCloudBackend;
-    final user = backend.currentUser;
-    if (user == null) {
-      throw StateError('Sign in with the account used on the web.');
-    }
-    final shopId = await DatabaseHelper.instance.currentShopId();
-    final rows =
-        (await backend.api.getJson('/v1/me/premium-requests'))['value'] as List;
-    if (backend.currentUser?.id != user.id) {
-      throw StateError('The account changed. Sign in and try again.');
-    }
-    for (final raw in rows) {
-      final row = Map<String, dynamic>.from(raw as Map);
-      if (row['channel'] == 'web' &&
-          row['request_kind'] == 'existing_android' &&
-          row['local_shop_id'] == shopId) {
-        await PremiumRequestService.instance.importWebRequest(
-          row,
-          shopId: shopId,
-          userId: user.id,
-        );
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /// Activate only after explicit upload consent, keeping a durable local backup.
-  Future<void> activatePremium() async {
-    if (_activationInProgress || _syncInFlight != null) {
-      throw StateError('Wait for the current sync to finish.');
-    }
-    final backend = _requireBackend() as ApiCloudBackend;
-    final user = backend.currentUser;
-    if (user == null) {
-      throw StateError('Sign in with the account approved by the developer.');
-    }
-    final requests = PremiumRequestService.instance;
-    final draft = await requests.load();
-    if (draft == null) throw StateError('Submit a premium request first.');
-    final body = draft['body'] as Map;
-    if (draft['channel'] == 'web' && draft['requested_user'] != user.id) {
-      throw StateError(
-        'Sign in with the account that submitted this web request.',
-      );
-    }
-    final shopId = await DatabaseHelper.instance.currentShopId();
-    if (body['local_shop_id'] != shopId) {
-      throw StateError('This request belongs to a different local shop.');
-    }
-    if (_syncInFlight != null) {
-      throw StateError('Wait for the current sync to finish.');
-    }
-    _activationInProgress = true;
-    try {
-      final support = await getApplicationSupportDirectory();
-      final folder = await Directory(
-        '${support.path}/premium_backups/${DateTime.now().microsecondsSinceEpoch}',
-      ).create(recursive: true);
-      final backup = await BackupService.createBackupFile(workDir: folder);
-      final response = draft['channel'] == 'web'
-          ? await backend.api.postJson(
-              '/v1/me/premium-requests/${body['id']}/claim-android',
-              {'shop_id': shopId},
-            )
-          : await backend.api.postJson(
-              '/v1/premium-requests/${body['id']}/claim',
-              {'receipt_secret': body['receipt_secret']},
-            );
-      await requests.authorizeUpload(response, user.id, backup.path);
-      state.value = state.value.copyWith(
-        membership: CloudMembership.member,
-        shopRole: 'owner',
-        message: 'Premium activated. Uploading existing data…',
-        clearError: true,
-      );
-    } finally {
-      _activationInProgress = false;
-    }
-    await syncNow(
-      reason: 'Premium activated',
-      firstSyncMode: FirstSyncMode.uploadExisting,
-    );
-    if (state.value.error != null) throw StateError(state.value.error!);
-  }
-
   Future<void> syncNow({String? reason, FirstSyncMode? firstSyncMode}) {
     if (_syncInFlight != null) return _syncInFlight!;
     _syncInFlight = _sync(reason: reason, firstSyncMode: firstSyncMode)
@@ -1691,25 +1607,10 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     final backend = _backend;
     if (backend == null ||
         backend.currentUser == null ||
-        _activationInProgress ||
         _switching) {
       return;
     }
     final preferenceUser = backend.currentUser!.id;
-    // Every signed-in shop syncs (free plan or Premium). A Premium request made
-    // on this phone only means its first sync uploads the existing data.
-    if (CloudDefaults.apiAvailable) {
-      try {
-        final draft = await PremiumRequestService.instance.load();
-        if (draft != null &&
-            (draft['body'] as Map)['local_shop_id'] ==
-                await DatabaseHelper.instance.currentShopId()) {
-          firstSyncMode ??= FirstSyncMode.uploadExisting;
-        }
-      } on Object catch (error, stack) {
-        AppLog.error('Premium request', error, stack); // never blocks sync
-      }
-    }
     final connected = await _connectivity.checkConnectivity();
     if (connected.contains(ConnectivityResult.none)) return;
 

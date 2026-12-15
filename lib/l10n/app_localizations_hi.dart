@@ -2550,4 +2550,94 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get premiumUpgradeAction => 'प्रीमियम पर अपग्रेड करें';
+
+  @override
+  String get premiumReqTitle => 'प्रीमियम का अनुरोध करें';
+
+  @override
+  String get premiumReqAbout =>
+      'प्रीमियम आपके खाते के लिए है: इसमें आपके सभी व्यवसाय शामिल हैं। फ़्री प्लान एक फ़ोन पर हर व्यवसाय के 100 आइटम और 500 बिल तक सिंक करता है। प्रीमियम ये सीमाएँ हटाता है, और फ़ोन, स्टाफ़ और वेब पर बदलाव जोड़ता है, और आप 5 व्यवसाय तक रख सकते हैं।';
+
+  @override
+  String get premiumReqOffline =>
+      'अनुरोध के लिए इंटरनेट और Storely सेवा चाहिए। आप ऐप को ऑफ़लाइन चलाते रह सकते हैं।';
+
+  @override
+  String get premiumReqSignIn => 'प्रीमियम का अनुरोध करने के लिए साइन इन करें।';
+
+  @override
+  String get premiumReqBusinessName => 'व्यवसाय का नाम';
+
+  @override
+  String get premiumReqBusinessNameError => 'व्यवसाय का नाम डालें';
+
+  @override
+  String get premiumReqContactName => 'संपर्क का नाम';
+
+  @override
+  String get premiumReqContactNameError => 'संपर्क का नाम डालें';
+
+  @override
+  String get premiumReqPhone => 'देश कोड के साथ फ़ोन';
+
+  @override
+  String get premiumReqPhoneError => 'देश कोड लगाएँ, जैसे +919876543210';
+
+  @override
+  String get premiumReqConsent =>
+      'Storely प्रीमियम के बारे में मुझसे संपर्क करने की सहमति देता/देती हूँ।';
+
+  @override
+  String get premiumReqSend => 'प्रीमियम अनुरोध भेजें';
+
+  @override
+  String get premiumReqStatusTitle => 'आपका अनुरोध';
+
+  @override
+  String get premiumReqStatusPending => 'बाकी';
+
+  @override
+  String get premiumReqStatusContacted => 'संपर्क हुआ';
+
+  @override
+  String get premiumReqStatusApproved => 'मंज़ूर';
+
+  @override
+  String get premiumReqStatusRejected => 'अस्वीकार';
+
+  @override
+  String get premiumReqStatusActivated => 'चालू';
+
+  @override
+  String get premiumReqOpenBody => 'हमारी टीम आपके दिए नंबर पर संपर्क करेगी।';
+
+  @override
+  String get premiumReqRejectedBody =>
+      'अनुरोध अस्वीकार हुआ। हमारी टीम से संपर्क करें या नया अनुरोध भेजें।';
+
+  @override
+  String get premiumReqOnBody =>
+      'आपके खाते और सभी व्यवसायों के लिए प्रीमियम चालू है।';
+
+  @override
+  String get premiumReqRefresh => 'स्थिति ताज़ा करें';
+
+  @override
+  String get premiumReqOwnerOnly =>
+      'केवल व्यवसाय का मालिक प्रीमियम का अनुरोध कर सकता है।';
+
+  @override
+  String get premiumReqAlreadyPremium =>
+      'आपके खाते पर प्रीमियम पहले से चालू है।';
+
+  @override
+  String get premiumReqSent => 'अनुरोध भेज दिया। हमारी टीम जल्द संपर्क करेगी।';
+
+  @override
+  String get premiumReqSendError =>
+      'अनुरोध नहीं भेजा जा सका। इंटरनेट जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get premiumReqLoadError =>
+      'आपका अनुरोध लोड नहीं हुआ। इंटरनेट जाँचें और फिर से कोशिश करें।';
 }

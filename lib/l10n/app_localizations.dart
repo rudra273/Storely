@@ -4711,6 +4711,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upgrade to Premium'**
   String get premiumUpgradeAction;
+
+  /// No description provided for @premiumReqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Premium'**
+  String get premiumReqTitle;
+
+  /// No description provided for @premiumReqAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is for your account: it covers all your businesses. The free plan syncs up to 100 items and 500 bills per business on one phone. Premium removes the limits, adds more phones, staff and web editing, and lets you own up to 5 businesses.'**
+  String get premiumReqAbout;
+
+  /// No description provided for @premiumReqOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests need an internet connection and a configured Storely service. You can keep using the app offline.'**
+  String get premiumReqOffline;
+
+  /// No description provided for @premiumReqSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to request Premium.'**
+  String get premiumReqSignIn;
+
+  /// No description provided for @premiumReqBusinessName.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get premiumReqBusinessName;
+
+  /// No description provided for @premiumReqBusinessNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the business name'**
+  String get premiumReqBusinessNameError;
+
+  /// No description provided for @premiumReqContactName.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact name'**
+  String get premiumReqContactName;
+
+  /// No description provided for @premiumReqContactNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a contact name'**
+  String get premiumReqContactNameError;
+
+  /// No description provided for @premiumReqPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone with country code'**
+  String get premiumReqPhone;
+
+  /// No description provided for @premiumReqPhoneError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a country code, for example +919876543210'**
+  String get premiumReqPhoneError;
+
+  /// No description provided for @premiumReqConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to be contacted about Storely Premium.'**
+  String get premiumReqConsent;
+
+  /// No description provided for @premiumReqSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Premium request'**
+  String get premiumReqSend;
+
+  /// No description provided for @premiumReqStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request'**
+  String get premiumReqStatusTitle;
+
+  /// No description provided for @premiumReqStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get premiumReqStatusPending;
+
+  /// No description provided for @premiumReqStatusContacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacted'**
+  String get premiumReqStatusContacted;
+
+  /// No description provided for @premiumReqStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get premiumReqStatusApproved;
+
+  /// No description provided for @premiumReqStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get premiumReqStatusRejected;
+
+  /// No description provided for @premiumReqStatusActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get premiumReqStatusActivated;
+
+  /// No description provided for @premiumReqOpenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team will contact you on the number you gave.'**
+  String get premiumReqOpenBody;
+
+  /// No description provided for @premiumReqRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was declined. Contact our team or send a new request.'**
+  String get premiumReqRejectedBody;
+
+  /// No description provided for @premiumReqOnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is on for your account and all your businesses.'**
+  String get premiumReqOnBody;
+
+  /// No description provided for @premiumReqRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh status'**
+  String get premiumReqRefresh;
+
+  /// No description provided for @premiumReqOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the business owner can request Premium.'**
+  String get premiumReqOwnerOnly;
+
+  /// No description provided for @premiumReqAlreadyPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is already on for your account.'**
+  String get premiumReqAlreadyPremium;
+
+  /// No description provided for @premiumReqSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. Our team will contact you soon.'**
+  String get premiumReqSent;
+
+  /// No description provided for @premiumReqSendError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the request. Check your internet and try again.'**
+  String get premiumReqSendError;
+
+  /// No description provided for @premiumReqLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your request. Check your internet and try again.'**
+  String get premiumReqLoadError;
 }
 
 class _AppLocalizationsDelegate

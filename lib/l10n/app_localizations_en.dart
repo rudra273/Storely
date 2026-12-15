@@ -2554,4 +2554,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumUpgradeAction => 'Upgrade to Premium';
+
+  @override
+  String get premiumReqTitle => 'Request Premium';
+
+  @override
+  String get premiumReqAbout =>
+      'Premium is for your account: it covers all your businesses. The free plan syncs up to 100 items and 500 bills per business on one phone. Premium removes the limits, adds more phones, staff and web editing, and lets you own up to 5 businesses.';
+
+  @override
+  String get premiumReqOffline =>
+      'Requests need an internet connection and a configured Storely service. You can keep using the app offline.';
+
+  @override
+  String get premiumReqSignIn => 'Sign in to request Premium.';
+
+  @override
+  String get premiumReqBusinessName => 'Business name';
+
+  @override
+  String get premiumReqBusinessNameError => 'Enter the business name';
+
+  @override
+  String get premiumReqContactName => 'Contact name';
+
+  @override
+  String get premiumReqContactNameError => 'Enter a contact name';
+
+  @override
+  String get premiumReqPhone => 'Phone with country code';
+
+  @override
+  String get premiumReqPhoneError =>
+      'Use a country code, for example +919876543210';
+
+  @override
+  String get premiumReqConsent =>
+      'I agree to be contacted about Storely Premium.';
+
+  @override
+  String get premiumReqSend => 'Send Premium request';
+
+  @override
+  String get premiumReqStatusTitle => 'Your request';
+
+  @override
+  String get premiumReqStatusPending => 'Pending';
+
+  @override
+  String get premiumReqStatusContacted => 'Contacted';
+
+  @override
+  String get premiumReqStatusApproved => 'Approved';
+
+  @override
+  String get premiumReqStatusRejected => 'Declined';
+
+  @override
+  String get premiumReqStatusActivated => 'Active';
+
+  @override
+  String get premiumReqOpenBody =>
+      'Our team will contact you on the number you gave.';
+
+  @override
+  String get premiumReqRejectedBody =>
+      'The request was declined. Contact our team or send a new request.';
+
+  @override
+  String get premiumReqOnBody =>
+      'Premium is on for your account and all your businesses.';
+
+  @override
+  String get premiumReqRefresh => 'Refresh status';
+
+  @override
+  String get premiumReqOwnerOnly =>
+      'Only the business owner can request Premium.';
+
+  @override
+  String get premiumReqAlreadyPremium =>
+      'Premium is already on for your account.';
+
+  @override
+  String get premiumReqSent => 'Request sent. Our team will contact you soon.';
+
+  @override
+  String get premiumReqSendError =>
+      'Could not send the request. Check your internet and try again.';
+
+  @override
+  String get premiumReqLoadError =>
+      'Could not load your request. Check your internet and try again.';
 }
