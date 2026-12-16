@@ -34,12 +34,17 @@ class HomeSectionPrefs extends ChangeNotifier {
   static const _attentionCountKey = 'home_attention_count';
   static const _attentionHiddenKey = 'home_attention_hidden';
 
+  /// Hiding the Storely AI banner is per phone, so it is not a portable
+  /// preference.
+  static const _aiBannerHiddenKey = 'home_ai_banner_hidden';
+
   HomeDashboardPeriod _period = HomeDashboardPeriod.today;
   int _unpaidCount = 3;
   UnpaidBillsSort _unpaidSort = UnpaidBillsSort.newest;
   bool _unpaidHidden = false;
   int _attentionCount = 3;
   bool _attentionHidden = false;
+  bool _aiBannerHidden = false;
 
   HomeDashboardPeriod get period => _period;
   int get unpaidCount => _unpaidCount;
@@ -47,6 +52,7 @@ class HomeSectionPrefs extends ChangeNotifier {
   bool get unpaidHidden => _unpaidHidden;
   int get attentionCount => _attentionCount;
   bool get attentionHidden => _attentionHidden;
+  bool get aiBannerHidden => _aiBannerHidden;
 
   /// Sentinel used in pickers to mean "show all".
   static const showAll = 1000000;
@@ -63,6 +69,7 @@ class HomeSectionPrefs extends ChangeNotifier {
     _unpaidHidden = prefs.getBool(_unpaidHiddenKey) ?? false;
     _attentionCount = prefs.getInt(_attentionCountKey) ?? 3;
     _attentionHidden = prefs.getBool(_attentionHiddenKey) ?? false;
+    _aiBannerHidden = prefs.getBool(_aiBannerHiddenKey) ?? false;
   }
 
   Future<void> setPeriod(HomeDashboardPeriod value) async {
@@ -121,6 +128,14 @@ class HomeSectionPrefs extends ChangeNotifier {
     _attentionHidden = value;
     notifyListeners();
     await persisted;
+  }
+
+  Future<void> setAiBannerHidden(bool value) async {
+    if (_aiBannerHidden == value) return;
+    _aiBannerHidden = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_aiBannerHiddenKey, value);
   }
 
   Future<void> reload() async {

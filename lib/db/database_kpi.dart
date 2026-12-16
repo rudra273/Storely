@@ -30,6 +30,14 @@ typedef HomeFinancials = ({
   double card,
   double other,
   double? grossProfit,
+  // Invoices in the period (cancelled bills and credit notes left out).
+  int billCount,
+  // Still owed on bills made in the period.
+  double unpaid,
+  // Sales per hour of day (24 values) and per local date (yyyy-MM-dd) in
+  // the period, for the Home bars.
+  List<double> salesByHour,
+  Map<String, double> salesByDay,
 });
 
 mixin DatabaseKpi {
@@ -77,6 +85,39 @@ mixin DatabaseKpi {
         ''',
         [shopId, current.start, current.end],
       )).single;
+      final invoices = (await txn.rawQuery(
+        '''
+        SELECT COUNT(CASE WHEN cancelled_at IS NULL
+                           AND document_type != 'credit_note' THEN 1 END) AS cnt,
+               COALESCE(SUM(CASE WHEN $_outstandingBalance THEN balance_due END), 0)
+                 AS unpaid
+        FROM bills
+        WHERE shop_id = ? AND deleted_at IS NULL
+          AND created_at >= ? AND created_at < ?
+        ''',
+        [shopId, current.start, current.end],
+      )).single;
+      final trendRows = await txn.rawQuery(
+        '''
+        SELECT substr(created_at, 1, 10) AS day,
+               CAST(substr(created_at, 12, 2) AS INTEGER) AS hour,
+               COALESCE(SUM(total_amount), 0) AS total
+        FROM bills
+        WHERE shop_id = ? AND deleted_at IS NULL
+          AND created_at >= ? AND created_at < ?
+        GROUP BY day, hour
+        ''',
+        [shopId, current.start, current.end],
+      );
+      final salesByHour = List<double>.filled(24, 0);
+      final salesByDay = <String, double>{};
+      for (final row in trendRows) {
+        final total = (row['total'] as num).toDouble();
+        final hour = (row['hour'] as num?)?.toInt() ?? 0;
+        if (hour >= 0 && hour < 24) salesByHour[hour] += total;
+        final day = row['day'] as String;
+        salesByDay[day] = (salesByDay[day] ?? 0) + total;
+      }
       double? grossProfit;
       if (includeProfit) {
         // Reuse the KPI line calculation, but hide the aggregate if any
@@ -105,6 +146,10 @@ mixin DatabaseKpi {
         card: (payments['card'] as num).toDouble(),
         other: (payments['other'] as num).toDouble(),
         grossProfit: grossProfit,
+        billCount: (invoices['cnt'] as num).toInt(),
+        unpaid: (invoices['unpaid'] as num).toDouble(),
+        salesByHour: salesByHour,
+        salesByDay: salesByDay,
       );
     });
   }

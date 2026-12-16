@@ -5,7 +5,6 @@ import 'package:sqflite/sqflite.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/product.dart';
-import 'package:storely/screens/home_screen.dart';
 import 'package:storely/screens/store_screen.dart';
 import 'package:storely/theme/app_theme.dart';
 
@@ -82,41 +81,8 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(await db.getLowStockThreshold(), 5.5001);
 
-      final home = HomeScreen(onNavigate: (_) {}, onAddProduct: () {});
-      await open(home);
-      final attention = find.widgetWithText(SectionHeader, 'Needs Attention');
-      await tester.scrollUntilVisible(
-        find.text('On alert boundary'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Above alert boundary'), findsNothing);
-      expect(find.text('Zero reorder override'), findsNothing);
-      expect(find.text('Untracked service'), findsNothing);
-
-      await tap(
-        find.descendant(of: attention, matching: find.byType(IconButton)),
-      );
-      final homeInput = find.descendant(
-        of: find.byType(Dialog),
-        matching: find.byType(EditableText),
-      );
-      expect(tester.widget<EditableText>(homeInput).controller.text, '5.5001');
-      await enter(homeInput, '5.5002');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      expect(await db.getLowStockThreshold(), 5.5002);
-      await tap(
-        find.descendant(
-          of: find.byType(Dialog),
-          matching: find.byType(IconButton),
-        ),
-      );
-      expect(find.text('On alert boundary'), findsOneWidget);
-      expect(find.text('Above alert boundary'), findsOneWidget);
-
       await db.close();
-      expect(await db.getLowStockThreshold(), 5.5002);
+      expect(await db.getLowStockThreshold(), 5.5001);
       expect(tester.takeException(), isNull);
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());

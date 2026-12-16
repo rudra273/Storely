@@ -345,7 +345,7 @@ void main() {
       );
     });
     await tester.tap(find.text('Retry'));
-    await waitFor(tester, find.text('Booked'));
+    await waitFor(tester, find.text('Sales'));
     expect(find.text('Could not load Home'), findsNothing);
   });
 }

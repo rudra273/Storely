@@ -27,6 +27,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navScan => 'Scan';
 
   @override
+  String get navStartABill => 'Start a bill';
+
+  @override
+  String get navSpeakABill => 'Speak a bill';
+
+  @override
+  String get navComingSoon => 'Coming soon';
+
+  @override
+  String get navNewBillHint => 'New Bill, long press for more options';
+
+  @override
+  String get navDraftWaiting => 'A draft bill is waiting';
+
+  @override
   String get quickActions => 'Quick Actions';
 
   @override
@@ -1610,6 +1625,120 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeChangeFromPreviousMonth(String amount) {
     return '$amount vs same days last month';
   }
+
+  @override
+  String get homeSales => 'Sales';
+
+  @override
+  String homeBillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeVsYesterday => 'vs yesterday';
+
+  @override
+  String get homeVsPrevious7Days => 'vs previous 7 days';
+
+  @override
+  String get homeVsLastMonth => 'vs same days last month';
+
+  @override
+  String homeChangeUp(int percent) {
+    return 'Up $percent percent';
+  }
+
+  @override
+  String homeChangeDown(int percent) {
+    return 'Down $percent percent';
+  }
+
+  @override
+  String get homeMoneyReceived => 'Money received';
+
+  @override
+  String get homeNotYetPaid => 'Not yet paid';
+
+  @override
+  String get homeSwitchShopHint => 'Switch shop or see all your businesses';
+
+  @override
+  String get homeMoreOptions => 'More options';
+
+  @override
+  String get homeBackupSync => 'Backup & sync';
+
+  @override
+  String get homeShopSettings => 'Shop settings';
+
+  @override
+  String get homeQaRecordPayment => 'Record payment';
+
+  @override
+  String get homeQaAddItem => 'Add item';
+
+  @override
+  String get homeQaAddExpense => 'Add expense';
+
+  @override
+  String get homeQaDayBook => 'Day book';
+
+  @override
+  String get homeQaBarcodeLabels => 'Barcode labels';
+
+  @override
+  String get homeLatestBills => 'Latest bills';
+
+  @override
+  String get homeNoBillsYet => 'No bills yet. Your newest bills show here.';
+
+  @override
+  String get homeWalkInCustomer => 'Walk-in customer';
+
+  @override
+  String get homeAssistSayABill => 'Say a bill';
+
+  @override
+  String get homeAssistAsk => 'Ask';
+
+  @override
+  String get homeAssistExample1 => '“Do kilo chini, ek Amul butter”';
+
+  @override
+  String get homeAssistExample2 => '“3 Maggi and 2 Parle-G for Ramesh”';
+
+  @override
+  String get homeAssistExample3 => '“How much did I sell this week?”';
+
+  @override
+  String get homeAssistLabel => 'Storely Assist. Speak or type a bill. Preview';
+
+  @override
+  String get homeAssistComingSoon => 'Billing by voice is coming soon.';
+
+  @override
+  String get homeStorelyAi => 'Storely AI';
+
+  @override
+  String get homeBillByVoice => 'Bill by voice';
+
+  @override
+  String get homePreview => 'Preview';
+
+  @override
+  String get homeAiBannerLabel => 'Storely AI: Bill by voice. Preview';
+
+  @override
+  String get homeHideBanner => 'Hide';
+
+  @override
+  String get homeAiBannerHidden => 'Banner hidden.';
 
   @override
   String get homeCustomersOwe => 'Customers owe you';

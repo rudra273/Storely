@@ -27,6 +27,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navScan => 'स्कैन';
 
   @override
+  String get navStartABill => 'बिल शुरू करें';
+
+  @override
+  String get navSpeakABill => 'बोलकर बिल बनाएं';
+
+  @override
+  String get navComingSoon => 'जल्द आ रहा है';
+
+  @override
+  String get navNewBillHint => 'नया बिल, और विकल्पों के लिए दबाकर रखें';
+
+  @override
+  String get navDraftWaiting => 'एक ड्राफ़्ट बिल बाकी है';
+
+  @override
   String get quickActions => 'जल्दी के काम';
 
   @override
@@ -1611,6 +1626,121 @@ class AppLocalizationsHi extends AppLocalizations {
   String homeChangeFromPreviousMonth(String amount) {
     return 'पिछले महीने के इन्हीं दिनों से $amount';
   }
+
+  @override
+  String get homeSales => 'बिक्री';
+
+  @override
+  String homeBillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बिल',
+      one: '1 बिल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeVsYesterday => 'कल से';
+
+  @override
+  String get homeVsPrevious7Days => 'पिछले 7 दिनों से';
+
+  @override
+  String get homeVsLastMonth => 'पिछले महीने के इन्हीं दिनों से';
+
+  @override
+  String homeChangeUp(int percent) {
+    return '$percent प्रतिशत ज़्यादा';
+  }
+
+  @override
+  String homeChangeDown(int percent) {
+    return '$percent प्रतिशत कम';
+  }
+
+  @override
+  String get homeMoneyReceived => 'मिला भुगतान';
+
+  @override
+  String get homeNotYetPaid => 'अभी बाकी';
+
+  @override
+  String get homeSwitchShopHint => 'दुकान बदलें या अपने सभी व्यवसाय देखें';
+
+  @override
+  String get homeMoreOptions => 'और विकल्प';
+
+  @override
+  String get homeBackupSync => 'बैकअप और सिंक';
+
+  @override
+  String get homeShopSettings => 'दुकान की सेटिंग';
+
+  @override
+  String get homeQaRecordPayment => 'भुगतान दर्ज करें';
+
+  @override
+  String get homeQaAddItem => 'सामान जोड़ें';
+
+  @override
+  String get homeQaAddExpense => 'खर्चा जोड़ें';
+
+  @override
+  String get homeQaDayBook => 'दिन का हिसाब';
+
+  @override
+  String get homeQaBarcodeLabels => 'बारकोड लेबल';
+
+  @override
+  String get homeLatestBills => 'हाल के बिल';
+
+  @override
+  String get homeNoBillsYet => 'अभी कोई बिल नहीं। आपके नए बिल यहाँ दिखेंगे।';
+
+  @override
+  String get homeWalkInCustomer => 'सामान्य ग्राहक';
+
+  @override
+  String get homeAssistSayABill => 'बोलकर बिल बनाएं';
+
+  @override
+  String get homeAssistAsk => 'पूछें';
+
+  @override
+  String get homeAssistExample1 => '“दो किलो चीनी, एक अमूल मक्खन”';
+
+  @override
+  String get homeAssistExample2 => '“रमेश के लिए 3 मैगी और 2 पारले-जी”';
+
+  @override
+  String get homeAssistExample3 => '“इस हफ़्ते कितना बेचा?”';
+
+  @override
+  String get homeAssistLabel =>
+      'Storely असिस्ट। बोलकर या लिखकर बिल बनाएं। प्रीव्यू';
+
+  @override
+  String get homeAssistComingSoon => 'बोलकर बिल बनाना जल्द आ रहा है।';
+
+  @override
+  String get homeStorelyAi => 'Storely AI';
+
+  @override
+  String get homeBillByVoice => 'बोलकर बिल';
+
+  @override
+  String get homePreview => 'प्रीव्यू';
+
+  @override
+  String get homeAiBannerLabel => 'Storely AI: बोलकर बिल। प्रीव्यू';
+
+  @override
+  String get homeHideBanner => 'छिपाएं';
+
+  @override
+  String get homeAiBannerHidden => 'बैनर छिपा दिया।';
 
   @override
   String get homeCustomersOwe => 'ग्राहकों का बकाया';
