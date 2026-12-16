@@ -1,6 +1,6 @@
 # Storely Android design audit
 
-16 December 2026 · Current state and findings · Awaiting design references
+16 December 2026 · Current state and findings · [Android design profile 01](android-design-profile.md)
 
 **Start with the last sale.** A shopkeeper has just taken ₹3,000 by UPI. Home confirms the money arrived. A customer asks for another copy of the bill. Today the shopkeeper has to spot “All bills” inside the sales card, open it and select the invoice. The only list on Home dedicated to bills is empty because this sale is paid. A recent bill row would put the receipt one tap away.
 

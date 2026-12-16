@@ -64,13 +64,13 @@ Reference docs, kept on purpose:
 
 ## 3. Security
 
-Built 16 Dec 2026 on the `security-hardening` branches (all three repos): F3
+Built 16 Dec 2026 (storelyapi and storelyweb `dev`, this branch): F3
 (our own client-IP rule plus service-wide limits), F4, F7, F8, F9, F10, F11,
 F12, F13, F14 (caps and budget), F17 (repo part), F18, F19, F24, F25, F26.
 Full detail is in `docs/security-hardening-plan.md` and storelyapi
 `docs/THREAT_MODEL.md` (T33–T45).
 
-- **Before deploying the branches:**
+- **Before deploying to main:**
   - Render: set `STORELY_GOOGLE_ANDROID_CLIENT_IDS` (the API refuses to start
     without it while Google sign-in is on) and `STORELY_HEALTH_TOKEN`.
   - storely-prod: apply the new baseline parts of `01_auth.sql` (the
