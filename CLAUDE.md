@@ -7,13 +7,12 @@ products and create bills. Local SQLite (`lib/db`) + optional cloud sync
 The UI design system lives in `lib/theme/` (colors, spacing, radius, typography,
 shared widgets). Consume those tokens and shared widgets — do not hand-roll
 `Container` decorations, magic spacing/radius numbers, or one-off card styles.
-The UI follows [docs/ui-redesign-plan.md](docs/ui-redesign-plan.md) (Apple HIG
-practices, yellow [logo](docs/android-logo.md) colours). Use the semantic
-`AppColors.…Of(context)` helpers so light and dark both work. Logo gold
-(`accent`) is the only fill accent and always carries dark text; terracotta
-(`tint`) is for icons, links and lines only, never a fill. Light backgrounds are
-white. Text uses `AppText` (Apple scale, body 17, weights 400–700); screens must
-fit at 200 % text (`test/large_text_test.dart`) and keep 48 dp touch targets.
+See the [current UI audit](UI/README.md) for observations and proposals.
+The design template is pending reference review. Use the semantic
+`AppColors.…Of(context)` helpers for light and dark mode and `AppText` for
+typography. See the [logo guide](docs/android-logo.md) for icon assets.
+Screens must fit at 200% text (`test/large_text_test.dart`) and keep 48 dp
+touch targets.
 Do not change the bottom navigation (`AppShell` / `_BottomNavBar` in
 `lib/main.dart`) or app flows/navigation without being asked.
 

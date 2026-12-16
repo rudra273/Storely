@@ -21,7 +21,7 @@ import 'package:storely/services/home_section_prefs.dart';
 import 'package:storely/theme/app_theme.dart';
 
 /// The main tabs at 200 % system text on a 390 dp phone, in light and dark:
-/// nothing may overflow (docs/ui-redesign-plan.md section 9).
+/// nothing may overflow (see UI/visual-accessibility.md).
 void main() {
   final db = DatabaseHelper.instance;
 

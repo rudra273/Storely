@@ -27,7 +27,7 @@ Reference docs, kept on purpose:
 
 | Doc | What it is |
 |---|---|
-| `docs/ui-redesign-plan.md` | Design rules the app follows |
+| [UI/README.md](UI/README.md) | Android screen reviews, defects and design research |
 | `docs/android-logo.md` | Brand colours |
 | `docs/google-sign-in-setup.md` | Google sign-in setup |
 | `docs/DATA_MODEL_PARITY.md` | Phone ↔ cloud data mapping |
