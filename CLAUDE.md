@@ -136,11 +136,12 @@ do not introduce a state-management package or rearchitect unless I ask.
   PostgreSQL, the existing additive pattern for SQLite), and never drop populated
   tables/columns without a data-preserving migration plan.
 - Before release work, verify on a real/older Android device, bump the version
-  appropriately, and keep the build reproducible (`flutter build apk --release`).
+  appropriately, and keep the build reproducible (`scripts/build-release.sh`: upload key,
+  https API, obfuscated; see docs/release.md).
 
 ### Useful commands
 ```
 flutter analyze
 flutter run                 # debug on device/emulator
-flutter build apk --release
+scripts/build-release.sh    # release: obfuscated, symbols in symbols/ (git-ignored)
 ```

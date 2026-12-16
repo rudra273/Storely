@@ -16,7 +16,9 @@ URL/key setup is exposed to users. Legacy cloud preferences are retired without
 clearing SQLite; API onboarding is explicit. The cloud schema lives in
 storelyapi (`migrations/sql/`).
 
-Checks: `flutter analyze`, `flutter test`, `flutter build apk --release`.
+Checks: `flutter analyze`, `flutter test`. Release builds: `scripts/build-release.sh`
+(upload key, https API address, obfuscated with private symbols; see
+[release build](docs/release.md)).
 
 Premium sync covers 17 tables, including held/draft carts and nine portable
 preferences. A clean restore rebuilds local IDs from UUIDs. Other-device carts
