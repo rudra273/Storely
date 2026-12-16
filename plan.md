@@ -1,6 +1,6 @@
 # Storely: what is left to build
 
-Updated 15 Dec 2026. This file lists only work that is **not built yet**, across
+Updated 16 Dec 2026. This file lists only work that is **not built yet**, across
 the three projects:
 
 - Mobile app: `Storely` (Flutter)
@@ -49,8 +49,8 @@ Reference docs, kept on purpose:
   returns 409 `already_premium`, so fix the script. The e2e scripts were not
   run after the multi-business change.
 - **Invites are accepted without asking.** `GET /v1/me` and sign-in join
-  pending invites silently. Let the person accept or decline, and fix this
-  together with security finding F9.
+  pending invites silently. Let the person accept or decline. (Google sign-in
+  for an unproven email no longer joins them since F9.)
 - **Phone check of multi-business:**
   1. The My business row.
   2. Add a business while free (shows the upgrade sheet).
@@ -62,35 +62,35 @@ Reference docs, kept on purpose:
 - **Phone-number sign-in (OTP)** as another identity. The table
   `app.user_identities` already allows it; there is no API or screen yet.
 
-## 3. Security (deferred by the owner, 12 Dec 2026)
+## 3. Security
 
-All findings are open. Full detail, attacks and fixes are in
-`docs/security-hardening-plan.md` (F1–F26, Phases 0–4, decisions D1–D5).
+Built 16 Dec 2026 on the `security-hardening` branches (all three repos): F3
+(our own client-IP rule plus service-wide limits), F4, F7, F8, F9, F10, F11,
+F12, F13, F14 (caps and budget), F17 (repo part), F18, F19, F24, F25, F26.
+Full detail is in `docs/security-hardening-plan.md` and storelyapi
+`docs/THREAT_MODEL.md` (T33–T45).
 
-- **Phase 0, most urgent:**
-  - F1: the production owner URL is in `storelyapi/.env.migration`. Delete it
-    when the owner says so.
-  - F2: production keys are on the laptop.
-  - F3: `STORELY_TRUSTED_PROXIES="*"` lets anyone fake their IP.
-  - F4: argon2 login memory DoS on the free Render instance.
-  - F7: two-factor guessing across challenges. This now matters for developer
-    accounts only.
-- **Auth:**
-  - F8: reset and verify codes can be brute-forced; also add a daily cap.
-  - F9: Google auto-links non-Gmail emails. Trust the email only for
-    `@gmail.com` or tokens with `hd`.
-  - F12: junk Google tokens force a key fetch.
-  - F14: email flows can be abused.
-- **Server:**
-  - F5: no edge layer, and the rate limiter lives in the DB.
-  - F6: production runs on free tiers.
-  - F10: large request bodies are accepted.
-  - F11: the public readiness check runs DB queries.
-  - F13: no DB timeouts.
-- **Android:**
-  - F15: restore trusts the backup file.
-  - F16: backups are unencrypted zips.
-- **CI:** F17, supply chain. F18–F26 are in the doc.
+- **Before deploying the branches:**
+  - Render: set `STORELY_GOOGLE_ANDROID_CLIENT_IDS` (the API refuses to start
+    without it while Google sign-in is on) and `STORELY_HEALTH_TOKEN`.
+  - storely-prod: apply the new baseline parts of `01_auth.sql` (the
+    `app.google_nonces` table and the `storely_app` timeouts).
+  - `migrate-production` is now started by hand on `main`.
+  - Phones on older builds send no Google nonce. Set
+    `STORELY_GOOGLE_NONCE_REQUIRED=false` until the new app is out.
+- **Still open (outside the code or needs a decision):**
+  - F1, F2: production keys and the owner URL on the laptop (no rotation for now).
+  - F3: the header test on a throwaway Render service.
+  - F5, F6, F20: edge (Cloudflare), paid tiers, API domain (D1, D2).
+  - F14: Turnstile, a bounce suppression list, SPF/DKIM/DMARC.
+  - F17: branch protection and other GitHub settings.
+  - F15, F16, F23: phone backups, later (owner, 16 Dec 2026).
+- **Account deletion with Google** still gets a token without a nonce; add it if
+  the API starts asking for one there.
+- **Old browser e2e scripts** (`storelyweb/e2e/live.cjs`, `platform.cjs`,
+  `onboarding.cjs`, …) still use the web's old password sign-in, and Chromium
+  sends `*.localhost` to its own loopback. Rewrite them on the pattern of
+  `e2e/security.cjs` (`make e2e-security`).
 
 ## 4. Billing (Android)
 
