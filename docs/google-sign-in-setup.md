@@ -67,8 +67,8 @@ error" / configuration error on the phone.
 flutter run $(../storelyapi/scripts/mobile-dev-defines.sh)
 ```
 
-Release builds need `STORELY_API_URL` and `STORELY_GOOGLE_SERVER_CLIENT_ID` as
-`--dart-define` flags. A build without them shows "Sign-in is not set up in this
+Release builds need `STORELY_API_URL` and `STORELY_GOOGLE_SERVER_CLIENT_ID`;
+build them with `scripts/build-release.sh` ([release build](release.md)). A build without them shows "Sign-in is not set up in this
 build of the app." on the login screen and cannot be used.
 
 ## How accounts are matched

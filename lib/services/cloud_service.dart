@@ -32,6 +32,7 @@ import 'sync/sync_backend.dart';
 export 'cloud/cloud_backend.dart'
     show
         CloudEmailNotVerified,
+        CloudGoogleLinkRequired,
         CloudMfaRequired,
         CloudUser,
         AccountPlan,
@@ -586,15 +587,28 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
 
   /// Shows Google's account picker and signs in to Storely with that account.
   ///
-  /// Turns on the Storely API first if this phone never used it. Throws
-  /// [GoogleAuthCancelled] if the person backs out, and [CloudMfaRequired] when
-  /// the account has two-factor on (finish with [completeMfa]).
-  Future<void> signInWithGoogle({bool syncAfterAuth = true}) async {
+  /// Turns on the Storely API first if this phone never used it. Each attempt
+  /// uses a fresh single-use nonce from the server. Throws
+  /// [GoogleAuthCancelled] if the person backs out, [CloudMfaRequired] when
+  /// the account has two-factor on (finish with [completeMfa]), and
+  /// [CloudGoogleLinkRequired] when the email already has an account: send a
+  /// code with [sendGoogleLinkCode], then call this again with [emailCode].
+  Future<void> signInWithGoogle({
+    bool syncAfterAuth = true,
+    String? emailCode,
+  }) async {
     if (!state.value.isConfigured) await useStorelyCloud();
-    final idToken = await GoogleAuth.idToken();
-    final user = await _requireBackend().signInWithGoogle(idToken);
+    final user = await _requireBackend().signInWithGoogle(
+      (nonce) => GoogleAuth.idToken(nonce: nonce),
+      emailCode: emailCode,
+    );
     await _signedIn(user, 'Signed in', syncAfterAuth);
   }
+
+  /// Emails the code that links Google to an existing account (see
+  /// [CloudGoogleLinkRequired]).
+  Future<void> sendGoogleLinkCode(String email) =>
+      _requireBackend().sendSignInCode(email);
 
   /// Second step of signing in, after [CloudMfaRequired].
   @override

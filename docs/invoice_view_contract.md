@@ -20,7 +20,7 @@ cp docs/invoice_view_vectors.json ../storelyapi/tests/fixtures/invoice_view_vect
 ```
 
 Without the variable the test fails when the Android view no longer matches the
-committed file (same pattern as `test/sync_data_contract_test.dart`).
+committed file (same pattern as `test/sync/sync_data_contract_test.dart`).
 
 ## Input
 

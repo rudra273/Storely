@@ -61,14 +61,31 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (hasReleaseSigning) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            // Never fall back to the debug key: without android/key.properties
+            // a release build stops (see the check below) instead of producing
+            // an APK anyone with the public debug key could re-sign.
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
             }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+}
+
+// A release build (apk or app bundle) needs the upload key. Checked when the
+// release variant actually builds, so debug builds and IDE syncs still work
+// without key.properties.
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    val signingReady = hasReleaseSigning
+    doFirst {
+        if (!signingReady) {
+            throw GradleException(
+                "Release builds must be signed with the upload key. Create " +
+                    "android/key.properties (storeFile, storePassword, keyAlias, " +
+                    "keyPassword); see docs/release.md.",
+            )
         }
     }
 }

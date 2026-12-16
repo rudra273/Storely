@@ -1,0 +1,230 @@
+<div id="storely-sun" class="viz-dotted-background">
+<style>
+#storely-sun{padding:14px 0;display:flex;justify-content:center}
+#storely-sun .phone{color-scheme:light;--paper:#fff;--ink:#142139;--hint:#56657c;--bg:#f3f6fb;--line:#e6ebf3;--blue:#2455d6;--soft:#fff1bf;--mint:#116747;--leaf:#e1f6eb;--amber:#99410b;--peach:#fff0dd;--violet:#543db3;--lilac:#efecff;--r:16px;--gold:#ffca48;position:relative;isolation:isolate;width:min(100%,396px);height:824px;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 Roboto,system-ui,sans-serif;letter-spacing:-.16px;font-variant-numeric:tabular-nums;border-radius:30px;box-shadow:0 0 0 1px var(--line),0 14px 44px #14213917;display:flex;flex-direction:column;container-type:inline-size}
+#storely-sun .phone *{box-sizing:border-box}
+#storely-sun button,#storely-sun input{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;margin:0;min-width:0}
+#storely-sun button{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;transition:background .15s,transform .15s}
+#storely-sun button:active{transform:scale(.97)}
+#storely-sun button:disabled{opacity:.45}
+#storely-sun svg{display:block;flex:none}
+#storely-sun .ico{width:21px!important;height:21px!important;max-width:none!important;max-height:none!important;stroke-width:1.85}
+#storely-sun .row{display:flex;align-items:center;gap:10px}
+#storely-sun .wide{flex:1;min-width:0}
+#storely-sun .status{height:32px;padding:6px 23px 0;background:var(--paper);font-size:13px;font-weight:650;justify-content:space-between}
+#storely-sun .top{background:var(--paper);padding:0 9px 0 16px;height:60px;gap:0}
+#storely-sun .top .title{font-size:20px;font-weight:720;letter-spacing:-.6px}
+#storely-sun .icon{width:46px;height:48px;position:relative}
+#storely-sun .dot:after{content:"";position:absolute;border:2px solid var(--paper);background:#f46352;right:10px;top:10px;width:7px;height:7px;border-radius:50%}
+#storely-sun .main{overflow-y:auto;flex:1;padding:12px 15px 18px;scrollbar-width:none;overscroll-behavior:contain}
+#storely-sun .block{background:var(--paper);border-radius:var(--r);box-shadow:0 1px 3px #1124480a,0 0 0 1px #8194aa12}
+#storely-sun .hero{padding:15px 16px 13px}
+#storely-sun .money{font-size:27px;font-weight:740;letter-spacing:-1px;margin-top:1px}
+#storely-sun .muted{color:var(--hint);font-size:12px;font-weight:500}
+#storely-sun .pill{font-size:12px;border:1px solid var(--line);padding:8px 11px;border-radius:22px;background:var(--paper);white-space:nowrap}
+#storely-sun .pill .ico,#storely-sun .mini .ico{width:15px!important;height:15px!important}
+#storely-sun .split{border-top:1px solid var(--line);margin-top:12px;padding-top:11px;display:flex}
+#storely-sun .split>button{flex:1;align-items:start;flex-direction:column;gap:3px;font-size:16px}
+#storely-sun .split>button+button{border-left:1px solid var(--line);padding-left:13px}
+#storely-sun .mini{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:550;color:var(--hint)}
+#storely-sun .actions{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0 16px;gap:3px}
+#storely-sun .actions button{flex-direction:column;font-size:12px;gap:6px}
+#storely-sun .tile{border-radius:15px;width:46px;height:45px;display:grid;place-items:center}
+#storely-sun .tile .ico{width:24px!important;height:24px!important}
+#storely-sun .ai{position:relative;border-radius:var(--r);background:linear-gradient(108deg,var(--lilac),#e7ebff);overflow:hidden;padding:13px 14px;color:var(--violet);width:100%}
+#storely-sun .ai strong{font-size:16px;letter-spacing:-.45px;color:var(--ink);display:block;margin:4px 0}
+#storely-sun .ai .art{position:absolute;right:10px;bottom:0;width:32%;height:100%;pointer-events:none}
+#storely-sun .ai .close{position:absolute;top:0;right:0;width:36px;height:36px}
+#storely-sun .ai .close .ico{width:16px!important}
+#storely-sun .ai .txt{align-items:start;flex-direction:column;gap:0;min-height:74px;text-align:left;width:72%}
+#storely-sun .section{margin:13px 0 7px;height:32px;justify-content:space-between;font-weight:720;font-size:17px;letter-spacing:-.5px}
+#storely-sun .link{font-size:13px;color:var(--blue);min-height:40px}
+#storely-sun .entry{display:flex;align-items:center;justify-content:flex-start;text-align:left;width:100%;gap:11px;padding:11px 13px;min-height:65px;font-weight:620}
+#storely-sun .entry+.entry{border-top:1px solid var(--line)}
+#storely-sun .entry .muted{margin-top:3px;display:block}
+#storely-sun .badge{font-size:11px;padding:2px 7px;border-radius:7px;display:inline-block;background:var(--leaf);color:var(--mint);font-weight:600}
+#storely-sun .due{color:var(--amber);background:var(--peach)}
+#storely-sun .avatar{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:650;flex:none}
+#storely-sun .nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--paper);border-top:1px solid var(--line);padding:5px 4px 3px;align-items:end;height:70px}
+#storely-sun .nav button{flex-direction:column;gap:3px;font-size:11.5px;color:var(--hint);font-weight:550;height:59px}
+#storely-sun .nav .selected{color:var(--ink);font-weight:700}
+#storely-sun .nav span{display:grid;place-items:center;width:50px;height:31px;border-radius:20px;transition:background .15s}
+#storely-sun .selected span,#storely-sun .active{background:var(--soft);color:var(--ink);border-color:transparent}
+#storely-sun .nav .plus{background:var(--gold);color:#142139;border-radius:17px;width:51px;height:45px;margin-top:-14px;box-shadow:0 4px 10px #df960a30}
+#storely-sun .plus .ico{stroke-width:2.4}
+#storely-sun .gesture{background:var(--paper);display:grid;place-items:center;height:17px}
+#storely-sun .gesture:after{content:"";height:4px;width:101px;background:var(--ink);border-radius:3px}
+#storely-sun .field{display:flex;align-items:center;background:var(--paper);padding-left:14px;gap:10px;border-radius:14px;min-height:50px;border:1px solid var(--line)}
+#storely-sun .field input{flex:1;width:100%;font-size:15px}
+#storely-sun input::placeholder{color:var(--hint)}
+#storely-sun .primary{background:var(--gold);color:var(--ink);min-height:48px;border-radius:15px;padding:0 16px;width:100%;font-size:15px}
+#storely-sun .footer{padding:11px 15px;background:var(--paper);border-top:1px solid var(--line)}
+#storely-sun .step{flex:none;border-radius:16px;background:var(--soft);color:var(--ink);gap:1px;display:flex;align-items:center}
+#storely-sun .step button{width:44px;height:46px;flex:none}
+#storely-sun .step .ico{width:16px!important}
+#storely-sun .cover{position:absolute;inset:0;background:#08122563;display:flex;align-items:end;z-index:5}
+#storely-sun .sheet{background:var(--paper);border-radius:26px 26px 0 0;width:100%;padding:8px 18px 25px;max-height:85%;overflow:auto;animation:st-up .22s ease-out}
+#storely-sun .sheet:before{content:"";display:block;margin:0 auto 8px;height:4px;width:42px;border-radius:4px;background:var(--line)}
+#storely-sun .sheet .entry{padding-inline:3px}
+#storely-sun .sheet p{font-size:14px;color:var(--hint);margin:10px 0 18px}
+#storely-sun .sheet .primary{margin-top:14px}
+@keyframes st-up{from{transform:translateY(30px);opacity:.3}}
+@container(max-width:350px){#storely-sun .main{padding-inline:10px}#storely-sun .entry{padding-inline:9px;gap:7px;font-size:13px}#storely-sun .ai strong{font-size:14px}#storely-sun .top .title{font-size:18px}#storely-sun .split>button+button{padding-left:8px}#storely-sun .hero{padding-inline:11px}#storely-sun .mini{font-size:11px}#storely-sun .pill{padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){#storely-sun .phone *{transition:none;animation:none}}
+#storely-sun .group .entry{min-height:53px;padding:9px 14px}
+#storely-sun .group .entry>.ico{color:var(--ink)}
+#storely-sun .group .entry>.ico:last-child{color:var(--hint);width:16px!important}
+#storely-sun .filterbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#storely-sun .filterbar button{flex:1;padding:10px 6px}
+#storely-sun .caption{padding:17px;color:var(--hint);text-align:center}
+#storely-sun .top,#storely-sun .status,#storely-sun .bottom,#storely-sun .gesture{flex-shrink:0}
+#storely-sun .balances{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+#storely-sun .balances button{padding:10px 12px;justify-content:space-between;text-align:left;border-radius:12px;background:#e8f8ef;color:#167248;border:1px solid #0000000b}
+#storely-sun .balances button+button{background:#fff0ee;color:#ae3932}
+#storely-sun .balances strong{display:block;font-size:18px;color:var(--ink)}
+#storely-sun .balances .mini{color:inherit;font-weight:650;margin-top:3px}
+#storely-sun .compact{padding:10px 14px;background:linear-gradient(108deg,#e2efff,#eeebff);margin-bottom:10px}
+#storely-sun .compact .txt{min-height:63px}
+#storely-sun .compact strong{margin:2px 0;font-size:15px}
+#storely-sun .collection .entry{background:white;border-radius:var(--r);margin-bottom:9px;box-shadow:0 1px 4px #1421390f;border:1px solid #eaecf4;min-height:75px}
+#storely-sun .collection .avatar{border-radius:10px}
+#storely-sun .smallbar{display:flex;gap:7px;margin:11px 0}
+#storely-sun .smallbar button{flex:1;padding:9px 3px}
+#storely-sun .tools{display:flex;gap:9px;background:linear-gradient(transparent,#f3f6fb 38%);padding:9px 15px 13px}
+#storely-sun .tools button{border-radius:15px;font-size:14px;padding:0 8px;box-shadow:0 1px 3px #1b154710}
+#storely-sun .tools button+button{background:white;color:var(--ink);border:1px solid var(--line);width:75%}
+#storely-sun .tools .ico{width:17px!important}
+#storely-sun .nav .plus{border-radius:50%;width:48px;height:48px}
+#storely-sun .duecard{background:linear-gradient(110deg,#fff1bf,#fff9e8);color:#904718}
+@container(max-width:350px){#storely-sun .summary b{font-size:15px}#storely-sun .summary .pill{font-size:11px}#storely-sun .smallbar button{font-size:11px}#storely-sun .compact strong{font-size:14px}}
+#storely-sun .nav .selected span{background:#ffebaa}
+#storely-sun .nav .selected .ico{stroke-width:2.3}
+#storely-sun .nav .plus .ico{width:25px!important;height:25px!important}
+#storely-sun .hero .pill{background:#fff7dc;border-color:#ffe59a}
+#storely-sun .tools{background:var(--bg)}
+#storely-sun .tools button:first-child{background:var(--gold)}
+#storely-sun .filterbar .active,#storely-sun .smallbar .active{background:#ffedac;color:var(--ink)}
+#storely-sun .collection .entry{box-shadow:0 1px 3px #14213908}
+#storely-sun .top .pill{background:var(--lilac);color:var(--violet);border:0}
+</style>
+<div class="phone" aria-label="Storely Android">
+<div class="status row">9:41<svg width="64" height="15" viewBox="0 0 64 15" fill="currentColor"><path d="M2 13 15 1v12zM20 5q9-8 18 0l-9 9Z"/><rect x="44" y="2" width="17" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="46" y="4" width="12" height="7" rx="1"/><path d="M62 5h2v5h-2z"/></svg></div>
+<div class="top row"></div><div class="main"></div><div class="bottom"></div><div class="gesture"></div><div class="modal"></div>
+</div>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('storely-sun'), $=s=>root.querySelector(s), phone=$('.phone'),main=$('.main'),modal=$('.modal')
+const i=name=>'<i class="ico" data-lucide="'+name+'" aria-hidden="true"></i>'
+const btn=(action,body,cls='',label='')=>'<button type="button" class="cursor-interaction '+cls+'" data-go="'+action+'" '+(label?'aria-label="'+label+'"':'')+'>'+body+'</button>'
+const icon=(a,n,l)=>btn(a,i(n),'icon',l)
+const shop='<svg width="39" height="39" viewBox="0 0 40 40"><rect width="40" height="40" fill="#ffca48" rx="13"/><path fill="#fff9e6" d="M9 17h22v14H9z"/><path fill="#23345c" d="M13 22h6v9h-6zm9 0h6v5h-6zM10 9h20l4 7v1a3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0 3.5 3.5 0 0 1-7 0v-1z"/><path fill="#fff" d="M15 9h5v8a3.5 3.5 0 0 1-7 0zm10 0h5l4 7v1a3.5 3.5 0 0 1-7 0z"/></svg>'
+const art='<svg class="art" viewBox="0 0 120 104"><defs><linearGradient id="st-purple" x2=".9" y2=".9"><stop stop-color="#a197ff"/><stop offset="1" stop-color="#4936be"/></linearGradient></defs><circle cx="64" cy="67" r="45" fill="#a6a0fc" opacity=".25"/><ellipse cx="59" cy="91" rx="36" ry="5" fill="#6556bf" opacity=".16"/><g transform="rotate(12 63 54)"><rect x="38" y="22" width="53" height="68" rx="8" fill="url(#st-purple)"/><rect x="43" y="26" width="43" height="58" rx="4" fill="#c5bdff"/></g><g transform="rotate(-10 55 52)"><path d="M30 24q0-6 6-6h37q6 0 6 6v57l-6-4-6 4-6-4-6 4-6-4-6 4-6-4-7 4Z" fill="white"/><path d="M39 47h29M39 54h19M39 66h28" stroke="#b1b8ee" stroke-width="3" stroke-linecap="round"/><path d="M39 30h11m-11 4h11m-11-4c10 0 10 8 0 8l7 5" stroke="#7155cd" stroke-width="2" fill="none"/></g><path fill="#ffbd28" d="M78 48Q81 66 98 68 81 71 78 88 75 71 58 68 75 66 78 48"/><path fill="#7650f5" d="M21 22Q23 33 34 35 23 37 21 48 19 37 8 35 19 33 21 22M82 6q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9"/></svg>'
+
+const products=[['Basmati rice','1 kg',120,32,'wheat'],['Masala chai','250 g',145,3,'cup-soda'],['Sunflower oil','1 L',160,18,'droplet'],['Whole milk','500 ml',32,4,'milk'],['Brown bread','400 g',50,10,'sandwich']]
+const sales=[['Neha Sharma','NS','4:32 pm',850,'UPI'],['Walk-in sale','','3:18 pm',320,'Cash'],['Amit Patel','AP','2:06 pm',1250,'Due'],['Riya Das','RD','12:15 pm',720,'UPI']]
+const tones=[['#e5efff','#2655b8'],['#ffeed6','#a55611'],['#e7e4ff','#6251bd'],['#dcf6ee','#148062']]
+const tile=(k,n,c='tile')=>'<span class="'+c+'" style="background:'+tones[k%4][0]+';color:'+tones[k%4][1]+'">'+n+'</span>'
+const money=n=>'₹'+n.toLocaleString('en-IN')
+const prefs={radius:12,gold:'#ffca48',showAI:true}
+let page='home',filter=0,period=0,hidden={},cart=[2,1,0,0,0],customer='Walk-in customer',query=''
+const draw=()=>{globalThis.lucide?.createIcons({attrs:{width:21,height:21}})}
+const nav=()=>'<div class="nav">'+[['home','house','Home'],['items','package','Items'],['bill','plus','New bill'],['parties','users','Parties'],['more','menu','More']].map(([a,n,t])=>btn(a,'<span class="'+(a==='bill'?'plus':'')+'">'+i(n)+'</span>'+t,(page==='bills'?'home':page)===a?'selected':'')).join('')+'</div>'
+const banner=()=>!prefs.showAI||hidden[page]?'':'<div class="ai">'+btn('ai','<span class="mini" style="color:inherit;font-weight:700">'+i('sparkles')+' Storely AI</span><strong>'+(page==='home'?'Bill by voice':'Add items from a photo')+'</strong><span class="mini" style="color:inherit">Preview '+i('arrow-right')+'</span>','txt')+art+btn('hide',i('x'),'close','Dismiss AI preview')+'</div>'
+const saleRow=([name,letters,time,amt,method],k)=>btn('sale'+k,tile(k,letters||i('shopping-bag'),'avatar')+'<span class="wide">'+name+'<span class="muted">#'+(1048-k)+' · '+time+'</span></span><span style="text-align:right">'+money(amt)+'<br><span class="badge '+(method==='Due'?'due':'')+'">'+(method==='Due'?'Unpaid':'Paid')+'</span></span>','entry')
+const latest=(n=3)=>sales.slice(0,n).map(saleRow).join('')
+const extra=[470,680,950,540,180,1360,430,210,790,630,1120,560,840]
+extra.push(9340-extra.reduce((a,b)=>a+b,0))
+extra.forEach((amt,j)=>{const t=13*60+52-j*25;sales.push([['Walk-in sale','Meera Rao','Dev Singh','Walk-in sale'][j%4],['','MR','DS',''][j%4],(Math.floor(t/60)%12||12)+':'+String(t%60).padStart(2,'0')+(t>=720?' pm':' am'),amt,j%2?'UPI':'Cash'])})
+let billFilter=0, billQuery='',moreQuery='',previous='home'
+const searchBox=(placeholder,value)=>'<div class="field">'+i('search')+'<input type="search" placeholder="'+placeholder+'" aria-label="'+placeholder+'" value="'+value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')+'"></div>'
+function billRows(){
+let ids=sales.map((_,k)=>k).filter(k=>{const [name,,time,amt,m]=sales[k];return [true,m!=='Due',m==='Due',false][billFilter]&&(name+' #'+(1048-k)+' '+amt).toLowerCase().includes(billQuery.toLowerCase().trim())})
+return '<div class="row section">Today<span class="muted">'+ids.length+' '+(ids.length===1?'bill':'bills')+' · '+money(ids.reduce((v,k)=>v+sales[k][3],0))+'</span></div><div class="block">'+(ids.map(k=>saleRow(sales[k],k)).join('')||'<div class="caption">'+(billFilter===3?'No cancelled bills today':'No matching bills')+'</div>')+'</div>'}
+function bills(){return searchBox('Search by name, bill no. or amount',billQuery)+'<div class="filterbar">'+['Active','Paid','Unpaid','Cancelled'].map((label,k)=>btn('filter'+k,label,'pill '+(k===billFilter?'active':''))).join('')+'</div><div class="billrows">'+billRows()+'</div>'}
+const groups=[['My business',[['reports','Reports','chart-column'],['expense','Expenses','wallet']]],['Settings',[['invoice','Bill settings','file-text'],['tax','Tax & pricing','percent'],['printer','Receipt printer','printer'],['sync','Backup & sync','cloud-check'],['restore','Show AI banners','sparkles']]],['Support',[['help','Help & support','circle-help']]]]
+function menuRows(){return groups.map(([title,rows])=>{const matches=rows.filter(r=>(title+' '+r[1]).toLowerCase().includes(moreQuery.trim().toLowerCase()));return matches.length?'<div class="section row">'+title+'</div><div class="group block">'+matches.map(([a,t,n])=>btn(a,i(n)+'<span class="wide">'+t+'</span>'+i('chevron-right'),'entry')).join('')+'</div>':''}).join('')||'<div class="caption">No matching tools</div>'}
+function more(){return btn('store',shop+'<span class="wide">Corner Mart<span class="muted">Owner · Business profile</span></span>'+i('chevron-right'),'block entry')+'<div style="height:12px"></div>'+searchBox('Search tools and settings',moreQuery)+'<div class="menulist">'+menuRows()+'</div>'}
+
+const choice=(name,n,a)=>btn(a,i(n)+name,'pill')
+function home(){
+const [label,total,received]=[['Today',12480,11230],['7 days',82640,78900],['This month',186400,181240]][period]
+return '<div class="block hero"><div class="row"><div class="wide"><span class="muted" style="font-size:14px">Total sales</span><div class="money">'+money(total)+'</div></div>'+btn('period',label+i('chevron-down'),'pill')+'</div><div class="mini" style="color:var(--mint)">'+i('circle-check')+money(received)+' collected</div><div class="split">'+[['collect','arrow-down-left','To collect','₹5,160'],['low','package-open','Low stock','2 items'],[period===0?'bills':'reports','chart-no-axes-column','Bills',['18','104','236'][period]]].map(([a,n,l,v])=>btn(a,'<span class="mini">'+i(n)+l+'</span>'+v)).join('')+'</div></div><div class="actions">'+[['add','package-plus','Add item'],['expense','wallet','Expense'],['parties','users','Parties'],['reports','chart-column','Reports']].map(([a,n,t],k)=>btn(a,tile(k,i(n))+t)).join('')+'</div>'+banner()+'<div class="section row">Latest bills'+btn('bills','View all '+i('arrow-up-right'),'link')+'</div><div class="block">'+latest()+'</div>'}
+const field=()=>'<label class="field">'+i('search')+'<input type="search" aria-label="Search items" placeholder="Search items">'+icon('scan','scan-barcode','Scan barcode')+'</label>'
+function list(pick=false){return products.map((p,k)=>[p,k]).sort((a,b)=>sorted?a[0][0].localeCompare(b[0][0]):a[1]-b[1]).map(([[name,unit,price,stock,n],k])=>((filter&&stock>5&&!pick)||!name.toLowerCase().includes(query.toLowerCase()))?'':btn((pick?'pick':'product')+k,tile(k,i(n))+'<span class="wide">'+name+'<span class="muted">'+money(price)+' · '+unit+'</span></span>'+(pick?i('plus'):'<span class="'+(stock<=5?'badge due':'muted')+'">'+stock+(stock<=5?' left':' in stock')+'</span>'),'entry')).join('')||'<div style="padding:20px">No matching items</div>'}
+function items(){return field()+'<div class="smallbar">'+btn('all','All items','pill '+(!filter?'active':''))+btn('low','Low stock · 2','pill '+(filter?'active':''))+btn('sortitems','Sort '+i('arrow-down-up'),'pill '+(sorted?'active':''))+'</div>'+banner()+'<div class="inventory collection" style="margin-top:12px">'+list()+'</div>'}
+let partyFilter=0,partyQuery='',sorted=false
+const contacts=[['Amit Patel','AP','Customer',1250],['Kumar Wholesale','KW','Supplier',2840],['Neha Sharma','NS','Customer',0],['Riya Das','RD','Customer',3910],['Anand Foods','AF','Supplier',0]]
+const balances=()=>'<div class="balances">'+[['collect','arrow-down-left','To collect','₹5,160'],['pay','arrow-up-right','To pay','₹2,840']].map(([a,n,t,m])=>btn(a,'<span><strong>'+m+'</strong><span class="mini">'+t+i(n)+'</span></span>'+i('chevron-right'))).join('')+'</div>'
+function partyRows(){
+return contacts.map(([name,letters,type,due],k)=>{
+const customer=type==='Customer'
+if(!name.toLowerCase().includes(partyQuery.trim().toLowerCase())||![true,customer,!customer,customer&&due,!customer&&due][partyFilter])return ''
+return btn('ledger'+k,tile(k,letters,'avatar')+'<span class="wide">'+name+'<span class="muted">'+type+'</span></span><span style="text-align:right">'+money(due)+'<span class="muted" style="color:'+(due?(customer?'#167248':'#ae3932'):'inherit')+'">'+(due?(customer?'To collect':'To pay'):'Settled')+'</span></span>'+i('chevron-right'),'entry')}).join('')||'<div class="caption">No matching parties</div>'}
+const ledgerArt='<svg class="art" viewBox="0 0 110 90"><g transform="rotate(-11 58 44)"><rect x="27" y="12" width="55" height="67" rx="7" fill="#d6934d"/><rect x="25" y="9" width="55" height="66" rx="6" fill="white" stroke="#ffce8c"/><path d="M22 20h8m-8 12h8m-8 12h8m-8 12h8m-8 12h8" stroke="#484261" stroke-width="4" stroke-linecap="round"/><path d="M38 24h31M38 34h31M38 44h23M38 54h29M38 64h15" stroke="#cec7bd" stroke-width="3"/></g><g transform="rotate(26 78 52)"><rect x="72" y="22" width="11" height="47" fill="#ffb725"/><path d="M72 69h11l-5.5 12Z" fill="#393854"/><rect x="72" y="18" width="11" height="9" rx="3" fill="#fb7452"/></g></svg>'
+function parties(){return searchBox('Search customers and suppliers',partyQuery)+balances()+'<div class="smallbar">'+['All','Customers','Suppliers'].map((n,k)=>btn('type'+k,n,'pill '+(partyFilter===k?'active':''))).join('')+'</div>'+(partyFilter>2?btn('type0',(partyFilter===3?'To collect':'To pay')+' '+i('x'),'pill active'):'')+(!hidden.parties&&partyFilter===0?'<div class="ai compact duecard">'+btn('balances','<strong>Party statements</strong><span class="mini" style="color:inherit">View account balances '+i('arrow-right')+'</span>','txt')+ledgerArt+btn('hide',i('x'),'close','Dismiss statement shortcut')+'</div>':'')+'<div class="collection partylist" style="margin-top:10px">'+partyRows()+'</div>'}
+const total=()=>cart.reduce((v,q,k)=>v+q*products[k][2],0)
+function bill(){
+return '<div class="block">'+btn('customer',tile(0,i('user-round'),'avatar')+'<span class="wide">'+customer+'<span class="muted">Bill #1049 · Today</span></span>'+i('chevron-right'),'entry')+'</div><div style="margin:13px 0">'+field()+'</div><div class="block results"></div><div class="section row">Bill items'+btn('picklist','+ Add item','link')+'</div><div class="block">'+(cart.map((q,k)=>q?'<div class="entry">'+tile(k,i(products[k][4]),'avatar')+'<div class="wide">'+products[k][0]+'<span class="muted">'+money(products[k][2])+' · '+products[k][1]+'</span></div><div class="step">'+icon('minus'+k,'minus','Remove one '+products[k][0])+q+icon('plus'+k,'plus','Add one '+products[k][0])+'</div></div>':'').join('')||'<div style="padding:18px">Add an item to start your bill.</div>')+'</div><div class="block" style="padding:16px;margin-top:15px"><div class="row"><span class="wide muted">Subtotal</span>'+money(total())+'</div><div class="row" style="margin-top:14px;font-size:17px;font-weight:700"><span class="wide">Total</span>'+money(total())+'</div></div>'}
+function render(reset=false){
+modal.innerHTML=''
+phone.style.setProperty('--r',prefs.radius+'px')
+phone.style.setProperty('--gold',prefs.gold)
+$('.top').innerHTML=page==='parties'?'<span class="title wide">Parties</span>'+icon('balances','book-open','Balances')+icon('partysettings','settings','Party settings'):page==='bills'?icon('home','arrow-left','Back to Home')+'<span class="title wide">Bills</span>':page==='more'?'<span class="title wide">More</span>'+icon('sync','cloud-check','Sync status'):page==='home'?btn('more',shop+'<span class="title">Corner Mart</span>'+i('chevron-down'))+'<div class="wide"></div>'+icon('sync','cloud-check','Sync status')+btn('alerts',i('bell'),'icon dot','Notifications'):page==='items'?'<span class="wide title">Items</span>'+icon('ai','sparkles','AI item preview')+icon('more','ellipsis-vertical','More') :icon('back','arrow-left','Back')+'<span class="wide title">New bill</span>'+btn('ai',i('sparkles')+' AI draft','pill') 
+main.innerHTML=page==='parties'?parties():page==='bills'?bills():page==='more'?more():page==='home'?home():page==='items'?items():bill()
+$('.bottom').innerHTML=page==='bill'?'<div class="footer">'+btn('review','Review bill · '+money(total())+i('arrow-right'),'primary')+'</div>':(page==='items'?'<div class="tools">'+btn('add',i('plus')+' Add item','primary')+btn('import',i('upload')+' Import','primary')+'</div>':page==='parties'?'<div class="tools">'+btn('createparty',i('plus')+' Add party','primary')+btn('balances',i('book-open')+' Ledger','primary')+'</div>':'')+nav()
+if(reset)main.scrollTop=0
+if(page==='bill'&&!total())$('.primary').disabled=true
+draw()}
+const opt=(act,name,n='chevron-right')=>btn(act,'<span class="wide">'+name+'</span>'+i(n),'entry')
+function sheet(title,body){
+modal.innerHTML='<div class="cover"><div class="sheet" role="dialog" aria-label="'+title+'"><div class="row"><strong class="wide" style="font-size:19px">'+title+'</strong>'+icon('close','x','Close')+'</div>'+body+'</div></div>';draw()}
+const primary=(a,t)=>btn(a,t,'primary')
+const info=(t,p)=>sheet(t,'<p>'+p+'</p>'+primary('close','Done'))
+const ai=()=>{let item=page==='items';sheet('Storely AI · Preview','<div class="ai" style="margin-top:10px"><span class="mini" style="color:inherit">'+i('sparkles')+' Example only</span><strong>'+(item?'Supplier invoice photo':'“Two bags of rice and one chai”')+'</strong></div><p>'+(item?'Check the suggested item and price before adding it to inventory.':'Check the matched items before using this draft. This replaces the current demo cart.')+'</p><div class="entry">'+(item?'Oats · 500 g':'Basmati rice × 2')+'<span class="wide"></span>'+(item?'₹90':'₹240')+'</div>'+(item?'':'<div class="entry">Masala chai × 1<span class="wide"></span>₹145</div>')+primary(item?'sample':'use',item?'Preview item':'Use sample draft · ₹385'))}
+function route(a){
+query=''
+if(a==='back')a=previous
+if(['parties','pay','collect'].includes(a)){partyFilter=a==='pay'?4:a==='collect'?3:0;partyQuery='';page='parties';render(true);return}
+if(a.startsWith('type')){partyFilter=Number(a.slice(-1));render();return}
+if(a==='sortitems'){sorted=!sorted;render();return}
+if(a==='balances')return sheet('Party balances',contacts.map(([name,,,sum],k)=>opt('ledger'+k,name+' · '+money(sum))).join(''))
+if(a==='partysettings')return info('Party settings','Customer and supplier preferences · Preview only')
+if(a==='createparty')return sheet('Add party',opt('newcustomer','Customer','user-round')+opt('newsupplier','Supplier','truck'))
+if(['newcustomer','newsupplier'].includes(a))return sheet(a==='newcustomer'?'Add customer':'Add supplier','<div class="field"><input placeholder="Name" aria-label="Name"></div><p>Preview only. No contact will be saved.</p>'+primary('close','Close preview'))
+if(a.startsWith('ledger')){let [name,,kind,sum]=contacts[Number(a.slice(6))];return sheet(name,'<p>'+kind+' · '+(sum?(kind==='Customer'?'To collect':'To pay'):'Settled')+'</p><div class="money">'+money(sum)+'</div>'+primary('close','Done'))}
+if(a.startsWith('filter')){billFilter=Number(a.slice(-1));render(true);return}
+if(['bill','use','pick','person'].some(p=>(p==='bill'?a===p:a.startsWith(p)))&&page!=='bill')previous=page
+if(['home','items','bill','low','all','use','bills','more'].includes(a)){
+if(a==='bills'){billQuery='';billFilter=0}
+if(a==='more')moreQuery=''
+if(a==='use'){cart=[2,1,0,0,0];customer='Walk-in customer'}
+filter=+(a==='low');page=['low','all'].includes(a)?'items':a==='use'?'bill':a;render(true);return}
+const k=Number(a.match(/[0-9]+$/)?.[0])
+if(a==='close'){modal.innerHTML='';return}
+if(a==='hide'){hidden[page]=true;render();return}
+if(a==='ai')return ai()
+if(a==='period')return sheet('Sales period',['Today','7 days','This month'].map((n,k)=>opt('time'+k,n,k===period?'check':'calendar')).join('')+'<p>To collect and Low stock always show current values.</p>')
+if(a.startsWith('time')){period=k;render();return}
+
+if(a.startsWith('sale')){const [name,_,time,amt,method]=sales[k];return sheet('Bill #'+(1048-k),'<p>'+name+' · '+time+'</p><div class="money">'+money(amt)+'</div><p>'+(method==='Due'?'Payment due':'Paid · '+method)+'</p>'+opt('share','Share receipt','share-2')+opt('print','Print receipt','printer')+primary('close',page==='home'?'Back to Home':'Back to bills'))}
+
+if(a==='restore'){hidden={};render();return}
+if(a==='add')return sheet('Add item',opt('manual','Enter details','pencil')+opt('itemai','From invoice · AI preview','sparkles')+opt('import','Import a list','upload'))
+if(a==='itemai'){page='items';filter=0;render(true);ai();return}
+if(a==='picklist')return sheet('Add to bill',list(true))
+if(a==='customer')return sheet('Choose customer',['Walk-in customer','Neha Sharma','Amit Patel','Riya Das'].map((n,k)=>opt('person'+k,n,'user-round')).join('')+'<p>Select a customer for the demo bill.</p>')
+if(a.startsWith('person')){customer=['Walk-in customer','Neha Sharma','Amit Patel','Riya Das'][k];page='bill';render(true);return}
+if(a.startsWith('product')){const [name,unit,price,stock]=products[k];return sheet(name,'<p>'+unit+' · '+stock+' in stock</p><div class="money">'+money(price)+'</div>'+primary('pick'+k,'Add to bill'))}
+if(/^(minus|plus|pick)\d$/.test(a)){cart[k]=Math.max(0,cart[k]+(a.startsWith('minus')?-1:1));page='bill';render();return}
+if(a==='review')return sheet('Review bill','<p>'+customer+' · Draft #1049</p>'+cart.map((q,k)=>q?'<div class="entry"><span class="wide">'+products[k][0]+' × '+q+'</span>'+money(products[k][2]*q)+'</div>':'').join('')+'<div class="money">'+money(total())+'</div><p>Demo only. No invoice will be issued.</p>'+primary('close','Back to draft'))
+if(a==='manual'||a==='sample')return sheet('Item details','<p>Item name</p><label class="field"><input aria-label="Item name" placeholder="Enter item name" value="'+(a==='sample'?'Oats · 500 g':'')+'"></label><p>Sale price</p><label class="field">₹<input aria-label="Sale price" type="number" placeholder="0" value="'+(a==='sample'?'90':'')+'"></label>'+primary('close','Close preview'))
+const notes={invoice:['Bill settings','Classic template · Next bill #1049'],printer:['Receipt printer','No printer connected in this preview.'],tax:['Tax & pricing','Corner Mart · No GST registration in this example.'],help:['Help & support','Help center and contact options are placeholders.'],sync:['All synced','Corner Mart · Just now'],alerts:['Notifications','2 items are running low. Check Masala chai and Whole milk.'],dues:['To collect','₹5,160 across all outstanding bills, including ₹1,250 from Amit Patel.'],reports:['Sales report',['18 bills · ₹12,480','104 bills · ₹82,640','236 bills · ₹1,86,400'][period]],expense:['Expenses','Record an expense or review past entries. This shortcut is a preview.'],store:['Store settings','Corner Mart · Owner · English'],scan:['Scan barcode','Camera access is off in this preview. Use item search to add a product.'],import:['Import items','Spreadsheet import is a placeholder in this demo.'],share:['Share receipt','Preview only. No receipt was shared.'],print:['Print receipt','Preview only. No print job was sent.']}
+if(notes[a])info(...notes[a])}
+root.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)route(b.dataset.go);else if(e.target.classList.contains('cover'))route('close')})
+root.addEventListener('input',e=>{if(e.target.type!=='search')return;query=e.target.value.toLowerCase().trim();if(page==='parties'){partyQuery=e.target.value;$('.partylist').innerHTML=partyRows()}else if(page==='bills'){billQuery=e.target.value;$('.billrows').innerHTML=billRows()}else if(page==='more'){moreQuery=e.target.value;$('.menulist').innerHTML=menuRows()}else if(page==='items')$('.inventory').innerHTML=list();else $('.results').innerHTML=query?list(true):'';draw()})
+root.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.innerHTML)route('close')})
+render()
+if(globalThis.Tweak){const t=new Tweak({container:phone,onChange:()=>render()});t.addSlider(prefs,'radius',{label:'Card corners',min:6,max:24,unit:'dp'});t.addColorPicker(prefs,'gold',{label:'Storely yellow',reference:'--gold'});t.addToggle(prefs,'showAI',{label:'AI banners'})}
+})()
+</script>

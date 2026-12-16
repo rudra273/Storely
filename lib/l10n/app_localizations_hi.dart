@@ -27,6 +27,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navScan => 'स्कैन';
 
   @override
+  String get navStartABill => 'बिल शुरू करें';
+
+  @override
+  String get navSpeakABill => 'बोलकर बिल बनाएं';
+
+  @override
+  String get navComingSoon => 'जल्द आ रहा है';
+
+  @override
+  String get navNewBillHint => 'नया बिल, और विकल्पों के लिए दबाकर रखें';
+
+  @override
+  String get navDraftWaiting => 'एक ड्राफ़्ट बिल बाकी है';
+
+  @override
   String get quickActions => 'जल्दी के काम';
 
   @override
@@ -1613,6 +1628,159 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get homeSales => 'बिक्री';
+
+  @override
+  String homeBillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बिल',
+      one: '1 बिल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeVsYesterday => 'कल से';
+
+  @override
+  String get homeVsPrevious7Days => 'पिछले 7 दिनों से';
+
+  @override
+  String get homeVsLastMonth => 'पिछले महीने के इन्हीं दिनों से';
+
+  @override
+  String homeChangeUp(int percent) {
+    return '$percent प्रतिशत ज़्यादा';
+  }
+
+  @override
+  String homeChangeDown(int percent) {
+    return '$percent प्रतिशत कम';
+  }
+
+  @override
+  String get homeMoneyReceived => 'मिला भुगतान';
+
+  @override
+  String get homeNotYetPaid => 'अभी बाकी';
+
+  @override
+  String get homeSwitchShopHint => 'दुकान बदलें या अपने सभी व्यवसाय देखें';
+
+  @override
+  String get homeMoreOptions => 'और विकल्प';
+
+  @override
+  String get homeBackupSync => 'बैकअप और सिंक';
+
+  @override
+  String get homeShopSettings => 'दुकान की सेटिंग';
+
+  @override
+  String get homeQaRecordPayment => 'भुगतान दर्ज करें';
+
+  @override
+  String get homeQaAddItem => 'सामान जोड़ें';
+
+  @override
+  String get homeQaAddExpense => 'खर्चा जोड़ें';
+
+  @override
+  String get homeQaDayBook => 'दिन का हिसाब';
+
+  @override
+  String get homeQaBarcodeLabels => 'बारकोड लेबल';
+
+  @override
+  String get homeLatestBills => 'हाल के बिल';
+
+  @override
+  String get homeNoBillsYet => 'अभी कोई बिल नहीं। आपके नए बिल यहाँ दिखेंगे।';
+
+  @override
+  String get homeWalkInCustomer => 'सामान्य ग्राहक';
+
+  @override
+  String get homeAssistSayABill => 'बोलकर बिल बनाएं';
+
+  @override
+  String get homeAssistAsk => 'पूछें';
+
+  @override
+  String get homeAssistExample1 => '“दो किलो चीनी, एक अमूल मक्खन”';
+
+  @override
+  String get homeAssistExample2 => '“रमेश के लिए 3 मैगी और 2 पारले-जी”';
+
+  @override
+  String get homeAssistExample3 => '“इस हफ़्ते कितना बेचा?”';
+
+  @override
+  String get homeAssistLabel =>
+      'Storely असिस्ट। बोलकर या लिखकर बिल बनाएं। प्रीव्यू';
+
+  @override
+  String get homeAssistComingSoon => 'बोलकर बिल बनाना जल्द आ रहा है।';
+
+  @override
+  String get homeStorelyAi => 'Storely AI';
+
+  @override
+  String get homeBillByVoice => 'बोलकर बिल';
+
+  @override
+  String get homePreview => 'प्रीव्यू';
+
+  @override
+  String get homeAiBannerLabel => 'Storely AI: बोलकर बिल। प्रीव्यू';
+
+  @override
+  String get homeHideBanner => 'छिपाएं';
+
+  @override
+  String get homeAiBannerHidden => 'बैनर छिपा दिया।';
+
+  @override
+  String get homeYourBusinesses => 'आपके व्यवसाय';
+
+  @override
+  String get homeAddBusiness => 'व्यवसाय जोड़ें';
+
+  @override
+  String get homeAddBusinessHint => 'इसी फ़ोन से दूसरी दुकान चलाएं';
+
+  @override
+  String get homeMenuTitle => 'होम';
+
+  @override
+  String get homeShopSettingsHint => 'नाम, पता, GST';
+
+  @override
+  String get homeSyncOff => 'बैकअप के लिए साइन इन करें';
+
+  @override
+  String get homeSyncing => 'सिंक हो रहा है…';
+
+  @override
+  String get homeSyncProblem => 'सिंक में दिक्कत। देखने के लिए टैप करें';
+
+  @override
+  String homeSyncWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बदलाव सिंक होने बाकी',
+      one: '1 बदलाव सिंक होना बाकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeSyncAllSynced => 'सब सिंक हो गया';
+
+  @override
   String get homeCustomersOwe => 'ग्राहकों का बकाया';
 
   @override
@@ -2640,4 +2808,50 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get premiumReqLoadError =>
       'आपका अनुरोध लोड नहीं हुआ। इंटरनेट जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get googleLinkTitle => 'पुष्टि करें कि यह आपका ईमेल है';
+
+  @override
+  String googleLinkBody(String email) {
+    return '$email पर पहले से एक Storely खाता है। उसमें Google साइन-इन जोड़ने के लिए उस पते पर भेजा गया 6 अंकों का कोड डालें।';
+  }
+
+  @override
+  String get googleLinkCodeLabel => 'ईमेल वाला कोड';
+
+  @override
+  String get googleLinkCodeHint => 'ईमेल में आया 6 अंकों का कोड डालें।';
+
+  @override
+  String get googleLinkContinue => 'पुष्टि करें और Google से जारी रखें';
+
+  @override
+  String get googleLinkResend => 'नया कोड भेजें';
+
+  @override
+  String get googleLinkCodeSent =>
+      'कोड भेज दिया गया। आने में एक मिनट लग सकता है; स्पैम भी देखें।';
+
+  @override
+  String get googleLinkCancel => 'रद्द करें';
+
+  @override
+  String get apiErrorBusy => 'सर्वर व्यस्त है। थोड़ी देर में फिर कोशिश करें।';
+
+  @override
+  String get apiErrorCodeLocked =>
+      'बहुत बार गलत कोड डाला गया। बाद में फिर कोशिश करें।';
+
+  @override
+  String get apiErrorTooLarge =>
+      'यह भेजने के लिए बहुत बड़ा है। इसे छोटा करके फिर कोशिश करें।';
+
+  @override
+  String get apiErrorRateLimited =>
+      'बहुत ज़्यादा कोशिशें हुईं। कुछ मिनट रुककर फिर कोशिश करें।';
+
+  @override
+  String get apiErrorInvalidCode =>
+      'यह कोड गलत है या उसकी समय-सीमा खत्म हो गई है।';
 }

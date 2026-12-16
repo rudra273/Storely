@@ -36,8 +36,10 @@ migrate_working_dir/
 /build/
 /coverage/
 
-# Symbolication related
+# Symbolication related (obfuscated release builds; keep these privately)
 app.*.symbols
+*.symbols
+/symbols/
 
 # Obfuscation related
 app.*.map.json

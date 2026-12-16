@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'config/cloud_defaults.dart';
 import 'db/database_helper.dart';
 import 'screens/app_lock_gate.dart';
 import 'screens/home_screen.dart';
@@ -23,7 +24,7 @@ import 'services/reminder_service.dart';
 import 'services/app_log.dart';
 import 'theme/app_theme.dart';
 import 'l10n/l10n.dart';
-import 'utils/test_keys.dart';
+import 'widgets/storely_nav_bar.dart';
 
 export 'theme/app_colors.dart';
 
@@ -44,6 +45,8 @@ Future<void> main() async {
 /// screen.
 Future<void> _start() async {
   try {
+    // A release build must only ever talk to an https API.
+    CloudDefaults.checkReleaseConfig();
     // Open (and upgrade) the database first so a failure is caught here.
     await DatabaseHelper.instance.database;
     await AppSettingsService.instance.load();
@@ -202,19 +205,52 @@ class _AppShellState extends State<AppShell> {
     });
   }
 
-  void _openScanner() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const ScanScreen(focusSearchOnOpen: true),
-      ),
-    ).then((_) {
+  bool _hasDraft = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshDraft();
+  }
+
+  /// Shows the New Bill dot while an unsaved cart or held bill waits.
+  Future<void> _refreshDraft() async {
+    var hasDraft = false;
+    try {
+      final db = DatabaseHelper.instance;
+      hasDraft =
+          (await db.loadCartDraft()).isNotEmpty ||
+          (await db.getHeldBills()).isNotEmpty;
+    } catch (e) {
+      debugPrint('Draft check failed: $e');
+    }
+    if (!mounted || hasDraft == _hasDraft) return;
+    setState(() => _hasDraft = hasDraft);
+  }
+
+  void _openScanner() => _openBill(const ScanScreen(focusSearchOnOpen: true));
+
+  void _startBill(BillStartOption option) => _openBill(switch (option) {
+    BillStartOption.scanBarcode => const ScanScreen(
+      initialMode: BillingEntryMode.scan,
+    ),
+    BillStartOption.searchItems => const ScanScreen(
+      initialMode: BillingEntryMode.manual,
+      focusSearchOnOpen: true,
+    ),
+  });
+
+  void _openBill(ScanScreen screen) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen)).then((
+      _,
+    ) {
       if (!mounted) return;
       setState(() {
         _homeRefreshToken++;
         _productsRefreshToken++;
         _partiesRefreshToken++;
       });
+      _refreshDraft();
     });
   }
 
@@ -265,183 +301,12 @@ class _AppShellState extends State<AppShell> {
       },
       child: Scaffold(
         body: IndexedStack(index: _currentIndex, children: pages),
-        bottomNavigationBar: _BottomNavBar(
+        bottomNavigationBar: StorelyNavBar(
           currentIndex: _currentIndex,
           onTabTap: _switchTab,
-          onScanTap: _openScanner,
-        ),
-      ),
-    );
-  }
-}
-
-// ── Custom Bottom Nav Bar ──
-class _BottomNavBar extends StatelessWidget {
-  final int currentIndex;
-  final ValueChanged<int> onTabTap;
-  final VoidCallback onScanTap;
-
-  const _BottomNavBar({
-    required this.currentIndex,
-    required this.onTabTap,
-    required this.onScanTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceElevatedOf(context),
-        border: Border(
-          top: BorderSide(color: AppColors.separatorOf(context), width: 0.75),
-        ),
-      ),
-      // Tab labels grow at most 20 % so all five slots always fit cleanly.
-      child: SafeArea(
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.2,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                TestKeys.tag(
-                  TestKeys.navHome,
-                  _NavItem(
-                    icon: Icons.home_outlined,
-                    activeIcon: Icons.home_rounded,
-                    label: context.l10n.navHome,
-                    isActive: currentIndex == 0,
-                    onTap: () => onTabTap(0),
-                  ),
-                  button: true,
-                ),
-                TestKeys.tag(
-                  TestKeys.navProducts,
-                  _NavItem(
-                    icon: Icons.inventory_2_outlined,
-                    activeIcon: Icons.inventory_2_rounded,
-                    label: context.l10n.navProducts,
-                    isActive: currentIndex == 1,
-                    onTap: () => onTabTap(1),
-                  ),
-                  button: true,
-                ),
-                TestKeys.tag(
-                  TestKeys.navScan,
-                  Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: onScanTap,
-                      customBorder: const CircleBorder(),
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: AppColors.brandGoldOf(context),
-                          shape: BoxShape.circle,
-                          boxShadow: AppShadows.soft,
-                        ),
-                        child: const Icon(
-                          Icons.qr_code_scanner_rounded,
-                          color: AppColors.onBrandGold,
-                          size: 24,
-                        ),
-                      ),
-                    ),
-                  ),
-                  label: context.l10n.navScan,
-                  button: true,
-                ),
-                TestKeys.tag(
-                  TestKeys.navParties,
-                  _NavItem(
-                    icon: Icons.people_outline_rounded,
-                    activeIcon: Icons.people_rounded,
-                    label: context.l10n.navParties,
-                    isActive: currentIndex == 2,
-                    onTap: () => onTabTap(2),
-                  ),
-                  button: true,
-                ),
-                TestKeys.tag(
-                  TestKeys.navStore,
-                  _NavItem(
-                    icon: Icons.storefront_outlined,
-                    activeIcon: Icons.storefront_rounded,
-                    label: context.l10n.navStore,
-                    isActive: currentIndex == 3,
-                    onTap: () => onTabTap(3),
-                  ),
-                  button: true,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  final IconData icon, activeIcon;
-  final String label;
-  final bool isActive;
-  final VoidCallback onTap;
-
-  const _NavItem({
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-    required this.isActive,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final activeColor = AppColors.labelOf(context);
-    final inactiveColor = AppColors.secondaryLabelOf(context);
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 150);
-
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 64,
-        height: 54,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: duration,
-              width: isActive ? 20 : 0,
-              height: 2.5,
-              margin: const EdgeInsets.only(bottom: 5),
-              decoration: BoxDecoration(
-                color: isActive ? activeColor : Colors.transparent,
-                borderRadius: AppRadius.pillRadius,
-              ),
-            ),
-            Icon(
-              isActive ? activeIcon : icon,
-              color: isActive ? activeColor : inactiveColor,
-              size: 22,
-            ),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.visible,
-              softWrap: false,
-              style: AppText.caption1.copyWith(
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                color: isActive ? activeColor : inactiveColor,
-              ),
-            ),
-          ],
+          onNewBill: _openScanner,
+          onStartBill: _startBill,
+          hasDraft: _hasDraft,
         ),
       ),
     );

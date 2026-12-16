@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff">
+<title>Storely · Mehta Mart</title>
+<style>
+body { margin:0; background:#f2f2ef; background-image:radial-gradient(#24220b12 .85px,transparent .85px); background-size:18px 18px }
+#counter {min-height:100dvh; --phoneHeight:min(862px,calc(100dvh - 48px))}
+@media(max-width:480px){#counter {--phoneHeight:100dvh}}
+</style>
+<link rel="stylesheet" href="storely.css">
+</head>
+<body>
+<div id="counter" class="viz-dotted-background">
+  <div class="phone" aria-label="Storely">
+    <div id="display"></div>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<script src="assets/icons.js"></script>
+<script src="art.js"></script>
+<script src="storely.js"></script>
+</body>
+</html>

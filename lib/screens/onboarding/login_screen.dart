@@ -6,7 +6,9 @@ import '../../services/app_settings_service.dart';
 import '../../services/auth/google_auth.dart';
 import '../../services/cloud_service.dart';
 import '../../theme/app_theme.dart';
+import '../shared/api_error_text.dart';
 import '../shared/cloud_account_dialogs.dart';
+import 'google_link_sheet.dart';
 import 'google_sign_in_button.dart';
 
 /// First-run step 2 (and whenever the phone is signed out): sign in with Google.
@@ -56,7 +58,10 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final cloud = CloudService.instance;
       try {
-        await cloud.signInWithGoogle(syncAfterAuth: false);
+        if (!await _signInWithGoogle(cloud)) {
+          if (mounted) setState(() => _busy = false);
+          return;
+        }
       } on CloudMfaRequired {
         if (!mounted) return;
         final ok = await showMfaDialog(context, syncAfterAuth: false);
@@ -114,8 +119,38 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = l10n.loginFailed;
+        _error = apiErrorText(l10n, error) ?? l10n.loginFailed;
       });
+    }
+  }
+
+  /// Google sign-in, including confirming the address when the email already
+  /// has a Storely account that Google does not vouch for (the server asks for
+  /// a code emailed to it first). Returns false if the person backed out of
+  /// that step; throws [CloudMfaRequired] when a second factor is still needed.
+  Future<bool> _signInWithGoogle(CloudService cloud) async {
+    try {
+      await cloud.signInWithGoogle(syncAfterAuth: false);
+      return true;
+    } on CloudGoogleLinkRequired catch (link) {
+      if (!mounted || link.email.isEmpty) rethrow;
+      var needsMfa = false;
+      final linked = await showGoogleLinkSheet(
+        context,
+        email: link.email,
+        sendCode: () => cloud.sendGoogleLinkCode(link.email),
+        submit: (code) async {
+          try {
+            // Google again, with a fresh nonce, plus the emailed code.
+            await cloud.signInWithGoogle(syncAfterAuth: false, emailCode: code);
+          } on CloudMfaRequired {
+            needsMfa = true;
+          }
+        },
+      );
+      if (!linked) return false;
+      if (needsMfa) throw const CloudMfaRequired();
+      return true;
     }
   }
 
