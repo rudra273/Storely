@@ -49,3 +49,9 @@ abstract interface class NativeBillingCommandSyncBackend {
     Map<String, dynamic> request,
   );
 }
+
+enum SaleProof { full, cashier }
+
+abstract interface class SaleProofBackend {
+  Future<SaleProof?> saleProof(CheckoutScope scope);
+}

@@ -44,10 +44,8 @@ class _AddOptionDialogState extends State<_AddOptionDialog> {
         FilledButton(
           onPressed: _submit,
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.brandOf(context),
-            foregroundColor: AppColors.isDark(context)
-                ? Colors.black
-                : Colors.white,
+            backgroundColor: AppColors.accentOf(context),
+            foregroundColor: AppColors.onAccentOf(context),
           ),
           child: const Text('Add'),
         ),
@@ -69,15 +67,15 @@ class _ActiveFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = AppColors.brandOf(context);
     return InputChip(
       label: Text(
         label,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: isClearAction ? AppColors.inkMutedOf(context) : brand,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
+        style: AppText.footnote.copyWith(
+          color: isClearAction
+              ? AppColors.secondaryLabelOf(context)
+              : AppColors.onAccentSoftOf(context),
+          fontWeight: FontWeight.w600,
         ),
       ),
       deleteIcon: Icon(
@@ -86,11 +84,9 @@ class _ActiveFilterChip extends StatelessWidget {
       ),
       onDeleted: onDeleted,
       backgroundColor: isClearAction
-          ? AppColors.surfaceOf(context)
-          : brand.withValues(alpha: AppColors.isDark(context) ? 0.16 : 0.08),
-      side: BorderSide(
-        color: isClearAction ? AppColors.borderStrongOf(context) : brand,
-      ),
+          ? AppColors.fillOf(context)
+          : AppColors.accentSoftOf(context),
+      side: BorderSide.none,
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
@@ -117,31 +113,30 @@ class _FilterSheetSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
-        border: Border.all(color: AppColors.borderOf(context)),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.surfaceOf(context),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
+        borderRadius: AppRadius.lgRadius,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: AppColors.brandOf(context)),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
+              Icon(icon, size: 20, color: AppColors.tintOf(context)),
+              const SizedBox(width: AppSpacing.sm),
+              Text(title, style: AppText.headline),
             ],
           ),
           const SizedBox(height: 10),
           if (options.isEmpty)
-            Text(emptyText, style: const TextStyle(color: AppColors.textMuted))
+            Text(
+              emptyText,
+              style: AppText.subheadline.copyWith(
+                color: AppColors.secondaryLabelOf(context),
+              ),
+            )
           else
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 164),
@@ -159,25 +154,9 @@ class _FilterSheetSection extends StatelessWidget {
                             label: Text(
                               option,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
                             ),
                             selected: selected.contains(option),
                             onSelected: (value) => onChanged(option, value),
-                            selectedColor: AppColors.brandOf(context)
-                                .withValues(
-                                  alpha: AppColors.isDark(context)
-                                      ? 0.22
-                                      : 0.12,
-                                ),
-                            checkmarkColor: AppColors.brandOf(context),
-                            side: BorderSide(
-                              color: selected.contains(option)
-                                  ? AppColors.brandOf(context)
-                                  : AppColors.borderOf(context),
-                            ),
-                            backgroundColor: AppColors.surfaceOf(context),
                             materialTapTargetSize:
                                 MaterialTapTargetSize.shrinkWrap,
                           ),
@@ -207,35 +186,31 @@ class _PurchaseDateFilterTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
-        border: Border.all(color: AppColors.borderOf(context)),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.surfaceOf(context),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
+        borderRadius: AppRadius.lgRadius,
       ),
       child: Row(
         children: [
           Icon(
             Icons.event_outlined,
-            size: 18,
-            color: AppColors.brandOf(context),
+            size: 20,
+            color: AppColors.tintOf(context),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Purchase Date',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
-                ),
+                const Text('Purchase Date', style: AppText.headline),
                 const SizedBox(height: 2),
                 Text(
                   date == null ? 'Any date' : _formatFullDate(date!),
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
-                    fontWeight: FontWeight.w700,
+                  style: AppText.subheadline.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
                   ),
                 ),
               ],
@@ -249,13 +224,6 @@ class _PurchaseDateFilterTile extends StatelessWidget {
             ),
           OutlinedButton(
             onPressed: onPick,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.brandOf(context),
-              side: BorderSide(color: AppColors.borderStrongOf(context)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
             child: Text(date == null ? 'Choose' : 'Change'),
           ),
         ],
@@ -267,7 +235,7 @@ class _PurchaseDateFilterTile extends StatelessWidget {
 /// Full-page staging screen for a purchase batch: add/import many products
 /// against one supplier+date, then commit them all on Confirm.
 
-/// Horizontally scrolling row of filter pills under the Items app bar.
+/// Horizontally scrolling row of crisp filter chips under the Items app bar.
 class _ItemsFilterBar extends StatelessWidget {
   final List<Widget> children;
 
@@ -277,14 +245,16 @@ class _ItemsFilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surfaceOf(context),
-        border: Border(bottom: BorderSide(color: AppColors.borderOf(context))),
+        color: AppColors.backgroundOf(context),
+        border: Border(
+          bottom: BorderSide(color: AppColors.separatorOf(context), width: 0.75),
+        ),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
+          vertical: 10,
         ),
         child: Row(
           children: [
@@ -299,7 +269,8 @@ class _ItemsFilterBar extends StatelessWidget {
   }
 }
 
-/// Rounded filter pill; filled with the brand tint when [active].
+/// Compact modern filter chip (radius 8, crisp white at rest, deep slate ink
+/// when active) shared visually with Parties.
 class _FilterPill extends StatelessWidget {
   final String label;
   final IconData? icon;
@@ -318,33 +289,37 @@ class _FilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = AppColors.brandOf(context);
-    final foreground = active ? brand : AppColors.inkOf(context);
+    final foreground = active
+        ? AppColors.onAccentOf(context)
+        : AppColors.labelOf(context);
+    final iconColor = active
+        ? AppColors.onAccentOf(context)
+        : AppColors.secondaryLabelOf(context);
     return Material(
-      color: active
-          ? brand.withValues(alpha: AppColors.isDark(context) ? 0.18 : 0.08)
-          : AppColors.softBgOf(context),
-      shape: StadiumBorder(
-        side: BorderSide(color: active ? brand : Colors.transparent),
+      color: active ? AppColors.accentOf(context) : AppColors.surfaceOf(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.smRadius,
+        side: BorderSide(
+          color: active
+              ? AppColors.accentOf(context)
+              : AppColors.cardBorderOf(context),
+        ),
       ),
       child: InkWell(
-        customBorder: const StadiumBorder(),
+        borderRadius: AppRadius.smRadius,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.sm + 2,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
                 Icon(
                   active ? Icons.check_rounded : icon,
-                  size: 16,
-                  color: foreground,
+                  size: 15,
+                  color: iconColor,
                 ),
-                const SizedBox(width: AppSpacing.xs + 2),
+                const SizedBox(width: 5),
               ],
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 160),
@@ -352,15 +327,15 @@ class _FilterPill extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.label.copyWith(
+                  style: AppText.subheadline.copyWith(
                     color: foreground,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
               ),
               if (trailingIcon != null) ...[
-                const SizedBox(width: AppSpacing.xs + 2),
-                Icon(trailingIcon, size: 18, color: foreground),
+                const SizedBox(width: 4),
+                Icon(trailingIcon, size: 16, color: iconColor),
               ],
             ],
           ),
@@ -381,7 +356,9 @@ class _SheetSectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Text(
         text,
-        style: AppText.label.copyWith(color: AppColors.inkMutedOf(context)),
+        style: AppText.label.copyWith(
+          color: AppColors.secondaryLabelOf(context),
+        ),
       ),
     );
   }
@@ -400,24 +377,25 @@ class _SheetOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = AppColors.brandOf(context);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       title: Text(
         label,
         style: AppText.body.copyWith(
-          color: selected ? brand : AppColors.inkOf(context),
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          color: AppColors.labelOf(context),
+          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
         ),
       ),
-      trailing: selected ? Icon(Icons.check_rounded, color: brand) : null,
+      trailing: selected
+          ? Icon(Icons.check_rounded, color: AppColors.tintOf(context))
+          : null,
       onTap: onTap,
     );
   }
 }
 
-/// The Items screen's single bottom action area: Create New Item (primary)
-/// and Bulk Action (secondary). There is no second "add" button anywhere.
+/// Grounded bottom action bar for the Items screen: Create New Item (primary)
+/// and Bulk Action (secondary), cleanly separated from scrolling rows.
 class _ItemsBottomActions extends StatelessWidget {
   final VoidCallback onCreate;
   final VoidCallback onBulkAction;
@@ -429,74 +407,76 @@ class _ItemsBottomActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppColors.isDark(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: TestKeys.tag(
-              TestKeys.addProductBtn,
-              FilledButton.icon(
-                key: const ValueKey('items-create-new'),
-                onPressed: onCreate,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.amber,
-                  foregroundColor: AppColors.navy,
-                  minimumSize: const Size.fromHeight(52),
-                  shape: const StadiumBorder(),
-                  elevation: 3,
-                  shadowColor: Colors.black26,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
+    final buttonText = AppText.callout.copyWith(fontWeight: FontWeight.w600);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceElevatedOf(context),
+        border: Border(
+          top: BorderSide(color: AppColors.separatorOf(context), width: 0.75),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          10,
+          AppSpacing.lg,
+          10,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 5,
+              child: TestKeys.tag(
+                TestKeys.addProductBtn,
+                FilledButton.icon(
+                  key: const ValueKey('items-create-new'),
+                  onPressed: onCreate,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppRadius.mdRadius,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    textStyle: buttonText,
                   ),
-                  textStyle: AppText.label.copyWith(
-                    fontWeight: FontWeight.w800,
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text(
+                    'Create New Item',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                icon: const Icon(Icons.add_circle_rounded, size: 20),
+                label: 'Create New Item',
+                button: true,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 4,
+              child: OutlinedButton.icon(
+                key: const ValueKey('items-bulk-action'),
+                onPressed: onBulkAction,
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceOf(context),
+                  foregroundColor: AppColors.labelOf(context),
+                  side: BorderSide(color: AppColors.cardBorderOf(context)),
+                  minimumSize: const Size.fromHeight(46),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppRadius.mdRadius,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  textStyle: buttonText,
+                ),
+                icon: const Icon(Icons.drive_folder_upload_outlined, size: 18),
                 label: const Text(
-                  'Create New Item',
+                  'Bulk Action',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              label: 'Create New Item',
-              button: true,
             ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            flex: 2,
-            child: FilledButton.icon(
-              key: const ValueKey('items-bulk-action'),
-              onPressed: onBulkAction,
-              style: FilledButton.styleFrom(
-                backgroundColor: isDark
-                    ? AppColors.darkSurfaceRaised
-                    : AppColors.navy,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(52),
-                shape: StadiumBorder(
-                  side: isDark
-                      ? const BorderSide(color: AppColors.darkBorderStrong)
-                      : BorderSide.none,
-                ),
-                elevation: 3,
-                shadowColor: Colors.black26,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                textStyle: AppText.label.copyWith(fontWeight: FontWeight.w800),
-              ),
-              icon: const Icon(Icons.drive_folder_upload_outlined, size: 20),
-              label: const Text(
-                'Bulk Action',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

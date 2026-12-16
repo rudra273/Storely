@@ -8,16 +8,18 @@ import '../invoice_view.dart';
 /// Seller block lines, following the shop show_* switches.
 InvoiceParty? sellerParty(ShopProfile? shop, BillSettings settings) {
   final name = InvoiceFormat.cleanText(shop?.name) ?? 'Storely';
-  final address = InvoiceFormat.cleanText(shop?.address);
+  final address = InvoiceFormat.cleanText(shop?.fullAddress);
   final phone = InvoiceFormat.cleanText(shop?.phone);
   final email = InvoiceFormat.cleanText(shop?.email);
   final gstin = InvoiceFormat.cleanGstin(shop?.gstin);
+  final pan = InvoiceFormat.cleanText(shop?.pan);
   return _party('Seller / From', hasName: settings.showShopName, [
     if (settings.showShopName) name,
     if (address != null && settings.showShopAddress) address,
     if (phone != null && settings.showShopPhone) 'Phone: $phone',
     if (email != null && settings.showShopEmail) 'Email: $email',
     if (gstin != null && settings.showShopGstin) 'GSTIN: $gstin',
+    if (pan != null && settings.showShopGstin) 'PAN: $pan',
   ]);
 }
 

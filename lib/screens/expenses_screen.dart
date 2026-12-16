@@ -262,7 +262,7 @@ class _ExpenseRow extends StatelessWidget {
               onPressed: onDelete,
               icon: Icon(
                 Icons.delete_outline,
-                color: AppColors.inkFaintOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ),
         ],

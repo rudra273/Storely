@@ -6,6 +6,7 @@ import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/models/bill_settings.dart';
+import 'package:storely/models/product.dart';
 import 'package:storely/models/sale_quantity.dart';
 import 'package:storely/screens/scan_screen.dart';
 import 'package:storely/utils/test_keys.dart';
@@ -229,6 +230,7 @@ void main() {
     WidgetTester tester, {
     bool expectSheet = true,
   }) async {
+    await closeItemPicker(tester);
     await tapVisible(tester, find.bySemanticsIdentifier(TestKeys.scanBillBtn));
     await settleIo(tester);
     if (expectSheet) await waitFor(tester, billKey('checkout-close'));
@@ -271,7 +273,26 @@ void main() {
     await open(tester);
     await tapVisible(tester, find.byKey(const ValueKey('checkout-close')));
     await settleIo(tester);
-    final quantity = find.byKey(const ValueKey('sale-quantity-input'));
+    final productId = (await tester.runAsync(
+      () => db.insertProduct(
+        Product(name: 'Loose Dal', sellingPrice: 80, quantity: 0),
+      ),
+    ))!;
+    Future<Finder> openPickerQuantity() async {
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('checkout-add-items')),
+      );
+      await settleIo(tester);
+      final add = find.byKey(ValueKey('checkout-product-add-$productId'));
+      if (add.evaluate().isNotEmpty) {
+        await tapVisible(tester, add);
+        await settleIo(tester);
+      }
+      return find.byKey(ValueKey('checkout-product-qty-$productId'));
+    }
+
+    var quantity = await openPickerQuantity();
     await tester.enterText(quantity, '1.2345');
     await settleIo(tester);
     await reopenSheet(tester, expectSheet: false);
@@ -288,6 +309,8 @@ void main() {
         home: const ScanScreen(initialMode: BillingEntryMode.manual),
       ),
     );
+    await waitFor(tester, find.byKey(const ValueKey('checkout-add-items')));
+    quantity = await openPickerQuantity();
     await waitFor(tester, quantity);
     expect(tester.widget<TextField>(quantity).controller!.text, '1.2345');
     await tester.enterText(quantity, '1.1250');
@@ -295,8 +318,11 @@ void main() {
     await settleIo(tester);
     final scope = await tester.runAsync(db.captureCheckoutScope);
     final cart = await tester.runAsync(() => db.loadCheckoutCart(scope!));
-    expect(cart!.cart.items.single.quantity, 1.125);
-    expect(cart.cart.items.single.draftQuantityInput, isNull);
+    final line = cart!.cart.items.firstWhere(
+      (item) => item.productName == 'Loose Dal',
+    );
+    expect(line.quantity, 1.125);
+    expect(line.draftQuantityInput, isNull);
     await reopenSheet(tester);
     expect(billKey('checkout-close'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

@@ -1,13 +1,17 @@
 part of '../store_screen.dart';
 
-class _ShopPanel extends StatelessWidget {
+/// The compact store header at the top of the Store page: logo or initial,
+/// store name, one status line, and a shortcut to the full store profile.
+class _StoreHeader extends StatelessWidget {
   final ShopProfile? profile;
+  final Uint8List? logo;
   final bool gstRegistered;
   final VoidCallback? onEdit;
   final String? roleLabel;
 
-  const _ShopPanel({
+  const _StoreHeader({
     required this.profile,
+    required this.logo,
     required this.gstRegistered,
     required this.onEdit,
     this.roleLabel,
@@ -19,70 +23,92 @@ class _ShopPanel extends StatelessWidget {
     final gstScheme =
         profile?.gstScheme ??
         (gstRegistered ? GstScheme.regular : GstScheme.unregistered);
-    final details = [
-      if (profile?.phone != null) profile!.phone!,
-      if (profile?.email != null) profile!.email!,
-      if (profile?.gstin != null) 'GSTIN ${profile!.gstin}',
+    final status = [
       switch (gstScheme) {
         GstScheme.regular => l10n.storeGstRegularStatus,
         GstScheme.composition => l10n.storeGstCompositionStatus,
         _ => l10n.storeGstUnregisteredStatus,
       },
-    ];
-    return _StorePanel(
+      if (profile?.city != null) profile!.city!,
+    ].join(' · ');
+    final name = profile?.name.trim() ?? '';
+    return AppCard(
+      onTap: onEdit,
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         children: [
-          const _PanelIcon(icon: Icons.storefront_rounded),
-          const SizedBox(width: 12),
+          StoreAvatar(name: name, logo: logo),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text(l10n.storeShop, style: AppText.caption),
-                    if (roleLabel != null) ...[
-                      const SizedBox(width: AppSpacing.sm),
-                      StatusPill(
-                        label: _storeRoleLabel(l10n, roleLabel!).toUpperCase(),
-                        variant: roleLabel == 'owner' || roleLabel == 'admin'
-                            ? PillVariant.warning
-                            : PillVariant.info,
-                      ),
-                    ],
-                  ],
+                Text(
+                  name.isEmpty ? l10n.storeNoShopName : name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.title3.copyWith(
+                    color: AppColors.labelOf(context),
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  profile?.name ?? l10n.storeNoShopName,
+                  status,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.title,
+                  style: AppText.footnote.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
+                  ),
                 ),
-                if (details.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    details.join(' · '),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.caption,
+                if (roleLabel != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  StatusPill(
+                    label: _storeRoleLabel(l10n, roleLabel!),
+                    variant: roleLabel == 'owner' || roleLabel == 'admin'
+                        ? PillVariant.warning
+                        : PillVariant.info,
                   ),
                 ],
               ],
             ),
           ),
-          if (onEdit != null)
-            IconButton.filledTonal(
-              onPressed: onEdit,
-              icon: const Icon(Icons.edit_rounded),
-              tooltip: l10n.storeEditShop,
+          const SizedBox(width: AppSpacing.sm),
+          // At large text sizes the label would crowd out the shop name;
+          // the chevron alone still says the card opens the profile.
+          if (onEdit != null && AppText.isLarge(context))
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: AppColors.tertiaryLabelOf(context),
+              semanticLabel: l10n.storeShopProfile,
+            )
+          else if (onEdit != null)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.storeShopProfile,
+                  style: AppText.subheadline.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: 2),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.tertiaryLabelOf(context),
+                  size: 18,
+                ),
+              ],
             )
           else
             Tooltip(
               message: l10n.storeEditShopRestricted,
               child: Icon(
                 Icons.lock_outline_rounded,
-                color: AppColors.inkMutedOf(context).withValues(alpha: 0.5),
+                color: AppColors.secondaryLabelOf(
+                  context,
+                ).withValues(alpha: 0.5),
                 size: 22,
               ),
             ),
@@ -92,56 +118,110 @@ class _ShopPanel extends StatelessWidget {
   }
 }
 
-class _StoreActionRow extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
+/// The highlighted "Storely Premium" row under the store header: crisp white
+/// card with subtle gold border and one brand-gold icon tile.
+class _PremiumRow extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _StoreActionRow({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.onTap,
-  });
+  const _PremiumRow({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AppCard(
+      key: const ValueKey('store-premium'),
       onTap: onTap,
+      borderColor: AppColors.brandGoldBorderOf(context),
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.lg,
+        vertical: 12,
       ),
       child: Row(
         children: [
-          _PanelIcon(icon: icon),
+          const AppIconTile(icon: Icons.workspace_premium_rounded, brand: true),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
-                  style: AppText.subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  l10n.storePremium,
+                  style: AppText.headline.copyWith(
+                    color: AppColors.labelOf(context),
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  subtitle,
-                  style: AppText.caption,
-                  maxLines: 1,
+                  l10n.storePremiumHint,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
+                  style: AppText.subheadline.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
+                  ),
                 ),
               ],
             ),
           ),
           Icon(
             Icons.chevron_right_rounded,
-            color: AppColors.inkFaintOf(context),
-            size: 20,
+            color: AppColors.tertiaryLabelOf(context),
+            size: 18,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One row inside a grouped settings card: icon, title, an optional short
+/// value on the right, a pill only when something needs attention.
+class _SettingsRow extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final String? value;
+  final StatusPill? attention;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _SettingsRow({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.onTap,
+    this.subtitle,
+    this.value,
+    this.attention,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CompactListRow(
+      leading: _PanelIcon(icon: icon),
+      title: title,
+      subtitle: subtitle,
+      onTap: onTap,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (attention != null) ...[attention!, const SizedBox(width: 6)],
+          if (value != null && value!.isNotEmpty)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 132),
+              child: Text(
+                value!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: AppText.subheadline.copyWith(
+                  color: AppColors.secondaryLabelOf(context),
+                ),
+              ),
+            ),
+          const SizedBox(width: 2),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: AppColors.tertiaryLabelOf(context),
+            size: 18,
           ),
         ],
       ),
@@ -185,35 +265,16 @@ class _OptionRow extends StatelessWidget {
               onPressed: onEdit,
               icon: const Icon(Icons.edit_outlined, size: 18),
               tooltip: context.l10n.edit,
-              visualDensity: VisualDensity.compact,
             ),
             IconButton(
               onPressed: onDelete,
               icon: const Icon(Icons.delete_outline, size: 18),
-              color: AppColors.error,
+              color: AppColors.dangerOf(context),
               tooltip: context.l10n.delete,
-              visualDensity: VisualDensity.compact,
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _StorePanel extends StatelessWidget {
-  final Widget child;
-
-  const _StorePanel({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      child: child,
     );
   }
 }
@@ -225,7 +286,7 @@ class _PanelIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LeadingIconChip(icon: icon, color: AppColors.amber);
+    return AppIconTile(icon: icon);
   }
 }
 
@@ -252,10 +313,10 @@ class _SettingsSheetFrame extends StatelessWidget {
           MediaQuery.viewInsetsOf(context).bottom + 20,
         ),
         decoration: BoxDecoration(
-          color: AppColors.surfaceOf(context),
-          borderRadius: BorderRadius.circular(24),
+          color: AppColors.surfaceElevatedOf(context),
+          borderRadius: AppRadius.xlRadius,
           border: isDark
-              ? Border.all(color: AppColors.borderOf(context))
+              ? Border.all(color: AppColors.cardBorderOf(context))
               : Border.all(color: Colors.transparent),
         ),
         child: SingleChildScrollView(
@@ -268,7 +329,7 @@ class _SettingsSheetFrame extends StatelessWidget {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.borderStrongOf(context),
+                    color: AppColors.separatorOf(context),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -276,10 +337,8 @@ class _SettingsSheetFrame extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 title,
-                style: TextStyle(
-                  color: AppColors.brandOf(context),
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
+                style: AppText.title3.copyWith(
+                  color: AppColors.labelOf(context),
                 ),
               ),
               const SizedBox(height: 16),

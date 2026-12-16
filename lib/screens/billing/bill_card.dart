@@ -52,14 +52,21 @@ class _BillRowContent extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Text(time, style: AppText.caption),
+                    Text(
+                      time,
+                      style: AppText.footnote.copyWith(
+                        color: AppColors.secondaryLabelOf(context),
+                      ),
+                    ),
                   ],
                 ),
                 if (!_isWalkIn(bill.customerName)) ...[
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: 2),
                   Text(
                     bill.customerName,
-                    style: AppText.caption,
+                    style: AppText.subheadline.copyWith(
+                      color: AppColors.secondaryLabelOf(context),
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -80,7 +87,7 @@ class _BillRowContent extends StatelessWidget {
                     rupees(bill.totalAmount),
                     style: cancelled
                         ? AppText.subtitle.copyWith(
-                            color: AppColors.inkMutedOf(context),
+                            color: AppColors.secondaryLabelOf(context),
                             decoration: TextDecoration.lineThrough,
                           )
                         : AppText.subtitle,
@@ -99,7 +106,7 @@ class _BillRowContent extends StatelessWidget {
                           message: context.l10n.waitingToSync,
                           child: Icon(
                             Icons.cloud_upload_outlined,
-                            color: AppColors.inkMutedOf(context),
+                            color: AppColors.secondaryLabelOf(context),
                             size: AppSpacing.lg,
                           ),
                         ),
@@ -151,7 +158,11 @@ class _BillMetaRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: AppSpacing.lg, color: AppColors.inkMutedOf(context)),
+          Icon(
+            icon,
+            size: AppSpacing.lg,
+            color: AppColors.secondaryLabelOf(context),
+          ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: Text(text, style: AppText.caption)),
         ],

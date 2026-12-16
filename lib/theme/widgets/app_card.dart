@@ -3,15 +3,22 @@ import '../app_colors.dart';
 import '../app_radius.dart';
 import '../app_spacing.dart';
 
-/// A clean white card with a 1px border. No shadow.
-/// Use [onTap] to make it interactive (adds ripple).
+/// Crisp elevated-contrast card on the neutral canvas: radius 14, subtle 1 dp
+/// hairline border, no heavy shadows.
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
   final Color? color;
+  final Color? borderColor;
   final BorderRadius? borderRadius;
   final EdgeInsetsGeometry? margin;
+
+  /// Fills the card instead of [color] (e.g. the Home hero card).
+  final Gradient? gradient;
+
+  /// The hairline edge. Turn off for filled cards when desired.
+  final bool showBorder;
 
   const AppCard({
     super.key,
@@ -19,20 +26,33 @@ class AppCard extends StatelessWidget {
     this.padding,
     this.onTap,
     this.color,
+    this.borderColor,
     this.borderRadius,
     this.margin,
+    this.gradient,
+    this.showBorder = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? AppRadius.mdRadius;
-    final box = Container(
+    final radius = borderRadius ?? AppRadius.lgRadius;
+    return Container(
       margin: margin,
       decoration: BoxDecoration(
-        color: color ?? AppColors.surfaceOf(context),
+        color: gradient == null ? color ?? AppColors.surfaceOf(context) : null,
+        gradient: gradient,
         borderRadius: radius,
-        border: Border.all(color: AppColors.borderOf(context)),
       ),
+      // Drawn over the content so a filled child cannot cover the corners.
+      foregroundDecoration: showBorder
+          ? BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: borderColor ?? AppColors.cardBorderOf(context),
+                width: 1,
+              ),
+            )
+          : null,
       clipBehavior: Clip.antiAlias,
       child: onTap != null
           ? Material(
@@ -51,6 +71,5 @@ class AppCard extends StatelessWidget {
               child: child,
             ),
     );
-    return box;
   }
 }

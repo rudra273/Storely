@@ -178,17 +178,17 @@ class _TemplateThumbnailState extends State<TemplateThumbnail> {
     }
     if (!_done) {
       return ColoredBox(
-        color: AppColors.borderOf(context).withValues(alpha: 0.6),
+        color: AppColors.cardBorderOf(context).withValues(alpha: 0.6),
       );
     }
     return ColoredBox(
-      color: AppColors.softBgOf(context),
+      color: AppColors.softFillOf(context),
       child: Center(
         child: Icon(
           widget.paper.isThermal
               ? Icons.receipt_outlined
               : Icons.description_outlined,
-          color: AppColors.inkFaintOf(context),
+          color: AppColors.secondaryLabelOf(context),
         ),
       ),
     );

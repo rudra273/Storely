@@ -99,10 +99,7 @@ void main() {
       expect(batches.single.quantity, 5);
 
       // Writing off removes it from the list.
-      await db.adjustStock(
-        id,
-        delta: -batches.single.quantity,
-      );
+      await db.adjustStock(id, delta: -batches.single.quantity);
       expect(await db.expiringStock(days: 30), isEmpty);
       milk = (await db.getProductById(id))!;
       expect(milk.quantity, 10);

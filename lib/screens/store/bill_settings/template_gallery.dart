@@ -98,7 +98,7 @@ class TemplateGallery extends StatelessWidget {
                 Text(
                   l10n.bsRollWidth,
                   style: AppText.caption.copyWith(
-                    color: AppColors.inkMutedOf(context),
+                    color: AppColors.secondaryLabelOf(context),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
@@ -152,7 +152,7 @@ class TemplateGallery extends StatelessWidget {
             child: Text(
               selected.description,
               style: AppText.caption.copyWith(
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ),
           ),
@@ -181,7 +181,7 @@ class _TemplateTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = AppColors.inkOf(context);
+    final ink = AppColors.labelOf(context);
     return Semantics(
       button: true,
       selected: selected,
@@ -195,14 +195,16 @@ class _TemplateTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 150),
                 height: TemplateGallery._thumbHeight,
                 decoration: BoxDecoration(
                   borderRadius: AppRadius.smRadius,
                   border: Border.all(
                     color: selected
-                        ? AppColors.amber
-                        : AppColors.borderStrongOf(context),
+                        ? AppColors.accentOf(context)
+                        : AppColors.separatorOf(context),
                     width: selected ? 2 : 1,
                   ),
                 ),
@@ -220,10 +222,10 @@ class _TemplateTile extends StatelessWidget {
               Row(
                 children: [
                   if (selected) ...[
-                    const Icon(
+                    Icon(
                       Icons.check_circle_rounded,
                       size: 14,
-                      color: AppColors.amber,
+                      color: AppColors.tintOf(context),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                   ],
@@ -233,7 +235,9 @@ class _TemplateTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.caption.copyWith(
-                        color: selected ? ink : AppColors.inkMutedOf(context),
+                        color: selected
+                            ? ink
+                            : AppColors.secondaryLabelOf(context),
                         fontWeight: selected
                             ? FontWeight.w700
                             : FontWeight.w500,

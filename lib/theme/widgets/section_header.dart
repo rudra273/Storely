@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../app_colors.dart';
+import '../app_spacing.dart';
 import '../app_text.dart';
 
 class SectionHeader extends StatelessWidget {
@@ -21,35 +22,63 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final linkColor = AppColors.secondaryLabelOf(context);
     return Row(
       children: [
-        Text(title, style: AppText.title.copyWith(fontSize: 15)),
-        const Spacer(),
-        if (actionLabel != null && onAction != null)
-          GestureDetector(
-            onTap: onAction,
+        Expanded(
+          child: Semantics(
+            header: true,
             child: Text(
-              actionLabel!,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.amber,
+              title,
+              style: AppText.headline.copyWith(
+                color: AppColors.labelOf(context),
               ),
+            ),
+          ),
+        ),
+        if (actionLabel != null && onAction != null)
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(
+              foregroundColor: linkColor,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              tapTargetSize: MaterialTapTargetSize.padded,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  _plainLabel(actionLabel!),
+                  style: AppText.subheadline.copyWith(
+                    color: linkColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: 2),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: AppColors.tertiaryLabelOf(context),
+                ),
+              ],
             ),
           ),
         if (onMenu != null)
           IconButton(
             onPressed: onMenu,
+            tooltip: MaterialLocalizations.of(context).showMenuTooltip,
             visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             icon: Icon(
-              Icons.more_vert_rounded,
+              Icons.more_horiz_rounded,
               size: 20,
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ),
       ],
     );
   }
+
+  /// Older labels carry their own arrow ("View All →"); the chevron replaces it.
+  static String _plainLabel(String label) =>
+      label.replaceAll(RegExp(r'\s*[→›>]\s*$'), '');
 }

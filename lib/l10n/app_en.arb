@@ -180,7 +180,7 @@
   "welcomeJoin": "Sign in to join a shop you were added to",
   "startFresh": "Start Fresh",
   "joinExistingShop": "Join Existing Shop",
-  "shopName": "Shop Name",
+  "shopName": "Store Name",
   "required": "Required",
   "continueLabel": "Continue",
   "back": "Back",
@@ -259,12 +259,12 @@
   "bsResetNever": "Never",
   "bsDeviceNote": "On a second phone a letter is added before the number (INV/2627/B0001), so two phones never issue the same number. GST allows 16 characters.",
   "bsBusinessDetails": "Business details",
-  "bsShopLogo": "Shop logo",
-  "bsShopName": "Shop name",
-  "bsShopAddress": "Shop address",
-  "bsShopPhone": "Shop phone",
-  "bsShopEmail": "Shop email",
-  "bsShopGstin": "Shop GSTIN",
+  "bsShopLogo": "Store logo",
+  "bsShopName": "Store name",
+  "bsShopAddress": "Store address",
+  "bsShopPhone": "Store phone",
+  "bsShopEmail": "Store email",
+  "bsShopGstin": "Store GSTIN",
   "bsSignature": "Signature",
   "bsImageAdded": "Image added",
   "bsImageNone": "No image yet",
@@ -483,10 +483,10 @@
   "editBuyerDetails": "Edit buyer details",
   "editBuyerDetailsHint": "Only buyer details can be changed. Items, amounts, and GST stay locked.",
   "billNotesOptional": "Notes (optional)",
-  "storeShopProfile": "Shop Profile",
-  "storeShop": "Shop",
-  "storeNoShopName": "No shop name",
-  "storeEditShop": "Edit shop profile",
+  "storeShopProfile": "Store Profile",
+  "storeShop": "Store",
+  "storeNoShopName": "No store name",
+  "storeEditShop": "Edit store profile",
   "storeEditShopRestricted": "Only admin or owner can edit",
   "storeRoleOwner": "Owner",
   "storeRoleAdmin": "Admin",
@@ -500,10 +500,10 @@
   "storeGstRegularHint": "Bills are TAX INVOICES with CGST/SGST or IGST",
   "storeGstCompositionHint": "Bills are BILLS OF SUPPLY with no tax. Purchase GST is included in cost",
   "storeGstUnregisteredHint": "Bills show no GST. Purchase GST is included in cost",
-  "storeGstinRequired": "Add a GSTIN to mark the shop as GST registered",
+  "storeGstinRequired": "Add a GSTIN to mark the store as GST registered",
   "storeGstinFirst": "Add a GSTIN above first",
   "storeInvalidEmail": "Invalid email",
-  "storeSaveShop": "Save Shop",
+  "storeSaveShop": "Save",
   "storeBilling": "Billing",
   "storeTaxPricing": "Tax & pricing",
   "storeTaxPricingHint": "GST, tax mode and pricing defaults",
@@ -605,6 +605,17 @@
     }
   },
   "storeSyncNow": "Tap to sync now",
+  "storeFreePlanFull": "Free plan full",
+  "storeOtherPhone": "Another phone",
+  "storeSyncHeldBack": "{count} on this phone only",
+  "@storeSyncHeldBack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storeSyncOtherPhone": "Syncing on another phone",
   "storeSyncFailed": "Sync failed. Tap for details.",
   "storeMembers": "Team Members",
   "storeMembersHint": "Invite and manage staff access",
@@ -634,7 +645,7 @@
   "storeHelp": "Store Help",
   "storeHelpIntro": "Store is where you set the business rules used by products, bills, and sync.",
   "storeHelpSetup": "Before daily use",
-  "storeHelpProfile": "Fill Shop Profile first so bills show the right business details.",
+  "storeHelpProfile": "Fill Store Profile first so bills show the right business details.",
   "storeHelpSuppliers": "Add suppliers in Parties before purchases for supplier-wise stock history.",
   "storeHelpPricing": "Open Tax & pricing to set category GST and units.",
   "storeHelpSettings": "Settings",
@@ -863,5 +874,340 @@
         "type": "String"
       }
     }
-  }
+  },
+  "billPickerStock": "Stock: {qty}",
+  "@billPickerStock": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "spLogo": "Logo",
+  "spUploadLogo": "Upload logo",
+  "spChangeLogo": "Change logo",
+  "spRemoveLogo": "Remove logo",
+  "spContact": "Contact",
+  "spTax": "GST & tax",
+  "spAddress": "Business address",
+  "spBusiness": "Business",
+  "spMoreDetails": "More details",
+  "spMoreDetailsHint": "Add details like MSME number or website. They are saved with your profile.",
+  "spPan": "PAN",
+  "spInvalidPan": "PAN looks wrong (e.g. ABCDE1234F)",
+  "spInvalidGstin": "GSTIN looks wrong (e.g. 22AAAAA0000A1Z5)",
+  "spPanFromGstin": "PAN filled from GSTIN",
+  "spStreet": "Street, building, area",
+  "spCity": "City",
+  "spPincode": "Pincode",
+  "spInvalidPincode": "Pincode must be 6 digits",
+  "spState": "State",
+  "spBusinessType": "Business type",
+  "spIndustry": "Industry type",
+  "spIndustryNone": "Not set",
+  "spTdsTcs": "TDS / TCS",
+  "spTds": "TDS (tax deducted at source)",
+  "spTcs": "TCS (tax collected at source)",
+  "spTdsTcsHint": "Saved on your profile. Adding TDS/TCS to bills and payments is coming soon.",
+  "spDetailName": "Name",
+  "spDetailValue": "Value",
+  "spAddDetail": "Add detail",
+  "spRemoveDetail": "Remove",
+  "spDiscardTitle": "Discard changes?",
+  "spDiscardBody": "Your store profile changes are not saved.",
+  "spDiscard": "Discard",
+  "spKeepEditing": "Keep editing",
+  "spSaved": "Store profile saved",
+  "btRetailer": "Retailer",
+  "btWholesaler": "Wholesaler",
+  "btDistributor": "Distributor",
+  "btManufacturer": "Manufacturer",
+  "btServices": "Services",
+  "indGrocery": "Grocery / Kirana",
+  "indElectronics": "Electronics",
+  "indMobile": "Mobile & accessories",
+  "indHardware": "Hardware & tools",
+  "indClothing": "Clothing & apparel",
+  "indFootwear": "Footwear",
+  "indPharmacy": "Pharmacy / Medical",
+  "indCosmetics": "Cosmetics & beauty",
+  "indStationery": "Books & stationery",
+  "indFurniture": "Furniture & home",
+  "indFood": "Restaurant & food",
+  "indJewellery": "Jewellery",
+  "indAuto": "Automobile & parts",
+  "indOther": "Other",
+  "storeGroupSettings": "Settings",
+  "storeGroupInventory": "Inventory",
+  "storeGroupAccountData": "Account & data",
+  "storeGroupAppHelp": "App & help",
+  "storePremium": "Storely Premium",
+  "storePremiumHint": "Cloud backup, web app and team access",
+  "storeHelpSupport": "Help & support",
+  "storeHelpGuide": "Store guide",
+  "storeSyncFailedShort": "Sync failed",
+  "storeSyncStatus": "Sync status",
+  "reminders": "Reminders",
+  "remOnCount": "{count} on",
+  "@remOnCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remIntro": "Storely reminds you on this phone at the time you choose. The numbers update each time you open the app.",
+  "remDailySales": "Daily sales summary",
+  "remDailySalesHint": "A nudge to check today's sales and payments",
+  "remDues": "Payments to collect",
+  "remDuesHint": "Customers who still owe you money",
+  "remLowStock": "Low stock",
+  "remLowStockHint": "Items at or below your low-stock alert",
+  "remTime": "Time",
+  "remPermissionDenied": "Allow notifications for Storely in your phone settings to get reminders.",
+  "remSaveFailed": "Could not set the reminder. Try again.",
+  "remSalesTitle": "Today's sales",
+  "remSalesBody": "Tap to see today's sales and payments collected.",
+  "remDuesBody": "{count, plural, =1{{amount} to collect from 1 customer.} other{{amount} to collect from {count} customers.}}",
+  "@remDuesBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remDuesBodyPrivate": "{count, plural, =1{1 customer still owes you money.} other{{count} customers still owe you money.}}",
+  "@remDuesBodyPrivate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remLowStockBody": "{count, plural, =1{1 item is low on stock.} other{{count} items are low on stock.}}",
+  "@remLowStockBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remChannel": "Store reminders",
+  "remChannelHint": "Daily sales, payments to collect and low stock",
+  "remExactTitle": "Remind at the exact time",
+  "remExactHint": "Without this, Android may send reminders up to an hour late.",
+  "remExactAllow": "Allow",
+  "hsnSearchTitle": "Find HSN / SAC",
+  "hsnSearchTooltip": "Find HSN/SAC code",
+  "hsnSearchHint": "Code or item name, e.g. chawal, shoes or 1006",
+  "hsnSearchEmpty": "Type a code or the item's name, in English or Hindi.",
+  "hsnNoResults": "No code matches. Try fewer or simpler words.",
+  "hsnUnavailable": "The HSN list isn't in this version of Storely yet. Type the code yourself.",
+  "hsnLoadFailed": "Could not open the HSN list. Type the code yourself.",
+  "hsnRatesTitle": "Suggested GST rates",
+  "hsnNoRates": "No rate suggestion for this code. Set GST yourself.",
+  "hsnUseCodeOnly": "Use code only",
+  "hsnUseRate": "Use {rate}% GST",
+  "@hsnUseRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "hsnRateNotAllowed": "Storely can't bill at this rate yet",
+  "hsnBackToResults": "Back to results",
+  "hsnAsOf": "Rates as of {date}. Suggestions only: check with your CA.",
+  "@hsnAsOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hsnUnder": "Under {code}: {description}",
+  "@hsnUnder": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "hsnCodesAsOf": "HSN/SAC list as of {date}. No GST rate suggestions yet: check rates with your CA.",
+  "@hsnCodesAsOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hsnExempt": "Tax exempt (nil GST)",
+  "hsnExemptShort": "Exempt",
+  "hsnUseExempt": "Mark as tax exempt",
+  "hsnTaxHint": "Suggested for {code} (rates as of {date}). Check before billing.",
+  "@hsnTaxHint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hsnOffline": "No internet. Connect once to download the HSN list (about 0.5 MB); after that it works offline. You can also type the code yourself.",
+  "decreaseQuantity": "Decrease quantity",
+  "increaseQuantity": "Increase quantity",
+  "clearSearch": "Clear search",
+  "homeBusinessNamePlaceholder": "Business name",
+  "homeNameShopTitle": "Name your shop",
+  "homeNameShopDetail": "It prints at the top of every bill. You can change it any time.",
+  "homeNameShopAction": "Add shop name",
+  "homeFirstBillTitle": "Create your first bill",
+  "homeFirstBillDetail": "Pick your items, take the payment, then share or print the bill.",
+  "onboardLanguageTitle": "Choose your language",
+  "onboardLanguageHint": "अपनी भाषा चुनें. You can change it later in Store settings.",
+  "loginSubtitle": "Sign in to start billing. Bills stay on your phone and work offline.",
+  "loginWithGoogle": "Continue with Google",
+  "loginJoinBusiness": "Join a business",
+  "loginNotAvailable": "Sign-in is not set up in this build of the app.",
+  "loginGoogleUnavailable": "Google sign-in did not work on this phone. Check Google Play services and try again.",
+  "loginFailed": "Could not sign in. Check your internet and try again.",
+  "joinBusinessTitle": "Join a business as staff",
+  "joinBusinessStep1": "Ask the owner to invite your Gmail address from Store → Team Members.",
+  "joinBusinessStep2": "Then continue with that Google account here. You join their business automatically.",
+  "joinNoInviteTitle": "No invitation yet",
+  "joinNoInviteBody": "There is no invitation for {email}. Ask the owner to invite this Gmail address from Store → Team Members, then try again.",
+  "joinTryAgain": "Try again",
+  "joinStillNoInvite": "Still no invitation for this address.",
+  "joinUseAnotherAccount": "Use another Google account",
+  "joinStartOwnBusiness": "Start my own business instead",
+  "teamPremiumTitle": "Team members need Premium",
+  "teamPremiumBody": "Staff work in your business from their own phones, so it has to be on Storely Cloud. Premium turns on cloud sync and lets you invite staff.",
+  "teamPremiumAction": "Request Premium",
+  "inviteEmailLabel": "Gmail address",
+  "inviteEmailHint": "They join by continuing with Google using this address.",
+  "@joinNoInviteBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccount": "Delete account",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountBody": "This permanently deletes your Storely account, and the cloud copy of any business where you are the only member. Bills and items on this phone stay. This cannot be undone.",
+  "deleteAccountConfirm": "Delete",
+  "deleteAccountPassword": "Enter your password",
+  "deleteAccountCode": "Enter the code from your authenticator app",
+  "deleteAccountDone": "Your account was deleted",
+  "bizTitle": "Businesses",
+  "bizRowHint": "Switch, add or join a business",
+  "bizYours": "Your businesses",
+  "bizOpenNow": "Open",
+  "bizNotOnPhone": "Downloads when you open it (needs internet)",
+  "bizOffline": "Offline: showing the businesses on this phone. Connect to the internet to see all your businesses and invitations.",
+  "bizAdd": "Add a business",
+  "bizUsed": "{used} of {limit} businesses used",
+  "bizNameLabel": "Business name",
+  "bizNeedsPremiumTitle": "Another business needs Premium",
+  "bizNeedsPremiumBody": "Premium is for your account and covers all your businesses. With Premium you can own up to {limit} businesses.",
+  "bizRequestPremium": "Request Premium",
+  "bizLimitTitle": "Business limit reached",
+  "bizLimitBody": "Your account already owns {limit} businesses, the most Premium allows.",
+  "bizNeedsInternet": "Connect to the internet to add or download a business.",
+  "bizJoin": "Join a business",
+  "bizJoinButton": "Join",
+  "bizNoInvites": "No invitations. Ask the owner to invite your Google email, then pull down to refresh.",
+  "bizInvitedAs": "Invited as {role}",
+  "bizUnnamed": "A business",
+  "bizPlanPremium": "Premium",
+  "bizPlanFree": "Free plan",
+  "bizPickTitle": "Which business?",
+  "bizPickBody": "Your account has more than one business. Choose the one to open on this phone. You can switch later in Store, Businesses.",
+  "bizInvitations": "Invitations",
+  "bizOpening": "Opening the business…",
+  "bizDone": "Done",
+  "@bizUsed": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "@bizNeedsPremiumBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "@bizLimitBody": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "@bizInvitedAs": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "bizMine": "My business",
+  "bizMineHint": "Tap to switch or see all your businesses",
+  "premiumUpgradeTitle": "Upgrade to Premium",
+  "premiumUpgradeBody": "One plan for your account and all your businesses.",
+  "premiumBenefitBusinesses": "Multiple businesses, up to {limit}",
+  "premiumBenefitSync": "Unlimited cloud sync, no 100 item or 500 bill limit",
+  "premiumBenefitStaff": "Add staff who sign in on their own phones",
+  "premiumBenefitPhones": "Use your business on more phones",
+  "premiumBenefitWeb": "Add and edit from the web app",
+  "premiumBenefitMore": "And more Premium features as they arrive",
+  "premiumUpgradeAction": "Upgrade to Premium",
+  "@premiumBenefitBusinesses": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumReqTitle": "Request Premium",
+  "premiumReqAbout": "Premium is for your account: it covers all your businesses. The free plan syncs up to 100 items and 500 bills per business on one phone. Premium removes the limits, adds more phones, staff and web editing, and lets you own up to 5 businesses.",
+  "premiumReqOffline": "Requests need an internet connection and a configured Storely service. You can keep using the app offline.",
+  "premiumReqSignIn": "Sign in to request Premium.",
+  "premiumReqBusinessName": "Business name",
+  "premiumReqBusinessNameError": "Enter the business name",
+  "premiumReqContactName": "Contact name",
+  "premiumReqContactNameError": "Enter a contact name",
+  "premiumReqPhone": "Phone with country code",
+  "premiumReqPhoneError": "Use a country code, for example +919876543210",
+  "premiumReqConsent": "I agree to be contacted about Storely Premium.",
+  "premiumReqSend": "Send Premium request",
+  "premiumReqStatusTitle": "Your request",
+  "premiumReqStatusPending": "Pending",
+  "premiumReqStatusContacted": "Contacted",
+  "premiumReqStatusApproved": "Approved",
+  "premiumReqStatusRejected": "Declined",
+  "premiumReqStatusActivated": "Active",
+  "premiumReqOpenBody": "Our team will contact you on the number you gave.",
+  "premiumReqRejectedBody": "The request was declined. Contact our team or send a new request.",
+  "premiumReqOnBody": "Premium is on for your account and all your businesses.",
+  "premiumReqRefresh": "Refresh status",
+  "premiumReqOwnerOnly": "Only the business owner can request Premium.",
+  "premiumReqAlreadyPremium": "Premium is already on for your account.",
+  "premiumReqSent": "Request sent. Our team will contact you soon.",
+  "premiumReqSendError": "Could not send the request. Check your internet and try again.",
+  "premiumReqLoadError": "Could not load your request. Check your internet and try again."
 }

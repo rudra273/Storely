@@ -50,41 +50,45 @@ class NativeSaleReconciliationReport {
 /// first sync and the device has existing local data, so the user must choose
 /// whether to upload it or start fresh. [conflicts] are rows that could not be
 /// applied or uploaded; everything else synced.
+///
+/// [heldBack] counts items ('products') and bills kept on this device because
+/// the shop's free plan is full; they upload after an upgrade.
 class CloudSyncResult {
   final DateTime? syncedAt;
   final bool needsRegistration;
   final bool needsFirstSyncChoice;
   final List<SyncConflict> conflicts;
+  final Map<String, int> heldBack;
 
   const CloudSyncResult.synced(
     DateTime this.syncedAt, {
     this.conflicts = const [],
+    this.heldBack = const {},
   }) : needsRegistration = false,
        needsFirstSyncChoice = false;
   const CloudSyncResult.needsRegistration()
     : syncedAt = null,
       needsRegistration = true,
       needsFirstSyncChoice = false,
-      conflicts = const [];
+      conflicts = const [],
+      heldBack = const {};
   const CloudSyncResult.needsFirstSyncChoice()
     : syncedAt = null,
       needsRegistration = false,
       needsFirstSyncChoice = true,
-      conflicts = const [];
+      conflicts = const [],
+      heldBack = const {};
 }
 
 /// Two-way sync between the local database and the cloud.
 ///
-/// Pull: per table, pages of rows changed after a cursor on the *server*
-/// clock (server_updated_at), re-reading a short overlap so rows from
-/// transactions that commit slightly out of order are never skipped. Pulled
-/// rows are applied idempotently, so re-reading is harmless.
+/// Read shared changes in bounded, parent-first windows. A restore first
+/// captures the server head, then reads the full image. Private tables and
+/// older deployments use timestamp cursors with a best-effort overlap.
 ///
-/// Push: exactly the rows marked changed on this device (sync_dirty), in
-/// parent-before-child table order and in chunks. A chunk the server refuses
-/// is retried row by row so one bad row is reported as a conflict instead of
-/// blocking the table. Conflict rules (latest edit wins, deletions win) are
-/// enforced by the server, so pull-before-push races cannot lose data.
+/// Upload dirty rows in bounded batches. Versioned edits report stale writes
+/// without retrying them as unconditional writes. Legacy sync retains its
+/// table-specific merge rules. The coordinator serializes these passes.
 class CloudSyncEngine {
   final SyncBackend backend;
   final DatabaseHelper database;
@@ -109,10 +113,8 @@ class CloudSyncEngine {
     this.isUserDataScopeCurrent,
   });
 
-  static const purchaseCursorStateKey = 'purchase_document_sequence';
   static const nativeSaleConflictTable = 'native_sale_postings';
   static const nativeBillingCommandConflictTable = 'native_billing_commands';
-  static const lastSyncStateKey = 'last_successful_cloud_sync_at';
   static const defaultPageSize = 500;
   static const pushChunkSize = 200;
   static const pullOverlap = Duration(minutes: 2);
@@ -131,9 +133,45 @@ class CloudSyncEngine {
     'godowns',
   };
 
+  static String feedKey(String shopId) => 'shared_feed_v1:$shopId';
+  static const _guarded = {
+    'products',
+    'categories',
+    'units',
+    'suppliers',
+    'customers',
+  };
+  bool _versioned = false;
+  bool _discardLocal = false;
+  bool _guard(String t) => _versioned && _guarded.contains(t);
+  static const _privateTables = {'user_preferences', 'held_bills'};
   static const syncedTables = ['shops', ...storelyCloudTables];
 
-  static String _cursorKey(String table) => 'pull_cursor:$table';
+  /// Free plan: rows the cloud refused this sync because the plan is full,
+  /// and per table how many. Rows that refer to them wait too.
+  final _held = <String>{};
+  final _heldCounts = <String, int>{};
+  final _heldProducts = <String>{};
+
+  /// Columns through which a row depends on an item or bill.
+  static const _heldLinkColumns = [
+    'product_uuid',
+    'bill_uuid',
+    'source_document_uuid',
+    'entity_uuid',
+  ];
+
+  bool _dependsOnHeld(Map<String, dynamic> row) =>
+      _held.isNotEmpty &&
+      _heldLinkColumns.any((column) => _held.contains(row[column]));
+
+  static String _rowKey(Map<String, dynamic> row) =>
+      (row['uuid'] ?? row['key'])?.toString() ?? '';
+
+  void _hold(String table, String key) {
+    if (_held.add(key)) _heldCounts[table] = (_heldCounts[table] ?? 0) + 1;
+    if (table == 'products') _heldProducts.add(key);
+  }
 
   /// Gives up on this phone's version of one row that keeps failing to
   /// sync: it is no longer uploaded, and its table is pulled again from the
@@ -162,28 +200,39 @@ class CloudSyncEngine {
         'This billing follow-up is reserved for atomic sync. Its local records are preserved.',
       );
     }
+    final shopId = await database.currentShopId();
     await database.markRowSynced(conflict.table, conflict.key);
-    await database.clearCloudSyncState(_cursorKey(conflict.table));
+    await database.clearCloudSyncState(pullCursorKey(shopId, conflict.table));
+    await database.clearCloudSyncState(feedKey(shopId));
     final remaining = [
-      for (final c in await database.getSyncConflicts())
+      for (final c in await database.getSyncConflicts(shopId: shopId))
         if (c.table != conflict.table || c.key != conflict.key) c,
     ];
-    await database.saveSyncConflicts(remaining);
+    await database.saveSyncConflicts(remaining, shopId: shopId);
   }
 
-  /// Forget sync progress so the next sync is a first sync again.
-  static Future<void> resetProgress(DatabaseHelper database) async {
-    await database.clearCloudSyncState(lastSyncStateKey);
-    await database.clearCloudSyncState(purchaseCursorStateKey);
+  /// Forget the sync progress of [shopId] (default: the active business) so
+  /// its next sync is a first sync again. Other businesses keep theirs.
+  static Future<void> resetProgress(
+    DatabaseHelper database, {
+    String? shopId,
+  }) async {
+    shopId ??= await database.currentShopId();
+    await database.clearCloudSyncState(lastSyncKey(shopId));
+    await database.clearCloudSyncState(feedKey(shopId));
+    await database.clearCloudSyncState(purchaseSequenceKey(shopId));
     await database.clearNativeSaleScope();
     await database.clearNativeBillingCommandsScope();
     for (final table in syncedTables) {
-      await database.clearCloudSyncState(_cursorKey(table));
+      await database.clearCloudSyncState(pullCursorKey(shopId, table));
     }
-    await database.saveSyncConflicts(const []);
+    await database.saveSyncConflicts(const [], shopId: shopId);
   }
 
   Future<CloudSyncResult> sync({FirstSyncMode? firstSyncMode}) async {
+    _held.clear();
+    _heldCounts.clear();
+    _heldProducts.clear();
     var shopId = await database.currentShopId();
     final hadLocalData = await database.hasLocalBusinessDataForCloud();
 
@@ -206,16 +255,17 @@ class CloudSyncEngine {
     }
 
     // Each device gets its own bill-number letter before it bills for the
-    // shop, so phones billing offline never issue the same number.
-    if (!await database.hasDeviceCode(shopId)) {
-      final code = await backend.registerDevice(
-        shopId,
-        await database.localDeviceId(),
-      );
-      await database.setDeviceCode(shopId, code);
-    }
+    // shop, so phones billing offline never issue the same number. Register
+    // on every sync (the server returns the same letter each time), so a
+    // phone the server no longer knows registers again before it uploads
+    // held carts, which must name a registered device.
+    final code = await backend.registerDevice(
+      shopId,
+      await database.localDeviceId(),
+    );
+    await database.setDeviceCode(shopId, code);
 
-    final lastSync = await database.getCloudSyncState(lastSyncStateKey);
+    final lastSync = await database.getCloudSyncState(lastSyncKey(shopId));
     final canPushAdminTables =
         knownIsAdmin ?? await backend.isShopAdmin(shopId);
     final firstSync = lastSync == null;
@@ -246,8 +296,17 @@ class CloudSyncEngine {
         ? await database.captureCheckoutScope()
         : null;
     final conflicts = <SyncConflict>[];
+    _versioned =
+        backend is VersionedEditBackend && backend is ChangeFeedBackend;
+    _discardLocal = firstSync && firstSyncMode == FirstSyncMode.startFresh;
+    final usedFeed =
+        saleBackend is ChangeFeedBackend &&
+        await _pullShared(saleBackend as ChangeFeedBackend, shopId, conflicts);
+    if (!usedFeed) _versioned = false;
     for (final table in syncedTables) {
-      conflicts.addAll(await _pull(table, shopId));
+      if (!usedFeed || _privateTables.contains(table)) {
+        conflicts.addAll(await _pull(table, shopId));
+      }
     }
 
     if (firstSync) {
@@ -279,7 +338,7 @@ class CloudSyncEngine {
           );
         }
       }
-      conflicts.addAll(await _push(table));
+      conflicts.addAll(await _push(table, shopId));
     }
 
     final purchaseBackend = backend;
@@ -296,11 +355,17 @@ class CloudSyncEngine {
         saleScope?.owner != null &&
         saleScope!.shopId == shopId) {
       if (saleBackend is NativeSaleSyncBackend) {
-        final supported = await (saleBackend as NativeSaleSyncBackend)
-            .supportsNativeSale(saleScope);
+        final proof = saleBackend is SaleProofBackend
+            ? await (saleBackend as SaleProofBackend).saleProof(saleScope)
+            : await (saleBackend as NativeSaleSyncBackend).supportsNativeSale(
+                saleScope,
+              )
+            ? SaleProof.full
+            : null;
         await database.updateNativeSaleScope(
           saleScope,
-          supported: supported,
+          supported: proof != null,
+          cashier: proof == SaleProof.cashier,
           isCurrent: _nativeSaleScopeCurrent,
         );
       }
@@ -316,11 +381,15 @@ class CloudSyncEngine {
     }
     final syncedAt = DateTime.now().toUtc();
     await database.setCloudSyncState(
-      lastSyncStateKey,
+      lastSyncKey(shopId),
       syncedAt.toIso8601String(),
     );
-    await database.saveSyncConflicts(conflicts);
-    return CloudSyncResult.synced(syncedAt, conflicts: conflicts);
+    await database.saveSyncConflicts(conflicts, shopId: shopId);
+    return CloudSyncResult.synced(
+      syncedAt,
+      conflicts: conflicts,
+      heldBack: Map.unmodifiable(_heldCounts),
+    );
   }
 
   bool _nativeSaleScopeCurrent() => isUserDataScopeCurrent?.call() != false;
@@ -745,6 +814,14 @@ class CloudSyncEngine {
   ) async {
     final conflicts = <SyncConflict>[];
     for (final receipt in await database.pendingPurchaseDocuments()) {
+      if (_heldProducts.isNotEmpty &&
+          ((receipt.toJson()['items'] as List?) ?? const []).any(
+            (line) =>
+                line is Map && _heldProducts.contains(line['product_uuid']),
+          )) {
+        // Free plan: it buys a held-back item, so it waits with that item.
+        continue;
+      }
       if (!await database.purchaseStockUploaded(receipt)) {
         const message =
             'Purchase stock is still waiting to upload. The document is kept pending.';
@@ -869,7 +946,7 @@ class CloudSyncEngine {
     }
     var sequence =
         int.tryParse(
-          await database.getCloudSyncState(purchaseCursorStateKey) ?? '',
+          await database.getCloudSyncState(purchaseSequenceKey(shopId)) ?? '',
         ) ??
         0;
     final limit = pageSize > 100 ? 100 : pageSize;
@@ -889,10 +966,16 @@ class CloudSyncEngine {
           row,
           shopId: shopId,
         );
-        if (conflict != null) conflicts.add(conflict);
+        if (conflict != null) {
+          conflicts.add(conflict);
+          return conflicts; // Retry this page after the local receipt is reconciled.
+        }
         sequence = next;
       }
-      await database.setCloudSyncState(purchaseCursorStateKey, '$sequence');
+      await database.setCloudSyncState(
+        purchaseSequenceKey(shopId),
+        '$sequence',
+      );
       if (page.length < limit) break;
     }
     return conflicts;
@@ -904,15 +987,147 @@ class CloudSyncEngine {
     }
   }
 
-  Future<List<SyncConflict>> _pull(String table, String shopId) async {
+  /// The high-water mark is fixed for this run. A page may be replayed
+  /// after a crash. Never acknowledge a window with a failed or reserved row.
+  Future<bool> _pullShared(
+    ChangeFeedBackend feed,
+    String shopId,
+    List<SyncConflict> conflicts,
+  ) async {
+    final key = feedKey(shopId);
+    final saved = await database.getCloudSyncState(key);
+    final cursor = saved == null ? null : jsonDecode(saved) as Map;
+    final generation = cursor?['generation'] as String?;
+    final after = cursor?['after'] as int? ?? 0;
+    final limit = pageSize.clamp(1, 500);
+    int? through;
+    String? table;
+    int? position;
+    var blocked = false;
+    while (true) {
+      _assertPreferenceTransport();
+      final data = await feed.changes(shopId, {
+        'generation': ?generation,
+        'after': after,
+        'limit': limit,
+        'through': ?through,
+        'table': ?table,
+        'position': ?position,
+      });
+      _assertPreferenceTransport();
+      if (data == null && through == null) {
+        // Legacy cursors may predate a long period on the ordered feed.
+        if (saved != null) {
+          for (final t in syncedTables.where(
+            (t) => !_privateTables.contains(t),
+          )) {
+            await database.clearCloudSyncState(pullCursorKey(shopId, t));
+          }
+          await database.clearCloudSyncState(key);
+        }
+        return false;
+      }
+      if (data == null) throw StateError('Change feed unavailable during sync');
+      final epoch = data['generation'] as String;
+      final high = data['through'] as int;
+      final more = data['more'] as bool;
+      final entries = data['entries'] as List;
+      final restore = data['restore'] as bool;
+      if (epoch.isEmpty ||
+          high < 0 ||
+          entries.length > limit ||
+          (through != null && high != through) ||
+          (more && entries.isEmpty) ||
+          (!restore && (epoch != generation || high < after))) {
+        throw const FormatException('Invalid sync window');
+      }
+      if (restore) {
+        if (through != null || entries.isNotEmpty || more) {
+          throw StateError('Sync window expired');
+        }
+        // Capture the boundary BEFORE reading the initial image. Edits that
+        // commit while the tables are read remain in the next window.
+        for (final t in syncedTables.where(
+          (t) => !_privateTables.contains(t),
+        )) {
+          conflicts.addAll(
+            await _pull(
+              t,
+              shopId,
+              full: true,
+              onReserved: () => blocked = true,
+            ),
+          );
+        }
+      } else {
+        final grouped = <String, List<Map<String, dynamic>>>{};
+        for (final entry in entries) {
+          final t = entry['table'] as String;
+          final revision = entry['revision'] as int;
+          if (!syncedTables.contains(t) ||
+              _privateTables.contains(t) ||
+              syncedTables.indexOf(t) < syncedTables.indexOf(table ?? '') ||
+              revision <= (t == table ? position! : after) ||
+              revision > high) {
+            throw const FormatException('Change feed did not advance');
+          }
+          table = t;
+          position = revision;
+          final row = entry['row'];
+          if (row == null) continue; // No longer visible under RLS.
+          if (row[t == 'shops' ? 'uuid' : 'shop_id'] != shopId ||
+              row[t == 'app_settings' ? 'key' : 'uuid'] is! String) {
+            throw const FormatException('Invalid change identity');
+          }
+          (grouped[t] ??= []).add(Map<String, dynamic>.from(row as Map));
+        }
+        for (final group in grouped.entries) {
+          conflicts.addAll(
+            await database.cloudImportRows(
+              group.key,
+              group.value,
+              versioned: _guard(group.key),
+              discardLocal: _discardLocal,
+              onReservedSale: () => blocked = true,
+            ),
+          );
+        }
+      }
+      through = high;
+      if (more) continue;
+      _assertPreferenceTransport();
+      if (await database.currentShopId() != shopId) {
+        throw StateError('Shop changed during sync');
+      }
+      if (!blocked &&
+          conflicts.isEmpty &&
+          (epoch != generation || high != after)) {
+        await database.setCloudSyncState(
+          key,
+          jsonEncode({'generation': epoch, 'after': high}),
+        );
+      }
+      return true;
+    }
+  }
+
+  Future<List<SyncConflict>> _pull(
+    String table,
+    String shopId, {
+    bool full = false,
+    void Function()? onReserved,
+  }) async {
     final conflicts = <SyncConflict>[];
     if (table == 'user_preferences') _assertPreferenceTransport();
     final preferenceScope = table == 'user_preferences'
         ? await database.ensurePortablePreferenceCursorScope(shopId)
         : null;
-    final stored = DateTime.tryParse(
-      await database.getCloudSyncState(_cursorKey(table)) ?? '',
-    );
+    final stored = full
+        ? null
+        : DateTime.tryParse(
+            await database.getCloudSyncState(pullCursorKey(shopId, table)) ??
+                '',
+          );
     var afterTs = stored == null
         ? DateTime.utc(1970)
         : stored.subtract(pullOverlap);
@@ -939,7 +1154,12 @@ class CloudSyncEngine {
         await database.cloudImportRows(
           table,
           page,
-          onReservedSale: () => skippedReservedSale = true,
+          versioned: _guard(table),
+          discardLocal: _discardLocal,
+          onReservedSale: () {
+            skippedReservedSale = true;
+            onReserved?.call();
+          },
         ),
       );
       final last = page.last;
@@ -950,7 +1170,10 @@ class CloudSyncEngine {
     }
 
     // Keep the last cursor until reserved rows can be applied after replay.
-    if (newest != null && newest != stored && !skippedReservedSale) {
+    if (newest != null &&
+        newest != stored &&
+        conflicts.isEmpty &&
+        !skippedReservedSale) {
       if (preferenceScope != null) {
         await database.assertPortablePreferenceCursorScope(preferenceScope);
       }
@@ -962,7 +1185,7 @@ class CloudSyncEngine {
         );
       } else {
         await database.setCloudSyncState(
-          _cursorKey(table),
+          pullCursorKey(shopId, table),
           newest.toUtc().toIso8601String(),
         );
       }
@@ -970,32 +1193,88 @@ class CloudSyncEngine {
     return conflicts;
   }
 
-  Future<List<SyncConflict>> _push(String table) async {
+  Future<List<SyncConflict>> _push(String table, String shopId) async {
     if (table == 'user_preferences') _assertPreferenceTransport();
     final conflicts = <SyncConflict>[];
-    final rows = await database.cloudDirtyRows(table);
-    for (var start = 0; start < rows.length; start += pushChunkSize) {
+    final waiting = table == 'bills' && _heldProducts.isNotEmpty
+        ? await database.billUuidsUsingProducts(_heldProducts)
+        : const <String>{};
+    await for (final page in database.cloudDirtyPages(
+      table,
+      limit: pushChunkSize,
+      expectedShop: shopId,
+    )) {
+      var rows = page;
+      if (waiting.isNotEmpty) {
+        for (final row in rows) {
+          final key = row['uuid']?.toString();
+          if (key != null && waiting.contains(key)) _hold(table, key);
+        }
+      }
+      if (_held.isNotEmpty) {
+        final sending = <Map<String, dynamic>>[];
+        for (final row in rows) {
+          if (_held.contains(row['uuid'])) continue;
+          if (_dependsOnHeld(row)) {
+            _heldCounts[table] = (_heldCounts[table] ?? 0) + 1;
+          } else {
+            sending.add(row);
+          }
+        }
+        rows = sending;
+      }
+      if (rows.isEmpty) continue;
       if (table == 'user_preferences') _assertPreferenceTransport();
-      final chunk = rows.sublist(
-        start,
-        start + pushChunkSize < rows.length
-            ? start + pushChunkSize
-            : rows.length,
-      );
+      final chunk = rows;
       try {
-        await backend.upsert(table, chunk);
-        await database.markCloudRowsClean(table, chunk);
-      } on SyncRowRejected {
+        if (_guard(table)) {
+          final bases = await database.editVersions(shopId, table, chunk);
+          _assertPreferenceTransport();
+          final versions = await (backend as VersionedEditBackend).editRows(
+            table,
+            chunk,
+            bases,
+          );
+          await database.markCloudRowsClean(table, chunk, versions: versions);
+        } else {
+          await backend.upsert(table, chunk);
+          await database.markCloudRowsClean(table, chunk);
+        }
+      } on SyncRowRejected catch (refusal) {
+        final named = refusal.rows;
+        if (named != null) {
+          // The server named the refused rows and kept all the others.
+          final refused = {for (final row in named) row.key: row};
+          await database.markCloudRowsClean(table, [
+            for (final row in chunk)
+              if (!refused.containsKey(_rowKey(row))) row,
+          ], versions: refusal.versions);
+          for (final row in named) {
+            if (row.isFreeLimit) {
+              _hold(table, row.key);
+            } else {
+              conflicts.add(
+                SyncConflict(table: table, key: row.key, message: row.message),
+              );
+            }
+          }
+          continue;
+        }
+        if (_guard(table)) rethrow;
         // Find the bad rows; upload the rest.
         for (final row in chunk) {
           try {
             await backend.upsert(table, [row]);
             await database.markCloudRowsClean(table, [row]);
           } on SyncRowRejected catch (error) {
+            if (error.isFreeLimit) {
+              _hold(table, _rowKey(row));
+              continue;
+            }
             conflicts.add(
               SyncConflict(
                 table: table,
-                key: (row['uuid'] ?? row['key'])?.toString() ?? '',
+                key: _rowKey(row),
                 message: error.message,
               ),
             );

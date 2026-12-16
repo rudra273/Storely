@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:storely/services/gst_reference.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/bill.dart';
@@ -16,6 +17,7 @@ import 'package:storely/models/pricing.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/products_screen.dart';
 import 'package:storely/screens/scan_screen.dart';
+import 'package:storely/utils/test_keys.dart';
 
 Future<void> settleIo(WidgetTester tester) async {
   for (var n = 0; n < 8; n++) {
@@ -522,6 +524,137 @@ void main() {
       expect(saved.sellingPrice, 150);
     });
 
+    testWidgets('the HSN finder fills the code and the picked GST rate', (
+      tester,
+    ) async {
+      GstReference.testLoader = () async => GstReference.parse(
+        jsonEncode({
+          'version': 1,
+          'as_of': '2026-12-06',
+          'sources': ['test'],
+          'codes': [
+            ['6403', 'Footwear with uppers of leather'],
+            ['9954', 'Construction services'],
+          ],
+          'rates': [
+            [
+              'g-2',
+              'goods',
+              ['6403'],
+              'Footwear',
+              18,
+              null,
+              'sale value exceeding Rs 2500 per pair',
+              'src',
+              '2025-09-22',
+            ],
+          ],
+          'sha256': 'x',
+        }),
+      );
+      addTearDown(() => GstReference.testLoader = null);
+      await pumpForm(tester);
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-name')),
+        'Leather shoes',
+      );
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-price')),
+        '3200',
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('item-hsn-search')));
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('hsn-search-field')),
+        'footwear',
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      await tapVisible(tester, find.byKey(const ValueKey('hsn-result-6403')));
+      await tapVisible(tester, find.text('Use 18% GST'));
+      expect(
+        tester
+            .widget<TextFormField>(find.byKey(const ValueKey('item-hsn')))
+            .controller!
+            .text,
+        '6403',
+      );
+      expect(find.textContaining('Suggested for 6403'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const ValueKey('quick-add-save')));
+      final saved = (await tester.runAsync(db.getAllProducts))!.single;
+      expect(saved.hsnCode, '6403');
+      expect(saved.gstPercent, 18);
+      expect(saved.itemType, ItemType.product);
+    });
+
+    testWidgets('a nil (exempt) suggestion makes the item Tax Exempt', (
+      tester,
+    ) async {
+      GstReference.testLoader = () async => GstReference.parse(
+        jsonEncode({
+          'version': 1,
+          'as_of': '2026-12-06',
+          'sources': ['test'],
+          'codes': [
+            ['1006', 'Rice'],
+          ],
+          'rates': [
+            [
+              'g-9-2025-s1-48',
+              'goods',
+              ['1006'],
+              'Rice',
+              5,
+              null,
+              'pre-packaged and labelled',
+              '9/2025-CT(R) Sch I S.No. 48',
+              '2025-09-22',
+            ],
+            [
+              'g-10-2025-67',
+              'goods',
+              ['1006'],
+              'Rice',
+              0,
+              null,
+              'other than pre-packaged and labelled',
+              '10/2025-CT(R) S.No. 67',
+              '2025-09-22',
+            ],
+          ],
+          'sha256': 'x',
+        }),
+      );
+      addTearDown(() => GstReference.testLoader = null);
+      await pumpForm(tester);
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-name')),
+        'Loose rice',
+      );
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('quick-add-price')),
+        '50',
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('item-hsn-search')));
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('hsn-search-field')),
+        '1006',
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Exempt / 5%'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const ValueKey('hsn-result-1006')));
+      expect(find.text('Tax exempt (nil GST)'), findsOneWidget);
+      await tapVisible(tester, find.text('Mark as tax exempt'));
+      await tapVisible(tester, find.byKey(const ValueKey('quick-add-save')));
+      final saved = (await tester.runAsync(db.getAllProducts))!.single;
+      expect(saved.hsnCode, '1006');
+      expect(saved.taxType, TaxType.exempt);
+    });
+
     testWidgets('Generate fills a unique code and asks before replacing', (
       tester,
     ) async {
@@ -973,6 +1106,163 @@ void main() {
   });
 
   group('create bill party bar', () {
+    testWidgets('bill rows step, remove with undo, and amount bills directly', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1000, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final productId = (await tester.runAsync(
+        () => db.insertProduct(
+          Product(name: 'Salt Pack', sellingPrice: 20, quantity: 9),
+        ),
+      ))!;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ScanScreen(initialMode: BillingEntryMode.manual),
+        ),
+      );
+      await settleIo(tester);
+
+      // Empty bill: no "Enter amount instead" button, a total field instead.
+      expect(find.text('Enter amount instead'), findsNothing);
+      final amount = find.byKey(const ValueKey('checkout-amount-field'));
+      expect(amount, findsOneWidget);
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('checkout-add-items')),
+      );
+      await tapVisible(
+        tester,
+        find.byKey(ValueKey('checkout-product-add-$productId')),
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('checkout-picker-done')),
+      );
+      expect(amount, findsNothing);
+
+      // + on the bill row, then - twice removes it with Undo.
+      final row = find.byKey(const ValueKey('cart-item-qty-0'));
+      final plus = find.descendant(
+        of: find.ancestor(of: row, matching: find.byType(Row)).first,
+        matching: find.byIcon(Icons.add_rounded),
+      );
+      await tapVisible(tester, plus);
+      expect(find.text('₹40.00'), findsWidgets);
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('cart-item-remove-0')),
+      );
+      expect(find.text('Salt Pack'), findsNothing);
+      await tapVisible(tester, find.text('Undo'));
+      expect(find.text('Salt Pack'), findsOneWidget);
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('cart-item-remove-0')),
+      );
+
+      // The Undo bar closes by itself.
+      expect(find.text('Undo'), findsOneWidget);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(find.text('Undo'), findsNothing);
+
+      // Typed amount becomes one Sale line and opens checkout.
+      await enterField(tester, amount, '250');
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('checkout-amount-bill')),
+      );
+      await settleIo(tester);
+      expect(find.byKey(const ValueKey('checkout-close')), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey('checkout-grand-total')))
+            .data,
+        '₹250.00',
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('checkout-close')));
+
+      await tester.pumpWidget(const SizedBox());
+      await settleIo(tester);
+    });
+
+    testWidgets('payment starts paid for walk-in and unpaid for a customer', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1000, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final productId = (await tester.runAsync(
+        () => db.insertProduct(
+          Product(name: 'Tea Pack', sellingPrice: 110, quantity: 5),
+        ),
+      ))!;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ScanScreen(initialMode: BillingEntryMode.manual),
+        ),
+      );
+      await settleIo(tester);
+
+      Set<String> settlement() => tester
+          .widgetList<SegmentedButton<String>>(
+            find.byType(SegmentedButton<String>),
+          )
+          .firstWhere(
+            (widget) => widget.segments.any(
+              (segment) => segment.value == Bill.statusPaid,
+            ),
+          )
+          .selected;
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('checkout-add-items')),
+      );
+      await tapVisible(
+        tester,
+        find.byKey(ValueKey('checkout-product-add-$productId')),
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('checkout-picker-done')),
+      );
+      await tapVisible(
+        tester,
+        find.bySemanticsIdentifier(TestKeys.scanBillBtn),
+      );
+      expect(settlement(), {Bill.statusPaid});
+      await tapVisible(tester, find.byKey(const ValueKey('checkout-close')));
+
+      await tapVisible(tester, find.byKey(const ValueKey('bill-party-bar')));
+      await tapVisible(tester, find.byKey(const ValueKey('party-add-new')));
+      await enterField(
+        tester,
+        find.byKey(const ValueKey('party-new-name')),
+        'Credit Kirana',
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('party-new-save')));
+      await tapVisible(
+        tester,
+        find.bySemanticsIdentifier(TestKeys.scanBillBtn),
+      );
+      expect(settlement(), {Bill.statusUnpaid});
+      await tapVisible(tester, find.byKey(const ValueKey('checkout-close')));
+
+      await tester.pumpWidget(const SizedBox());
+      await settleIo(tester);
+    });
+
     testWidgets('defaults to Walk-in / Cash above item entry', (tester) async {
       tester.view.physicalSize = const Size(1000, 1800);
       tester.view.devicePixelRatio = 1;
@@ -990,9 +1280,12 @@ void main() {
       final bar = find.byKey(const ValueKey('bill-party-bar'));
       expect(bar, findsOneWidget);
       expect(find.text(walkInPartyLabel), findsOneWidget);
-      final search = find.byKey(const ValueKey('checkout-product-search'));
-      expect(search, findsOneWidget);
-      expect(tester.getTopLeft(bar).dy, lessThan(tester.getTopLeft(search).dy));
+      final addItems = find.byKey(const ValueKey('checkout-add-items'));
+      expect(addItems, findsOneWidget);
+      expect(
+        tester.getTopLeft(bar).dy,
+        lessThan(tester.getTopLeft(addItems).dy),
+      );
 
       // Picking a party never blocks billing and survives into checkout.
       await tapVisible(tester, bar);

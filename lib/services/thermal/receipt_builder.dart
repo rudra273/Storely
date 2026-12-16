@@ -35,7 +35,7 @@ class ReceiptBuilder {
   ]) {
     final texts = [
       shop?.name,
-      shop?.address,
+      shop?.fullAddress,
       bill.customerName,
       bill.notes,
       bill.cancelReason,

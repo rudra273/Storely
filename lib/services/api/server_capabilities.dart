@@ -18,6 +18,11 @@ class ServerCapabilities {
       _features['native_sale_posting'] == 1 &&
       _features['native_sale_snapshot_proof'] == 1;
 
+  bool get supportsCashierProof =>
+      !_canVerifyCosts &&
+      _features['native_sale_posting'] == 1 &&
+      _features['native_sale_cashier_proof'] == 1;
+
   bool get supportsNativeBillingCommands =>
       _features['native_billing_commands'] == 1;
 

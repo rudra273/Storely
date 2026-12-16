@@ -9,15 +9,22 @@ import 'package:storely/models/party.dart';
 import 'package:storely/models/party_settings.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/parties_screen.dart';
+import 'package:storely/theme/app_theme.dart';
 
 Future<void> _settle(WidgetTester tester) async {
-  for (var n = 0; n < 8; n++) {
+  // At least a few rounds, then keep going while a screen is still loading:
+  // under load the database can take longer than a fixed wait.
+  for (var n = 0; n < 8 || (n < 100 && _loading()); n++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
+
+bool _loading() =>
+    find.byType(AppSkeletonList).evaluate().isNotEmpty ||
+    find.byType(CircularProgressIndicator).evaluate().isNotEmpty;
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);

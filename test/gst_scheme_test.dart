@@ -98,9 +98,7 @@ void main() {
 
     test('older data with only gst_registered reads as regular', () async {
       await db.saveGlobalPricingSettings(
-        const GlobalPricingSettings(
-          gstRegistered: true,
-        ),
+        const GlobalPricingSettings(gstRegistered: true),
       );
       await db.saveShopName('Old Shop');
       final profile = await db.getShopProfile();

@@ -434,7 +434,7 @@ class _FormSection extends StatelessWidget {
       child: Text(
         title.toUpperCase(),
         style: AppText.caption.copyWith(
-          color: AppColors.inkMutedOf(context),
+          color: AppColors.secondaryLabelOf(context),
           fontWeight: FontWeight.w700,
           letterSpacing: 0.6,
         ),

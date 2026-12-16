@@ -9,7 +9,10 @@ import 'server_capabilities.dart';
 class ApiSyncBackend
     implements
         SyncBackend,
+        ChangeFeedBackend,
+        VersionedEditBackend,
         NativeSaleSyncBackend,
+        SaleProofBackend,
         NativeBillingCommandSyncBackend {
   ApiSyncBackend(this.api, {this.preferredShopId});
 
@@ -19,34 +22,18 @@ class ApiSyncBackend
 
   @override
   Future<String?> resolveMembershipShopId() async {
-    // 1. Already a member? The server lists the oldest membership first, so the
-    //    answer is stable for people who belong to more than one shop.
-    final shops = await api.getJson('/v1/shops');
-    final mine = shops['value'];
-    if (mine is List && mine.isNotEmpty) {
-      final preferred = await preferredShopId?.call();
-      for (final row in mine) {
-        if ((row as Map)['shop_id'] == preferred) {
-          return _requireCloudAccess(preferred!);
-        }
-      }
-      return _requireCloudAccess((mine.first as Map)['shop_id'].toString());
+    final shops = (await api.getJson('/v1/shops'))['value'];
+    if (shops is! List || shops.isEmpty) return null;
+    final ids = [for (final row in shops) (row as Map)['shop_id'].toString()];
+    // The business open on this phone, when the account belongs to it.
+    final preferred = await preferredShopId?.call();
+    if (preferred != null && ids.contains(preferred)) {
+      return _requireCloudAccess(preferred);
     }
-
-    // 2. Invited somewhere? Accept it and join. Errors propagate, so an invited
-    //    person is never told to "register your shop" by mistake.
-    final pending = (await api.getJson('/v1/invites/pending'))['value'];
-    if (pending is List && pending.isNotEmpty) {
-      final shopId = (pending.first as Map)['shop_id'].toString();
-      final result = await api.postJson('/v1/invites/accept', {
-        'shop_id': shopId,
-      });
-      final status = result['status'];
-      if (status == 'joined' || status == 'already_member') {
-        return _requireCloudAccess(shopId);
-      }
-    }
-    return null;
+    // A first sign-in with one business: that one.
+    if (ids.length == 1) return _requireCloudAccess(ids.single);
+    // Several: never pick one silently.
+    throw ShopChoiceRequired(ids);
   }
 
   Future<String> _requireCloudAccess(String shopId) async {
@@ -81,6 +68,26 @@ class ApiSyncBackend
   }
 
   @override
+  Future<Map<String, dynamic>?> changes(
+    String shopId,
+    Map<String, dynamic> cursor,
+  ) async {
+    try {
+      return await api.postJson(
+        '/v1/shops/$shopId/sync/changes',
+        cursor,
+        expectedUserId: api.user?.id,
+      );
+    } on ApiException catch (e) {
+      if ((e.status == 404 && e.code == 'http_404') ||
+          (e.status == 405 && e.code == 'http_405')) {
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  @override
   Future<List<Map<String, dynamic>>> pullPage(
     String table, {
     required String shopId,
@@ -102,18 +109,77 @@ class ApiSyncBackend
 
   @override
   Future<void> upsert(String table, List<Map<String, dynamic>> rows) async {
-    if (rows.isEmpty) return;
+    if (rows.isNotEmpty) await _sendRows(table, rows, null);
+  }
+
+  @override
+  Future<Map<String, String>> editRows(
+    String table,
+    List<Map<String, dynamic>> rows,
+    Map<String, String?> versions,
+  ) => _sendRows(table, rows, versions);
+
+  Future<Map<String, String>> _sendRows(
+    String table,
+    List<Map<String, dynamic>> rows,
+    Map<String, String?>? expected,
+  ) async {
     final shopId = _shopIdOf(table, rows.first);
-    final data = await api.postJson('/v1/shops/$shopId/sync/push', {
-      'table': table,
-      'rows': rows,
-    });
+    final action = expected == null ? 'push' : 'edits';
+    final data = await api.postJson(
+      '/v1/shops/$shopId/sync/$action',
+      {'table': table, 'rows': rows, 'expected_versions': ?expected},
+      expectedUserId: expected == null ? null : api.user?.id,
+    );
     final rejected = data['rejected'];
-    if (rejected is List && rejected.isNotEmpty) {
-      // Rows the server accepted are kept (re-sending is harmless); the engine
-      // retries one row at a time to find which ones to report.
-      throw SyncRowRejected((rejected.first as Map)['message'].toString());
+    final accepted = data['accepted'];
+    final keys = rows
+        .map((r) => r[table == 'app_settings' ? 'key' : 'uuid'])
+        .toSet();
+    if (rejected is! List ||
+        accepted is! int ||
+        accepted < 0 ||
+        accepted + rejected.length != rows.length ||
+        keys.length != rows.length ||
+        rejected.any(
+          (r) => r is! Map || r['key'] is! String || !keys.remove(r['key']),
+        )) {
+      throw const FormatException(
+        'Incomplete or inconsistent sync acknowledgement',
+      );
     }
+    final versions = expected == null
+        ? <String, String>{}
+        : Map<String, String>.from(data['versions'] as Map);
+    if (expected != null &&
+        (versions.length != keys.length ||
+            versions.entries.any(
+              (e) =>
+                  !keys.contains(e.key) || DateTime.tryParse(e.value) == null,
+            ))) {
+      throw const FormatException('Invalid edit receipts');
+    }
+    if (rejected.isNotEmpty) {
+      // Rows the server accepted are kept; the refused ones are named, so the
+      // engine needs no row-by-row retry.
+      final rows = [
+        for (final row in rejected.cast<Map>())
+          RejectedRow(
+            row['key'].toString(),
+            row['message'].toString(),
+            code: row['code']?.toString(),
+          ),
+      ];
+      throw SyncRowRejected(
+        rows.first.message,
+        code: rows.every((row) => row.isFreeLimit)
+            ? SyncRowRejected.freeLimitCode
+            : null,
+        rows: rows,
+        versions: versions,
+      );
+    }
+    return versions;
   }
 
   @override
@@ -126,17 +192,24 @@ class ApiSyncBackend
   }
 
   @override
-  Future<bool> supportsNativeSale(CheckoutScope scope) async {
+  Future<bool> supportsNativeSale(CheckoutScope scope) async =>
+      await saleProof(scope) != null;
+
+  @override
+  Future<SaleProof?> saleProof(CheckoutScope scope) async {
     final owner = scope.owner;
-    if (owner == null) return false;
+    if (owner == null) return null;
     final capabilities = await ServerCapabilities.load(
       api,
       scope.shopId,
       deviceId: scope.deviceId,
       expectedOwner: owner,
     );
-    return capabilities?.supportsNativeSaleSnapshotProof == true &&
-        capabilities?.nativeSaleDeviceRegistered == true;
+    if (capabilities == null || !capabilities.nativeSaleDeviceRegistered) {
+      return null;
+    }
+    if (capabilities.supportsNativeSaleSnapshotProof) return SaleProof.full;
+    return capabilities.supportsCashierProof ? SaleProof.cashier : null;
   }
 
   @override

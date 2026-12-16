@@ -63,7 +63,7 @@ class _StockMovementHistorySheetState extends State<StockMovementHistorySheet> {
         : allRows
               .where((row) => row.movement.movementType == _selectedType)
               .toList();
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
 
     return SafeArea(
       top: false,
@@ -167,7 +167,7 @@ class _StockMovementRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final positive = movement.quantityDelta >= 0;
     final color = positive ? AppColors.success : AppColors.error;
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     final subtitle = [
       _formatFullDate(movement.createdAt),
       ?godownName,
@@ -198,7 +198,7 @@ class _StockMovementRow extends StatelessWidget {
                 Text(
                   _title,
                   style: AppText.subtitle.copyWith(
-                    color: AppColors.inkOf(context),
+                    color: AppColors.labelOf(context),
                   ),
                 ),
                 const SizedBox(height: 2),

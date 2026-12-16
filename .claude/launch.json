@@ -4,8 +4,28 @@
     {
       "name": "storelyweb-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "/Users/rudra/projects/storelyweb", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "/Users/rudra/projects/storelyweb",
+        "run",
+        "dev"
+      ],
       "port": 5173
+    },
+    {
+      "name": "storelyweb-dev-5174",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "/Users/rudra/projects/storelyweb",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
+      "port": 5174
     }
   ]
 }

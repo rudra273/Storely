@@ -68,7 +68,7 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
         decoration: BoxDecoration(
           color: AppColors.surfaceOf(context),
           borderRadius: AppRadius.lgRadius,
-          border: Border.all(color: AppColors.borderOf(context)),
+          border: Border.all(color: AppColors.cardBorderOf(context)),
         ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xl),
@@ -81,7 +81,7 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.borderOf(context),
+                    color: AppColors.cardBorderOf(context),
                     borderRadius: AppRadius.pillRadius,
                   ),
                 ),
@@ -90,7 +90,7 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
               Text('${_billDisplayId(bill)} Profit', style: AppText.title),
               const SizedBox(height: AppSpacing.lg),
               AppCard(
-                color: AppColors.bgOf(context),
+                color: AppColors.backgroundOf(context),
                 child: Column(
                   children: [
                     _ProfitRow('Sales (after discount)', revenue),
@@ -101,7 +101,7 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
                       'Gross Profit',
                       profit,
                       isBold: true,
-                      color: AppColors.success,
+                      color: AppColors.successOf(context),
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     Row(
@@ -122,8 +122,7 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
                               decimal: true,
                             ),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 14,
+                            style: AppText.subheadline.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
                             decoration: InputDecoration(
@@ -132,13 +131,13 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
                               border: OutlineInputBorder(
                                 borderRadius: AppRadius.smRadius,
                                 borderSide: BorderSide(
-                                  color: AppColors.borderOf(context),
+                                  color: AppColors.cardBorderOf(context),
                                 ),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: AppRadius.smRadius,
                                 borderSide: BorderSide(
-                                  color: AppColors.borderOf(context),
+                                  color: AppColors.cardBorderOf(context),
                                 ),
                               ),
                               filled: true,
@@ -158,11 +157,11 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
                       _ProfitRow(
                         'Commission Payable',
                         -commission,
-                        color: AppColors.error,
+                        color: AppColors.dangerOf(context),
                       ),
                     ],
                     const Divider(height: AppSpacing.xl),
-                    _ProfitRow('Net Profit', net, isBold: true, fontSize: 18),
+                    _ProfitRow('Net Profit', net, isBold: true, total: true),
                   ],
                 ),
               ),
@@ -187,14 +186,14 @@ class _ProfitRow extends StatelessWidget {
   final double value;
   final bool isBold;
   final Color? color;
-  final double fontSize;
+  final bool total;
 
   const _ProfitRow(
     this.label,
     this.value, {
     this.isBold = false,
     this.color,
-    this.fontSize = 14,
+    this.total = false,
   });
 
   @override
@@ -206,18 +205,17 @@ class _ProfitRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
-              color: color ?? AppColors.inkMutedOf(context),
-              fontSize: fontSize,
-              fontWeight: isBold ? FontWeight.w700 : FontWeight.normal,
+            style: (total ? AppText.headline : AppText.subheadline).copyWith(
+              color: color ?? AppColors.secondaryLabelOf(context),
+              fontWeight: isBold ? FontWeight.w600 : FontWeight.w400,
             ),
           ),
           Text(
             '${value < 0 ? '−' : ''}${rupees(value.abs())}',
-            style: TextStyle(
-              fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
-              fontSize: fontSize,
+            style: (total ? AppText.title3 : AppText.subheadline).copyWith(
+              fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
               color: color,
+              fontFeatures: AppText.tabular,
             ),
           ),
         ],

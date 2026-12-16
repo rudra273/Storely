@@ -52,6 +52,17 @@ class ApiCloudBackend implements CloudBackend {
   }
 
   @override
+  Future<CloudUser> signInWithGoogle(String idToken) async {
+    final result = await api.googleLogin(idToken, deviceLabel: deviceLabel);
+    if (result.needsMfa) {
+      _mfaToken = result.mfaToken;
+      throw const CloudMfaRequired();
+    }
+    _mfaToken = null;
+    return _asCloud(result.user)!;
+  }
+
+  @override
   Future<CloudUser> completeMfa(String code) async {
     final token = _mfaToken;
     if (token == null) {
@@ -87,21 +98,83 @@ class ApiCloudBackend implements CloudBackend {
   Future<void> signOut() => api.logout();
 
   @override
-  Future<bool> hasShopMembership() async {
+  Future<bool> accountHasPassword() => api.accountHasPassword();
+
+  @override
+  Future<void> deleteAccount({
+    String? password,
+    String? googleIdToken,
+    String? code,
+    required bool deleteOwnedShops,
+  }) => api.deleteAccount(
+    password: password,
+    googleIdToken: googleIdToken,
+    code: code,
+    deleteOwnedShops: deleteOwnedShops,
+  );
+
+  @override
+  Future<bool> hasShopMembership({bool checkInvites = false}) async {
+    // Loading the profile makes the server accept pending invites.
+    if (checkInvites) await api.getJson('/v1/me');
     final shops = (await api.getJson('/v1/shops'))['value'];
     return shops is List && shops.isNotEmpty;
   }
 
   @override
   Future<void> registerShop(ShopRegistration shop) async {
-    await api.postJson('/v1/shops', {
-      'name': shop.name,
-      'shop_id': shop.shopId,
-      'phone': shop.phone,
-      'email': shop.email,
-      'gstin': shop.gstin,
-      'address': shop.address,
+    await api.postJson('/v1/shops', shopRegistrationJson(shop));
+  }
+
+  @override
+  Future<List<CloudBusiness>> listBusinesses() async {
+    final rows = (await api.getJson('/v1/shops'))['value'];
+    return [
+      if (rows is List)
+        for (final row in rows)
+          CloudBusiness.fromApi(Map<String, dynamic>.from(row as Map)),
+    ];
+  }
+
+  @override
+  Future<List<BusinessInvite>> listMyInvites() async {
+    final rows = (await api.getJson('/v1/invites/pending'))['value'];
+    return [
+      if (rows is List)
+        for (final row in rows)
+          BusinessInvite.fromApi(Map<String, dynamic>.from(row as Map)),
+    ];
+  }
+
+  @override
+  Future<String> acceptInvite(String shopId) async {
+    final result = await api.postJson('/v1/invites/accept', {
+      'shop_id': shopId,
     });
+    return result['status']?.toString() ?? '';
+  }
+
+  @override
+  Future<AccountPlan> fetchAccountPlan() async =>
+      AccountPlan.fromMe(await api.getJson('/v1/me'));
+
+  @override
+  Future<CloudPlan?> fetchPlan(String shopId) async {
+    try {
+      return CloudPlan.fromEntitlement(
+        await api.getJson('/v1/shops/$shopId/entitlement'),
+      );
+    } on Object {
+      return null; // plan details are shown, never needed for sync to work
+    }
+  }
+
+  @override
+  Future<String> moveShopToThisDevice(String shopId, String deviceId) async {
+    final data = await api.postJson('/v1/shops/$shopId/devices/move', {
+      'device_id': deviceId,
+    });
+    return data['code']?.toString() ?? '';
   }
 
   @override
@@ -161,3 +234,24 @@ class ApiCloudBackend implements CloudBackend {
   @override
   Future<void> dispose() async => api.dispose();
 }
+
+/// The body of POST /v1/shops for [shop].
+Map<String, Object?> shopRegistrationJson(ShopRegistration shop) => {
+  'name': shop.name,
+  'shop_id': shop.shopId,
+  'phone': shop.phone,
+  'email': shop.email,
+  'gstin': shop.gstin,
+  'address': shop.address,
+  if (shop.profile case final p?) ...{
+    'city': p.city,
+    'state_code': p.stateCode,
+    'pincode': p.pincode,
+    'pan': p.pan,
+    'business_types': p.businessTypes,
+    'industry_type': p.industryType,
+    'tds_enabled': p.tdsEnabled,
+    'tcs_enabled': p.tcsEnabled,
+    'extra_details': [for (final d in p.extraDetails) d.toJson()],
+  },
+};

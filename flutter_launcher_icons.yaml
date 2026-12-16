@@ -1,19 +1,24 @@
 flutter_launcher_icons:
   android: true
+  image_path_android: "assets/icon/android/storely.png"
   ios: true
+  image_path_ios: "assets/icon/apple/storefront.png"
+  image_path_ios_dark_transparent: "assets/icon/apple/storefront-dark.png"
+  image_path_ios_tinted_grayscale: "assets/icon/apple/storefront-tinted.png"
   web:
     generate: true
-    image_path: "assets/icon/storely.png"
-    background_color: "#F8F4ED"
-    theme_color: "#1B2838"
+    image_path: "assets/icon/android/storely.png"
+    background_color: "#FFFFFF"
+    theme_color: "#E6A821"
   windows:
     generate: true
-    image_path: "assets/icon/storely.png"
+    image_path: "assets/icon/android/storely.png"
     icon_size: 256
   macos:
     generate: true
-    image_path: "assets/icon/storely.png"
-  image_path: "assets/icon/storely.png"
+    image_path: "assets/icon/apple/storefront.png"
+  image_path: "assets/icon/android/storely.png"
   min_sdk_android: 21
-  adaptive_icon_background: "#F8F4ED"
-  adaptive_icon_foreground: "assets/icon/storely.png"
+  adaptive_icon_background: "assets/icon/android/background.png"
+  adaptive_icon_foreground: "assets/icon/android/foreground.png"
+  adaptive_icon_foreground_inset: 15

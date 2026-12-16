@@ -89,67 +89,64 @@ void main() {
   );
 
   group('resolveMembershipShopId', () {
-    test(
-      'an existing member checks premium before syncing their first shop',
-      () async {
-        final (backend, calls, _) = await backendFor({
-          'GET /v1/shops/s-old/entitlement': (_) => json({'cloud_sync': true}),
-          'GET /v1/shops': (_) => json([
-            {'shop_id': 's-old', 'name': 'Old', 'role': 'owner'},
-            {'shop_id': 's-new', 'name': 'New', 'role': 'staff'},
+    test('several businesses and none open here: the person picks', () async {
+      final (backend, calls, _) = await backendFor({
+        'GET /v1/shops': (_) => json([
+          {'shop_id': 's-old', 'name': 'Old', 'role': 'owner'},
+          {'shop_id': 's-new', 'name': 'New', 'role': 'staff'},
+        ]),
+      });
+      await expectLater(
+        backend.resolveMembershipShopId(),
+        throwsA(
+          isA<ShopChoiceRequired>().having((e) => e.shopIds, 'shopIds', [
+            's-old',
+            's-new',
           ]),
-        });
-        expect(await backend.resolveMembershipShopId(), 's-old');
-        expect(calls, ['GET /v1/shops', 'GET /v1/shops/s-old/entitlement']);
-      },
-    );
+        ),
+      );
+      // Never the oldest by default, and nothing else is called.
+      expect(calls, ['GET /v1/shops']);
+    });
 
-    test('an invited person accepts the invite and joins', () async {
-      final (backend, calls, bodies) = await backendFor({
+    test('the business open on this phone syncs, not the oldest', () async {
+      final (base, calls, _) = await backendFor({
+        'GET /v1/shops/s-new/entitlement': (_) => json({'cloud_sync': true}),
+        'GET /v1/shops': (_) => json([
+          {'shop_id': 's-old', 'name': 'Old', 'role': 'owner'},
+          {'shop_id': 's-new', 'name': 'New', 'role': 'owner'},
+        ]),
+      });
+      final backend = ApiSyncBackend(
+        base.api,
+        preferredShopId: () async => 's-new',
+      );
+      expect(await backend.resolveMembershipShopId(), 's-new');
+      expect(calls, ['GET /v1/shops', 'GET /v1/shops/s-new/entitlement']);
+    });
+
+    test('an account with one business syncs it', () async {
+      final (backend, calls, _) = await backendFor({
+        'GET /v1/shops/s-only/entitlement': (_) => json({'cloud_sync': true}),
+        'GET /v1/shops': (_) => json([
+          {'shop_id': 's-only', 'name': 'Only', 'role': 'owner'},
+        ]),
+      });
+      expect(await backend.resolveMembershipShopId(), 's-only');
+      expect(calls, ['GET /v1/shops', 'GET /v1/shops/s-only/entitlement']);
+    });
+
+    test('pending invites are not accepted silently during sync', () async {
+      final (backend, calls, _) = await backendFor({
         'GET /v1/shops': (_) => json([]),
         'GET /v1/invites/pending': (_) => json([
           {'shop_id': 's-invited', 'role': 'staff'},
         ]),
         'POST /v1/invites/accept': (_) => json({'status': 'joined'}),
-        'GET /v1/shops/s-invited/entitlement': (_) =>
-            json({'cloud_sync': true}),
-      });
-      expect(await backend.resolveMembershipShopId(), 's-invited');
-      expect(bodies['POST /v1/invites/accept'], {'shop_id': 's-invited'});
-      expect(calls, [
-        'GET /v1/shops',
-        'GET /v1/invites/pending',
-        'POST /v1/invites/accept',
-        'GET /v1/shops/s-invited/entitlement',
-      ]);
-    });
-
-    test('someone with no shop and no invite is told to register', () async {
-      final (backend, _, _) = await backendFor({
-        'GET /v1/shops': (_) => json([]),
-        'GET /v1/invites/pending': (_) => json([]),
       });
       expect(await backend.resolveMembershipShopId(), isNull);
+      expect(calls, ['GET /v1/shops']);
     });
-
-    test(
-      'a failure while accepting an invite is not mistaken for "no shop"',
-      () async {
-        final (backend, _, _) = await backendFor({
-          'GET /v1/shops': (_) => json([]),
-          'GET /v1/invites/pending': (_) => json([
-            {'shop_id': 's', 'role': 'staff'},
-          ]),
-          'POST /v1/invites/accept': (_) => json({
-            'error': {'code': 'rate_limited', 'message': 'Slow down.'},
-          }, 429),
-        });
-        await expectLater(
-          backend.resolveMembershipShopId(),
-          throwsA(isA<ApiException>()),
-        );
-      },
-    );
   });
 
   for (final status in ['free', 'expired', 'suspended', 'scheduled']) {
@@ -264,6 +261,31 @@ void main() {
   });
 
   group('upsert', () {
+    test(
+      'an incomplete or foreign acknowledgement cannot clear dirty rows',
+      () async {
+        for (final response in [
+          <String, dynamic>{},
+          {'accepted': 0, 'rejected': []},
+          {
+            'accepted': 0,
+            'rejected': [
+              {'key': 'unknown', 'message': 'bad'},
+            ],
+          },
+        ]) {
+          final (backend, _, _) = await backendFor({
+            'POST /v1/shops/s1/sync/push': (_) => json(response),
+          });
+          await expectLater(
+            backend.upsert('products', [
+              {'uuid': 'p1', 'shop_id': 's1'},
+            ]),
+            throwsFormatException,
+          );
+        }
+      },
+    );
     test(
       'uploads under the rows\' shop and returns when all are accepted',
       () async {

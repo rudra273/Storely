@@ -210,8 +210,6 @@ void main() {
           home: WelcomeScreen(onComplete: () => completed++),
         ),
       );
-      await tester.tap(find.text('Start Fresh'));
-      await tester.pumpAndSettle();
       final input = find.descendant(
         of: find.bySemanticsIdentifier(TestKeys.welcomeShopNameField),
         matching: find.byType(TextFormField),

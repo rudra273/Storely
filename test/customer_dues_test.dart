@@ -96,7 +96,10 @@ void main() {
     expect(link.host, 'wa.me');
     expect(link.path, '/919876543210');
     expect(link.queryParameters['text'], text);
-    expect(DuesReminder.whatsAppLink('98765 43210', 'x')!.path, '/919876543210');
+    expect(
+      DuesReminder.whatsAppLink('98765 43210', 'x')!.path,
+      '/919876543210',
+    );
     expect(DuesReminder.whatsAppLink('', 'x'), isNull);
   });
 

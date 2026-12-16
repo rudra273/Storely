@@ -84,7 +84,7 @@ class _ShortcutTile extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: AppColors.brandOf(context)),
+              Icon(icon, color: AppColors.tintOf(context)),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 label,
@@ -167,7 +167,9 @@ class _ReportLoaderState<T> extends State<_ReportLoader<T>> {
           return AppErrorState(
             title: 'Could not load this report',
             error: snap.error,
-            onRetry: () => setState(() => _future = widget.load()),
+            onRetry: () => setState(() {
+              _future = widget.load();
+            }),
           );
         }
         return widget.builder(snap.data as T);

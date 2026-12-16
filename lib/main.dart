@@ -10,13 +10,16 @@ import 'screens/parties_screen.dart';
 import 'screens/store_screen.dart';
 import 'screens/scan_screen.dart';
 import 'screens/startup_error_screen.dart';
-import 'screens/welcome_screen.dart';
+import 'screens/onboarding/language_screen.dart';
+import 'screens/onboarding/login_screen.dart';
+import 'screens/reminder_host.dart';
 import 'services/app_settings_service.dart';
 import 'services/cloud_service.dart';
 import 'services/home_section_prefs.dart';
 import 'services/thermal/thermal_printer_service.dart';
 import 'services/kpi_prefs.dart';
 import 'services/sync_status.dart';
+import 'services/reminder_service.dart';
 import 'services/app_log.dart';
 import 'theme/app_theme.dart';
 import 'l10n/l10n.dart';
@@ -29,7 +32,7 @@ Future<void> main() async {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
+      statusBarIconBrightness: Brightness.dark,
     ),
   );
   await AppLog.init();
@@ -53,6 +56,8 @@ Future<void> _start() async {
       AppLog.error('Cloud init', error, stack);
     }
     await ThermalPrinterService.instance.load();
+    // Reminders are optional: init logs and carries on if it fails.
+    await ReminderService.instance.init();
     unawaited(SyncStatus.instance.refresh());
   } catch (error, stack) {
     AppLog.error('Startup', error, stack);
@@ -93,6 +98,11 @@ class StorelyApp extends StatelessWidget {
   }
 }
 
+/// Decides the first screen: language → sign in → the app.
+///
+/// Everyone signs in (Google). The language is asked once; sign-in is asked
+/// again whenever the phone is signed out. Billing keeps working offline once
+/// signed in. The shop name is not asked up front: Home offers it later.
 class AppGate extends StatefulWidget {
   const AppGate({super.key});
 
@@ -100,57 +110,70 @@ class AppGate extends StatefulWidget {
   State<AppGate> createState() => _AppGateState();
 }
 
+enum _GateStage { loading, language, login, app }
+
 class _AppGateState extends State<AppGate> {
-  bool _isLoading = true;
-  bool _isFirstLaunch = true;
+  _GateStage _stage = _GateStage.loading;
 
   @override
   void initState() {
     super.initState();
-    _checkFirstLaunch();
+    CloudService.instance.state.addListener(_onCloudChanged);
+    CloudService.instance.shopGeneration.addListener(_onShopSwitched);
+    _decide();
   }
 
-  Future<void> _checkFirstLaunch() async {
-    final needsSetup = !await DatabaseHelper.instance.hasCompletedShopSetup();
-    // A returning user who is already signed in to cloud has onboarded, even if
-    // their local shop name hasn't synced yet (newly-invited staff). At cold
-    // start membership isn't resolved, so use signed-in as the durable signal.
-    final signedInToCloud = CloudService.instance.state.value.isSignedIn;
-    if (mounted) {
-      setState(() {
-        _isFirstLaunch = needsSetup && !signedInToCloud;
-        _isLoading = false;
-      });
+  @override
+  void dispose() {
+    CloudService.instance.state.removeListener(_onCloudChanged);
+    CloudService.instance.shopGeneration.removeListener(_onShopSwitched);
+    super.dispose();
+  }
+
+  /// Another business was opened: close every screen of the old one and
+  /// rebuild the app below (see the key in [build]), so nothing cached for
+  /// the previous business survives.
+  void _onShopSwitched() {
+    if (!mounted) return;
+    _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    setState(() {});
+  }
+
+  /// Signed out (from Store, or the server ended the session): back to login.
+  void _onCloudChanged() {
+    if (_stage == _GateStage.app &&
+        !CloudService.instance.state.value.isSignedIn) {
+      setState(() => _stage = _GateStage.login);
     }
   }
 
-  Future<void> _completeWelcome() async {
-    // A user who joined a cloud shop has finished setup even if the shop's name
-    // hasn't synced to this device yet (a newly-invited staff member starts with
-    // an empty/'My Shop' local profile). Treat cloud membership as done so the
-    // welcome screen doesn't loop back on itself.
-    final cloudState = CloudService.instance.state.value;
-    final joinedCloudShop =
-        cloudState.isSignedIn &&
-        cloudState.membership == CloudMembership.member;
-    final needsSetup = !await DatabaseHelper.instance.hasCompletedShopSetup();
-    if (mounted) {
-      setState(() {
-        _isFirstLaunch = needsSetup && !joinedCloudShop;
-      });
+  void _decide() {
+    final _GateStage next;
+    if (!AppSettingsService.instance.languageChosen) {
+      next = _GateStage.language;
+    } else if (!CloudService.instance.state.value.isSignedIn) {
+      next = _GateStage.login;
+    } else {
+      next = _GateStage.app;
     }
+    if (mounted) setState(() => _stage = next);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return Scaffold(
+    return switch (_stage) {
+      _GateStage.loading => Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      );
-    }
-    return _isFirstLaunch
-        ? WelcomeScreen(onComplete: _completeWelcome)
-        : const AppShell();
+      ),
+      _GateStage.language => LanguageScreen(onContinue: _decide),
+      _GateStage.login => LoginScreen(
+        onSignedIn: ({required joinedShop}) => _decide(),
+      ),
+      _GateStage.app => KeyedSubtree(
+        key: ValueKey('business-${CloudService.instance.shopGeneration.value}'),
+        child: const ReminderHost(child: AppShell()),
+      ),
+    };
   }
 }
 
@@ -221,6 +244,7 @@ class _AppShellState extends State<AppShell> {
         refreshToken: _homeRefreshToken,
         onNavigate: _switchTab,
         onAddProduct: _openProductPurchaseFlow,
+        onCreateBill: _openScanner,
       ),
       ProductsScreen(
         refreshToken: _productsRefreshToken,
@@ -251,7 +275,7 @@ class _AppShellState extends State<AppShell> {
   }
 }
 
-// ── Custom Bottom Nav Bar (DO NOT CHANGE) ──
+// ── Custom Bottom Nav Bar ──
 class _BottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTabTap;
@@ -265,102 +289,94 @@ class _BottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = AppColors.isDark(context);
-    final surface = AppColors.surfaceOf(context);
-    final shadowColor = isDark ? Colors.black : AppColors.navy;
-
     return Container(
       decoration: BoxDecoration(
-        color: surface,
-        border: Border(top: BorderSide(color: AppColors.borderOf(context))),
-        boxShadow: [
-          BoxShadow(
-            color: shadowColor.withValues(alpha: isDark ? 0.5 : 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, -4),
-          ),
-        ],
+        color: AppColors.surfaceElevatedOf(context),
+        border: Border(
+          top: BorderSide(color: AppColors.separatorOf(context), width: 0.75),
+        ),
       ),
+      // Tab labels grow at most 20 % so all five slots always fit cleanly.
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              TestKeys.tag(
-                TestKeys.navHome,
-                _NavItem(
-                  icon: Icons.home_outlined,
-                  activeIcon: Icons.home,
-                  label: context.l10n.navHome,
-                  isActive: currentIndex == 0,
-                  onTap: () => onTabTap(0),
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.2,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                TestKeys.tag(
+                  TestKeys.navHome,
+                  _NavItem(
+                    icon: Icons.home_outlined,
+                    activeIcon: Icons.home_rounded,
+                    label: context.l10n.navHome,
+                    isActive: currentIndex == 0,
+                    onTap: () => onTabTap(0),
+                  ),
+                  button: true,
                 ),
-                button: true,
-              ),
-              TestKeys.tag(
-                TestKeys.navProducts,
-                _NavItem(
-                  icon: Icons.inventory_2_outlined,
-                  activeIcon: Icons.inventory_2,
-                  label: context.l10n.navProducts,
-                  isActive: currentIndex == 1,
-                  onTap: () => onTabTap(1),
+                TestKeys.tag(
+                  TestKeys.navProducts,
+                  _NavItem(
+                    icon: Icons.inventory_2_outlined,
+                    activeIcon: Icons.inventory_2_rounded,
+                    label: context.l10n.navProducts,
+                    isActive: currentIndex == 1,
+                    onTap: () => onTabTap(1),
+                  ),
+                  button: true,
                 ),
-                button: true,
-              ),
-              TestKeys.tag(
-                TestKeys.navScan,
-                GestureDetector(
-                  onTap: onScanTap,
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    margin: const EdgeInsets.only(bottom: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.amber,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.amber.withValues(alpha: 0.4),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
+                TestKeys.tag(
+                  TestKeys.navScan,
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: onScanTap,
+                      customBorder: const CircleBorder(),
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: AppColors.brandGoldOf(context),
+                          shape: BoxShape.circle,
+                          boxShadow: AppShadows.soft,
                         ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.qr_code_scanner_rounded,
-                      color: Colors.white,
-                      size: 24,
+                        child: const Icon(
+                          Icons.qr_code_scanner_rounded,
+                          color: AppColors.onBrandGold,
+                          size: 24,
+                        ),
+                      ),
                     ),
                   ),
+                  label: context.l10n.navScan,
+                  button: true,
                 ),
-                label: context.l10n.navScan,
-                button: true,
-              ),
-              TestKeys.tag(
-                TestKeys.navParties,
-                _NavItem(
-                  icon: Icons.people_outline_rounded,
-                  activeIcon: Icons.people_rounded,
-                  label: context.l10n.navParties,
-                  isActive: currentIndex == 2,
-                  onTap: () => onTabTap(2),
+                TestKeys.tag(
+                  TestKeys.navParties,
+                  _NavItem(
+                    icon: Icons.people_outline_rounded,
+                    activeIcon: Icons.people_rounded,
+                    label: context.l10n.navParties,
+                    isActive: currentIndex == 2,
+                    onTap: () => onTabTap(2),
+                  ),
+                  button: true,
                 ),
-                button: true,
-              ),
-              TestKeys.tag(
-                TestKeys.navStore,
-                _NavItem(
-                  icon: Icons.storefront_outlined,
-                  activeIcon: Icons.storefront,
-                  label: context.l10n.navStore,
-                  isActive: currentIndex == 3,
-                  onTap: () => onTabTap(3),
+                TestKeys.tag(
+                  TestKeys.navStore,
+                  _NavItem(
+                    icon: Icons.storefront_outlined,
+                    activeIcon: Icons.storefront_rounded,
+                    label: context.l10n.navStore,
+                    isActive: currentIndex == 3,
+                    onTap: () => onTabTap(3),
+                  ),
+                  button: true,
                 ),
-                button: true,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -384,28 +400,44 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = AppColors.brandOf(context);
-    final inactiveColor = AppColors.inkMutedOf(context);
+    final activeColor = AppColors.labelOf(context);
+    final inactiveColor = AppColors.secondaryLabelOf(context);
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 150);
 
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: 60,
+        width: 64,
+        height: 54,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            AnimatedContainer(
+              duration: duration,
+              width: isActive ? 20 : 0,
+              height: 2.5,
+              margin: const EdgeInsets.only(bottom: 5),
+              decoration: BoxDecoration(
+                color: isActive ? activeColor : Colors.transparent,
+                borderRadius: AppRadius.pillRadius,
+              ),
+            ),
             Icon(
               isActive ? activeIcon : icon,
               color: isActive ? activeColor : inactiveColor,
-              size: 24,
+              size: 22,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+              maxLines: 1,
+              overflow: TextOverflow.visible,
+              softWrap: false,
+              style: AppText.caption1.copyWith(
+                fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                 color: isActive ? activeColor : inactiveColor,
               ),
             ),

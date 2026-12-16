@@ -135,7 +135,7 @@ class _StockAdjustSheetState extends State<_StockAdjustSheet> {
     final product = widget.product;
     final delta = _delta;
     final unit = product.unit?.trim() ?? '';
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     final selected = _selected;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -318,14 +318,14 @@ class _DatePickerField extends StatelessWidget {
           labelText: label,
           suffixIcon: Icon(
             Icons.calendar_month_outlined,
-            color: AppColors.inkMutedOf(context),
+            color: AppColors.secondaryLabelOf(context),
           ),
         ),
         child: Text(
           MaterialLocalizations.of(context).formatMediumDate(date),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppText.body.copyWith(color: AppColors.inkOf(context)),
+          style: AppText.body.copyWith(color: AppColors.labelOf(context)),
         ),
       ),
     );

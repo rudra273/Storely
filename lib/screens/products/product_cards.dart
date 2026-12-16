@@ -1,8 +1,7 @@
 part of '../products_screen.dart';
 
-/// Flat item row for the Items list: name + details on the left, a stock
-/// badge on the right. Tap opens the item; long-press selects it. Rows are separated by hairline
-/// dividers in the list, not boxed in cards.
+/// Clean scannable item row for the Items catalog: title + optional meta +
+/// compact pricing on the left, one clean stock pill + chevron on the right.
 class _ProductRow extends StatelessWidget {
   final Product product;
   final double lowStockThreshold;
@@ -28,8 +27,7 @@ class _ProductRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = AppColors.brandOf(context);
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     final details = <String>[
       if (product.category != null) product.category!,
       if (product.barcode != null)
@@ -38,11 +36,15 @@ class _ProductRow extends StatelessWidget {
         product.itemCode!,
     ];
     final withoutTax = product.salesTaxMode == PriceTaxMode.withoutTax;
+    final unitSuffix =
+        product.unit == null || product.unit!.trim().isEmpty
+            ? ''
+            : '/${product.unit!.trim()}';
 
     return Material(
       color: isSelected
-          ? brand.withValues(alpha: AppColors.isDark(context) ? 0.18 : 0.06)
-          : Colors.transparent,
+          ? AppColors.accentSoftOf(context)
+          : AppColors.surfaceOf(context),
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
@@ -54,32 +56,32 @@ class _ProductRow extends StatelessWidget {
             AppSpacing.md,
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (selectionMode) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(
-                    isSelected
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    size: 22,
-                    color: isSelected ? brand : AppColors.inkFaintOf(context),
-                  ),
+                Icon(
+                  isSelected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 20,
+                  color: isSelected
+                      ? AppColors.accentOf(context)
+                      : AppColors.tertiaryLabelOf(context),
                 ),
                 const SizedBox(width: AppSpacing.md),
               ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Row(
                       children: [
                         Flexible(
                           child: Text(
                             product.name,
-                            style: AppText.subtitle.copyWith(
-                              color: AppColors.inkOf(context),
+                            style: AppText.headline.copyWith(
+                              color: AppColors.labelOf(context),
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -97,28 +99,28 @@ class _ProductRow extends StatelessWidget {
                     if (details.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
-                        details.join('  ·  '),
-                        style: AppText.caption.copyWith(color: muted),
+                        details.join(' · '),
+                        style: AppText.footnote.copyWith(color: muted),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
-                    const SizedBox(height: AppSpacing.sm),
+                    const SizedBox(height: 6),
                     Wrap(
-                      spacing: AppSpacing.lg,
-                      runSpacing: AppSpacing.xs,
+                      spacing: AppSpacing.md,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        _PriceCell(
+                        _InlinePrice(
                           label: withoutTax ? 'Sale (+tax)' : 'Sale',
-                          value: _money(product.sellingPrice),
-                          unit: product.unit,
+                          value: '${_money(product.sellingPrice)}$unitSuffix',
                           emphasised: true,
                         ),
                         if (showPurchasePrice)
-                          _PriceCell(
+                          _InlinePrice(
                             label: 'Purchase',
-                            value: _money(product.purchasePrice),
-                            unit: product.unit,
+                            value:
+                                '${_money(product.purchasePrice)}$unitSuffix',
                           ),
                       ],
                     ),
@@ -126,23 +128,19 @@ class _ProductRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              if (!product.isService) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: _StockBadge(
-                    product: product,
-                    lowStockThreshold: lowStockThreshold,
-                  ),
+              if (!product.isService)
+                _StockBadge(
+                  product: product,
+                  lowStockThreshold: lowStockThreshold,
+                ),
+              if (!selectionMode) ...[
+                const SizedBox(width: AppSpacing.xs),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: AppColors.tertiaryLabelOf(context),
                 ),
               ],
-              if (!selectionMode)
-                Padding(
-                  padding: const EdgeInsets.only(left: AppSpacing.xs, top: 2),
-                  child: Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.inkFaintOf(context),
-                  ),
-                ),
             ],
           ),
         ),
@@ -151,45 +149,43 @@ class _ProductRow extends StatelessWidget {
   }
 }
 
-class _PriceCell extends StatelessWidget {
+class _InlinePrice extends StatelessWidget {
   final String label;
   final String value;
-  final String? unit;
   final bool emphasised;
 
-  const _PriceCell({
+  const _InlinePrice({
     required this.label,
     required this.value,
-    this.unit,
     this.emphasised = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final unitText = unit == null || unit!.trim().isEmpty
-        ? ''
-        : ' / ${unit!.trim()}';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppText.caption.copyWith(color: AppColors.inkFaintOf(context)),
-        ),
-        Text(
-          '$value$unitText',
-          style: (emphasised ? AppText.subtitle : AppText.body).copyWith(
-            color: emphasised
-                ? AppColors.inkOf(context)
-                : AppColors.inkMutedOf(context),
+    final muted = AppColors.secondaryLabelOf(context);
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '$label ',
+            style: AppText.footnote.copyWith(color: muted),
           ),
-        ),
-      ],
+          TextSpan(
+            text: value,
+            style: (emphasised ? AppText.callout : AppText.subheadline)
+                .copyWith(
+                  color: emphasised ? AppColors.labelOf(context) : muted,
+                  fontWeight: emphasised ? FontWeight.w600 : FontWeight.w500,
+                  fontFeatures: AppText.tabular,
+                ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-/// Stock count, colour-coded: red when out, amber when low.
+/// Single clean stock pill — combines count + status without awkward orphan text.
 class _StockBadge extends StatelessWidget {
   final Product product;
   final double lowStockThreshold;
@@ -206,28 +202,21 @@ class _StockBadge extends StatelessWidget {
     }
     final isOut = product.quantity <= stockQuantityEpsilon;
     final isLow = product.isLowStock(lowStockThreshold);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        StatusPill(
-          label: product.quantityLabel,
-          variant: isOut
-              ? PillVariant.out
-              : isLow
-              ? PillVariant.low
-              : PillVariant.neutral,
-        ),
-        if (isOut || isLow) ...[
-          const SizedBox(height: 2),
-          Text(
-            isOut ? context.l10n.outOfStock : context.l10n.lowStock,
-            style: AppText.caption.copyWith(
-              color: isOut ? AppColors.error : AppColors.amber,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ],
+    if (isOut) {
+      return StatusPill(
+        label: context.l10n.outOfStock,
+        variant: PillVariant.out,
+      );
+    }
+    if (isLow) {
+      return StatusPill(
+        label: '${product.quantityLabel} · ${context.l10n.lowStock}',
+        variant: PillVariant.low,
+      );
+    }
+    return StatusPill(
+      label: product.quantityLabel,
+      variant: PillVariant.neutral,
     );
   }
 }

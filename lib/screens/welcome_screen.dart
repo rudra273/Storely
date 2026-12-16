@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
-import '../config/cloud_defaults.dart';
 import '../db/database_helper.dart';
-import '../services/cloud_service.dart';
-import 'shared/cloud_account_dialogs.dart';
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 import '../l10n/l10n.dart';
 import '../services/sample_data.dart';
 
-enum _WelcomeMode { choice, createShop, joinCloud }
-
+/// First-run step 3: name the shop. Shown after sign-in to an account that
+/// does not belong to a shop yet and has none on this phone.
 class WelcomeScreen extends StatefulWidget {
   final VoidCallback onComplete;
 
@@ -22,20 +19,12 @@ class WelcomeScreen extends StatefulWidget {
 class _WelcomeScreenState extends State<WelcomeScreen> {
   final _formKey = GlobalKey<FormState>();
   final _shopNameCtrl = TextEditingController();
-  final _emailCtrl = TextEditingController();
-  final _passwordCtrl = TextEditingController();
-  _WelcomeMode _mode = _WelcomeMode.choice;
   bool _isSaving = false;
   bool _addSampleData = false;
-
-  String? _message;
-  String? _error;
 
   @override
   void dispose() {
     _shopNameCtrl.dispose();
-    _emailCtrl.dispose();
-    _passwordCtrl.dispose();
     super.dispose();
   }
 
@@ -59,122 +48,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     }
   }
 
-  Future<void> _configureBackend() => CloudService.instance.useStorelyCloud();
-
-  Future<void> _joinCloudShop() async {
-    setState(() {
-      _isSaving = true;
-      _message = null;
-      _error = null;
-    });
-    try {
-      await _configureBackend();
-      if (!mounted) return;
-      final signedIn = await signInWithChallenges(
-        context,
-        email: _emailCtrl.text,
-        password: _passwordCtrl.text,
-        syncAfterAuth: false,
-      );
-      if (!signedIn) {
-        if (mounted) setState(() => _isSaving = false);
-        return;
-      }
-      if (!await CloudService.instance.currentUserHasShopMembership()) {
-        throw StateError(
-          'This account is not added to a shop yet. Ask the owner/admin to add this email, then sign in again.',
-        );
-      }
-      await CloudService.instance.syncNow(reason: 'Joined cloud shop');
-      if (!mounted) return;
-      widget.onComplete();
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isSaving = false;
-        _error = _cleanError(e);
-      });
-    }
-  }
-
-  Future<void> _createCloudAccount() async {
-    setState(() {
-      _isSaving = true;
-      _message = null;
-      _error = null;
-    });
-    try {
-      await _configureBackend();
-      final outcome = await CloudService.instance.signUp(
-        _emailCtrl.text,
-        _passwordCtrl.text,
-        syncAfterAuth: false,
-      );
-      var confirmed = false;
-      if (outcome == SignUpOutcome.emailCodeSent && mounted) {
-        confirmed = await showEmailCodeDialog(
-          context,
-          email: _emailCtrl.text.trim(),
-        );
-      }
-      if (!mounted) return;
-      setState(() {
-        _isSaving = false;
-        _message = switch (outcome) {
-          SignUpOutcome.emailCodeSent when !confirmed =>
-            'Account created. Confirm your email with the code we sent, then ask the shop owner/admin to add this email as staff.',
-          _ =>
-            'Account created. Ask the shop owner/admin to add this email as staff, then sign in.',
-        };
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isSaving = false;
-        _error = _cleanError(e);
-      });
-    }
-  }
-
-  Future<void> _forgotPassword() async {
-    setState(() {
-      _isSaving = true;
-      _message = null;
-      _error = null;
-    });
-    try {
-      await _configureBackend();
-      if (!mounted) return;
-      final changed = await showResetPasswordDialog(
-        context,
-        email: _emailCtrl.text.trim(),
-      );
-      if (!mounted) return;
-      setState(() {
-        _isSaving = false;
-        if (changed) _message = 'Password changed. Sign in with your new one.';
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isSaving = false;
-        _error = _cleanError(e);
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xxl,
-            AppSpacing.xxl,
-            AppSpacing.xxl,
-            AppSpacing.xxl,
-          ),
+          padding: const EdgeInsets.all(AppSpacing.xxl),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               // Minus the keyboard, so the form (and Continue) stays above it.
@@ -189,17 +69,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Align(
-                  child: Container(
-                    width: 72,
-                    height: 72,
-                    decoration: const BoxDecoration(
-                      color: AppColors.navy,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.storefront_rounded,
-                      color: AppColors.amber,
-                      size: 36,
+                  child: ClipRRect(
+                    borderRadius: AppRadius.lgRadius,
+                    child: Image.asset(
+                      Theme.of(context).brightness == Brightness.dark
+                          ? 'assets/icon/app/storely-clear-dark.png'
+                          : 'assets/icon/android/storely.png',
+                      width: 72,
+                      height: 72,
+                      excludeFromSemantics: true,
                     ),
                   ),
                 ),
@@ -208,57 +86,24 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   context.l10n.welcomeTitle,
                   textAlign: TextAlign.center,
                   style: AppText.display.copyWith(
-                    color: AppColors.inkOf(context),
+                    color: AppColors.labelOf(context),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  _mode == _WelcomeMode.joinCloud
-                      ? context.l10n.welcomeJoin
-                      : _mode == _WelcomeMode.createShop
-                      ? context.l10n.welcomeCreate
-                      : context.l10n.welcomeChoice,
+                  context.l10n.welcomeCreate,
                   textAlign: TextAlign.center,
-                  style: AppText.body.copyWith(color: AppColors.inkMuted),
+                  style: AppText.body.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xxxl),
-                if (_mode == _WelcomeMode.choice) _choiceActions(),
-                if (_mode == _WelcomeMode.createShop) _createShopForm(),
-                if (_mode == _WelcomeMode.joinCloud) _joinCloudForm(),
+                _createShopForm(),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _choiceActions() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        FilledButton.icon(
-          onPressed: _isSaving
-              ? null
-              : () => setState(() => _mode = _WelcomeMode.createShop),
-          icon: const Icon(Icons.add_business_rounded),
-          label: Text(context.l10n.startFresh),
-          style: FilledButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        OutlinedButton.icon(
-          onPressed: _isSaving
-              ? null
-              : () => setState(() => _mode = _WelcomeMode.joinCloud),
-          icon: const Icon(Icons.cloud_done_outlined),
-          label: Text(context.l10n.joinExistingShop),
-          style: OutlinedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-          ),
-        ),
-      ],
     );
   }
 
@@ -278,7 +123,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               textInputAction: TextInputAction.done,
               decoration: InputDecoration(
                 labelText: context.l10n.shopName,
-                prefixIcon: Icon(Icons.store_mall_directory_outlined),
+                prefixIcon: const Icon(Icons.store_mall_directory_outlined),
               ),
               validator: (value) => value == null || value.trim().isEmpty
                   ? context.l10n.required
@@ -307,7 +152,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           TestKeys.welcomeContinueBtn,
           FilledButton.icon(
             onPressed: _isSaving ? null : _saveShopName,
-            icon: _busyIcon(Icons.arrow_forward_rounded),
+            icon: _isSaving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.arrow_forward_rounded),
             label: Text(context.l10n.continueLabel),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
@@ -315,137 +166,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           ),
           button: true,
         ),
-        TextButton(
-          onPressed: _isSaving
-              ? null
-              : () => setState(() => _mode = _WelcomeMode.choice),
-          child: Text(context.l10n.back),
-        ),
       ],
     );
   }
-
-  Widget _joinCloudForm() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (!CloudDefaults.isAvailable)
-          const Text(
-            'Cloud activation is not available yet. You can use Storely offline.',
-          ),
-        TextField(
-          controller: _emailCtrl,
-          keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(
-            labelText: 'Email',
-            prefixIcon: Icon(Icons.mail_outline_rounded),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        TextField(
-          controller: _passwordCtrl,
-          obscureText: true,
-          decoration: const InputDecoration(
-            labelText: 'Password',
-            prefixIcon: Icon(Icons.lock_outline_rounded),
-          ),
-        ),
-        if (CloudDefaults.isAvailable)
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              key: const Key('welcome-forgot-password'),
-              onPressed: _isSaving ? null : _forgotPassword,
-              child: const Text('Forgot password?'),
-            ),
-          ),
-        if (_error != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          _WelcomeMessage(text: _error!, isError: true),
-        ] else if (_message != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          _WelcomeMessage(text: _message!),
-        ],
-        const SizedBox(height: AppSpacing.lg),
-        FilledButton.icon(
-          onPressed: _isSaving || !CloudDefaults.isAvailable
-              ? null
-              : _joinCloudShop,
-          icon: _busyIcon(Icons.login_rounded),
-          label: const Text('Sign In and Join'),
-          style: FilledButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        OutlinedButton.icon(
-          onPressed: _isSaving || !CloudDefaults.isAvailable
-              ? null
-              : _createCloudAccount,
-          icon: const Icon(Icons.person_add_alt_1_outlined),
-          label: const Text('Create Account'),
-          style: OutlinedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-          ),
-        ),
-        TextButton(
-          onPressed: _isSaving
-              ? null
-              : () => setState(() => _mode = _WelcomeMode.choice),
-          child: Text(context.l10n.back),
-        ),
-      ],
-    );
-  }
-
-  Widget _busyIcon(IconData icon) {
-    return _isSaving
-        ? const SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
-        : Icon(icon);
-  }
-}
-
-class _WelcomeMessage extends StatelessWidget {
-  final String text;
-  final bool isError;
-
-  const _WelcomeMessage({required this.text, this.isError = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: isError
-            ? AppColors.error.withValues(alpha: 0.08)
-            : AppColors.success.withValues(alpha: 0.08),
-        borderRadius: AppRadius.mdRadius,
-        border: Border.all(
-          color: isError
-              ? AppColors.error.withValues(alpha: 0.25)
-              : AppColors.success.withValues(alpha: 0.25),
-        ),
-      ),
-      child: Text(
-        text,
-        style: AppText.caption.copyWith(
-          color: isError ? AppColors.error : AppColors.success,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-String _cleanError(Object error) {
-  return error
-      .toString()
-      .replaceFirst('Invalid argument: ', '')
-      .replaceFirst('Bad state: ', '')
-      .replaceFirst('AuthException(message: ', '')
-      .replaceFirst(RegExp(r', statusCode:.*\)$'), '');
 }

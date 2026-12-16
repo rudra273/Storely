@@ -141,24 +141,24 @@ void main() {
   late Directory work;
   late int productId;
 
-  Future<CloudSyncResult> sync({
-    FirstSyncMode? mode,
-    SyncBackend? backend,
-  }) => CloudSyncEngine(
-    backend: backend ?? server,
-    database: helper,
-    knownIsAdmin: true,
-    isUserDataScopeCurrent: () => true,
-  ).sync(firstSyncMode: mode);
+  Future<CloudSyncResult> sync({FirstSyncMode? mode, SyncBackend? backend}) =>
+      CloudSyncEngine(
+        backend: backend ?? server,
+        database: helper,
+        knownIsAdmin: true,
+        isUserDataScopeCurrent: () => true,
+      ).sync(firstSyncMode: mode);
 
   Future<({int billId, String billUuid, String itemUuid})> checkout({
     double quantity = 2,
     double paidAmount = 0,
     String? customerPhone = '9876543210',
   }) async {
-    final item = await helper.buildBillItemForProduct(
-      (await helper.getProductById(productId))!,
-    )..quantity = quantity;
+    final item =
+        await helper.buildBillItemForProduct(
+            (await helper.getProductById(productId))!,
+          )
+          ..quantity = quantity;
     final draft = await helper.saveCartDraft([item], expectedScope: scope);
     final invoiceUuid = const Uuid().v4();
     final total = item.lineAmount;
@@ -230,10 +230,7 @@ void main() {
     final saleRequestJson = jsonEncode(saleReq);
     await sql.update(
       'checkout_acceptances',
-      {
-        'native_sale_request': saleRequestJson,
-        'native_sale_state': 'pending',
-      },
+      {'native_sale_request': saleRequestJson, 'native_sale_state': 'pending'},
       where: 'attempt_id = ?',
       whereArgs: [saleAttemptId],
     );
@@ -389,7 +386,9 @@ void main() {
       expect(beforeRows, hasLength(3));
 
       // Simulate an older schema before `native_billing_commands` existed.
-      await raw.execute('DROP INDEX IF EXISTS idx_native_billing_commands_pending');
+      await raw.execute(
+        'DROP INDEX IF EXISTS idx_native_billing_commands_pending',
+      );
       await raw.execute('DROP TABLE IF EXISTS native_billing_commands');
       await raw.execute('PRAGMA user_version = 27');
       await helper.close();
@@ -523,7 +522,9 @@ void main() {
       final sql = await helper.database;
       await sql.delete('checkout_acceptances');
       await sql.delete('native_billing_commands');
-      await helper.insertProduct(Product(name: 'Temp Sugar', mrp: 45, quantity: 5));
+      await helper.insertProduct(
+        Product(name: 'Temp Sugar', mrp: 45, quantity: 5),
+      );
       expect(await helper.pendingNativeSales(scope), isEmpty);
       expect(await helper.pendingNativeBillingCommands(scope), isEmpty);
 
@@ -613,7 +614,9 @@ void main() {
           expect(originalCmds[1].commandType, 'credit_note');
 
           // Backup via BackupService, wipe active DB, and restore.
-          final backupFile = await BackupService.createBackupFile(workDir: work);
+          final backupFile = await BackupService.createBackupFile(
+            workDir: work,
+          );
           final (_, dbBytes) = await BackupService.readBackup(
             await backupFile.readAsBytes(),
             workDir: work,
@@ -683,8 +686,9 @@ void main() {
             paymentMethod: 'cash',
           );
           final pendingSale = (await helper.pendingNativeSales(scope)).single;
-          final pendingPayment =
-              (await helper.pendingNativeBillingCommands(scope)).single;
+          final pendingPayment = (await helper.pendingNativeBillingCommands(
+            scope,
+          )).single;
 
           // Server stops advertising native capabilities.
           server.saleSupported = false;
@@ -738,10 +742,13 @@ void main() {
             paymentMethod: 'cash',
           );
           final originalSale = (await helper.pendingNativeSales(scope)).single;
-          final originalCmd =
-              (await helper.pendingNativeBillingCommands(scope)).single;
+          final originalCmd = (await helper.pendingNativeBillingCommands(
+            scope,
+          )).single;
 
-          final backupFile = await BackupService.createBackupFile(workDir: work);
+          final backupFile = await BackupService.createBackupFile(
+            workDir: work,
+          );
           final (_, dbBytes) = await BackupService.readBackup(
             await backupFile.readAsBytes(),
             workDir: work,

@@ -140,8 +140,8 @@ class BillShare {
     if (shop?.gstin != null && shop!.gstin!.trim().isNotEmpty) {
       buffer.writeln('GSTIN: ${shop.gstin}');
     }
-    if (shop?.address != null && shop!.address!.trim().isNotEmpty) {
-      buffer.writeln(shop.address);
+    if ((shop?.fullAddress ?? '').trim().isNotEmpty) {
+      buffer.writeln(shop!.fullAddress);
     }
     buffer
       ..writeln('')

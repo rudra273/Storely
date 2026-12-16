@@ -103,7 +103,7 @@ class _FullScreenInvoicePreviewState extends State<FullScreenInvoicePreview> {
     final l10n = context.l10n;
     final count = _images.length;
     return Scaffold(
-      backgroundColor: AppColors.softBgOf(context),
+      backgroundColor: AppColors.softFillOf(context),
       appBar: AppBar(
         title: Text(l10n.bsPreview),
         actions: [
@@ -122,7 +122,7 @@ class _FullScreenInvoicePreviewState extends State<FullScreenInvoicePreview> {
                   ? Text(
                       l10n.bsPreviewUnavailable,
                       style: AppText.body.copyWith(
-                        color: AppColors.inkMutedOf(context),
+                        color: AppColors.secondaryLabelOf(context),
                       ),
                     )
                   : const CircularProgressIndicator(),
@@ -192,7 +192,7 @@ class _ZoomablePageState extends State<_ZoomablePage> {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.surface,
-              border: Border.all(color: AppColors.borderStrong),
+              border: Border.all(color: AppColors.separator),
             ),
             child: AspectRatio(
               aspectRatio: image.width / image.height,

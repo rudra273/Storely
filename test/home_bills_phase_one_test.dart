@@ -263,17 +263,45 @@ void main() {
       await waitFor(tester, updatedHeader);
       expect(tester.takeException(), isNull);
       await tester.pageBack();
-      await waitFor(tester, find.byIcon(Icons.search));
-      await waitFor(tester, find.text(newest));
       await tester.pumpAndSettle();
-
-      final list = find.byType(CustomScrollView);
-      final nextPageRow = find.textContaining(RegExp(r'^INV-49[0-4]\d$'));
-      for (var i = 0; i < 25 && nextPageRow.evaluate().isEmpty; i++) {
-        await tester.drag(list, const Offset(0, -440));
+      // Leaving a changed bill reloads the whole list (`_openBillDetail` ->
+      // `_loadBills`). Until that real DB read finishes the list is a skeleton,
+      // and finishing later jumps the list back to the top. Wait it out before
+      // scrolling, or the drags below scroll nothing.
+      final reloading = find.byType(AppSkeletonList);
+      expect(reloading, findsOneWidget);
+      for (var i = 0; i < 150 && reloading.evaluate().isNotEmpty; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)),
         );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(reloading, findsNothing);
+      expect(find.byIcon(Icons.search), findsOneWidget);
+      expect(find.text(newest), findsOneWidget);
+
+      final list = find.byType(CustomScrollView);
+      final nextPageRow = find.textContaining(RegExp(r'^INV-49[0-4]\d$'));
+      // A drag near the end starts `_loadMore`, which shows an indeterminate
+      // CircularProgressIndicator until the real (sqflite ffi) query returns.
+      // That query only completes inside `runAsync`, so `pumpAndSettle` would
+      // spin on the never-ending animation. Pump real time until it is gone.
+      // The spinner often sits just below the viewport (in the cache extent),
+      // still animating, so the finder must include offstage widgets.
+      final loadingMore = find.byType(
+        CircularProgressIndicator,
+        skipOffstage: false,
+      );
+      for (var i = 0; i < 25 && nextPageRow.evaluate().isEmpty; i++) {
+        await tester.drag(list, const Offset(0, -440));
+        await tester.pump();
+        for (var n = 0; n < 150 && loadingMore.evaluate().isNotEmpty; n++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(loadingMore, findsNothing);
         await tester.pumpAndSettle();
       }
       expect(nextPageRow, findsWidgets);

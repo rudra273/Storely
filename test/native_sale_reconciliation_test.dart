@@ -35,7 +35,9 @@ class ReconciliationBackend extends FakeSyncBackend
 
   final sentPosts = <(String, String)>[];
   final sentReconciles =
-      <(String, String, bool, bool, String)>[]; // attemptId, req, shortage, snap, reason
+      <
+        (String, String, bool, bool, String)
+      >[]; // attemptId, req, shortage, snap, reason
   final committed = <String, Map<String, dynamic>>{};
 
   Map<String, dynamic> _buildReceipt(Map<String, dynamic> request) {
@@ -295,7 +297,10 @@ void main() {
       );
 
       final syncResult = await engine().sync();
-      expect(syncResult.conflicts.single.table, CloudSyncEngine.nativeSaleConflictTable);
+      expect(
+        syncResult.conflicts.single.table,
+        CloudSyncEngine.nativeSaleConflictTable,
+      );
       expect(await stateOf(invoice), 'reconcile');
 
       final report = await engine().inspectReservedNativeSale(
@@ -372,7 +377,10 @@ void main() {
       final next = await engine().sync();
       expect(next.conflicts, isEmpty);
       expect(await dirtyOf('bills', 'uuid = ?', [invoice]), 0);
-      expect(server.row('bills', invoice)?['customer_name'], 'Edited Before Send');
+      expect(
+        server.row('bills', invoice)?['customer_name'],
+        'Edited Before Send',
+      );
     },
   );
 

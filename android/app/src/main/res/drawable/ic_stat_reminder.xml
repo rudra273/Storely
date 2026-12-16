@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The status bar tints the white storefront. The scan mark uses cutouts. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M5,3h14l3,5v1a2,2 0,0 1,-4 0a2,2 0,0 1,-4 0a2,2 0,0 1,-4 0a2,2 0,0 1,-4 0a2,2 0,0 1,-4 0v-1z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M3.5,11.7Q5,12 6,11Q8,13 10,11Q12,13 14,11Q16,13 18,11Q19,12 20.5,11.7V19Q20.5,21 18.5,21h-13q-2,0 -2,-2z M8,13v3h3v-3z M13,13v3h3v-3z M8,17v3h3v-3z M13,17v3h3v-1.5h-1.5V17z" />
+</vector>

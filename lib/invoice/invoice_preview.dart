@@ -208,7 +208,7 @@ class _PreviewPage extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: AppRadius.smRadius,
-        border: Border.all(color: AppColors.borderStrong),
+        border: Border.all(color: AppColors.separator),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xs),
@@ -242,14 +242,14 @@ class _PreviewPlaceholder extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceOf(context),
         borderRadius: AppRadius.smRadius,
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       child: Center(
         child: failed
             ? Text(
                 'Preview unavailable',
                 style: AppText.caption.copyWith(
-                  color: AppColors.inkMutedOf(context),
+                  color: AppColors.secondaryLabelOf(context),
                 ),
               )
             : const SizedBox.square(

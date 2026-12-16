@@ -26,6 +26,7 @@ import 'shared/tax_selector.dart';
 import '../utils/money.dart';
 import '../services/home_search.dart';
 
+import 'products/hsn_search_sheet.dart';
 part 'products/product_models.dart';
 part 'products/product_formatters.dart';
 part 'products/product_filter_widgets.dart';
@@ -374,7 +375,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       child: Text(
                         'No categories yet. Add one from an item\'s Other tab.',
                         style: AppText.caption.copyWith(
-                          color: AppColors.inkMutedOf(ctx),
+                          color: AppColors.secondaryLabelOf(ctx),
                         ),
                       ),
                     ),
@@ -422,7 +423,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: StorelyTheme.destructiveButton(context),
             child: Text(context.l10n.delete),
           ),
         ],
@@ -594,8 +595,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
           height: MediaQuery.sizeOf(ctx).height * 0.62,
           margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           decoration: BoxDecoration(
-            color: AppColors.surfaceOf(ctx),
-            borderRadius: BorderRadius.circular(24),
+            color: AppColors.surfaceElevatedOf(ctx),
+            borderRadius: AppRadius.xlRadius,
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -607,15 +608,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     Expanded(
                       child: Text(
                         'Scan Barcode',
-                        style: TextStyle(
-                          color: AppColors.inkOf(ctx),
-                          fontWeight: FontWeight.w900,
-                          fontSize: 18,
+                        style: AppText.title3.copyWith(
+                          color: AppColors.labelOf(ctx),
                         ),
                       ),
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(ctx),
+                      tooltip: MaterialLocalizations.of(ctx).closeButtonTooltip,
                       icon: const Icon(Icons.close_rounded),
                     ),
                   ],
@@ -1080,9 +1080,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   final discard = await showDialog<bool>(
                     context: ctx,
                     builder: (dialogCtx) => AlertDialog(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.warning_amber_rounded,
-                        color: AppColors.amber,
+                        color: AppColors.warningOf(dialogCtx),
                         size: 34,
                       ),
                       title: const Text('Discard changes?'),
@@ -1096,9 +1096,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         ),
                         FilledButton(
                           onPressed: () => Navigator.pop(dialogCtx, true),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.error,
-                          ),
+                          style: StorelyTheme.destructiveButton(context),
                           child: Text(context.l10n.discard),
                         ),
                       ],
@@ -1869,14 +1867,15 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   TextField(
                     controller: _searchCtrl,
                     autofocus: true,
-                    style: const TextStyle(color: Colors.white, fontSize: 16),
-                    cursorColor: AppColors.amber,
+                    style: AppText.body.copyWith(
+                      color: AppColors.labelOf(context),
+                    ),
+                    cursorColor: AppColors.tintOf(context),
                     decoration: InputDecoration(
                       isCollapsed: true,
                       hintText: 'Search items...',
-                      hintStyle: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
-                        fontSize: 16,
+                      hintStyle: AppText.body.copyWith(
+                        color: AppColors.secondaryLabelOf(context),
                       ),
                       filled: false,
                       border: InputBorder.none,
@@ -1978,12 +1977,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
             ],
           ],
         ),
-        // The action bar is laid over the body, not put in the floating
-        // action button slot: that slot scales and rotates its child in
-        // every time the tab opens.
-        body: Stack(
+        body: Column(
           children: [
-            Positioned.fill(
+            Expanded(
               child: _isLoading
                   ? const AppSkeletonList()
                   : _allProducts.isEmpty
@@ -1991,14 +1987,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   : _buildContent(),
             ),
             if (!_selectionMode && widget.isActiveMainTab)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: AppSpacing.lg,
-                child: _ItemsBottomActions(
-                  onCreate: _showQuickAdd,
-                  onBulkAction: _openBulkActions,
-                ),
+              _ItemsBottomActions(
+                onCreate: _showQuickAdd,
+                onBulkAction: _openBulkActions,
               ),
           ],
         ),
@@ -2007,14 +1998,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Widget _buildEmpty() {
-    // No CTA here: the bottom action bar already offers Create New Item.
-    return const Padding(
-      padding: EdgeInsets.only(bottom: 96),
-      child: AppEmptyState(
-        icon: Icons.inventory_2_outlined,
-        title: 'No items yet',
-        message: 'Create your first item, or import a list with Bulk Action.',
-      ),
+    // No CTA here: the docked bottom action bar already offers Create New Item.
+    return const AppEmptyState(
+      icon: Icons.inventory_2_outlined,
+      title: 'No items yet',
+      message: 'Create your first item, or import a list with Bulk Action.',
     );
   }
 
@@ -2163,16 +2151,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       : null,
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.only(
-                    top: AppSpacing.xs,
-                    // Room for the floating Create / Bulk Action bar.
-                    bottom: 112,
-                  ),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
                   itemCount: _filtered.length,
-                  separatorBuilder: (_, _) => const Divider(
-                    height: 1,
+                  separatorBuilder: (_, _) => Divider(
+                    height: 0.75,
+                    thickness: 0.75,
                     indent: AppSpacing.lg,
-                    endIndent: AppSpacing.lg,
+                    color: AppColors.separatorOf(context),
                   ),
                   itemBuilder: (_, i) {
                     final product = _filtered[i];

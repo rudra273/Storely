@@ -7,8 +7,14 @@ products and create bills. Local SQLite (`lib/db`) + optional cloud sync
 The UI design system lives in `lib/theme/` (colors, spacing, radius, typography,
 shared widgets). Consume those tokens and shared widgets — do not hand-roll
 `Container` decorations, magic spacing/radius numbers, or one-off card styles.
-The app is light/white themed with a gold/amber (`#F5A623`) + navy accent
-palette. Do not change the bottom navigation (`AppShell` / `_BottomNavBar` in
+The UI follows [docs/ui-redesign-plan.md](docs/ui-redesign-plan.md) (Apple HIG
+practices, yellow [logo](docs/android-logo.md) colours). Use the semantic
+`AppColors.…Of(context)` helpers so light and dark both work. Logo gold
+(`accent`) is the only fill accent and always carries dark text; terracotta
+(`tint`) is for icons, links and lines only, never a fill. Light backgrounds are
+white. Text uses `AppText` (Apple scale, body 17, weights 400–700); screens must
+fit at 200 % text (`test/large_text_test.dart`) and keep 48 dp touch targets.
+Do not change the bottom navigation (`AppShell` / `_BottomNavBar` in
 `lib/main.dart`) or app flows/navigation without being asked.
 
 ---
@@ -25,8 +31,17 @@ before touching anything cloud-related.
 | API server | `/Users/rudra/projects/storelyapi` | Python 3.14, FastAPI, PostgreSQL 18 |
 | Web app | `/Users/rudra/projects/storelyweb` | React, TypeScript, Vite, Node 26 |
 
-- The Flutter app stays offline-first; local-only mode must keep working with no
-  account and no server. Cloud sync goes through `SyncBackend`
+- Everyone signs in (decided 8 Dec 2026): language → Google sign-in → create shop
+  (`AppGate` in `lib/main.dart`). Android shows Google only; email + password
+  stays on the web. Phone-number sign-in comes later as another identity
+  (`app.user_identities` in storelyapi). Setup: `docs/google-sign-in-setup.md`.
+- Sync is free for everyone (decided 13 Dec 2026). The free plan keeps the first
+  100 items and 500 bills in the cloud (deleted ones count) for the owner on one
+  phone, with read-only web; anything past the limit stays on the phone until an
+  upgrade. Premium removes the limits and adds more phones, staff, web editing and
+  more businesses. Rules: storelyapi `docs/API_CONTRACT.md`, "Free plan".
+- The Flutter app stays offline-first: after the first sign-in, billing keeps
+  working with no internet. Cloud sync goes through `SyncBackend`
   (`lib/services/sync/sync_backend.dart`); new backend = new implementation.
 - The web app is cloud-only and talks only to `storelyapi`, never to Supabase.
 - Android uses only the Storely API. No alternate backend SDK, keys or setup UI.
@@ -34,7 +49,9 @@ before touching anything cloud-related.
   changes are edited straight into storelyapi's `0001_initial` baseline files, and
   new SQLite columns go straight into `CREATE TABLE` in `lib/db/database_schema.dart`
   (no new revisions, no backfills). After that release, additive migrations again.
-  Legacy `supabase/` files are historical references, not an active migration target.
+  So phones already installed (dev/test devices, Play users) keep opening, also
+  add the new columns to the app-start column check in `_ensureSchema` (e.g.
+  `_ensureStoreProfileColumns`, built on `_ensureColumns`): add-if-missing only.
 - Security first: everything is encrypted in transit, and every phase passes the
   security gate in plan.md section 6. Develop locally in Docker.
 - The verify-before-you-build rule below applies in all three projects.

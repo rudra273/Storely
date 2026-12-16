@@ -29,6 +29,8 @@ import 'package:storely/services/gstr1_export.dart';
 import 'package:storely/services/api/api_client.dart';
 import 'package:storely/services/api/api_sync_backend.dart';
 import 'package:storely/services/api/token_store.dart';
+import 'package:storely/services/cloud/api_cloud_backend.dart';
+import 'package:storely/services/cloud/cloud_backend.dart';
 import 'package:storely/services/sync/cloud_sync_engine.dart';
 
 const _password = 'Correct-Horse-Battery-Staple-42';
@@ -198,14 +200,20 @@ void main() {
   Future<String> registerShop(String device) async {
     final profile = await db.getShopProfile();
     final shopId = await db.currentShopId();
-    await apis[device]!.postJson('/v1/shops', {
-      'name': profile?.name ?? 'My Shop',
-      'shop_id': shopId,
-      'phone': profile?.phone,
-      'email': profile?.email,
-      'gstin': profile?.gstin,
-      'address': profile?.address,
-    });
+    await apis[device]!.postJson(
+      '/v1/shops',
+      shopRegistrationJson(
+        ShopRegistration(
+          shopId: shopId,
+          name: profile?.name ?? 'My Shop',
+          phone: profile?.phone,
+          email: profile?.email,
+          gstin: profile?.gstin,
+          address: profile?.address,
+          profile: profile,
+        ),
+      ),
+    );
     return shopId;
   }
 
@@ -382,7 +390,8 @@ void main() {
         shopId,
         'products',
       )).firstWhere((r) => r['name'] == 'Rice')['uuid'];
-      await web.deleteJson('/v1/shops/$shopId/products/$rice');
+      // Rice still has stock, so the web confirms the delete like its dialog does.
+      await web.deleteJson('/v1/shops/$shopId/products/$rice?confirm=true');
 
       for (final device in ['a', 'b']) {
         await on(device, () async {
@@ -420,9 +429,7 @@ void main() {
 
     await on('a', () async {
       await db.saveGlobalPricingSettings(
-        const GlobalPricingSettings(
-          gstRegistered: true,
-        ),
+        const GlobalPricingSettings(gstRegistered: true),
       );
       await db.saveShopProfile(
         ShopProfile(
@@ -1118,9 +1125,7 @@ void main() {
 
     await on('a', () async {
       await db.saveGlobalPricingSettings(
-        const GlobalPricingSettings(
-          gstRegistered: true,
-        ),
+        const GlobalPricingSettings(gstRegistered: true),
       );
       await db.saveShopProfile(
         ShopProfile(
@@ -1453,6 +1458,79 @@ void main() {
       final fy = InvoiceNumbering.financialYear(DateTime.now());
       expect(numbers, {'INV/$fy/0001', 'INV/$fy/B0001'});
       expect((await productNamed('Rice')).quantity, 8);
+    });
+  }, skip: skip);
+
+  test('the store profile round-trips between phones and the web', () async {
+    final owner = await newAccount();
+    final admin = await newAccount();
+    late String shopId;
+    await on('a', () async {
+      await db.saveShopProfile(
+        ShopProfile(
+          name: 'Profile Mart',
+          gstin: '27ABCDE1234F1Z5',
+          gstScheme: GstScheme.regular,
+          address: '14 Market Road',
+          city: 'Pune',
+          stateCode: '27',
+          pincode: '411001',
+          pan: 'ABCDE1234F',
+          businessTypes: const [BusinessType.retailer],
+          industryType: 'hardware',
+          tcsEnabled: true,
+          extraDetails: const [ShopExtraDetail('MSME', 'UDYAM-MH-1')],
+        ),
+      );
+      shopId = await ownerUploads('a', owner);
+      await invite('a', shopId, admin, 'admin');
+    });
+
+    // The web reads what the phone saved, then edits it.
+    final web = await signIn('web', owner);
+    final url = '/v1/shops/$shopId/invoice-settings';
+    final read = await web.getJson(url);
+    expect(read['shop_city'], 'Pune');
+    expect(read['shop_state_code'], '27');
+    expect(read['shop_pan'], 'ABCDE1234F');
+    expect(read['shop_business_types'], ['retailer']);
+    expect(read['shop_tcs_enabled'], isTrue);
+    expect(read['shop_extra_details'], [
+      {'name': 'MSME', 'value': 'UDYAM-MH-1'},
+    ]);
+    await web.patchJson(url, {
+      'expected_revision': read['revision'],
+      'shop_city': 'Mumbai',
+      'shop_pincode': '400001',
+      'shop_business_types': ['wholesaler', 'retailer'],
+      'shop_tds_enabled': true,
+      'shop_extra_details': [
+        {'name': 'Website', 'value': 'profile.example'},
+      ],
+    });
+
+    // A joining phone and the first phone both get the web's edits.
+    await on('c', () async {
+      await joins('c', admin);
+      final shop = (await db.getShopProfile())!;
+      expect(shop.city, 'Mumbai');
+      expect(shop.pincode, '400001');
+      expect(shop.stateCode, '27');
+      expect(shop.pan, 'ABCDE1234F');
+      expect(shop.businessTypes, [
+        BusinessType.retailer,
+        BusinessType.wholesaler,
+      ]);
+      expect(shop.industryType, 'hardware');
+      expect((shop.tdsEnabled, shop.tcsEnabled), (true, true));
+      expect(shop.extraDetails, const [
+        ShopExtraDetail('Website', 'profile.example'),
+      ]);
+      expect(shop.fullAddress, '14 Market Road, Mumbai - 400001, Maharashtra');
+    });
+    await on('a', () async {
+      expect((await sync('a')).conflicts, isEmpty);
+      expect((await db.getShopProfile())!.city, 'Mumbai');
     });
   }, skip: skip);
 

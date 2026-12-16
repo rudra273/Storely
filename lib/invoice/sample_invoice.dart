@@ -29,6 +29,10 @@ class SampleInvoice {
     return ShopProfile(
       name: real.name,
       address: pick(real.address, sample.address),
+      city: real.city,
+      stateCode: real.stateCode,
+      pincode: real.pincode,
+      pan: real.pan,
       phone: pick(real.phone, sample.phone),
       email: pick(real.email, sample.email),
       gstin: pick(real.gstin, sample.gstin),

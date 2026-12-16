@@ -26,7 +26,10 @@ class _UnpaidSummary extends StatelessWidget {
           SectionHeader(title: l10n.unpaidBillsSummary),
           Text(
             '${l10n.pendingBillsCount(count)} · ${rupees(balance)}',
-            style: AppText.subtitle.copyWith(color: AppColors.error),
+            style: AppText.subtitle.copyWith(
+              color: AppColors.dangerOf(context),
+              fontFeatures: AppText.tabular,
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
@@ -165,9 +168,9 @@ class _BillFilterTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: AppRadius.mdRadius,
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       child: Row(
         children: [
@@ -211,23 +214,25 @@ class _FilterChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         decoration: BoxDecoration(
           color: selected ? AppColors.surfaceOf(context) : Colors.transparent,
           borderRadius: AppRadius.smRadius,
           border: selected
-              ? Border.all(color: AppColors.borderOf(context))
+              ? Border.all(color: AppColors.cardBorderOf(context))
               : null,
         ),
         alignment: Alignment.center,
         child: Text(
           '$label ($count)',
-          style: AppText.body.copyWith(
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          style: AppText.subheadline.copyWith(
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             color: selected
-                ? AppColors.inkOf(context)
-                : AppColors.inkMutedOf(context),
+                ? AppColors.labelOf(context)
+                : AppColors.secondaryLabelOf(context),
           ),
         ),
       ),
@@ -275,13 +280,13 @@ class _CancelledBillCard extends StatelessWidget {
                 onPressed: onDuplicate,
                 icon: Icons.copy_rounded,
                 label: context.l10n.duplicateAsNew,
-                color: AppColors.brandOf(context),
+                color: AppColors.tintOf(context),
               ),
               _ActionButton(
                 onPressed: () => showBillHistory(context, bill),
                 icon: Icons.history_rounded,
                 label: context.l10n.history,
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ],
           ),

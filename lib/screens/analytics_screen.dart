@@ -195,7 +195,7 @@ class _EmptyDashboard extends StatelessWidget {
             Icon(
               Icons.dashboard_customize_rounded,
               size: 48,
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
             const SizedBox(height: 16),
             Text(
@@ -203,7 +203,7 @@ class _EmptyDashboard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppColors.inkOf(context),
+                color: AppColors.labelOf(context),
               ),
             ),
             const SizedBox(height: 6),
@@ -211,7 +211,7 @@ class _EmptyDashboard extends StatelessWidget {
               'Tap the tune icon to choose which KPIs to show.',
               style: TextStyle(
                 fontSize: 13,
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ),
           ],
@@ -394,7 +394,7 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
         title: 'Busy Day of Week (Revenue)',
         data: data,
         isRupee: true,
-        barColor: AppColors.amber,
+        barColor: AppColors.accent,
       );
     },
   ),
@@ -415,7 +415,9 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
           title: 'GROSS MARGIN',
           value: fmtPct(margin),
           subtitle: 'Target > 20%',
-          valueColor: margin >= 20 ? AppColors.success : AppColors.amber,
+          valueColor: margin >= 20
+              ? AppColors.successOf(ctx)
+              : AppColors.warningOf(ctx),
         ),
       ),
     ),
@@ -523,7 +525,7 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
             title: 'Top 10 by Units Sold',
             items: items,
             isRupee: false,
-            barColor: AppColors.brandOf(ctx),
+            barColor: AppColors.tintOf(ctx),
           );
         },
       ),
@@ -603,7 +605,7 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
           )
           .toList(),
       badgeCount: rows.length,
-      badgeColor: AppColors.amber,
+      badgeColor: AppColors.warningOf(ctx),
     ),
   ),
   'inventory_turnover': (ctx, db, from, to) => _KpiTile<double>(
@@ -613,7 +615,7 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
       title: 'INVENTORY TURNOVER RATE',
       value: '${v.toStringAsFixed(2)}×',
       subtitle: 'Target > 4× per year',
-      valueColor: v >= 4 ? AppColors.success : AppColors.amber,
+      valueColor: v >= 4 ? AppColors.successOf(ctx) : AppColors.warningOf(ctx),
       icon: Icons.loop_rounded,
     ),
   ),
@@ -741,7 +743,9 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
           title: 'AVG BILLS / CUSTOMER',
           value: fmtNum(avgB),
           subtitle: 'Target > 2',
-          valueColor: avgB >= 2 ? AppColors.success : AppColors.amber,
+          valueColor: avgB >= 2
+              ? AppColors.successOf(ctx)
+              : AppColors.warningOf(ctx),
         ),
       ),
     ),
@@ -773,7 +777,9 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
           title: 'AVG ITEMS / BILL',
           value: fmtNum(avg),
           subtitle: 'Target > 3',
-          valueColor: avg >= 3 ? AppColors.success : AppColors.amber,
+          valueColor: avg >= 3
+              ? AppColors.successOf(ctx)
+              : AppColors.warningOf(ctx),
         ),
       ),
     ),
@@ -897,7 +903,7 @@ class _KpiCustomizeSheetState extends State<_KpiCustomizeSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.borderOf(context),
+                  color: AppColors.cardBorderOf(context),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -913,8 +919,8 @@ class _KpiCustomizeSheetState extends State<_KpiCustomizeSheet> {
                             'Customize Dashboard',
                             style: TextStyle(
                               fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.inkOf(context),
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.labelOf(context),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -923,7 +929,7 @@ class _KpiCustomizeSheetState extends State<_KpiCustomizeSheet> {
                             'Hidden KPIs are not calculated.',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.inkMutedOf(context),
+                              color: AppColors.secondaryLabelOf(context),
                             ),
                           ),
                         ],
@@ -974,8 +980,8 @@ class _KpiCustomizeSheetState extends State<_KpiCustomizeSheet> {
               category.label,
               style: TextStyle(
                 fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: AppColors.inkOf(context),
+                fontWeight: FontWeight.w700,
+                color: AppColors.labelOf(context),
               ),
             ),
           ],
@@ -989,23 +995,21 @@ class _KpiCustomizeSheetState extends State<_KpiCustomizeSheet> {
             await prefs.setEnabled(def.id, v ?? false);
             if (mounted) setState(() {});
           },
-          activeColor: AppColors.brandOf(context),
+          activeColor: AppColors.tintOf(context),
           controlAffinity: ListTileControlAffinity.leading,
           title: Text(
             def.title,
             style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w600,
-              color: AppColors.inkOf(context),
+              color: AppColors.labelOf(context),
             ),
           ),
           subtitle: def.cost == KpiCost.heavy
               ? Text(
                   'Heavier to calculate on large data',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppColors.amber,
-                    fontWeight: FontWeight.w600,
+                  style: AppText.footnote.copyWith(
+                    color: AppColors.warningOf(context),
                   ),
                 )
               : null,

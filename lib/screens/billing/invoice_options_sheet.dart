@@ -58,7 +58,7 @@ class _InvoiceOptionsSheetState extends State<_InvoiceOptionsSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     final choices = TemplateChoice.all(thermal: _options.isThermal);
     final selectedId = TemplateChoice.selected(
       _options.applyTo(BillSettings()),

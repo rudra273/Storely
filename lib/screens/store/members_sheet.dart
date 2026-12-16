@@ -1,5 +1,60 @@
 part of '../store_screen.dart';
 
+/// Shown instead of the Members sheet before the shop is on the cloud: staff
+/// use the shop from their own phones, which needs Premium (cloud sync).
+/// Pops `true` when the owner wants to request Premium.
+class _TeamNeedsPremiumSheet extends StatelessWidget {
+  const _TeamNeedsPremiumSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xxl,
+          0,
+          AppSpacing.xxl,
+          AppSpacing.xxl,
+        ),
+        child: Column(
+          key: const ValueKey('team-needs-premium'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Icon(
+              Icons.group_outlined,
+              size: 40,
+              color: AppColors.tintOf(context),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.teamPremiumTitle,
+              style: AppText.title2.copyWith(color: AppColors.labelOf(context)),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.teamPremiumBody,
+              style: AppText.body.copyWith(
+                color: AppColors.secondaryLabelOf(context),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            FilledButton.icon(
+              onPressed: () => Navigator.of(context).pop(true),
+              icon: const Icon(Icons.workspace_premium_outlined),
+              label: Text(l10n.teamPremiumAction),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Owner/admin screen to manage shop members and pending invites.
 class _MembersSheet extends StatefulWidget {
   const _MembersSheet();
@@ -139,7 +194,7 @@ class _MembersSheetState extends State<_MembersSheet> {
             color: AppColors.surfaceOf(context),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             border: isDark
-                ? Border.all(color: AppColors.borderOf(context))
+                ? Border.all(color: AppColors.cardBorderOf(context))
                 : null,
           ),
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
@@ -152,7 +207,7 @@ class _MembersSheetState extends State<_MembersSheet> {
                   height: 4,
                   width: 42,
                   decoration: BoxDecoration(
-                    color: AppColors.borderStrongOf(context),
+                    color: AppColors.separatorOf(context),
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -165,7 +220,7 @@ class _MembersSheetState extends State<_MembersSheet> {
                       'Members',
                       style: TextStyle(
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -273,9 +328,9 @@ class _MemberTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       child: Row(
         children: [
@@ -339,9 +394,9 @@ class _InviteTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       child: Row(
         children: [
@@ -412,7 +467,7 @@ class _InviteMemberSheetState extends State<_InviteMemberSheet> {
             color: AppColors.surfaceOf(context),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             border: isDark
-                ? Border.all(color: AppColors.borderOf(context))
+                ? Border.all(color: AppColors.cardBorderOf(context))
                 : null,
           ),
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
@@ -425,7 +480,7 @@ class _InviteMemberSheetState extends State<_InviteMemberSheet> {
                   height: 4,
                   width: 42,
                   decoration: BoxDecoration(
-                    color: AppColors.borderStrongOf(context),
+                    color: AppColors.separatorOf(context),
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -433,16 +488,18 @@ class _InviteMemberSheetState extends State<_InviteMemberSheet> {
               const SizedBox(height: 18),
               const Text(
                 'Invite member',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 14),
               TextField(
                 controller: _emailCtrl,
                 keyboardType: TextInputType.emailAddress,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  prefixIcon: Icon(Icons.mail_outline_rounded),
+                decoration: InputDecoration(
+                  labelText: context.l10n.inviteEmailLabel,
+                  helperText: context.l10n.inviteEmailHint,
+                  helperMaxLines: 3,
+                  prefixIcon: const Icon(Icons.mail_outline_rounded),
                 ),
               ),
               const SizedBox(height: 12),

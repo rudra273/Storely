@@ -953,7 +953,7 @@ abstract class AppLocalizations {
   /// No description provided for @shopName.
   ///
   /// In en, this message translates to:
-  /// **'Shop Name'**
+  /// **'Store Name'**
   String get shopName;
 
   /// No description provided for @required.
@@ -1283,37 +1283,37 @@ abstract class AppLocalizations {
   /// No description provided for @bsShopLogo.
   ///
   /// In en, this message translates to:
-  /// **'Shop logo'**
+  /// **'Store logo'**
   String get bsShopLogo;
 
   /// No description provided for @bsShopName.
   ///
   /// In en, this message translates to:
-  /// **'Shop name'**
+  /// **'Store name'**
   String get bsShopName;
 
   /// No description provided for @bsShopAddress.
   ///
   /// In en, this message translates to:
-  /// **'Shop address'**
+  /// **'Store address'**
   String get bsShopAddress;
 
   /// No description provided for @bsShopPhone.
   ///
   /// In en, this message translates to:
-  /// **'Shop phone'**
+  /// **'Store phone'**
   String get bsShopPhone;
 
   /// No description provided for @bsShopEmail.
   ///
   /// In en, this message translates to:
-  /// **'Shop email'**
+  /// **'Store email'**
   String get bsShopEmail;
 
   /// No description provided for @bsShopGstin.
   ///
   /// In en, this message translates to:
-  /// **'Shop GSTIN'**
+  /// **'Store GSTIN'**
   String get bsShopGstin;
 
   /// No description provided for @bsSignature.
@@ -2213,25 +2213,25 @@ abstract class AppLocalizations {
   /// No description provided for @storeShopProfile.
   ///
   /// In en, this message translates to:
-  /// **'Shop Profile'**
+  /// **'Store Profile'**
   String get storeShopProfile;
 
   /// No description provided for @storeShop.
   ///
   /// In en, this message translates to:
-  /// **'Shop'**
+  /// **'Store'**
   String get storeShop;
 
   /// No description provided for @storeNoShopName.
   ///
   /// In en, this message translates to:
-  /// **'No shop name'**
+  /// **'No store name'**
   String get storeNoShopName;
 
   /// No description provided for @storeEditShop.
   ///
   /// In en, this message translates to:
-  /// **'Edit shop profile'**
+  /// **'Edit store profile'**
   String get storeEditShop;
 
   /// No description provided for @storeEditShopRestricted.
@@ -2315,7 +2315,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeGstinRequired.
   ///
   /// In en, this message translates to:
-  /// **'Add a GSTIN to mark the shop as GST registered'**
+  /// **'Add a GSTIN to mark the store as GST registered'**
   String get storeGstinRequired;
 
   /// No description provided for @storeGstinFirst.
@@ -2333,7 +2333,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeSaveShop.
   ///
   /// In en, this message translates to:
-  /// **'Save Shop'**
+  /// **'Save'**
   String get storeSaveShop;
 
   /// No description provided for @storeBilling.
@@ -2654,6 +2654,30 @@ abstract class AppLocalizations {
   /// **'Tap to sync now'**
   String get storeSyncNow;
 
+  /// No description provided for @storeFreePlanFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Free plan full'**
+  String get storeFreePlanFull;
+
+  /// No description provided for @storeOtherPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Another phone'**
+  String get storeOtherPhone;
+
+  /// No description provided for @storeSyncHeldBack.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on this phone only'**
+  String storeSyncHeldBack(int count);
+
+  /// No description provided for @storeSyncOtherPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing on another phone'**
+  String get storeSyncOtherPhone;
+
   /// No description provided for @storeSyncFailed.
   ///
   /// In en, this message translates to:
@@ -2789,7 +2813,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeHelpProfile.
   ///
   /// In en, this message translates to:
-  /// **'Fill Shop Profile first so bills show the right business details.'**
+  /// **'Fill Store Profile first so bills show the right business details.'**
   String get storeHelpProfile;
 
   /// No description provided for @storeHelpSuppliers.
@@ -3583,6 +3607,1272 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Apply'**
   String get billApply;
+
+  /// No description provided for @billPickerStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock: {qty}'**
+  String billPickerStock(String qty);
+
+  /// No description provided for @spLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo'**
+  String get spLogo;
+
+  /// No description provided for @spUploadLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload logo'**
+  String get spUploadLogo;
+
+  /// No description provided for @spChangeLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Change logo'**
+  String get spChangeLogo;
+
+  /// No description provided for @spRemoveLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove logo'**
+  String get spRemoveLogo;
+
+  /// No description provided for @spContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get spContact;
+
+  /// No description provided for @spTax.
+  ///
+  /// In en, this message translates to:
+  /// **'GST & tax'**
+  String get spTax;
+
+  /// No description provided for @spAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Business address'**
+  String get spAddress;
+
+  /// No description provided for @spBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get spBusiness;
+
+  /// No description provided for @spMoreDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get spMoreDetails;
+
+  /// No description provided for @spMoreDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add details like MSME number or website. They are saved with your profile.'**
+  String get spMoreDetailsHint;
+
+  /// No description provided for @spPan.
+  ///
+  /// In en, this message translates to:
+  /// **'PAN'**
+  String get spPan;
+
+  /// No description provided for @spInvalidPan.
+  ///
+  /// In en, this message translates to:
+  /// **'PAN looks wrong (e.g. ABCDE1234F)'**
+  String get spInvalidPan;
+
+  /// No description provided for @spInvalidGstin.
+  ///
+  /// In en, this message translates to:
+  /// **'GSTIN looks wrong (e.g. 22AAAAA0000A1Z5)'**
+  String get spInvalidGstin;
+
+  /// No description provided for @spPanFromGstin.
+  ///
+  /// In en, this message translates to:
+  /// **'PAN filled from GSTIN'**
+  String get spPanFromGstin;
+
+  /// No description provided for @spStreet.
+  ///
+  /// In en, this message translates to:
+  /// **'Street, building, area'**
+  String get spStreet;
+
+  /// No description provided for @spCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get spCity;
+
+  /// No description provided for @spPincode.
+  ///
+  /// In en, this message translates to:
+  /// **'Pincode'**
+  String get spPincode;
+
+  /// No description provided for @spInvalidPincode.
+  ///
+  /// In en, this message translates to:
+  /// **'Pincode must be 6 digits'**
+  String get spInvalidPincode;
+
+  /// No description provided for @spState.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get spState;
+
+  /// No description provided for @spBusinessType.
+  ///
+  /// In en, this message translates to:
+  /// **'Business type'**
+  String get spBusinessType;
+
+  /// No description provided for @spIndustry.
+  ///
+  /// In en, this message translates to:
+  /// **'Industry type'**
+  String get spIndustry;
+
+  /// No description provided for @spIndustryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get spIndustryNone;
+
+  /// No description provided for @spTdsTcs.
+  ///
+  /// In en, this message translates to:
+  /// **'TDS / TCS'**
+  String get spTdsTcs;
+
+  /// No description provided for @spTds.
+  ///
+  /// In en, this message translates to:
+  /// **'TDS (tax deducted at source)'**
+  String get spTds;
+
+  /// No description provided for @spTcs.
+  ///
+  /// In en, this message translates to:
+  /// **'TCS (tax collected at source)'**
+  String get spTcs;
+
+  /// No description provided for @spTdsTcsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on your profile. Adding TDS/TCS to bills and payments is coming soon.'**
+  String get spTdsTcsHint;
+
+  /// No description provided for @spDetailName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get spDetailName;
+
+  /// No description provided for @spDetailValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get spDetailValue;
+
+  /// No description provided for @spAddDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Add detail'**
+  String get spAddDetail;
+
+  /// No description provided for @spRemoveDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get spRemoveDetail;
+
+  /// No description provided for @spDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get spDiscardTitle;
+
+  /// No description provided for @spDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your store profile changes are not saved.'**
+  String get spDiscardBody;
+
+  /// No description provided for @spDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get spDiscard;
+
+  /// No description provided for @spKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get spKeepEditing;
+
+  /// No description provided for @spSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Store profile saved'**
+  String get spSaved;
+
+  /// No description provided for @btRetailer.
+  ///
+  /// In en, this message translates to:
+  /// **'Retailer'**
+  String get btRetailer;
+
+  /// No description provided for @btWholesaler.
+  ///
+  /// In en, this message translates to:
+  /// **'Wholesaler'**
+  String get btWholesaler;
+
+  /// No description provided for @btDistributor.
+  ///
+  /// In en, this message translates to:
+  /// **'Distributor'**
+  String get btDistributor;
+
+  /// No description provided for @btManufacturer.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacturer'**
+  String get btManufacturer;
+
+  /// No description provided for @btServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get btServices;
+
+  /// No description provided for @indGrocery.
+  ///
+  /// In en, this message translates to:
+  /// **'Grocery / Kirana'**
+  String get indGrocery;
+
+  /// No description provided for @indElectronics.
+  ///
+  /// In en, this message translates to:
+  /// **'Electronics'**
+  String get indElectronics;
+
+  /// No description provided for @indMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile & accessories'**
+  String get indMobile;
+
+  /// No description provided for @indHardware.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardware & tools'**
+  String get indHardware;
+
+  /// No description provided for @indClothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Clothing & apparel'**
+  String get indClothing;
+
+  /// No description provided for @indFootwear.
+  ///
+  /// In en, this message translates to:
+  /// **'Footwear'**
+  String get indFootwear;
+
+  /// No description provided for @indPharmacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy / Medical'**
+  String get indPharmacy;
+
+  /// No description provided for @indCosmetics.
+  ///
+  /// In en, this message translates to:
+  /// **'Cosmetics & beauty'**
+  String get indCosmetics;
+
+  /// No description provided for @indStationery.
+  ///
+  /// In en, this message translates to:
+  /// **'Books & stationery'**
+  String get indStationery;
+
+  /// No description provided for @indFurniture.
+  ///
+  /// In en, this message translates to:
+  /// **'Furniture & home'**
+  String get indFurniture;
+
+  /// No description provided for @indFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurant & food'**
+  String get indFood;
+
+  /// No description provided for @indJewellery.
+  ///
+  /// In en, this message translates to:
+  /// **'Jewellery'**
+  String get indJewellery;
+
+  /// No description provided for @indAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automobile & parts'**
+  String get indAuto;
+
+  /// No description provided for @indOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get indOther;
+
+  /// No description provided for @storeGroupSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get storeGroupSettings;
+
+  /// No description provided for @storeGroupInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get storeGroupInventory;
+
+  /// No description provided for @storeGroupAccountData.
+  ///
+  /// In en, this message translates to:
+  /// **'Account & data'**
+  String get storeGroupAccountData;
+
+  /// No description provided for @storeGroupAppHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'App & help'**
+  String get storeGroupAppHelp;
+
+  /// No description provided for @storePremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely Premium'**
+  String get storePremium;
+
+  /// No description provided for @storePremiumHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud backup, web app and team access'**
+  String get storePremiumHint;
+
+  /// No description provided for @storeHelpSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & support'**
+  String get storeHelpSupport;
+
+  /// No description provided for @storeHelpGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Store guide'**
+  String get storeHelpGuide;
+
+  /// No description provided for @storeSyncFailedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed'**
+  String get storeSyncFailedShort;
+
+  /// No description provided for @storeSyncStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync status'**
+  String get storeSyncStatus;
+
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminders;
+
+  /// No description provided for @remOnCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on'**
+  String remOnCount(int count);
+
+  /// No description provided for @remIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely reminds you on this phone at the time you choose. The numbers update each time you open the app.'**
+  String get remIntro;
+
+  /// No description provided for @remDailySales.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily sales summary'**
+  String get remDailySales;
+
+  /// No description provided for @remDailySalesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A nudge to check today\'s sales and payments'**
+  String get remDailySalesHint;
+
+  /// No description provided for @remDues.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments to collect'**
+  String get remDues;
+
+  /// No description provided for @remDuesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who still owe you money'**
+  String get remDuesHint;
+
+  /// No description provided for @remLowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get remLowStock;
+
+  /// No description provided for @remLowStockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Items at or below your low-stock alert'**
+  String get remLowStockHint;
+
+  /// No description provided for @remTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get remTime;
+
+  /// No description provided for @remPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications for Storely in your phone settings to get reminders.'**
+  String get remPermissionDenied;
+
+  /// No description provided for @remSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not set the reminder. Try again.'**
+  String get remSaveFailed;
+
+  /// No description provided for @remSalesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s sales'**
+  String get remSalesTitle;
+
+  /// No description provided for @remSalesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see today\'s sales and payments collected.'**
+  String get remSalesBody;
+
+  /// No description provided for @remDuesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{amount} to collect from 1 customer.} other{{amount} to collect from {count} customers.}}'**
+  String remDuesBody(int count, String amount);
+
+  /// No description provided for @remDuesBodyPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 customer still owes you money.} other{{count} customers still owe you money.}}'**
+  String remDuesBodyPrivate(int count);
+
+  /// No description provided for @remLowStockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item is low on stock.} other{{count} items are low on stock.}}'**
+  String remLowStockBody(int count);
+
+  /// No description provided for @remChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Store reminders'**
+  String get remChannel;
+
+  /// No description provided for @remChannelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily sales, payments to collect and low stock'**
+  String get remChannelHint;
+
+  /// No description provided for @remExactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind at the exact time'**
+  String get remExactTitle;
+
+  /// No description provided for @remExactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Without this, Android may send reminders up to an hour late.'**
+  String get remExactHint;
+
+  /// No description provided for @remExactAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get remExactAllow;
+
+  /// No description provided for @hsnSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find HSN / SAC'**
+  String get hsnSearchTitle;
+
+  /// No description provided for @hsnSearchTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Find HSN/SAC code'**
+  String get hsnSearchTooltip;
+
+  /// No description provided for @hsnSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Code or item name, e.g. chawal, shoes or 1006'**
+  String get hsnSearchHint;
+
+  /// No description provided for @hsnSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a code or the item\'s name, in English or Hindi.'**
+  String get hsnSearchEmpty;
+
+  /// No description provided for @hsnNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No code matches. Try fewer or simpler words.'**
+  String get hsnNoResults;
+
+  /// No description provided for @hsnUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The HSN list isn\'t in this version of Storely yet. Type the code yourself.'**
+  String get hsnUnavailable;
+
+  /// No description provided for @hsnLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the HSN list. Type the code yourself.'**
+  String get hsnLoadFailed;
+
+  /// No description provided for @hsnRatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested GST rates'**
+  String get hsnRatesTitle;
+
+  /// No description provided for @hsnNoRates.
+  ///
+  /// In en, this message translates to:
+  /// **'No rate suggestion for this code. Set GST yourself.'**
+  String get hsnNoRates;
+
+  /// No description provided for @hsnUseCodeOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Use code only'**
+  String get hsnUseCodeOnly;
+
+  /// No description provided for @hsnUseRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {rate}% GST'**
+  String hsnUseRate(String rate);
+
+  /// No description provided for @hsnRateNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely can\'t bill at this rate yet'**
+  String get hsnRateNotAllowed;
+
+  /// No description provided for @hsnBackToResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to results'**
+  String get hsnBackToResults;
+
+  /// No description provided for @hsnAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Rates as of {date}. Suggestions only: check with your CA.'**
+  String hsnAsOf(String date);
+
+  /// No description provided for @hsnUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Under {code}: {description}'**
+  String hsnUnder(String code, String description);
+
+  /// No description provided for @hsnCodesAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'HSN/SAC list as of {date}. No GST rate suggestions yet: check rates with your CA.'**
+  String hsnCodesAsOf(String date);
+
+  /// No description provided for @hsnExempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax exempt (nil GST)'**
+  String get hsnExempt;
+
+  /// No description provided for @hsnExemptShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Exempt'**
+  String get hsnExemptShort;
+
+  /// No description provided for @hsnUseExempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as tax exempt'**
+  String get hsnUseExempt;
+
+  /// No description provided for @hsnTaxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested for {code} (rates as of {date}). Check before billing.'**
+  String hsnTaxHint(String code, String date);
+
+  /// No description provided for @hsnOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet. Connect once to download the HSN list (about 0.5 MB); after that it works offline. You can also type the code yourself.'**
+  String get hsnOffline;
+
+  /// No description provided for @decreaseQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease quantity'**
+  String get decreaseQuantity;
+
+  /// No description provided for @increaseQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase quantity'**
+  String get increaseQuantity;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @homeBusinessNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get homeBusinessNamePlaceholder;
+
+  /// No description provided for @homeNameShopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name your shop'**
+  String get homeNameShopTitle;
+
+  /// No description provided for @homeNameShopDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'It prints at the top of every bill. You can change it any time.'**
+  String get homeNameShopDetail;
+
+  /// No description provided for @homeNameShopAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add shop name'**
+  String get homeNameShopAction;
+
+  /// No description provided for @homeFirstBillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first bill'**
+  String get homeFirstBillTitle;
+
+  /// No description provided for @homeFirstBillDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your items, take the payment, then share or print the bill.'**
+  String get homeFirstBillDetail;
+
+  /// No description provided for @onboardLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your language'**
+  String get onboardLanguageTitle;
+
+  /// No description provided for @onboardLanguageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'अपनी भाषा चुनें. You can change it later in Store settings.'**
+  String get onboardLanguageHint;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to start billing. Bills stay on your phone and work offline.'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get loginWithGoogle;
+
+  /// No description provided for @loginJoinBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a business'**
+  String get loginJoinBusiness;
+
+  /// No description provided for @loginNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in is not set up in this build of the app.'**
+  String get loginNotAvailable;
+
+  /// No description provided for @loginGoogleUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in did not work on this phone. Check Google Play services and try again.'**
+  String get loginGoogleUnavailable;
+
+  /// No description provided for @loginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in. Check your internet and try again.'**
+  String get loginFailed;
+
+  /// No description provided for @joinBusinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a business as staff'**
+  String get joinBusinessTitle;
+
+  /// No description provided for @joinBusinessStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the owner to invite your Gmail address from Store → Team Members.'**
+  String get joinBusinessStep1;
+
+  /// No description provided for @joinBusinessStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Then continue with that Google account here. You join their business automatically.'**
+  String get joinBusinessStep2;
+
+  /// No description provided for @joinNoInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No invitation yet'**
+  String get joinNoInviteTitle;
+
+  /// No description provided for @joinNoInviteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no invitation for {email}. Ask the owner to invite this Gmail address from Store → Team Members, then try again.'**
+  String joinNoInviteBody(String email);
+
+  /// No description provided for @joinTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get joinTryAgain;
+
+  /// No description provided for @joinStillNoInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Still no invitation for this address.'**
+  String get joinStillNoInvite;
+
+  /// No description provided for @joinUseAnotherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another Google account'**
+  String get joinUseAnotherAccount;
+
+  /// No description provided for @joinStartOwnBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Start my own business instead'**
+  String get joinStartOwnBusiness;
+
+  /// No description provided for @teamPremiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Team members need Premium'**
+  String get teamPremiumTitle;
+
+  /// No description provided for @teamPremiumBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff work in your business from their own phones, so it has to be on Storely Cloud. Premium turns on cloud sync and lets you invite staff.'**
+  String get teamPremiumBody;
+
+  /// No description provided for @teamPremiumAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Premium'**
+  String get teamPremiumAction;
+
+  /// No description provided for @inviteEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gmail address'**
+  String get inviteEmailLabel;
+
+  /// No description provided for @inviteEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They join by continuing with Google using this address.'**
+  String get inviteEmailHint;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your Storely account, and the cloud copy of any business where you are the only member. Bills and items on this phone stay. This cannot be undone.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get deleteAccountPassword;
+
+  /// No description provided for @deleteAccountCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code from your authenticator app'**
+  String get deleteAccountCode;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted'**
+  String get deleteAccountDone;
+
+  /// No description provided for @bizTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Businesses'**
+  String get bizTitle;
+
+  /// No description provided for @bizRowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch, add or join a business'**
+  String get bizRowHint;
+
+  /// No description provided for @bizYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your businesses'**
+  String get bizYours;
+
+  /// No description provided for @bizOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get bizOpenNow;
+
+  /// No description provided for @bizNotOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads when you open it (needs internet)'**
+  String get bizNotOnPhone;
+
+  /// No description provided for @bizOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline: showing the businesses on this phone. Connect to the internet to see all your businesses and invitations.'**
+  String get bizOffline;
+
+  /// No description provided for @bizAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a business'**
+  String get bizAdd;
+
+  /// No description provided for @bizUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} businesses used'**
+  String bizUsed(int used, int limit);
+
+  /// No description provided for @bizNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get bizNameLabel;
+
+  /// No description provided for @bizNeedsPremiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Another business needs Premium'**
+  String get bizNeedsPremiumTitle;
+
+  /// No description provided for @bizNeedsPremiumBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is for your account and covers all your businesses. With Premium you can own up to {limit} businesses.'**
+  String bizNeedsPremiumBody(int limit);
+
+  /// No description provided for @bizRequestPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Premium'**
+  String get bizRequestPremium;
+
+  /// No description provided for @bizLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business limit reached'**
+  String get bizLimitTitle;
+
+  /// No description provided for @bizLimitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account already owns {limit} businesses, the most Premium allows.'**
+  String bizLimitBody(int limit);
+
+  /// No description provided for @bizNeedsInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to add or download a business.'**
+  String get bizNeedsInternet;
+
+  /// No description provided for @bizJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a business'**
+  String get bizJoin;
+
+  /// No description provided for @bizJoinButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get bizJoinButton;
+
+  /// No description provided for @bizNoInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'No invitations. Ask the owner to invite your Google email, then pull down to refresh.'**
+  String get bizNoInvites;
+
+  /// No description provided for @bizInvitedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited as {role}'**
+  String bizInvitedAs(String role);
+
+  /// No description provided for @bizUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'A business'**
+  String get bizUnnamed;
+
+  /// No description provided for @bizPlanPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get bizPlanPremium;
+
+  /// No description provided for @bizPlanFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free plan'**
+  String get bizPlanFree;
+
+  /// No description provided for @bizPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which business?'**
+  String get bizPickTitle;
+
+  /// No description provided for @bizPickBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has more than one business. Choose the one to open on this phone. You can switch later in Store, Businesses.'**
+  String get bizPickBody;
+
+  /// No description provided for @bizInvitations.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get bizInvitations;
+
+  /// No description provided for @bizOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the business…'**
+  String get bizOpening;
+
+  /// No description provided for @bizDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get bizDone;
+
+  /// No description provided for @bizMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My business'**
+  String get bizMine;
+
+  /// No description provided for @bizMineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to switch or see all your businesses'**
+  String get bizMineHint;
+
+  /// No description provided for @premiumUpgradeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Premium'**
+  String get premiumUpgradeTitle;
+
+  /// No description provided for @premiumUpgradeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One plan for your account and all your businesses.'**
+  String get premiumUpgradeBody;
+
+  /// No description provided for @premiumBenefitBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple businesses, up to {limit}'**
+  String premiumBenefitBusinesses(int limit);
+
+  /// No description provided for @premiumBenefitSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited cloud sync, no 100 item or 500 bill limit'**
+  String get premiumBenefitSync;
+
+  /// No description provided for @premiumBenefitStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Add staff who sign in on their own phones'**
+  String get premiumBenefitStaff;
+
+  /// No description provided for @premiumBenefitPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your business on more phones'**
+  String get premiumBenefitPhones;
+
+  /// No description provided for @premiumBenefitWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and edit from the web app'**
+  String get premiumBenefitWeb;
+
+  /// No description provided for @premiumBenefitMore.
+  ///
+  /// In en, this message translates to:
+  /// **'And more Premium features as they arrive'**
+  String get premiumBenefitMore;
+
+  /// No description provided for @premiumUpgradeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Premium'**
+  String get premiumUpgradeAction;
+
+  /// No description provided for @premiumReqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Premium'**
+  String get premiumReqTitle;
+
+  /// No description provided for @premiumReqAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is for your account: it covers all your businesses. The free plan syncs up to 100 items and 500 bills per business on one phone. Premium removes the limits, adds more phones, staff and web editing, and lets you own up to 5 businesses.'**
+  String get premiumReqAbout;
+
+  /// No description provided for @premiumReqOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests need an internet connection and a configured Storely service. You can keep using the app offline.'**
+  String get premiumReqOffline;
+
+  /// No description provided for @premiumReqSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to request Premium.'**
+  String get premiumReqSignIn;
+
+  /// No description provided for @premiumReqBusinessName.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get premiumReqBusinessName;
+
+  /// No description provided for @premiumReqBusinessNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the business name'**
+  String get premiumReqBusinessNameError;
+
+  /// No description provided for @premiumReqContactName.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact name'**
+  String get premiumReqContactName;
+
+  /// No description provided for @premiumReqContactNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a contact name'**
+  String get premiumReqContactNameError;
+
+  /// No description provided for @premiumReqPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone with country code'**
+  String get premiumReqPhone;
+
+  /// No description provided for @premiumReqPhoneError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a country code, for example +919876543210'**
+  String get premiumReqPhoneError;
+
+  /// No description provided for @premiumReqConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to be contacted about Storely Premium.'**
+  String get premiumReqConsent;
+
+  /// No description provided for @premiumReqSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Premium request'**
+  String get premiumReqSend;
+
+  /// No description provided for @premiumReqStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request'**
+  String get premiumReqStatusTitle;
+
+  /// No description provided for @premiumReqStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get premiumReqStatusPending;
+
+  /// No description provided for @premiumReqStatusContacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacted'**
+  String get premiumReqStatusContacted;
+
+  /// No description provided for @premiumReqStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get premiumReqStatusApproved;
+
+  /// No description provided for @premiumReqStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get premiumReqStatusRejected;
+
+  /// No description provided for @premiumReqStatusActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get premiumReqStatusActivated;
+
+  /// No description provided for @premiumReqOpenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team will contact you on the number you gave.'**
+  String get premiumReqOpenBody;
+
+  /// No description provided for @premiumReqRejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The request was declined. Contact our team or send a new request.'**
+  String get premiumReqRejectedBody;
+
+  /// No description provided for @premiumReqOnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is on for your account and all your businesses.'**
+  String get premiumReqOnBody;
+
+  /// No description provided for @premiumReqRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh status'**
+  String get premiumReqRefresh;
+
+  /// No description provided for @premiumReqOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the business owner can request Premium.'**
+  String get premiumReqOwnerOnly;
+
+  /// No description provided for @premiumReqAlreadyPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is already on for your account.'**
+  String get premiumReqAlreadyPremium;
+
+  /// No description provided for @premiumReqSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. Our team will contact you soon.'**
+  String get premiumReqSent;
+
+  /// No description provided for @premiumReqSendError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the request. Check your internet and try again.'**
+  String get premiumReqSendError;
+
+  /// No description provided for @premiumReqLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your request. Check your internet and try again.'**
+  String get premiumReqLoadError;
 }
 
 class _AppLocalizationsDelegate

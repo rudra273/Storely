@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show WebSocket, CompressionOptions;
 
 import 'package:http/http.dart' as http;
 
+import 'http_client_factory.dart';
 import 'token_store.dart';
 
 /// The server refused a request. [message] is safe to show to the user.
@@ -69,10 +71,18 @@ class ApiClient {
     this.userAgent = 'StorelyApp',
     this.timeout = const Duration(seconds: 30),
     DateTime Function()? now,
+    Future<String> Function()? deviceId,
   }) : baseUrl = _requireHttps(baseUrl),
        _http = httpClient,
        _tokens = tokens,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _deviceId = deviceId;
+
+  /// This install's id, sent on signed-in requests: the free plan allows one
+  /// phone per shop, and the server tells them apart by it.
+  static const deviceHeader = 'x-storely-device';
+  final Future<String> Function()? _deviceId;
+  String? _cachedDeviceId;
 
   final Uri baseUrl;
   final String userAgent;
@@ -140,6 +150,22 @@ class ApiClient {
     final data = await postJson('/v1/auth/login', {
       'email': email.trim(),
       'password': password,
+      'client': 'mobile',
+      'device_label': deviceLabel,
+    }, auth: false);
+    if (data['mfa_required'] == true) {
+      return LoginResult.needsMfa(data['mfa_token'].toString());
+    }
+    return LoginResult.signedIn(await _acceptSession(data));
+  }
+
+  /// Sign in (or sign up) with a Google ID token. Same answer as [login].
+  Future<LoginResult> googleLogin(
+    String idToken, {
+    String deviceLabel = 'Android',
+  }) async {
+    final data = await postJson('/v1/auth/google', {
+      'id_token': idToken,
       'client': 'mobile',
       'device_label': deviceLabel,
     }, auth: false);
@@ -227,6 +253,26 @@ class ApiClient {
         : _now().add(Duration(seconds: expiresInSeconds));
   }
 
+  /// False for accounts that only sign in with Google (no password).
+  Future<bool> accountHasPassword() async =>
+      (await getJson('/v1/me'))['has_password'] != false;
+
+  /// Deletes the account on the server. Proof is the [password] or a fresh
+  /// [googleIdToken]; [code] is the second-factor code when two-factor is on.
+  Future<void> deleteAccount({
+    String? password,
+    String? googleIdToken,
+    String? code,
+    required bool deleteOwnedShops,
+  }) async {
+    await deleteJson('/v1/me', {
+      'password': ?password,
+      'google_id_token': ?googleIdToken,
+      'code': ?code,
+      'delete_owned_shops': deleteOwnedShops,
+    });
+  }
+
   Future<void> _forgetSession() async {
     _accessToken = null;
     _accessExpiresAt = null;
@@ -268,6 +314,41 @@ class ApiClient {
     } on ApiException catch (error) {
       if (error.isUnauthorized) await _forgetSession();
       rethrow;
+    }
+  }
+
+  /// Credentials travel in the TLS upgrade headers, never in a URL.
+  Future<WebSocket> openChangeSocket(String shopId, String actor) async {
+    if (_user?.id != actor) throw StateError('Session changed');
+    if (_accessIsStale) await _refreshOnce();
+    final device = _deviceId;
+    if (device != null) _cachedDeviceId ??= await device();
+    if (_user?.id != actor || !_tokenBelongsTo(actor)) {
+      throw StateError('Session changed');
+    }
+    final transport = createApiTransport()..connectionTimeout = timeout;
+    final url = baseUrl
+        .replace(
+          scheme: 'wss',
+          pathSegments: ['v1', 'shops', shopId, 'sync', 'events'],
+          query: '',
+          fragment: '',
+        )
+        .removeFragment();
+    try {
+      final socket = await WebSocket.connect(
+        url.toString(),
+        customClient: transport,
+        headers: {
+          'authorization': 'Bearer $_accessToken',
+          deviceHeader: ?_cachedDeviceId,
+        },
+        compression: CompressionOptions.compressionOff,
+      ).timeout(timeout);
+      socket.pingInterval = const Duration(seconds: 30);
+      return socket;
+    } finally {
+      transport.close(force: true);
     }
   }
 
@@ -362,13 +443,34 @@ class ApiClient {
       ..headers['user-agent'] = userAgent;
     if (auth && _accessToken != null) {
       request.headers['authorization'] = 'Bearer $_accessToken';
+      final deviceId = _deviceId;
+      if (deviceId != null) {
+        request.headers[deviceHeader] = _cachedDeviceId ??= await deviceId();
+      }
     }
     if (idempotencyKey != null) {
       request.headers['idempotency-key'] = idempotencyKey;
     }
     if (body != null) request.body = jsonEncode(body);
 
-    final streamed = await _http.send(request).timeout(timeout);
+    // A pooled connection can close between checkout and response headers.
+    // Retry a read once with the same credentials. Never replay mutations here.
+    http.StreamedResponse streamed;
+    try {
+      streamed = await _http.send(request).timeout(timeout);
+    } on http.ClientException {
+      if (method != 'GET' ||
+          body != null ||
+          !auth ||
+          _accessToken == null ||
+          request.headers['authorization'] != 'Bearer $_accessToken' ||
+          _userChanges.isClosed) {
+        rethrow;
+      }
+      final retry = http.Request(method, request.url)
+        ..headers.addAll(request.headers);
+      streamed = await _http.send(retry).timeout(timeout);
+    }
     final response = await http.Response.fromStream(streamed).timeout(timeout);
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (response.bodyBytes.isEmpty) return const {};

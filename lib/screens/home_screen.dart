@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
@@ -7,11 +10,13 @@ import '../models/bill.dart';
 import '../models/home_dashboard_period.dart';
 import '../models/party.dart';
 import '../models/product.dart';
+import '../models/shop_profile.dart';
 import 'analytics_screen.dart';
 import 'qr_sheet_screen.dart';
 import 'notifications_screen.dart';
 import 'bills_screen.dart';
 import 'expenses_screen.dart';
+import 'store/store_profile_screen.dart';
 import 'shared/sync_status_widgets.dart';
 import 'shared/bill_quick_sheet.dart';
 import '../services/needs_action.dart';
@@ -30,11 +35,15 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<int> onNavigate;
   final VoidCallback onAddProduct;
 
+  /// Opens a new bill; when set, Home guides a new shop to its first bill.
+  final VoidCallback? onCreateBill;
+
   const HomeScreen({
     super.key,
     this.refreshToken = 0,
     required this.onNavigate,
     required this.onAddProduct,
+    this.onCreateBill,
   });
 
   @override
@@ -58,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int _runningLow = 0;
   double _outstanding = 0;
   bool _hasFirstProduct = false;
+  bool _needsShopName = false;
   bool _hasSavedOriginalInvoice = false;
   (String?, CloudMembership, String?, String?)? _cloudSearchIdentity;
   int _loadGeneration = 0;
@@ -67,6 +77,11 @@ class _HomeScreenState extends State<HomeScreen> {
   HomeDashboardPeriod? _loadedPeriod;
   bool _savingPeriod = false;
   String? _shopName;
+
+  /// Shop logo for the header avatar; decoded only when the stored base64
+  /// changes so reloads don't re-decode the image.
+  String? _shopLogoBase64;
+  Uint8List? _shopLogo;
   final _homeSearchCtrl = TextEditingController();
   String _homeSearchQuery = '';
   bool _searchOpen = false;
@@ -93,6 +108,8 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _loaded = false;
       _shopName = null;
+      _shopLogoBase64 = null;
+      _shopLogo = null;
     });
     _loadData();
   }
@@ -183,6 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
         shopName,
         financials,
         needsActionCount,
+        billSettings,
       ) = await (
         db.getFirstInvoiceProgress(),
         db.getLowStockCount(shopId: scope.shopId, threshold: threshold),
@@ -208,16 +226,26 @@ class _HomeScreenState extends State<HomeScreen> {
               (db.isAdminMutationAllowed?.call() ?? true),
         ),
         NeedsAction.loadCount(),
+        db.getBillSettings(),
       ).wait;
+      if (!mounted || generation != _loadGeneration) return;
+      final needsShopName = !await db.hasCompletedShopSetup();
       if (!mounted || generation != _loadGeneration) return;
       final current = await isCurrentHomeSearchScope(scope);
       if (!mounted || generation != _loadGeneration || !current) return;
+      final logoBase64 = billSettings.shopLogoBase64;
+      final logo = logoBase64 == _shopLogoBase64
+          ? _shopLogo
+          : _decodeLogo(logoBase64);
       setState(() {
+        _shopLogoBase64 = logoBase64;
+        _shopLogo = logo;
         _loaded = true;
         _needsActionCount = needsActionCount;
         _runningLow = runningLow;
         _outstanding = (outstanding['total'] as num).toDouble();
         _hasFirstProduct = progress.hasProducts;
+        _needsShopName = needsShopName;
         _hasSavedOriginalInvoice = progress.hasInvoice;
         _financials = financials;
         _loadedPeriod = period;
@@ -229,6 +257,50 @@ class _HomeScreenState extends State<HomeScreen> {
       debugPrint('Home failed to load: $error');
       if (!mounted || generation != _loadGeneration) return;
       setState(() => _loadFailed = true);
+    }
+  }
+
+  static Uint8List? _decodeLogo(String? base64) {
+    if (base64 == null || base64.isEmpty) return null;
+    try {
+      return base64Decode(base64);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Opens the store profile from the header's business name; same data and
+  /// screen as Store → profile. Reloads Home after a save so the name updates.
+  Future<void> _openStoreProfile() async {
+    final db = DatabaseHelper.instance;
+    try {
+      final (baseline, profile, pricing) = await (
+        db.captureSettingsEditBaseline(),
+        db.getShopProfile(),
+        db.getGlobalPricingSettings(),
+      ).wait;
+      if (!mounted) return;
+      final saved = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => StoreProfileScreen(
+            baseline: baseline,
+            profile:
+                profile ??
+                ShopProfile(
+                  name: _shopName ?? '',
+                  gstRegistered: pricing.gstRegistered,
+                ),
+          ),
+        ),
+      );
+      if (!mounted || saved != true) return;
+      _loadData();
+    } catch (error) {
+      debugPrint('Home failed to open store profile: $error');
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.genericLoadFailed)));
     }
   }
 
@@ -306,29 +378,44 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: RefreshIndicator(
-          color: AppColors.amber,
+          color: AppColors.tintOf(context),
           onRefresh: _loadData,
           child: CustomScrollView(
             slivers: [
               SliverPersistentHeader(
                 pinned: true,
                 delegate: AppScreenHeaderDelegate(
-                  title: 'Storely',
-                  subtitle: _shopName,
+                  title: (_shopName?.trim().isNotEmpty ?? false)
+                      ? _shopName!.trim()
+                      : context.l10n.homeBusinessNamePlaceholder,
                   topPadding: MediaQuery.paddingOf(context).top,
+                  leading: StoreAvatar(
+                    name: _shopName ?? '',
+                    logo: _shopLogo,
+                    size: 36,
+                    round: true,
+                  ),
+                  onTitleTap: CloudService.instance.state.value.isAdmin
+                      ? _openStoreProfile
+                      : null,
+                  titleTapHint: context.l10n.storeEditShop,
                   titleOverride: _searchOpen
                       ? _HomeSearchField(controller: _homeSearchCtrl)
                       : null,
                   actions: [
-                    if (!_searchOpen) const SyncStatusIcon(color: Colors.white),
+                    if (!_searchOpen)
+                      SyncStatusIcon(color: AppColors.labelOf(context)),
                     IconButton(
                       onPressed: _toggleSearch,
+                      tooltip: _searchOpen
+                          ? context.l10n.clearSearch
+                          : context.l10n.search,
                       icon: Icon(
                         _searchOpen
                             ? Icons.close_rounded
                             : Icons.search_rounded,
-                        color: Colors.white,
-                        size: 22,
+                        color: AppColors.labelOf(context),
+                        size: 24,
                       ),
                     ),
                     TestKeys.tag(
@@ -346,10 +433,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: Badge(
                           isLabelVisible: _needsActionCount > 0,
                           label: Text('$_needsActionCount'),
-                          child: const Icon(
+                          child: Icon(
                             Icons.notifications_outlined,
-                            color: Colors.white,
-                            size: 22,
+                            color: AppColors.labelOf(context),
+                            size: 24,
                           ),
                         ),
                       ),
@@ -398,7 +485,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               selected: period,
                               onSelected: _setPeriod,
                             ),
-                            const SizedBox(height: AppSpacing.sm),
+                            const SizedBox(height: AppSpacing.md),
                             _SalesHero(
                               period: period,
                               financials: _loadedPeriod == period
@@ -406,10 +493,24 @@ class _HomeScreenState extends State<HomeScreen> {
                                   : null,
                               onBills: _openBills,
                             ),
+                            if (_needsShopName &&
+                                CloudService.instance.state.value.isAdmin) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              _ShopNameGuide(onAddName: _openStoreProfile),
+                            ],
                             if (showItemSetup) ...[
                               const SizedBox(height: AppSpacing.md),
                               _FirstItemGuide(
                                 onAddProduct: widget.onAddProduct,
+                              ),
+                            ],
+                            if (widget.onCreateBill != null &&
+                                _loaded &&
+                                _hasFirstProduct &&
+                                !_hasSavedOriginalInvoice) ...[
+                              const SizedBox(height: AppSpacing.md),
+                              _FirstBillGuide(
+                                onCreateBill: widget.onCreateBill!,
                               ),
                             ],
                             const SizedBox(height: AppSpacing.md),
@@ -419,7 +520,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               onNeedsAttention: _openNeedsAttention,
                               onUnpaid: _openUnpaidBills,
                             ),
-                            const SizedBox(height: AppSpacing.xxl),
+                            const SizedBox(height: AppSpacing.xl),
                             _QuickActionsSection(
                               onAddProduct: showItemSetup
                                   ? null
@@ -429,14 +530,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               onExpenses: _openExpenses,
                             ),
                             if (!HomeSectionPrefs.instance.unpaidHidden) ...[
-                              const SizedBox(height: AppSpacing.xxl),
+                              const SizedBox(height: AppSpacing.xl),
                               SectionHeader(
                                 title: context.l10n.unpaidBills,
                                 actionLabel: context.l10n.viewAll,
                                 onAction: _openUnpaidBills,
                                 onMenu: () => showUnpaidBillsSettings(context),
                               ),
-                              const SizedBox(height: AppSpacing.md),
+                              const SizedBox(height: AppSpacing.sm),
                               _UnpaidBillsSection(
                                 bills: _unpaidBills,
                                 onTap: (bill) async {
@@ -447,7 +548,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 },
                               ),
                             ] else ...[
-                              const SizedBox(height: AppSpacing.xxl),
+                              const SizedBox(height: AppSpacing.xl),
                               _HiddenSectionStrip(
                                 title: context.l10n.unpaidBills,
                                 onShow: () => HomeSectionPrefs.instance
@@ -455,27 +556,27 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ],
                             if (!HomeSectionPrefs.instance.attentionHidden) ...[
-                              const SizedBox(height: AppSpacing.xxl),
+                              const SizedBox(height: AppSpacing.xl),
                               SectionHeader(
                                 title: context.l10n.needsAttention,
                                 actionLabel: context.l10n.viewAll,
                                 onAction: () => widget.onNavigate(1),
                                 onMenu: _editLowStockThreshold,
                               ),
-                              const SizedBox(height: AppSpacing.md),
+                              const SizedBox(height: AppSpacing.sm),
                               _NeedsAttentionSection(
                                 products: _lowStockProducts,
                                 onUpdate: _loadData,
                               ),
                             ] else ...[
-                              const SizedBox(height: AppSpacing.xxl),
+                              const SizedBox(height: AppSpacing.xl),
                               _HiddenSectionStrip(
                                 title: context.l10n.needsAttention,
                                 onShow: () => HomeSectionPrefs.instance
                                     .setAttentionHidden(false),
                               ),
                             ],
-                            const SizedBox(height: 80),
+                            const SizedBox(height: AppSpacing.xxl),
                           ],
                   ),
                 ),
@@ -542,7 +643,7 @@ class _HomeScreenState extends State<HomeScreen> {
       results.add(
         _HomeSearchResult(
           icon: Icons.inventory_2_outlined,
-          color: AppColors.navy,
+          color: AppColors.tintOf(context),
           title: product.name,
           subtitle: 'Item · ${product.quantityLabel} in stock',
           trailing: rupees(product.sellingPrice, decimals: 0),
@@ -555,7 +656,7 @@ class _HomeScreenState extends State<HomeScreen> {
       results.add(
         _HomeSearchResult(
           icon: Icons.receipt_long_outlined,
-          color: AppColors.amber,
+          color: AppColors.tintOf(context),
           title: _cleanBillNumber(bill),
           subtitle: 'Bill · ${bill.customerName}',
           trailing: rupees(bill.totalAmount, decimals: 0),
@@ -569,7 +670,7 @@ class _HomeScreenState extends State<HomeScreen> {
       results.add(
         _HomeSearchResult(
           icon: Icons.people_outline_rounded,
-          color: AppColors.success,
+          color: AppColors.tintOf(context),
           title: summary.party.name,
           subtitle: PartyType.label(summary.party.type),
           trailing: balance.abs() < 0.005
@@ -748,16 +849,15 @@ class _HomeSearchField extends StatelessWidget {
         maxLength: 60,
         autofocus: true,
         textInputAction: TextInputAction.search,
-        style: const TextStyle(color: Colors.white, fontSize: 16),
-        cursorColor: AppColors.amber,
+        style: AppText.body.copyWith(color: AppColors.labelOf(context)),
+        cursorColor: AppColors.tintOf(context),
         decoration: InputDecoration(
           counterText: '',
           isCollapsed: true,
           filled: false,
           hintText: context.l10n.searchEverything,
-          hintStyle: TextStyle(
-            color: Colors.white.withValues(alpha: 0.5),
-            fontSize: 16,
+          hintStyle: AppText.body.copyWith(
+            color: AppColors.secondaryLabelOf(context),
           ),
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
@@ -791,9 +891,10 @@ class _HomeSearchResults extends StatelessWidget {
               subtitle: result.subtitle,
               trailing: Text(
                 result.trailing,
-                style: AppText.caption.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.inkOf(context),
+                style: AppText.subheadline.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.labelOf(context),
+                  fontFeatures: AppText.tabular,
                 ),
               ),
               onTap: result.onTap,
@@ -843,23 +944,23 @@ class _HiddenSectionStrip extends StatelessWidget {
         AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: AppRadius.mdRadius,
-        border: Border.all(color: AppColors.borderOf(context)),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
       child: Row(
         children: [
           Icon(
             Icons.visibility_off_outlined,
             size: 18,
-            color: AppColors.inkMutedOf(context),
+            color: AppColors.secondaryLabelOf(context),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               '$title hidden',
               style: AppText.body.copyWith(
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -868,6 +969,80 @@ class _HiddenSectionStrip extends StatelessWidget {
             onPressed: onShow,
             icon: const Icon(Icons.visibility_outlined, size: 18),
             label: const Text('Show'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The shop name is not asked at first run; this asks for it on Home until set.
+class _ShopNameGuide extends StatelessWidget {
+  final VoidCallback onAddName;
+  const _ShopNameGuide({required this.onAddName});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      key: const ValueKey('onboarding-shop-name'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.homeNameShopTitle,
+            style: AppText.headline.copyWith(color: AppColors.labelOf(context)),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.homeNameShopDetail,
+            style: AppText.subheadline.copyWith(
+              color: AppColors.secondaryLabelOf(context),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          FilledButton.icon(
+            key: const ValueKey('onboarding-shop-name-button'),
+            onPressed: onAddName,
+            icon: const Icon(Icons.storefront_outlined, size: 18),
+            label: Text(l10n.homeNameShopAction),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// After the first item and until the first bill: points to the bill screen.
+class _FirstBillGuide extends StatelessWidget {
+  final VoidCallback onCreateBill;
+  const _FirstBillGuide({required this.onCreateBill});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      key: const ValueKey('onboarding-first-bill'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.homeFirstBillTitle,
+            style: AppText.headline.copyWith(color: AppColors.labelOf(context)),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.homeFirstBillDetail,
+            style: AppText.subheadline.copyWith(
+              color: AppColors.secondaryLabelOf(context),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          FilledButton.icon(
+            key: const ValueKey('onboarding-first-bill-button'),
+            onPressed: onCreateBill,
+            icon: const Icon(Icons.receipt_long_outlined, size: 18),
+            label: Text(l10n.createBill),
           ),
         ],
       ),
@@ -885,11 +1060,16 @@ class _FirstItemGuide extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Get your shop ready', style: AppText.subtitle),
-        const SizedBox(height: AppSpacing.sm),
+        Text(
+          'Get your shop ready',
+          style: AppText.headline.copyWith(color: AppColors.labelOf(context)),
+        ),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           'Start with a name, selling price and opening stock. You can bill offline.',
-          style: AppText.caption,
+          style: AppText.subheadline.copyWith(
+            color: AppColors.secondaryLabelOf(context),
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         TestKeys.tag(
@@ -898,7 +1078,7 @@ class _FirstItemGuide extends StatelessWidget {
           FilledButton.icon(
             key: const ValueKey('onboarding-add-product'),
             onPressed: onAddProduct,
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(Icons.add_rounded, size: 18),
             label: const Text('Add your first item'),
           ),
         ),
@@ -927,10 +1107,7 @@ class _UnpaidBillsSection extends StatelessWidget {
           .map(
             (bill) => CompactListRow(
               onTap: () => onTap(bill),
-              leading: const LeadingIconChip(
-                icon: Icons.pending_actions_outlined,
-                color: AppColors.error,
-              ),
+              leading: const AppIconTile(icon: Icons.receipt_long_outlined),
               title: bill.customerName.isEmpty
                   ? context.l10n.walkIn
                   : bill.customerName,
@@ -943,12 +1120,12 @@ class _UnpaidBillsSection extends StatelessWidget {
                 children: [
                   Text(
                     rupees(bill.balanceDue, decimals: 0),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                      color: AppColors.inkOf(context),
+                    style: AppText.headline.copyWith(
+                      color: AppColors.labelOf(context),
+                      fontFeatures: AppText.tabular,
                     ),
                   ),
+                  const SizedBox(height: 3),
                   bill.paymentStatus == Bill.statusPartial
                       ? StatusPill(
                           label: context.l10n.partial,
@@ -969,7 +1146,7 @@ class _UnpaidBillsSection extends StatelessWidget {
 
 // ── Needs Attention Section ──────────────────────────────────────────────────
 
-class _NeedsAttentionSection extends StatefulWidget {
+class _NeedsAttentionSection extends StatelessWidget {
   final List<Product> products;
   final VoidCallback onUpdate;
 
@@ -979,53 +1156,21 @@ class _NeedsAttentionSection extends StatefulWidget {
   });
 
   @override
-  State<_NeedsAttentionSection> createState() => _NeedsAttentionSectionState();
-}
-
-class _NeedsAttentionSectionState extends State<_NeedsAttentionSection> {
-  String _query = '';
-
-  @override
   Widget build(BuildContext context) {
-    if (widget.products.isEmpty) {
+    if (products.isEmpty) {
       return _EmptyState(
         icon: Icons.inventory_2_outlined,
         message: context.l10n.allStockedUp,
       );
     }
 
-    final filtered = _query.isEmpty
-        ? widget.products
-        : widget.products
-              .where((p) => p.name.toLowerCase().contains(_query))
-              .toList();
-
-    return Column(
-      children: [
-        TextField(
-          onChanged: (v) => setState(() => _query = v.toLowerCase()),
-          decoration: InputDecoration(
-            hintText: context.l10n.searchItems,
-            prefixIcon: const Icon(Icons.search, size: 20),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        if (filtered.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(AppSpacing.lg),
-            child: Text(
-              'No items match your search',
-              style: AppText.caption,
-              textAlign: TextAlign.center,
-            ),
-          )
-        else
-          CompactListCard(
-            rows: filtered
-                .map((p) => _LowStockRow(product: p, onUpdate: widget.onUpdate))
-                .toList(),
-          ),
-      ],
+    // Leading widget is an 8 dp StatusDot (plus 16 dp padding + 12 dp gap),
+    // so the inset separator aligns cleanly with the item name.
+    return CompactListCard(
+      separatorIndent: AppSpacing.lg + 8 + AppSpacing.md,
+      rows: products
+          .map((p) => _LowStockRow(product: p, onUpdate: onUpdate))
+          .toList(),
     );
   }
 }
@@ -1040,7 +1185,11 @@ class _LowStockRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final isOut = product.quantity == 0;
     return CompactListRow(
-      leading: StatusDot(color: isOut ? AppColors.error : AppColors.amber),
+      leading: StatusDot(
+        color: isOut
+            ? AppColors.dangerOf(context)
+            : AppColors.warningOf(context),
+      ),
       title: product.name,
       subtitle: isOut ? 'Out of stock' : 'Only ${product.quantityLabel} left',
       trailing: StatusPill(
@@ -1076,12 +1225,12 @@ class _EmptyState extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 20, color: AppColors.inkFaintOf(context)),
+          Icon(icon, size: 20, color: AppColors.secondaryLabelOf(context)),
           const SizedBox(width: AppSpacing.sm),
           Text(
             message,
             style: AppText.caption.copyWith(
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ),
         ],

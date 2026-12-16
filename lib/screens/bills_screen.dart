@@ -338,7 +338,7 @@ class _BillsScreenState extends State<BillsScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: AppColors.surfaceOf(context),
+      backgroundColor: AppColors.surfaceElevatedOf(context),
       builder: (_) => _ReturnSheet(
         bill: bill,
         returnable: returnable,
@@ -570,14 +570,15 @@ class _BillsScreenState extends State<BillsScreen> {
                   TextField(
                     controller: _searchCtrl,
                     autofocus: true,
-                    style: const TextStyle(color: Colors.white, fontSize: 16),
-                    cursorColor: AppColors.amber,
+                    style: AppText.body.copyWith(
+                      color: AppColors.labelOf(context),
+                    ),
+                    cursorColor: AppColors.tintOf(context),
                     decoration: InputDecoration(
                       isCollapsed: true,
                       hintText: context.l10n.searchBills,
-                      hintStyle: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
-                        fontSize: 16,
+                      hintStyle: AppText.body.copyWith(
+                        color: AppColors.secondaryLabelOf(context),
                       ),
                       filled: false,
                       border: InputBorder.none,
@@ -628,7 +629,7 @@ class _BillsScreenState extends State<BillsScreen> {
           ],
         ),
         body: RefreshIndicator(
-          color: AppColors.amber,
+          color: AppColors.tintOf(context),
           onRefresh: _loadBills,
           child: CustomScrollView(
             controller: _scrollCtrl,

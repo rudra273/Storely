@@ -17,6 +17,7 @@ import 'package:storely/services/api/api_sync_backend.dart';
 import 'package:storely/services/api/http_client_factory.dart';
 import 'package:storely/services/api/token_store.dart';
 import 'package:storely/services/sync/cloud_sync_engine.dart';
+import 'package:storely/services/sync/native_sale_sync_backend.dart';
 import 'package:uuid/uuid.dart';
 
 // adb reverse can expose the TLS proxy on loopback; preserve its API virtual host.
@@ -42,9 +43,9 @@ class _LostResponseBackend extends ApiSyncBackend {
   final receipts = <Map<String, dynamic>>[];
 
   @override
-  Future<bool> supportsNativeSale(CheckoutScope scope) async {
+  Future<SaleProof?> saleProof(CheckoutScope scope) async {
     capabilityChecks++;
-    return super.supportsNativeSale(scope);
+    return super.saleProof(scope);
   }
 
   @override
@@ -160,7 +161,6 @@ void main() {
             'purchase_price': cost,
             'hsn_code': hsn,
             'selling_price': '100',
-            'price_mode': 'fixed',
           });
           final current = await api.getJson(
             '/v1/shops/$shop/products/${product.uuid}',
@@ -244,13 +244,18 @@ void main() {
 
         // Reopen real on-device SQLite and reconstruct the engine. The original
         // transport payload/key must survive; a second local invoice is not made.
-        final cursorBeforeReplay = await helper.getCloudSyncState(
-          'pull_cursor:stock_movements',
+        final committedHead = await api.postJson(
+          '/v1/shops/$shop/sync/changes',
+          {},
         );
+        final cursorBeforeReplay = await helper.getCloudSyncState(
+          CloudSyncEngine.feedKey(shop),
+        );
+        expect(cursorBeforeReplay, isNotNull);
         await helper.close();
         expect((await sync()).conflicts, isEmpty);
         expect(
-          await helper.getCloudSyncState('pull_cursor:stock_movements'),
+          await helper.getCloudSyncState(CloudSyncEngine.feedKey(shop)),
           cursorBeforeReplay,
           reason: 'A skipped reserved movement must not advance the cursor.',
         );
@@ -279,14 +284,17 @@ void main() {
         expect(moves, hasLength(1));
         expect(moves.single['uuid'], frozen['lines'].single['movement_uuid']);
         expect(num.parse(moves.single['quantity_delta'].toString()), -1);
-        final caughtUp = DateTime.parse(
-          (await helper.getCloudSyncState('pull_cursor:stock_movements'))!,
-        );
+        final caughtUp =
+            jsonDecode(
+                  (await helper.getCloudSyncState(
+                    CloudSyncEngine.feedKey(shop),
+                  ))!,
+                )
+                as Map;
+        expect(caughtUp['generation'], committedHead['generation']);
         expect(
-          caughtUp.isBefore(
-            DateTime.parse(moves.single['server_updated_at'].toString()),
-          ),
-          isFalse,
+          caughtUp['after'],
+          greaterThanOrEqualTo(committedHead['through'] as int),
           reason: 'The post-ack sync must catch up to the committed movement.',
         );
         final local = await helper.database;

@@ -108,20 +108,7 @@ mixin DatabaseSettings {
     await _requireAdminMutation();
     final current = await getShopProfile();
     if (current != null) {
-      await saveShopProfile(
-        ShopProfile(
-          id: current.id,
-          uuid: current.uuid,
-          name: name,
-          phone: current.phone,
-          email: current.email,
-          gstin: current.gstin,
-          address: current.address,
-          gstScheme: current.gstScheme,
-          createdAt: current.createdAt,
-          updatedAt: current.updatedAt,
-        ),
-      );
+      await saveShopProfile(current.copyWith(name: name));
       return;
     }
     final db = await database;
@@ -161,9 +148,12 @@ mixin DatabaseSettings {
     return ShopProfile(name: legacyName, gstScheme: scheme);
   }
 
+  /// Saves the store profile. [logo], when given, also replaces the bill
+  /// logo (null data removes it) in the same transaction.
   Future<void> saveShopProfile(
     ShopProfile profile, {
     SettingsEditBaseline? baseline,
+    ({String? base64})? logo,
   }) async {
     await _requireAdminMutation();
     final db = await database;
@@ -200,6 +190,26 @@ mixin DatabaseSettings {
       }
       await _saveSetting(txn, _shopNameKey, name);
       await _saveSetting(txn, _gstSchemeKey, profile.gstScheme);
+      if (logo != null) {
+        final rows = await txn.query(
+          'bill_settings',
+          where: 'shop_id = ? AND deleted_at IS NULL',
+          whereArgs: [shopId],
+          limit: 1,
+        );
+        final at = DateTime.now().toUtc();
+        final current = rows.isNotEmpty
+            ? BillSettings.fromMap(rows.single)
+            : BillSettings(shopId: shopId, createdAt: at, updatedAt: at);
+        await _saveBillSettings(
+          txn,
+          current.copyWith(
+            shopLogoBase64: logo.base64,
+            clearShopLogo: logo.base64 == null,
+            showShopLogo: logo.base64 != null,
+          ),
+        );
+      }
       // Pricing reads this flag: only the regular scheme charges GST and
       // claims input credit; composition prices like an unregistered shop.
       await _saveSetting(
@@ -314,7 +324,8 @@ mixin DatabaseSettings {
     final rows = await db.query(
       'units',
       columns: ['name'],
-      where: 'deleted_at IS NULL',
+      where: 'shop_id = ? AND deleted_at IS NULL',
+      whereArgs: [await _activeShopId(db)],
       orderBy: 'name ASC',
     );
     final values = <String>{...Product.presetUnits};
@@ -346,8 +357,8 @@ mixin DatabaseSettings {
     await db.update(
       'units',
       {'deleted_at': _nowIso(), 'updated_at': _nowIso()},
-      where: 'LOWER(name) = LOWER(?)',
-      whereArgs: [value],
+      where: 'shop_id = ? AND LOWER(name) = LOWER(?)',
+      whereArgs: [await _activeShopId(db), value],
     );
     notifyDatabaseChanged();
   }

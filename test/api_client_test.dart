@@ -63,6 +63,73 @@ ApiClient build(
 );
 
 void main() {
+  test(
+    'closed connections retry a read once and never replay a write',
+    () async {
+      final script = Script()
+        ..handlers['POST /v1/auth/login'] = ((_) =>
+            json({'access_token': 'acc', 'refresh_token': 'ref'}))
+        ..handlers['GET /v1/me'] = ((_) => json(meJson));
+      final api = build(script, MemoryTokenStore());
+      addTearDown(api.dispose);
+      await api.login('a@b.com', 'pw');
+      script.handlers['GET /v1/shops'] = (req) {
+        if (script.count('GET /v1/shops') == 1) {
+          throw http.ClientException('connection closed', req.url);
+        }
+        expect(req.headers['authorization'], 'Bearer acc');
+        return json({'ok': true});
+      };
+      expect((await api.getJson('/v1/shops'))['ok'], isTrue);
+      expect(script.count('GET /v1/shops'), 2);
+      for (final method in ['GET', 'POST']) {
+        script.handlers['$method /broken'] = (_) =>
+            throw http.ClientException('offline');
+      }
+      await expectLater(
+        api.getJson('/broken'),
+        throwsA(isA<http.ClientException>()),
+      );
+      await expectLater(
+        api.postJson('/broken', {}),
+        throwsA(isA<http.ClientException>()),
+      );
+      expect(script.count('GET /broken'), 2);
+      expect(script.count('POST /broken'), 1);
+    },
+  );
+
+  test('signed-in requests name this phone; sign-in requests do not', () async {
+    final script = Script()
+      ..handlers['POST /v1/auth/login'] = ((_) =>
+          json({'access_token': 'acc', 'refresh_token': 'ref'}))
+      ..handlers['GET /v1/me'] = ((_) => json(meJson))
+      ..handlers['GET /v1/shops'] = ((_) => json({'value': []}));
+    var lookups = 0;
+    final api = ApiClient(
+      baseUrl: Uri.parse('https://api.test'),
+      httpClient: script.client,
+      tokens: MemoryTokenStore(),
+      deviceId: () async {
+        lookups++;
+        return 'install-1234';
+      },
+    );
+    await api.login('a@b.com', 'pw');
+    await api.getJson('/v1/shops');
+    await api.getJson('/v1/shops');
+
+    expect(
+      script.headers['POST /v1/auth/login']![ApiClient.deviceHeader],
+      isNull,
+    );
+    expect(
+      script.headers['GET /v1/shops']![ApiClient.deviceHeader],
+      'install-1234',
+    );
+    expect(lookups, 1); // read once, then reused
+  });
+
   test('account-bound POST retries with the same key and encoded body', () async {
     String token(String subject) =>
         'header.${base64Url.encode(utf8.encode(jsonEncode({'sub': subject})))}.signature';

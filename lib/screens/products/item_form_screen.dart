@@ -232,6 +232,34 @@ class _ItemFormScreenState extends State<ItemFormScreen>
     });
   }
 
+  /// Offline HSN/SAC finder: fills the code, and the GST rate only when the
+  /// user picked one of the suggested rate rows.
+  Future<void> _findHsn() async {
+    final typed = _hsnController.text.trim();
+    final pick = await showHsnSearchSheet(
+      context,
+      initialQuery: typed.isNotEmpty ? typed : _nameController.text.trim(),
+    );
+    if (!mounted || pick == null) return;
+    final l10n = context.l10n;
+    setState(() {
+      _hsnController.text = pick.code.code;
+      _itemType = pick.code.isService ? ItemType.service : ItemType.product;
+      final rate = pick.rate;
+      if (rate != null) {
+        _tax = rate.isExempt
+            ? const TaxSelection(taxType: TaxType.exempt)
+            : TaxSelection(
+                taxType: TaxType.taxable,
+                gstPercent: rate.rate,
+                cessPercent: rate.cess ?? 0,
+              ).normalised();
+        _taxHint = l10n.hsnTaxHint(pick.code.code, pick.asOf ?? '-');
+      }
+      _dirty = true;
+    });
+  }
+
   Future<void> _addCategory() async {
     final value = await showDialog<String>(
       context: context,
@@ -523,7 +551,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
           FilledButton(
             key: const ValueKey('item-form-discard'),
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            style: StorelyTheme.destructiveButton(context),
             child: Text(context.l10n.discard),
           ),
         ],
@@ -598,6 +626,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
                     _itemType = value;
                     _dirty = true;
                   }),
+                  onFindHsn: _findHsn,
                 ),
               ),
               SliverPersistentHeader(
@@ -929,6 +958,7 @@ class _ItemFormHeader extends StatelessWidget {
   final FormFieldValidator<String> nameValidator;
   final String itemType;
   final ValueChanged<String> onItemTypeChanged;
+  final VoidCallback onFindHsn;
 
   const _ItemFormHeader({
     required this.nameController,
@@ -939,6 +969,7 @@ class _ItemFormHeader extends StatelessWidget {
     required this.nameValidator,
     required this.itemType,
     required this.onItemTypeChanged,
+    required this.onFindHsn,
   });
 
   @override
@@ -987,6 +1018,12 @@ class _ItemFormHeader extends StatelessWidget {
                     ],
                     decoration: InputDecoration(
                       hintText: isService ? 'Ex: 998729' : 'Ex: 1006',
+                      suffixIcon: IconButton(
+                        key: const ValueKey('item-hsn-search'),
+                        tooltip: context.l10n.hsnSearchTooltip,
+                        icon: const Icon(Icons.search_rounded),
+                        onPressed: onFindHsn,
+                      ),
                     ),
                   ),
                 ),
@@ -1039,17 +1076,16 @@ class _ItemFormTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = AppColors.brandOf(context);
-    final hairline = BorderSide(color: AppColors.borderOf(context));
+    final hairline = BorderSide(color: AppColors.cardBorderOf(context));
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(top: hairline, bottom: hairline),
       ),
       child: TabBar(
         controller: controller,
-        labelColor: brand,
-        unselectedLabelColor: AppColors.inkMutedOf(context),
-        indicatorColor: AppColors.amber,
+        labelColor: AppColors.labelOf(context),
+        unselectedLabelColor: AppColors.secondaryLabelOf(context),
+        indicatorColor: AppColors.accentOf(context),
         indicatorWeight: indicatorWeight,
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
@@ -1123,7 +1159,7 @@ class _LabeledField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1160,18 +1196,11 @@ class _TypePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brand = AppColors.brandOf(context);
     return Material(
       color: selected
-          ? brand.withValues(alpha: AppColors.isDark(context) ? 0.18 : 0.08)
-          : AppColors.softBgOf(context),
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.pillRadius,
-        side: BorderSide(
-          color: selected ? brand : Colors.transparent,
-          width: 1.5,
-        ),
-      ),
+          ? AppColors.accentSoftOf(context)
+          : AppColors.fillOf(context),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.pillRadius),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
@@ -1181,8 +1210,10 @@ class _TypePill extends StatelessWidget {
             child: Text(
               label,
               style: AppText.label.copyWith(
-                color: selected ? brand : AppColors.inkOf(context),
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                color: selected
+                    ? AppColors.onAccentSoftOf(context)
+                    : AppColors.labelOf(context),
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
           ),
@@ -1266,7 +1297,7 @@ class _TaxModeMenu extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         decoration: BoxDecoration(
-          color: AppColors.softBgOf(context),
+          color: AppColors.softFillOf(context),
           borderRadius: AppRadius.smRadius,
         ),
         child: Row(
@@ -1274,13 +1305,13 @@ class _TaxModeMenu extends StatelessWidget {
           children: [
             Text(
               PriceTaxMode.label(value),
-              style: AppText.label.copyWith(color: AppColors.inkOf(context)),
+              style: AppText.label.copyWith(color: AppColors.labelOf(context)),
             ),
             const SizedBox(width: AppSpacing.xs),
             Icon(
               Icons.keyboard_arrow_down_rounded,
               size: 20,
-              color: AppColors.inkMutedOf(context),
+              color: AppColors.secondaryLabelOf(context),
             ),
           ],
         ),
@@ -1304,12 +1335,12 @@ class _DateField extends StatelessWidget {
         decoration: InputDecoration(
           suffixIcon: Icon(
             Icons.calendar_month_outlined,
-            color: AppColors.inkMutedOf(context),
+            color: AppColors.secondaryLabelOf(context),
           ),
         ),
         child: Text(
           MaterialLocalizations.of(context).formatMediumDate(date),
-          style: AppText.body.copyWith(color: AppColors.inkOf(context)),
+          style: AppText.body.copyWith(color: AppColors.labelOf(context)),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -1339,14 +1370,14 @@ class _FlatSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
-      secondary: Icon(icon, color: AppColors.brandOf(context)),
+      secondary: Icon(icon, color: AppColors.tintOf(context)),
       title: Text(title, style: AppText.body),
       subtitle: subtitle == null
           ? null
           : Text(
               subtitle!,
               style: AppText.caption.copyWith(
-                color: AppColors.inkMutedOf(context),
+                color: AppColors.secondaryLabelOf(context),
               ),
             ),
       value: value,
@@ -1364,7 +1395,7 @@ class _LockedStockRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -1373,7 +1404,7 @@ class _LockedStockRow extends StatelessWidget {
         AppSpacing.md,
       ),
       decoration: BoxDecoration(
-        color: AppColors.softBgOf(context),
+        color: AppColors.softFillOf(context),
         borderRadius: AppRadius.mdRadius,
       ),
       child: Row(
@@ -1393,7 +1424,7 @@ class _LockedStockRow extends StatelessWidget {
                       stock,
                       key: const ValueKey('item-locked-stock'),
                       style: AppText.subtitle.copyWith(
-                        color: AppColors.inkOf(context),
+                        color: AppColors.labelOf(context),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xs),
@@ -1422,7 +1453,7 @@ class _FormNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = AppColors.inkMutedOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
@@ -1459,7 +1490,7 @@ class _ItemFormFooter extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.surfaceOf(context),
-        border: Border(top: BorderSide(color: AppColors.borderOf(context))),
+        border: Border(top: BorderSide(color: AppColors.cardBorderOf(context))),
       ),
       child: SafeArea(
         top: false,

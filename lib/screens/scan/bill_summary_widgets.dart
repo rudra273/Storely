@@ -20,8 +20,8 @@ class _BillSummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labelColor = isTotal
-        ? AppColors.inkOf(context)
-        : AppColors.inkMutedOf(context);
+        ? AppColors.labelOf(context)
+        : AppColors.secondaryLabelOf(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -31,21 +31,18 @@ class _BillSummaryRow extends StatelessWidget {
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: labelColor,
-                fontSize: isTotal ? 16 : 14,
-                fontWeight: isTotal ? FontWeight.w800 : FontWeight.w500,
-              ),
+              style: (isTotal ? AppText.headline : AppText.subheadline)
+                  .copyWith(color: labelColor),
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Text(
             value,
             key: valueKey,
-            style: TextStyle(
+            style: (isTotal ? AppText.title3 : AppText.subheadline).copyWith(
               color: valueColor ?? labelColor,
-              fontSize: isTotal ? 20 : 14,
-              fontWeight: isTotal ? FontWeight.w800 : FontWeight.w700,
+              fontWeight: isTotal ? FontWeight.w700 : FontWeight.w600,
+              fontFeatures: AppText.tabular,
             ),
           ),
         ],
@@ -144,7 +141,11 @@ class _BillCreatedDialogState extends State<_BillCreatedDialog> {
         widget.bill?.balanceDue ??
         (total - received).clamp(0.0, total).toDouble();
     return AlertDialog(
-      icon: const Icon(Icons.check_circle, color: AppColors.success, size: 48),
+      icon: Icon(
+        Icons.check_circle,
+        color: AppColors.successOf(context),
+        size: 48,
+      ),
       title: Text(context.l10n.billCreated),
       content: SingleChildScrollView(
         child: Column(
@@ -152,12 +153,12 @@ class _BillCreatedDialogState extends State<_BillCreatedDialog> {
           children: [
             Text(
               rupees(total),
-              style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800),
+              style: AppText.title1.copyWith(fontFeatures: AppText.tabular),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               widget.summary,
-              style: TextStyle(color: AppColors.inkMutedOf(context)),
+              style: TextStyle(color: AppColors.secondaryLabelOf(context)),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.md),
@@ -168,9 +169,9 @@ class _BillCreatedDialogState extends State<_BillCreatedDialog> {
                 vertical: AppSpacing.sm,
               ),
               decoration: BoxDecoration(
-                color: AppColors.softBgOf(context),
+                color: AppColors.softFillOf(context),
                 borderRadius: AppRadius.mdRadius,
-                border: Border.all(color: AppColors.borderOf(context)),
+                border: Border.all(color: AppColors.cardBorderOf(context)),
               ),
               child: Column(
                 children: [
@@ -188,7 +189,9 @@ class _BillCreatedDialogState extends State<_BillCreatedDialog> {
                     label: 'Balance due',
                     value: rupees(balanceDue),
                     valueKey: const ValueKey('checkout-completion-balance'),
-                    valueColor: balanceDue > 0.005 ? AppColors.error : null,
+                    valueColor: balanceDue > 0.005
+                        ? AppColors.dangerOf(context)
+                        : null,
                   ),
                 ],
               ),
@@ -253,10 +256,8 @@ class _BillCreatedDialogState extends State<_BillCreatedDialog> {
           key: const ValueKey('checkout-completion-done'),
           onPressed: () => Navigator.pop(context, _BillCreatedAction.done),
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.brandOf(context),
-            foregroundColor: AppColors.isDark(context)
-                ? Colors.black
-                : Colors.white,
+            backgroundColor: AppColors.accentOf(context),
+            foregroundColor: AppColors.onAccentOf(context),
           ),
           child: Text(context.l10n.done),
         ),
@@ -407,10 +408,7 @@ class _HeldBillsSheetState extends State<_HeldBillsSheet> {
         Row(
           children: [
             const Expanded(
-              child: Text(
-                'Cloud handoffs',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
+              child: Text('Cloud handoffs', style: AppText.headline),
             ),
             IconButton(
               key: const ValueKey('handoff-refresh'),
@@ -427,15 +425,17 @@ class _HeldBillsSheetState extends State<_HeldBillsSheet> {
             margin: const EdgeInsets.only(bottom: AppSpacing.sm),
             padding: const EdgeInsets.all(AppSpacing.sm),
             decoration: BoxDecoration(
-              color: AppColors.error.withValues(alpha: 0.1),
+              color: AppColors.dangerOf(context).withValues(alpha: 0.1),
               borderRadius: AppRadius.smRadius,
               border: Border.all(
-                color: AppColors.error.withValues(alpha: 0.35),
+                color: AppColors.dangerOf(context).withValues(alpha: 0.35),
               ),
             ),
             child: Text(
               _handoffMessage!,
-              style: TextStyle(color: AppColors.error, fontSize: 13),
+              style: AppText.footnote.copyWith(
+                color: AppColors.dangerOf(context),
+              ),
             ),
           ),
         if (_loadingHandoffs)

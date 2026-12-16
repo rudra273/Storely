@@ -100,8 +100,8 @@ class _Swatch extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(
                 color: selected
-                    ? AppColors.inkOf(context)
-                    : AppColors.borderStrongOf(context),
+                    ? AppColors.labelOf(context)
+                    : AppColors.separatorOf(context),
                 width: selected ? 2 : 1,
               ),
             ),
@@ -170,9 +170,9 @@ class _CustomColorDialogState extends State<_CustomColorDialog> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: color ?? AppColors.softBgOf(context),
+                  color: color ?? AppColors.softFillOf(context),
                   borderRadius: AppRadius.smRadius,
-                  border: Border.all(color: AppColors.borderStrongOf(context)),
+                  border: Border.all(color: AppColors.separatorOf(context)),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),

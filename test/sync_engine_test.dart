@@ -14,6 +14,20 @@ import 'package:storely/models/shop_profile.dart';
 import 'package:storely/services/sync/cloud_sync_engine.dart';
 
 import 'support/fake_sync_backend.dart';
+import 'package:storely/services/sync/sync_backend.dart';
+
+class _Feed extends FakeSyncBackend implements ChangeFeedBackend {
+  final requests = <Map<String, dynamic>>[];
+  late Map<String, dynamic> Function(Map<String, dynamic>) reply;
+  @override
+  Future<Map<String, dynamic>> changes(
+    String shopId,
+    Map<String, dynamic> cursor,
+  ) async {
+    requests.add(cursor);
+    return reply(cursor);
+  }
+}
 
 /// Multi-device sync scenarios. Each "device" is its own SQLite file; the
 /// server is [FakeSyncBackend], which applies the same rules as the SQL
@@ -107,6 +121,78 @@ void main() {
     beforeJoin?.call();
     await on('b', () => sync(admin: false));
   }
+
+  group('free plan', () {
+    test(
+      'items past the limit stay on the phone, with the bills that sell them',
+      () async {
+        await on('a', () async {
+          server.memberShopId = await db.currentShopId();
+          server.productLimit = 2;
+          await addProduct('Rice');
+          await addProduct('Dal');
+          await addProduct('Sugar');
+          await sell('Rice');
+          await sell('Sugar');
+          final result = await sync(mode: FirstSyncMode.uploadExisting);
+
+          expect(result.conflicts, isEmpty);
+          expect(result.heldBack['products'], 1);
+          expect(result.heldBack['bills'], 1);
+          final sugar = await productNamed('Sugar');
+          expect(server.row('products', sugar.uuid), isNull);
+          expect(server.rows('products'), hasLength(2));
+          // The Rice bill synced in full; the Sugar bill waits with Sugar.
+          expect(server.rows('bills'), hasLength(1));
+          expect(server.rows('bill_items'), hasLength(1));
+          expect(
+            server.rows('stock_movements').map((r) => r['product_uuid']),
+            isNot(contains(sugar.uuid)),
+          );
+          // Held rows stay queued, ready for an upgrade.
+          expect((await db.cloudDirtyRows('products')).map((r) => r['uuid']), [
+            sugar.uuid,
+          ]);
+
+          // Upgrading lifts the limit: everything held uploads.
+          server.productLimit = null;
+          final upgraded = await sync();
+          expect(upgraded.heldBack, isEmpty);
+          expect(server.rows('products'), hasLength(3));
+          expect(server.rows('bills'), hasLength(2));
+          expect(server.rows('bill_items'), hasLength(2));
+          expect(await db.pendingSyncCounts(), isEmpty);
+        });
+      },
+    );
+
+    test('bills past the limit wait with their lines and payments', () async {
+      await on('a', () async {
+        server.memberShopId = await db.currentShopId();
+        server.billLimit = 1;
+        await addProduct('Rice');
+        await sell('Rice');
+        await sell('Rice');
+        final result = await sync(mode: FirstSyncMode.uploadExisting);
+
+        expect(result.conflicts, isEmpty);
+        expect(result.heldBack['bills'], 1);
+        expect(server.rows('bills'), hasLength(1));
+        final synced = server.rows('bills').single['uuid'];
+        for (final table in ['bill_items', 'bill_payments']) {
+          expect(server.rows(table).map((r) => r['bill_uuid']).toSet(), {
+            synced,
+          }, reason: table);
+        }
+        // Edits to records already in the cloud keep syncing.
+        final rice = await productNamed('Rice');
+        await db.updateProduct(rice.copyWith(name: 'Basmati'));
+        final again = await sync();
+        expect(again.heldBack['bills'], 1);
+        expect(server.row('products', rice.uuid)!['name'], 'Basmati');
+      });
+    });
+  });
 
   test('pending counts show what is waiting and clear after sync', () async {
     await setUpShop();
@@ -289,6 +375,19 @@ void main() {
     expect(voids, hasLength(1));
   });
 
+  test('a phone the server forgot registers again on the next sync', () async {
+    await setUpShop();
+    await on('a', () async {
+      final shopId = await db.currentShopId();
+      final deviceId = await db.localDeviceId();
+      expect(server.devicesOf(shopId), contains(deviceId));
+
+      server.forgetDevices(shopId);
+      expect((await sync()).conflicts, isEmpty);
+      expect(server.devicesOf(shopId), [deviceId]);
+    });
+  });
+
   test('two phones billing offline get distinct bill numbers', () async {
     await setUpShop();
     await on('a', () => sell('Rice'));
@@ -341,6 +440,156 @@ void main() {
     expect(server.rows('bills').single['bill_number'], 'INV/$fy/B0001');
   });
 
+  test(
+    'acknowledged rows disappearing between dirty pages never skip records',
+    () async {
+      await on('a', () async {
+        for (var i = 0; i < 7; i++) {
+          await addProduct('Paged $i');
+        }
+        final sql = await db.database;
+        await sql.update('products', {'updated_at': '2026-01-01T00:00:00Z'});
+        final ids = <String>{};
+        await for (final page in db.cloudDirtyPages('products', limit: 2)) {
+          expect(page.length, lessThanOrEqualTo(2));
+          for (final r in page) {
+            expect(r.containsKey('_page_id'), isFalse);
+            expect(ids.add(r['uuid'] as String), isTrue);
+          }
+          await db.markCloudRowsClean('products', page);
+        }
+        expect(ids, hasLength(7));
+      });
+    },
+  );
+
+  test(
+    'ordered window survives a failed page and restarts from the preceding boundary',
+    () async {
+      final feed = _Feed();
+      server = feed;
+      await on('a', () async {
+        final shop = feed.memberShopId = await db.currentShopId();
+        final marker = CloudSyncEngine.feedKey(shop);
+        Map<String, dynamic> window(
+          int high, {
+          bool restore = false,
+          bool more = false,
+          List entries = const [],
+        }) => {
+          'generation': 'epoch',
+          'through': high,
+          'entries': entries,
+          'more': more,
+          'restore': restore,
+        };
+        feed.reply = (c) => window(5, restore: true);
+        await addProduct('Rice');
+        await sync(mode: FirstSyncMode.uploadExisting);
+        final product = feed.rows('products').single;
+        final entry = {
+          'table': 'products',
+          'revision': 6,
+          'row': {
+            ...product,
+            'name': 'Brown rice',
+            'updated_at': '2030-01-01T00:00:00Z',
+          },
+        };
+        final before = await db.getCloudSyncState(marker);
+        expect(before, contains('"after":5'));
+        feed.reply = (c) => window(7, more: true, entries: [entry]);
+        await expectLater(sync(), throwsFormatException);
+        expect(await db.getCloudSyncState(marker), before);
+        expect(feed.requests.last['through'], 7);
+        expect(feed.requests.last['position'], 6);
+        feed.reply = (c) => window(7, entries: [entry]);
+        await sync();
+        expect(feed.requests.last['after'], 5);
+        expect(await db.getCloudSyncState(marker), contains('"after":7'));
+        expect((await productNamed('Brown rice')).uuid, product['uuid']);
+        feed.reply = (c) => window(
+          8,
+          entries: [
+            {
+              ...entry,
+              'revision': 8,
+              'row': {...product, 'shop_id': 'elsewhere'},
+            },
+          ],
+        );
+        await expectLater(sync(), throwsFormatException);
+        expect(await db.getCloudSyncState(marker), contains('"after":7'));
+      });
+    },
+  );
+
+  test(
+    'a dirty product keeps its base version and in-flight edits survive acknowledgement',
+    () async {
+      await on('a', () async {
+        final shop = server.memberShopId = await db.currentShopId();
+        await addProduct('Original');
+        await sync(mode: FirstSyncMode.uploadExisting);
+        final original = server.rows('products').single;
+        final key = original['uuid'] as String;
+        await db.cloudImportRows('products', [original], versioned: true);
+        await db.updateProduct(
+          (await productNamed('Original')).copyWith(name: 'My change'),
+        );
+        final sent = await db.cloudDirtyRows('products');
+        final base = await db.editVersions(shop, 'products', sent);
+        expect(base[key], original['server_updated_at']);
+        await db.cloudImportRows('products', [
+          {
+            ...original,
+            'server_updated_at': '2030-01-01T00:00:00Z',
+            'updated_at': '2030-01-01T00:00:00Z',
+            'name': 'Their change',
+          },
+        ], versioned: true);
+        expect(await db.editVersions(shop, 'products', sent), base);
+        await db.updateProduct(
+          (await productNamed('My change')).copyWith(name: 'Edited in flight'),
+        );
+        const stamp = '2030-01-02T00:00:00Z';
+        await db.markCloudRowsClean('products', sent, versions: {key: stamp});
+        final remaining = await db.cloudDirtyRows('products');
+        expect(remaining.single['name'], 'Edited in flight');
+        expect(await db.editVersions(shop, 'products', remaining), {
+          key: stamp,
+        });
+      });
+    },
+  );
+
+  test(
+    'a missing parent holds the download cursor until replay succeeds',
+    () async {
+      await on('a', () async {
+        final shop = server.memberShopId = await db.currentShopId();
+        await addProduct('Rice');
+        await sell('Rice');
+        await sync(mode: FirstSyncMode.uploadExisting);
+        final item = server.rows('bill_items').single;
+        final parent = item['bill_uuid'];
+        item['bill_uuid'] = 'missing';
+        final result = await sync();
+        expect(result.conflicts.map((c) => c.table), contains('bill_items'));
+        expect(
+          await db.getCloudSyncState(pullCursorKey(shop, 'bill_items')),
+          isNull,
+        );
+        item['bill_uuid'] = parent;
+        expect((await sync()).conflicts, isEmpty);
+        expect(
+          await db.getCloudSyncState(pullCursorKey(shop, 'bill_items')),
+          isNotNull,
+        );
+      });
+    },
+  );
+
   test('pulls page through large tables', () async {
     await on('a', () async {
       server.memberShopId = await db.currentShopId();
@@ -392,7 +641,7 @@ void main() {
           throwsException,
         );
         expect(
-          await db.getCloudSyncState(CloudSyncEngine.lastSyncStateKey),
+          await db.getCloudSyncState(lastSyncKey(await db.currentShopId())),
           isNull,
         );
       });

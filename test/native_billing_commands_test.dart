@@ -193,9 +193,11 @@ void main() {
     double paidAmount = 0,
     String? customerPhone = '9876543210',
   }) async {
-    final item = await helper.buildBillItemForProduct(
-      (await helper.getProductById(productId))!,
-    )..quantity = quantity;
+    final item =
+        await helper.buildBillItemForProduct(
+            (await helper.getProductById(productId))!,
+          )
+          ..quantity = quantity;
     final draft = await helper.saveCartDraft([item], expectedScope: scope);
     final invoiceUuid = const Uuid().v4();
     final total = item.lineAmount;
@@ -279,36 +281,40 @@ void main() {
     );
   });
 
-  test('local-only mode (no owner) enqueues zero native billing commands', () async {
-    await helper.clearCloudSyncState('preference_owner');
-    final billId = await helper.insertBill(
-      Bill(
-        uuid: const Uuid().v4(),
-        shopId: scope.shopId,
-        totalAmount: 200,
-        itemCount: 1,
-        isPaid: false,
-        paidAmount: 0,
-        balanceDue: 200,
-        paymentStatus: Bill.statusUnpaid,
-      ),
-      [
-        await helper.buildBillItemForProduct(
-          (await helper.getProductById(productId))!,
-        )..quantity = 2,
-      ],
-    );
-    await helper.recordBillPayment(billId, amount: 50, paymentMethod: 'cash');
-    final bill = (await helper.getBillById(billId))!;
-    await helper.createCreditNote(
-      billId: billId,
-      quantities: {bill.items.single.uuid: 1},
-      settlement: DatabaseBills.creditNoteSettleRefund,
-      refundMethod: 'cash',
-      reason: 'Damaged',
-    );
-    expect(await allCommands(), isEmpty);
-  });
+  test(
+    'local-only mode (no owner) enqueues zero native billing commands',
+    () async {
+      await helper.clearCloudSyncState('preference_owner');
+      final billId = await helper.insertBill(
+        Bill(
+          uuid: const Uuid().v4(),
+          shopId: scope.shopId,
+          totalAmount: 200,
+          itemCount: 1,
+          isPaid: false,
+          paidAmount: 0,
+          balanceDue: 200,
+          paymentStatus: Bill.statusUnpaid,
+        ),
+        [
+          await helper.buildBillItemForProduct(
+              (await helper.getProductById(productId))!,
+            )
+            ..quantity = 2,
+        ],
+      );
+      await helper.recordBillPayment(billId, amount: 50, paymentMethod: 'cash');
+      final bill = (await helper.getBillById(billId))!;
+      await helper.createCreditNote(
+        billId: billId,
+        quantities: {bill.items.single.uuid: 1},
+        settlement: DatabaseBills.creditNoteSettleRefund,
+        refundMethod: 'cash',
+        reason: 'Damaged',
+      );
+      expect(await allCommands(), isEmpty);
+    },
+  );
 
   test(
     'flag-off or unsupported server enqueues zero native billing commands',
@@ -566,19 +572,22 @@ void main() {
       },
     );
 
-    test('startFresh is blocked while pending billing commands exist', () async {
-      final sale = await checkout(quantity: 2, paidAmount: 0);
-      await sync();
-      await helper.recordBillPayment(
-        sale.billId,
-        amount: 100,
-        paymentMethod: 'cash',
-      );
-      await CloudSyncEngine.resetProgress(helper);
-      await expectLater(
-        sync(mode: FirstSyncMode.startFresh),
-        throwsStateError,
-      );
-    });
+    test(
+      'startFresh is blocked while pending billing commands exist',
+      () async {
+        final sale = await checkout(quantity: 2, paidAmount: 0);
+        await sync();
+        await helper.recordBillPayment(
+          sale.billId,
+          amount: 100,
+          paymentMethod: 'cash',
+        );
+        await CloudSyncEngine.resetProgress(helper);
+        await expectLater(
+          sync(mode: FirstSyncMode.startFresh),
+          throwsStateError,
+        );
+      },
+    );
   });
 }

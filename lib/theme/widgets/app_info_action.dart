@@ -54,9 +54,9 @@ Future<void> showAppInfoDialog(
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      icon: const Icon(
+      icon: Icon(
         Icons.info_outline_rounded,
-        color: AppColors.amber,
+        color: AppColors.tintOf(ctx),
         size: 32,
       ),
       title: Text(title),
@@ -69,7 +69,7 @@ Future<void> showAppInfoDialog(
               Text(
                 intro,
                 style: TextStyle(
-                  color: AppColors.inkMutedOf(ctx),
+                  color: AppColors.secondaryLabelOf(ctx),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -110,7 +110,7 @@ class _InfoSectionView extends StatelessWidget {
           Text(
             section.title,
             style: TextStyle(
-              color: AppColors.inkOf(context),
+              color: AppColors.labelOf(context),
               fontSize: 13,
               fontWeight: FontWeight.w900,
             ),
@@ -125,9 +125,9 @@ class _InfoSectionView extends StatelessWidget {
                   Container(
                     width: 6,
                     height: 6,
-                    margin: const EdgeInsets.only(top: 7, right: 10),
+                    margin: const EdgeInsetsDirectional.only(top: 7, end: 10),
                     decoration: BoxDecoration(
-                      color: AppColors.amber,
+                      color: AppColors.tintOf(context),
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
@@ -135,7 +135,7 @@ class _InfoSectionView extends StatelessWidget {
                     child: Text(
                       point,
                       style: TextStyle(
-                        color: AppColors.inkMutedOf(context),
+                        color: AppColors.secondaryLabelOf(context),
                         height: 1.35,
                       ),
                     ),

@@ -34,23 +34,23 @@ class _SettingsSheet extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 20, color: AppColors.brandOf(context)),
+                Icon(icon, size: 20, color: AppColors.tintOf(context)),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     title,
                     style: AppText.title.copyWith(
-                      color: AppColors.inkOf(context),
+                      color: AppColors.labelOf(context),
                     ),
                   ),
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  visualDensity: VisualDensity.compact,
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   icon: Icon(
                     Icons.close_rounded,
                     size: 20,
-                    color: AppColors.inkMutedOf(context),
+                    color: AppColors.secondaryLabelOf(context),
                   ),
                 ),
               ],
@@ -72,7 +72,7 @@ class _SettingLabel extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
     child: Text(
       text,
-      style: AppText.label.copyWith(color: AppColors.inkMutedOf(context)),
+      style: AppText.label.copyWith(color: AppColors.secondaryLabelOf(context)),
     ),
   );
 }
@@ -102,21 +102,11 @@ class _ChoiceChips<T> extends StatelessWidget {
           label: Text(labelOf(v)),
           selected: isSel,
           onSelected: (_) => onSelected(v),
-          showCheckmark: false,
-          labelStyle: TextStyle(
-            fontWeight: FontWeight.w700,
+          labelStyle: AppText.subheadline.copyWith(
+            fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
             color: isSel
-                ? AppColors.brandOf(context)
-                : AppColors.inkMutedOf(context),
-          ),
-          selectedColor: AppColors.brandOf(
-            context,
-          ).withValues(alpha: AppColors.isDark(context) ? 0.22 : 0.12),
-          backgroundColor: AppColors.softBgOf(context),
-          side: BorderSide(
-            color: isSel
-                ? AppColors.brandOf(context)
-                : AppColors.borderOf(context),
+                ? AppColors.onAccentSoftOf(context)
+                : AppColors.labelOf(context),
           ),
         );
       }).toList(),
@@ -155,10 +145,9 @@ Future<void> showUnpaidBillsSettings(BuildContext context) {
             contentPadding: EdgeInsets.zero,
             value: prefs.unpaidHidden,
             onChanged: prefs.setUnpaidHidden,
-            activeThumbColor: AppColors.amber,
             title: Text(
               'Hide this section',
-              style: AppText.body.copyWith(color: AppColors.inkOf(ctx)),
+              style: AppText.body.copyWith(color: AppColors.labelOf(ctx)),
             ),
           ),
         ],
@@ -266,7 +255,9 @@ class _NeedsAttentionSheetState extends State<_NeedsAttentionSheet> {
               Expanded(
                 child: Text(
                   'Flag stock at or below',
-                  style: AppText.body.copyWith(color: AppColors.inkOf(context)),
+                  style: AppText.body.copyWith(
+                    color: AppColors.labelOf(context),
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -282,7 +273,7 @@ class _NeedsAttentionSheetState extends State<_NeedsAttentionSheet> {
                   textAlign: TextAlign.center,
                   textInputAction: TextInputAction.done,
                   style: AppText.subtitle.copyWith(
-                    color: AppColors.inkOf(context),
+                    color: AppColors.labelOf(context),
                   ),
                   decoration: InputDecoration(isDense: true, suffixText: 'qty'),
                   onTapOutside: (_) => _saveThreshold(),
@@ -295,7 +286,9 @@ class _NeedsAttentionSheetState extends State<_NeedsAttentionSheet> {
             const SizedBox(height: AppSpacing.sm),
             Text(
               _thresholdError!,
-              style: AppText.caption.copyWith(color: AppColors.error),
+              style: AppText.caption.copyWith(
+                color: AppColors.dangerOf(context),
+              ),
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
@@ -311,10 +304,9 @@ class _NeedsAttentionSheetState extends State<_NeedsAttentionSheet> {
             contentPadding: EdgeInsets.zero,
             value: prefs.attentionHidden,
             onChanged: prefs.setAttentionHidden,
-            activeThumbColor: AppColors.amber,
             title: Text(
               'Hide this section',
-              style: AppText.body.copyWith(color: AppColors.inkOf(context)),
+              style: AppText.body.copyWith(color: AppColors.labelOf(context)),
             ),
           ),
         ],

@@ -164,12 +164,12 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                     width: 72,
                     height: 72,
                     decoration: BoxDecoration(
-                      color: AppColors.brandOf(context).withValues(alpha: 0.12),
+                      color: AppColors.accentSoftOf(context),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.lock_outline_rounded,
-                      color: AppColors.brandOf(context),
+                      color: AppColors.tintOf(context),
                       size: 34,
                     ),
                   ),
@@ -180,7 +180,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                     'Use fingerprint, face unlock, PIN, pattern, or passcode.',
                     textAlign: TextAlign.center,
                     style: AppText.caption.copyWith(
-                      color: AppColors.inkMutedOf(context),
+                      color: AppColors.secondaryLabelOf(context),
                     ),
                   ),
                   if (_message != null) ...[

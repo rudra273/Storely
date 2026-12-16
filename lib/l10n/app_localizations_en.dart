@@ -460,7 +460,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinExistingShop => 'Join Existing Shop';
 
   @override
-  String get shopName => 'Shop Name';
+  String get shopName => 'Store Name';
 
   @override
   String get required => 'Required';
@@ -633,22 +633,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bsBusinessDetails => 'Business details';
 
   @override
-  String get bsShopLogo => 'Shop logo';
+  String get bsShopLogo => 'Store logo';
 
   @override
-  String get bsShopName => 'Shop name';
+  String get bsShopName => 'Store name';
 
   @override
-  String get bsShopAddress => 'Shop address';
+  String get bsShopAddress => 'Store address';
 
   @override
-  String get bsShopPhone => 'Shop phone';
+  String get bsShopPhone => 'Store phone';
 
   @override
-  String get bsShopEmail => 'Shop email';
+  String get bsShopEmail => 'Store email';
 
   @override
-  String get bsShopGstin => 'Shop GSTIN';
+  String get bsShopGstin => 'Store GSTIN';
 
   @override
   String get bsSignature => 'Signature';
@@ -1138,16 +1138,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billNotesOptional => 'Notes (optional)';
 
   @override
-  String get storeShopProfile => 'Shop Profile';
+  String get storeShopProfile => 'Store Profile';
 
   @override
-  String get storeShop => 'Shop';
+  String get storeShop => 'Store';
 
   @override
-  String get storeNoShopName => 'No shop name';
+  String get storeNoShopName => 'No store name';
 
   @override
-  String get storeEditShop => 'Edit shop profile';
+  String get storeEditShop => 'Edit store profile';
 
   @override
   String get storeEditShopRestricted => 'Only admin or owner can edit';
@@ -1193,7 +1193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeGstinRequired =>
-      'Add a GSTIN to mark the shop as GST registered';
+      'Add a GSTIN to mark the store as GST registered';
 
   @override
   String get storeGstinFirst => 'Add a GSTIN above first';
@@ -1202,7 +1202,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeInvalidEmail => 'Invalid email';
 
   @override
-  String get storeSaveShop => 'Save Shop';
+  String get storeSaveShop => 'Save';
 
   @override
   String get storeBilling => 'Billing';
@@ -1382,6 +1382,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeSyncNow => 'Tap to sync now';
 
   @override
+  String get storeFreePlanFull => 'Free plan full';
+
+  @override
+  String get storeOtherPhone => 'Another phone';
+
+  @override
+  String storeSyncHeldBack(int count) {
+    return '$count on this phone only';
+  }
+
+  @override
+  String get storeSyncOtherPhone => 'Syncing on another phone';
+
+  @override
   String get storeSyncFailed => 'Sync failed. Tap for details.';
 
   @override
@@ -1454,7 +1468,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeHelpProfile =>
-      'Fill Shop Profile first so bills show the right business details.';
+      'Fill Store Profile first so bills show the right business details.';
 
   @override
   String get storeHelpSuppliers =>
@@ -1908,4 +1922,728 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billApply => 'Apply';
+
+  @override
+  String billPickerStock(String qty) {
+    return 'Stock: $qty';
+  }
+
+  @override
+  String get spLogo => 'Logo';
+
+  @override
+  String get spUploadLogo => 'Upload logo';
+
+  @override
+  String get spChangeLogo => 'Change logo';
+
+  @override
+  String get spRemoveLogo => 'Remove logo';
+
+  @override
+  String get spContact => 'Contact';
+
+  @override
+  String get spTax => 'GST & tax';
+
+  @override
+  String get spAddress => 'Business address';
+
+  @override
+  String get spBusiness => 'Business';
+
+  @override
+  String get spMoreDetails => 'More details';
+
+  @override
+  String get spMoreDetailsHint =>
+      'Add details like MSME number or website. They are saved with your profile.';
+
+  @override
+  String get spPan => 'PAN';
+
+  @override
+  String get spInvalidPan => 'PAN looks wrong (e.g. ABCDE1234F)';
+
+  @override
+  String get spInvalidGstin => 'GSTIN looks wrong (e.g. 22AAAAA0000A1Z5)';
+
+  @override
+  String get spPanFromGstin => 'PAN filled from GSTIN';
+
+  @override
+  String get spStreet => 'Street, building, area';
+
+  @override
+  String get spCity => 'City';
+
+  @override
+  String get spPincode => 'Pincode';
+
+  @override
+  String get spInvalidPincode => 'Pincode must be 6 digits';
+
+  @override
+  String get spState => 'State';
+
+  @override
+  String get spBusinessType => 'Business type';
+
+  @override
+  String get spIndustry => 'Industry type';
+
+  @override
+  String get spIndustryNone => 'Not set';
+
+  @override
+  String get spTdsTcs => 'TDS / TCS';
+
+  @override
+  String get spTds => 'TDS (tax deducted at source)';
+
+  @override
+  String get spTcs => 'TCS (tax collected at source)';
+
+  @override
+  String get spTdsTcsHint =>
+      'Saved on your profile. Adding TDS/TCS to bills and payments is coming soon.';
+
+  @override
+  String get spDetailName => 'Name';
+
+  @override
+  String get spDetailValue => 'Value';
+
+  @override
+  String get spAddDetail => 'Add detail';
+
+  @override
+  String get spRemoveDetail => 'Remove';
+
+  @override
+  String get spDiscardTitle => 'Discard changes?';
+
+  @override
+  String get spDiscardBody => 'Your store profile changes are not saved.';
+
+  @override
+  String get spDiscard => 'Discard';
+
+  @override
+  String get spKeepEditing => 'Keep editing';
+
+  @override
+  String get spSaved => 'Store profile saved';
+
+  @override
+  String get btRetailer => 'Retailer';
+
+  @override
+  String get btWholesaler => 'Wholesaler';
+
+  @override
+  String get btDistributor => 'Distributor';
+
+  @override
+  String get btManufacturer => 'Manufacturer';
+
+  @override
+  String get btServices => 'Services';
+
+  @override
+  String get indGrocery => 'Grocery / Kirana';
+
+  @override
+  String get indElectronics => 'Electronics';
+
+  @override
+  String get indMobile => 'Mobile & accessories';
+
+  @override
+  String get indHardware => 'Hardware & tools';
+
+  @override
+  String get indClothing => 'Clothing & apparel';
+
+  @override
+  String get indFootwear => 'Footwear';
+
+  @override
+  String get indPharmacy => 'Pharmacy / Medical';
+
+  @override
+  String get indCosmetics => 'Cosmetics & beauty';
+
+  @override
+  String get indStationery => 'Books & stationery';
+
+  @override
+  String get indFurniture => 'Furniture & home';
+
+  @override
+  String get indFood => 'Restaurant & food';
+
+  @override
+  String get indJewellery => 'Jewellery';
+
+  @override
+  String get indAuto => 'Automobile & parts';
+
+  @override
+  String get indOther => 'Other';
+
+  @override
+  String get storeGroupSettings => 'Settings';
+
+  @override
+  String get storeGroupInventory => 'Inventory';
+
+  @override
+  String get storeGroupAccountData => 'Account & data';
+
+  @override
+  String get storeGroupAppHelp => 'App & help';
+
+  @override
+  String get storePremium => 'Storely Premium';
+
+  @override
+  String get storePremiumHint => 'Cloud backup, web app and team access';
+
+  @override
+  String get storeHelpSupport => 'Help & support';
+
+  @override
+  String get storeHelpGuide => 'Store guide';
+
+  @override
+  String get storeSyncFailedShort => 'Sync failed';
+
+  @override
+  String get storeSyncStatus => 'Sync status';
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String remOnCount(int count) {
+    return '$count on';
+  }
+
+  @override
+  String get remIntro =>
+      'Storely reminds you on this phone at the time you choose. The numbers update each time you open the app.';
+
+  @override
+  String get remDailySales => 'Daily sales summary';
+
+  @override
+  String get remDailySalesHint =>
+      'A nudge to check today\'s sales and payments';
+
+  @override
+  String get remDues => 'Payments to collect';
+
+  @override
+  String get remDuesHint => 'Customers who still owe you money';
+
+  @override
+  String get remLowStock => 'Low stock';
+
+  @override
+  String get remLowStockHint => 'Items at or below your low-stock alert';
+
+  @override
+  String get remTime => 'Time';
+
+  @override
+  String get remPermissionDenied =>
+      'Allow notifications for Storely in your phone settings to get reminders.';
+
+  @override
+  String get remSaveFailed => 'Could not set the reminder. Try again.';
+
+  @override
+  String get remSalesTitle => 'Today\'s sales';
+
+  @override
+  String get remSalesBody =>
+      'Tap to see today\'s sales and payments collected.';
+
+  @override
+  String remDuesBody(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$amount to collect from $count customers.',
+      one: '$amount to collect from 1 customer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remDuesBodyPrivate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers still owe you money.',
+      one: '1 customer still owes you money.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remLowStockBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items are low on stock.',
+      one: '1 item is low on stock.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remChannel => 'Store reminders';
+
+  @override
+  String get remChannelHint => 'Daily sales, payments to collect and low stock';
+
+  @override
+  String get remExactTitle => 'Remind at the exact time';
+
+  @override
+  String get remExactHint =>
+      'Without this, Android may send reminders up to an hour late.';
+
+  @override
+  String get remExactAllow => 'Allow';
+
+  @override
+  String get hsnSearchTitle => 'Find HSN / SAC';
+
+  @override
+  String get hsnSearchTooltip => 'Find HSN/SAC code';
+
+  @override
+  String get hsnSearchHint => 'Code or item name, e.g. chawal, shoes or 1006';
+
+  @override
+  String get hsnSearchEmpty =>
+      'Type a code or the item\'s name, in English or Hindi.';
+
+  @override
+  String get hsnNoResults => 'No code matches. Try fewer or simpler words.';
+
+  @override
+  String get hsnUnavailable =>
+      'The HSN list isn\'t in this version of Storely yet. Type the code yourself.';
+
+  @override
+  String get hsnLoadFailed =>
+      'Could not open the HSN list. Type the code yourself.';
+
+  @override
+  String get hsnRatesTitle => 'Suggested GST rates';
+
+  @override
+  String get hsnNoRates =>
+      'No rate suggestion for this code. Set GST yourself.';
+
+  @override
+  String get hsnUseCodeOnly => 'Use code only';
+
+  @override
+  String hsnUseRate(String rate) {
+    return 'Use $rate% GST';
+  }
+
+  @override
+  String get hsnRateNotAllowed => 'Storely can\'t bill at this rate yet';
+
+  @override
+  String get hsnBackToResults => 'Back to results';
+
+  @override
+  String hsnAsOf(String date) {
+    return 'Rates as of $date. Suggestions only: check with your CA.';
+  }
+
+  @override
+  String hsnUnder(String code, String description) {
+    return 'Under $code: $description';
+  }
+
+  @override
+  String hsnCodesAsOf(String date) {
+    return 'HSN/SAC list as of $date. No GST rate suggestions yet: check rates with your CA.';
+  }
+
+  @override
+  String get hsnExempt => 'Tax exempt (nil GST)';
+
+  @override
+  String get hsnExemptShort => 'Exempt';
+
+  @override
+  String get hsnUseExempt => 'Mark as tax exempt';
+
+  @override
+  String hsnTaxHint(String code, String date) {
+    return 'Suggested for $code (rates as of $date). Check before billing.';
+  }
+
+  @override
+  String get hsnOffline =>
+      'No internet. Connect once to download the HSN list (about 0.5 MB); after that it works offline. You can also type the code yourself.';
+
+  @override
+  String get decreaseQuantity => 'Decrease quantity';
+
+  @override
+  String get increaseQuantity => 'Increase quantity';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get homeBusinessNamePlaceholder => 'Business name';
+
+  @override
+  String get homeNameShopTitle => 'Name your shop';
+
+  @override
+  String get homeNameShopDetail =>
+      'It prints at the top of every bill. You can change it any time.';
+
+  @override
+  String get homeNameShopAction => 'Add shop name';
+
+  @override
+  String get homeFirstBillTitle => 'Create your first bill';
+
+  @override
+  String get homeFirstBillDetail =>
+      'Pick your items, take the payment, then share or print the bill.';
+
+  @override
+  String get onboardLanguageTitle => 'Choose your language';
+
+  @override
+  String get onboardLanguageHint =>
+      'अपनी भाषा चुनें. You can change it later in Store settings.';
+
+  @override
+  String get loginSubtitle =>
+      'Sign in to start billing. Bills stay on your phone and work offline.';
+
+  @override
+  String get loginWithGoogle => 'Continue with Google';
+
+  @override
+  String get loginJoinBusiness => 'Join a business';
+
+  @override
+  String get loginNotAvailable =>
+      'Sign-in is not set up in this build of the app.';
+
+  @override
+  String get loginGoogleUnavailable =>
+      'Google sign-in did not work on this phone. Check Google Play services and try again.';
+
+  @override
+  String get loginFailed =>
+      'Could not sign in. Check your internet and try again.';
+
+  @override
+  String get joinBusinessTitle => 'Join a business as staff';
+
+  @override
+  String get joinBusinessStep1 =>
+      'Ask the owner to invite your Gmail address from Store → Team Members.';
+
+  @override
+  String get joinBusinessStep2 =>
+      'Then continue with that Google account here. You join their business automatically.';
+
+  @override
+  String get joinNoInviteTitle => 'No invitation yet';
+
+  @override
+  String joinNoInviteBody(String email) {
+    return 'There is no invitation for $email. Ask the owner to invite this Gmail address from Store → Team Members, then try again.';
+  }
+
+  @override
+  String get joinTryAgain => 'Try again';
+
+  @override
+  String get joinStillNoInvite => 'Still no invitation for this address.';
+
+  @override
+  String get joinUseAnotherAccount => 'Use another Google account';
+
+  @override
+  String get joinStartOwnBusiness => 'Start my own business instead';
+
+  @override
+  String get teamPremiumTitle => 'Team members need Premium';
+
+  @override
+  String get teamPremiumBody =>
+      'Staff work in your business from their own phones, so it has to be on Storely Cloud. Premium turns on cloud sync and lets you invite staff.';
+
+  @override
+  String get teamPremiumAction => 'Request Premium';
+
+  @override
+  String get inviteEmailLabel => 'Gmail address';
+
+  @override
+  String get inviteEmailHint =>
+      'They join by continuing with Google using this address.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'This permanently deletes your Storely account, and the cloud copy of any business where you are the only member. Bills and items on this phone stay. This cannot be undone.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete';
+
+  @override
+  String get deleteAccountPassword => 'Enter your password';
+
+  @override
+  String get deleteAccountCode => 'Enter the code from your authenticator app';
+
+  @override
+  String get deleteAccountDone => 'Your account was deleted';
+
+  @override
+  String get bizTitle => 'Businesses';
+
+  @override
+  String get bizRowHint => 'Switch, add or join a business';
+
+  @override
+  String get bizYours => 'Your businesses';
+
+  @override
+  String get bizOpenNow => 'Open';
+
+  @override
+  String get bizNotOnPhone => 'Downloads when you open it (needs internet)';
+
+  @override
+  String get bizOffline =>
+      'Offline: showing the businesses on this phone. Connect to the internet to see all your businesses and invitations.';
+
+  @override
+  String get bizAdd => 'Add a business';
+
+  @override
+  String bizUsed(int used, int limit) {
+    return '$used of $limit businesses used';
+  }
+
+  @override
+  String get bizNameLabel => 'Business name';
+
+  @override
+  String get bizNeedsPremiumTitle => 'Another business needs Premium';
+
+  @override
+  String bizNeedsPremiumBody(int limit) {
+    return 'Premium is for your account and covers all your businesses. With Premium you can own up to $limit businesses.';
+  }
+
+  @override
+  String get bizRequestPremium => 'Request Premium';
+
+  @override
+  String get bizLimitTitle => 'Business limit reached';
+
+  @override
+  String bizLimitBody(int limit) {
+    return 'Your account already owns $limit businesses, the most Premium allows.';
+  }
+
+  @override
+  String get bizNeedsInternet =>
+      'Connect to the internet to add or download a business.';
+
+  @override
+  String get bizJoin => 'Join a business';
+
+  @override
+  String get bizJoinButton => 'Join';
+
+  @override
+  String get bizNoInvites =>
+      'No invitations. Ask the owner to invite your Google email, then pull down to refresh.';
+
+  @override
+  String bizInvitedAs(String role) {
+    return 'Invited as $role';
+  }
+
+  @override
+  String get bizUnnamed => 'A business';
+
+  @override
+  String get bizPlanPremium => 'Premium';
+
+  @override
+  String get bizPlanFree => 'Free plan';
+
+  @override
+  String get bizPickTitle => 'Which business?';
+
+  @override
+  String get bizPickBody =>
+      'Your account has more than one business. Choose the one to open on this phone. You can switch later in Store, Businesses.';
+
+  @override
+  String get bizInvitations => 'Invitations';
+
+  @override
+  String get bizOpening => 'Opening the business…';
+
+  @override
+  String get bizDone => 'Done';
+
+  @override
+  String get bizMine => 'My business';
+
+  @override
+  String get bizMineHint => 'Tap to switch or see all your businesses';
+
+  @override
+  String get premiumUpgradeTitle => 'Upgrade to Premium';
+
+  @override
+  String get premiumUpgradeBody =>
+      'One plan for your account and all your businesses.';
+
+  @override
+  String premiumBenefitBusinesses(int limit) {
+    return 'Multiple businesses, up to $limit';
+  }
+
+  @override
+  String get premiumBenefitSync =>
+      'Unlimited cloud sync, no 100 item or 500 bill limit';
+
+  @override
+  String get premiumBenefitStaff => 'Add staff who sign in on their own phones';
+
+  @override
+  String get premiumBenefitPhones => 'Use your business on more phones';
+
+  @override
+  String get premiumBenefitWeb => 'Add and edit from the web app';
+
+  @override
+  String get premiumBenefitMore => 'And more Premium features as they arrive';
+
+  @override
+  String get premiumUpgradeAction => 'Upgrade to Premium';
+
+  @override
+  String get premiumReqTitle => 'Request Premium';
+
+  @override
+  String get premiumReqAbout =>
+      'Premium is for your account: it covers all your businesses. The free plan syncs up to 100 items and 500 bills per business on one phone. Premium removes the limits, adds more phones, staff and web editing, and lets you own up to 5 businesses.';
+
+  @override
+  String get premiumReqOffline =>
+      'Requests need an internet connection and a configured Storely service. You can keep using the app offline.';
+
+  @override
+  String get premiumReqSignIn => 'Sign in to request Premium.';
+
+  @override
+  String get premiumReqBusinessName => 'Business name';
+
+  @override
+  String get premiumReqBusinessNameError => 'Enter the business name';
+
+  @override
+  String get premiumReqContactName => 'Contact name';
+
+  @override
+  String get premiumReqContactNameError => 'Enter a contact name';
+
+  @override
+  String get premiumReqPhone => 'Phone with country code';
+
+  @override
+  String get premiumReqPhoneError =>
+      'Use a country code, for example +919876543210';
+
+  @override
+  String get premiumReqConsent =>
+      'I agree to be contacted about Storely Premium.';
+
+  @override
+  String get premiumReqSend => 'Send Premium request';
+
+  @override
+  String get premiumReqStatusTitle => 'Your request';
+
+  @override
+  String get premiumReqStatusPending => 'Pending';
+
+  @override
+  String get premiumReqStatusContacted => 'Contacted';
+
+  @override
+  String get premiumReqStatusApproved => 'Approved';
+
+  @override
+  String get premiumReqStatusRejected => 'Declined';
+
+  @override
+  String get premiumReqStatusActivated => 'Active';
+
+  @override
+  String get premiumReqOpenBody =>
+      'Our team will contact you on the number you gave.';
+
+  @override
+  String get premiumReqRejectedBody =>
+      'The request was declined. Contact our team or send a new request.';
+
+  @override
+  String get premiumReqOnBody =>
+      'Premium is on for your account and all your businesses.';
+
+  @override
+  String get premiumReqRefresh => 'Refresh status';
+
+  @override
+  String get premiumReqOwnerOnly =>
+      'Only the business owner can request Premium.';
+
+  @override
+  String get premiumReqAlreadyPremium =>
+      'Premium is already on for your account.';
+
+  @override
+  String get premiumReqSent => 'Request sent. Our team will contact you soon.';
+
+  @override
+  String get premiumReqSendError =>
+      'Could not send the request. Check your internet and try again.';
+
+  @override
+  String get premiumReqLoadError =>
+      'Could not load your request. Check your internet and try again.';
 }

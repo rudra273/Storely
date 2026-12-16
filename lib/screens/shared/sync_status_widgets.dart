@@ -33,7 +33,7 @@ class SyncStatusIcon extends StatelessWidget {
                 : status.pendingTotal > 0
                 ? (
                     Icons.cloud_upload_outlined,
-                    AppColors.amber,
+                    AppColors.warningOf(context),
                     '${status.pendingTotal} changes waiting to sync',
                   )
                 : (Icons.cloud_done_outlined, color, 'All synced');
@@ -525,7 +525,9 @@ class _NativeSaleReconciliationDialogState
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   'Price, tax or snapshot differences',
-                  style: AppText.label.copyWith(color: AppColors.amber),
+                  style: AppText.label.copyWith(
+                    color: AppColors.warningOf(context),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 for (final diff in [

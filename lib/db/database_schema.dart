@@ -72,6 +72,7 @@ mixin DatabaseSchema {
     await _ensureV29Columns(db);
     await _ensureV30Columns(db);
     await _ensureV31Columns(db);
+    await _ensureStoreProfileColumns(db);
     await _runOneShotMigrations(db);
     await _ensureSyncTracking(db);
   }
@@ -111,6 +112,10 @@ mixin DatabaseSchema {
         'sync_dirty': 'INTEGER NOT NULL DEFAULT 1',
       });
       final info = await executor.rawQuery('PRAGMA table_info($table)');
+      final scope = table == 'shops' ? 'uuid' : 'shop_id';
+      await executor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_${table}_pending ON $table ($scope, coalesce(updated_at,'')) WHERE sync_dirty = 1",
+      );
       final excluded = {'id', 'sync_dirty', ...?_localOnlyColumns[table]};
       final tracked = info
           .map((row) => row['name'].toString())
@@ -425,6 +430,15 @@ mixin DatabaseSchema {
         email TEXT,
         gstin TEXT,
         address TEXT,
+        city TEXT,
+        state_code TEXT,
+        pincode TEXT,
+        pan TEXT,
+        business_types TEXT,
+        industry_type TEXT,
+        tds_enabled INTEGER NOT NULL DEFAULT 0,
+        tcs_enabled INTEGER NOT NULL DEFAULT 0,
+        extra_details TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         deleted_at TEXT
@@ -985,48 +999,11 @@ mixin DatabaseSchema {
     ''');
   }
 
-  Future<void> _seedPresetUnits(DatabaseExecutor executor) async {
-    final now = _nowIso();
-    final shopId = await _activeShopId(executor);
-    for (final unit in Product.presetUnits) {
-      await executor.insert('units', {
-        'uuid': _newUuid(),
-        'shop_id': shopId,
-        'name': unit,
-        'created_at': now,
-        'updated_at': now,
-      }, conflictAlgorithm: ConflictAlgorithm.ignore);
-    }
-  }
+  Future<void> _seedPresetUnits(DatabaseExecutor executor) async =>
+      _seedPresetUnitsFor(executor, await _activeShopId(executor));
 
-  Future<void> _seedDefaultInvoiceSeries(DatabaseExecutor executor) async {
-    final shopId = await _activeShopId(executor);
-    final existing = await executor.query(
-      'invoice_series',
-      columns: ['id'],
-      where: 'shop_id = ? AND deleted_at IS NULL',
-      whereArgs: [shopId],
-      limit: 1,
-    );
-    if (existing.isNotEmpty) return;
-    final now = _nowIso();
-    await executor.insert('invoice_series', {
-      'uuid': _newUuid(),
-      'shop_id': shopId,
-      'name': 'Default',
-      'format_template': InvoiceNumbering.defaultTemplate,
-      'sequence_padding': 4,
-      'reset_period': InvoiceNumbering.defaultResetPeriod,
-      'allocation_mode': 'local_device',
-      'next_sequence': 1,
-      'is_default': 1,
-      'is_active': 1,
-      'device_token_required': 1,
-      'device_id': 'local',
-      'created_at': now,
-      'updated_at': now,
-    });
-  }
+  Future<void> _seedDefaultInvoiceSeries(DatabaseExecutor executor) async =>
+      _seedDefaultInvoiceSeriesFor(executor, await _activeShopId(executor));
 
   Future<void> _ensureV16Columns(DatabaseExecutor executor) async {
     await _ensureColumns(executor, 'categories', {
@@ -1171,6 +1148,22 @@ mixin DatabaseSchema {
 
   /// v31 items: product/service type, GST taxability and cess on items,
   /// category tax defaults, and cess snapshots on bills and bill lines.
+  /// Store profile fields added after some installs already had a shops
+  /// table. Additive only; empty on old rows.
+  Future<void> _ensureStoreProfileColumns(DatabaseExecutor executor) async {
+    await _ensureColumns(executor, 'shops', {
+      'city': 'TEXT',
+      'state_code': 'TEXT',
+      'pincode': 'TEXT',
+      'pan': 'TEXT',
+      'business_types': 'TEXT',
+      'industry_type': 'TEXT',
+      'tds_enabled': 'INTEGER NOT NULL DEFAULT 0',
+      'tcs_enabled': 'INTEGER NOT NULL DEFAULT 0',
+      'extra_details': 'TEXT',
+    });
+  }
+
   Future<void> _ensureV31Columns(DatabaseExecutor executor) async {
     await _ensureColumns(executor, 'products', {
       'item_type': "TEXT NOT NULL DEFAULT 'product'",
@@ -1318,5 +1311,56 @@ mixin DatabaseSchema {
         'updated_at': now,
       }, conflictAlgorithm: ConflictAlgorithm.ignore);
     }
+  }
+}
+
+Future<void> _seedPresetUnitsFor(
+  DatabaseExecutor executor,
+  String shopId,
+) async {
+  {
+    final now = _nowIso();
+    for (final unit in Product.presetUnits) {
+      await executor.insert('units', {
+        'uuid': _newUuid(),
+        'shop_id': shopId,
+        'name': unit,
+        'created_at': now,
+        'updated_at': now,
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
+  }
+}
+
+Future<void> _seedDefaultInvoiceSeriesFor(
+  DatabaseExecutor executor,
+  String shopId,
+) async {
+  {
+    final existing = await executor.query(
+      'invoice_series',
+      columns: ['id'],
+      where: 'shop_id = ? AND deleted_at IS NULL',
+      whereArgs: [shopId],
+      limit: 1,
+    );
+    if (existing.isNotEmpty) return;
+    final now = _nowIso();
+    await executor.insert('invoice_series', {
+      'uuid': _newUuid(),
+      'shop_id': shopId,
+      'name': 'Default',
+      'format_template': InvoiceNumbering.defaultTemplate,
+      'sequence_padding': 4,
+      'reset_period': InvoiceNumbering.defaultResetPeriod,
+      'allocation_mode': 'local_device',
+      'next_sequence': 1,
+      'is_default': 1,
+      'is_active': 1,
+      'device_token_required': 1,
+      'device_id': 'local',
+      'created_at': now,
+      'updated_at': now,
+    });
   }
 }

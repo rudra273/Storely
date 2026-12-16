@@ -40,6 +40,11 @@ Future<void> enterField(WidgetTester tester, Finder finder, String text) async {
 
 Future<void> submitSearchCode(WidgetTester tester, String raw) async {
   final search = find.byKey(const ValueKey('checkout-product-search'));
+  if (search.evaluate().isEmpty) {
+    // Items are added in the full-screen picker, opened from the bill page.
+    await tester.tap(find.byKey(const ValueKey('checkout-add-items')).first);
+    await settleIo(tester);
+  }
   await tester.ensureVisible(search);
   await tester.tap(search);
   await tester.pump();
@@ -491,6 +496,7 @@ void main() {
         expect(draft.state['raw']['settlement'], Bill.statusPartial);
         expect(await tester.runAsync(db.getAllProducts), hasLength(1));
 
+        await closeItemPicker(tester);
         await tapVisible(
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
@@ -564,6 +570,7 @@ void main() {
         expect(draft.state['raw']['discount'], '10');
         expect(draft.state['raw']['partial'], '50.001');
 
+        await closeItemPicker(tester);
         await tapVisible(
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
@@ -716,22 +723,21 @@ void main() {
 
       await mountScanScreen(tester);
 
-      await submitSearchCode(tester, 'NEW-BLOCKED-01');
+      // The picker (search, scan and new-item entry) stays shut until the
+      // pending checkout is recovered.
+      await tester.tap(find.byKey(const ValueKey('checkout-add-items')).first);
+      await settleIo(tester);
       expect(
         find.text(
           'Recover the pending checkout before changing, holding or discarding its cart.',
         ),
         findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('checkout-product-search')),
+        findsNothing,
       );
       expect(find.text('Item not found'), findsNothing);
-
-      await submitSearchCode(tester, 'RICE-01');
-      expect(
-        find.text(
-          'Recover the pending checkout before changing, holding or discarding its cart.',
-        ),
-        findsOneWidget,
-      );
       final after = await loadActiveDraft(tester);
       expect(after.cart.items.single.productUuid, original.uuid);
       expect(after.cart.items.single.quantity, 2);
