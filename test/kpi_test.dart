@@ -127,6 +127,17 @@ void main() {
       expect(await db.kpiGrossProfit(), 100);
     },
   );
+
+  test('new products count binds the dates instead of splicing them', () async {
+    await product(registered: false);
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+
+    expect(await db.kpiNewProductsAdded(), 1);
+    expect(await db.kpiNewProductsAdded(from: today, to: today), 1);
+    expect(await db.kpiNewProductsAdded(from: '9999-01-01'), 0);
+    // A quote in the value is data, not SQL: no syntax error, no match.
+    expect(await db.kpiNewProductsAdded(from: "x' OR '1'='1"), 0);
+  });
 }
 
 Future<void> _deleteStorelyDb() async {

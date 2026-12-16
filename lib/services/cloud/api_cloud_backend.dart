@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import '../api/api_client.dart';
 import '../api/purchase_api_sync_backend.dart';
@@ -52,14 +53,58 @@ class ApiCloudBackend implements CloudBackend {
   }
 
   @override
-  Future<CloudUser> signInWithGoogle(String idToken) async {
-    final result = await api.googleLogin(idToken, deviceLabel: deviceLabel);
+  Future<CloudUser> signInWithGoogle(
+    GoogleIdTokenSource idTokenFor, {
+    String? emailCode,
+  }) async {
+    // A fresh nonce every attempt: the server uses each one up.
+    final nonce = await api.googleNonce();
+    final idToken = await idTokenFor(nonce);
+    final LoginResult result;
+    try {
+      result = await api.googleLogin(
+        idToken,
+        nonce: nonce,
+        emailCode: emailCode,
+        deviceLabel: deviceLabel,
+      );
+    } on ApiException catch (error) {
+      if (error.status == 409 && error.code == 'link_required') {
+        final email = error.details['email'];
+        throw CloudGoogleLinkRequired(
+          email is String && email.isNotEmpty
+              ? email
+              : _emailClaim(idToken) ?? '',
+        );
+      }
+      rethrow;
+    }
     if (result.needsMfa) {
       _mfaToken = result.mfaToken;
       throw const CloudMfaRequired();
     }
     _mfaToken = null;
     return _asCloud(result.user)!;
+  }
+
+  @override
+  Future<void> sendSignInCode(String email) => api.sendEmailCode(email);
+
+  /// The `email` claim of a Google ID token, used only to say where the code
+  /// goes when the server's answer leaves it out. Not trusted for anything: the
+  /// server checks the token and the code.
+  static String? _emailClaim(String idToken) {
+    final parts = idToken.split('.');
+    if (parts.length != 3) return null;
+    try {
+      final claims = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+      );
+      final email = claims is Map ? claims['email'] : null;
+      return email is String ? email : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   @override

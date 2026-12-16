@@ -493,4 +493,129 @@ void main() {
     });
     expect(tokens.token, isNull);
   });
+
+  group('security answers', () {
+    test(
+      'Google sign-in sends the nonce and, when linking, the code',
+      () async {
+        final script = Script()
+          ..handlers['POST /v1/auth/google/nonce'] = ((_) =>
+              json({'nonce': 'n-1234567890abcdef', 'expires_in': 600}))
+          ..handlers['POST /v1/auth/google'] = ((_) => json({
+            'access_token': 'a',
+            'refresh_token': 'r',
+            'expires_in': 900,
+          }))
+          ..handlers['GET /v1/me'] = ((_) => json(meJson));
+        final api = build(script, MemoryTokenStore());
+
+        final nonce = await api.googleNonce();
+        expect(nonce, 'n-1234567890abcdef');
+        await api.googleLogin('id-token', nonce: nonce, emailCode: ' 123456 ');
+
+        expect(script.bodies['POST /v1/auth/google'], {
+          'id_token': 'id-token',
+          'nonce': 'n-1234567890abcdef',
+          'email_code': '123456',
+          'client': 'mobile',
+          'device_label': 'Android',
+        });
+      },
+    );
+
+    test('no email_code is sent on a normal Google sign-in', () async {
+      final script = Script()
+        ..handlers['POST /v1/auth/google'] = ((_) => json({
+          'access_token': 'a',
+          'refresh_token': 'r',
+          'expires_in': 900,
+        }))
+        ..handlers['GET /v1/me'] = ((_) => json(meJson));
+      final api = build(script, MemoryTokenStore());
+      await api.googleLogin('id-token', nonce: 'n');
+      final body = script.bodies['POST /v1/auth/google'] as Map;
+      expect(body.containsKey('email_code'), isFalse);
+      expect(body['nonce'], 'n');
+    });
+
+    test('a missing nonce in the answer is an error, not an empty nonce', () {
+      final script = Script()
+        ..handlers['POST /v1/auth/google/nonce'] = ((_) => json({}));
+      final api = build(script, MemoryTokenStore());
+      expect(api.googleNonce(), throwsA(isA<ApiException>()));
+    });
+
+    test('busy, too large and code lockout are recognised', () async {
+      Future<ApiException> refusal(http.Response response) async {
+        final script = Script()
+          ..handlers['POST /v1/auth/email-code'] = ((_) => response);
+        final api = build(script, MemoryTokenStore());
+        try {
+          await api.sendEmailCode('a@b.com');
+        } on ApiException catch (error) {
+          expect(script.count('POST /v1/auth/email-code'), 1); // no retry
+          return error;
+        }
+        fail('expected an ApiException');
+      }
+
+      final busy = await refusal(
+        json({'detail': 'busy'}, 503, {'retry-after': '5'}),
+      );
+      expect(busy.isBusy, isTrue);
+      expect(busy.retryAfter, const Duration(seconds: 5));
+
+      final wrapped = await refusal(
+        json(
+          {
+            'error': {'code': 'busy', 'message': 'Busy.'},
+          },
+          503,
+          {'retry-after': '2'},
+        ),
+      );
+      expect(wrapped.isBusy, isTrue);
+
+      final locked = await refusal(
+        json(
+          {
+            'error': {'code': 'code_locked', 'message': 'Locked.'},
+          },
+          429,
+          {'retry-after': '3600'},
+        ),
+      );
+      expect(locked.isCodeLocked, isTrue);
+      expect(locked.retryAfter, const Duration(hours: 1));
+
+      final large = await refusal(json({'detail': 'body_too_large'}, 413));
+      expect(large.isTooLarge, isTrue);
+      expect(large.code, 'body_too_large');
+    });
+
+    test('link_required carries the email in its details', () async {
+      for (final body in [
+        {'detail': 'link_required', 'email': 'a@shop.in'},
+        {
+          'error': {
+            'code': 'link_required',
+            'message': 'Confirm your email.',
+            'email': 'a@shop.in',
+          },
+        },
+      ]) {
+        final script = Script()
+          ..handlers['POST /v1/auth/google'] = ((_) => json(body, 409));
+        final api = build(script, MemoryTokenStore());
+        await expectLater(
+          api.googleLogin('id-token', nonce: 'n'),
+          throwsA(
+            isA<ApiException>()
+                .having((e) => e.code, 'code', 'link_required')
+                .having((e) => e.details['email'], 'email', 'a@shop.in'),
+          ),
+        );
+      }
+    });
+  });
 }
