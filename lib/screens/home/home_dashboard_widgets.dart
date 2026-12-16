@@ -1,16 +1,117 @@
 part of '../home_screen.dart';
 
-/// Sleek inset segmented control for Home period selection (Today / 7 days / Month).
-class _HomePeriodPicker extends StatelessWidget {
-  final HomeDashboardPeriod selected;
-  final ValueChanged<HomeDashboardPeriod> onSelected;
+/// Home's yellow summary card: the range switch, sales for the period, bill
+/// count, change against the previous period and small sales bars; then a
+/// white panel with money received, the Cash / UPI / Card split and what is
+/// not yet paid. Yellow in both themes, with ink text.
+class _SalesHero extends StatelessWidget {
+  /// The selected range (moves at once when tapped).
+  final HomeDashboardPeriod period;
 
-  const _HomePeriodPicker({required this.selected, required this.onSelected});
+  /// The range [financials] belong to. While a new range loads the card keeps
+  /// showing the last numbers, so it never collapses or flashes.
+  final HomeDashboardPeriod? dataPeriod;
+  final HomeFinancials? financials;
+  final ValueChanged<HomeDashboardPeriod> onPeriod;
+  final VoidCallback onBills;
+  final VoidCallback onUnpaid;
+
+  const _SalesHero({
+    required this.period,
+    required this.dataPeriod,
+    required this.financials,
+    required this.onPeriod,
+    required this.onBills,
+    required this.onUnpaid,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final dark = AppColors.isDark(context);
+    final values = financials;
+    final shownPeriod = dataPeriod ?? period;
+    final title = Text(
+      l10n.homeSales,
+      style: AppText.label.copyWith(fontSize: 13, color: AppColors.onHero),
+    );
+    final range = _HeroRangeSwitch(selected: period, onSelected: onPeriod);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.heroStart,
+        borderRadius: AppRadius.heroRadius,
+      ),
+      padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: AppText.isLarge(context)
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: AppSpacing.sm),
+                      title,
+                      _HeroRangeSwitch(
+                        selected: period,
+                        onSelected: onPeriod,
+                        expand: true,
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: title),
+                      const SizedBox(width: AppSpacing.sm),
+                      range,
+                    ],
+                  ),
+          ),
+          if (values == null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 12, 10, 18),
+              child: LinearProgressIndicator(
+                color: AppColors.onHero,
+                backgroundColor: AppColors.onHero.withValues(alpha: 0.12),
+              ),
+            )
+          else ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: _HeroTop(
+                period: shownPeriod,
+                values: values,
+                onBills: onBills,
+              ),
+            ),
+            const SizedBox(height: 14),
+            _HeroPanel(values: values, onUnpaid: onUnpaid),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Today / 7 days / Month: ink pill on a faint ink track, inside the card.
+/// Each option keeps a 48 dp tall touch area around its 30 dp pill.
+class _HeroRangeSwitch extends StatelessWidget {
+  final HomeDashboardPeriod selected;
+  final ValueChanged<HomeDashboardPeriod> onSelected;
+
+  /// Fill the width with equal options (large text) instead of hugging them.
+  final bool expand;
+
+  const _HeroRangeSwitch({
+    required this.selected,
+    required this.onSelected,
+    this.expand = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 150);
@@ -19,457 +120,743 @@ class _HomePeriodPicker extends StatelessWidget {
       (HomeDashboardPeriod.week, l10n.homeSevenDays),
       (HomeDashboardPeriod.month, l10n.homeMonth),
     ];
-
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: AppColors.fillOf(context),
-        borderRadius: AppRadius.mdRadius,
-      ),
-      child: Row(
-        children: [
-          for (final (period, label) in options)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: selected == period,
-                child: GestureDetector(
-                  onTap: () => onSelected(period),
-                  behavior: HitTestBehavior.opaque,
-                  child: AnimatedContainer(
-                    duration: duration,
-                    constraints: const BoxConstraints(minHeight: 38),
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xs,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected == period
-                          ? AppColors.surfaceOf(context)
-                          : Colors.transparent,
-                      borderRadius: AppRadius.smRadius,
-                      border: selected == period && dark
-                          ? Border.all(color: AppColors.cardBorderDark)
-                          : null,
-                      boxShadow: selected == period && !dark
-                          ? AppShadows.subtle
-                          : null,
-                    ),
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.subheadline.copyWith(
-                        fontWeight: selected == period
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                        color: selected == period
-                            ? AppColors.labelOf(context)
-                            : AppColors.secondaryLabelOf(context),
+    return Stack(
+      children: [
+        Positioned.fill(
+          top: 6,
+          bottom: 6,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.onHero.withValues(alpha: 0.08),
+              borderRadius: AppRadius.mdRadius,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          child: Row(
+            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+            children: [
+              for (final (value, label) in options)
+                _expandIf(
+                  Semantics(
+                    button: true,
+                    selected: selected == value,
+                    child: GestureDetector(
+                      onTap: () => onSelected(value),
+                      behavior: HitTestBehavior.opaque,
+                      child: SizedBox(
+                        height: AppSpacing.minTouch,
+                        child: Center(
+                          child: AnimatedContainer(
+                            duration: duration,
+                            // No alignment: the pill hugs its label instead
+                            // of filling the 48 dp touch area.
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: selected == value
+                                  ? AppColors.onHero
+                                  : Colors.transparent,
+                              borderRadius: AppRadius.smRadius,
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                style: AppText.label.copyWith(
+                                  color: selected == value
+                                      ? AppColors.brandGold
+                                      : AppColors.onHero.withValues(alpha: 0.7),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
-        ],
-      ),
+            ],
+          ),
+        ),
+      ],
     );
   }
+
+  Widget _expandIf(Widget child) => expand ? Expanded(child: child) : child;
 }
 
-/// Text colours on the deep-slate hero card: crisp white + soft slate-white.
-(Color, Color) _heroInk(BuildContext context) =>
-    (Colors.white, Colors.white.withValues(alpha: 0.72));
-
-class _SalesHero extends StatelessWidget {
+class _HeroTop extends StatelessWidget {
   final HomeDashboardPeriod period;
-  final HomeFinancials? financials;
+  final HomeFinancials values;
   final VoidCallback onBills;
 
-  const _SalesHero({
+  const _HeroTop({
     required this.period,
-    required this.financials,
+    required this.values,
     required this.onBills,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final dark = AppColors.isDark(context);
-    final (foreground, muted) = _heroInk(context);
-    final values = financials;
-    return AppCard(
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: AppColors.heroGradientOf(context),
-      ),
-      showBorder: dark,
-      borderColor: const Color(0xFF2D3646),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.booked,
-                  style: AppText.subheadline.copyWith(
-                    color: muted,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              Material(
-                color: Colors.white.withValues(alpha: 0.10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: AppRadius.pillRadius,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
-                ),
-                child: InkWell(
-                  key: const ValueKey('home-bills'),
-                  onTap: onBills,
-                  borderRadius: AppRadius.pillRadius,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.receipt_long_outlined,
-                          size: 14,
-                          color: AppColors.brandGold,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          l10n.homeAllBills,
-                          style: AppText.footnote.copyWith(
-                            color: foreground,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(width: 2),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 15,
-                          color: muted,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          if (values == null)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: LinearProgressIndicator(
-                color: AppColors.brandGold,
-                backgroundColor: foreground.withValues(alpha: 0.15),
-              ),
-            )
-          else ...[
-            Text(
-              rupees(values.booked),
-              style: AppText.display.copyWith(
-                color: foreground,
-                fontFeatures: AppText.tabular,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _comparison(l10n, values),
-              style: AppText.footnote.copyWith(color: muted),
-            ),
-            Divider(
-              height: 24,
-              thickness: 0.75,
-              color: foreground.withValues(alpha: 0.12),
-            ),
-            _HeroAmount(label: l10n.collected, value: values.collected),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: AppSpacing.xl,
-              runSpacing: AppSpacing.sm,
-              children: [
-                _CollectionAmount(label: l10n.cash, value: values.cash),
-                _CollectionAmount(label: l10n.paymentUpi, value: values.upi),
-                _CollectionAmount(label: l10n.cardPayment, value: values.card),
-                if (values.other.abs() > 0.005)
-                  _CollectionAmount(
-                    label: l10n.homeOtherPayments,
-                    value: values.other,
-                  ),
-              ],
-            ),
-            if (values.grossProfit case final profit?) ...[
-              Divider(
-                height: 24,
-                thickness: 0.75,
-                color: foreground.withValues(alpha: 0.12),
-              ),
-              _HeroAmount(label: l10n.homeGrossProfit, value: profit),
-            ],
-          ],
-        ],
-      ),
-    );
-  }
-
-  String _comparison(AppLocalizations l10n, HomeFinancials values) {
-    final delta = values.booked - values.previousBooked;
-    final amount = delta.abs() <= 0.005 ? rupees(0) : signedRupees(delta);
-    return switch (period) {
-      HomeDashboardPeriod.today => l10n.homeChangeFromYesterday(amount),
-      HomeDashboardPeriod.week => l10n.homeChangeFromPreviousWeek(amount),
-      HomeDashboardPeriod.month => l10n.homeChangeFromPreviousMonth(amount),
+    const ink = AppColors.onHero;
+    final previous = values.previousBooked;
+    final percent = previous > 0.005
+        ? ((values.booked - previous) / previous * 100).round()
+        : null;
+    final comparison = switch (period) {
+      HomeDashboardPeriod.today => l10n.homeVsYesterday,
+      HomeDashboardPeriod.week => l10n.homeVsPrevious7Days,
+      HomeDashboardPeriod.month => l10n.homeVsLastMonth,
     };
-  }
-}
+    final bars = _heroBars(period, values, DateTime.now());
 
-class _HeroAmount extends StatelessWidget {
-  final String label;
-  final double value;
-
-  const _HeroAmount({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    final (foreground, muted) = _heroInk(context);
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Text(
-            label,
-            style: AppText.subheadline.copyWith(
-              color: muted,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Text(
-            rupees(value),
-            textAlign: TextAlign.end,
-            style: AppText.headline.copyWith(
-              color: foreground,
+        // Counts up from zero when the range changes (as in the design);
+        // a refresh within the same range moves from the old total.
+        TweenAnimationBuilder<double>(
+          key: ValueKey(('hero-amount', period)),
+          tween: Tween(begin: 0, end: values.booked),
+          duration: _heroMotion(context, 550),
+          curve: Curves.easeOutCubic,
+          builder: (context, amount, _) => Text(
+            rupees(amount.roundToDouble(), decimals: 0),
+            semanticsLabel: rupees(values.booked, decimals: 0),
+            style: AppText.display.copyWith(
+              fontSize: 34,
+              height: 40 / 34,
+              letterSpacing: -0.6,
+              color: ink,
               fontFeatures: AppText.tabular,
             ),
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _CollectionAmount extends StatelessWidget {
-  final String label;
-  final double value;
-
-  const _CollectionAmount({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    final (foreground, muted) = _heroInk(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppText.footnote.copyWith(color: muted)),
-        const SizedBox(height: 2),
-        Text(
-          rupees(value),
-          style: AppText.subheadline.copyWith(
-            color: foreground,
-            fontWeight: FontWeight.w600,
-            fontFeatures: AppText.tabular,
-          ),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.sm,
+          children: [
+            InkWell(
+              key: const ValueKey('home-bills'),
+              onTap: onBills,
+              borderRadius: AppRadius.smRadius,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: AppSpacing.minTouch,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        l10n.homeBillCount(values.billCount),
+                        style: AppText.callout.copyWith(
+                          color: ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: ink,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (percent != null)
+              Semantics(
+                label:
+                    '${percent >= 0 ? l10n.homeChangeUp(percent.abs()) : l10n.homeChangeDown(percent.abs())} $comparison',
+                child: ExcludeSemantics(
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: ink.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              percent >= 0
+                                  ? Icons.arrow_upward_rounded
+                                  : Icons.arrow_downward_rounded,
+                              size: 14,
+                              color: ink,
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              '${percent.abs()}%',
+                              style: AppText.label.copyWith(
+                                color: ink,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: AppText.tabular,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text(
+                        comparison,
+                        style: AppText.footnote.copyWith(
+                          color: AppColors.onHeroMuted,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        _HeroBars(
+          key: ValueKey(('hero-bars', period)),
+          values: bars.values,
+          now: bars.now,
         ),
       ],
     );
   }
 }
 
-class _HomeStatusTiles extends StatelessWidget {
-  final int runningLow;
-  final double outstanding;
-  final VoidCallback onNeedsAttention;
+/// Sales bars for the period: hours of today (8 am to 8 pm, wider when
+/// there were sales outside that), the last 7 days, or the month's days so
+/// far. [now] is the bar for the current hour or day.
+({List<double> values, int now}) _heroBars(
+  HomeDashboardPeriod period,
+  HomeFinancials values,
+  DateTime now,
+) {
+  String key(DateTime d) => d.toIso8601String().substring(0, 10);
+  final today = DateTime(now.year, now.month, now.day);
+  switch (period) {
+    case HomeDashboardPeriod.today:
+      final hours = values.salesByHour;
+      var first = 8;
+      var last = 20;
+      for (var h = 0; h < 24; h++) {
+        if (hours[h] <= 0.005) continue;
+        if (h < first) first = h;
+        if (h > last) last = h;
+      }
+      if (now.hour < first) first = now.hour;
+      if (now.hour > last) last = now.hour;
+      return (values: hours.sublist(first, last + 1), now: now.hour - first);
+    case HomeDashboardPeriod.week:
+      return (
+        values: [
+          for (var i = 6; i >= 0; i--)
+            values.salesByDay[key(
+                  DateTime(today.year, today.month, today.day - i),
+                )] ??
+                0,
+        ],
+        now: 6,
+      );
+    case HomeDashboardPeriod.month:
+      return (
+        values: [
+          for (var d = 1; d <= today.day; d++)
+            values.salesByDay[key(DateTime(today.year, today.month, d))] ?? 0,
+        ],
+        now: today.day - 1,
+      );
+  }
+}
+
+/// Animation length, or none when the phone asks for reduced motion.
+Duration _heroMotion(BuildContext context, int milliseconds) =>
+    MediaQuery.disableAnimationsOf(context)
+    ? Duration.zero
+    : Duration(milliseconds: milliseconds);
+
+/// The design's standard easing, cubic-bezier(.2, 0, 0, 1).
+const _heroEase = Cubic(0.2, 0, 0, 1);
+
+/// Sales bars. Keyed by range: on a new range each bar grows up from the
+/// bottom (0.5 s, 25 ms after the bar before it), as in the design.
+class _HeroBars extends StatelessWidget {
+  final List<double> values;
+  final int now;
+
+  const _HeroBars({super.key, required this.values, required this.now});
+
+  static const _grow = 500;
+  static const _stagger = 25;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = values.fold<double>(0, (a, b) => b > a ? b : a);
+    final total = _grow + _stagger * (values.length - 1);
+    return ExcludeSemantics(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: _heroMotion(context, total),
+        builder: (context, t, _) => SizedBox(
+          height: 44,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (var i = 0; i < values.length; i++) ...[
+                if (i > 0) const SizedBox(width: 4),
+                Expanded(
+                  child: FractionallySizedBox(
+                    heightFactor:
+                        (top <= 0 ? 0.07 : (values[i] / top).clamp(0.07, 1.0)) *
+                        _heroEase.transform(
+                          ((t * total - i * _stagger) / _grow).clamp(0.0, 1.0),
+                        ),
+                    alignment: Alignment.bottomCenter,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: i == now
+                            ? AppColors.onHero
+                            : AppColors.onHero.withValues(alpha: 0.16),
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(3),
+                          bottom: Radius.circular(1),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// White panel inside the yellow card.
+class _HeroPanel extends StatelessWidget {
+  final HomeFinancials values;
   final VoidCallback onUnpaid;
 
-  const _HomeStatusTiles({
-    required this.runningLow,
-    required this.outstanding,
-    required this.onNeedsAttention,
-    required this.onUnpaid,
-  });
+  const _HeroPanel({required this.values, required this.onUnpaid});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return IntrinsicHeight(
-      child: Row(
+    final label = AppText.label.copyWith(
+      fontSize: 13,
+      color: AppColors.secondaryLabelOf(context),
+    );
+    final parts = <(String, double, Color)>[
+      (l10n.cash, values.cash, AppColors.labelOf(context)),
+      (l10n.paymentUpi, values.upi, AppColors.yellow500),
+      (l10n.cardPayment, values.card, AppColors.ink300Of(context)),
+      if (values.other.abs() > 0.005)
+        (l10n.homeOtherPayments, values.other, AppColors.ink500),
+    ];
+    final received = parts.fold<double>(0, (a, p) => a + p.$2);
+    // Only the methods that took money get a piece of the colour bar.
+    final shown = [
+      for (final p in parts)
+        if (p.$2 > 0.005) p,
+    ];
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceOf(context),
+        borderRadius: AppRadius.heroInsetRadius,
+      ),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: _HomeStatusTile(
-              key: const ValueKey('home-outstanding'),
-              label: l10n.homeCustomersOwe,
-              value: rupees(outstanding),
-              icon: Icons.account_balance_wallet_outlined,
-              hasAlert: outstanding > 0.005,
-              isDanger: true,
-              onTap: onUnpaid,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: _HomeStatusTile(
-              key: const ValueKey('home-running-low'),
-              label: l10n.homeRunningLow,
-              value: '$runningLow',
-              icon: Icons.inventory_2_outlined,
-              hasAlert: runningLow > 0,
-              isWarning: true,
-              onTap: onNeedsAttention,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HomeStatusTile extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-  final bool hasAlert;
-  final bool isDanger;
-  final bool isWarning;
-  final VoidCallback onTap;
-
-  const _HomeStatusTile({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.onTap,
-    this.hasAlert = false,
-    this.isDanger = false,
-    this.isWarning = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
             children: [
-              AppIconTile(
-                icon: icon,
-                danger: hasAlert && isDanger,
-                warning: hasAlert && isWarning,
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: AppColors.tertiaryLabelOf(context),
+              Text(l10n.homeMoneyReceived, style: label),
+              Text(
+                rupees(values.collected, decimals: 0),
+                style: AppText.title3.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.successOf(context),
+                  fontFeatures: AppText.tabular,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            value,
-            style: AppText.title2.copyWith(
-              color: AppColors.labelOf(context),
-              fontFeatures: AppText.tabular,
+          const SizedBox(height: 10),
+          ExcludeSemantics(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(5),
+              child: SizedBox(
+                height: 10,
+                child: received <= 0.005
+                    ? ColoredBox(color: AppColors.fillOf(context))
+                    : Row(
+                        // Stretch so each coloured piece gets the 10 dp height.
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (i, part) in shown.indexed) ...[
+                            if (i > 0) const SizedBox(width: 2),
+                            Expanded(
+                              flex: (part.$2 / received * 1000).round().clamp(
+                                1,
+                                1000,
+                              ),
+                              child: ColoredBox(color: part.$3),
+                            ),
+                          ],
+                        ],
+                      ),
+              ),
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: AppText.subheadline.copyWith(
-              color: AppColors.secondaryLabelOf(context),
-            ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: 14,
+            runSpacing: 4,
+            children: [
+              for (final (name, amount, color) in parts)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '$name ${rupees(amount, decimals: 0)}',
+                      style: AppText.footnote.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.secondaryLabelOf(context),
+                        fontFeatures: AppText.tabular,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
           ),
+          if (values.grossProfit case final profit?) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: AppSpacing.sm,
+              children: [
+                Text(l10n.homeGrossProfit, style: label),
+                Text(
+                  rupees(profit, decimals: 0),
+                  style: AppText.headline.copyWith(
+                    color: AppColors.labelOf(context),
+                    fontFeatures: AppText.tabular,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (values.unpaid > 0.005) ...[
+            const SizedBox(height: 10),
+            Divider(height: 1, color: AppColors.separatorOf(context)),
+            InkWell(
+              key: const ValueKey('home-not-yet-paid'),
+              onTap: onUnpaid,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: AppSpacing.minTouch,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          text: '${l10n.homeNotYetPaid}  ',
+                          children: [
+                            TextSpan(
+                              text: rupees(values.unpaid, decimals: 0),
+                              style: TextStyle(
+                                color: AppColors.dangerOf(context),
+                                fontFeatures: AppText.tabular,
+                              ),
+                            ),
+                          ],
+                        ),
+                        style: AppText.label.copyWith(
+                          fontSize: 13,
+                          color: AppColors.labelOf(context),
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: AppColors.tertiaryLabelOf(context),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ] else
+            const SizedBox(height: AppSpacing.sm),
         ],
       ),
     );
   }
 }
 
+/// Latest bills on Home: the five newest (cancelled ones left out), customer
+/// first, then number, time and how it was paid; amount and status on the
+/// right. Tap opens the bill's quick sheet.
+class _LatestBillsSection extends StatelessWidget {
+  final List<Bill> bills;
+  final ValueChanged<Bill> onTap;
+
+  const _LatestBillsSection({required this.bills, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    if (bills.isEmpty) {
+      return _EmptyState(
+        icon: Icons.receipt_long_outlined,
+        message: context.l10n.homeNoBillsYet,
+      );
+    }
+    return CompactListCard(
+      rows: [
+        for (final bill in bills)
+          CompactListRow(
+            key: ValueKey('home-latest-bill-${bill.uuid}'),
+            onTap: () => onTap(bill),
+            leading: _BillAvatar(bill: bill),
+            title: _isWalkInName(bill.customerName)
+                ? context.l10n.homeWalkInCustomer
+                : bill.customerName.trim(),
+            subtitle: _billMeta(context, bill),
+            trailing: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  rupees(bill.totalAmount, decimals: 0),
+                  style: AppText.headline.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.labelOf(context),
+                    fontFeatures: AppText.tabular,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                _billStatusPill(context, bill),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+bool _isWalkInName(String name) => switch (name.trim().toLowerCase()) {
+  '' || 'walk-in' || 'walk-in customer' => true,
+  _ => false,
+};
+
+/// "#0249 · 10:42 AM · UPI" (time for today, date for older bills; the
+/// method only once money came in).
+String _billMeta(BuildContext context, Bill bill) {
+  final now = DateTime.now();
+  final at = bill.createdAt;
+  final when = at.year == now.year && at.month == now.month && at.day == now.day
+      ? MaterialLocalizations.of(
+          context,
+        ).formatTimeOfDay(TimeOfDay.fromDateTime(at))
+      : DateFormat(
+          'd MMM',
+          Localizations.localeOf(context).toString(),
+        ).format(at);
+  final l10n = context.l10n;
+  final method = bill.paidAmount.abs() > 0.005
+      ? switch (bill.paymentMethod) {
+          'cash' => l10n.cash,
+          'upi' => l10n.paymentUpi,
+          'card' => l10n.cardPayment,
+          _ => null,
+        }
+      : null;
+  // Short number like the design's "#0249": the last part of INV/2627/0249.
+  final number = '#${_cleanBillNumber(bill).split('/').last}';
+  return [number, when, ?method].join(' · ');
+}
+
+Widget _billStatusPill(BuildContext context, Bill bill) {
+  final l10n = context.l10n;
+  if (bill.isCreditNote) {
+    return StatusPill(label: l10n.creditNote, variant: PillVariant.warning);
+  }
+  return switch (bill.paymentStatus) {
+    Bill.statusPaid => StatusPill(label: l10n.paid, variant: PillVariant.paid),
+    Bill.statusPartial => StatusPill(
+      label: l10n.partial,
+      variant: PillVariant.warning,
+    ),
+    _ => StatusPill(label: l10n.unpaid, variant: PillVariant.unpaid),
+  };
+}
+
+/// Round 40 dp avatar: the customer's initials on a warm tint, or a bag on
+/// the soft fill for walk-in bills.
+class _BillAvatar extends StatelessWidget {
+  final Bill bill;
+
+  const _BillAvatar({required this.bill});
+
+  @override
+  Widget build(BuildContext context) {
+    final name = bill.customerName.trim();
+    final walkIn = _isWalkInName(name);
+    final initials = name
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w.characters.first.toUpperCase())
+        .join();
+    return ExcludeSemantics(
+      child: Container(
+        width: 40,
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: walkIn
+              ? AppColors.fillOf(context)
+              : AppColors.avatarTintOf(context, name),
+        ),
+        child: walkIn
+            ? Icon(
+                Icons.shopping_bag_outlined,
+                size: 20,
+                color: AppColors.iconGlyphOf(context),
+              )
+            : Text(
+                initials,
+                textScaler: TextScaler.noScaling,
+                style: AppText.callout.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.isDark(context)
+                      ? AppColors.labelOf(context)
+                      : AppColors.ink900,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+/// A row of quick actions that scrolls sideways (design: 80 dp wide items,
+/// a 56 dp white tile with a hairline border, a two-line label under it).
+/// The row runs to the screen edges so a cut-off item hints at scrolling.
 class _QuickActionsSection extends StatelessWidget {
+  final VoidCallback onRecordPayment;
   final VoidCallback? onAddProduct;
-  final VoidCallback onQrSheet;
-  final VoidCallback onReports;
   final VoidCallback onExpenses;
+  final VoidCallback onDayBook;
+  final VoidCallback onReports;
+  final VoidCallback onQrSheet;
 
   const _QuickActionsSection({
+    required this.onRecordPayment,
     required this.onAddProduct,
-    required this.onQrSheet,
-    required this.onReports,
     required this.onExpenses,
+    required this.onDayBook,
+    required this.onReports,
+    required this.onQrSheet,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final actions = [
+      (
+        'btn_quick_record_payment',
+        Icons.account_balance_wallet_outlined,
+        l10n.homeQaRecordPayment,
+        onRecordPayment,
+      ),
       if (onAddProduct case final add?)
-        (TestKeys.homeAddProductBtn, Icons.add_rounded, l10n.addProduct, add),
+        (
+          TestKeys.homeAddProductBtn,
+          Icons.add_rounded,
+          l10n.homeQaAddItem,
+          add,
+        ),
       (
         'btn_quick_expenses',
-        Icons.payments_outlined,
-        l10n.expenses,
+        Icons.currency_rupee_rounded,
+        l10n.homeQaAddExpense,
         onExpenses,
       ),
+      (
+        'btn_quick_day_book',
+        Icons.menu_book_outlined,
+        l10n.homeQaDayBook,
+        onDayBook,
+      ),
       ('btn_quick_reports', Icons.bar_chart_rounded, l10n.reports, onReports),
-      ('btn_quick_labels', Icons.qr_code_2_rounded, l10n.labels, onQrSheet),
+      (
+        'btn_quick_labels',
+        Icons.sell_outlined,
+        l10n.homeQaBarcodeLabels,
+        onQrSheet,
+      ),
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(title: l10n.quickActions),
-        const SizedBox(height: AppSpacing.sm),
-        AppCard(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xs,
-            vertical: AppSpacing.md,
-          ),
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    // Tile, gaps and up to two label lines at the phone's text size.
+    final labelLine = MediaQuery.textScalerOf(context).scale(12.5) * 1.25;
+    final height = AppSpacing.xs * 2 + 56 + AppSpacing.sm + labelLine * 2 + 2;
+    return SizedBox(
+      height: height,
+      child: OverflowBox(
+        minWidth: screenWidth,
+        maxWidth: screenWidth,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final (id, icon, label, onTap) in actions)
-                Expanded(
-                  child: _QuickActionTile(
-                    id: id,
-                    icon: icon,
-                    label: label,
-                    onTap: onTap,
-                  ),
+              for (final (i, (id, icon, label, onTap)) in actions.indexed) ...[
+                if (i > 0) const SizedBox(width: AppSpacing.sm),
+                _QuickActionTile(
+                  id: id,
+                  icon: icon,
+                  label: label,
+                  onTap: onTap,
                 ),
+              ],
             ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
 
-class _QuickActionTile extends StatelessWidget {
+class _QuickActionTile extends StatefulWidget {
   final String id;
   final IconData icon;
   final String label;
@@ -483,47 +870,78 @@ class _QuickActionTile extends StatelessWidget {
   });
 
   @override
+  State<_QuickActionTile> createState() => _QuickActionTileState();
+}
+
+class _QuickActionTileState extends State<_QuickActionTile> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed != value) setState(() => _pressed = value);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 150);
     return TestKeys.tag(
-      id,
-      InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.smRadius,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.xs,
-            horizontal: AppSpacing.xs,
-          ),
-          child: Column(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.iconSurfaceOf(context),
-                  borderRadius: AppRadius.mdRadius,
-                ),
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color: AppColors.iconGlyphOf(context),
-                ),
+      widget.id,
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        onTapDown: (_) => _setPressed(true),
+        onTapUp: (_) => _setPressed(false),
+        onTapCancel: () => _setPressed(false),
+        child: ExcludeSemantics(
+          child: SizedBox(
+            width: 80,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: Column(
+                children: [
+                  AnimatedScale(
+                    scale: _pressed ? 0.92 : 1,
+                    duration: duration,
+                    curve: _heroEase,
+                    child: AnimatedContainer(
+                      duration: duration,
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: _pressed
+                            ? AppColors.accentSoftOf(context)
+                            : AppColors.surfaceOf(context),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: AppColors.separatorOf(context),
+                        ),
+                      ),
+                      child: Icon(
+                        widget.icon,
+                        size: 24,
+                        color: AppColors.labelOf(context),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    widget.label,
+                    style: AppText.label.copyWith(
+                      height: 1.25,
+                      color: AppColors.labelOf(context),
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                style: AppText.footnote.copyWith(
-                  color: AppColors.labelOf(context),
-                  fontWeight: FontWeight.w500,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+            ),
           ),
         ),
       ),
+      label: widget.label,
       button: true,
     );
   }

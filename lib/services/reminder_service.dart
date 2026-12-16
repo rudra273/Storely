@@ -238,7 +238,7 @@ class LocalNotificationScheduler implements ReminderScheduler {
           channelDescription: channelDescription,
           importance: Importance.defaultImportance,
           priority: Priority.defaultPriority,
-          color: const Color(0xFFF5A623),
+          color: const Color(0xFFFFC21A),
         ),
       ),
       androidScheduleMode: exact

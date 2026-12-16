@@ -7,7 +7,6 @@ import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/models/home_dashboard_period.dart';
-import 'package:storely/models/product.dart';
 import 'package:storely/screens/home_screen.dart';
 import 'package:storely/services/home_section_prefs.dart';
 import 'package:storely/theme/app_theme.dart';
@@ -111,16 +110,21 @@ void main() {
             previous: dates.previous,
             includeProfit: includeProfit,
           );
-      expect(await read(), (
-        booked: 300.0,
-        previousBooked: 200.0,
-        collected: 170.0,
-        cash: 40.0,
-        upi: 50.0,
-        card: 60.0,
-        other: 20.0,
-        grossProfit: 200.0,
-      ));
+      final first = await read();
+      expect(first.booked, 300.0);
+      expect(first.previousBooked, 200.0);
+      expect(first.collected, 170.0);
+      expect(first.cash, 40.0);
+      expect(first.upi, 50.0);
+      expect(first.card, 60.0);
+      expect(first.other, 20.0);
+      expect(first.grossProfit, 200.0);
+      // Only the recent invoice counts; it still owes 300 - 150.
+      expect(first.billCount, 1);
+      expect(first.unpaid, 150.0);
+      expect(first.salesByHour[0], 300.0);
+      expect(first.salesByHour.skip(1).every((v) => v == 0), isTrue);
+      expect(first.salesByDay, {'2026-11-13': 300.0});
       expect((await read(includeProfit: false)).grossProfit, isNull);
       await invoice('Unknown cost', date, total: 90, cost: 0);
       final revised = await read();
@@ -140,12 +144,6 @@ void main() {
           DateTime(today.year, today.month, today.day - 9),
           total: 120,
         );
-        await db.insertProduct(
-          Product(name: 'Low item', quantity: 1, sellingPrice: 20),
-        );
-        await db.insertProduct(
-          Product(name: 'Stocked item', quantity: 20, sellingPrice: 30),
-        );
       });
       tester.view.physicalSize = const Size(900, 1550);
       tester.view.devicePixelRatio = 1;
@@ -159,33 +157,72 @@ void main() {
           home: HomeScreen(onNavigate: (_) {}, onAddProduct: () {}),
         ),
       );
-      await waitForWidget(tester, find.text('+₹300.00 vs yesterday'));
-      expect(find.text('₹420.00'), findsOneWidget);
+      await waitForWidget(tester, find.text('₹300'));
+      expect(find.text('1 bill'), findsOneWidget);
+      expect(find.text('Not yet paid  ₹300'), findsOneWidget);
       expect(find.text('Gross profit'), findsOneWidget);
+      // Latest bills: newest first, customer first, no old summary tiles.
+      expect(find.text('Latest bills'), findsOneWidget);
+      expect(find.text('Asha'), findsOneWidget);
+      expect(find.text('Old customer'), findsOneWidget);
+      expect(find.text('Customers owe you'), findsNothing);
+      expect(find.text('Needs Attention'), findsNothing);
+
+      // Header sheets: ⋮ opens "Home"; the shop name opens "Your businesses".
+      await tester.tap(find.byKey(const ValueKey('home-more-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Backup & sync'), findsOneWidget);
+      expect(find.text('Language'), findsOneWidget);
+      await tester.tapAt(const Offset(450, 40));
+      await tester.pumpAndSettle();
+      expect(find.text('Backup & sync'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('home-shop-button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Your businesses'), findsOneWidget);
+      expect(find.text('Add a business'), findsOneWidget);
+      await tester.tapAt(const Offset(450, 40));
+      await tester.pumpAndSettle();
+      expect(find.text('Your businesses'), findsNothing);
+
+      // Storely AI banner: hides on ×, Undo brings it back; Assist is a
+      // preview that only says it is coming soon.
+      expect(find.text('Bill by voice'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('home-assist-bar')));
+      await tester.pump();
+      expect(find.text('Billing by voice is coming soon.'), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('home-ai-banner-dismiss')),
+      );
+      await tester.tap(find.byKey(const ValueKey('home-ai-banner-dismiss')));
+      await tester.pump();
+      expect(find.text('Bill by voice'), findsNothing);
+      expect(prefs.aiBannerHidden, isTrue);
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.tap(find.text('Undo'));
+      await tester.pump();
+      expect(prefs.aiBannerHidden, isFalse);
+      expect(find.text('Bill by voice'), findsOneWidget);
+      ScaffoldMessenger.of(
+        tester.element(find.byType(HomeScreen)),
+      ).removeCurrentSnackBar();
+      await tester.pump();
 
       await tester.tap(find.text('7 days'));
-      await waitForWidget(tester, find.text('+₹180.00 vs previous 7 days'));
+      await waitForWidget(tester, find.text('150%'));
+      expect(find.text('vs previous 7 days'), findsOneWidget);
       final storage = await tester.runAsync(SharedPreferences.getInstance);
       expect(storage?.getString('home_dashboard_period'), 'week');
       await tester.runAsync(prefs.load);
       expect(prefs.period, HomeDashboardPeriod.week);
-      expect(find.text('₹420.00'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('home-outstanding')));
+      await tester.tap(find.byKey(const ValueKey('home-not-yet-paid')));
       await waitForWidget(
         tester,
         find.widgetWithText(InputChip, 'Unpaid Bills'),
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('Old customer'), findsOneWidget);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const ValueKey('home-running-low')));
-      await waitForWidget(tester, find.text('Low item'));
-      await tester.pumpAndSettle();
-      expect(find.text('Needs Attention'), findsOneWidget);
-      expect(find.text('Stocked item'), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 

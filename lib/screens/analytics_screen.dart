@@ -7,8 +7,8 @@ import 'kpi_widgets.dart';
 import 'reports_screens.dart';
 
 const _donutColors = [
-  Color(0xFF1B2838),
-  Color(0xFFF5A623),
+  AppColors.ink900,
+  AppColors.yellow500,
   Color(0xFF0D9488),
   Color(0xFF6366F1),
   Color(0xFFEC4899),

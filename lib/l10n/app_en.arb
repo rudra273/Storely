@@ -6,6 +6,11 @@
   "navParties": "Parties",
   "navStore": "Store",
   "navScan": "Scan",
+  "navStartABill": "Start a bill",
+  "navSpeakABill": "Speak a bill",
+  "navComingSoon": "Coming soon",
+  "navNewBillHint": "New Bill, long press for more options",
+  "navDraftWaiting": "A draft bill is waiting",
   "quickActions": "Quick Actions",
   "scanAndBill": "Scan & Bill",
   "addProduct": "Add Item",
@@ -707,6 +712,78 @@
       }
     }
   },
+  "homeSales": "Sales",
+  "homeBillCount": "{count, plural, =1{1 bill} other{{count} bills}}",
+  "@homeBillCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeVsYesterday": "vs yesterday",
+  "homeVsPrevious7Days": "vs previous 7 days",
+  "homeVsLastMonth": "vs same days last month",
+  "homeChangeUp": "Up {percent} percent",
+  "@homeChangeUp": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeChangeDown": "Down {percent} percent",
+  "@homeChangeDown": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeMoneyReceived": "Money received",
+  "homeNotYetPaid": "Not yet paid",
+  "homeSwitchShopHint": "Switch shop or see all your businesses",
+  "homeMoreOptions": "More options",
+  "homeBackupSync": "Backup & sync",
+  "homeShopSettings": "Shop settings",
+  "homeQaRecordPayment": "Record payment",
+  "homeQaAddItem": "Add item",
+  "homeQaAddExpense": "Add expense",
+  "homeQaDayBook": "Day book",
+  "homeQaBarcodeLabels": "Barcode labels",
+  "homeLatestBills": "Latest bills",
+  "homeNoBillsYet": "No bills yet. Your newest bills show here.",
+  "homeWalkInCustomer": "Walk-in customer",
+  "homeAssistSayABill": "Say a bill",
+  "homeAssistAsk": "Ask",
+  "homeAssistExample1": "“Do kilo chini, ek Amul butter”",
+  "homeAssistExample2": "“3 Maggi and 2 Parle-G for Ramesh”",
+  "homeAssistExample3": "“How much did I sell this week?”",
+  "homeAssistLabel": "Storely Assist. Speak or type a bill. Preview",
+  "homeAssistComingSoon": "Billing by voice is coming soon.",
+  "homeStorelyAi": "Storely AI",
+  "homeBillByVoice": "Bill by voice",
+  "homePreview": "Preview",
+  "homeAiBannerLabel": "Storely AI: Bill by voice. Preview",
+  "homeHideBanner": "Hide",
+  "homeAiBannerHidden": "Banner hidden.",
+  "homeYourBusinesses": "Your businesses",
+  "homeAddBusiness": "Add a business",
+  "homeAddBusinessHint": "Run another shop from the same phone",
+  "homeMenuTitle": "Home",
+  "homeShopSettingsHint": "Name, address, GST",
+  "homeSyncOff": "Sign in to back up",
+  "homeSyncing": "Syncing…",
+  "homeSyncProblem": "Sync problem. Tap to see",
+  "homeSyncWaiting": "{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}",
+  "@homeSyncWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSyncAllSynced": "All synced",
   "homeCustomersOwe": "Customers owe you",
   "homeRunningLow": "Running low",
   "homeLowStockFilter": "Low Stock",

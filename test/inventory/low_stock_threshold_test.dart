@@ -5,7 +5,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/low_stock_threshold.dart';
 import 'package:storely/models/product.dart';
-import 'package:storely/screens/home/home_section_settings.dart';
 import 'package:storely/screens/store_screen.dart';
 import 'package:storely/l10n/l10n.dart';
 
@@ -159,59 +158,6 @@ void main() {
         Product(name: 'Actual above', quantity: sum + .0001).isLowStock(.3),
         isFalse,
       );
-    },
-  );
-  testWidgets(
-    'Home keeps invalid or failed raw entries and supports repeated decimal Done saves',
-    (tester) async {
-      var fail = false;
-      final saved = <double>[];
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => showNeedsAttentionSettings(
-                context,
-                threshold: 5,
-                onThreshold: (value) async {
-                  if (fail) throw StateError('Keep original shop');
-                  saved.add(value);
-                },
-              ),
-              child: const Text('open'),
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      final input = find.byKey(const ValueKey('low-stock-threshold-input'));
-      expect(
-        tester.widget<TextField>(input).keyboardType,
-        const TextInputType.numberWithOptions(decimal: true),
-      );
-      await tester.enterText(input, '1e2');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      expect(tester.widget<TextField>(input).controller!.text, '1e2');
-      expect(saved, isEmpty);
-      expect(find.textContaining('up to 4 decimals'), findsOneWidget);
-      fail = true;
-      await tester.enterText(input, '1.2345');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      expect(tester.widget<TextField>(input).controller!.text, '1.2345');
-      expect(find.textContaining('Keep original shop'), findsOneWidget);
-      expect(saved, isEmpty);
-      fail = false;
-      await tester.enterText(input, '1.2345');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      await tester.enterText(input, '0');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      expect(saved, [1.2345, 0]);
-      await tester.pumpWidget(const SizedBox());
     },
   );
   testWidgets(

@@ -134,6 +134,36 @@ abstract class AppLocalizations {
   /// **'Scan'**
   String get navScan;
 
+  /// No description provided for @navStartABill.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a bill'**
+  String get navStartABill;
+
+  /// No description provided for @navSpeakABill.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak a bill'**
+  String get navSpeakABill;
+
+  /// No description provided for @navComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get navComingSoon;
+
+  /// No description provided for @navNewBillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New Bill, long press for more options'**
+  String get navNewBillHint;
+
+  /// No description provided for @navDraftWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'A draft bill is waiting'**
+  String get navDraftWaiting;
+
   /// No description provided for @quickActions.
   ///
   /// In en, this message translates to:
@@ -3055,6 +3085,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} vs same days last month'**
   String homeChangeFromPreviousMonth(String amount);
+
+  /// No description provided for @homeSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get homeSales;
+
+  /// No description provided for @homeBillCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bill} other{{count} bills}}'**
+  String homeBillCount(int count);
+
+  /// No description provided for @homeVsYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'vs yesterday'**
+  String get homeVsYesterday;
+
+  /// No description provided for @homeVsPrevious7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'vs previous 7 days'**
+  String get homeVsPrevious7Days;
+
+  /// No description provided for @homeVsLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'vs same days last month'**
+  String get homeVsLastMonth;
+
+  /// No description provided for @homeChangeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up {percent} percent'**
+  String homeChangeUp(int percent);
+
+  /// No description provided for @homeChangeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Down {percent} percent'**
+  String homeChangeDown(int percent);
+
+  /// No description provided for @homeMoneyReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received'**
+  String get homeMoneyReceived;
+
+  /// No description provided for @homeNotYetPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet paid'**
+  String get homeNotYetPaid;
+
+  /// No description provided for @homeSwitchShopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch shop or see all your businesses'**
+  String get homeSwitchShopHint;
+
+  /// No description provided for @homeMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get homeMoreOptions;
+
+  /// No description provided for @homeBackupSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & sync'**
+  String get homeBackupSync;
+
+  /// No description provided for @homeShopSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop settings'**
+  String get homeShopSettings;
+
+  /// No description provided for @homeQaRecordPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get homeQaRecordPayment;
+
+  /// No description provided for @homeQaAddItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get homeQaAddItem;
+
+  /// No description provided for @homeQaAddExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get homeQaAddExpense;
+
+  /// No description provided for @homeQaDayBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Day book'**
+  String get homeQaDayBook;
+
+  /// No description provided for @homeQaBarcodeLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode labels'**
+  String get homeQaBarcodeLabels;
+
+  /// No description provided for @homeLatestBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest bills'**
+  String get homeLatestBills;
+
+  /// No description provided for @homeNoBillsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No bills yet. Your newest bills show here.'**
+  String get homeNoBillsYet;
+
+  /// No description provided for @homeWalkInCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in customer'**
+  String get homeWalkInCustomer;
+
+  /// No description provided for @homeAssistSayABill.
+  ///
+  /// In en, this message translates to:
+  /// **'Say a bill'**
+  String get homeAssistSayABill;
+
+  /// No description provided for @homeAssistAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get homeAssistAsk;
+
+  /// No description provided for @homeAssistExample1.
+  ///
+  /// In en, this message translates to:
+  /// **'“Do kilo chini, ek Amul butter”'**
+  String get homeAssistExample1;
+
+  /// No description provided for @homeAssistExample2.
+  ///
+  /// In en, this message translates to:
+  /// **'“3 Maggi and 2 Parle-G for Ramesh”'**
+  String get homeAssistExample2;
+
+  /// No description provided for @homeAssistExample3.
+  ///
+  /// In en, this message translates to:
+  /// **'“How much did I sell this week?”'**
+  String get homeAssistExample3;
+
+  /// No description provided for @homeAssistLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely Assist. Speak or type a bill. Preview'**
+  String get homeAssistLabel;
+
+  /// No description provided for @homeAssistComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing by voice is coming soon.'**
+  String get homeAssistComingSoon;
+
+  /// No description provided for @homeStorelyAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely AI'**
+  String get homeStorelyAi;
+
+  /// No description provided for @homeBillByVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill by voice'**
+  String get homeBillByVoice;
+
+  /// No description provided for @homePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get homePreview;
+
+  /// No description provided for @homeAiBannerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely AI: Bill by voice. Preview'**
+  String get homeAiBannerLabel;
+
+  /// No description provided for @homeHideBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get homeHideBanner;
+
+  /// No description provided for @homeAiBannerHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Banner hidden.'**
+  String get homeAiBannerHidden;
+
+  /// No description provided for @homeYourBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Your businesses'**
+  String get homeYourBusinesses;
+
+  /// No description provided for @homeAddBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a business'**
+  String get homeAddBusiness;
+
+  /// No description provided for @homeAddBusinessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Run another shop from the same phone'**
+  String get homeAddBusinessHint;
+
+  /// No description provided for @homeMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeMenuTitle;
+
+  /// No description provided for @homeShopSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, address, GST'**
+  String get homeShopSettingsHint;
+
+  /// No description provided for @homeSyncOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to back up'**
+  String get homeSyncOff;
+
+  /// No description provided for @homeSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get homeSyncing;
+
+  /// No description provided for @homeSyncProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync problem. Tap to see'**
+  String get homeSyncProblem;
+
+  /// No description provided for @homeSyncWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}'**
+  String homeSyncWaiting(int count);
+
+  /// No description provided for @homeSyncAllSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'All synced'**
+  String get homeSyncAllSynced;
 
   /// No description provided for @homeCustomersOwe.
   ///

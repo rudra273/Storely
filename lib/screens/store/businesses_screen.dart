@@ -452,13 +452,15 @@ Future<void> openBusinesses(BuildContext context, {bool add = false}) =>
 class MyBusinessSection extends StatelessWidget {
   final String name;
   final VoidCallback onOpen;
-  final VoidCallback onAdd;
+
+  /// Shows "Add a business" when set (Store); Store profile leaves it out.
+  final VoidCallback? onAdd;
 
   const MyBusinessSection({
     super.key,
     required this.name,
     required this.onOpen,
-    required this.onAdd,
+    this.onAdd,
   });
 
   @override
@@ -480,17 +482,18 @@ class MyBusinessSection extends StatelessWidget {
           ),
           onTap: onOpen,
         ),
-        CompactListRow(
-          key: const ValueKey('my-business-add'),
-          leading: const AppIconTile(icon: Icons.add_business_outlined),
-          title: l10n.bizAdd,
-          trailing: Icon(
-            Icons.add_rounded,
-            color: AppColors.tintOf(context),
-            size: 22,
+        if (onAdd case final add?)
+          CompactListRow(
+            key: const ValueKey('my-business-add'),
+            leading: const AppIconTile(icon: Icons.add_business_outlined),
+            title: l10n.bizAdd,
+            trailing: Icon(
+              Icons.add_rounded,
+              color: AppColors.tintOf(context),
+              size: 22,
+            ),
+            onTap: add,
           ),
-          onTap: onAdd,
-        ),
       ],
     );
   }

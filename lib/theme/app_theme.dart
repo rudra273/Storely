@@ -238,8 +238,8 @@ class StorelyTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: accent,
-          foregroundColor: onAccent,
+          backgroundColor: AppColors.brandGold,
+          foregroundColor: AppColors.onBrandGold,
           disabledBackgroundColor: fill,
           disabledForegroundColor: inkMuted,
           minimumSize: const Size(64, AppSpacing.minTouch),
@@ -253,8 +253,8 @@ class StorelyTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: accent,
-          foregroundColor: onAccent,
+          backgroundColor: AppColors.brandGold,
+          foregroundColor: AppColors.onBrandGold,
           elevation: 0,
           minimumSize: const Size(64, AppSpacing.minTouch),
           shape: RoundedRectangleBorder(borderRadius: AppRadius.mdRadius),
@@ -288,8 +288,8 @@ class StorelyTheme {
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: accent,
-        foregroundColor: onAccent,
+        backgroundColor: AppColors.brandGold,
+        foregroundColor: AppColors.onBrandGold,
         elevation: 2,
       ),
       dividerTheme: DividerThemeData(
@@ -362,7 +362,7 @@ class StorelyTheme {
         unselectedLabelStyle: AppText.subheadline,
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: selected(onAccent),
+        thumbColor: selected(isDark ? onAccent : AppColors.brandGold),
         trackColor: selected(accent),
         trackOutlineColor: selected(accent),
       ),
@@ -386,7 +386,7 @@ class StorelyTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: isDark
             ? AppColors.surfaceElevatedDark
-            : AppColors.accent,
+            : AppColors.ink900,
         contentTextStyle: AppText.subheadline.copyWith(color: Colors.white),
         actionTextColor: AppColors.brandGold,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.mdRadius),

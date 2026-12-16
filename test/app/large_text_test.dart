@@ -19,6 +19,7 @@ import 'package:storely/services/cloud/premium_request_service.dart';
 import 'package:storely/services/cloud_service.dart';
 import 'package:storely/services/home_section_prefs.dart';
 import 'package:storely/theme/app_theme.dart';
+import 'package:storely/widgets/storely_nav_bar.dart';
 
 import '../support/test_database.dart';
 import '../support/widget_io.dart';
@@ -66,6 +67,23 @@ void main() {
     'Items': () => const ProductsScreen(),
     'Parties': () => const PartiesScreen(),
     'Store': () => const StoreScreen(),
+    'Bottom bar (Home, draft)': () => Scaffold(
+      bottomNavigationBar: StorelyNavBar(
+        currentIndex: 0,
+        onTabTap: (_) {},
+        onNewBill: () {},
+        onStartBill: (_) {},
+        hasDraft: true,
+      ),
+    ),
+    'Bottom bar (More)': () => Scaffold(
+      bottomNavigationBar: StorelyNavBar(
+        currentIndex: 3,
+        onTabTap: (_) {},
+        onNewBill: () {},
+        onStartBill: (_) {},
+      ),
+    ),
     'My business and Premium': () => Scaffold(
       body: ListView(
         children: [
@@ -209,6 +227,46 @@ void main() {
         },
       );
     }
+  }
+
+  for (final locale in const [Locale('en'), Locale('hi')]) {
+    testWidgets('Start a bill sheet fits at 200 % text ($locale)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 1080 / 390;
+      addTearDown(tester.view.reset);
+      BillStartOption? picked;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: StorelyTheme.light(),
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Scaffold(
+            bottomNavigationBar: StorelyNavBar(
+              currentIndex: 1,
+              onTabTap: (_) {},
+              onNewBill: () {},
+              onStartBill: (option) => picked = option,
+            ),
+          ),
+        ),
+      );
+      await tester.longPress(find.bySemanticsIdentifier('nav_scan'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('start-bill-voice')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('start-bill-scan')));
+      await tester.pumpAndSettle();
+      expect(picked, BillStartOption.scanBarcode);
+    });
   }
 }
 

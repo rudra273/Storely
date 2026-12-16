@@ -9,9 +9,15 @@ class AppRadius {
   static const double xl = 20;
   static const double pill = 999;
 
+  /// Home's yellow summary card and the white panel inside it.
+  static const double hero = 24;
+  static const double heroInset = 18;
+
   static final smRadius = BorderRadius.circular(sm);
   static final mdRadius = BorderRadius.circular(md);
   static final lgRadius = BorderRadius.circular(lg);
   static final xlRadius = BorderRadius.circular(xl);
   static final pillRadius = BorderRadius.circular(pill);
+  static final heroRadius = BorderRadius.circular(hero);
+  static final heroInsetRadius = BorderRadius.circular(heroInset);
 }
