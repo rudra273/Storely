@@ -3,6 +3,7 @@ part of 'database_helper.dart';
 const _nativeSaleScopeKey = 'native_sale_scope';
 const nativeSalePostingEnabled = bool.fromEnvironment(
   'STORELY_NATIVE_SALE_POSTING',
+  defaultValue: true,
 );
 
 const _nativeSaleTables = {
@@ -25,13 +26,28 @@ Future<Map<String, dynamic>?> _selectNativeSale(
   final scope = await txn.query(
     'cloud_sync_state',
     columns: ['value'],
-    where: 'key = ? AND value = ?',
+    where: 'key = ? AND value IN (?, ?)',
     whereArgs: [
       _nativeSaleScopeKey,
       jsonEncode([shopId, owner, deviceId, 1]),
+      jsonEncode([shopId, owner, deviceId, 'cashier']),
     ],
   );
-  return scope.isEmpty ? null : nativeSaleRequest(snapshot);
+  if (scope.isEmpty) return null;
+  final request = nativeSaleRequest(snapshot);
+  if (request != null &&
+      scope.single['value'] ==
+          jsonEncode([shopId, owner, deviceId, 'cashier'])) {
+    for (final line in request['lines'] as List) {
+      final proof = line['snapshot'] as Map;
+      line['snapshot'] = {
+        'visibility': 'cashier',
+        for (final k in ['hsn_code_snapshot', 'hsn_type_snapshot', 'unit_name'])
+          k: proof[k],
+      };
+    }
+  }
+  return request;
 }
 
 /// A durable upload reservation for an accepted checkout.
@@ -166,6 +182,7 @@ extension DatabaseNativeSales on DatabaseHelper {
   Future<void> updateNativeSaleScope(
     CheckoutScope scope, {
     required bool supported,
+    bool cashier = false,
     required bool Function() isCurrent,
   }) async {
     final db = await database;
@@ -173,12 +190,17 @@ extension DatabaseNativeSales on DatabaseHelper {
       await _assertCheckoutScope(txn, scope);
       if (!isCurrent()) throw StateError('Account changed during sale sync.');
       final identity = [scope.shopId, scope.owner, scope.deviceId];
-      final value = jsonEncode([...identity, 1]);
+      final value = jsonEncode([...identity, cashier ? 'cashier' : 1]);
       if (!supported) {
         await txn.delete(
           'cloud_sync_state',
-          where: 'key = ? AND value IN (?, ?)',
-          whereArgs: [_nativeSaleScopeKey, jsonEncode(identity), value],
+          where: 'key = ? AND value IN (?, ?, ?)',
+          whereArgs: [
+            _nativeSaleScopeKey,
+            jsonEncode(identity),
+            jsonEncode([...identity, 1]),
+            jsonEncode([...identity, 'cashier']),
+          ],
         );
         return;
       }

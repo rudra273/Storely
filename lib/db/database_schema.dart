@@ -112,6 +112,10 @@ mixin DatabaseSchema {
         'sync_dirty': 'INTEGER NOT NULL DEFAULT 1',
       });
       final info = await executor.rawQuery('PRAGMA table_info($table)');
+      final scope = table == 'shops' ? 'uuid' : 'shop_id';
+      await executor.execute(
+        "CREATE INDEX IF NOT EXISTS idx_${table}_pending ON $table ($scope, coalesce(updated_at,'')) WHERE sync_dirty = 1",
+      );
       final excluded = {'id', 'sync_dirty', ...?_localOnlyColumns[table]};
       final tracked = info
           .map((row) => row['name'].toString())

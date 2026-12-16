@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show WebSocket, CompressionOptions;
 
 import 'package:http/http.dart' as http;
 
+import 'http_client_factory.dart';
 import 'token_store.dart';
 
 /// The server refused a request. [message] is safe to show to the user.
@@ -315,6 +317,41 @@ class ApiClient {
     }
   }
 
+  /// Credentials travel in the TLS upgrade headers, never in a URL.
+  Future<WebSocket> openChangeSocket(String shopId, String actor) async {
+    if (_user?.id != actor) throw StateError('Session changed');
+    if (_accessIsStale) await _refreshOnce();
+    final device = _deviceId;
+    if (device != null) _cachedDeviceId ??= await device();
+    if (_user?.id != actor || !_tokenBelongsTo(actor)) {
+      throw StateError('Session changed');
+    }
+    final transport = createApiTransport()..connectionTimeout = timeout;
+    final url = baseUrl
+        .replace(
+          scheme: 'wss',
+          pathSegments: ['v1', 'shops', shopId, 'sync', 'events'],
+          query: '',
+          fragment: '',
+        )
+        .removeFragment();
+    try {
+      final socket = await WebSocket.connect(
+        url.toString(),
+        customClient: transport,
+        headers: {
+          'authorization': 'Bearer $_accessToken',
+          deviceHeader: ?_cachedDeviceId,
+        },
+        compression: CompressionOptions.compressionOff,
+      ).timeout(timeout);
+      socket.pingInterval = const Duration(seconds: 30);
+      return socket;
+    } finally {
+      transport.close(force: true);
+    }
+  }
+
   // ── requests ──
 
   Future<Map<String, dynamic>> getJson(String path, {String? expectedUserId}) =>
@@ -416,7 +453,24 @@ class ApiClient {
     }
     if (body != null) request.body = jsonEncode(body);
 
-    final streamed = await _http.send(request).timeout(timeout);
+    // A pooled connection can close between checkout and response headers.
+    // Retry a read once with the same credentials. Never replay mutations here.
+    http.StreamedResponse streamed;
+    try {
+      streamed = await _http.send(request).timeout(timeout);
+    } on http.ClientException {
+      if (method != 'GET' ||
+          body != null ||
+          !auth ||
+          _accessToken == null ||
+          request.headers['authorization'] != 'Bearer $_accessToken' ||
+          _userChanges.isClosed) {
+        rethrow;
+      }
+      final retry = http.Request(method, request.url)
+        ..headers.addAll(request.headers);
+      streamed = await _http.send(retry).timeout(timeout);
+    }
     final response = await http.Response.fromStream(streamed).timeout(timeout);
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (response.bodyBytes.isEmpty) return const {};

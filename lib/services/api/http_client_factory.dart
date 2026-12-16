@@ -14,11 +14,13 @@ import '../../config/cloud_defaults.dart';
 /// also trust one extra authority, passed as `STORELY_DEV_CA_B64`. The check is on
 /// [kDebugMode], a compile-time constant, so a release build cannot trust it even
 /// if the value is supplied by mistake.
-http.Client createApiHttpClient() {
+http.Client createApiHttpClient() => IOClient(createApiTransport());
+
+HttpClient createApiTransport() {
   if (kDebugMode && CloudDefaults.devCaBase64.isNotEmpty) {
     final context = SecurityContext(withTrustedRoots: true)
       ..setTrustedCertificatesBytes(base64Decode(CloudDefaults.devCaBase64));
-    return IOClient(HttpClient(context: context));
+    return HttpClient(context: context);
   }
-  return http.Client();
+  return HttpClient();
 }

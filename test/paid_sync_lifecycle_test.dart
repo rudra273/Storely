@@ -53,7 +53,8 @@ void main() {
                 : jsonDecode(request.body) as Map<String, dynamic>;
             if (path.endsWith('/login')) {
               return response({
-                'access_token': 'a',
+                'access_token':
+                    'header.${base64Url.encode(utf8.encode('{"sub":"owner"}'))}.signature',
                 'refresh_token': 'r',
                 'expires_in': 900,
               });
@@ -78,6 +79,29 @@ void main() {
                   body['shop_id'] as String,
                   body['device_id'] as String,
                 ),
+              });
+            }
+            if (path.endsWith('/changes')) {
+              if (paused == 'free') return http.Response('', 404);
+              return response({
+                'generation': 'test',
+                'through': 0,
+                'restore': body['generation'] == null,
+                'entries': [],
+                'more': false,
+              });
+            }
+            if (path.endsWith('/edits')) {
+              final rows = (body['rows'] as List).cast<Map<String, dynamic>>();
+              final bases = body['expected_versions'] as Map;
+              expect(bases.keys, unorderedEquals(rows.map((r) => r['uuid'])));
+              await server.upsert(body['table'] as String, rows);
+              return response({
+                'accepted': rows.length,
+                'rejected': [],
+                'versions': {
+                  for (final row in rows) row['uuid']: '2026-10-01T00:00:00Z',
+                },
               });
             }
             if (path.endsWith('/pull')) {
@@ -154,6 +178,7 @@ void main() {
           active = true;
           await engine.sync(firstSyncMode: FirstSyncMode.uploadExisting);
           expect(await db.pendingSyncCounts(), isEmpty);
+          expect(calls.any((p) => p.endsWith('/edits')), paused != 'free');
           expect(
             server
                 .rows('bills')

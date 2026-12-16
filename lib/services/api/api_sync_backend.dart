@@ -9,7 +9,10 @@ import 'server_capabilities.dart';
 class ApiSyncBackend
     implements
         SyncBackend,
+        ChangeFeedBackend,
+        VersionedEditBackend,
         NativeSaleSyncBackend,
+        SaleProofBackend,
         NativeBillingCommandSyncBackend {
   ApiSyncBackend(this.api, {this.preferredShopId});
 
@@ -65,6 +68,26 @@ class ApiSyncBackend
   }
 
   @override
+  Future<Map<String, dynamic>?> changes(
+    String shopId,
+    Map<String, dynamic> cursor,
+  ) async {
+    try {
+      return await api.postJson(
+        '/v1/shops/$shopId/sync/changes',
+        cursor,
+        expectedUserId: api.user?.id,
+      );
+    } on ApiException catch (e) {
+      if ((e.status == 404 && e.code == 'http_404') ||
+          (e.status == 405 && e.code == 'http_405')) {
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  @override
   Future<List<Map<String, dynamic>>> pullPage(
     String table, {
     required String shopId,
@@ -86,14 +109,57 @@ class ApiSyncBackend
 
   @override
   Future<void> upsert(String table, List<Map<String, dynamic>> rows) async {
-    if (rows.isEmpty) return;
+    if (rows.isNotEmpty) await _sendRows(table, rows, null);
+  }
+
+  @override
+  Future<Map<String, String>> editRows(
+    String table,
+    List<Map<String, dynamic>> rows,
+    Map<String, String?> versions,
+  ) => _sendRows(table, rows, versions);
+
+  Future<Map<String, String>> _sendRows(
+    String table,
+    List<Map<String, dynamic>> rows,
+    Map<String, String?>? expected,
+  ) async {
     final shopId = _shopIdOf(table, rows.first);
-    final data = await api.postJson('/v1/shops/$shopId/sync/push', {
-      'table': table,
-      'rows': rows,
-    });
+    final action = expected == null ? 'push' : 'edits';
+    final data = await api.postJson(
+      '/v1/shops/$shopId/sync/$action',
+      {'table': table, 'rows': rows, 'expected_versions': ?expected},
+      expectedUserId: expected == null ? null : api.user?.id,
+    );
     final rejected = data['rejected'];
-    if (rejected is List && rejected.isNotEmpty) {
+    final accepted = data['accepted'];
+    final keys = rows
+        .map((r) => r[table == 'app_settings' ? 'key' : 'uuid'])
+        .toSet();
+    if (rejected is! List ||
+        accepted is! int ||
+        accepted < 0 ||
+        accepted + rejected.length != rows.length ||
+        keys.length != rows.length ||
+        rejected.any(
+          (r) => r is! Map || r['key'] is! String || !keys.remove(r['key']),
+        )) {
+      throw const FormatException(
+        'Incomplete or inconsistent sync acknowledgement',
+      );
+    }
+    final versions = expected == null
+        ? <String, String>{}
+        : Map<String, String>.from(data['versions'] as Map);
+    if (expected != null &&
+        (versions.length != keys.length ||
+            versions.entries.any(
+              (e) =>
+                  !keys.contains(e.key) || DateTime.tryParse(e.value) == null,
+            ))) {
+      throw const FormatException('Invalid edit receipts');
+    }
+    if (rejected.isNotEmpty) {
       // Rows the server accepted are kept; the refused ones are named, so the
       // engine needs no row-by-row retry.
       final rows = [
@@ -110,8 +176,10 @@ class ApiSyncBackend
             ? SyncRowRejected.freeLimitCode
             : null,
         rows: rows,
+        versions: versions,
       );
     }
+    return versions;
   }
 
   @override
@@ -124,17 +192,24 @@ class ApiSyncBackend
   }
 
   @override
-  Future<bool> supportsNativeSale(CheckoutScope scope) async {
+  Future<bool> supportsNativeSale(CheckoutScope scope) async =>
+      await saleProof(scope) != null;
+
+  @override
+  Future<SaleProof?> saleProof(CheckoutScope scope) async {
     final owner = scope.owner;
-    if (owner == null) return false;
+    if (owner == null) return null;
     final capabilities = await ServerCapabilities.load(
       api,
       scope.shopId,
       deviceId: scope.deviceId,
       expectedOwner: owner,
     );
-    return capabilities?.supportsNativeSaleSnapshotProof == true &&
-        capabilities?.nativeSaleDeviceRegistered == true;
+    if (capabilities == null || !capabilities.nativeSaleDeviceRegistered) {
+      return null;
+    }
+    if (capabilities.supportsNativeSaleSnapshotProof) return SaleProof.full;
+    return capabilities.supportsCashierProof ? SaleProof.cashier : null;
   }
 
   @override

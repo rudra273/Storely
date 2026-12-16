@@ -106,7 +106,10 @@ class SyncConflict {
 
 mixin DatabaseSync {
   Future<Database> get database;
-  Future<void> rebuildAllProductQuantityCaches(DatabaseExecutor executor);
+  Future<void> _syncProductQuantityCache(
+    DatabaseExecutor executor,
+    int productId,
+  );
   Future<void> _updateBillPaymentSummary(
     DatabaseExecutor executor,
     int billId,
@@ -393,41 +396,128 @@ mixin DatabaseSync {
 
   /// Rows changed on this device and not yet uploaded, in cloud shape.
   Future<List<Map<String, dynamic>>> cloudDirtyRows(String table) async {
+    return [await for (final page in cloudDirtyPages(table)) ...page];
+  }
+
+  /// Seek on the unfiltered SQLite rows. Held and reserved rows can fill
+  /// an entire page, and acknowledged rows disappear between requests.
+  Stream<List<Map<String, dynamic>>> cloudDirtyPages(
+    String table, {
+    int limit = 200,
+    String? expectedShop,
+  }) async* {
+    if (limit < 1) throw ArgumentError.value(limit, 'limit');
     final db = await database;
-    return db.transaction((txn) async {
-      final shopId = await _activeShopId(txn);
-      final party = _partyTypeFilter(table);
-      final rows = await txn.query(
-        localSyncTable(table),
-        where: table == 'shops'
-            ? 'sync_dirty = 1 AND uuid = ?'
-            : 'sync_dirty = 1 AND shop_id = ?${party.where}',
-        whereArgs: [shopId, ...party.args],
-        orderBy: 'updated_at ASC',
-      );
-      final reserved = await _reservedSaleRows(txn, table, shopId);
-      final owner = await _checkoutOwner(txn);
-      return [
-        for (final row in rows)
-          if (!reserved.contains(table, row) &&
-              ((table != 'held_bills' && table != 'user_preferences') ||
-                  (row['owner_user_id'] != null &&
-                      (owner == null || row['owner_user_id'] == owner))))
-            await _toCloudMap(txn, table, row),
-      ];
-    });
+    String? stamp;
+    int? id;
+    while (true) {
+      final page = await db.transaction((txn) async {
+        final shopId = await _activeShopId(txn);
+        final party = _partyTypeFilter(table);
+        if (expectedShop != null && shopId != expectedShop) {
+          throw StateError('Shop changed during upload.');
+        }
+        final scope = table == 'shops'
+            ? 'uuid = ?'
+            : 'shop_id = ?${party.where}';
+        final rows = await txn.query(
+          localSyncTable(table),
+          columns: ['rowid AS _page_id', '*'],
+          where:
+              'sync_dirty = 1 AND $scope'
+              "${stamp == null ? '' : " AND (coalesce(updated_at,''),rowid) > (?,?)"}",
+          whereArgs: [
+            shopId,
+            ...party.args,
+            if (stamp != null) ...[stamp, id],
+          ],
+          orderBy: "coalesce(updated_at,'') ASC, rowid ASC",
+          limit: limit,
+        );
+        if (rows.isNotEmpty) {
+          stamp = rows.last['updated_at']?.toString() ?? '';
+          id = rows.last['_page_id'] as int;
+        }
+        final reserved = await _reservedSaleRows(txn, table, shopId);
+        final owner = await _checkoutOwner(txn);
+        return (
+          more: rows.length == limit,
+          records: <Map<String, dynamic>>[
+            for (final row in rows)
+              if (!reserved.contains(table, row) &&
+                  ((table != 'held_bills' && table != 'user_preferences') ||
+                      (row['owner_user_id'] != null &&
+                          (owner == null || row['owner_user_id'] == owner))))
+                await _toCloudMap(txn, table, Map.of(row)..remove('_page_id')),
+          ],
+        );
+      });
+      if (page.records.isNotEmpty) yield page.records;
+      if (!page.more) return;
+    }
+  }
+
+  String _versionKey(String shop, String table, String uuid) =>
+      jsonEncode(['edit_version', shop, table, uuid]);
+
+  Future<Map<String, String?>> editVersions(
+    String shop,
+    String table,
+    List<Map<String, dynamic>> rows,
+  ) async {
+    final db = await database;
+    final ids = {
+      for (final row in rows)
+        _versionKey(shop, table, row['uuid'] as String): row['uuid'] as String,
+    };
+    final stored = await db.query(
+      'cloud_sync_state',
+      columns: ['key', 'value'],
+      where: 'key IN (${List.filled(ids.length, '?').join(',')})',
+      whereArgs: ids.keys.toList(),
+    );
+    return {
+      for (final id in ids.values) id: null,
+      for (final row in stored) ids[row['key']]!: row['value'] as String,
+    };
+  }
+
+  Future<void> _saveEditVersion(
+    DatabaseExecutor txn,
+    String shop,
+    String table,
+    String uuid,
+    String stamp,
+  ) async {
+    await txn.insert('cloud_sync_state', {
+      'key': _versionKey(shop, table, uuid),
+      'value': stamp,
+      'updated_at': _nowIso(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   /// Marks uploaded rows as in sync — unless they were edited again while
   /// the upload was in flight (updated_at moved on), which keeps them queued.
   Future<void> markCloudRowsClean(
     String table,
-    List<Map<String, dynamic>> uploaded,
-  ) async {
+    List<Map<String, dynamic>> uploaded, {
+    Map<String, String>? versions,
+  }) async {
     if (uploaded.isEmpty) return;
     final db = await database;
     await db.transaction((txn) async {
       for (final row in uploaded) {
+        final version = versions?[row['uuid']];
+        if (version != null) {
+          // An edit made in flight now builds on the acknowledged version.
+          await _saveEditVersion(
+            txn,
+            row['shop_id'] as String,
+            table,
+            row['uuid'] as String,
+            version,
+          );
+        }
         if (table == 'app_settings') {
           await txn.update(
             table,
@@ -676,6 +766,8 @@ mixin DatabaseSync {
     String table,
     List<Map<String, dynamic>> rows, {
     void Function()? onReservedSale,
+    bool versioned = false,
+    bool discardLocal = false,
   }) async {
     if (rows.isEmpty) return const [];
     final conflicts = <SyncConflict>[];
@@ -687,6 +779,7 @@ mixin DatabaseSync {
       final activeShopId = await _activeShopId(txn);
       final reserved = await _reservedSaleRows(txn, table, activeShopId);
       final touchedBillUuids = <String>{};
+      final touchedProducts = <int>{};
       // The server may carry columns this app version no longer has.
       final localTable = localSyncTable(table);
       final localColumns = {
@@ -703,7 +796,11 @@ mixin DatabaseSync {
             : row['uuid']?.toString() ?? '';
         try {
           final localMap = await _fromCloudMap(txn, table, row);
-          if (localMap == null) continue;
+          if (localMap == null) {
+            throw StateError(
+              'Missing related record. Sync will retry after its parent arrives.',
+            );
+          }
           localMap.removeWhere((column, _) => !localColumns.contains(column));
           // Defense-in-depth tenant isolation: never write a row that belongs
           // to a different shop into the local database. The pull query
@@ -721,7 +818,51 @@ mixin DatabaseSync {
             continue;
           }
           if (key.isEmpty) continue;
-          await _upsertUuidRow(txn, localTable, key, localMap);
+          if (table == 'stock_movements') {
+            final previous = await txn.query(
+              'stock_movements',
+              columns: ['product_id'],
+              where: 'uuid = ? AND shop_id = ?',
+              whereArgs: [key, activeShopId],
+            );
+            if (previous.isNotEmpty && previous.single['product_id'] != null) {
+              touchedProducts.add(previous.single['product_id'] as int);
+            }
+            touchedProducts.add(localMap['product_id'] as int);
+          }
+          if (versioned) {
+            final stamp = row['server_updated_at'];
+            if (stamp is! String || DateTime.tryParse(stamp) == null) {
+              throw const FormatException('Missing record version');
+            }
+            final local = await txn.query(
+              localTable,
+              columns: ['sync_dirty'],
+              where: 'shop_id=? AND uuid=?',
+              whereArgs: [activeShopId, key],
+            );
+            // Keep both the pending edit and its original base. The server
+            // performs the comparison even if a newer row arrived on pull.
+            if (!discardLocal &&
+                local.isNotEmpty &&
+                local.single['sync_dirty'] == 1) {
+              continue;
+            }
+            await _upsertUuidRow(
+              txn,
+              localTable,
+              key,
+              localMap,
+              authoritative: true,
+            );
+            await _saveEditVersion(txn, activeShopId, table, key, stamp);
+          } else {
+            await _upsertUuidRow(txn, localTable, key, localMap);
+          }
+          if (table == 'products') {
+            final id = await _idForUuid(txn, 'products', key);
+            if (id != null) touchedProducts.add(id);
+          }
           if (table == 'bills') touchedBillUuids.add(key);
           if (table == 'bill_payments') {
             final billUuid = row['bill_uuid']?.toString();
@@ -742,8 +883,8 @@ mixin DatabaseSync {
         }
       }
       // Derived data is recomputed locally, never taken from another device.
-      if (table == 'stock_movements' || table == 'products') {
-        await rebuildAllProductQuantityCaches(txn);
+      for (final id in touchedProducts) {
+        await _syncProductQuantityCache(txn, id);
       }
       for (final billUuid in touchedBillUuids) {
         final bill = await txn.query(
@@ -1002,8 +1143,9 @@ mixin DatabaseSync {
     DatabaseExecutor executor,
     String table,
     String uuid,
-    Map<String, dynamic> map,
-  ) async {
+    Map<String, dynamic> map, {
+    bool authoritative = false,
+  }) async {
     final existing = await executor.query(
       table,
       columns: ['id', 'updated_at', 'deleted_at'],
@@ -1033,7 +1175,7 @@ mixin DatabaseSync {
     }
     final localUpdatedAt = local['updated_at']?.toString();
     final cloudUpdatedAt = map['updated_at']?.toString();
-    if (!_cloudIsNewer(localUpdatedAt, cloudUpdatedAt)) {
+    if (!authoritative && !_cloudIsNewer(localUpdatedAt, cloudUpdatedAt)) {
       // An older copy still carries a deletion: apply just that.
       if (cloudDeleted && !localDeleted) {
         await executor.update(

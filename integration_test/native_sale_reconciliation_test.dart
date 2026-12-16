@@ -139,23 +139,18 @@ void main() {
         );
 
         // Cloud stock drops to 0 via another sale AND cost/HSN drift.
-        await api.postJson(
-          '/v1/shops/$shop/bills',
-          {
-            'items': [
-              {'product_uuid': product.uuid, 'quantity': '1'},
-            ],
-            'discount_percent': '0',
-            'bill_type': 'b2c',
-            'payment': {'amount': '100.00', 'method': 'cash'},
-          },
-          idempotencyKey: const Uuid().v4(),
-        );
+        await api.postJson('/v1/shops/$shop/bills', {
+          'items': [
+            {'product_uuid': product.uuid, 'quantity': '1'},
+          ],
+          'discount_percent': '0',
+          'bill_type': 'b2c',
+          'payment': {'amount': '100.00', 'method': 'cash'},
+        }, idempotencyKey: const Uuid().v4());
         await api.patchJson('/v1/shops/$shop/products/${product.uuid}', {
           'purchase_price': '85',
           'hsn_code': '2002',
           'selling_price': '100',
-          'price_mode': 'fixed',
         });
 
         // Automatic sync rejects and keeps reservation.
@@ -176,7 +171,9 @@ void main() {
         expect(report1.canReconcile, isTrue);
         expect(report1.stockShortages, hasLength(1));
         expect(
-          num.parse(report1.stockShortages.single['shortage_quantity'].toString()),
+          num.parse(
+            report1.stockShortages.single['shortage_quantity'].toString(),
+          ),
           1,
         );
         expect(report1.snapshotMismatches, isNotEmpty);

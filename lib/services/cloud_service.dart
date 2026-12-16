@@ -1,4 +1,6 @@
 import 'sync_status.dart';
+import 'sync/sync_coordinator.dart';
+import 'sync/live_sync.dart';
 import 'app_log.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -418,7 +420,10 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   Timer? _autoSyncTimer;
   Timer? _debounceTimer;
-  Future<void>? _syncInFlight;
+  final _coordinator = SyncCoordinator();
+  final _live = LiveSync();
+  bool _foreground = true;
+  Future<void>? get _syncInFlight => _coordinator.running;
   bool _rememberingAccess = false;
 
   /// True when sign-up is confirmed with a code typed into the app and passwords
@@ -497,6 +502,8 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    if (!_foreground) _live.stop();
     if (state == AppLifecycleState.resumed) {
       if (this.state.value.isConfigured && this.state.value.isSignedIn) {
         syncNow(reason: 'App resumed');
@@ -941,6 +948,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     }
     final inFlight = _syncInFlight;
     if (inFlight != null) await inFlight;
+    _live.stop();
     _switching = true;
     try {
       if (here == null) {
@@ -963,6 +971,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
             state.value.error ??
             (state.value.deviceBlocked ? state.value.message : null) ??
             'Could not download the business.';
+        _live.stop();
         _switching = true;
         try {
           await database.switchShop(previous);
@@ -1081,6 +1090,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     }
     final inFlight = _syncInFlight;
     if (inFlight != null) await inFlight;
+    _live.stop();
     _switching = true;
     try {
       await DatabaseHelper.instance.switchShop(shopId);
@@ -1151,6 +1161,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       );
       return;
     }
+    _live.stop();
     _switching = true;
     try {
       await database.adoptCloudShopId(business.shopId);
@@ -1356,6 +1367,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   }
 
   Future<void> signOut() async {
+    _live.stop();
     final backend = _backend;
     if (backend != null) {
       await backend.signOut();
@@ -1415,13 +1427,16 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   }
 
   Future<void> syncNow({String? reason, FirstSyncMode? firstSyncMode}) {
-    if (_syncInFlight != null) return _syncInFlight!;
-    _syncInFlight = _sync(reason: reason, firstSyncMode: firstSyncMode)
-        .whenComplete(() {
-          _syncInFlight = null;
-          SyncStatus.instance.refresh();
-        });
-    return _syncInFlight!;
+    final current = _backend;
+    final user = current?.currentUser?.id;
+    return _coordinator.request(() async {
+      if (current != _backend || current?.currentUser?.id != user) return;
+      try {
+        await _sync(reason: reason, firstSyncMode: firstSyncMode);
+      } finally {
+        SyncStatus.instance.refresh();
+      }
+    }, explicit: firstSyncMode != null);
   }
 
   PurchaseOperationsBackend _requirePurchaseOperationsBackend() {
@@ -1605,9 +1620,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
 
   Future<void> _sync({String? reason, FirstSyncMode? firstSyncMode}) async {
     final backend = _backend;
-    if (backend == null ||
-        backend.currentUser == null ||
-        _switching) {
+    if (backend == null || backend.currentUser == null || _switching) {
       return;
     }
     final preferenceUser = backend.currentUser!.id;
@@ -1691,6 +1704,36 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       _stateShopId = shopId;
       final role = await backend.fetchRole(shopId);
       final plan = await backend.fetchPlan(shopId);
+      final feedKey = CloudSyncEngine.feedKey(shopId);
+      if (backend is ApiCloudBackend &&
+          plan?.premium == true &&
+          await DatabaseHelper.instance.getCloudSyncState(feedKey) != null &&
+          _foreground &&
+          !_switching &&
+          _backend == backend &&
+          backend.currentUser?.id == preferenceUser) {
+        _live.watch(backend.api, shopId, preferenceUser, (
+          generation,
+          revision,
+        ) async {
+          final raw = await DatabaseHelper.instance.getCloudSyncState(feedKey);
+          if (raw == null ||
+              !_foreground ||
+              _switching ||
+              _stateShopId != shopId ||
+              _backend != backend ||
+              backend.currentUser?.id != preferenceUser) {
+            return;
+          }
+          final cursor = jsonDecode(raw) as Map;
+          if (cursor['generation'] != generation ||
+              cursor['after'] != revision) {
+            await syncNow(reason: 'Cloud data changed');
+          }
+        });
+      } else {
+        _live.stop();
+      }
       final heldProducts = result.heldBack['products'] ?? 0;
       final heldBills = result.heldBack['bills'] ?? 0;
       final heldRecords = result.heldBack.values.fold(0, (a, b) => a + b);
@@ -1766,6 +1809,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   }
 
   Future<void> _stopBackend() async {
+    _live.stop();
     await _userSubscription?.cancel();
     _userSubscription = null;
     final backend = _backend;
@@ -1812,6 +1856,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     );
     await _restoreAccess(backend.currentUser?.id);
     _userSubscription ??= backend.userChanges.listen((user) async {
+      if (user == null) _live.stop();
       await _updatePreferenceAuth(user?.id);
       if (_backend != backend || backend.currentUser?.id != user?.id) return;
       state.value = user == null

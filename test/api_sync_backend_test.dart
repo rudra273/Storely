@@ -262,6 +262,31 @@ void main() {
 
   group('upsert', () {
     test(
+      'an incomplete or foreign acknowledgement cannot clear dirty rows',
+      () async {
+        for (final response in [
+          <String, dynamic>{},
+          {'accepted': 0, 'rejected': []},
+          {
+            'accepted': 0,
+            'rejected': [
+              {'key': 'unknown', 'message': 'bad'},
+            ],
+          },
+        ]) {
+          final (backend, _, _) = await backendFor({
+            'POST /v1/shops/s1/sync/push': (_) => json(response),
+          });
+          await expectLater(
+            backend.upsert('products', [
+              {'uuid': 'p1', 'shop_id': 's1'},
+            ]),
+            throwsFormatException,
+          );
+        }
+      },
+    );
+    test(
       'uploads under the rows\' shop and returns when all are accepted',
       () async {
         final (backend, _, bodies) = await backendFor({

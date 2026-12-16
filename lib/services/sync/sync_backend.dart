@@ -56,12 +56,14 @@ class SyncRowRejected implements Exception {
   final String? code;
 
   final List<RejectedRow>? rows;
+  final Map<String, String>? versions;
 
   const SyncRowRejected(
     this.message, {
     this.isConflict = false,
     this.code,
     this.rows,
+    this.versions,
   });
 
   bool get isFreeLimit => code == freeLimitCode;
@@ -79,4 +81,21 @@ class RejectedRow {
   const RejectedRow(this.key, this.message, {this.code});
 
   bool get isFreeLimit => code == SyncRowRejected.freeLimitCode;
+}
+
+/// Optional protocol for shared shop data. A null first page indicates an
+/// older API. Private carts and preferences keep their own account scope.
+abstract interface class ChangeFeedBackend {
+  Future<Map<String, dynamic>?> changes(
+    String shopId,
+    Map<String, dynamic> cursor,
+  );
+}
+
+abstract interface class VersionedEditBackend {
+  Future<Map<String, String>> editRows(
+    String table,
+    List<Map<String, dynamic>> rows,
+    Map<String, String?> versions,
+  );
 }

@@ -232,6 +232,28 @@ void main() {
       await sync(mode: FirstSyncMode.uploadExisting);
     });
 
+    test('cashier commands persist only public invoice terms', () async {
+      await helper.updateNativeSaleScope(
+        scope,
+        supported: true,
+        cashier: true,
+        isCurrent: () => true,
+      );
+      await checkout();
+      final pending = (await helper.pendingNativeSales(scope)).single;
+      final line = (pending.decodedRequest['lines'] as List).single;
+      expect(
+        (line['snapshot'] as Map).keys,
+        unorderedEquals([
+          'visibility',
+          'hsn_code_snapshot',
+          'hsn_type_snapshot',
+          'unit_name',
+        ]),
+      );
+      expect(line['snapshot']['visibility'], 'cashier');
+    });
+
     test(
       'reopen after lost response and replay the original command',
       () async {

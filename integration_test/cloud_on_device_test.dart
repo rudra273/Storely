@@ -1,6 +1,6 @@
 // The real CloudService on a real (emulated) Android phone, talking to the real
 // Storely API over TLS: Keystore storage, the network security rules, the on-device
-// SQLite, sign-up with an emailed code, registering a free shop, and preserving local data when sync is paused.
+// SQLite, sign-up with an emailed code, registering a free shop, and preserving local data at free plan limits.
 //
 // Run with `make test-device` in the storelyapi repo (boots nothing by itself:
 // start the emulator first). Needs a debug build, which trusts the development CA.
@@ -43,11 +43,12 @@ void main() {
     throw StateError('no email for $email');
   }
 
-  testWidgets('free registration pauses sync and preserves local stock', (
+  testWidgets('free shop syncs 100 products and keeps the overflow on the phone', (
     tester,
   ) async {
     final email =
         'phone-${Random.secure().nextInt(1 << 30).toRadixString(16)}@example.com';
+    DatabaseHelper.databaseFileName = 'free-$email.db';
     final service = CloudService.instance;
     await service.initialize();
 
@@ -59,7 +60,12 @@ void main() {
 
     // A shop that already has stock on the phone before it ever goes online.
     await DatabaseHelper.instance.insertProduct(
-      Product(name: 'Device Rice', sellingPrice: 118, purchasePrice: 100, quantity: 10),
+      Product(
+        name: 'Device Rice',
+        sellingPrice: 118,
+        purchasePrice: 100,
+        quantity: 10,
+      ),
     );
 
     // Create the account; the app asks for the emailed code.
@@ -93,18 +99,39 @@ void main() {
     expect(service.state.value.user?.email, email);
     expect(await service.currentUserHasShopMembership(), isFalse);
 
-    // Free registration must not grant cloud upload. Premium upload/restore is
-    // covered by premium_on_device_test.dart.
+    // A free shop can sync from its registered phone.
     await service.registerShop();
     if (service.state.value.firstSyncChoicePending) {
       await service.chooseFirstSync(FirstSyncMode.uploadExisting);
     }
     await service.syncNow(reason: 'on-device test');
     final after = service.state.value;
-    expect(after.error, contains('subscription free'));
+    expect(after.error, isNull);
+    expect(after.plan?.premium, isFalse);
+    expect(after.plan?.productsUsed, 1);
     expect(after.membership, CloudMembership.member);
     expect(after.shopRole, 'owner');
-    expect(await DatabaseHelper.instance.pendingSyncCounts(), isNotEmpty);
+    final db = DatabaseHelper.instance;
+    expect((await db.pendingSyncCounts())['products'], isNull);
+    for (var i = 0; i < 100; i++) {
+      await db.insertProduct(
+        Product(
+          name: 'Limit $i',
+          sellingPrice: 10,
+          purchasePrice: 5,
+          quantity: 1,
+        ),
+      );
+    }
+    for (var attempt = 0; attempt < 2; attempt++) {
+      await service.syncNow(reason: 'free product limit');
+      final state = service.state.value;
+      expect(state.error, isNull);
+      expect(state.plan?.productsUsed, 100);
+      expect(state.heldProducts, 1);
+      expect((await db.pendingSyncCounts())['products'], 1);
+      expect(await db.getAllProducts(), hasLength(101));
+    }
     final rice = (await DatabaseHelper.instance.getAllProducts()).where(
       (product) => product.name == 'Device Rice',
     );
