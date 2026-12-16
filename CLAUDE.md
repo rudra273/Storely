@@ -11,7 +11,7 @@ See the [current UI audit](UI/README.md) for observations and proposals.
 The design template is pending reference review. Use the semantic
 `AppColors.…Of(context)` helpers for light and dark mode and `AppText` for
 typography. See the [logo guide](docs/android-logo.md) for icon assets.
-Screens must fit at 200% text (`test/large_text_test.dart`) and keep 48 dp
+Screens must fit at 200% text (`test/app/large_text_test.dart`) and keep 48 dp
 touch targets.
 Do not change the bottom navigation (`AppShell` / `_BottomNavBar` in
 `lib/main.dart`) or app flows/navigation without being asked.

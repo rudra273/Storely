@@ -37,8 +37,8 @@ credentials, premium receipts, backup runtime, sync cursors and device identity
 are excluded. API-managed membership/invite/device/counter/idempotency tables and
 migration metadata are listed separately from mobile business models.
 
-Run `flutter test test/sync_data_contract_test.dart` to verify the reviewed
+Run `flutter test test/sync/sync_data_contract_test.dart` to verify the reviewed
 manifest. After intentionally reviewing schema changes, regenerate with
-`STORELY_WRITE_CONTRACT=1 flutter test test/sync_data_contract_test.dart`, then run
+`STORELY_WRITE_CONTRACT=1 flutter test test/sync/sync_data_contract_test.dart`, then run
 API `bash scripts/integration-tests.sh tests/test_complete_sync.py` to verify the
 matching server fixture. Regeneration writes the sibling API fixture when present.
