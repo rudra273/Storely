@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'config/cloud_defaults.dart';
 import 'db/database_helper.dart';
 import 'screens/app_lock_gate.dart';
 import 'screens/home_screen.dart';
@@ -44,6 +45,8 @@ Future<void> main() async {
 /// screen.
 Future<void> _start() async {
   try {
+    // A release build must only ever talk to an https API.
+    CloudDefaults.checkReleaseConfig();
     // Open (and upgrade) the database first so a failure is caught here.
     await DatabaseHelper.instance.database;
     await AppSettingsService.instance.load();

@@ -362,6 +362,36 @@ void main() {
       },
     );
 
+    test(
+      'a busy server (503 + Retry-After) keeps the rows queued for a later pass',
+      () async {
+        final (backend, calls, _) = await backendFor({
+          'POST /v1/shops/s1/sync/push': (_) => http.Response(
+            jsonEncode({'detail': 'busy'}),
+            503,
+            headers: {'content-type': 'application/json', 'retry-after': '7'},
+          ),
+        });
+        await expectLater(
+          backend.upsert('products', [
+            {'uuid': 'p1', 'shop_id': 's1'},
+          ]),
+          // Not SyncRowRejected: the engine leaves the rows pending and the
+          // next sync pass (timer, data change, back online) sends them again.
+          throwsA(
+            isA<ApiException>()
+                .having((e) => e.isBusy, 'isBusy', isTrue)
+                .having(
+                  (e) => e.retryAfter,
+                  'retryAfter',
+                  const Duration(seconds: 7),
+                ),
+          ),
+        );
+        expect(calls, ['POST /v1/shops/s1/sync/push']); // no tight retry
+      },
+    );
+
     test('nothing to upload makes no request', () async {
       final (backend, calls, _) = await backendFor({});
       await backend.upsert('products', []);
