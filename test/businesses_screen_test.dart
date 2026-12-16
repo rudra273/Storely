@@ -107,6 +107,20 @@ void main() {
     expect(find.text('Another business needs Premium'), findsOneWidget);
   });
 
+  testWidgets('My business leaves out Add a business without onAdd', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        Scaffold(
+          body: MyBusinessSection(name: 'Main Shop', onOpen: () {}),
+        ),
+      ),
+    );
+    expect(find.text('Main Shop'), findsOneWidget);
+    expect(find.byKey(const ValueKey('my-business-add')), findsNothing);
+  });
+
   testWidgets('My business shows the open business and both actions', (
     tester,
   ) async {

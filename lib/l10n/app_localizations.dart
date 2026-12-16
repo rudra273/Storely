@@ -3290,6 +3290,66 @@ abstract class AppLocalizations {
   /// **'Banner hidden.'**
   String get homeAiBannerHidden;
 
+  /// No description provided for @homeYourBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Your businesses'**
+  String get homeYourBusinesses;
+
+  /// No description provided for @homeAddBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a business'**
+  String get homeAddBusiness;
+
+  /// No description provided for @homeAddBusinessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Run another shop from the same phone'**
+  String get homeAddBusinessHint;
+
+  /// No description provided for @homeMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeMenuTitle;
+
+  /// No description provided for @homeShopSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, address, GST'**
+  String get homeShopSettingsHint;
+
+  /// No description provided for @homeSyncOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to back up'**
+  String get homeSyncOff;
+
+  /// No description provided for @homeSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get homeSyncing;
+
+  /// No description provided for @homeSyncProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync problem. Tap to see'**
+  String get homeSyncProblem;
+
+  /// No description provided for @homeSyncWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}'**
+  String homeSyncWaiting(int count);
+
+  /// No description provided for @homeSyncAllSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'All synced'**
+  String get homeSyncAllSynced;
+
   /// No description provided for @homeCustomersOwe.
   ///
   /// In en, this message translates to:

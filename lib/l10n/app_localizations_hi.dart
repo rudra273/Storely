@@ -1743,6 +1743,44 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeAiBannerHidden => 'बैनर छिपा दिया।';
 
   @override
+  String get homeYourBusinesses => 'आपके व्यवसाय';
+
+  @override
+  String get homeAddBusiness => 'व्यवसाय जोड़ें';
+
+  @override
+  String get homeAddBusinessHint => 'इसी फ़ोन से दूसरी दुकान चलाएं';
+
+  @override
+  String get homeMenuTitle => 'होम';
+
+  @override
+  String get homeShopSettingsHint => 'नाम, पता, GST';
+
+  @override
+  String get homeSyncOff => 'बैकअप के लिए साइन इन करें';
+
+  @override
+  String get homeSyncing => 'सिंक हो रहा है…';
+
+  @override
+  String get homeSyncProblem => 'सिंक में दिक्कत। देखने के लिए टैप करें';
+
+  @override
+  String homeSyncWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बदलाव सिंक होने बाकी',
+      one: '1 बदलाव सिंक होना बाकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeSyncAllSynced => 'सब सिंक हो गया';
+
+  @override
   String get homeCustomersOwe => 'ग्राहकों का बकाया';
 
   @override

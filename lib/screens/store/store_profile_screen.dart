@@ -382,7 +382,6 @@ class _StoreProfileScreenState extends State<StoreProfileScreen> {
               MyBusinessSection(
                 name: widget.profile.name,
                 onOpen: () => openBusinesses(context),
-                onAdd: () => openBusinesses(context, add: true),
               ),
               const SizedBox(height: AppSpacing.lg),
               _identityCard(l10n),

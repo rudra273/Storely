@@ -767,6 +767,23 @@
   "homeAiBannerLabel": "Storely AI: Bill by voice. Preview",
   "homeHideBanner": "Hide",
   "homeAiBannerHidden": "Banner hidden.",
+  "homeYourBusinesses": "Your businesses",
+  "homeAddBusiness": "Add a business",
+  "homeAddBusinessHint": "Run another shop from the same phone",
+  "homeMenuTitle": "Home",
+  "homeShopSettingsHint": "Name, address, GST",
+  "homeSyncOff": "Sign in to back up",
+  "homeSyncing": "Syncing…",
+  "homeSyncProblem": "Sync problem. Tap to see",
+  "homeSyncWaiting": "{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}",
+  "@homeSyncWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSyncAllSynced": "All synced",
   "homeCustomersOwe": "Customers owe you",
   "homeRunningLow": "Running low",
   "homeLowStockFilter": "Low Stock",

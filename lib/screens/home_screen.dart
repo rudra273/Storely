@@ -19,7 +19,8 @@ import 'bills_screen.dart';
 import 'expenses_screen.dart';
 import 'reports_screens.dart' show DayBookScreen;
 import 'store/store_profile_screen.dart';
-import 'store_screen.dart' show BusinessesScreen;
+import 'store_screen.dart' show openBusinesses;
+import '../services/sync_status.dart';
 import 'onboarding/language_screen.dart';
 import 'shared/sync_status_widgets.dart';
 import 'shared/bill_quick_sheet.dart';
@@ -273,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   name: shopTitle,
                   shopName: _shopName ?? '',
                   logo: _shopLogo,
-                  onTap: _openBusinesses,
+                  onTap: _openBusinessSheet,
                 ),
                 actions: [
                   TestKeys.tag(
@@ -425,11 +426,29 @@ class _HomeScreenState extends State<HomeScreen> {
       );
   }
 
-  Future<void> _openBusinesses() async {
-    await Navigator.of(
+  /// Shop name ▾: "Your businesses" sheet. The open business opens its
+  /// store profile (owners); Add a business uses the existing add flow.
+  Future<void> _openBusinessSheet() async {
+    final name = (_shopName?.trim().isNotEmpty ?? false)
+        ? _shopName!.trim()
+        : context.l10n.homeBusinessNamePlaceholder;
+    final choice = await _showHomeSheet<_BusinessChoice>(
       context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const BusinessesScreen()));
-    if (mounted) _loadData();
+      title: context.l10n.homeYourBusinesses,
+      builder: (_) => _BusinessesSheet(shopName: name, logo: _shopLogo),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case _BusinessChoice.profile:
+        if (CloudService.instance.state.value.isAdmin) {
+          await _openStoreProfile();
+        }
+      case _BusinessChoice.add:
+        await openBusinesses(context, add: true);
+        if (mounted) _loadData();
+      case null:
+        break;
+    }
   }
 
   Future<void> _openLanguage() async {

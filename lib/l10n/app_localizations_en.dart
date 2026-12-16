@@ -1741,6 +1741,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeAiBannerHidden => 'Banner hidden.';
 
   @override
+  String get homeYourBusinesses => 'Your businesses';
+
+  @override
+  String get homeAddBusiness => 'Add a business';
+
+  @override
+  String get homeAddBusinessHint => 'Run another shop from the same phone';
+
+  @override
+  String get homeMenuTitle => 'Home';
+
+  @override
+  String get homeShopSettingsHint => 'Name, address, GST';
+
+  @override
+  String get homeSyncOff => 'Sign in to back up';
+
+  @override
+  String get homeSyncing => 'Syncing…';
+
+  @override
+  String get homeSyncProblem => 'Sync problem. Tap to see';
+
+  @override
+  String homeSyncWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting to sync',
+      one: '1 change waiting to sync',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeSyncAllSynced => 'All synced';
+
+  @override
   String get homeCustomersOwe => 'Customers owe you';
 
   @override

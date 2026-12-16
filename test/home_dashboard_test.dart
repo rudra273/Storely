@@ -183,6 +183,23 @@ void main() {
       expect(find.text('Customers owe you'), findsNothing);
       expect(find.text('Needs Attention'), findsNothing);
 
+      // Header sheets: ⋮ opens "Home"; the shop name opens "Your businesses".
+      await tester.tap(find.byKey(const ValueKey('home-more-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Backup & sync'), findsOneWidget);
+      expect(find.text('Language'), findsOneWidget);
+      await tester.tapAt(const Offset(450, 40));
+      await tester.pumpAndSettle();
+      expect(find.text('Backup & sync'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('home-shop-button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Your businesses'), findsOneWidget);
+      expect(find.text('Add a business'), findsOneWidget);
+      await tester.tapAt(const Offset(450, 40));
+      await tester.pumpAndSettle();
+      expect(find.text('Your businesses'), findsNothing);
+
       // Storely AI banner: hides on ×, Undo brings it back; Assist is a
       // preview that only says it is coming soon.
       expect(find.text('Bill by voice'), findsOneWidget);
