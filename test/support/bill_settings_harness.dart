@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/screens/store/bill_settings_screen.dart';
 import 'package:storely/theme/app_theme.dart';
+
+import 'test_database.dart';
+import 'widget_io.dart';
 
 /// Shared setup for Bill Settings widget tests: a fresh SQLite file per
 /// test and the screen opened from a host page (so back can pop it).
@@ -17,31 +19,16 @@ class BillSettingsHarness {
   DatabaseHelper get db => DatabaseHelper.instance;
 
   void register() {
-    setUpAll(() {
-      sqfliteFfiInit();
-      databaseFactory = databaseFactoryFfi;
-    });
+    setUpAll(initTestDatabase);
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
-      await db.close();
-      DatabaseHelper.databaseFileName = dbName;
-      await deleteDatabase(await DatabaseHelper.databasePath());
+      await resetTestDatabase(dbName);
     });
-    tearDown(() async {
-      await db.close();
-      await deleteDatabase(await DatabaseHelper.databasePath());
-      DatabaseHelper.databaseFileName = 'storely.db';
-    });
+    tearDown(disposeTestDatabase);
   }
 
-  Future<void> settle(WidgetTester tester, {int rounds = 8}) async {
-    for (var n = 0; n < rounds; n++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 30)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
+  Future<void> settle(WidgetTester tester, {int rounds = 8}) =>
+      settleIo(tester, rounds: rounds);
 
   /// Opens Bill Settings over a host page with an "open" button.
   Future<void> open(WidgetTester tester) async {

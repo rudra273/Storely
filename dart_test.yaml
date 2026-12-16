@@ -1,1 +1,2 @@
+# Keep the default local run to one test suite at a time.
 concurrency: 1

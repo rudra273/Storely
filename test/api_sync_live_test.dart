@@ -33,6 +33,8 @@ import 'package:storely/services/cloud/api_cloud_backend.dart';
 import 'package:storely/services/cloud/cloud_backend.dart';
 import 'package:storely/services/sync/cloud_sync_engine.dart';
 
+import 'support/test_database.dart';
+
 const _password = 'Correct-Horse-Battery-Staple-42';
 
 /// Adds headers (like an Idempotency-Key) to every request, for tests that act as the web.
@@ -68,9 +70,8 @@ void main() {
   final plain = http.Client();
   final rng = Random.secure();
 
-  setUpAll(() {
-    sqfliteFfiInit();
-    databaseFactory = databaseFactoryFfi;
+  setUpAll(() async {
+    await initTestDatabase();
     if (configured) {
       trustedContext = SecurityContext(withTrustedRoots: false)
         ..setTrustedCertificates(caPath);
