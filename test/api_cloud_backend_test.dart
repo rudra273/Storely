@@ -386,4 +386,124 @@ void main() {
       expect(store.token, 'saved-refresh'); // nothing was thrown away
     },
   );
+
+  group('Google sign-in', () {
+    String jwt(Map<String, Object?> claims) =>
+        'h.${base64Url.encode(utf8.encode(jsonEncode(claims))).replaceAll('=', '')}.s';
+
+    Harness google({required List<http.Response> answers}) {
+      var nonces = 0;
+      final h = Harness()
+        ..routes['POST /v1/auth/google/nonce'] = ((_) =>
+            json({'nonce': 'nonce-${++nonces}-abcdefghij', 'expires_in': 600}))
+        ..routes['GET /v1/me'] = ((_) => json(me))
+        ..routes['POST /v1/auth/email-code'] = ((_) =>
+            json({'status': 'code_sent'}, 202));
+      h.routes['POST /v1/auth/google'] = (_) => answers.removeAt(0);
+      return h;
+    }
+
+    test('fetches a nonce, gives it to Google and sends it back', () async {
+      final h = google(answers: [json(tokens)]);
+      final asked = <String>[];
+      final user = await h.backend.signInWithGoogle((nonce) async {
+        asked.add(nonce);
+        return 'google-token';
+      });
+
+      expect(user.email, 'a@b.com');
+      expect(asked, ['nonce-1-abcdefghij']);
+      expect(
+        h.calls.indexOf('POST /v1/auth/google/nonce'),
+        lessThan(h.calls.indexOf('POST /v1/auth/google')),
+      );
+      final body = h.bodies['POST /v1/auth/google'] as Map;
+      expect(body['id_token'], 'google-token');
+      expect(body['nonce'], 'nonce-1-abcdefghij');
+      expect(body.containsKey('email_code'), isFalse);
+    });
+
+    test(
+      'link_required asks for the emailed code, then links with a fresh nonce',
+      () async {
+        final h = google(
+          answers: [
+            failure(409, 'link_required', 'Confirm your email.'),
+            json(tokens),
+          ],
+        );
+        final asked = <String>[];
+        Future<String> token(String nonce) async {
+          asked.add(nonce);
+          return jwt({'email': 'from-token@shop.in'});
+        }
+
+        await expectLater(
+          h.backend.signInWithGoogle(token),
+          throwsA(
+            isA<CloudGoogleLinkRequired>().having(
+              (e) => e.email,
+              'email (from the token when the answer has none)',
+              'from-token@shop.in',
+            ),
+          ),
+        );
+        expect(h.backend.currentUser, isNull);
+
+        await h.backend.sendSignInCode('from-token@shop.in');
+        expect(h.bodies['POST /v1/auth/email-code'], {
+          'email': 'from-token@shop.in',
+        });
+
+        final user = await h.backend.signInWithGoogle(
+          token,
+          emailCode: '654321',
+        );
+        expect(user.id, 'u1');
+        expect(asked, ['nonce-1-abcdefghij', 'nonce-2-abcdefghij']);
+        final body = h.bodies['POST /v1/auth/google'] as Map;
+        expect(body['nonce'], 'nonce-2-abcdefghij');
+        expect(body['email_code'], '654321');
+      },
+    );
+
+    test('the email in the link_required answer wins over the token', () async {
+      final h = google(
+        answers: [
+          json({
+            'error': {
+              'code': 'link_required',
+              'message': 'Confirm your email.',
+              'email': 'owner@shop.in',
+            },
+          }, 409),
+        ],
+      );
+      await expectLater(
+        h.backend.signInWithGoogle(
+          (_) async => jwt({'email': 'other@shop.in'}),
+        ),
+        throwsA(
+          isA<CloudGoogleLinkRequired>().having(
+            (e) => e.email,
+            'email',
+            'owner@shop.in',
+          ),
+        ),
+      );
+    });
+
+    test('a busy server is reported once, not retried', () async {
+      final h = google(
+        answers: [
+          json({'detail': 'busy'}, 503),
+        ],
+      );
+      await expectLater(
+        h.backend.signInWithGoogle((_) async => 'google-token'),
+        throwsA(isA<ApiException>().having((e) => e.isBusy, 'busy', isTrue)),
+      );
+      expect(h.calls.where((c) => c == 'POST /v1/auth/google'), hasLength(1));
+    });
+  });
 }

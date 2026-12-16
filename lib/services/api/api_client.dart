@@ -14,9 +14,29 @@ class ApiException implements Exception {
   final String message;
   final Duration? retryAfter;
 
-  const ApiException(this.status, this.code, this.message, {this.retryAfter});
+  /// Extra fields of the error body besides code and message (for example the
+  /// `email` of a `link_required` answer).
+  final Map<String, Object?> details;
+
+  const ApiException(
+    this.status,
+    this.code,
+    this.message, {
+    this.retryAfter,
+    this.details = const {},
+  });
 
   bool get isUnauthorized => status == 401;
+
+  /// The server is at capacity (`503 busy`, with Retry-After). Nothing was
+  /// done; try again later. Never retried automatically in a loop.
+  bool get isBusy => status == 503 && code == 'busy';
+
+  /// Too many wrong email codes for this account today (`429 code_locked`).
+  bool get isCodeLocked => status == 429 && code == 'code_locked';
+
+  /// The request body was over the server's size limit (413).
+  bool get isTooLarge => status == 413;
 
   @override
   String toString() => message;
@@ -159,13 +179,38 @@ class ApiClient {
     return LoginResult.signedIn(await _acceptSession(data));
   }
 
+  /// A single-use value (10 minutes) to bind the next Google sign-in to this
+  /// request: pass it to Google, then back to [googleLogin], so an ID token
+  /// taken from somewhere else cannot be replayed.
+  Future<String> googleNonce() async {
+    final data = await postJson('/v1/auth/google/nonce', null, auth: false);
+    final nonce = data['nonce'];
+    if (nonce is! String || nonce.isEmpty) {
+      throw const ApiException(
+        502,
+        'invalid_nonce',
+        'The server did not return a sign-in nonce.',
+      );
+    }
+    return nonce;
+  }
+
   /// Sign in (or sign up) with a Google ID token. Same answer as [login].
+  ///
+  /// [nonce] is the value from [googleNonce] that Google put in the token.
+  /// [emailCode] is the code emailed to the address after a `409
+  /// link_required` answer: it proves the existing Storely account with that
+  /// email is theirs before Google is linked to it.
   Future<LoginResult> googleLogin(
     String idToken, {
+    required String nonce,
+    String? emailCode,
     String deviceLabel = 'Android',
   }) async {
     final data = await postJson('/v1/auth/google', {
       'id_token': idToken,
+      'nonce': nonce,
+      'email_code': ?emailCode?.trim(),
       'client': 'mobile',
       'device_label': deviceLabel,
     }, auth: false);
@@ -201,6 +246,11 @@ class ApiClient {
     {'email': email.trim()},
     auth: false,
   );
+
+  /// Emails a 6-digit sign-in code (used to confirm an address before Google
+  /// is linked to an existing account).
+  Future<void> sendEmailCode(String email) =>
+      postJson('/v1/auth/email-code', {'email': email.trim()}, auth: false);
 
   Future<void> forgotPassword(String email) => postJson(
     '/v1/auth/password/forgot',
@@ -498,22 +548,39 @@ class ApiClient {
   ApiException _errorFrom(http.Response response) {
     var code = 'http_${response.statusCode}';
     var message = 'The server could not complete the request.';
+    final details = <String, Object?>{};
     try {
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      final error = decoded is Map ? decoded['error'] : null;
-      if (error is Map) {
-        code = error['code']?.toString() ?? code;
-        message = error['message']?.toString() ?? message;
+      if (decoded is Map) {
+        final error = decoded['error'];
+        if (error is Map) {
+          code = error['code']?.toString() ?? code;
+          message = error['message']?.toString() ?? message;
+          for (final entry in error.entries) {
+            if (entry.key != 'code' && entry.key != 'message') {
+              details[entry.key.toString()] = entry.value;
+            }
+          }
+        } else if (decoded['detail'] is String) {
+          // The short form `{"detail": "busy", ...}`.
+          code = decoded['detail'] as String;
+        }
+        for (final entry in decoded.entries) {
+          if (entry.key != 'error' && entry.key != 'detail') {
+            details.putIfAbsent(entry.key.toString(), () => entry.value);
+          }
+        }
       }
     } on FormatException {
       // Not JSON (e.g. a proxy error page): keep the generic message.
     }
-    final wait = int.tryParse(response.headers['retry-after'] ?? '');
+    final wait = int.tryParse(response.headers['retry-after']?.trim() ?? '');
     return ApiException(
       response.statusCode,
       code,
       message,
-      retryAfter: wait == null ? null : Duration(seconds: wait),
+      retryAfter: wait == null || wait < 0 ? null : Duration(seconds: wait),
+      details: Map.unmodifiable(details),
     );
   }
 

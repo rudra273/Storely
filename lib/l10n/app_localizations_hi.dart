@@ -2640,4 +2640,50 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get premiumReqLoadError =>
       'आपका अनुरोध लोड नहीं हुआ। इंटरनेट जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get googleLinkTitle => 'पुष्टि करें कि यह आपका ईमेल है';
+
+  @override
+  String googleLinkBody(String email) {
+    return '$email पर पहले से एक Storely खाता है। उसमें Google साइन-इन जोड़ने के लिए उस पते पर भेजा गया 6 अंकों का कोड डालें।';
+  }
+
+  @override
+  String get googleLinkCodeLabel => 'ईमेल वाला कोड';
+
+  @override
+  String get googleLinkCodeHint => 'ईमेल में आया 6 अंकों का कोड डालें।';
+
+  @override
+  String get googleLinkContinue => 'पुष्टि करें और Google से जारी रखें';
+
+  @override
+  String get googleLinkResend => 'नया कोड भेजें';
+
+  @override
+  String get googleLinkCodeSent =>
+      'कोड भेज दिया गया। आने में एक मिनट लग सकता है; स्पैम भी देखें।';
+
+  @override
+  String get googleLinkCancel => 'रद्द करें';
+
+  @override
+  String get apiErrorBusy => 'सर्वर व्यस्त है। थोड़ी देर में फिर कोशिश करें।';
+
+  @override
+  String get apiErrorCodeLocked =>
+      'बहुत बार गलत कोड डाला गया। बाद में फिर कोशिश करें।';
+
+  @override
+  String get apiErrorTooLarge =>
+      'यह भेजने के लिए बहुत बड़ा है। इसे छोटा करके फिर कोशिश करें।';
+
+  @override
+  String get apiErrorRateLimited =>
+      'बहुत ज़्यादा कोशिशें हुईं। कुछ मिनट रुककर फिर कोशिश करें।';
+
+  @override
+  String get apiErrorInvalidCode =>
+      'यह कोड गलत है या उसकी समय-सीमा खत्म हो गई है।';
 }

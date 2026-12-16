@@ -122,6 +122,22 @@ class CloudEmailNotVerified implements Exception {
   String toString() => 'Confirm your email address first.';
 }
 
+/// Google sign-in found an existing Storely account with this [email], and
+/// Google does not vouch for the address (not Gmail, not a Workspace domain).
+/// Email a code to [email] (`sendSignInCode`), then sign in with Google again
+/// passing that code as `emailCode` to link Google to the account.
+class CloudGoogleLinkRequired implements Exception {
+  final String email;
+
+  const CloudGoogleLinkRequired(this.email);
+
+  @override
+  String toString() => 'Confirm $email with the code we email you.';
+}
+
+/// Gets a Google ID token carrying [nonce] (shows Google's account picker).
+typedef GoogleIdTokenSource = Future<String> Function(String nonce);
+
 /// The shop's plan as the server reports it. On the free plan the cloud keeps
 /// the first [productLimit] items and [billLimit] bills (deleted ones count)
 /// for one phone; Premium has no limits.
@@ -291,8 +307,17 @@ abstract class CloudBackend {
 
   Future<CloudUser> signIn(String email, String password);
 
-  /// Sign in with a Google ID token; throws [CloudMfaRequired] like [signIn].
-  Future<CloudUser> signInWithGoogle(String idToken);
+  /// Sign in with Google: gets a fresh single-use nonce from the server, asks
+  /// [idTokenFor] for a Google ID token carrying it, and sends both. Throws
+  /// [CloudMfaRequired] like [signIn], and [CloudGoogleLinkRequired] when the
+  /// email already has an account that must be confirmed with [emailCode].
+  Future<CloudUser> signInWithGoogle(
+    GoogleIdTokenSource idTokenFor, {
+    String? emailCode,
+  });
+
+  /// Emails a 6-digit sign-in code to [email] (see [CloudGoogleLinkRequired]).
+  Future<void> sendSignInCode(String email);
   Future<SignUpResult> signUp(String email, String password);
   Future<void> signOut();
 

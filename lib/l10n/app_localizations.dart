@@ -4873,6 +4873,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load your request. Check your internet and try again.'**
   String get premiumReqLoadError;
+
+  /// No description provided for @googleLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it is your email'**
+  String get googleLinkTitle;
+
+  /// No description provided for @googleLinkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A Storely account already uses {email}. To add Google sign-in to it, enter the 6-digit code we emailed to that address.'**
+  String googleLinkBody(String email);
+
+  /// No description provided for @googleLinkCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the email'**
+  String get googleLinkCodeLabel;
+
+  /// No description provided for @googleLinkCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code from the email.'**
+  String get googleLinkCodeHint;
+
+  /// No description provided for @googleLinkContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and continue with Google'**
+  String get googleLinkContinue;
+
+  /// No description provided for @googleLinkResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get googleLinkResend;
+
+  /// No description provided for @googleLinkCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Code sent. It can take a minute to arrive; check spam too.'**
+  String get googleLinkCodeSent;
+
+  /// No description provided for @googleLinkCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get googleLinkCancel;
+
+  /// No description provided for @apiErrorBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is busy. Try again in a moment.'**
+  String get apiErrorBusy;
+
+  /// No description provided for @apiErrorCodeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Try again later.'**
+  String get apiErrorCodeLocked;
+
+  /// No description provided for @apiErrorTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This is too large to send. Make it smaller and try again.'**
+  String get apiErrorTooLarge;
+
+  /// No description provided for @apiErrorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a few minutes and try again.'**
+  String get apiErrorRateLimited;
+
+  /// No description provided for @apiErrorInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired.'**
+  String get apiErrorInvalidCode;
 }
 
 class _AppLocalizationsDelegate

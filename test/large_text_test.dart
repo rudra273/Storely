@@ -10,6 +10,7 @@ import 'package:storely/models/bill.dart';
 import 'package:storely/models/party.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/home_screen.dart';
+import 'package:storely/screens/onboarding/google_link_sheet.dart';
 import 'package:storely/screens/onboarding/login_screen.dart';
 import 'package:storely/screens/parties_screen.dart';
 import 'package:storely/screens/premium_request_screen.dart';
@@ -151,6 +152,13 @@ void main() {
       shopId: 'a',
       shopName: 'Shree Ganesh General and Kirana Store',
       onPremiumOn: () async {},
+    ),
+    'Google link code sheet': () => Scaffold(
+      body: GoogleLinkSheet(
+        email: 'shree.ganesh.kirana.store@business-domain.in',
+        sendCode: () async {},
+        submit: (_) async {},
+      ),
     ),
     'Business picker': () => BusinessPicker(
       choices: const SignInBusinesses(

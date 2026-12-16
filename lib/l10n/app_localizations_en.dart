@@ -2646,4 +2646,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get premiumReqLoadError =>
       'Could not load your request. Check your internet and try again.';
+
+  @override
+  String get googleLinkTitle => 'Confirm it is your email';
+
+  @override
+  String googleLinkBody(String email) {
+    return 'A Storely account already uses $email. To add Google sign-in to it, enter the 6-digit code we emailed to that address.';
+  }
+
+  @override
+  String get googleLinkCodeLabel => 'Code from the email';
+
+  @override
+  String get googleLinkCodeHint => 'Enter the 6-digit code from the email.';
+
+  @override
+  String get googleLinkContinue => 'Confirm and continue with Google';
+
+  @override
+  String get googleLinkResend => 'Send a new code';
+
+  @override
+  String get googleLinkCodeSent =>
+      'Code sent. It can take a minute to arrive; check spam too.';
+
+  @override
+  String get googleLinkCancel => 'Cancel';
+
+  @override
+  String get apiErrorBusy => 'The server is busy. Try again in a moment.';
+
+  @override
+  String get apiErrorCodeLocked => 'Too many wrong codes. Try again later.';
+
+  @override
+  String get apiErrorTooLarge =>
+      'This is too large to send. Make it smaller and try again.';
+
+  @override
+  String get apiErrorRateLimited =>
+      'Too many attempts. Wait a few minutes and try again.';
+
+  @override
+  String get apiErrorInvalidCode => 'That code is wrong or has expired.';
 }
