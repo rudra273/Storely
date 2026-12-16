@@ -5245,6 +5245,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That code is wrong or has expired.'**
   String get apiErrorInvalidCode;
+
+  /// No description provided for @itemsSearchCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Search 1 item} other{Search {count} items}}'**
+  String itemsSearchCount(int count);
+
+  /// No description provided for @itemsChipAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get itemsChipAll;
+
+  /// No description provided for @itemsChipLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get itemsChipLow;
+
+  /// No description provided for @itemsChipOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get itemsChipOut;
+
+  /// No description provided for @itemsChipCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get itemsChipCategory;
+
+  /// No description provided for @itemsChipCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} categories'**
+  String itemsChipCategories(int count);
+
+  /// No description provided for @itemsChipFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get itemsChipFilter;
+
+  /// No description provided for @itemsAddItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get itemsAddItem;
+
+  /// No description provided for @itemsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first items'**
+  String get itemsEmptyTitle;
+
+  /// No description provided for @itemsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Items make billing fast: tap to add, or scan the barcode.'**
+  String get itemsEmptyMessage;
+
+  /// No description provided for @itemsAddFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first item'**
+  String get itemsAddFirst;
+
+  /// No description provided for @itemsMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get itemsMenuTitle;
+
+  /// No description provided for @itemsExportExcel.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to Excel'**
+  String get itemsExportExcel;
+
+  /// No description provided for @itemsExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to CSV'**
+  String get itemsExportCsv;
+
+  /// No description provided for @itemsExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your full item list'**
+  String get itemsExportHint;
+
+  /// No description provided for @itemsSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select items'**
+  String get itemsSelect;
+
+  /// No description provided for @itemsSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print labels or delete. Tip: long-press an item.'**
+  String get itemsSelectHint;
+
+  /// No description provided for @itemsPrintLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Print barcode labels'**
+  String get itemsPrintLabels;
+
+  /// No description provided for @itemsSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Item settings'**
+  String get itemsSettings;
+
+  /// No description provided for @itemsSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Units, categories, GST, godowns'**
+  String get itemsSettingsHint;
+
+  /// No description provided for @itemsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get itemsHelp;
+
+  /// No description provided for @itemsSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String itemsSelectedCount(int count);
+
+  /// No description provided for @itemsSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get itemsSelectAll;
+
+  /// No description provided for @itemsClearSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get itemsClearSelection;
+
+  /// No description provided for @itemsScanBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode'**
+  String get itemsScanBarcode;
+
+  /// No description provided for @itemsCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost {price}'**
+  String itemsCost(String price);
+
+  /// No description provided for @itemsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get itemsReset;
+
+  /// No description provided for @itemsShowCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Show no items} =1{Show 1 item} other{Show {count} items}}'**
+  String itemsShowCount(int count);
+
+  /// No description provided for @itemsCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get itemsCategoryTitle;
+
+  /// No description provided for @itemsSearchCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Search categories'**
+  String get itemsSearchCategories;
+
+  /// No description provided for @itemsNoCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories yet. Add one from an item\'s Other tab.'**
+  String get itemsNoCategories;
+
+  /// No description provided for @itemsClearCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear category'**
+  String get itemsClearCategory;
+
+  /// No description provided for @itemsFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter & sort'**
+  String get itemsFilterTitle;
+
+  /// No description provided for @itemsSectionType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get itemsSectionType;
+
+  /// No description provided for @itemsSectionSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get itemsSectionSupplier;
+
+  /// No description provided for @itemsSectionPurchaseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase date'**
+  String get itemsSectionPurchaseDate;
+
+  /// No description provided for @itemsSectionSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get itemsSectionSort;
+
+  /// No description provided for @itemsTypeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get itemsTypeAll;
+
+  /// No description provided for @itemsTypeProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get itemsTypeProducts;
+
+  /// No description provided for @itemsTypeServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get itemsTypeServices;
+
+  /// No description provided for @itemsSupplierAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any supplier'**
+  String get itemsSupplierAny;
+
+  /// No description provided for @itemsSupplierCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} suppliers'**
+  String itemsSupplierCount(int count);
+
+  /// No description provided for @itemsNoSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'No suppliers yet'**
+  String get itemsNoSuppliers;
+
+  /// No description provided for @itemsDateAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any date'**
+  String get itemsDateAny;
+
+  /// No description provided for @itemsSortLastAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Last added'**
+  String get itemsSortLastAdded;
+
+  /// No description provided for @itemsSortFirstAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'First added'**
+  String get itemsSortFirstAdded;
+
+  /// No description provided for @itemsSortAZ.
+  ///
+  /// In en, this message translates to:
+  /// **'A to Z'**
+  String get itemsSortAZ;
+
+  /// No description provided for @itemsSortZA.
+  ///
+  /// In en, this message translates to:
+  /// **'Z to A'**
+  String get itemsSortZA;
 }
 
 class _AppLocalizationsDelegate

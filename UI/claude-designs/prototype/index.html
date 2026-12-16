@@ -106,6 +106,27 @@ svg.i.fill{fill:currentColor;stroke:none}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .chip .n{font-weight:500;opacity:.65}
 .chip.on .n{opacity:.8}
+.chdiv{flex:none;width:1px;height:20px;background:var(--line);align-self:center;margin:0 4px}
+.chip.pair{padding:0;gap:0}
+.chip.pair>button{height:100%;display:inline-flex;align-items:center;gap:6px;padding:0 4px 0 14px;color:inherit;font:inherit;position:relative}
+.chip.pair>button::before{content:"";position:absolute;inset:-6px 0}
+.chip.pair>.cx{padding:0 10px 0 4px;min-width:36px;justify-content:center}
+.chip .cnt{min-width:20px;height:20px;border-radius:10px;background:var(--y500);color:var(--ink);font-size:calc(12px*var(--ts));font-weight:700;display:inline-grid;place-items:center;padding:0 5px}
+.shead{display:flex;align-items:center;gap:8px}
+.shead h2{flex:1}
+.lnk{font-weight:700;font-size:calc(14.5px*var(--ts));padding:0 8px;min-height:48px;border-radius:10px}
+.slab{font-size:calc(12.5px*var(--ts));font-weight:700;color:var(--ink5);text-transform:uppercase;letter-spacing:.04em;margin:18px 4px 4px}
+.ck{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 4px;text-align:left;border-bottom:1px solid var(--line)}
+.ck:last-child{border-bottom:0}
+.ck .lab{flex:1;min-width:0;font-size:calc(15.5px*var(--ts));font-weight:600}
+.ck .cn{color:var(--ink5);font-size:calc(13.5px*var(--ts))}
+.ck .bx{width:24px;height:24px;border-radius:6px;border:1.5px solid var(--ink3);display:grid;place-items:center;flex:none}
+.ck.on .bx{background:var(--y500);border-color:var(--y500)}
+.ck .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink3);flex:none;display:grid;place-items:center}
+.ck.on .rd{border-color:var(--ink)}
+.ck.on .rd::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--ink)}
+.ck .val{color:var(--ink5);font-size:calc(13.5px*var(--ts))}
+.sfoot{position:sticky;bottom:-28px;background:#fff;padding:12px 0 28px;margin:8px 0 -28px;box-shadow:0 -1px 0 var(--line)}
 
 /* buttons */
 .btn{height:52px;border-radius:99px;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:calc(15.5px*var(--ts));transition:transform .12s,background .15s;white-space:nowrap}
@@ -210,7 +231,7 @@ svg.i.fill{fill:currentColor;stroke:none}
 .search input::placeholder{color:var(--ink5)}
 .search .sbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
 .search .sbtn.mic{color:var(--ink);background:var(--y50)}
-.search.soft{background:var(--tonal);border-color:var(--line);border-radius:16px;padding-left:16px;gap:10px}
+.search.soft{background:#fff;border-color:var(--line);border-radius:16px;padding-left:16px;gap:10px}
 .search.soft:focus-within{background:#fff}
 /* Items: one card per row */
 .cards .row.sel{border-color:var(--ink);background:var(--y50);box-shadow:0 0 0 1px var(--ink) inset}
@@ -467,7 +488,7 @@ const ITEMS=[
  [10,'Amul Taaza Milk 500 ml','Dairy',33,24,10,'pcs',5],[11,'Surf Excel 1 kg','Home care',140,7,3,'pcs',18],[12,'Colgate Toothpaste 100 g','Personal care',55,0,3,'pcs',18],
  [13,'Britannia Bread 400 g','Bakery',45,4,5,'pcs',0],[14,"Haldiram's Bhujia 200 g",'Snacks',55,18,5,'pcs',12],[15,'Dettol Soap 75 g','Personal care',40,3,6,'pcs',18],
  [16,'India Gate Basmati 1 kg','Staples',120,16,5,'kg',5],[17,'Kissan Ketchup 500 g','Snacks',110,11,3,'pcs',12],[18,'Vim Bar 200 g','Home care',20,30,8,'pcs',18],
-].map(([id,name,cat,price,stock,low,unit,gst])=>({id,name,cat,price:price*100,stock,low,unit,gst,sold:0}));
+].map(([id,name,cat,price,stock,low,unit,gst])=>({id,name,cat,price:price*100,stock,low,unit,gst,sold:0,type:'product',sup:cat==='Dairy'?'s3':cat==='Staples'?'s1':'s2',bought:(id*7)%45}));
 const FREQ=[6,4,10,9,2,1,3,13,7];
 const item=id=>ITEMS.find(i=>i.id===id);
 
@@ -524,7 +545,7 @@ const lineTotal=lines=>lines.reduce((s,l)=>s+l.p*l.q,0);
 /* =========================================================
    State + router
    ========================================================= */
-const S={tab:'home',stack:[],billing:false,billView:'cart',draft:{party:null,lines:[]},lastBill:null,range:'today',itemF:'all',itemQ:'',pSeg:'c',pF:'all',billF:'all',banner:true,aiBanner:true,rm:false,big:false,seq:249,heroShown:false,assistIdx:0};
+const S={tab:'home',stack:[],billing:false,billView:'cart',draft:{party:null,lines:[]},lastBill:null,range:'today',itemF:'all',itemQ:'',itemCats:new Set(),itemFl:{type:'all',sup:'any',date:'any',sort:'new'},pSeg:'c',pF:'all',billF:'all',banner:true,aiBanner:true,rm:false,big:false,seq:249,heroShown:false,assistIdx:0};
 const phone=document.getElementById('phone'), vp=document.getElementById('vp');
 const route=()=>S.billing?{name:'newbill'}:S.stack.length?S.stack[S.stack.length-1]:{name:S.tab};
 let cur=null;
@@ -740,16 +761,24 @@ ACT.saveExp=()=>{ closeSheet(); toast('Expense saved'); };
 /* =========================================================
    ITEMS
    ========================================================= */
-function filteredItems(){ let l=ITEMS; const q=S.itemQ.trim().toLowerCase();
-  if(S.itemF==='low') l=l.filter(i=>i.stock>0&&i.stock<=i.low); else if(S.itemF==='out') l=l.filter(i=>i.stock<=0); else if(S.itemF!=='all') l=l.filter(i=>i.cat===S.itemF);
-  if(q) l=l.filter(i=>i.name.toLowerCase().includes(q)); return l.filter(i=>!i.hidden); }
+function applyItemFilters(cats,fl,stockF){ let l=ITEMS.filter(i=>!i.hidden); const q=S.itemQ.trim().toLowerCase();
+  if(stockF==='low') l=l.filter(i=>i.stock>0&&i.stock<=i.low); else if(stockF==='out') l=l.filter(i=>i.stock<=0);
+  if(cats.size) l=l.filter(i=>cats.has(i.cat));
+  if(fl.type!=='all') l=l.filter(i=>i.type===fl.type);
+  if(fl.sup!=='any') l=l.filter(i=>i.sup===fl.sup);
+  if(fl.date!=='any') l=l.filter(i=>i.bought<=+fl.date);
+  if(q) l=l.filter(i=>i.name.toLowerCase().includes(q));
+  l=[...l]; if(fl.sort==='new') l.sort((a,b)=>b.id-a.id); else if(fl.sort==='old') l.sort((a,b)=>a.id-b.id); else l.sort((a,b)=>a.name.localeCompare(b.name));
+  return l; }
+function filteredItems(){ return applyItemFilters(S.itemCats,S.itemFl,S.itemF); }
+const flCount=fl=>(fl.type!=='all')+(fl.sup!=='any')+(fl.date!=='any')+(fl.sort!=='new');
 const SHELF=`<svg width="120" height="86" viewBox="0 0 120 86" aria-hidden="true"><rect x="14" y="28" width="92" height="54" rx="6" fill="#fff" stroke="#16171B" stroke-width="2"/><path d="M14 44h92" stroke="#16171B" stroke-width="2"/><rect x="30" y="52" width="18" height="22" rx="3" fill="#FFF1C2" stroke="#16171B" stroke-width="2"/><rect x="56" y="56" width="16" height="18" rx="3" fill="#FAD9CF" stroke="#16171B" stroke-width="2"/></svg>`;
 function itemsList(){ const l=filteredItems(), sel=S.sel;
   if(!l.length) return `<div class="empty">${SHELF}<div class="t-tm" style="margin-top:12px">No items match</div><div class="t-bm">Try another name, or clear the filter.</div></div>`;
   return `<div class="cards">${l.map(i=>{ const on=sel&&sel.has(i.id);
     return `<button class="row ${on?'sel':''}" data-act="itemTap" data-arg="${i.id}" aria-pressed="${sel?on:''}">${sel?`<span class="selc ${on?'on':''}">${on?ic('check','s20'):''}</span>`:itemTile(i)}<div class="mid"><div class="t-bl b">${esc(i.name)}</div><div class="t-cap mut">${i.cat}</div></div><div class="end"><div class="t-bl bb num">${inr(i.price)}</div>${stockPill(i)}</div></button>`; }).join('')}</div>`; }
 SCREENS.items={
- note:'<b>Items.</b> One yellow <i>Add item</i> button that opens the form directly. Bulk actions (import, export, labels, select) live in the <b>⋮</b> menu. <b>Long-press</b> an item to select several and get a contextual action bar (price, category, labels, delete). When the shop has no items, the empty state offers <i>Add</i> and <i>Import</i> side by side. Try the <i>Items (empty)</i> jump.',
+ note:'<b>Items.</b> One yellow <i>Add item</i> button that opens the form directly. Bulk actions (import, export, labels, select) live in the <b>⋮</b> menu. Chips: <i>All · Low stock · Out of stock</i>, then <i>Category ▾</i> (multi-select sheet) and <i>Filter</i> (type, supplier, purchase date, sort), each with a <i>Show N items</i> button. <b>Long-press</b> an item to select several and get a contextual action bar (price, category, labels, delete). When the shop has no items, the empty state offers <i>Add</i> and <i>Import</i> side by side. Try the <i>Items (empty)</i> jump.',
  render(){
   if(S.itemsEmpty) return `${appbar('Items',{actions:`<button class="ibtn" data-act="itemsMore" aria-label="More options">${ic('more')}</button>`})}
    <div class="content" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-bottom:40px">
@@ -774,7 +803,11 @@ SCREENS.items={
   <div class="content">
    <div class="search soft">${ic('search','s20 mut')}<input id="iq" placeholder="Search ${vis.length} items" value="${esc(S.itemQ)}" aria-label="Search items"><button class="sbtn" data-act="scanItem" aria-label="Scan barcode">${ic('barcode','s20')}</button></div>
    <div class="chips" role="tablist">
-     ${[['all','All',vis.length],['low','Low stock',low],['out','Out of stock',out],...cats.map(c=>[c,c,vis.filter(i=>i.cat===c).length])].map(([k,l,n])=>`<button class="chip ${S.itemF===k?'on':''}" data-act="itemF" data-arg="${k}">${S.itemF===k?ic('check','s16'):''}${l} <span class="n num">${n}</span></button>`).join('')}
+     ${[['all','All',vis.length],['low','Low stock',low],['out','Out of stock',out]].map(([k,l,n])=>`<button class="chip ${S.itemF===k?'on':''}" data-act="itemF" data-arg="${k}" aria-pressed="${S.itemF===k}">${S.itemF===k?ic('check','s16'):''}${l} <span class="n num">${n}</span></button>`).join('')}
+     <span class="chdiv" aria-hidden="true"></span>
+     ${S.itemCats.size?`<span class="chip on pair"><button data-act="catSheet" aria-label="Category filter: ${esc([...S.itemCats].join(', '))}. Change">${S.itemCats.size===1?esc([...S.itemCats][0]):S.itemCats.size+' categories'}</button><button class="cx" data-act="catClear" aria-label="Clear category filter">${ic('x','s16')}</button></span>`
+       :`<button class="chip" data-act="catSheet" aria-haspopup="dialog">Category ${ic('chevD','s16')}</button>`}
+     ${(()=>{ const n=flCount(S.itemFl); return `<button class="chip ${n?'on':''}" data-act="filterSheet" aria-haspopup="dialog" aria-label="Filter and sort${n?', '+n+' set':''}">${ic('sliders','s16')}Filter${n?`<span class="cnt num">${n}</span>`:''}</button>`; })()}
    </div>
    ${S.sel?`<div class="t-cap mut" style="margin:-2px 0 8px">Tap items to select. Back or × to finish.</div>`:''}
    <div id="ilist">${itemsList()}</div>
@@ -815,7 +848,38 @@ ACT.selDo=a=>{ const ids=[...S.sel], n=ids.length, its=ids.map(item);
         closeSheet(); S.sel=null; refresh(); toast(n+' price'+(n>1?'s':'')+' updated','Undo',()=>{ its.forEach((i,k)=>i.price=old[k]); refresh(); }); }; }); }
 };
 ACT.selCat=c=>{ const its=[...S.sel].map(item), old=its.map(i=>i.cat); its.forEach(i=>i.cat=c); closeSheet(); S.sel=null; refresh(); toast(its.length+' moved to '+c,'Undo',()=>{ its.forEach((i,k)=>i.cat=old[k]); refresh(); }); };
-ACT.itemF=a=>{ S.itemF=a; refresh(); };
+ACT.itemF=a=>{ S.itemF=a; if(a==='all'){ S.itemCats=new Set(); } refresh(); };
+ACT.catClear=()=>{ S.itemCats=new Set(); refresh(); };
+/* Category sheet: multi-select, applied with "Show N items" */
+ACT.catSheet=()=>{ const d=new Set(S.itemCats), vis=ITEMS.filter(i=>!i.hidden), cats=Object.keys(CAT).filter(c=>vis.some(i=>i.cat===c));
+  const body=()=>`<div class="shead"><h2>Category</h2>${d.size?`<button class="lnk" data-act="catReset">Reset</button>`:''}</div>
+   <div role="group" aria-label="Categories">${cats.map(c=>{ const on=d.has(c); return `<button class="ck ${on?'on':''}" data-act="catTog" data-arg="${esc(c)}" role="checkbox" aria-checked="${on}"><span class="lab">${esc(c)}</span><span class="cn num">${vis.filter(i=>i.cat===c).length}</span><span class="bx">${on?ic('check','s16'):''}</span></button>`; }).join('')}</div>
+   <div class="sfoot"><button class="btn pri block" data-act="catApply">Show ${applyItemFilters(d,S.itemFl,S.itemF).length} items</button></div>`;
+  const draw=()=>{ sbody.innerHTML=body(); };
+  ACT.catTog=c=>{ d.has(c)?d.delete(c):d.add(c); draw(); };
+  ACT.catReset=()=>{ d.clear(); draw(); };
+  ACT.catApply=()=>{ S.itemCats=new Set(d); closeSheet(); refresh(); };
+  openSheet(body()); };
+/* Filter / Sort sheet: keeps today's options (type, supplier, purchase date, sort) */
+ACT.filterSheet=()=>{ const d={...S.itemFl};
+  const SUP=PARTIES.filter(p=>p.t==='s');
+  const radio=(key,val,label)=>{ const on=d[key]===val; return `<button class="ck ${on?'on':''}" data-act="flSet" data-arg="${key}:${val}" role="radio" aria-checked="${on}"><span class="lab">${label}</span><span class="rd"></span></button>`; };
+  const body=()=>`<div class="shead"><h2>Filter and sort</h2>${flCount(d)?`<button class="lnk" data-act="flReset">Reset</button>`:''}</div>
+   <div class="slab">Type</div><div role="radiogroup" aria-label="Type">${radio('type','all','All')}${radio('type','product','Products')}${radio('type','service','Services')}</div>
+   <div class="slab">Supplier</div><button class="ck" data-act="flPick" data-arg="sup"><span class="lab">Supplier</span><span class="val">${esc(d.sup==='any'?'Any supplier':SUP.find(p=>p.id===d.sup).name)}</span>${ic('chevD','s16 mut')}</button>
+   <div class="slab">Purchase date</div><button class="ck" data-act="flPick" data-arg="date"><span class="lab">Bought</span><span class="val">${{any:'Any time','7':'Last 7 days','30':'Last 30 days'}[d.date]}</span>${ic('chevD','s16 mut')}</button>
+   <div class="slab">Sort by</div><div role="radiogroup" aria-label="Sort by">${radio('sort','new','Last added')}${radio('sort','old','First added')}${radio('sort','name','Name A to Z')}</div>
+   <div class="sfoot"><button class="btn pri block" data-act="flApply">Show ${applyItemFilters(S.itemCats,d,S.itemF).length} items</button></div>`;
+  const draw=()=>{ const t=sbody.scrollTop; sbody.innerHTML=body(); sbody.scrollTop=t; };
+  ACT.flSet=a=>{ const [k,v]=a.split(':'); d[k]=v; draw(); };
+  ACT.flReset=()=>{ Object.assign(d,{type:'all',sup:'any',date:'any',sort:'new'}); draw(); };
+  ACT.flPick=k=>{ const opts=k==='sup'?[['any','Any supplier'],...SUP.map(p=>[p.id,p.name])]:[['any','Any time'],['7','Last 7 days'],['30','Last 30 days']];
+    sbody.innerHTML=`<div class="shead"><button class="ibtn" data-act="flBack" aria-label="Back to filters" style="transform:rotate(90deg)">${ic('chevD','s20')}</button><h2>${k==='sup'?'Supplier':'Purchase date'}</h2></div><div role="radiogroup">${opts.map(([v,l])=>radio(k,v,esc(l))).join('')}</div>`;
+    sbody.querySelectorAll('.ck').forEach(b=>b.dataset.act='flPickSet'); };
+  ACT.flPickSet=a=>{ const [k,v]=a.split(':'); d[k]=v; draw(); };
+  ACT.flBack=()=>draw();
+  ACT.flApply=()=>{ S.itemFl={...d}; closeSheet(); refresh(); };
+  openSheet(body()); };
 ACT.itemsMore=()=>openSheet(`<h2>Items</h2>
   <button class="opt" data-act="importSheet"><span class="oi">${ic('file')}</span><span><span class="t-bl b" style="display:block">Import from Excel or CSV</span><span class="t-cap mut">Bring your full list in one go</span></span></button>
   <button class="opt" data-act="toast" data-arg="Item list saved as Excel to Downloads"><span class="oi">${ic('copy')}</span><span><span class="t-bl b" style="display:block">Export item list</span><span class="t-cap mut">Excel or PDF</span></span></button>

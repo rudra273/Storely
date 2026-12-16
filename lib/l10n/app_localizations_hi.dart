@@ -2854,4 +2854,176 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get apiErrorInvalidCode =>
       'यह कोड गलत है या उसकी समय-सीमा खत्म हो गई है।';
+
+  @override
+  String itemsSearchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आइटम खोजें',
+      one: '1 आइटम खोजें',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsChipAll => 'सभी';
+
+  @override
+  String get itemsChipLow => 'कम स्टॉक';
+
+  @override
+  String get itemsChipOut => 'स्टॉक खत्म';
+
+  @override
+  String get itemsChipCategory => 'कैटेगरी';
+
+  @override
+  String itemsChipCategories(int count) {
+    return '$count कैटेगरी';
+  }
+
+  @override
+  String get itemsChipFilter => 'फ़िल्टर';
+
+  @override
+  String get itemsAddItem => 'आइटम जोड़ें';
+
+  @override
+  String get itemsEmptyTitle => 'अपने पहले आइटम जोड़ें';
+
+  @override
+  String get itemsEmptyMessage =>
+      'आइटम से बिलिंग तेज़ होती है: टैप करके जोड़ें या बारकोड स्कैन करें।';
+
+  @override
+  String get itemsAddFirst => 'पहला आइटम जोड़ें';
+
+  @override
+  String get itemsMenuTitle => 'आइटम';
+
+  @override
+  String get itemsExportExcel => 'Excel में एक्सपोर्ट करें';
+
+  @override
+  String get itemsExportCsv => 'CSV में एक्सपोर्ट करें';
+
+  @override
+  String get itemsExportHint => 'आपकी पूरी आइटम सूची';
+
+  @override
+  String get itemsSelect => 'आइटम चुनें';
+
+  @override
+  String get itemsSelectHint =>
+      'लेबल प्रिंट करें या हटाएं। टिप: आइटम को दबाकर रखें।';
+
+  @override
+  String get itemsPrintLabels => 'बारकोड लेबल प्रिंट करें';
+
+  @override
+  String get itemsSettings => 'आइटम सेटिंग्स';
+
+  @override
+  String get itemsSettingsHint => 'यूनिट, कैटेगरी, GST, गोदाम';
+
+  @override
+  String get itemsHelp => 'मदद';
+
+  @override
+  String itemsSelectedCount(int count) {
+    return '$count चुने गए';
+  }
+
+  @override
+  String get itemsSelectAll => 'सभी चुनें';
+
+  @override
+  String get itemsClearSelection => 'चुनाव हटाएं';
+
+  @override
+  String get itemsScanBarcode => 'बारकोड स्कैन करें';
+
+  @override
+  String itemsCost(String price) {
+    return 'लागत $price';
+  }
+
+  @override
+  String get itemsReset => 'रीसेट';
+
+  @override
+  String itemsShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आइटम दिखाएं',
+      one: '1 आइटम दिखाएं',
+      zero: 'कोई आइटम नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsCategoryTitle => 'कैटेगरी';
+
+  @override
+  String get itemsSearchCategories => 'कैटेगरी खोजें';
+
+  @override
+  String get itemsNoCategories =>
+      'अभी कोई कैटेगरी नहीं। किसी आइटम के Other टैब से जोड़ें।';
+
+  @override
+  String get itemsClearCategory => 'कैटेगरी हटाएं';
+
+  @override
+  String get itemsFilterTitle => 'फ़िल्टर और क्रम';
+
+  @override
+  String get itemsSectionType => 'प्रकार';
+
+  @override
+  String get itemsSectionSupplier => 'सप्लायर';
+
+  @override
+  String get itemsSectionPurchaseDate => 'खरीद की तारीख';
+
+  @override
+  String get itemsSectionSort => 'क्रम';
+
+  @override
+  String get itemsTypeAll => 'सभी';
+
+  @override
+  String get itemsTypeProducts => 'सामान';
+
+  @override
+  String get itemsTypeServices => 'सेवाएं';
+
+  @override
+  String get itemsSupplierAny => 'कोई भी सप्लायर';
+
+  @override
+  String itemsSupplierCount(int count) {
+    return '$count सप्लायर';
+  }
+
+  @override
+  String get itemsNoSuppliers => 'अभी कोई सप्लायर नहीं';
+
+  @override
+  String get itemsDateAny => 'कोई भी तारीख';
+
+  @override
+  String get itemsSortLastAdded => 'नए पहले';
+
+  @override
+  String get itemsSortFirstAdded => 'पुराने पहले';
+
+  @override
+  String get itemsSortAZ => 'A से Z';
+
+  @override
+  String get itemsSortZA => 'Z से A';
 }

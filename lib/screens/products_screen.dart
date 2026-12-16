@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -34,7 +35,6 @@ part 'products/new_purchase_screen.dart';
 part 'products/purchase_restock_sheet.dart';
 part 'products/purchase_import_review.dart';
 part 'products/product_editor_widgets.dart';
-part 'products/product_bulk_actions.dart';
 part 'products/product_import_widgets.dart';
 part 'products/stock_history_sheet.dart';
 part 'products/product_cards.dart';
@@ -45,6 +45,8 @@ part 'products/item_details_screen.dart';
 part 'products/stock_transfer_sheet.dart';
 part 'products/godowns_screen.dart';
 part 'products/item_settings_screen.dart';
+part 'products/items_list_widgets.dart';
+part 'products/items_filter_sheets.dart';
 
 /// Billing reuses the full-screen item form but returns the committed
 /// UUID-bearing row.
@@ -114,21 +116,97 @@ class _ProductsScreenState extends State<ProductsScreen> {
   final Set<int> _selectedProductIds = {};
   bool _isLoading = true;
   final _searchCtrl = TextEditingController();
-  bool _searchOpen = false;
+
+  /// Selection mode opened from ⋮ before anything is picked.
+  bool _selecting = false;
+
+  /// Add item shows its label until the list scrolls down.
+  bool _fabExtended = true;
   bool _isOpeningRequestedPurchaseFlow = false;
   double _lowStockThreshold = 5;
   DateTime? _selectedPurchaseDate;
   _ProductSortMode _sortMode = _ProductSortMode.lastAdded;
+
+  /// Low stock chip: low and out-of-stock items, out of stock first.
   late bool _lowStockOnly = widget.initialLowStockOnly;
 
   /// [ItemType.product], [ItemType.service], or null for both.
   String? _typeFilter;
 
-  bool get _selectionMode => _selectedProductIds.isNotEmpty;
+  bool get _selectionMode => _selecting || _selectedProductIds.isNotEmpty;
 
-  /// Every active filter (drives the removable chips row).
+  /// Every active filter ("No matching items" offers to clear them).
   int get _activeFilterCount =>
       _selectedCategories.length + _sheetFilterCount + (_lowStockOnly ? 1 : 0);
+
+  /// Tracked stock at or under zero.
+  static bool _isOutOfStock(Product p) =>
+      !p.isService && p.trackStock && p.quantity <= stockQuantityEpsilon;
+
+  /// Tracked stock at or under the alert level, including out of stock.
+  bool _isLowOrOut(Product p) =>
+      !p.isService && p.trackStock && p.isLowStock(_lowStockThreshold);
+
+  /// Chips and sheet filters (not the search text). The sheets pass their
+  /// unsaved choices to count "Show N items".
+  bool _matchesFilters(
+    Product p, {
+    required Set<String> categories,
+    required Set<String> suppliers,
+    required DateTime? purchaseDate,
+    required Set<int> purchaseDateIds,
+    required String? type,
+  }) =>
+      (categories.isEmpty ||
+          (p.category != null && categories.contains(p.category))) &&
+      (suppliers.isEmpty ||
+          (p.supplier != null && suppliers.contains(p.supplier))) &&
+      (purchaseDate == null ||
+          (p.id != null && purchaseDateIds.contains(p.id))) &&
+      (type == null || p.itemType == type) &&
+      (!_lowStockOnly || _isLowOrOut(p));
+
+  /// Items the list would show for these filters, with today's search.
+  int _countFor({
+    Set<String>? categories,
+    Set<String>? suppliers,
+    DateTime? purchaseDate,
+    Set<int>? purchaseDateIds,
+    String? type,
+    bool keepDate = true,
+    bool keepType = true,
+  }) {
+    final query = _searchCtrl.text.toLowerCase();
+    return _allProducts.where((p) {
+      if (!_matchesFilters(
+        p,
+        categories: categories ?? _selectedCategories,
+        suppliers: suppliers ?? _selectedSuppliers,
+        purchaseDate: keepDate ? _selectedPurchaseDate : purchaseDate,
+        purchaseDateIds: keepDate
+            ? _purchaseDateProductIds
+            : (purchaseDateIds ?? const {}),
+        type: keepType ? _typeFilter : type,
+      )) {
+        return false;
+      }
+      return _matchesSearch(p, query);
+    }).length;
+  }
+
+  static bool _matchesSearch(Product p, String query) =>
+      query.isEmpty ||
+      p.name.toLowerCase().contains(query) ||
+      (p.itemCode?.toLowerCase().contains(query) ?? false) ||
+      (p.barcode?.toLowerCase().contains(query) ?? false) ||
+      (p.category?.toLowerCase().contains(query) ?? false) ||
+      (p.unit?.toLowerCase().contains(query) ?? false) ||
+      (p.supplier?.toLowerCase().contains(query) ?? false) ||
+      p.sourceLabel.toLowerCase().contains(query);
+
+  /// Filter chip badge: sheet filters plus a non-default sort.
+  int get _filterBadgeCount =>
+      _sheetFilterCount + (_sortMode == _ProductSortMode.lastAdded ? 0 : 1);
 
   /// Filters set from the Filter / Sort sheet (its pill's badge).
   int get _sheetFilterCount =>
@@ -261,35 +339,26 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final query = _searchCtrl.text.toLowerCase();
     setState(() {
       final filtered = _allProducts.where((p) {
-        final matchesCategory =
-            _selectedCategories.isEmpty ||
-            (p.category != null && _selectedCategories.contains(p.category));
-        final matchesSupplier =
-            _selectedSuppliers.isEmpty ||
-            (p.supplier != null && _selectedSuppliers.contains(p.supplier));
-        final matchesPurchaseDate =
-            _selectedPurchaseDate == null ||
-            (p.id != null && _purchaseDateProductIds.contains(p.id));
-        final matchesType = _typeFilter == null || p.itemType == _typeFilter;
-        final matchesLowStock =
-            !_lowStockOnly || p.isLowStock(_lowStockThreshold);
-        final matchesSearch =
-            query.isEmpty ||
-            p.name.toLowerCase().contains(query) ||
-            (p.itemCode?.toLowerCase().contains(query) ?? false) ||
-            (p.barcode?.toLowerCase().contains(query) ?? false) ||
-            (p.category?.toLowerCase().contains(query) ?? false) ||
-            (p.unit?.toLowerCase().contains(query) ?? false) ||
-            (p.supplier?.toLowerCase().contains(query) ?? false) ||
-            p.sourceLabel.toLowerCase().contains(query);
-        return matchesCategory &&
-            matchesSupplier &&
-            matchesPurchaseDate &&
-            matchesType &&
-            matchesLowStock &&
-            matchesSearch;
+        final matchesFilters = _matchesFilters(
+          p,
+          categories: _selectedCategories,
+          suppliers: _selectedSuppliers,
+          purchaseDate: _selectedPurchaseDate,
+          purchaseDateIds: _purchaseDateProductIds,
+          type: _typeFilter,
+        );
+        final matchesSearch = _matchesSearch(p, query);
+        return matchesFilters && matchesSearch;
       }).toList();
-      filtered.sort(_compareProducts);
+      filtered.sort((a, b) {
+        if (_lowStockOnly) {
+          final outFirst = (_isOutOfStock(a) ? 0 : 1).compareTo(
+            _isOutOfStock(b) ? 0 : 1,
+          );
+          if (outFirst != 0) return outFirst;
+        }
+        return _compareProducts(a, b);
+      });
       _filtered = filtered;
     });
   }
@@ -328,74 +397,127 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   void _clearProductSelection() {
-    setState(_selectedProductIds.clear);
+    setState(() {
+      _selectedProductIds.clear();
+      _selecting = false;
+    });
   }
 
-  /// Category pill: pick one category (or all).
-  Future<void> _showCategoryFilter() async {
-    final current = _selectedCategories.length == 1
-        ? _selectedCategories.first
-        : null;
-    const allValue = '__storely_all_categories__';
-    final selected = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (ctx) => ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(ctx).height * 0.7,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                0,
-                AppSpacing.xl,
-                AppSpacing.sm,
-              ),
-              child: Text('Select Category', style: AppText.title),
-            ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                children: [
-                  _SheetOptionTile(
-                    label: 'All categories',
-                    selected: _selectedCategories.isEmpty,
-                    onTap: () => Navigator.pop(ctx, allValue),
-                  ),
-                  if (_categories.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.all(AppSpacing.xl),
-                      child: Text(
-                        'No categories yet. Add one from an item\'s Other tab.',
-                        style: AppText.caption.copyWith(
-                          color: AppColors.secondaryLabelOf(ctx),
-                        ),
-                      ),
-                    ),
-                  for (final category in _categories)
-                    _SheetOptionTile(
-                      label: category,
-                      selected: category == current,
-                      onTap: () => Navigator.pop(ctx, category),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
+  void _toggleLowStock() {
+    setState(() => _lowStockOnly = !_lowStockOnly);
+    _applyFilter();
+  }
+
+  /// Scan a barcode into the search box (search matches barcodes).
+  Future<void> _scanIntoSearch() async {
+    final code = await _scanBarcodeValue(context);
+    if (!mounted || code == null || code.trim().isEmpty) return;
+    _searchCtrl.text = code.trim();
+  }
+
+  /// Barcode label sheets for [products] (the existing labels screen).
+  void _openLabels(List<Product> products) {
+    if (products.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.addProductsFirst)));
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => QrSheetScreen(products: products),
       ),
     );
-    if (selected == null || !mounted) return;
+  }
+
+  /// ⋮ in the app bar: export, select, labels and help. Item settings has
+  /// its own ⚙ beside it.
+  Future<void> _openItemsMenu() async {
+    final l10n = context.l10n;
+    final hasItems = _allProducts.isNotEmpty;
+    final action = await showAppOptionSheet<VoidCallback>(
+      context,
+      title: l10n.itemsMenuTitle,
+      builder: (sheet) {
+        Widget row(
+          String key,
+          IconData icon,
+          String title,
+          VoidCallback run, {
+          String? subtitle,
+        }) => AppSheetOption(
+          key: ValueKey(key),
+          leading: AppOptionIcon(icon),
+          title: title,
+          subtitle: subtitle,
+          onTap: () => Navigator.of(sheet).pop(run),
+        );
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (hasItems) ...[
+              row(
+                'items-menu-export-excel',
+                Icons.table_chart_outlined,
+                l10n.itemsExportExcel,
+                () => _exportProducts(ExportFormat.xlsx),
+                subtitle: l10n.itemsExportHint,
+              ),
+              row(
+                'items-menu-export-csv',
+                Icons.file_download_outlined,
+                l10n.itemsExportCsv,
+                () => _exportProducts(ExportFormat.csv),
+              ),
+              row(
+                'items-menu-select',
+                Icons.check_circle_outline_rounded,
+                l10n.itemsSelect,
+                () => setState(() => _selecting = true),
+                subtitle: l10n.itemsSelectHint,
+              ),
+              row(
+                'items-menu-labels',
+                Icons.sell_outlined,
+                l10n.itemsPrintLabels,
+                () => _openLabels(_allProducts),
+              ),
+            ],
+            row(
+              'items-menu-help',
+              Icons.info_outline_rounded,
+              l10n.itemsHelp,
+              _showItemsHelp,
+            ),
+          ],
+        );
+      },
+    );
+    if (!mounted) return;
+    action?.call();
+  }
+
+  /// Category chip: pick one or more categories.
+  Future<void> _showCategoryFilter() async {
+    final counts = <String, int>{};
+    for (final p in _allProducts) {
+      final c = p.category;
+      if (c != null) counts[c] = (counts[c] ?? 0) + 1;
+    }
+    final picked = await _showItemsFilterSheet<Set<String>>(
+      context,
+      builder: (_) => _CategoryFilterSheet(
+        categories: _categories,
+        itemCounts: counts,
+        initial: _selectedCategories,
+        countFor: (categories) => _countFor(categories: categories),
+      ),
+    );
+    if (picked == null || !mounted) return;
     setState(() {
-      _selectedCategories.clear();
-      if (selected != allValue) _selectedCategories.add(selected);
+      _selectedCategories
+        ..clear()
+        ..addAll(picked);
     });
     _applyFilter();
   }
@@ -642,159 +764,38 @@ class _ProductsScreenState extends State<ProductsScreen> {
     );
   }
 
-  /// Filter / Sort pill: supplier, item type, purchase date and sort order.
+  /// Filter chip: item type, supplier, purchase date and sort order.
   Future<void> _showProductFilters() async {
-    final nextSuppliers = Set<String>.from(_selectedSuppliers);
-    var nextPurchaseDate = _selectedPurchaseDate;
-    var nextType = _typeFilter;
-    var nextSort = _sortMode;
-
-    final applied = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) => ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(ctx).height * 0.8,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                child: Text('Filter & Sort', style: AppText.title),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xl,
-                  ),
-                  children: [
-                    const _SheetSectionLabel('Item Type'),
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      children: [
-                        for (final (value, label) in const [
-                          (null, 'All'),
-                          (ItemType.product, 'Products'),
-                          (ItemType.service, 'Services'),
-                        ])
-                          ChoiceChip(
-                            key: ValueKey('item-filter-type-${value ?? 'all'}'),
-                            label: Text(label),
-                            selected: nextType == value,
-                            onSelected: (_) => setSheet(() => nextType = value),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    const _SheetSectionLabel('Sort By'),
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.xs,
-                      children: [
-                        for (final mode in _ProductSortMode.values)
-                          ChoiceChip(
-                            label: Text(mode.label),
-                            selected: nextSort == mode,
-                            onSelected: (_) => setSheet(() => nextSort = mode),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    _FilterSheetSection(
-                      title: 'Supplier',
-                      icon: Icons.storefront_outlined,
-                      options: _suppliers,
-                      selected: nextSuppliers,
-                      emptyText: 'No suppliers yet',
-                      onChanged: (value, selected) {
-                        setSheet(() {
-                          if (selected) {
-                            nextSuppliers.add(value);
-                          } else {
-                            nextSuppliers.remove(value);
-                          }
-                        });
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _PurchaseDateFilterTile(
-                      date: nextPurchaseDate,
-                      onPick: () async {
-                        final picked = await showDatePicker(
-                          context: ctx,
-                          initialDate: nextPurchaseDate ?? DateTime.now(),
-                          firstDate: DateTime(2020),
-                          lastDate: DateTime.now().add(
-                            const Duration(days: 365),
-                          ),
-                        );
-                        if (picked == null || !ctx.mounted) return;
-                        setSheet(() => nextPurchaseDate = picked);
-                      },
-                      onClear: nextPurchaseDate == null
-                          ? null
-                          : () => setSheet(() => nextPurchaseDate = null),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
-                  AppSpacing.md,
-                  AppSpacing.xl,
-                  AppSpacing.lg,
-                ),
-                child: Row(
-                  children: [
-                    TextButton(
-                      onPressed: () {
-                        setSheet(() {
-                          nextSuppliers.clear();
-                          nextPurchaseDate = null;
-                          nextType = null;
-                          nextSort = _ProductSortMode.lastAdded;
-                        });
-                      },
-                      child: const Text('Reset'),
-                    ),
-                    const Spacer(),
-                    FilledButton(
-                      key: const ValueKey('item-filter-apply'),
-                      onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Apply'),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+    final choice = await _showItemsFilterSheet<_ProductFilterChoice>(
+      context,
+      builder: (_) => _ProductFilterSheet(
+        suppliers: _suppliers,
+        initial: (
+          suppliers: _selectedSuppliers,
+          purchaseDate: _selectedPurchaseDate,
+          purchaseDateIds: _purchaseDateProductIds,
+          type: _typeFilter,
+          sort: _sortMode,
+        ),
+        countFor: (c) => _countFor(
+          suppliers: c.suppliers,
+          purchaseDate: c.purchaseDate,
+          purchaseDateIds: c.purchaseDateIds,
+          type: c.type,
+          keepDate: false,
+          keepType: false,
         ),
       ),
     );
-    if (applied != true) return;
-    final ids = nextPurchaseDate == null
-        ? <int>{}
-        : await DatabaseHelper.instance.getProductIdsPurchasedOn(
-            nextPurchaseDate!,
-          );
-    if (!mounted) return;
+    if (choice == null || !mounted) return;
     setState(() {
       _selectedSuppliers
         ..clear()
-        ..addAll(nextSuppliers);
-      _selectedPurchaseDate = nextPurchaseDate;
-      _purchaseDateProductIds = ids;
-      _typeFilter = nextType;
-      _sortMode = nextSort;
+        ..addAll(choice.suppliers);
+      _selectedPurchaseDate = choice.purchaseDate;
+      _purchaseDateProductIds = choice.purchaseDateIds;
+      _typeFilter = choice.type;
+      _sortMode = choice.sort;
     });
     _applyFilter();
   }
@@ -815,12 +816,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const ItemSettingsScreen()));
-  }
-
-  void _openBulkActions() {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const BulkActionsScreen()));
   }
 
   void _showItemsHelp() {
@@ -1836,21 +1831,27 @@ class _ProductsScreenState extends State<ProductsScreen> {
       );
     }
 
+    final l10n = context.l10n;
+    final selecting = _selectionMode;
+    final count = _selectedProductIds.length;
+    final allVisibleSelected =
+        _filtered.isNotEmpty &&
+        _filtered
+            .map((product) => product.id)
+            .whereType<int>()
+            .every(_selectedProductIds.contains);
+    final selectedProducts = _allProducts
+        .where((p) => p.id != null && _selectedProductIds.contains(p.id))
+        .toList();
+
     return PopScope(
       canPop:
           !widget.isActiveMainTab ||
-          (!_selectionMode && !_searchOpen && widget.onBackToHome == null),
+          (!selecting && widget.onBackToHome == null),
       onPopInvokedWithResult: (didPop, result) {
         if (!widget.isActiveMainTab) return;
         if (didPop) return;
-        if (_searchOpen) {
-          setState(() {
-            _searchOpen = false;
-            _searchCtrl.clear();
-          });
-          return;
-        }
-        if (_selectionMode) {
+        if (selecting) {
           _clearProductSelection();
           return;
         }
@@ -1858,283 +1859,186 @@ class _ProductsScreenState extends State<ProductsScreen> {
       },
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(
-          title: _selectionMode
-              ? Text('${_selectedProductIds.length} selected')
-              : _searchOpen
-              ? TestKeys.tag(
-                  TestKeys.productSearchField,
-                  TextField(
-                    controller: _searchCtrl,
-                    autofocus: true,
-                    style: AppText.body.copyWith(
-                      color: AppColors.labelOf(context),
-                    ),
-                    cursorColor: AppColors.tintOf(context),
-                    decoration: InputDecoration(
-                      isCollapsed: true,
-                      hintText: 'Search items...',
-                      hintStyle: AppText.body.copyWith(
-                        color: AppColors.secondaryLabelOf(context),
-                      ),
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
+        appBar: selecting
+            ? AppBar(
+                key: const ValueKey('items-selection-bar'),
+                backgroundColor: AppColors.accentSoftOf(context),
+                leading: IconButton(
+                  key: const ValueKey('items-selection-close'),
+                  onPressed: _clearProductSelection,
+                  tooltip: l10n.itemsClearSelection,
+                  icon: const Icon(Icons.close_rounded),
+                ),
+                title: Text(
+                  count == 0
+                      ? l10n.itemsSelect
+                      : l10n.itemsSelectedCount(count),
+                ),
+                actions: [
+                  IconButton(
+                    key: const ValueKey('items-select-all'),
+                    onPressed: allVisibleSelected
+                        ? () => setState(_selectedProductIds.clear)
+                        : _selectAllFilteredProducts,
+                    tooltip: allVisibleSelected
+                        ? l10n.itemsClearSelection
+                        : l10n.itemsSelectAll,
+                    icon: Icon(
+                      allVisibleSelected
+                          ? Icons.deselect_rounded
+                          : Icons.select_all_rounded,
                     ),
                   ),
-                  textField: true,
-                )
-              : Row(
+                  IconButton(
+                    key: const ValueKey('items-print-labels-selected'),
+                    onPressed: count == 0
+                        ? null
+                        : () => _openLabels(selectedProducts),
+                    tooltip: l10n.itemsPrintLabels,
+                    icon: const Icon(Icons.sell_outlined),
+                  ),
+                  IconButton(
+                    key: const ValueKey('items-delete-selected'),
+                    onPressed: count == 0 ? null : _deleteSelectedProducts,
+                    tooltip: l10n.delete,
+                    icon: const Icon(Icons.delete_outline_rounded),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
+              )
+            : AppBar(
+                title: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      widget.initialLowStockOnly && _lowStockOnly
-                          ? context.l10n.needsAttention
-                          : context.l10n.navProducts,
+                    Flexible(
+                      child: Text(
+                        l10n.navProducts,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     if (_allProducts.isNotEmpty) ...[
                       const SizedBox(width: AppSpacing.sm),
-                      HeaderCount(
-                        widget.initialLowStockOnly && _lowStockOnly
-                            ? _filtered.length
-                            : _allProducts.length,
-                      ),
+                      HeaderCount(_allProducts.length),
                     ],
                   ],
                 ),
-          actions: [
-            if (_selectionMode) ...[
-              IconButton(
-                onPressed: _clearProductSelection,
-                icon: const Icon(Icons.close_rounded),
-                tooltip: 'Clear selection',
-              ),
-            ] else ...[
-              IconButton(
-                key: const ValueKey('items-search-toggle'),
-                onPressed: () {
-                  setState(() {
-                    _searchOpen = !_searchOpen;
-                    if (!_searchOpen) _searchCtrl.clear();
-                  });
-                },
-                tooltip: _searchOpen ? 'Close search' : 'Search items',
-                icon: Icon(
-                  _searchOpen ? Icons.close_rounded : Icons.search_rounded,
-                ),
-              ),
-              IconButton(
-                key: const ValueKey('items-settings'),
-                onPressed: _openItemSettings,
-                tooltip: 'Item settings',
-                icon: const Icon(Icons.settings_outlined),
-              ),
-              PopupMenuButton<_ItemsMenuAction>(
-                key: const ValueKey('items-overflow-menu'),
-                tooltip: context.l10n.more,
-                icon: const Icon(Icons.more_vert_rounded),
-                onSelected: (action) {
-                  switch (action) {
-                    case _ItemsMenuAction.exportExcel:
-                      _exportProducts(ExportFormat.xlsx);
-                    case _ItemsMenuAction.exportCsv:
-                      _exportProducts(ExportFormat.csv);
-                    case _ItemsMenuAction.help:
-                      _showItemsHelp();
-                  }
-                },
-                itemBuilder: (_) => [
-                  if (_allProducts.isNotEmpty) ...const [
-                    PopupMenuItem(
-                      value: _ItemsMenuAction.exportExcel,
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(Icons.table_chart_outlined),
-                        title: Text('Export to Excel'),
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: _ItemsMenuAction.exportCsv,
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(Icons.file_download_outlined),
-                        title: Text('Export to CSV'),
-                      ),
-                    ),
-                  ],
-                  const PopupMenuItem(
-                    value: _ItemsMenuAction.help,
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.info_outline_rounded),
-                      title: Text('Help'),
-                    ),
+                actions: [
+                  IconButton(
+                    key: const ValueKey('items-settings'),
+                    onPressed: _openItemSettings,
+                    tooltip: l10n.itemsSettings,
+                    icon: const Icon(Icons.tune_rounded),
                   ),
+                  IconButton(
+                    key: const ValueKey('items-more-menu'),
+                    onPressed: _openItemsMenu,
+                    tooltip: l10n.more,
+                    icon: const Icon(Icons.more_vert_rounded),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
                 ],
               ),
-              const SizedBox(width: AppSpacing.xs),
-            ],
-          ],
-        ),
-        body: Column(
-          children: [
-            Expanded(
-              child: _isLoading
-                  ? const AppSkeletonList()
-                  : _allProducts.isEmpty
-                  ? _buildEmpty()
-                  : _buildContent(),
-            ),
-            if (!_selectionMode && widget.isActiveMainTab)
-              _ItemsBottomActions(
-                onCreate: _showQuickAdd,
-                onBulkAction: _openBulkActions,
-              ),
-          ],
-        ),
+        floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
+        floatingActionButton:
+            !selecting &&
+                widget.isActiveMainTab &&
+                !_isLoading &&
+                _allProducts.isNotEmpty
+            ? _AddItemFab(extended: _fabExtended, onPressed: _showQuickAdd)
+            : null,
+        body: _isLoading
+            ? const AppSkeletonList()
+            : _allProducts.isEmpty
+            ? _buildEmpty()
+            : _buildContent(),
       ),
     );
   }
 
   Widget _buildEmpty() {
-    // No CTA here: the docked bottom action bar already offers Create New Item.
-    return const AppEmptyState(
+    final l10n = context.l10n;
+    return AppEmptyState(
       icon: Icons.inventory_2_outlined,
-      title: 'No items yet',
-      message: 'Create your first item, or import a list with Bulk Action.',
+      title: l10n.itemsEmptyTitle,
+      message: l10n.itemsEmptyMessage,
+      actionLabel: widget.isActiveMainTab ? l10n.itemsAddFirst : null,
+      actionIcon: Icons.add_rounded,
+      onAction: widget.isActiveMainTab ? _showQuickAdd : null,
     );
   }
 
   Widget _buildContent() {
+    final l10n = context.l10n;
     final categoryLabel = _selectedCategories.isEmpty
-        ? 'Category'
+        ? l10n.itemsChipCategory
         : _selectedCategories.length == 1
         ? _selectedCategories.first
-        : '${_selectedCategories.length} categories';
-    final showPurchasePrice =
-        DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+        : l10n.itemsChipCategories(_selectedCategories.length);
+    final lowCount = _allProducts.where(_isLowOrOut).length;
+    final selecting = _selectionMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!_selectionMode)
-          _ItemsFilterBar(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            0,
+          ),
+          child: _ItemsSearchBar(
+            controller: _searchCtrl,
+            hint: l10n.itemsSearchCount(_allProducts.length),
+            onScan: _scanIntoSearch,
+          ),
+        ),
+        SingleChildScrollView(
+          key: const ValueKey('items-chips'),
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: 2,
+          ),
+          child: Row(
             children: [
-              _FilterPill(
+              _ItemsChip(
                 key: const ValueKey('items-filter-low-stock'),
-                label: context.l10n.homeLowStockFilter,
-                icon: Icons.trending_down_rounded,
-                active: _lowStockOnly,
-                onTap: () {
-                  setState(() => _lowStockOnly = !_lowStockOnly);
-                  _applyFilter();
-                },
+                label: l10n.itemsChipLow,
+                count: lowCount,
+                selected: _lowStockOnly,
+                onTap: _toggleLowStock,
               ),
-              _FilterPill(
+              const _ChipDivider(),
+              _ItemsChip(
                 key: const ValueKey('items-filter-category'),
                 label: categoryLabel,
+                selected: _selectedCategories.isNotEmpty,
                 trailingIcon: Icons.keyboard_arrow_down_rounded,
-                active: _selectedCategories.isNotEmpty,
                 onTap: _showCategoryFilter,
+                clearTooltip: l10n.itemsClearCategory,
+                onClear: _selectedCategories.isEmpty
+                    ? null
+                    : () {
+                        setState(_selectedCategories.clear);
+                        _applyFilter();
+                      },
               ),
+              const SizedBox(width: AppSpacing.sm),
               TestKeys.tag(
                 TestKeys.productFilterBtn,
-                _FilterPill(
-                  label: _sheetFilterCount > 0
-                      ? 'Filter / Sort ($_sheetFilterCount)'
-                      : 'Filter / Sort',
-                  trailingIcon: Icons.tune_rounded,
-                  active: _sheetFilterCount > 0,
+                _ItemsChip(
+                  key: const ValueKey('items-filter-sort'),
+                  label: l10n.itemsChipFilter,
+                  badge: _filterBadgeCount > 0 ? _filterBadgeCount : null,
+                  selected: _filterBadgeCount > 0,
+                  icon: Icons.filter_list_rounded,
                   onTap: _showProductFilters,
                 ),
                 button: true,
               ),
             ],
           ),
-        if (_activeFilterCount > 0 && !_selectionMode)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              0,
-            ),
-            child: Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                if (_lowStockOnly)
-                  _ActiveFilterChip(
-                    label: 'Low stock',
-                    onDeleted: () {
-                      setState(() => _lowStockOnly = false);
-                      _applyFilter();
-                    },
-                  ),
-                if (_selectedCategories.isNotEmpty)
-                  _ActiveFilterChip(
-                    label: 'Category: $categoryLabel',
-                    onDeleted: () {
-                      setState(_selectedCategories.clear);
-                      _applyFilter();
-                    },
-                  ),
-                if (_typeFilter != null)
-                  _ActiveFilterChip(
-                    label: _typeFilter == ItemType.service
-                        ? 'Services'
-                        : 'Products',
-                    onDeleted: () {
-                      setState(() => _typeFilter = null);
-                      _applyFilter();
-                    },
-                  ),
-                if (_selectedSuppliers.isNotEmpty)
-                  _ActiveFilterChip(
-                    label: _selectedSuppliers.length == 1
-                        ? 'Supplier: ${_selectedSuppliers.first}'
-                        : 'Supplier: ${_selectedSuppliers.length}',
-                    onDeleted: () {
-                      setState(_selectedSuppliers.clear);
-                      _applyFilter();
-                    },
-                  ),
-                if (_selectedPurchaseDate != null)
-                  _ActiveFilterChip(
-                    label: 'Date: ${_formatShortDate(_selectedPurchaseDate!)}',
-                    onDeleted: () {
-                      setState(() {
-                        _selectedPurchaseDate = null;
-                        _purchaseDateProductIds = {};
-                      });
-                      _applyFilter();
-                    },
-                  ),
-                if (_activeFilterCount > 1)
-                  _ActiveFilterChip(
-                    label: 'Clear all',
-                    onDeleted: _clearAllFilters,
-                    isClearAction: true,
-                  ),
-              ],
-            ),
-          ),
-        if (_selectionMode)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: _BulkSelectionBar(
-              count: _selectedProductIds.length,
-              allVisibleSelected:
-                  _filtered.isNotEmpty &&
-                  _filtered
-                      .map((product) => product.id)
-                      .whereType<int>()
-                      .every(_selectedProductIds.contains),
-              onSelectAll: _selectAllFilteredProducts,
-              onClear: _clearProductSelection,
-              onDelete: _deleteSelectedProducts,
-            ),
-          ),
+        ),
         Expanded(
           child: _filtered.isEmpty
               ? AppEmptyState(
@@ -2150,39 +2054,47 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         )
                       : null,
                 )
-              : ListView.separated(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                  itemCount: _filtered.length,
-                  separatorBuilder: (_, _) => Divider(
-                    height: 0.75,
-                    thickness: 0.75,
-                    indent: AppSpacing.lg,
-                    color: AppColors.separatorOf(context),
-                  ),
-                  itemBuilder: (_, i) {
-                    final product = _filtered[i];
-                    return TestKeys.tag(
-                      TestKeys.productRow(product.id ?? i),
-                      _ProductRow(
-                        product: product,
-                        lowStockThreshold: _lowStockThreshold,
-                        showPurchasePrice: showPurchasePrice,
-                        selectionMode: _selectionMode,
-                        isSelected:
-                            product.id != null &&
-                            _selectedProductIds.contains(product.id),
-                        onTap: () => _selectionMode
-                            ? _toggleProductSelection(product)
-                            : _openItemDetails(product),
-                        onLongPress: () => _toggleProductSelection(product),
-                      ),
-                    );
+              : NotificationListener<UserScrollNotification>(
+                  onNotification: (n) {
+                    final extend = n.direction != ScrollDirection.reverse;
+                    if (n.direction != ScrollDirection.idle &&
+                        extend != _fabExtended) {
+                      setState(() => _fabExtended = extend);
+                    }
+                    return false;
                   },
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.xs,
+                      AppSpacing.lg,
+                      96,
+                    ),
+                    itemCount: _filtered.length,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: AppSpacing.sm),
+                    itemBuilder: (_, i) {
+                      final product = _filtered[i];
+                      return TestKeys.tag(
+                        TestKeys.productRow(product.id ?? i),
+                        _ProductRow(
+                          product: product,
+                          lowStockThreshold: _lowStockThreshold,
+                          selectionMode: selecting,
+                          isSelected:
+                              product.id != null &&
+                              _selectedProductIds.contains(product.id),
+                          onTap: () => selecting
+                              ? _toggleProductSelection(product)
+                              : _openItemDetails(product),
+                          onLongPress: () => _toggleProductSelection(product),
+                        ),
+                      );
+                    },
+                  ),
                 ),
         ),
       ],
     );
   }
 }
-
-enum _ItemsMenuAction { exportExcel, exportCsv, help }

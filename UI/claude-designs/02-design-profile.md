@@ -157,9 +157,11 @@ number and one-line context. Not repeated on Home.
 - **Parties:** no cards. Plain rows on the canvas with a hairline between
   them, like a contacts list. The amount owed is the only colour.
 - **Settings (More):** grouped rows inside one card (unchanged).
-- **Search bar (Items, Parties):** soft filled field, `tonal` fill + `line`
-  border, 16 dp radius, 52 dp tall, grey search icon and placeholder; turns
-  white with an ink border when focused.
+- **Search bar (Items, Parties):** white field with a 1 dp `line` border,
+  16 dp radius, 52 dp tall, grey search icon and placeholder; the border turns
+  ink when focused. (Changed 17 Dec 2026: the earlier `tonal` grey fill sat
+  grey-on-grey on the `paper` canvas and read as disabled. Rule: anything
+  sitting on the grey canvas is white; `tonal` is only for things on white.)
 - Row height ≥ 64 dp. Leading: 40 dp avatar/tile. Trailing: amount + status.
 - Party avatars use initials on one of six warm tints derived from the name.
 - Item tiles show a photo if present, else a tinted initial with category
@@ -231,9 +233,23 @@ Items (Low stock / Out of stock chips) and the bell; overdue customers in
 Parties (Overdue 30+ chip, Remind).
 
 ### Items
-Search, filter chips (All, Low stock, Out of stock, categories; the chips carry
-the counts, so there is no summary strip), one card per item with a stock
+Search, filter chips (All, Low stock, Out of stock; the chips carry the
+counts, so there is no summary strip), one card per item with a stock
 pill. Tap an item for a quick stock ± and price sheet.
+
+- **Category and Filter / Sort (decided 17 Dec 2026):** these are not one chip
+  per category, because too many chips would crowd one row. The chips row
+  scrolls sideways: `All · Low stock · Out of stock | Category ▾ | Filter`.
+  - The divider is 1×20 dp in the `line` colour.
+  - Active Category: ink chip reading "Dairy" or "3 categories", with an ×
+    that clears it.
+  - Active Filter: ink chip with a yellow count badge. Reset is in the sheet.
+  - Both open Home-style sheets: handle, 24 dp radius, a Reset text button,
+    and a sticky yellow "Show N items" button.
+  - Category sheet: multi-select check rows with item counts. It adds a search
+    field when there are more than 8 categories.
+  - Filter sheet: sections for Type, Supplier, Purchase date and Sort by. Type
+    and Sort by use radio rows.
 
 - **Add item:** one extended yellow button (shrinks on scroll) that opens the
   form **directly**. No choice sheet first.

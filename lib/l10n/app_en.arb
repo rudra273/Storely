@@ -1306,5 +1306,95 @@
   "apiErrorCodeLocked": "Too many wrong codes. Try again later.",
   "apiErrorTooLarge": "This is too large to send. Make it smaller and try again.",
   "apiErrorRateLimited": "Too many attempts. Wait a few minutes and try again.",
-  "apiErrorInvalidCode": "That code is wrong or has expired."
+  "apiErrorInvalidCode": "That code is wrong or has expired.",
+  "itemsSearchCount": "{count, plural, =1{Search 1 item} other{Search {count} items}}",
+  "@itemsSearchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsChipAll": "All",
+  "itemsChipLow": "Low stock",
+  "itemsChipOut": "Out of stock",
+  "itemsChipCategory": "Category",
+  "itemsChipCategories": "{count} categories",
+  "@itemsChipCategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsChipFilter": "Filter",
+  "itemsAddItem": "Add item",
+  "itemsEmptyTitle": "Add your first items",
+  "itemsEmptyMessage": "Items make billing fast: tap to add, or scan the barcode.",
+  "itemsAddFirst": "Add your first item",
+  "itemsMenuTitle": "Items",
+  "itemsExportExcel": "Export to Excel",
+  "itemsExportCsv": "Export to CSV",
+  "itemsExportHint": "Your full item list",
+  "itemsSelect": "Select items",
+  "itemsSelectHint": "Print labels or delete. Tip: long-press an item.",
+  "itemsPrintLabels": "Print barcode labels",
+  "itemsSettings": "Item settings",
+  "itemsSettingsHint": "Units, categories, GST, godowns",
+  "itemsHelp": "Help",
+  "itemsSelectedCount": "{count} selected",
+  "@itemsSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsSelectAll": "Select all",
+  "itemsClearSelection": "Clear selection",
+  "itemsScanBarcode": "Scan barcode",
+  "itemsCost": "Cost {price}",
+  "@itemsCost": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsReset": "Reset",
+  "itemsShowCount": "{count, plural, =0{Show no items} =1{Show 1 item} other{Show {count} items}}",
+  "@itemsShowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsCategoryTitle": "Category",
+  "itemsSearchCategories": "Search categories",
+  "itemsNoCategories": "No categories yet. Add one from an item's Other tab.",
+  "itemsClearCategory": "Clear category",
+  "itemsFilterTitle": "Filter & sort",
+  "itemsSectionType": "Type",
+  "itemsSectionSupplier": "Supplier",
+  "itemsSectionPurchaseDate": "Purchase date",
+  "itemsSectionSort": "Sort by",
+  "itemsTypeAll": "All",
+  "itemsTypeProducts": "Products",
+  "itemsTypeServices": "Services",
+  "itemsSupplierAny": "Any supplier",
+  "itemsSupplierCount": "{count} suppliers",
+  "@itemsSupplierCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsNoSuppliers": "No suppliers yet",
+  "itemsDateAny": "Any date",
+  "itemsSortLastAdded": "Last added",
+  "itemsSortFirstAdded": "First added",
+  "itemsSortAZ": "A to Z",
+  "itemsSortZA": "Z to A"
 }

@@ -432,7 +432,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final name = (_shopName?.trim().isNotEmpty ?? false)
         ? _shopName!.trim()
         : context.l10n.homeBusinessNamePlaceholder;
-    final choice = await _showHomeSheet<_BusinessChoice>(
+    final choice = await showAppOptionSheet<_BusinessChoice>(
       context,
       title: context.l10n.homeYourBusinesses,
       builder: (_) => _BusinessesSheet(shopName: name, logo: _shopLogo),

@@ -622,21 +622,19 @@ void main() {
   }
 
   group('items list redesign', () {
-    testWidgets('empty list has one Create button and opens Bulk Actions', (
+    testWidgets('empty list offers Add your first item and no FAB', (
       tester,
     ) async {
       await pumpItems(tester);
-      expect(find.text('No items yet'), findsOneWidget);
-      expect(find.text('Create New Item'), findsOneWidget);
-      expect(find.text('Add item'), findsNothing);
-
-      await tapVisible(tester, find.byKey(const ValueKey('items-bulk-action')));
-      expect(find.text('Bulk Actions'), findsOneWidget);
-      await tapVisible(tester, find.byKey(const ValueKey('bulk-row-gst')));
-      expect(find.text(BulkActionsScreen.comingSoonMessage), findsOneWidget);
+      expect(find.text('Add your first items'), findsOneWidget);
+      expect(find.byKey(const ValueKey('items-add-item')), findsNothing);
+      await tapVisible(tester, find.text('Add your first item'));
+      await waitForWidget(tester, find.byKey(const ValueKey('quick-add-name')));
     });
 
-    testWidgets('Low Stock pill filters the flat list', (tester) async {
+    testWidgets('Low stock shows out of stock first; ⋮ starts selection', (
+      tester,
+    ) async {
       await tester.runAsync(() async {
         await db.insertProduct(
           Product(name: 'Plenty Pens', sellingPrice: 10, quantity: 50),
@@ -644,17 +642,96 @@ void main() {
         await db.insertProduct(
           Product(name: 'Last Notebook', sellingPrice: 40, quantity: 1),
         );
+        await db.insertProduct(
+          Product(name: 'Empty Eraser', sellingPrice: 5, quantity: 0),
+        );
       });
       await pumpItems(tester);
-      expect(find.text('Plenty Pens'), findsOneWidget);
-      expect(find.text('Last Notebook'), findsOneWidget);
+      expect(find.byKey(const ValueKey('items-add-item')), findsOneWidget);
+      expect(find.byKey(const ValueKey('items-filter-all')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('items-filter-out-of-stock')),
+        findsNothing,
+      );
 
       await tapVisible(
         tester,
         find.byKey(const ValueKey('items-filter-low-stock')),
       );
       expect(find.text('Plenty Pens'), findsNothing);
-      expect(find.text('Last Notebook'), findsOneWidget);
+      final eraser = tester.getTopLeft(find.text('Empty Eraser')).dy;
+      final notebook = tester.getTopLeft(find.text('Last Notebook')).dy;
+      expect(eraser, lessThan(notebook));
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('items-filter-low-stock')),
+      );
+      expect(find.text('Plenty Pens'), findsOneWidget);
+
+      await tapVisible(tester, find.byKey(const ValueKey('items-more-menu')));
+      await tapVisible(tester, find.byKey(const ValueKey('items-menu-select')));
+      expect(find.text('Select items'), findsOneWidget);
+      expect(find.byKey(const ValueKey('items-add-item')), findsNothing);
+      await tapVisible(tester, find.text('Plenty Pens'));
+      expect(find.text('1 selected'), findsOneWidget);
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('items-selection-close')),
+      );
+      expect(find.text('1 selected'), findsNothing);
+      expect(find.byKey(const ValueKey('items-add-item')), findsOneWidget);
+    });
+
+    testWidgets('Category sheet picks several and × clears them', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        await db.addCategoryOption('Dairy');
+        await db.addCategoryOption('Snacks');
+        await db.addCategoryOption('Soap');
+        await db.insertProduct(
+          Product(
+            name: 'Milk',
+            sellingPrice: 30,
+            quantity: 9,
+            category: 'Dairy',
+          ),
+        );
+        await db.insertProduct(
+          Product(
+            name: 'Chips',
+            sellingPrice: 20,
+            quantity: 9,
+            category: 'Snacks',
+          ),
+        );
+        await db.insertProduct(
+          Product(name: 'Lux', sellingPrice: 40, quantity: 9, category: 'Soap'),
+        );
+      });
+      await pumpItems(tester);
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('items-filter-category')),
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('items-category-Dairy')),
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('items-category-Snacks')),
+      );
+      expect(find.text('Show 2 items'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const ValueKey('items-sheet-show')));
+      expect(find.text('2 categories'), findsOneWidget);
+      expect(find.text('Lux'), findsNothing);
+      expect(find.text('Milk'), findsOneWidget);
+
+      await tapVisible(tester, find.byTooltip('Clear category'));
+      expect(find.text('Lux'), findsOneWidget);
+      expect(find.text('2 categories'), findsNothing);
     });
   });
 

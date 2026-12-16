@@ -19,6 +19,7 @@ export 'widgets/app_screen_header.dart';
 export 'widgets/app_info_action.dart';
 export 'widgets/app_state_views.dart';
 export 'widgets/store_avatar.dart';
+export 'widgets/app_option_sheet.dart';
 
 class StorelyTheme {
   /// Filled red button for confirming a delete or discard.

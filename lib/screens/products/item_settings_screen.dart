@@ -779,6 +779,7 @@ class _UnitsScreenState extends State<_UnitsScreen> {
                 ),
               ],
             ),
+      floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
       floatingActionButton: _canEdit
           ? FloatingActionButton.extended(
               key: const ValueKey('unit-add'),

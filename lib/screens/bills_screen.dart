@@ -637,6 +637,7 @@ class _BillsScreenState extends State<BillsScreen> {
             slivers: _buildBillSlivers(),
           ),
         ),
+        floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
         floatingActionButton:
             !widget.isActiveMainTab ||
                 _isLoading ||

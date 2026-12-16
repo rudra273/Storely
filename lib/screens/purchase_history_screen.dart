@@ -76,6 +76,7 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
           ),
         ],
       ),
+      floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
       floatingActionButton: allowed
           ? FloatingActionButton.extended(
               heroTag: 'new-purchase',

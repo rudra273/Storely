@@ -121,6 +121,7 @@ class _GodownsScreenState extends State<GodownsScreen> {
                       onDelete: () => _delete(_godowns[index - 1]),
                     ),
             ),
+      floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
       floatingActionButton: _canEdit
           ? FloatingActionButton.extended(
               key: const ValueKey('godown-add'),

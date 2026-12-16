@@ -5,10 +5,6 @@ String? _normaliseOptionName(String value) {
   return trimmed.isEmpty ? null : trimmed;
 }
 
-String _formatShortDate(DateTime date) {
-  return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}';
-}
-
 String _formatFullDate(DateTime date) {
   return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
 }

@@ -106,6 +106,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         return Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           appBar: navyAppBar(title: 'Expenses'),
+          floatingActionButtonAnimator:
+              FloatingActionButtonAnimator.noAnimation,
           floatingActionButton: canManage
               ? FloatingActionButton.extended(
                   key: const ValueKey('add-expense'),

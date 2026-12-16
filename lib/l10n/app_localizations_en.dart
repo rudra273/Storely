@@ -2857,4 +2857,176 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apiErrorInvalidCode => 'That code is wrong or has expired.';
+
+  @override
+  String itemsSearchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Search $count items',
+      one: 'Search 1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsChipAll => 'All';
+
+  @override
+  String get itemsChipLow => 'Low stock';
+
+  @override
+  String get itemsChipOut => 'Out of stock';
+
+  @override
+  String get itemsChipCategory => 'Category';
+
+  @override
+  String itemsChipCategories(int count) {
+    return '$count categories';
+  }
+
+  @override
+  String get itemsChipFilter => 'Filter';
+
+  @override
+  String get itemsAddItem => 'Add item';
+
+  @override
+  String get itemsEmptyTitle => 'Add your first items';
+
+  @override
+  String get itemsEmptyMessage =>
+      'Items make billing fast: tap to add, or scan the barcode.';
+
+  @override
+  String get itemsAddFirst => 'Add your first item';
+
+  @override
+  String get itemsMenuTitle => 'Items';
+
+  @override
+  String get itemsExportExcel => 'Export to Excel';
+
+  @override
+  String get itemsExportCsv => 'Export to CSV';
+
+  @override
+  String get itemsExportHint => 'Your full item list';
+
+  @override
+  String get itemsSelect => 'Select items';
+
+  @override
+  String get itemsSelectHint =>
+      'Print labels or delete. Tip: long-press an item.';
+
+  @override
+  String get itemsPrintLabels => 'Print barcode labels';
+
+  @override
+  String get itemsSettings => 'Item settings';
+
+  @override
+  String get itemsSettingsHint => 'Units, categories, GST, godowns';
+
+  @override
+  String get itemsHelp => 'Help';
+
+  @override
+  String itemsSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get itemsSelectAll => 'Select all';
+
+  @override
+  String get itemsClearSelection => 'Clear selection';
+
+  @override
+  String get itemsScanBarcode => 'Scan barcode';
+
+  @override
+  String itemsCost(String price) {
+    return 'Cost $price';
+  }
+
+  @override
+  String get itemsReset => 'Reset';
+
+  @override
+  String itemsShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count items',
+      one: 'Show 1 item',
+      zero: 'Show no items',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsCategoryTitle => 'Category';
+
+  @override
+  String get itemsSearchCategories => 'Search categories';
+
+  @override
+  String get itemsNoCategories =>
+      'No categories yet. Add one from an item\'s Other tab.';
+
+  @override
+  String get itemsClearCategory => 'Clear category';
+
+  @override
+  String get itemsFilterTitle => 'Filter & sort';
+
+  @override
+  String get itemsSectionType => 'Type';
+
+  @override
+  String get itemsSectionSupplier => 'Supplier';
+
+  @override
+  String get itemsSectionPurchaseDate => 'Purchase date';
+
+  @override
+  String get itemsSectionSort => 'Sort by';
+
+  @override
+  String get itemsTypeAll => 'All';
+
+  @override
+  String get itemsTypeProducts => 'Products';
+
+  @override
+  String get itemsTypeServices => 'Services';
+
+  @override
+  String get itemsSupplierAny => 'Any supplier';
+
+  @override
+  String itemsSupplierCount(int count) {
+    return '$count suppliers';
+  }
+
+  @override
+  String get itemsNoSuppliers => 'No suppliers yet';
+
+  @override
+  String get itemsDateAny => 'Any date';
+
+  @override
+  String get itemsSortLastAdded => 'Last added';
+
+  @override
+  String get itemsSortFirstAdded => 'First added';
+
+  @override
+  String get itemsSortAZ => 'A to Z';
+
+  @override
+  String get itemsSortZA => 'Z to A';
 }
