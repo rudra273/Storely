@@ -695,10 +695,20 @@ mixin DatabaseKpi {
 
   Future<int> kpiNewProductsAdded({String? from, String? to}) async {
     final db = await database;
-    String clause = 'WHERE deleted_at IS NULL${await _shopScope(db, '')}';
-    if (from != null) clause += " AND substr(created_at,1,10) >= '$from'";
-    if (to != null) clause += " AND substr(created_at,1,10) <= '$to'";
-    final r = await db.rawQuery('SELECT COUNT(*) AS cnt FROM products $clause');
+    var clause = 'WHERE deleted_at IS NULL${await _shopScope(db, '')}';
+    final args = <Object?>[];
+    if (from != null) {
+      clause += ' AND substr(created_at,1,10) >= ?';
+      args.add(from);
+    }
+    if (to != null) {
+      clause += ' AND substr(created_at,1,10) <= ?';
+      args.add(to);
+    }
+    final r = await db.rawQuery(
+      'SELECT COUNT(*) AS cnt FROM products $clause',
+      args,
+    );
     return (r.first['cnt'] as num?)?.toInt() ?? 0;
   }
 
