@@ -8,6 +8,7 @@ import 'package:storely/services/api/token_store.dart';
 import 'package:storely/services/cloud/api_cloud_backend.dart';
 import 'package:storely/services/cloud/cloud_backend.dart';
 import 'package:storely/services/cloud_service.dart';
+import 'package:storely/services/sync/sync_backend.dart';
 
 http.Response json(Object body, [int status = 200]) => http.Response(
   jsonEncode(body),
@@ -275,6 +276,25 @@ void main() {
       );
       expect(h.bodies['POST /v1/shops'], containsPair('shop_id', 'phone-id'));
       expect(h.bodies['POST /v1/shops'], containsPair('name', 'Sharma Kirana'));
+    });
+
+    test('another account\'s shop id is final: ShopOwnedElsewhere', () async {
+      final h = signedIn()
+        ..routes['POST /v1/shops'] = ((_) =>
+            failure(409, 'shop_taken', 'That shop id is already in use.'));
+      await h.backend.signIn('a@b.com', 'pw');
+      await expectLater(
+        h.backend.registerShop(
+          const ShopRegistration(shopId: 'their-id', name: 'Shop 1'),
+        ),
+        throwsA(
+          isA<ShopOwnedElsewhere>().having(
+            (e) => e.shopId,
+            'shopId',
+            'their-id',
+          ),
+        ),
+      );
     });
 
     test('the role is null (not an error) when it cannot be read', () async {

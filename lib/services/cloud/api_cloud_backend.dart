@@ -168,7 +168,12 @@ class ApiCloudBackend implements CloudBackend {
 
   @override
   Future<void> registerShop(ShopRegistration shop) async {
-    await api.postJson('/v1/shops', shopRegistrationJson(shop));
+    try {
+      await api.postJson('/v1/shops', shopRegistrationJson(shop));
+    } on ApiException catch (error) {
+      if (error.code == 'shop_taken') throw ShopOwnedElsewhere(shop.shopId);
+      rethrow;
+    }
   }
 
   @override

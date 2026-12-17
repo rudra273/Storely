@@ -3,13 +3,8 @@ part of '../store_screen.dart';
 class _NameDialog extends StatefulWidget {
   final String title;
   final String label;
-  final String? initialValue;
 
-  const _NameDialog({
-    required this.title,
-    required this.label,
-    this.initialValue,
-  });
+  const _NameDialog({required this.title, required this.label});
 
   @override
   State<_NameDialog> createState() => _NameDialogState();
@@ -22,7 +17,7 @@ class _NameDialogState extends State<_NameDialog> {
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(text: widget.initialValue ?? '');
+    _controller = TextEditingController();
   }
 
   @override

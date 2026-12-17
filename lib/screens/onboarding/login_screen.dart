@@ -26,6 +26,10 @@ class LoginScreen extends StatefulWidget {
 
   const LoginScreen({super.key, required this.onSignedIn});
 
+  /// Set by More → Switch account: the next LoginScreen opens Google's
+  /// account picker by itself, and shows "Signed in as …" when done (T1).
+  static bool openGooglePickerNext = false;
+
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
@@ -34,6 +38,26 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _busy = false;
   String? _error;
 
+  /// L1: masked emails of accounts whose data is kept on this phone.
+  List<String> _saved = const [];
+
+  /// Opened by More → Switch account: show "Signed in as …" (T1) after.
+  bool _fromSwitch = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSaved();
+    if (LoginScreen.openGooglePickerNext) {
+      LoginScreen.openGooglePickerNext = false;
+      _fromSwitch = true;
+      // After the switch's progress sheet has closed.
+      Future<void>.delayed(const Duration(milliseconds: 600), () {
+        if (mounted && _available) _signIn();
+      });
+    }
+  }
+
   /// Set after a "Join a business" sign-in that found no invitation: the
   /// signed-in account's email.
   String? _noInviteEmail;
@@ -41,6 +65,15 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Set when the account has several businesses (or invitations) and this
   /// phone has none open: the person picks one instead of the app guessing.
   SignInBusinesses? _choices;
+
+  Future<void> _loadSaved() async {
+    try {
+      final saved = await CloudService.instance.savedAccountsHint();
+      if (mounted) setState(() => _saved = saved);
+    } catch (error) {
+      debugPrint('Saved accounts: $error');
+    }
+  }
 
   bool get _available => CloudDefaults.isAvailable && GoogleAuth.isConfigured;
 
@@ -104,6 +137,12 @@ class _LoginScreenState extends State<LoginScreen> {
       }
       await _keepLanguage(language);
       if (!mounted) return;
+      final email = cloud.state.value.user?.email;
+      if (_fromSwitch && email != null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.accSignedInAs(email))));
+      }
       widget.onSignedIn(joinedShop: joinedShop);
     } on GoogleAuthCancelled {
       if (mounted) setState(() => _busy = false);
@@ -300,7 +339,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: AppSpacing.xxl),
                   Text(
-                    l10n.welcomeTitle,
+                    'Storely',
                     textAlign: TextAlign.center,
                     style: AppText.display.copyWith(
                       color: AppColors.labelOf(context),
@@ -308,13 +347,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    l10n.loginSubtitle,
+                    l10n.accLoginTagline,
                     textAlign: TextAlign.center,
                     style: AppText.body.copyWith(
                       color: AppColors.secondaryLabelOf(context),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xxxl),
+                  for (final email in _saved) ...[
+                    _SavedAccountHint(text: l10n.accL1(email)),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
                   KeyedSubtree(
                     key: const ValueKey('login-google'),
                     child: GoogleSignInButton(
@@ -331,6 +374,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: AppSpacing.md),
                     _Notice(text: _error!, error: true),
                   ],
+                  const SizedBox(height: AppSpacing.lg),
+                  _Notice(text: l10n.accLoginOffline),
                 ],
               ),
             ),
@@ -352,6 +397,44 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// L1: a yellow-50 card saying another account's data is kept here (masked
+/// email only; never shop names or money).
+class _SavedAccountHint extends StatelessWidget {
+  final String text;
+
+  const _SavedAccountHint({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('login-saved-account'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.yellow50,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.yellow300),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.verified_user_outlined,
+            size: 20,
+            color: AppColors.ink900,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: AppText.subheadline.copyWith(color: AppColors.ink900),
+            ),
+          ),
+        ],
       ),
     );
   }

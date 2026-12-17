@@ -167,7 +167,11 @@ void main() {
         await ready(create);
         final l10n = tester.element(create).l10n;
         expect(find.text(l10n.createBillInvoice), findsNothing);
-        expect(find.text(l10n.scanAndBill), findsNothing);
+        // The old "Scan & Bill" quick action is gone (its text was removed).
+        expect(
+          find.text(language == 'en' ? 'Scan & Bill' : 'स्कैन और बिल'),
+          findsNothing,
+        );
         if (capture && screenshotDirectory == null) {
           screenshotDirectory = await getExternalStorageDirectory();
           await binding.convertFlutterSurfaceToImage();

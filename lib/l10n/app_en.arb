@@ -11,8 +11,6 @@
   "navComingSoon": "Coming soon",
   "navNewBillHint": "New Bill, long press for more options",
   "navDraftWaiting": "A draft bill is waiting",
-  "quickActions": "Quick Actions",
-  "scanAndBill": "Scan & Bill",
   "addProduct": "Add Item",
   "labels": "Labels",
   "reports": "Reports",
@@ -20,34 +18,19 @@
   "customers": "Customers",
   "suppliers": "Suppliers",
   "pricing": "Pricing",
-  "gstAndRates": "GST & rates",
   "expenses": "Expenses",
-  "rentSalary": "Rent, salary",
   "unpaidBills": "Unpaid Bills",
   "needsAttention": "Needs Attention",
   "viewAll": "View All →",
-  "billsToday": "Bills Today",
   "products": "Items",
   "searchItems": "Search items...",
-  "searchEverything": "Search items, bills, customers...",
   "notifications": "Notifications",
-  "savedCount": "{count} saved",
-  "@savedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "searchProducts": "Search items",
   "addItems": "Add items",
   "completeBill": "Complete bill",
   "holdBill": "Hold bill",
   "discard": "Discard",
-  "discardBillQ": "Discard this bill?",
   "undo": "Undo",
   "customerName": "Customer name",
-  "phoneOptional": "Phone number (optional)",
   "discountPercent": "Discount percentage",
   "amountReceived": "Amount received",
   "generateBill": "Generate Bill",
@@ -87,51 +70,20 @@
   "online": "Online",
   "creditNote": "Credit note",
   "waitingToSync": "Saved on this phone · waiting to sync",
-  "quickAddProduct": "Add item",
-  "productNameReq": "Item name *",
-  "sellingPriceReq": "Selling price *",
   "unit": "Unit",
-  "openingStock": "Opening stock",
-  "notTracked": "Not tracked",
-  "costPrice": "Cost price",
   "optional": "Optional",
-  "barcodeOptional": "Barcode (optional)",
   "scanBarcode": "Scan barcode",
   "trackStock": "Track stock",
-  "trackStockHint": "Turn off for services and loose items",
   "save": "Save",
-  "saveAndAddAnother": "Save & add another",
-  "fullPurchaseEntry": "Full purchase entry (supplier, import)",
   "lowStock": "Low",
   "outOfStock": "Out",
   "more": "More",
   "adjustStock": "Adjust stock",
-  "stockHistory": "Stock history",
   "delete": "Delete",
-  "stockNotTracked": "Stock not tracked",
-  "noProductsYet": "No items yet",
-  "addProductsHint": "Add items one by one, or enter a purchase to import a list",
-  "newPurchaseImport": "New purchase / import",
-  "addProductLower": "Add item",
   "language": "Language",
-  "chooseLanguage": "Choose language",
-  "todaysBookedSales": "TODAY'S BOOKED SALES",
-  "noBillsToday": "No bills yet today",
-  "collectedBills": "{amount} collected, {count} bills created",
   "itemCount": "{count, plural, =1{1 item} other{{count} items}}",
   "allBillsPaid": "All bills are paid!",
-  "allStockedUp": "All stocked up!",
   "walkIn": "Walk-in",
-  "@collectedBills": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "@itemCount": {
     "placeholders": {
       "count": {
@@ -152,14 +104,11 @@
   "itemAdded": "Item added!",
   "addProductsFirst": "Add items first",
   "noMatchingProducts": "No matching items",
-  "pointCamera": "Point camera at item QR code",
   "heldBills": "Held bills",
   "noHeldBills": "No held bills",
   "done": "Done",
-  "paidFull": "Paid full",
   "searchItemsBtn": "Search items",
   "heldCount": "Held ({count})",
-  "itemsInBill": "{count, plural, =1{1 item in bill} other{{count} items in bill}}",
   "customerGstin": "Customer GSTIN",
   "legalName": "Legal business name",
   "tradeNameOpt": "Trade name (optional)",
@@ -172,23 +121,12 @@
       }
     }
   },
-  "@itemsInBill": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "welcomeTitle": "Welcome to Storely",
-  "welcomeChoice": "Start a new shop or join an existing cloud shop",
   "welcomeCreate": "Add your shop name to get started",
-  "welcomeJoin": "Sign in to join a shop you were added to",
   "startFresh": "Start Fresh",
-  "joinExistingShop": "Join Existing Shop",
   "shopName": "Store Name",
   "required": "Required",
   "continueLabel": "Continue",
-  "back": "Back",
   "addSampleProducts": "Add a few sample items",
   "sampleProductsHint": "Try billing straight away. Delete them any time.",
   "bsTitle": "Bill Settings",
@@ -308,7 +246,6 @@
   "bsGstBreakdown": "GST breakdown",
   "bsHsnSummary": "HSN tax summary (GST bills)",
   "bsAmountInWords": "Amount in words",
-  "bsDefaultTaxMode": "Default tax mode for new bills",
   "bsTaxInclusive": "GST inclusive",
   "bsTaxExclusive": "GST exclusive",
   "bsRoundOff": "Round off",
@@ -394,7 +331,6 @@
     }
   },
   "homeLoadFailed": "Could not load Home",
-  "homeSearchLoadFailed": "Could not load search",
   "billsLoadFailed": "Could not load bills",
   "billDetailLoadFailed": "Could not load bill details",
   "genericLoadFailed": "Could not load this",
@@ -489,9 +425,7 @@
   "editBuyerDetailsHint": "Only buyer details can be changed. Items, amounts, and GST stay locked.",
   "billNotesOptional": "Notes (optional)",
   "storeShopProfile": "Store Profile",
-  "storeShop": "Store",
   "storeNoShopName": "No store name",
-  "storeEditShop": "Edit store profile",
   "storeEditShopRestricted": "Only admin or owner can edit",
   "storeRoleOwner": "Owner",
   "storeRoleAdmin": "Admin",
@@ -499,9 +433,6 @@
   "storeGstRegular": "Regular",
   "storeGstComposition": "Composition",
   "storeGstUnregistered": "Not registered",
-  "storeGstRegularStatus": "GST registered",
-  "storeGstCompositionStatus": "Composition scheme",
-  "storeGstUnregisteredStatus": "Not GST registered",
   "storeGstRegularHint": "Bills are TAX INVOICES with CGST/SGST or IGST",
   "storeGstCompositionHint": "Bills are BILLS OF SUPPLY with no tax. Purchase GST is included in cost",
   "storeGstUnregisteredHint": "Bills show no GST. Purchase GST is included in cost",
@@ -509,70 +440,25 @@
   "storeGstinFirst": "Add a GSTIN above first",
   "storeInvalidEmail": "Invalid email",
   "storeSaveShop": "Save",
-  "storeBilling": "Billing",
   "storeTaxPricing": "Tax & pricing",
-  "storeTaxPricingHint": "GST, tax mode and pricing defaults",
-  "storeCatalog": "Catalog",
   "storeCategories": "Categories",
-  "storeCategoryName": "Category Name",
-  "storeAddCategory": "Add Category",
-  "storeUpdateCategory": "Update Category",
-  "storeNoCategories": "No categories yet",
-  "storeDeleteCategory": "Delete Category",
-  "storeDeleteCategoryQuestion": "Remove “{name}”? Items in this category will be unassigned.",
-  "@storeDeleteCategoryQuestion": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "storePurchases": "Purchases",
-  "storePurchasesHint": "Purchase bills, returns & stock-in",
   "storeLowStock": "Low-stock alert",
-  "storeLowStockHint": "Show stock at {threshold} or below",
-  "@storeLowStockHint": {
-    "placeholders": {
-      "threshold": {
-        "type": "String"
-      }
-    }
-  },
   "storeMinimumStock": "Minimum Stock",
   "storeStockUnits": "units",
   "storeInvalidThreshold": "Enter a value from 0 to 999999999 with up to 4 decimal places",
-  "storeDataSecurity": "Data & security",
   "storeAudit": "Activity & audit",
-  "storeAuditHint": "Bills, product edits, and stock changes",
   "storeBackup": "Backup & restore",
-  "storeBackupHint": "Save all data to one file",
   "storeAppSettings": "App Settings",
   "storeAppearanceLanguage": "Appearance & language",
   "storeSecurity": "Security",
-  "storeAppSettingsHint": "Theme: {theme} • Lock: {lock} • {language}",
-  "@storeAppSettingsHint": {
-    "placeholders": {
-      "theme": {
-        "type": "String"
-      },
-      "lock": {
-        "type": "String"
-      },
-      "language": {
-        "type": "String"
-      }
-    }
-  },
   "storeTheme": "Theme",
   "storeThemeHint": "Use system, light, or dark mode.",
   "storeThemeSystem": "System",
   "storeThemeLight": "Light",
   "storeThemeDark": "Dark",
   "storeLanguageAuto": "Auto",
-  "storePhoneLanguage": "Phone language",
   "storeLock": "App Lock",
-  "storeLockOn": "On",
-  "storeLockOff": "Off",
   "storeLockActiveHint": "Fingerprint or device lock is required.",
   "storeLockInactiveHint": "Use fingerprint, PIN, pattern, or passcode.",
   "storeLockSetup": "Set a device PIN, pattern, password, or biometric first.",
@@ -584,7 +470,6 @@
   "storeSignInHint": "Sign in to back up and sync your data",
   "storeCloudSync": "Cloud Backup & Sync",
   "storeSyncing": "Syncing…",
-  "storeSyncSignIn": "Sign in to enable backup & sync",
   "storeSyncLast": "Last synced {time}",
   "@storeSyncLast": {
     "placeholders": {
@@ -621,29 +506,15 @@
     }
   },
   "storeSyncOtherPhone": "Syncing on another phone",
-  "storeSyncFailed": "Sync failed. Tap for details.",
   "storeMembers": "Team Members",
-  "storeMembersHint": "Invite and manage staff access",
-  "storeHelpAbout": "Help & about",
   "storeReportProblem": "Report a problem",
   "storeReportProblemHint": "Send app details and recent errors to support",
   "storeReportNote": "What happened? (optional)",
   "storeReportPrivacy": "The report has the app version, Android version, record counts, sync status and recent errors. No customer names, numbers or amounts.",
   "storeShareReport": "Share report",
   "storePrivacy": "Privacy policy",
-  "storePrivacyHint": "Privacy policy and data usage details",
   "storeAbout": "About",
-  "storeAboutHint": "App information and version",
-  "storeAboutVersion": "App information and version {version}",
-  "@storeAboutVersion": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
   "storeSearch": "Search settings",
-  "storeSearchHint": "Invoice, tax, stock, theme…",
   "storeClearSearch": "Clear settings search",
   "storeNoMatches": "No matching settings",
   "storeScopeChanged": "Shop changed. Search settings again.",
@@ -684,34 +555,9 @@
   "collected": "Collected",
   "homeSevenDays": "7 days",
   "homeMonth": "Month",
-  "homeAllBills": "All bills",
   "homeGrossProfit": "Gross profit",
   "paymentUpi": "UPI",
   "homeOtherPayments": "Other",
-  "homeChangeFromYesterday": "{amount} vs yesterday",
-  "@homeChangeFromYesterday": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "homeChangeFromPreviousWeek": "{amount} vs previous 7 days",
-  "@homeChangeFromPreviousWeek": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "homeChangeFromPreviousMonth": "{amount} vs same days last month",
-  "@homeChangeFromPreviousMonth": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "homeSales": "Sales",
   "homeBillCount": "{count, plural, =1{1 bill} other{{count} bills}}",
   "@homeBillCount": {
@@ -784,9 +630,6 @@
     }
   },
   "homeSyncAllSynced": "All synced",
-  "homeCustomersOwe": "Customers owe you",
-  "homeRunningLow": "Running low",
-  "homeLowStockFilter": "Low Stock",
   "homeShareBill": "Share bill",
   "shareNamedBill": "Share {number}",
   "@shareNamedBill": {
@@ -859,18 +702,14 @@
   "billDateLabel": "Bill date",
   "billToday": "Today",
   "billEditDetails": "Edit for this bill",
-  "billUseExactCode": "Use exact code",
   "billItemInvalid": "Enter a name and valid positive amount.",
   "billItemOptionalInvalid": "Check the cost and opening stock.",
   "billCustomAdminOnly": "Only the owner or an admin can bill items outside the item list.",
   "billSaveAnotherSuccess": "Bill saved",
   "billItemCreationError": "Could not add this item.",
-  "billDetails": "Bill details",
   "billSearchFailed": "Could not search. Please try again.",
-  "billDefaultGst": "Default GST rate",
   "billEdit": "Edit",
   "billNoItemAccess": "Only the owner or an admin can add new items.",
-  "billPrice": "Price",
   "billAddNewParty": "Add new customer",
   "billUseForThisBill": "Use for this bill",
   "billNameRequired": "Enter a name",
@@ -889,21 +728,15 @@
   "billGstRate": "GST rate",
   "billHsn": "HSN",
   "billPaidInFull": "Paid in full",
-  "billNoStock": "Item saved. Add stock before adding it to this bill.",
-  "billItemSaved": "Item saved",
   "billCheckoutInvalidItem": "Enter a valid price, quantity and discount.",
-  "billUpcomingNumber": "Next invoice number",
-  "billOutOfStock": "Out of stock",
   "billPaymentCash": "Cash",
   "billPaymentUpi": "UPI",
   "billPaymentCard": "Card",
   "billPaymentBank": "Bank transfer",
   "billPaymentOnline": "Online",
   "billCashReceived": "Cash received",
-  "billPaymentReference": "Transaction reference",
   "billGstTaxPreview": "GST",
   "billPriceMode": "Tax mode",
-  "billInvoiceNumberUnavailable": "Invoice number unavailable",
   "@billAddItemQuery": {
     "placeholders": {
       "query": {
@@ -1015,11 +848,7 @@
   "indAuto": "Automobile & parts",
   "indOther": "Other",
   "storeGroupSettings": "Settings",
-  "storeGroupInventory": "Inventory",
-  "storeGroupAccountData": "Account & data",
-  "storeGroupAppHelp": "App & help",
   "storePremium": "Storely Premium",
-  "storePremiumHint": "Cloud backup, web app and team access",
   "storeHelpSupport": "Help & support",
   "storeHelpGuide": "Store guide",
   "storeSyncFailedShort": "Sync failed",
@@ -1185,7 +1014,6 @@
   "deleteAccountCode": "Enter the code from your authenticator app",
   "deleteAccountDone": "Your account was deleted",
   "bizTitle": "Businesses",
-  "bizRowHint": "Switch, add or join a business",
   "bizYours": "Your businesses",
   "bizOpenNow": "Open",
   "bizNotOnPhone": "Downloads when you open it (needs internet)",
@@ -1195,7 +1023,6 @@
   "bizNameLabel": "Business name",
   "bizNeedsPremiumTitle": "Another business needs Premium",
   "bizNeedsPremiumBody": "Premium is for your account and covers all your businesses. With Premium you can own up to {limit} businesses.",
-  "bizRequestPremium": "Request Premium",
   "bizLimitTitle": "Business limit reached",
   "bizLimitBody": "Your account already owns {limit} businesses, the most Premium allows.",
   "bizNeedsInternet": "Connect to the internet to add or download a business.",
@@ -1244,8 +1071,6 @@
   },
   "bizMine": "My business",
   "bizMineHint": "Tap to switch or see all your businesses",
-  "premiumUpgradeTitle": "Upgrade to Premium",
-  "premiumUpgradeBody": "One plan for your account and all your businesses.",
   "premiumBenefitBusinesses": "Multiple businesses, up to {limit}",
   "premiumBenefitSync": "Unlimited cloud sync, no 100 item or 500 bill limit",
   "premiumBenefitStaff": "Add staff who sign in on their own phones",
@@ -1315,9 +1140,7 @@
       }
     }
   },
-  "itemsChipAll": "All",
   "itemsChipLow": "Low stock",
-  "itemsChipOut": "Out of stock",
   "itemsChipCategory": "Category",
   "itemsChipCategories": "{count} categories",
   "@itemsChipCategories": {
@@ -1340,7 +1163,6 @@
   "itemsSelectHint": "Print labels or delete. Tip: long-press an item.",
   "itemsPrintLabels": "Print barcode labels",
   "itemsSettings": "Item settings",
-  "itemsSettingsHint": "Units, categories, GST, godowns",
   "itemsHelp": "Help",
   "itemsSelectedCount": "{count} selected",
   "@itemsSelectedCount": {
@@ -1353,14 +1175,6 @@
   "itemsSelectAll": "Select all",
   "itemsClearSelection": "Clear selection",
   "itemsScanBarcode": "Scan barcode",
-  "itemsCost": "Cost {price}",
-  "@itemsCost": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
   "itemsReset": "Reset",
   "itemsShowCount": "{count, plural, =0{Show no items} =1{Show 1 item} other{Show {count} items}}",
   "@itemsShowCount": {
@@ -1396,5 +1210,492 @@
   "itemsSortLastAdded": "Last added",
   "itemsSortFirstAdded": "First added",
   "itemsSortAZ": "A to Z",
-  "itemsSortZA": "Z to A"
+  "itemsSortZA": "Z to A",
+  "partiesTitle": "Parties",
+  "partiesCustomers": "Customers",
+  "partiesSuppliers": "Suppliers",
+  "partiesSearchHint": "Search name or phone",
+  "partiesYouWillCollect": "You will collect",
+  "partiesYouWillPay": "You will pay",
+  "partiesFromCustomers": "{count, plural, =0{Nobody owes you} =1{from 1 customer} other{from {count} customers}}",
+  "@partiesFromCustomers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partiesToSuppliers": "{count, plural, =0{You owe nobody} =1{to 1 supplier} other{to {count} suppliers}}",
+  "@partiesToSuppliers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partiesChipAll": "All",
+  "partiesToCollect": "To collect",
+  "partiesToPay": "To pay",
+  "partiesSettled": "Settled",
+  "partiesCategory": "Category",
+  "partiesAllCategories": "All categories",
+  "partiesAddCustomer": "Add customer",
+  "partiesAddSupplier": "Add supplier",
+  "partiesSettings": "Party settings",
+  "partiesEmptyTitle": "No parties yet",
+  "partiesEmptyMessage": "Add the customers you sell to and the suppliers you buy from.",
+  "partiesNoneHere": "No one here",
+  "partiesNoMatch": "No party matches “{query}”.",
+  "@partiesNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesNoneInFilter": "Nobody is in this filter right now.",
+  "moreMyBusiness": "My business",
+  "moreDayBook": "Day book",
+  "moreSeePremium": "See Premium",
+  "moreItemsBackedUp": "Items backed up",
+  "moreBillsBackedUp": "Bills backed up",
+  "moreOfflineNote": "Billing works offline, always. Past the limit, new entries stay on this phone.",
+  "moreFooter": "Made for Indian shops",
+  "moreGstinMissing": "GSTIN not added · Add it to print tax invoices",
+  "moreEditShop": "Edit shop",
+  "morePremiumActive": "Active",
+  "isgLists": "Lists",
+  "isgPrices": "Prices",
+  "isgGst": "GST",
+  "isgSerials": "Serial numbers",
+  "isgCategories": "Categories",
+  "isgUnits": "Units",
+  "isgUnitsSub": "Pieces, kg, box and more",
+  "isgLabels": "Item labels",
+  "isgLabelsSub": "Print barcode labels",
+  "isgGodowns": "Godowns",
+  "isgGodownsSub": "Stock in more than one place",
+  "isgWholesale": "Wholesale price",
+  "isgWholesaleSub": "A separate price for bulk buyers",
+  "isgPartyPrice": "Party-wise price",
+  "isgPartyPriceSub": "Remember a price for each customer",
+  "isgPricesAre": "Item prices are",
+  "isgIncluding": "Including GST",
+  "isgPlus": "Plus GST",
+  "isgDefaultRate": "Default GST rate",
+  "isgDefaultRateSub": "For new items",
+  "isgNotRegistered": "Your shop is not GST registered",
+  "isgByCategory": "GST by category",
+  "isgByCategorySub": "New items take their category's rate. Set rates in Categories.",
+  "isgTrackSerial": "Track serial numbers",
+  "isgTrackSerialSub": "Track each unit by its own number",
+  "isgSerialName": "Name",
+  "isgSerialNameSub": "Ex: IMEI, Serial no., Chassis no.",
+  "isgShowOnBill": "Show on bill",
+  "isgShowOnBillSub": "Print the {label} on bills",
+  "@isgShowOnBillSub": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "isgCouldNotLoad": "Could not load item settings: {error}",
+  "@isgCouldNotLoad": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "isgCouldNotSave": "Could not save: {error}",
+  "@isgCouldNotSave": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "catCount": "{count, plural, =1{1 category} other{{count} categories}}",
+  "@catCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@catItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catNoCategory": "No category",
+  "catAdd": "Add category",
+  "catEdit": "Edit category",
+  "catName": "Name",
+  "catNameRequired": "Enter a name",
+  "catDuplicate": "\"{name}\" already exists",
+  "@catDuplicate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catGstNew": "GST for new items",
+  "catGstNone": "None",
+  "catGstPill": "GST {rate}",
+  "@catGstPill": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "catInThis": "{count, plural, =0{No items in this category} =1{1 item in this category} other{{count} items in this category}}",
+  "@catInThis": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catDelete": "Delete category",
+  "catDeleteTitle": "Delete {name}?",
+  "@catDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catDeleteBody": "{count, plural, =1{The 1 item in it stays. It moves to No category.} other{The {count} items in it stay. They move to No category.}}",
+  "@catDeleteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catDeleted": "{name} deleted",
+  "@catDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catEmptyTitle": "No categories yet",
+  "catEmptyBody": "Group items like Grocery or Dairy to find them faster.",
+  "catUpdateTitle": "Also update existing items?",
+  "catUpdateBody": "{count, plural, =1{Set {tax} on 1 item in {name}. Bills already issued keep their GST.} other{Set {tax} on {count} items in {name}. Bills already issued keep their GST.}}",
+  "@catUpdateBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "tax": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catNewOnly": "New items only",
+  "catUpdateN": "Update {count}",
+  "@catUpdateN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "catUpdated": "{count, plural, =1{Updated tax on 1 item in {name}} other{Updated tax on {count} items in {name}}}",
+  "@catUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountCheckTitle": "Checking this phone's data",
+  "accountCheckBody": "Connect to the internet once so Storely can check which account this phone's shop belongs to.",
+  "shopOwnedElsewhereTitle": "This shop belongs to another account",
+  "shopOwnedElsewhereRow": "Shop belongs to another account",
+  "legacyShopTitle": "Use this phone's shop?",
+  "legacyShopBody": "This phone has a shop, \"{shop}\", that isn't in any account yet. Use it for this account?",
+  "@legacyShopBody": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "legacyShopCounts": "{items} items · {bills} bills",
+  "@legacyShopCounts": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "bills": {
+        "type": "int"
+      }
+    }
+  },
+  "legacyUseForMe": "Use for my account",
+  "legacyStartFresh": "Start fresh",
+  "accSection": "Account",
+  "accSynced": "Synced {time}",
+  "@accSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "accPending": "{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}",
+  "@accPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accOffline": "Offline · billing still works",
+  "accSwitch": "Switch account",
+  "accSwitchSub": "Use Storely with another Google account",
+  "accSignOut": "Sign out",
+  "accSignOutSub": "Your data stays on this phone",
+  "accRemove": "Remove this account's data from this phone",
+  "accRemoveSub": "Use before giving this phone to someone else. Your cloud copy stays.",
+  "accPendingLine": "{count, plural, =1{1 change in {shop} hasn't reached the cloud yet.} other{{count} changes in {shop} haven't reached the cloud yet.}}",
+  "@accPendingLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "accHeldLine": "{count, plural, =1{1 item or bill is over the free plan's limit, so it's on this phone only.} other{{count} items and bills are over the free plan's limit, so they're on this phone only.}}",
+  "@accHeldLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accOfflineLine": "You're offline, so nothing was synced just now.",
+  "accS1Title": "Switch account?",
+  "accS1Safe": "They stay safe on this phone and sync when you sign in as {email} again.",
+  "@accS1Safe": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accSwitchBtn": "Switch",
+  "accS2Title": "Sign out?",
+  "accS2Safe": "They stay on this phone and sync next time you sign in with this account.",
+  "accS3Title": "Sync first",
+  "accS3Pending": "{count, plural, =1{1 change hasn't reached the cloud.} other{{count} changes haven't reached the cloud.}}",
+  "@accS3Pending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accS3Offline": "You're offline.",
+  "accS3Failed": "The last sync didn't finish.",
+  "accS3Tail": "Connect to the internet and sync before removing this account's data.",
+  "accSyncNow": "Sync now",
+  "accAllSynced": "All changes synced",
+  "accS4Title": "Some records are only on this phone",
+  "accS4Body": "{count, plural, =1{1 item or bill is past the free plan's limit and isn't in the cloud. Removing this account's data deletes it for good.} other{{count} items and bills are past the free plan's limit and aren't in the cloud. Removing this account's data deletes them for good.}}",
+  "@accS4Body": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accBackupFile": "Back up to a file",
+  "accGetPremium": "Get Premium",
+  "accBackupSavedTitle": "Backup saved",
+  "accBackupSavedBody": "Your backup file is saved. You can restore it after signing in.",
+  "accRemoveAnyway": "Remove anyway",
+  "accS5Title": "Remove this account's data?",
+  "accS5Body": "All shops for {email} will be removed from this phone. Your cloud copy stays, and signing in again downloads it.",
+  "@accS5Body": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accRemoveBtn": "Remove",
+  "accRemovedToast": "Removed from this phone. Cloud copy kept.",
+  "accSwitching": "Switching account",
+  "accSigningOut": "Signing out",
+  "accKeepOpen": "Keep Storely open. This takes a few seconds.",
+  "accStepSync": "Syncing {shop}",
+  "@accStepSync": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "accStepLeft": "{count} left",
+  "@accStepLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accStepOffline": "Offline, skipping sync",
+  "accStepSignOut": "Signing out of {email}",
+  "@accStepSignOut": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accStepGoogle": "Opening Google sign-in",
+  "accStepLock": "Locking this account's data",
+  "accSignedInAs": "Signed in as {email}",
+  "@accSignedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accR1Body": "\"{shop}\" on this phone is linked to a different Storely account, so it can't sync as {email}.",
+  "@accR1Body": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accR1Safe": "Its data is safe on this phone. Nothing has been deleted.",
+  "accR1Paused": "Sync for this shop is paused until you choose below.",
+  "accR1New": "Start a new shop",
+  "accR1Owner": "Sign in as the owner",
+  "accR1Foot": "Start a new shop gives {email} its own empty shop. \"{shop}\" stays on this phone, hidden, and opens again when its owner signs in.",
+  "@accR1Foot": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "accR1NewDone": "New shop ready for {email}",
+  "@accR1NewDone": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accLoginTagline": "Bills, stock and dues for your shop",
+  "accL1": "Data for {email} is saved on this phone. Sign in with that account to open it.",
+  "@accL1": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accLoginOffline": "After the first sign-in, billing works without internet.",
+  "accS6Made": "made on this phone",
+  "accS6Foot": "Start fresh keeps \"{shop}\" on this phone, hidden, so nothing is deleted.",
+  "@accS6Foot": {
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "accS7Title": "Connect to the internet once",
+  "accS7Body": "Storely needs to check which account this phone's shop belongs to. After that, billing works offline again.",
+  "cloudTitle": "Cloud Sync",
+  "cloudUploading": "Uploading your existing data…",
+  "cloudStartingFresh": "Starting fresh — only new data will sync.",
+  "cloudChecking": "Checking your existing data…",
+  "cloudMoveTitle": "Move shop to this phone?",
+  "cloudMoveBody": "The free plan syncs on one phone. The other phone stops syncing; everything it already backed up stays in the cloud and comes to this phone.",
+  "cloudMoveHere": "Move here",
+  "cloudMovedHere": "This phone now syncs the shop",
+  "cloudSignedOutStage": "You are signed out. Sign in with Google to sync this shop.",
+  "cloudSettingUp": "Setting up free cloud sync for this shop. It finishes on the next sync with an internet connection.",
+  "cloudUploadExisting": "Upload My Existing Data",
+  "cloudStartFreshNew": "Start Fresh (new data only)",
+  "cloudUploadLocal": "Upload Local Data to Cloud",
+  "cloudFull": "Full",
+  "cloudItemsInCloud": "Items in cloud",
+  "cloudBillsInCloud": "Bills in cloud",
+  "cloudOnePhone": "One phone. Deleted items and bills count too.",
+  "cloudNotBackedUp": "Not backed up: {what}, kept on this phone only. Billing keeps working; upgrade to back them up.",
+  "@cloudNotBackedUp": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudItemsCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@cloudItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudBillsCount": "{count, plural, =1{1 bill} other{{count} bills}}",
+  "@cloudBillsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudAnd": "{first} and {second}",
+  "@cloudAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudUpgrade": "Upgrade to Premium",
+  "cloudOtherPhoneTitle": "Syncing on another phone",
+  "cloudOtherPhoneStaff": "The free plan syncs on one phone. Ask the shop owner to upgrade to Premium to use more phones.",
+  "cloudOtherPhoneOwner": "The free plan syncs on one phone. Billing here keeps working offline but is not backed up. Move the shop here, or upgrade to use both phones.",
+  "cloudMoveShopBtn": "Move Shop to This Phone",
+  "cloudFirstSyncPrompt": "This device already has data. Upload it to the cloud now, or start fresh and sync only data you add from now on.",
+  "cloudSignedIn": "Signed in"
 }

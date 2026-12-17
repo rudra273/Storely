@@ -4,16 +4,19 @@ import 'sync/live_sync.dart';
 import 'app_log.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'auth/google_auth.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../config/cloud_defaults.dart';
+import '../db/account_partitions.dart';
 import '../db/database_helper.dart';
 import '../models/bill.dart';
 import 'api/api_client.dart';
@@ -23,7 +26,11 @@ import 'cloud/account_actions.dart';
 import 'cloud/api_cloud_backend.dart';
 import 'cloud/cloud_backend.dart';
 import 'cloud/retired_cloud_settings.dart';
+import 'app_lock_service.dart';
+import 'app_settings_service.dart';
+import 'backup_service.dart';
 import 'portable_preferences_service.dart';
+import 'reminder_service.dart';
 import 'sync/cloud_sync_engine.dart';
 import 'sync/native_sale_sync_backend.dart';
 import 'sync/purchase_sync_backend.dart';
@@ -293,6 +300,22 @@ class CloudState {
   /// until the owner moves the shop here (or upgrades).
   final bool deviceBlocked;
 
+  /// The shop open on this phone is registered under another account
+  /// (`409 shop_taken`). Sync stops until the person chooses what to do.
+  final bool shopOwnedElsewhere;
+
+  /// Signed in, but the app could not yet check (no internet) whether the
+  /// data on this phone belongs to this account. Nothing is shown until then.
+  final bool accountCheckPending;
+
+  /// The phone's old data never synced and its owner is unknown: ask the
+  /// signed-in person (S6) whether it is theirs. Nothing opens until then.
+  final LegacyShopSummary? legacyChoice;
+
+  /// The open shop's name as stored on this phone, while
+  /// [shopOwnedElsewhere] (R1). Never the owner: the server names none.
+  final String? ownedElsewhereShopName;
+
   const CloudState({
     this.config,
     this.mode = CloudBackendMode.storelyApi,
@@ -309,7 +332,15 @@ class CloudState {
     this.heldBills = 0,
     this.heldRecords = 0,
     this.deviceBlocked = false,
+    this.shopOwnedElsewhere = false,
+    this.accountCheckPending = false,
+    this.legacyChoice,
+    this.ownedElsewhereShopName,
   });
+
+  /// The app stays closed while the phone's data owner is being settled
+  /// (S6 or S7).
+  bool get holdsApp => accountCheckPending || legacyChoice != null;
 
   bool get isConfigured => config != null;
 
@@ -370,6 +401,11 @@ class CloudState {
     int? heldBills,
     int? heldRecords,
     bool? deviceBlocked,
+    bool? shopOwnedElsewhere,
+    bool? accountCheckPending,
+    LegacyShopSummary? legacyChoice,
+    bool clearLegacyChoice = false,
+    String? ownedElsewhereShopName,
   }) {
     return CloudState(
       config: clearConfig ? null : config ?? this.config,
@@ -390,8 +426,99 @@ class CloudState {
       heldBills: heldBills ?? this.heldBills,
       heldRecords: heldRecords ?? this.heldRecords,
       deviceBlocked: deviceBlocked ?? this.deviceBlocked,
+      shopOwnedElsewhere: shopOwnedElsewhere ?? this.shopOwnedElsewhere,
+      accountCheckPending: accountCheckPending ?? this.accountCheckPending,
+      legacyChoice: clearLegacyChoice
+          ? null
+          : legacyChoice ?? this.legacyChoice,
+      ownedElsewhereShopName: (shopOwnedElsewhere ?? this.shopOwnedElsewhere)
+          ? ownedElsewhereShopName ?? this.ownedElsewhereShopName
+          : null,
     );
   }
+}
+
+/// Records on this phone not in the cloud yet (see
+/// [CloudService.localAccountDataSummary]).
+class LocalAccountData {
+  final String email;
+
+  /// Businesses on this phone for this account, id → name.
+  final Map<String, String> shopNames;
+
+  /// Records not in the cloud yet, per business id.
+  final Map<String, int> unsynced;
+
+  /// Free plan, the open business: items and bills over the limit, which
+  /// cannot reach the cloud without Premium.
+  final int heldProducts;
+  final int heldBills;
+  final bool online;
+
+  /// The sync just before this summary finished without an error.
+  final bool synced;
+
+  /// The open business's name, for the summary box.
+  final String activeShopName;
+
+  /// A backup file of this account's data was shared this session (S4
+  /// unlocks "Remove anyway").
+  final bool backupSavedThisSession;
+
+  const LocalAccountData({
+    required this.email,
+    required this.shopNames,
+    required this.unsynced,
+    required this.heldProducts,
+    required this.heldBills,
+    required this.online,
+    required this.synced,
+    required this.activeShopName,
+    required this.backupSavedThisSession,
+  });
+
+  int get unsyncedTotal => unsynced.values.fold(0, (a, b) => a + b);
+  bool get hasHeldBack => heldProducts + heldBills > 0;
+}
+
+/// S6: the phone's never-synced shop, for "Use this phone's shop?".
+class LegacyShopSummary {
+  final String shopName;
+  final int items;
+  final int bills;
+
+  const LegacyShopSummary({
+    required this.shopName,
+    required this.items,
+    required this.bills,
+  });
+}
+
+/// Steps of [CloudService.switchAccount], for the switching sheet.
+enum SwitchAccountStep { syncing, signingOut, choosingAccount }
+
+class SwitchAccountProgress {
+  final SwitchAccountStep step;
+
+  /// While [SwitchAccountStep.syncing]: records not in the cloud yet. After
+  /// the sync, what is left (stays on this phone with the account).
+  final int? recordsLeft;
+
+  const SwitchAccountProgress(this.step, {this.recordsLeft});
+}
+
+enum RemoveLocalDataResult {
+  removed,
+  signedOut,
+  offline,
+  syncFailed,
+  unsynced,
+  heldBack,
+  lockRefused,
+
+  /// [CloudService.removeLocalAccountData] with `allowHeldLoss` but no
+  /// backup file saved this session (S4: back up first).
+  backupNeeded,
 }
 
 class CloudService with WidgetsBindingObserver implements AccountActions {
@@ -480,7 +607,11 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       results,
     ) {
       if (!results.contains(ConnectivityResult.none)) {
-        syncNow(reason: 'Back online');
+        if (state.value.accountCheckPending) {
+          unawaited(retryAccountCheck());
+        } else {
+          syncNow(reason: 'Back online');
+        }
       }
     });
 
@@ -675,6 +806,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     String message,
     bool syncAfterAuth,
   ) async {
+    await _enterPartitionFor(user);
     await _updatePreferenceAuth(user.id);
     state.value = state.value.copyWith(
       user: user,
@@ -857,6 +989,453 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     );
   }
 
+  // ── Accounts on this phone (one database each) ─────────────────────────
+  //
+  // Every account that signs in here gets its own local database file, so
+  // one account never sees another's shops (docs/account-switching-plan.md).
+  // While nobody is signed in an empty "lobby" file is open.
+
+  /// The account whose database is open; sync runs only for that account.
+  String? _partitionUser;
+  Future<void> _partitionQueue = Future<void>.value();
+
+  Future<T> _inPartitionQueue<T>(Future<T> Function() action) {
+    final next = _partitionQueue.then((_) => action());
+    _partitionQueue = next.then<void>((_) {}, onError: (Object _) {});
+    return next;
+  }
+
+  /// Opens [user]'s own database, binding or setting aside the phone's
+  /// pre-partition database the first time. With no internet, when the old
+  /// database's owner cannot be checked, [CloudState.accountCheckPending] is
+  /// set and nothing opens until [retryAccountCheck].
+  Future<void> _enterPartitionFor(CloudUser user) {
+    if (!AccountPartitions.enabled) return Future<void>.value();
+    return _inPartitionQueue(() async {
+      final own = AccountPartitions.fileFor(user.id);
+      if (_partitionUser == user.id && DatabaseHelper.databaseFileName == own) {
+        return;
+      }
+      await _quietSync();
+      final ready = await _resolvePartition(user, own);
+      if (!ready) {
+        _partitionUser = null;
+        final ask = _legacyQuestion;
+        state.value = state.value.copyWith(
+          accountCheckPending: ask == null,
+          legacyChoice: ask,
+          clearLegacyChoice: ask == null,
+          clearShopRole: true,
+          clearPlan: true,
+        );
+        return;
+      }
+      final registry = await AccountPartitions.load();
+      registry.accounts[user.id] = PartitionAccount(
+        file: own,
+        email: user.email,
+      );
+      registry.active = user.id;
+      await AccountPartitions.save(registry);
+      if (DatabaseHelper.databaseFileName != own) {
+        await DatabaseHelper.instance.reopenAs(own);
+      }
+      await _partitionOpened(user.id);
+      state.value = state.value.copyWith(
+        accountCheckPending: false,
+        clearLegacyChoice: true,
+      );
+      AppLog.info('Account data opened on this phone');
+    });
+  }
+
+  /// S6: the person said whether the phone's never-synced shop is theirs.
+  /// [useForMyAccount] true binds it to them (it uploads on the next sync);
+  /// false sets it aside, hidden, and opens a new empty shop.
+  Future<void> resolveLegacyChoice({required bool useForMyAccount}) async {
+    _legacyAnswer = useForMyAccount;
+    await retryAccountCheck();
+  }
+
+  /// Retries the ownership check after [CloudState.accountCheckPending].
+  Future<void> retryAccountCheck() async {
+    final user = _backend?.currentUser;
+    if (user == null) return;
+    await _enterPartitionFor(user);
+    if (!state.value.holdsApp) {
+      unawaited(syncNow(reason: 'Signed in'));
+    }
+  }
+
+  /// Stops sync work before the database file changes.
+  Future<void> _quietSync() async {
+    _live.stop();
+    _debounceTimer?.cancel();
+    final inFlight = _syncInFlight;
+    if (inFlight != null) {
+      try {
+        await inFlight;
+      } on Object {
+        /* The sync reported its own failure. */
+      }
+    }
+  }
+
+  /// Makes [own] ready for [user]: already there, the phone's old database
+  /// when it is theirs, an orphan database they are a member of, or a new
+  /// empty file. False when the old database's owner cannot be checked yet.
+  Future<bool> _resolvePartition(CloudUser user, String own) async {
+    final registry = await AccountPartitions.load();
+    if (registry.accounts.containsKey(user.id) &&
+        await AccountPartitions.exists(own)) {
+      return true;
+    }
+    List<String>? cloudShops;
+    try {
+      cloudShops = [
+        for (final business in await _requireBackend().listBusinesses())
+          business.shopId,
+      ];
+    } on Object {
+      cloudShops = null; // Offline: decided from what this phone remembers.
+    }
+    const legacy = AccountPartitions.legacyFile;
+    if (await AccountPartitions.exists(legacy)) {
+      final theirs = await _legacyBelongsTo(user, cloudShops);
+      if (theirs == null) return false;
+      if (theirs) {
+        await DatabaseHelper.instance.reopenAs(
+          own,
+          whileClosed: () => AccountPartitions.rename(legacy, own),
+        );
+        await DatabaseHelper.instance.clearOwnedElsewhereMarks();
+        AppLog.info('Phone data bound to the signed-in account');
+        return true;
+      }
+      // Another account's shop: kept, hidden, until its owner signs in.
+      final database = DatabaseHelper.instance;
+      final shopIds = {
+        for (final shop in await database.localShops()) shop.id,
+        ...await database.syncedShopIds(),
+      }.toList();
+      final orphan =
+          'storely-orphan-${DateTime.now().millisecondsSinceEpoch}.db';
+      await database.reopenAs(
+        own,
+        whileClosed: () => AccountPartitions.rename(legacy, orphan),
+      );
+      registry.orphans.add(OrphanPartition(file: orphan, shopIds: shopIds));
+      await AccountPartitions.save(registry);
+      AppLog.info('Phone data belongs to another account; set aside');
+    }
+    if (cloudShops != null && !await AccountPartitions.exists(own)) {
+      for (final orphan in List.of(registry.orphans)) {
+        if (!orphan.shopIds.any(cloudShops.contains)) continue;
+        await DatabaseHelper.instance.reopenAs(
+          own,
+          whileClosed: () => AccountPartitions.rename(orphan.file, own),
+        );
+        await DatabaseHelper.instance.clearOwnedElsewhereMarks();
+        registry.orphans.removeWhere((o) => o.file == orphan.file);
+        await AccountPartitions.save(registry);
+        AppLog.info('Set-aside shop data claimed by its owner');
+        return true;
+      }
+    }
+    return true;
+  }
+
+  /// Whether the phone's pre-partition database belongs to [user]. Null when
+  /// that cannot be known yet (offline, and nothing remembered).
+  Future<bool?> _legacyBelongsTo(
+    CloudUser user,
+    List<String>? cloudShops,
+  ) async {
+    final database = DatabaseHelper.instance;
+    if (DatabaseHelper.databaseFileName != AccountPartitions.legacyFile) {
+      await database.reopenAs(AccountPartitions.legacyFile);
+    }
+    final active = await database.currentShopId();
+    final synced = await database.syncedShopIds();
+    final hasData = await database.hasLocalBusinessDataForCloud();
+    final raw = (await SharedPreferences.getInstance()).getString(_accessKey);
+    Map<String, dynamic>? remembered;
+    try {
+      remembered = raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
+    } on Object {
+      remembered = null;
+    }
+    if (cloudShops != null) {
+      if (cloudShops.contains(active) || synced.any(cloudShops.contains)) {
+        return true;
+      }
+      // Synced before, but not to this account: someone else's shop.
+      if (synced.isNotEmpty) return false;
+      if (!hasData) return true;
+      return _askAboutLegacy(user, remembered?['user']);
+    }
+    final entry = (remembered?['shops'] as Map?)?[active];
+    if (remembered?['user'] == user.id &&
+        entry is Map &&
+        entry['membership'] == CloudMembership.member.name) {
+      return true;
+    }
+    if (synced.isEmpty && !hasData) return true;
+    if (synced.isEmpty) return _askAboutLegacy(user, remembered?['user']);
+    return null;
+  }
+
+  /// The question S6 asks, when [_legacyBelongsTo] needs the person.
+  LegacyShopSummary? _legacyQuestion;
+
+  /// The person's answer to S6, used once.
+  bool? _legacyAnswer;
+
+  /// Never-synced data: the last account known on this phone keeps it
+  /// silently; otherwise the person answers S6 (null until they have).
+  Future<bool?> _askAboutLegacy(CloudUser user, Object? lastUser) async {
+    _legacyQuestion = null;
+    if (lastUser == user.id) return true;
+    final answer = _legacyAnswer;
+    if (answer != null) {
+      _legacyAnswer = null;
+      return answer;
+    }
+    final counts = await DatabaseHelper.instance.activeShopCounts();
+    _legacyQuestion = LegacyShopSummary(
+      shopName: await _openShopName(),
+      items: counts.products,
+      bills: counts.bills,
+    );
+    return null;
+  }
+
+  /// The open shop's name as stored on this phone.
+  Future<String> _openShopName() async {
+    final database = DatabaseHelper.instance;
+    final active = await database.currentShopId();
+    for (final shop in await database.localShops()) {
+      if (shop.id == active) return shop.name;
+    }
+    return 'My Shop';
+  }
+
+  /// After a database file opened for [userId]: forget everything about the
+  /// previous one and reload.
+  Future<void> _partitionOpened(String? userId) async {
+    _partitionUser = userId;
+    final backend = _backend;
+    if (backend is ApiCloudBackend) backend.api.forgetDeviceId();
+    final shopId = await DatabaseHelper.instance.currentShopId();
+    _resetShopState(shopId);
+    state.value = state.value.copyWith(
+      membership: CloudMembership.unknown,
+      clearMessage: true,
+    );
+    await _restoreAccess(userId);
+    await _afterShopChanged();
+    if (userId == null) {
+      await ReminderService.instance.cancelAll();
+    } else {
+      unawaited(ReminderService.instance.refresh());
+    }
+  }
+
+  /// Closes the signed-out account's database: the empty lobby opens, and
+  /// scheduled reminders and shared temporary files go.
+  Future<void> _leavePartition() {
+    if (!AccountPartitions.enabled) return Future<void>.value();
+    return _inPartitionQueue(() async {
+      if (_partitionUser == null &&
+          DatabaseHelper.databaseFileName == AccountPartitions.lobbyFile) {
+        return;
+      }
+      await _quietSync();
+      final registry = await AccountPartitions.load();
+      registry.active = null;
+      await AccountPartitions.save(registry);
+      await DatabaseHelper.instance.reopenAs(AccountPartitions.lobbyFile);
+      await _partitionOpened(null);
+      state.value = state.value.copyWith(accountCheckPending: false);
+      await _clearSharedTempFiles();
+    });
+  }
+
+  /// Bill PDFs, images and exports shared from the app.
+  Future<void> _clearSharedTempFiles() async {
+    try {
+      final dir = await getTemporaryDirectory();
+      await for (final entry in dir.list()) {
+        if (entry is File) await entry.delete();
+      }
+    } on Object catch (error, stack) {
+      AppLog.error('Clear shared files', error, stack);
+    }
+  }
+
+  /// What would be left behind by signing out, switching account or removing
+  /// this account's data: records not in the cloud yet, per business. Syncs
+  /// first when online, so the numbers are current.
+  Future<LocalAccountData> localAccountDataSummary({
+    bool syncFirst = true,
+  }) async {
+    final online = await _online();
+    final signedIn = _backend?.currentUser != null;
+    if (syncFirst && online && signedIn) {
+      await syncNow(reason: 'Checking unsynced records');
+    }
+    final database = DatabaseHelper.instance;
+    final names = {
+      for (final shop in await database.localShops()) shop.id: shop.name,
+    };
+    final current = state.value;
+    return LocalAccountData(
+      email: current.user?.email ?? '',
+      shopNames: names,
+      unsynced: await database.unsyncedCountsByShop(),
+      heldProducts: current.heldProducts,
+      heldBills: current.heldBills,
+      online: online,
+      synced: !current.isSyncing && current.error == null,
+      activeShopName: await _openShopName(),
+      backupSavedThisSession: BackupService.savedThisSession,
+    );
+  }
+
+  /// Asks for the phone's lock when App Lock is on. True when it is off.
+  Future<bool> _confirmDeviceLock(String reason) async {
+    if (!AppSettingsService.instance.appLockEnabled) return true;
+    final result = await AppLockService.instance.authenticate(reason: reason);
+    return result.success;
+  }
+
+  /// Signs this account out so another can sign in. Its data stays on the
+  /// phone, closed (switching back opens it again, also offline). Uploads
+  /// what it can first when online; never blocks offline. Asks for the
+  /// phone's lock when App Lock is on; false if that was refused.
+  ///
+  /// [onProgress] gets [SwitchAccountStep.syncing] with the records not in
+  /// the cloud (before and after the sync), then
+  /// [SwitchAccountStep.signingOut], then [SwitchAccountStep.choosingAccount]:
+  /// the caller opens Google's account picker.
+  Future<bool> switchAccount({
+    void Function(SwitchAccountProgress progress)? onProgress,
+  }) async {
+    if (!await _confirmDeviceLock('Switch account')) return false;
+    final database = DatabaseHelper.instance;
+    Future<int> left() async => (await database.unsyncedCountsByShop()).values
+        .fold<int>(0, (a, b) => a + b);
+    if (await _online() && _backend?.currentUser != null) {
+      onProgress?.call(
+        SwitchAccountProgress(
+          SwitchAccountStep.syncing,
+          recordsLeft: await left(),
+        ),
+      );
+      await syncNow(reason: 'Before switching account');
+      onProgress?.call(
+        SwitchAccountProgress(
+          SwitchAccountStep.syncing,
+          recordsLeft: await left(),
+        ),
+      );
+    }
+    onProgress?.call(const SwitchAccountProgress(SwitchAccountStep.signingOut));
+    await signOut();
+    onProgress?.call(
+      const SwitchAccountProgress(SwitchAccountStep.choosingAccount),
+    );
+    return true;
+  }
+
+  /// Deletes this account's data from this phone, then signs out. The cloud
+  /// copy stays. Refused unless online and every record reached the cloud;
+  /// [allowHeldLoss] lets free-plan held-back records go (the caller has
+  /// saved a backup file or the person confirmed). Asks for the phone's lock
+  /// when App Lock is on.
+  Future<RemoveLocalDataResult> removeLocalAccountData({
+    bool allowHeldLoss = false,
+  }) async {
+    final user = _backend?.currentUser;
+    if (user == null) return RemoveLocalDataResult.signedOut;
+    if (!await _online()) return RemoveLocalDataResult.offline;
+    final summary = await localAccountDataSummary();
+    if (!summary.synced) return RemoveLocalDataResult.syncFailed;
+    if (summary.unsyncedTotal > 0 && !(allowHeldLoss && summary.hasHeldBack)) {
+      return summary.hasHeldBack
+          ? RemoveLocalDataResult.heldBack
+          : RemoveLocalDataResult.unsynced;
+    }
+    if (summary.unsyncedTotal > 0 && !summary.backupSavedThisSession) {
+      return RemoveLocalDataResult.backupNeeded;
+    }
+    if (!await _confirmDeviceLock('Remove this account\'s data')) {
+      return RemoveLocalDataResult.lockRefused;
+    }
+    await signOut();
+    final file = AccountPartitions.fileFor(user.id);
+    await _inPartitionQueue(() async {
+      if (DatabaseHelper.databaseFileName == file) {
+        await DatabaseHelper.instance.reopenAs(AccountPartitions.lobbyFile);
+      }
+      await AccountPartitions.deleteFile(file);
+      final registry = await AccountPartitions.load();
+      registry.accounts.remove(user.id);
+      if (registry.active == user.id) registry.active = null;
+      await AccountPartitions.save(registry);
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_accessKey);
+      if (raw != null && raw.contains('"user":"${user.id}"')) {
+        await prefs.remove(_accessKey);
+        _accessCache = null;
+      }
+    });
+    AppLog.info('Account data removed from this phone');
+    return RemoveLocalDataResult.removed;
+  }
+
+  /// After [CloudState.shopOwnedElsewhere]: sets this data aside for its
+  /// owner (hidden; it opens when they sign in here) and starts this account
+  /// on a new, empty shop.
+  Future<void> startNewShopForThisAccount() async {
+    final user = _backend?.currentUser;
+    if (user == null) throw StateError('Sign in first.');
+    if (!AccountPartitions.enabled) {
+      throw StateError('Not available in this build.');
+    }
+    await _inPartitionQueue(() async {
+      await _quietSync();
+      final database = DatabaseHelper.instance;
+      final shopIds = {
+        for (final shop in await database.localShops()) shop.id,
+        ...await database.syncedShopIds(),
+      }.toList();
+      final own = AccountPartitions.fileFor(user.id);
+      final orphan =
+          'storely-orphan-${DateTime.now().millisecondsSinceEpoch}.db';
+      await database.reopenAs(
+        own,
+        whileClosed: () => AccountPartitions.rename(own, orphan),
+      );
+      final registry = await AccountPartitions.load();
+      registry.orphans.add(OrphanPartition(file: orphan, shopIds: shopIds));
+      await AccountPartitions.save(registry);
+      await _partitionOpened(user.id);
+    });
+    await syncNow(reason: 'New shop');
+  }
+
+  /// Masked emails of accounts whose data is saved on this phone, for the
+  /// login screen ("Data for a•••@gmail.com is saved on this phone").
+  Future<List<String>> savedAccountsHint() async {
+    final registry = await AccountPartitions.load();
+    return [
+      for (final account in registry.accounts.values)
+        if (account.email.isNotEmpty)
+          AccountPartitions.maskEmail(account.email),
+    ];
+  }
+
   // ── Businesses (Premium: several per account) ─────────────────────────
 
   Future<bool> _online() async => !(await _connectivity.checkConnectivity())
@@ -1018,6 +1597,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       heldBills: 0,
       heldRecords: 0,
       deviceBlocked: false,
+      shopOwnedElsewhere: false,
       clearError: true,
     );
   }
@@ -1380,7 +1960,16 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     }
   }
 
-  Future<void> signOut() async {
+  /// Ends this phone's session: revoked on the server, the refresh token
+  /// deleted from Keystore, Google's account choice forgotten. This account's
+  /// data stays on the phone, closed, and opens again when it signs in.
+  /// Scheduled reminders and shared temporary files are removed.
+  ///
+  /// [confirmLock]: ask for the phone's lock first when App Lock is on (the
+  /// sign-out sheet passes it while records are waiting to sync). Returns
+  /// false when that was refused; nothing is signed out then.
+  Future<bool> signOut({bool confirmLock = false}) async {
+    if (confirmLock && !await _confirmDeviceLock('Sign out')) return false;
     _live.stop();
     final backend = _backend;
     if (backend != null) {
@@ -1393,9 +1982,22 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     state.value = state.value.copyWith(
       clearUser: true,
       clearShopRole: true,
+      clearPlan: true,
+      membership: CloudMembership.unknown,
+      firstSyncChoicePending: false,
+      heldProducts: 0,
+      heldBills: 0,
+      heldRecords: 0,
+      deviceBlocked: false,
+      shopOwnedElsewhere: false,
+      accountCheckPending: false,
+      clearLegacyChoice: true,
       message: 'Signed out',
       clearError: true,
     );
+    await _leavePartition();
+    await SyncStatus.instance.refresh();
+    return true;
   }
 
   /// Permanently deletes the signed-in account on the server, with the cloud
@@ -1638,6 +2240,22 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       return;
     }
     final preferenceUser = backend.currentUser!.id;
+    // Never sync another account's local data (see [_enterPartitionFor]).
+    if (AccountPartitions.enabled && _partitionUser != preferenceUser) return;
+    if (await DatabaseHelper.instance.getCloudSyncState(
+          ownedElsewhereKey(await DatabaseHelper.instance.currentShopId()),
+        ) !=
+        null) {
+      state.value = state.value.copyWith(
+        phase: CloudSyncPhase.idle,
+        shopOwnedElsewhere: true,
+        ownedElsewhereShopName: await _openShopName(),
+        clearShopRole: true,
+        clearPlan: true,
+        clearError: true,
+      );
+      return;
+    }
     final connected = await _connectivity.checkConnectivity();
     if (connected.contains(ConnectivityResult.none)) return;
 
@@ -1680,6 +2298,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       if (result.needsRegistration) {
         // The account has no cloud shop yet: this phone's shop becomes it, on
         // the free plan. Nothing in the cloud to merge, so its data uploads.
+        // Throws [ShopOwnedElsewhere] when the id is another account's.
         await _registerLocalShop(backend);
         state.value = state.value.copyWith(
           membership: CloudMembership.member,
@@ -1771,6 +2390,24 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         clearError: true,
       );
     } catch (error, stack) {
+      if (error is ShopOwnedElsewhere) {
+        // Final, not a fault: remembered for this shop, so the timers, resume
+        // and local edits stop asking the server again.
+        await DatabaseHelper.instance.setCloudSyncState(
+          ownedElsewhereKey(error.shopId),
+          DateTime.now().toUtc().toIso8601String(),
+        );
+        state.value = state.value.copyWith(
+          phase: CloudSyncPhase.idle,
+          shopOwnedElsewhere: true,
+          ownedElsewhereShopName: await _openShopName(),
+          clearShopRole: true,
+          clearPlan: true,
+          message: error.toString(),
+          clearError: true,
+        );
+        return;
+      }
       if (error is ShopChoiceRequired) {
         // Several businesses and none open here: the person picks one in
         // Store, Businesses (or the sign-in picker). Nothing is guessed.
@@ -1863,6 +2500,13 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     _backend ??= await _createBackend(config, mode);
     final backend = _backend!;
     if (backend is ApiCloudBackend) await _restoreApiSession(backend);
+    final restored = backend.currentUser;
+    if (restored != null) {
+      await _enterPartitionFor(restored);
+    } else if (AccountPartitions.enabled &&
+        DatabaseHelper.databaseFileName != AccountPartitions.legacyFile) {
+      await _leavePartition();
+    }
     await _updatePreferenceAuth(backend.currentUser?.id);
     state.value = state.value.copyWith(
       user: backend.currentUser,
@@ -1871,13 +2515,19 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     await _restoreAccess(backend.currentUser?.id);
     _userSubscription ??= backend.userChanges.listen((user) async {
       if (user == null) _live.stop();
+      if (user != null) await _enterPartitionFor(user);
       await _updatePreferenceAuth(user?.id);
       if (_backend != backend || backend.currentUser?.id != user?.id) return;
       state.value = user == null
           ? state.value.copyWith(clearUser: true)
           : state.value.copyWith(user: user);
       if (backend is ApiCloudBackend) unawaited(_rememberApiUser(user));
-      if (user != null) syncNow(reason: 'Auth restored');
+      if (user == null) {
+        // The server ended the session: this account's data closes too.
+        unawaited(_leavePartition());
+      } else {
+        syncNow(reason: 'Auth restored');
+      }
     });
   }
 

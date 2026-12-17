@@ -333,6 +333,22 @@ class ReminderService {
     return allowed;
   }
 
+  /// Cancels every scheduled reminder (signing out: they carry the shop's
+  /// customer names and amounts). Calls run one at a time.
+  Future<void> cancelAll() {
+    final next = _queue.then((_) async {
+      await init();
+      if (!_initialized) return;
+      for (final kind in ReminderKind.values) {
+        await _scheduler.cancel(kind.notificationId);
+      }
+    });
+    _queue = next.catchError((Object error, StackTrace stack) {
+      AppLog.error('Reminders cancel', error, stack);
+    });
+    return _queue;
+  }
+
   /// Re-sets every reminder with today's numbers. Calls run one at a time.
   Future<void> refresh() {
     final next = _queue.then((_) => _refresh());

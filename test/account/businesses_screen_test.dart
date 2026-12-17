@@ -107,7 +107,7 @@ void main() {
     expect(find.text('Another business needs Premium'), findsOneWidget);
   });
 
-  testWidgets('My business leaves out Add a business without onAdd', (
+  testWidgets('My business shows the open business, no Add a business', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -119,42 +119,6 @@ void main() {
     );
     expect(find.text('Main Shop'), findsOneWidget);
     expect(find.byKey(const ValueKey('my-business-add')), findsNothing);
-  });
-
-  testWidgets('My business shows the open business and both actions', (
-    tester,
-  ) async {
-    final taps = <String>[];
-    await tester.pumpWidget(
-      app(
-        Scaffold(
-          body: ListView(
-            children: [
-              MyBusinessSection(
-                name: 'Main Shop',
-                onOpen: () => taps.add('open'),
-                onAdd: () => taps.add('add'),
-              ),
-              PremiumUpgradeCard(onUpgrade: () => taps.add('upgrade')),
-            ],
-          ),
-        ),
-      ),
-    );
-    expect(find.text('My business'), findsOneWidget);
-    expect(find.text('Main Shop'), findsOneWidget);
-    expect(find.text('Multiple businesses, up to 5'), findsOneWidget);
-    expect(
-      find.text('Unlimited cloud sync, no 100 item or 500 bill limit'),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const ValueKey('my-business-open')));
-    await tester.tap(find.byKey(const ValueKey('my-business-add')));
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('premium-upgrade-action')),
-    );
-    await tester.tap(find.byKey(const ValueKey('premium-upgrade-action')));
-    expect(taps, ['open', 'add', 'upgrade']);
   });
 
   testWidgets('a Premium owner under the limit adds a business', (

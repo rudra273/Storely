@@ -42,12 +42,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navDraftWaiting => 'एक ड्राफ़्ट बिल बाकी है';
 
   @override
-  String get quickActions => 'जल्दी के काम';
-
-  @override
-  String get scanAndBill => 'स्कैन और बिल';
-
-  @override
   String get addProduct => 'सामान जोड़ें';
 
   @override
@@ -69,13 +63,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pricing => 'कीमत';
 
   @override
-  String get gstAndRates => 'GST और दरें';
-
-  @override
   String get expenses => 'खर्चे';
-
-  @override
-  String get rentSalary => 'किराया, वेतन';
 
   @override
   String get unpaidBills => 'बकाया बिल';
@@ -87,27 +75,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get viewAll => 'सब देखें →';
 
   @override
-  String get billsToday => 'आज के बिल';
-
-  @override
   String get products => 'सामान';
 
   @override
   String get searchItems => 'सामान खोजें...';
 
   @override
-  String get searchEverything => 'सामान, बिल, ग्राहक खोजें...';
-
-  @override
   String get notifications => 'सूचनाएं';
-
-  @override
-  String savedCount(int count) {
-    return '$count सेव';
-  }
-
-  @override
-  String get searchProducts => 'सामान खोजें';
 
   @override
   String get addItems => 'सामान जोड़ें';
@@ -122,16 +96,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get discard => 'हटाएं';
 
   @override
-  String get discardBillQ => 'यह बिल हटाएं?';
-
-  @override
   String get undo => 'वापस करें';
 
   @override
   String get customerName => 'ग्राहक का नाम';
-
-  @override
-  String get phoneOptional => 'फ़ोन नंबर (वैकल्पिक)';
 
   @override
   String get discountPercent => 'छूट प्रतिशत';
@@ -251,31 +219,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get waitingToSync => 'इस फ़ोन पर सेव · सिंक बाकी';
 
   @override
-  String get quickAddProduct => 'जल्दी सामान जोड़ें';
-
-  @override
-  String get productNameReq => 'सामान का नाम *';
-
-  @override
-  String get sellingPriceReq => 'बिक्री मूल्य *';
-
-  @override
   String get unit => 'इकाई';
 
   @override
-  String get openingStock => 'शुरुआती स्टॉक';
-
-  @override
-  String get notTracked => 'गिनती नहीं';
-
-  @override
-  String get costPrice => 'लागत मूल्य';
-
-  @override
   String get optional => 'वैकल्पिक';
-
-  @override
-  String get barcodeOptional => 'बारकोड (वैकल्पिक)';
 
   @override
   String get scanBarcode => 'बारकोड स्कैन करें';
@@ -284,16 +231,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trackStock => 'स्टॉक गिनें';
 
   @override
-  String get trackStockHint => 'सेवा और खुले सामान के लिए बंद करें';
-
-  @override
   String get save => 'सेव करें';
-
-  @override
-  String get saveAndAddAnother => 'सेव करें और अगला जोड़ें';
-
-  @override
-  String get fullPurchaseEntry => 'पूरी ख़रीद एंट्री (सप्लायर, इम्पोर्ट)';
 
   @override
   String get lowStock => 'कम';
@@ -308,43 +246,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get adjustStock => 'स्टॉक बदलें';
 
   @override
-  String get stockHistory => 'स्टॉक इतिहास';
-
-  @override
   String get delete => 'हटाएं';
 
   @override
-  String get stockNotTracked => 'स्टॉक की गिनती नहीं';
-
-  @override
-  String get noProductsYet => 'अभी कोई सामान नहीं';
-
-  @override
-  String get addProductsHint =>
-      'एक-एक करके सामान जोड़ें, या सूची इम्पोर्ट करने के लिए ख़रीद दर्ज करें';
-
-  @override
-  String get newPurchaseImport => 'नई ख़रीद / इम्पोर्ट';
-
-  @override
-  String get addProductLower => 'सामान जोड़ें';
-
-  @override
   String get language => 'भाषा';
-
-  @override
-  String get chooseLanguage => 'भाषा चुनें';
-
-  @override
-  String get todaysBookedSales => 'आज की बिक्री';
-
-  @override
-  String get noBillsToday => 'आज अभी कोई बिल नहीं';
-
-  @override
-  String collectedBills(String amount, int count) {
-    return '$amount मिले, $count बिल बने';
-  }
 
   @override
   String itemCount(int count) {
@@ -359,9 +264,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get allBillsPaid => 'सभी बिल चुकाए जा चुके हैं!';
-
-  @override
-  String get allStockedUp => 'सारा स्टॉक ठीक है!';
 
   @override
   String get walkIn => 'सामान्य ग्राहक';
@@ -408,9 +310,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noMatchingProducts => 'कोई मिलता सामान नहीं';
 
   @override
-  String get pointCamera => 'कैमरा सामान के QR कोड पर रखें';
-
-  @override
   String get heldBills => 'रोके गए बिल';
 
   @override
@@ -420,25 +319,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get done => 'हो गया';
 
   @override
-  String get paidFull => 'पूरा चुकाया';
-
-  @override
   String get searchItemsBtn => 'सामान खोजें';
 
   @override
   String heldCount(int count) {
     return 'रोके ($count)';
-  }
-
-  @override
-  String itemsInBill(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'बिल में $count सामान',
-      one: 'बिल में 1 सामान',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -460,21 +345,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get welcomeTitle => 'Storely में आपका स्वागत है';
 
   @override
-  String get welcomeChoice =>
-      'नई दुकान शुरू करें या पहले से बनी क्लाउड दुकान से जुड़ें';
-
-  @override
   String get welcomeCreate => 'शुरू करने के लिए अपनी दुकान का नाम लिखें';
 
   @override
-  String get welcomeJoin =>
-      'जिस दुकान में आपको जोड़ा गया है, उससे जुड़ने के लिए साइन इन करें';
-
-  @override
   String get startFresh => 'नई शुरुआत';
-
-  @override
-  String get joinExistingShop => 'मौजूदा दुकान से जुड़ें';
 
   @override
   String get shopName => 'स्टोर का नाम';
@@ -484,9 +358,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get continueLabel => 'आगे बढ़ें';
-
-  @override
-  String get back => 'वापस';
 
   @override
   String get addSampleProducts => 'कुछ नमूना सामान जोड़ें';
@@ -783,9 +654,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get bsAmountInWords => 'राशि शब्दों में';
 
   @override
-  String get bsDefaultTaxMode => 'नए बिलों के लिए टैक्स मोड';
-
-  @override
   String get bsTaxInclusive => 'GST सहित';
 
   @override
@@ -994,9 +862,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeLoadFailed => 'होम स्क्रीन लोड नहीं हो सकी';
 
   @override
-  String get homeSearchLoadFailed => 'खोज लोड नहीं हो सकी';
-
-  @override
   String get billsLoadFailed => 'बिल लोड नहीं हो सके';
 
   @override
@@ -1153,13 +1018,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeShopProfile => 'स्टोर प्रोफ़ाइल';
 
   @override
-  String get storeShop => 'स्टोर';
-
-  @override
   String get storeNoShopName => 'स्टोर का नाम दर्ज नहीं है';
-
-  @override
-  String get storeEditShop => 'स्टोर प्रोफ़ाइल बदलें';
 
   @override
   String get storeEditShopRestricted => 'केवल एडमिन या मालिक बदलाव कर सकते हैं';
@@ -1181,15 +1040,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storeGstUnregistered => 'अपंजीकृत';
-
-  @override
-  String get storeGstRegularStatus => 'GST में पंजीकृत';
-
-  @override
-  String get storeGstCompositionStatus => 'कंपोज़िशन योजना';
-
-  @override
-  String get storeGstUnregisteredStatus => 'GST में पंजीकृत नहीं';
 
   @override
   String get storeGstRegularHint =>
@@ -1217,54 +1067,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeSaveShop => 'सहेजें';
 
   @override
-  String get storeBilling => 'बिलिंग';
-
-  @override
   String get storeTaxPricing => 'कर और कीमतें';
-
-  @override
-  String get storeTaxPricingHint =>
-      'GST, टैक्स का तरीका और डिफ़ॉल्ट कीमत सेटिंग्स';
-
-  @override
-  String get storeCatalog => 'सामान की सूची';
 
   @override
   String get storeCategories => 'श्रेणियाँ';
 
   @override
-  String get storeCategoryName => 'श्रेणी का नाम';
-
-  @override
-  String get storeAddCategory => 'श्रेणी जोड़ें';
-
-  @override
-  String get storeUpdateCategory => 'श्रेणी बदलें';
-
-  @override
-  String get storeNoCategories => 'अभी कोई श्रेणी नहीं है';
-
-  @override
-  String get storeDeleteCategory => 'श्रेणी हटाएँ';
-
-  @override
-  String storeDeleteCategoryQuestion(String name) {
-    return '“$name” हटाएँ? इस श्रेणी के सामान से श्रेणी हट जाएगी।';
-  }
-
-  @override
   String get storePurchases => 'खरीदारी';
 
   @override
-  String get storePurchasesHint => 'खरीद के बिल, वापसी और नया स्टॉक';
-
-  @override
   String get storeLowStock => 'कम स्टॉक की चेतावनी';
-
-  @override
-  String storeLowStockHint(String threshold) {
-    return '$threshold या उससे कम स्टॉक दिखाएँ';
-  }
 
   @override
   String get storeMinimumStock => 'न्यूनतम स्टॉक';
@@ -1277,19 +1089,10 @@ class AppLocalizationsHi extends AppLocalizations {
       '0 से 999999999 तक की संख्या डालें। दशमलव के बाद अधिकतम 4 अंक डाल सकते हैं।';
 
   @override
-  String get storeDataSecurity => 'डेटा और सुरक्षा';
-
-  @override
   String get storeAudit => 'गतिविधि और बदलावों का रिकॉर्ड';
 
   @override
-  String get storeAuditHint => 'बिल, सामान में बदलाव और स्टॉक की गतिविधि';
-
-  @override
   String get storeBackup => 'बैकअप और डेटा वापस लाएँ';
-
-  @override
-  String get storeBackupHint => 'सारा डेटा एक फ़ाइल में सहेजें';
 
   @override
   String get storeAppSettings => 'ऐप सेटिंग्स';
@@ -1299,11 +1102,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storeSecurity => 'सुरक्षा';
-
-  @override
-  String storeAppSettingsHint(String theme, String lock, String language) {
-    return 'थीम: $theme • लॉक: $lock • $language';
-  }
 
   @override
   String get storeTheme => 'थीम';
@@ -1324,16 +1122,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeLanguageAuto => 'अपने आप';
 
   @override
-  String get storePhoneLanguage => 'फ़ोन की भाषा';
-
-  @override
   String get storeLock => 'ऐप लॉक';
-
-  @override
-  String get storeLockOn => 'चालू';
-
-  @override
-  String get storeLockOff => 'बंद';
 
   @override
   String get storeLockActiveHint =>
@@ -1376,9 +1165,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeSyncing => 'सिंक हो रहा है…';
 
   @override
-  String get storeSyncSignIn => 'बैकअप और सिंक चालू करने के लिए साइन इन करें';
-
-  @override
   String storeSyncLast(String time) {
     return 'आखिरी सिंक $time बजे';
   }
@@ -1411,17 +1197,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeSyncOtherPhone => 'दूसरे फ़ोन पर सिंक हो रहा है';
 
   @override
-  String get storeSyncFailed => 'सिंक नहीं हो सका। जानकारी के लिए टैप करें।';
-
-  @override
   String get storeMembers => 'टीम के सदस्य';
-
-  @override
-  String get storeMembersHint =>
-      'कर्मचारियों को आमंत्रित करें और उनकी पहुँच तय करें';
-
-  @override
-  String get storeHelpAbout => 'मदद और ऐप की जानकारी';
 
   @override
   String get storeReportProblem => 'समस्या की रिपोर्ट करें';
@@ -1444,24 +1220,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storePrivacy => 'गोपनीयता नीति';
 
   @override
-  String get storePrivacyHint => 'गोपनीयता नीति और डेटा के इस्तेमाल की जानकारी';
-
-  @override
   String get storeAbout => 'ऐप की जानकारी';
 
   @override
-  String get storeAboutHint => 'ऐप की जानकारी और संस्करण';
-
-  @override
-  String storeAboutVersion(String version) {
-    return 'ऐप की जानकारी और संस्करण $version';
-  }
-
-  @override
   String get storeSearch => 'सेटिंग्स खोजें';
-
-  @override
-  String get storeSearchHint => 'इनवॉइस, टैक्स, स्टॉक, थीम…';
 
   @override
   String get storeClearSearch => 'सेटिंग्स की खोज मिटाएँ';
@@ -1601,9 +1363,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeMonth => 'महीना';
 
   @override
-  String get homeAllBills => 'सभी बिल';
-
-  @override
   String get homeGrossProfit => 'सकल मुनाफ़ा';
 
   @override
@@ -1611,21 +1370,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeOtherPayments => 'अन्य';
-
-  @override
-  String homeChangeFromYesterday(String amount) {
-    return 'कल से $amount';
-  }
-
-  @override
-  String homeChangeFromPreviousWeek(String amount) {
-    return 'पिछले 7 दिनों से $amount';
-  }
-
-  @override
-  String homeChangeFromPreviousMonth(String amount) {
-    return 'पिछले महीने के इन्हीं दिनों से $amount';
-  }
 
   @override
   String get homeSales => 'बिक्री';
@@ -1781,15 +1525,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeSyncAllSynced => 'सब सिंक हो गया';
 
   @override
-  String get homeCustomersOwe => 'ग्राहकों का बकाया';
-
-  @override
-  String get homeRunningLow => 'कम स्टॉक वाले सामान';
-
-  @override
-  String get homeLowStockFilter => 'कम स्टॉक';
-
-  @override
   String get homeShareBill => 'बिल साझा करें';
 
   @override
@@ -1918,9 +1653,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get billEditDetails => 'इस बिल के लिए बदलें';
 
   @override
-  String get billUseExactCode => 'यही कोड इस्तेमाल करें';
-
-  @override
   String get billItemInvalid => 'नाम और सही धनात्मक राशि डालें।';
 
   @override
@@ -1937,13 +1669,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get billItemCreationError => 'यह सामान नहीं जोड़ा जा सका।';
 
   @override
-  String get billDetails => 'बिल का विवरण';
-
-  @override
   String get billSearchFailed => 'खोज नहीं हो सकी। फिर से कोशिश करें।';
-
-  @override
-  String get billDefaultGst => 'डिफ़ॉल्ट जीएसटी दर';
 
   @override
   String get billEdit => 'बदलें';
@@ -1951,9 +1677,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get billNoItemAccess =>
       'सिर्फ मालिक या एडमिन नया सामान जोड़ सकते हैं।';
-
-  @override
-  String get billPrice => 'कीमत';
 
   @override
   String get billAddNewParty => 'नया ग्राहक जोड़ें';
@@ -2024,20 +1747,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get billPaidInFull => 'पूरा भुगतान';
 
   @override
-  String get billNoStock =>
-      'सामान सहेजा गया। बिल में जोड़ने से पहले स्टॉक डालें।';
-
-  @override
-  String get billItemSaved => 'सामान सहेजा गया';
-
-  @override
   String get billCheckoutInvalidItem => 'सही कीमत, मात्रा और छूट दर्ज करें।';
-
-  @override
-  String get billUpcomingNumber => 'अगला इनवॉइस नंबर';
-
-  @override
-  String get billOutOfStock => 'स्टॉक में नहीं';
 
   @override
   String get billPaymentCash => 'नकद';
@@ -2058,16 +1768,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get billCashReceived => 'मिली हुई नकद राशि';
 
   @override
-  String get billPaymentReference => 'लेनदेन का संदर्भ';
-
-  @override
   String get billGstTaxPreview => 'जीएसटी';
 
   @override
   String get billPriceMode => 'टैक्स का तरीका';
-
-  @override
-  String get billInvoiceNumberUnavailable => 'इनवॉइस नंबर उपलब्ध नहीं';
 
   @override
   String get billLineTaxDefault => 'बिल की दर';
@@ -2264,19 +1968,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeGroupSettings => 'सेटिंग्स';
 
   @override
-  String get storeGroupInventory => 'स्टॉक और सामान';
-
-  @override
-  String get storeGroupAccountData => 'खाता और डेटा';
-
-  @override
-  String get storeGroupAppHelp => 'ऐप और मदद';
-
-  @override
   String get storePremium => 'Storely प्रीमियम';
-
-  @override
-  String get storePremiumHint => 'क्लाउड बैकअप, वेब ऐप और टीम एक्सेस';
 
   @override
   String get storeHelpSupport => 'मदद और सहायता';
@@ -2592,9 +2284,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get bizTitle => 'व्यवसाय';
 
   @override
-  String get bizRowHint => 'व्यवसाय बदलें, जोड़ें या जुड़ें';
-
-  @override
   String get bizYours => 'आपके व्यवसाय';
 
   @override
@@ -2625,9 +2314,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String bizNeedsPremiumBody(int limit) {
     return 'प्रीमियम आपके खाते के लिए है और आपके सभी व्यवसायों पर लागू होता है। प्रीमियम के साथ आप $limit व्यवसाय तक रख सकते हैं।';
   }
-
-  @override
-  String get bizRequestPremium => 'प्रीमियम का अनुरोध करें';
 
   @override
   String get bizLimitTitle => 'व्यवसाय की सीमा पूरी';
@@ -2686,13 +2372,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get bizMineHint => 'बदलने या अपने सभी व्यवसाय देखने के लिए टैप करें';
-
-  @override
-  String get premiumUpgradeTitle => 'प्रीमियम पर अपग्रेड करें';
-
-  @override
-  String get premiumUpgradeBody =>
-      'आपके खाते और आपके सभी व्यवसायों के लिए एक प्लान।';
 
   @override
   String premiumBenefitBusinesses(int limit) {
@@ -2867,13 +2546,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get itemsChipAll => 'सभी';
-
-  @override
   String get itemsChipLow => 'कम स्टॉक';
-
-  @override
-  String get itemsChipOut => 'स्टॉक खत्म';
 
   @override
   String get itemsChipCategory => 'कैटेगरी';
@@ -2925,9 +2598,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get itemsSettings => 'आइटम सेटिंग्स';
 
   @override
-  String get itemsSettingsHint => 'यूनिट, कैटेगरी, GST, गोदाम';
-
-  @override
   String get itemsHelp => 'मदद';
 
   @override
@@ -2943,11 +2613,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get itemsScanBarcode => 'बारकोड स्कैन करें';
-
-  @override
-  String itemsCost(String price) {
-    return 'लागत $price';
-  }
 
   @override
   String get itemsReset => 'रीसेट';
@@ -3026,4 +2691,750 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get itemsSortZA => 'Z से A';
+
+  @override
+  String get partiesTitle => 'पार्टियां';
+
+  @override
+  String get partiesCustomers => 'ग्राहक';
+
+  @override
+  String get partiesSuppliers => 'सप्लायर';
+
+  @override
+  String get partiesSearchHint => 'नाम या फ़ोन खोजें';
+
+  @override
+  String get partiesYouWillCollect => 'आपको मिलेंगे';
+
+  @override
+  String get partiesYouWillPay => 'आपको देने हैं';
+
+  @override
+  String partiesFromCustomers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ग्राहकों से',
+      one: '1 ग्राहक से',
+      zero: 'किसी पर बकाया नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partiesToSuppliers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सप्लायरों को',
+      one: '1 सप्लायर को',
+      zero: 'किसी को देना नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partiesChipAll => 'सभी';
+
+  @override
+  String get partiesToCollect => 'लेने हैं';
+
+  @override
+  String get partiesToPay => 'देने हैं';
+
+  @override
+  String get partiesSettled => 'हिसाब बराबर';
+
+  @override
+  String get partiesCategory => 'कैटेगरी';
+
+  @override
+  String get partiesAllCategories => 'सभी कैटेगरी';
+
+  @override
+  String get partiesAddCustomer => 'ग्राहक जोड़ें';
+
+  @override
+  String get partiesAddSupplier => 'सप्लायर जोड़ें';
+
+  @override
+  String get partiesSettings => 'पार्टी सेटिंग्स';
+
+  @override
+  String get partiesEmptyTitle => 'अभी कोई पार्टी नहीं';
+
+  @override
+  String get partiesEmptyMessage =>
+      'जिन ग्राहकों को आप बेचते हैं और जिन सप्लायरों से खरीदते हैं, उन्हें जोड़ें।';
+
+  @override
+  String get partiesNoneHere => 'यहां कोई नहीं';
+
+  @override
+  String partiesNoMatch(String query) {
+    return '“$query” से कोई पार्टी नहीं मिली।';
+  }
+
+  @override
+  String get partiesNoneInFilter => 'इस फ़िल्टर में अभी कोई नहीं है।';
+
+  @override
+  String get moreMyBusiness => 'मेरा व्यवसाय';
+
+  @override
+  String get moreDayBook => 'डे बुक';
+
+  @override
+  String get moreSeePremium => 'प्रीमियम देखें';
+
+  @override
+  String get moreItemsBackedUp => 'बैकअप हुए आइटम';
+
+  @override
+  String get moreBillsBackedUp => 'बैकअप हुए बिल';
+
+  @override
+  String get moreOfflineNote =>
+      'बिलिंग हमेशा बिना इंटरनेट चलती है। सीमा के बाद नई एंट्री इसी फ़ोन पर रहती हैं।';
+
+  @override
+  String get moreFooter => 'भारतीय दुकानों के लिए बना';
+
+  @override
+  String get moreGstinMissing =>
+      'GSTIN नहीं जोड़ा · टैक्स इनवॉइस छापने के लिए जोड़ें';
+
+  @override
+  String get moreEditShop => 'दुकान बदलें';
+
+  @override
+  String get morePremiumActive => 'चालू';
+
+  @override
+  String get isgLists => 'सूचियाँ';
+
+  @override
+  String get isgPrices => 'कीमतें';
+
+  @override
+  String get isgGst => 'GST';
+
+  @override
+  String get isgSerials => 'सीरियल नंबर';
+
+  @override
+  String get isgCategories => 'कैटेगरी';
+
+  @override
+  String get isgUnits => 'यूनिट';
+
+  @override
+  String get isgUnitsSub => 'पीस, किलो, बॉक्स और अन्य';
+
+  @override
+  String get isgLabels => 'आइटम लेबल';
+
+  @override
+  String get isgLabelsSub => 'बारकोड लेबल छापें';
+
+  @override
+  String get isgGodowns => 'गोदाम';
+
+  @override
+  String get isgGodownsSub => 'एक से ज़्यादा जगह पर स्टॉक';
+
+  @override
+  String get isgWholesale => 'होलसेल कीमत';
+
+  @override
+  String get isgWholesaleSub => 'थोक ग्राहकों के लिए अलग कीमत';
+
+  @override
+  String get isgPartyPrice => 'पार्टी के हिसाब से कीमत';
+
+  @override
+  String get isgPartyPriceSub => 'हर ग्राहक की कीमत याद रखें';
+
+  @override
+  String get isgPricesAre => 'आइटम की कीमतें';
+
+  @override
+  String get isgIncluding => 'GST सहित';
+
+  @override
+  String get isgPlus => 'GST अलग';
+
+  @override
+  String get isgDefaultRate => 'डिफ़ॉल्ट GST दर';
+
+  @override
+  String get isgDefaultRateSub => 'नए आइटम के लिए';
+
+  @override
+  String get isgNotRegistered => 'आपकी दुकान GST में रजिस्टर्ड नहीं है';
+
+  @override
+  String get isgByCategory => 'कैटेगरी के हिसाब से GST';
+
+  @override
+  String get isgByCategorySub =>
+      'नए आइटम अपनी कैटेगरी की दर लेते हैं। दरें कैटेगरी में सेट करें।';
+
+  @override
+  String get isgTrackSerial => 'सीरियल नंबर ट्रैक करें';
+
+  @override
+  String get isgTrackSerialSub => 'हर यूनिट को उसके नंबर से ट्रैक करें';
+
+  @override
+  String get isgSerialName => 'नाम';
+
+  @override
+  String get isgSerialNameSub => 'जैसे: IMEI, सीरियल नंबर, चेसिस नंबर';
+
+  @override
+  String get isgShowOnBill => 'बिल पर दिखाएँ';
+
+  @override
+  String isgShowOnBillSub(String label) {
+    return 'बिल पर $label छापें';
+  }
+
+  @override
+  String isgCouldNotLoad(String error) {
+    return 'आइटम सेटिंग्स लोड नहीं हुईं: $error';
+  }
+
+  @override
+  String isgCouldNotSave(String error) {
+    return 'सेव नहीं हुआ: $error';
+  }
+
+  @override
+  String catCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कैटेगरी',
+      one: '1 कैटेगरी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आइटम',
+      one: '1 आइटम',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catNoCategory => 'कोई कैटेगरी नहीं';
+
+  @override
+  String get catAdd => 'कैटेगरी जोड़ें';
+
+  @override
+  String get catEdit => 'कैटेगरी बदलें';
+
+  @override
+  String get catName => 'नाम';
+
+  @override
+  String get catNameRequired => 'नाम लिखें';
+
+  @override
+  String catDuplicate(String name) {
+    return '\"$name\" पहले से है';
+  }
+
+  @override
+  String get catGstNew => 'नए आइटम का GST';
+
+  @override
+  String get catGstNone => 'कोई नहीं';
+
+  @override
+  String catGstPill(String rate) {
+    return 'GST $rate';
+  }
+
+  @override
+  String catInThis(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'इस कैटेगरी में $count आइटम',
+      one: 'इस कैटेगरी में 1 आइटम',
+      zero: 'इस कैटेगरी में कोई आइटम नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catDelete => 'कैटेगरी हटाएँ';
+
+  @override
+  String catDeleteTitle(String name) {
+    return '$name हटाएँ?';
+  }
+
+  @override
+  String catDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'इसके $count आइटम रहेंगे। वे \'कोई कैटेगरी नहीं\' में चले जाएँगे।',
+      one: 'इसका 1 आइटम रहेगा। वह \'कोई कैटेगरी नहीं\' में चला जाएगा।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catDeleted(String name) {
+    return '$name हटाई गई';
+  }
+
+  @override
+  String get catEmptyTitle => 'अभी कोई कैटेगरी नहीं';
+
+  @override
+  String get catEmptyBody =>
+      'आइटम को किराना या डेयरी जैसे ग्रुप में रखें, ताकि जल्दी मिलें।';
+
+  @override
+  String get catUpdateTitle => 'मौजूदा आइटम भी बदलें?';
+
+  @override
+  String catUpdateBody(int count, String tax, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$name के $count आइटम पर $tax लगाएँ। पहले के बिलों का GST नहीं बदलेगा।',
+      one: '$name के 1 आइटम पर $tax लगाएँ। पहले के बिलों का GST नहीं बदलेगा।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catNewOnly => 'सिर्फ़ नए आइटम';
+
+  @override
+  String catUpdateN(int count) {
+    return '$count बदलें';
+  }
+
+  @override
+  String catUpdated(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name के $count आइटम का टैक्स बदला',
+      one: '$name के 1 आइटम का टैक्स बदला',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountCheckTitle => 'इस फ़ोन का डेटा जाँचा जा रहा है';
+
+  @override
+  String get accountCheckBody =>
+      'एक बार इंटरनेट से जुड़ें ताकि Storely जाँच सके कि इस फ़ोन की दुकान किस अकाउंट की है।';
+
+  @override
+  String get shopOwnedElsewhereTitle => 'यह दुकान किसी दूसरे अकाउंट की है';
+
+  @override
+  String get shopOwnedElsewhereRow => 'दुकान किसी दूसरे अकाउंट की है';
+
+  @override
+  String get legacyShopTitle => 'इस फ़ोन की दुकान इस्तेमाल करें?';
+
+  @override
+  String legacyShopBody(String shop) {
+    return 'इस फ़ोन पर एक दुकान \"$shop\" है जो अभी किसी अकाउंट में नहीं है। क्या इसे इस अकाउंट के लिए इस्तेमाल करें?';
+  }
+
+  @override
+  String legacyShopCounts(int items, int bills) {
+    return '$items आइटम · $bills बिल';
+  }
+
+  @override
+  String get legacyUseForMe => 'मेरे अकाउंट के लिए इस्तेमाल करें';
+
+  @override
+  String get legacyStartFresh => 'नए सिरे से शुरू करें';
+
+  @override
+  String get accSection => 'खाता';
+
+  @override
+  String accSynced(String time) {
+    return 'सिंक हुआ $time';
+  }
+
+  @override
+  String accPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बदलाव सिंक होना बाकी',
+      one: '1 बदलाव सिंक होना बाकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accOffline => 'ऑफ़लाइन · बिलिंग चलती रहेगी';
+
+  @override
+  String get accSwitch => 'खाता बदलें';
+
+  @override
+  String get accSwitchSub => 'दूसरे Google खाते से Storely चलाएँ';
+
+  @override
+  String get accSignOut => 'साइन आउट';
+
+  @override
+  String get accSignOutSub => 'आपका डेटा इसी फ़ोन पर रहेगा';
+
+  @override
+  String get accRemove => 'इस फ़ोन से इस खाते का डेटा हटाएँ';
+
+  @override
+  String get accRemoveSub =>
+      'फ़ोन किसी और को देने से पहले इसका इस्तेमाल करें। आपकी क्लाउड कॉपी रहेगी।';
+
+  @override
+  String accPendingLine(int count, String shop) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shop के $count बदलाव अभी क्लाउड तक नहीं पहुँचे।',
+      one: '$shop का 1 बदलाव अभी क्लाउड तक नहीं पहुँचा।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accHeldLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count आइटम और बिल फ़्री प्लान की सीमा से ऊपर हैं, इसलिए सिर्फ़ इसी फ़ोन पर हैं।',
+      one:
+          '1 आइटम या बिल फ़्री प्लान की सीमा से ऊपर है, इसलिए सिर्फ़ इसी फ़ोन पर है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accOfflineLine => 'आप ऑफ़लाइन हैं, इसलिए अभी कुछ सिंक नहीं हुआ।';
+
+  @override
+  String get accS1Title => 'खाता बदलें?';
+
+  @override
+  String accS1Safe(String email) {
+    return 'ये इसी फ़ोन पर सुरक्षित रहेंगे और $email से फिर साइन इन करने पर सिंक होंगे।';
+  }
+
+  @override
+  String get accSwitchBtn => 'बदलें';
+
+  @override
+  String get accS2Title => 'साइन आउट करें?';
+
+  @override
+  String get accS2Safe =>
+      'ये इसी फ़ोन पर रहेंगे और अगली बार इस खाते से साइन इन करने पर सिंक होंगे।';
+
+  @override
+  String get accS3Title => 'पहले सिंक करें';
+
+  @override
+  String accS3Pending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बदलाव क्लाउड तक नहीं पहुँचे।',
+      one: '1 बदलाव क्लाउड तक नहीं पहुँचा।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accS3Offline => 'आप ऑफ़लाइन हैं।';
+
+  @override
+  String get accS3Failed => 'पिछला सिंक पूरा नहीं हुआ।';
+
+  @override
+  String get accS3Tail =>
+      'इस खाते का डेटा हटाने से पहले इंटरनेट से जुड़ें और सिंक करें।';
+
+  @override
+  String get accSyncNow => 'अभी सिंक करें';
+
+  @override
+  String get accAllSynced => 'सभी बदलाव सिंक हो गए';
+
+  @override
+  String get accS4Title => 'कुछ रिकॉर्ड सिर्फ़ इसी फ़ोन पर हैं';
+
+  @override
+  String accS4Body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count आइटम और बिल फ़्री प्लान की सीमा से ऊपर हैं और क्लाउड में नहीं हैं। इस खाते का डेटा हटाने पर ये हमेशा के लिए मिट जाएँगे।',
+      one:
+          '1 आइटम या बिल फ़्री प्लान की सीमा से ऊपर है और क्लाउड में नहीं है। इस खाते का डेटा हटाने पर यह हमेशा के लिए मिट जाएगा।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accBackupFile => 'फ़ाइल में बैकअप लें';
+
+  @override
+  String get accGetPremium => 'प्रीमियम लें';
+
+  @override
+  String get accBackupSavedTitle => 'बैकअप सेव हो गया';
+
+  @override
+  String get accBackupSavedBody =>
+      'आपकी बैकअप फ़ाइल सेव हो गई। साइन इन के बाद इसे वापस ला सकते हैं।';
+
+  @override
+  String get accRemoveAnyway => 'फिर भी हटाएँ';
+
+  @override
+  String get accS5Title => 'इस खाते का डेटा हटाएँ?';
+
+  @override
+  String accS5Body(String email) {
+    return '$email की सभी दुकानें इस फ़ोन से हट जाएँगी। आपकी क्लाउड कॉपी रहेगी, और फिर से साइन इन करने पर डाउनलोड हो जाएगी।';
+  }
+
+  @override
+  String get accRemoveBtn => 'हटाएँ';
+
+  @override
+  String get accRemovedToast => 'इस फ़ोन से हटा दिया। क्लाउड कॉपी रखी गई।';
+
+  @override
+  String get accSwitching => 'खाता बदल रहे हैं';
+
+  @override
+  String get accSigningOut => 'साइन आउट हो रहा है';
+
+  @override
+  String get accKeepOpen => 'Storely खुला रखें। इसमें कुछ सेकंड लगेंगे।';
+
+  @override
+  String accStepSync(String shop) {
+    return '$shop सिंक हो रहा है';
+  }
+
+  @override
+  String accStepLeft(int count) {
+    return '$count बाकी';
+  }
+
+  @override
+  String get accStepOffline => 'ऑफ़लाइन, सिंक छोड़ रहे हैं';
+
+  @override
+  String accStepSignOut(String email) {
+    return '$email से साइन आउट';
+  }
+
+  @override
+  String get accStepGoogle => 'Google साइन-इन खुल रहा है';
+
+  @override
+  String get accStepLock => 'इस खाते का डेटा बंद कर रहे हैं';
+
+  @override
+  String accSignedInAs(String email) {
+    return '$email से साइन इन किया';
+  }
+
+  @override
+  String accR1Body(String shop, String email) {
+    return 'इस फ़ोन की \"$shop\" किसी दूसरे Storely खाते से जुड़ी है, इसलिए $email से सिंक नहीं हो सकती।';
+  }
+
+  @override
+  String get accR1Safe =>
+      'इसका डेटा इसी फ़ोन पर सुरक्षित है। कुछ भी नहीं मिटा।';
+
+  @override
+  String get accR1Paused => 'नीचे चुनने तक इस दुकान का सिंक रुका रहेगा।';
+
+  @override
+  String get accR1New => 'नई दुकान शुरू करें';
+
+  @override
+  String get accR1Owner => 'मालिक के खाते से साइन इन करें';
+
+  @override
+  String accR1Foot(String email, String shop) {
+    return 'नई दुकान शुरू करने से $email को अपनी खाली दुकान मिलेगी। \"$shop\" इसी फ़ोन पर छिपी रहेगी और मालिक के साइन इन करने पर फिर खुलेगी।';
+  }
+
+  @override
+  String accR1NewDone(String email) {
+    return '$email के लिए नई दुकान तैयार है';
+  }
+
+  @override
+  String get accLoginTagline => 'आपकी दुकान के बिल, स्टॉक और बकाया';
+
+  @override
+  String accL1(String email) {
+    return '$email का डेटा इस फ़ोन पर सेव है। उसे खोलने के लिए उसी खाते से साइन इन करें।';
+  }
+
+  @override
+  String get accLoginOffline =>
+      'पहले साइन इन के बाद बिलिंग बिना इंटरनेट चलती है।';
+
+  @override
+  String get accS6Made => 'इसी फ़ोन पर बनी';
+
+  @override
+  String accS6Foot(String shop) {
+    return 'नई शुरुआत करने पर \"$shop\" इसी फ़ोन पर छिपी रहेगी, कुछ भी नहीं मिटेगा।';
+  }
+
+  @override
+  String get accS7Title => 'एक बार इंटरनेट से जुड़ें';
+
+  @override
+  String get accS7Body =>
+      'Storely को देखना है कि इस फ़ोन की दुकान किस खाते की है। उसके बाद बिलिंग फिर बिना इंटरनेट चलेगी।';
+
+  @override
+  String get cloudTitle => 'क्लाउड सिंक';
+
+  @override
+  String get cloudUploading => 'आपका मौजूदा डेटा अपलोड हो रहा है…';
+
+  @override
+  String get cloudStartingFresh => 'नई शुरुआत — सिर्फ़ नया डेटा सिंक होगा।';
+
+  @override
+  String get cloudChecking => 'आपका मौजूदा डेटा जाँचा जा रहा है…';
+
+  @override
+  String get cloudMoveTitle => 'दुकान इस फ़ोन पर लाएँ?';
+
+  @override
+  String get cloudMoveBody =>
+      'फ़्री प्लान एक ही फ़ोन पर सिंक होता है। दूसरे फ़ोन का सिंक रुक जाएगा; उसका बैकअप हुआ सब कुछ क्लाउड में रहेगा और इस फ़ोन पर आ जाएगा।';
+
+  @override
+  String get cloudMoveHere => 'यहाँ लाएँ';
+
+  @override
+  String get cloudMovedHere => 'अब यह फ़ोन दुकान सिंक करता है';
+
+  @override
+  String get cloudSignedOutStage =>
+      'आप साइन आउट हैं। इस दुकान को सिंक करने के लिए Google से साइन इन करें।';
+
+  @override
+  String get cloudSettingUp =>
+      'इस दुकान के लिए फ़्री क्लाउड सिंक सेट हो रहा है। इंटरनेट मिलने पर अगले सिंक में पूरा होगा।';
+
+  @override
+  String get cloudUploadExisting => 'मेरा मौजूदा डेटा अपलोड करें';
+
+  @override
+  String get cloudStartFreshNew => 'नई शुरुआत (सिर्फ़ नया डेटा)';
+
+  @override
+  String get cloudUploadLocal => 'फ़ोन का डेटा क्लाउड पर अपलोड करें';
+
+  @override
+  String get cloudFull => 'भरा';
+
+  @override
+  String get cloudItemsInCloud => 'क्लाउड में आइटम';
+
+  @override
+  String get cloudBillsInCloud => 'क्लाउड में बिल';
+
+  @override
+  String get cloudOnePhone => 'एक फ़ोन। मिटाए गए आइटम और बिल भी गिने जाते हैं।';
+
+  @override
+  String cloudNotBackedUp(String what) {
+    return 'बैकअप नहीं हुआ: $what, सिर्फ़ इसी फ़ोन पर। बिलिंग चलती रहेगी; बैकअप के लिए अपग्रेड करें।';
+  }
+
+  @override
+  String cloudItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आइटम',
+      one: '1 आइटम',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cloudBillsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बिल',
+      one: '1 बिल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cloudAnd(String first, String second) {
+    return '$first और $second';
+  }
+
+  @override
+  String get cloudUpgrade => 'प्रीमियम में अपग्रेड करें';
+
+  @override
+  String get cloudOtherPhoneTitle => 'दूसरे फ़ोन पर सिंक हो रहा है';
+
+  @override
+  String get cloudOtherPhoneStaff =>
+      'फ़्री प्लान एक ही फ़ोन पर सिंक होता है। ज़्यादा फ़ोन के लिए दुकान मालिक से प्रीमियम लेने को कहें।';
+
+  @override
+  String get cloudOtherPhoneOwner =>
+      'फ़्री प्लान एक ही फ़ोन पर सिंक होता है। यहाँ बिलिंग बिना इंटरनेट चलती रहेगी पर बैकअप नहीं होगा। दुकान यहाँ लाएँ, या दोनों फ़ोन के लिए अपग्रेड करें।';
+
+  @override
+  String get cloudMoveShopBtn => 'दुकान इस फ़ोन पर लाएँ';
+
+  @override
+  String get cloudFirstSyncPrompt =>
+      'इस फ़ोन में पहले से डेटा है। अभी क्लाउड पर अपलोड करें, या नई शुरुआत करें और अब से जोड़ा डेटा ही सिंक करें।';
+
+  @override
+  String get cloudSignedIn => 'साइन इन किया';
 }

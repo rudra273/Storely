@@ -31,6 +31,10 @@ String pullCursorKey(String shopId, String table) =>
 /// When [shopId] last finished a sync.
 String lastSyncKey(String shopId) => 'last_successful_cloud_sync_at:$shopId';
 
+/// Set when the cloud said [shopId] belongs to another account
+/// (`shop_taken`): sync stops asking until the person acts.
+String ownedElsewhereKey(String shopId) => 'shop_owned_elsewhere:$shopId';
+
 /// Purchase-document feed position of [shopId].
 String purchaseSequenceKey(String shopId) =>
     'purchase_document_sequence:$shopId';
@@ -616,6 +620,61 @@ mixin DatabaseSync {
     return counts;
   }
 
+  /// Items and bills (not deleted) of the open business.
+  Future<({int products, int bills})> activeShopCounts() async {
+    final db = await database;
+    final shopId = await _activeShopId(db);
+    Future<int> count(String table) async {
+      final rows = await db.rawQuery(
+        'SELECT COUNT(*) AS n FROM $table '
+        'WHERE shop_id = ? AND deleted_at IS NULL',
+        [shopId],
+      );
+      return (rows.first['n'] as num).toInt();
+    }
+
+    return (products: await count('products'), bills: await count('bills'));
+  }
+
+  /// Records not in the cloud yet, per business on this phone, free-plan
+  /// held-back rows included. Used before signing out, switching account or
+  /// removing this account's data.
+  Future<Map<String, int>> unsyncedCountsByShop() async {
+    final db = await database;
+    final counts = <String, int>{};
+    void add(Object? shop, Object? n) {
+      final count = (n as num?)?.toInt() ?? 0;
+      if (shop == null || count == 0) return;
+      counts.update(shop.toString(), (v) => v + count, ifAbsent: () => count);
+    }
+
+    for (final table in ['shops', ...storelyCloudTables]) {
+      final key = table == 'shops' ? 'uuid' : 'shop_id';
+      final party = _partyTypeFilter(table);
+      final rows = await db.rawQuery(
+        'SELECT $key AS shop, COUNT(*) AS n FROM ${localSyncTable(table)} '
+        'WHERE sync_dirty = 1${party.where} GROUP BY $key',
+        party.args,
+      );
+      for (final row in rows) {
+        add(row['shop'], row['n']);
+      }
+    }
+    for (final table in const [
+      'purchase_documents',
+      'supplier_payment_queue',
+    ]) {
+      final rows = await db.rawQuery(
+        "SELECT shop_id AS shop, COUNT(*) AS n FROM $table "
+        "WHERE sync_state IN ('pending','error') GROUP BY shop_id",
+      );
+      for (final row in rows) {
+        add(row['shop'], row['n']);
+      }
+    }
+    return counts;
+  }
+
   /// Bills (and credit notes) not uploaded yet.
   Future<Set<String>> unsyncedBillUuids() async {
     final db = await database;
@@ -676,6 +735,17 @@ mixin DatabaseSync {
 
   /// Removes a single cloud-sync-state key (e.g. the last-sync watermark). Only
   /// touches the one key — migration markers in this table are left intact.
+  /// Forgets every "belongs to another account" mark: the shop's owner has
+  /// just opened this data.
+  Future<void> clearOwnedElsewhereMarks() async {
+    final db = await database;
+    await db.delete(
+      'cloud_sync_state',
+      where: 'key LIKE ?',
+      whereArgs: ['${ownedElsewhereKey('')}%'],
+    );
+  }
+
   Future<void> clearCloudSyncState(String key) async {
     final db = await database;
     await db.delete('cloud_sync_state', where: 'key = ?', whereArgs: [key]);

@@ -1,0 +1,145 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:storely/db/database_helper.dart';
+import 'package:storely/l10n/l10n.dart';
+import 'package:storely/models/shop_profile.dart';
+import 'package:storely/screens/bills_screen.dart';
+import 'package:storely/screens/store_screen.dart';
+import 'package:storely/services/cloud/cloud_backend.dart';
+import 'package:storely/services/cloud_service.dart';
+import 'package:storely/theme/app_theme.dart';
+
+import '../support/test_database.dart';
+import '../support/widget_io.dart';
+
+/// The More page (design "More"): one hero card with the shop and its plan,
+/// the My business grid, and no Categories row (it lives in Item settings).
+void main() {
+  final db = DatabaseHelper.instance;
+  final cloud = CloudService.instance;
+  late CloudState original;
+
+  setUpAll(initTestDatabase);
+  setUp(() async {
+    original = cloud.state.value;
+    SharedPreferences.setMockInitialValues({});
+    await resetTestDatabase('more-page-test.db');
+    await db.saveShopName('Sharma General Store');
+  });
+  tearDown(() async {
+    cloud.state.value = original;
+    await disposeTestDatabase();
+  });
+
+  CloudState signedIn(CloudPlan? plan) => CloudState(
+    config: const CloudConfig.api('https://test.invalid'),
+    user: const CloudUser(id: 'owner', email: 'owner@test.invalid'),
+    membership: CloudMembership.member,
+    shopRole: 'owner',
+    plan: plan,
+  );
+
+  Future<void> mount(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: StorelyTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const StoreScreen(),
+      ),
+    );
+    await waitForWidget(tester, find.byKey(const ValueKey('store-hero')));
+  }
+
+  Future<void> unmount(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await settleIo(tester);
+  }
+
+  testWidgets('a free shop sees its cloud usage in the hero', (tester) async {
+    cloud.state.value = signedIn(
+      const CloudPlan(
+        premium: false,
+        productLimit: 100,
+        billLimit: 500,
+        productsUsed: 18,
+        billsUsed: 248,
+      ),
+    );
+    await mount(tester);
+    expect(find.text('Sharma General Store'), findsOneWidget);
+    expect(find.text('owner@test.invalid'), findsWidgets);
+    expect(find.byKey(const ValueKey('store-free-plan')), findsOneWidget);
+    expect(find.byKey(const ValueKey('store-see-premium')), findsOneWidget);
+    expect(find.textContaining('18'), findsWidgets);
+    expect(find.textContaining('248'), findsWidgets);
+    expect(find.byKey(const ValueKey('store-premium')), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('only a Premium shop shows "Storely Premium · Active"', (
+    tester,
+  ) async {
+    cloud.state.value = signedIn(const CloudPlan(premium: true));
+    await mount(tester);
+    expect(find.byKey(const ValueKey('store-premium')), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
+    expect(find.byKey(const ValueKey('store-free-plan')), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('an unknown plan is never shown as Premium', (tester) async {
+    cloud.state.value = signedIn(null);
+    await mount(tester);
+    expect(find.byKey(const ValueKey('store-premium')), findsNothing);
+    expect(find.byKey(const ValueKey('store-free-plan')), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('a GST-registered shop without a GSTIN is told to add it', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => db.saveShopProfile(
+        ShopProfile(name: 'Sharma General Store', gstScheme: GstScheme.regular),
+      ),
+    );
+    await mount(tester);
+    expect(find.byKey(const ValueKey('store-gstin-missing')), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('an unregistered shop gets no GSTIN hint', (tester) async {
+    await mount(tester);
+    expect(find.byKey(const ValueKey('store-gstin-missing')), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('My business opens the existing screens; Categories is gone', (
+    tester,
+  ) async {
+    await mount(tester);
+    for (final key in const [
+      'more-bills',
+      'more-reports',
+      'more-day-book',
+      'more-expenses',
+      'store-purchases',
+      'more-labels',
+    ]) {
+      expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
+    }
+    expect(find.text('Categories'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('more-bills')));
+    await waitForWidget(tester, find.byType(BillsScreen));
+    await tester.binding.handlePopRoute();
+    await settleIo(tester);
+    await unmount(tester);
+  });
+}

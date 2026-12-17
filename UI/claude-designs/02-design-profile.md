@@ -155,7 +155,10 @@ number and one-line context. Not repeated on Home.
 - **Items:** each row is its own white card (16 dp radius, 8 dp gap), so
   every product reads as a separate thing you can pick up.
 - **Parties:** no cards. Plain rows on the canvas with a hairline between
-  them, like a contacts list. The amount owed is the only colour.
+  them, like a contacts list. Trailing: the amount in ink, and under it one
+  plain word in colour: *To collect* (coral), *To pay* (blue) or *Settled*
+  (green, with ₹0). No days or age in the row (decided 17 Dec 2026); the age
+  of a due lives on the party's page.
 - **Settings (More):** grouped rows inside one card (unchanged).
 - **Search bar (Items, Parties):** white field with a 1 dp `line` border,
   16 dp radius, 52 dp tall, grey search icon and placeholder; the border turns
@@ -268,6 +271,122 @@ pill. Tap an item for a quick stock ± and price sheet.
   first item* (primary) and *Import from Excel or CSV* (tonal), because import
   matters most on day one.
 
+### Item settings and Categories (added 17 Dec 2026)
+Opened from the sliders icon in the Items header (and ⋮ → Item settings).
+Grouped white cards on the canvas, each group with a small grey caps label:
+
+1. **Lists:** Categories (count) →, Units →, Item labels →, Godowns →.
+   These come first because they are what owners open most.
+2. **Prices:** Wholesale price (switch), Party-wise price (switch).
+3. **GST:**
+   - "Item prices are" with a two-way segmented control: *Including GST* or
+     *Plus GST*.
+   - Default GST rate → opens a sheet of 0/5/12/18/28% chips.
+   - GST by category (switch). Its subtitle says rates are set in Categories.
+4. **Serial numbers:** Track serial numbers (switch). When on, two more rows
+   appear: Name (e.g. IMEI) → opens a rename sheet, and Show on bill (switch).
+
+Each row is a 40 dp tonal icon tile, a title, a grey subtitle and a trailing
+switch, value or chevron. A whole row is the touch target.
+
+**Categories screen** (Lists → Categories):
+- App bar shows "Categories" with "N categories" under it.
+- A search field appears only when there are more than 8 categories.
+- One white card of rows. Each row is a tinted initial tile, the name, "N
+  items" in grey, then a grey "GST 5%" pill (only when GST by category is
+  on) and a chevron. Sorted A to Z.
+- Items with no category show in a separate read-only card, "No category ·
+  N items".
+- A yellow extended FAB, *Add category*, opens a sheet with Name and the GST
+  chips (when GST by category is on) and a sticky Save. Duplicate names
+  (ignoring case) are refused.
+- Tap a row to open the edit sheet: Name, GST chips, "N items in this
+  category", a red *Delete category* text button, and Save.
+  - Renaming moves the items with it.
+  - Changing the GST asks "Also update existing items?" with *New items only*
+    or *Update N*.
+  - Delete never deletes items. An empty category goes at once, with Undo. A
+    category with items first shows "The N items in it stay. They move to No
+    category." with Cancel / Delete, then an Undo snackbar.
+- Category GST lives only here. Item settings has just the switch.
+- Units uses the same list pattern (add, rename, delete) when it is
+  redesigned.
+
+### Account: switch, sign out, remove data (added 17 Dec 2026)
+Logic and copy ids (S1–S7, R1, L1, T1) come from `docs/account-switching-plan.md`
+§4–5. Prototype: More → Account; side-panel jumps "Account · …", "Shop elsewhere
+(R1)" and "Login · …".
+
+- **More → Account section** sits after Settings and before Help.
+  - **Account card**, three rows:
+    1. **Account row:** a 44 dp round avatar with the initial, the name, the
+       email, and a status line with a dot:
+       - green "Synced 2 min ago"
+       - orange "12 changes waiting to sync"
+       - grey "Offline · billing still works"
+       - coral, with an alert icon, "Shop belongs to another account" (R1-row,
+         replaces "Sync failed"). Tapping it opens R1.
+    2. **Switch account:** swap icon, "Use Storely with another Google account".
+    3. **Sign out:** logout icon, "Your data stays on this phone".
+  - **Remove card**, separate, one danger row: a coral-tint icon tile, the
+    coral title "Remove this account's data from this phone" (it wraps, never
+    truncated), and the grey line "Use before giving this phone to someone else.
+    Your cloud copy stays."
+- **Warning sheets** share one pattern:
+  - Header: a 44 dp tinted icon tile, then the title.
+  - A summary box (paper fill, line border, 14 dp radius) with one line per
+    fact, each with its own icon:
+    - orange cloud: "{n} changes in {shop} haven't reached the cloud yet"
+    - orange alert: the held-records line
+    - grey cloud-off: the offline line
+    - green shield: the reassurance line ("They stay safe on this phone…")
+  - Buttons stacked full width in a sticky footer, so they survive 200 % text.
+    Confirm first, Cancel (tonal) under it.
+  - Each sheet:
+
+    | Sheet | Confirm button |
+    |---|---|
+    | S1 Switch | yellow **Switch** |
+    | S2 Sign out | ink **Sign out**. It is not yellow, because yellow is for going forward. |
+    | S3 Sync first | yellow **Sync now**, disabled when offline, then Close |
+    | S4 Held records | yellow **Back up to a file**, tonal **Get Premium**, then a text-style Cancel. After a backup, the sheet turns into "Backup saved" with a red **Remove anyway**. |
+    | S5 Final remove | red-filled **Remove** with a trash icon. This is the only red-filled button in the app. |
+
+  - Sheets appear only when needed. With nothing pending or held, Switch and
+    Sign out go straight to the progress sheet.
+- **App lock step:** before Switch, Sign out (only when something is pending)
+  and Remove, a small sheet titled "Confirm it's you" opens the device lock.
+- **Progress sheet:** "Switching account" or "Signing out", with the line "Keep
+  Storely open." It cannot be dismissed. It shows three steps, each with a
+  spinner, then an ink check:
+  1. Syncing {shop} (· N left), or "Offline, skipping sync"
+  2. Signing out of {masked email}
+  3. Opening Google sign-in, or Locking this account's data
+  It then lands on Login, the Google picker opens for a switch, and the T1
+  snackbar reads "Signed in as {email}".
+- **R1 screen** (full screen, no bottom nav, back arrow only):
+  - A 64 dp coral-tint store tile, the title, and the body naming only the shop
+    name stored on the phone and the signed-in email. It never names the owner.
+  - A summary box with two lines: "Its data is safe on this phone. Nothing has
+    been deleted." and "Sync for this shop is paused until you choose below."
+  - Three stacked buttons: yellow **Start a new shop**, tonal **Sign in as the
+    owner**, and outlined **Back up to a file**.
+  - A grey footnote explaining that the old shop stays hidden and reopens for
+    its owner.
+- **Login** (no bottom nav): the logo, "Storely", "Bills, stock and dues for
+  your shop", then the L1 hint (yellow-50 card with a shield icon, one per
+  saved account, masked email only, never shop names or money), then a white
+  56 dp pill "Continue with Google" with the G mark, then the line "After the
+  first sign-in, billing works without internet."
+- **S6** opens as a sheet after Google sign-in. It has a store tile, the title,
+  the body, and a summary line with the shop name, item and bill counts and
+  "made on this phone". Then the footnote "Start fresh keeps … hidden, so
+  nothing is deleted", then **Use for my account** (yellow) and **Start
+  fresh** (tonal).
+- **S7** is a full screen with no nav: a cloud-off tile, "Connect to the
+  internet once", one line of why, "Signed in as {email}", then **Try again**
+  (yellow) and **Use another account** (tonal). It shows no shop data.
+
 ### New Bill (billing mode)
 Party chip (Walk-in by default), search with mic + barcode, frequent items
 grid when the cart is empty or the search is idle, cart lines with steppers,
@@ -277,8 +396,8 @@ screen: printed-bill card with tick, WhatsApp first, Print, New bill.
 
 ### Parties
 Customers / Suppliers segmented control, summary (You'll collect / You'll
-pay), filter chips (All, To collect, Overdue, Settled), list with direction
-colours and age ("34 days"). Party detail: balance header, actions (Remind,
+pay), filter chips (All, To collect, Overdue, Settled), list with the amount in
+ink and one coloured word (To collect / To pay / Settled), no age in the row. Party detail: balance header, actions (Remind,
 Record payment, Call, New bill), ledger timeline.
 
 ### More

@@ -61,6 +61,15 @@ class BackupService {
   static const _manifestEntry = 'manifest.json';
   static const _lastBackupKey = 'last_backup_at';
 
+  /// The database file a backup was shared from in this app session. Lets
+  /// "Remove this account's data" go ahead when free-plan records over the
+  /// limit would otherwise be lost (docs/account-switching-plan.md, S4).
+  static String? _savedFile;
+
+  /// True when this account's data was backed up and shared this session.
+  static bool get savedThisSession =>
+      _savedFile == DatabaseHelper.databaseFileName;
+
   static Future<DateTime?> lastBackupAt() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_lastBackupKey);
@@ -124,6 +133,7 @@ class BackupService {
       ),
     );
     if (result.status != ShareResultStatus.dismissed) {
+      _savedFile = DatabaseHelper.databaseFileName;
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_lastBackupKey, DateTime.now().toIso8601String());
     }

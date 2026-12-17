@@ -1,7 +1,8 @@
 part of '../products_screen.dart';
 
-/// Shop-wide item settings: pricing and tracking switches, category GST,
-/// and the item masters (godowns, labels, units).
+/// Shop-wide item settings (design: grouped white cards): the item lists
+/// (categories, units, labels, godowns), price and GST defaults, and serial
+/// numbers. Category GST rates are set in [CategoriesScreen].
 class ItemSettingsScreen extends StatefulWidget {
   const ItemSettingsScreen({super.key});
 
@@ -11,8 +12,7 @@ class ItemSettingsScreen extends StatefulWidget {
 
 class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
   ItemSettings _settings = const ItemSettings();
-  List<String> _categories = const [];
-  Map<String, CategoryPricingSettings> _categoryTax = const {};
+  int _categoryCount = 0;
   bool _loading = true;
   bool _savingTax = false;
   GlobalPricingSettings _pricing = const GlobalPricingSettings();
@@ -34,24 +34,18 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
       final pricing = await db.getGlobalPricingSettings();
       final billSettings = await db.getBillSettings();
       final categories = await db.getCategories();
-      final categoryTax = <String, CategoryPricingSettings>{};
-      for (final name in categories) {
-        final pricing = await db.getCategoryPricing(name);
-        if (pricing != null) categoryTax[name] = pricing;
-      }
       if (!mounted) return;
       setState(() {
         _settings = settings;
         _pricing = pricing;
         _defaultBillTaxMode = billSettings.defaultTaxMode;
-        _categories = categories;
-        _categoryTax = categoryTax;
+        _categoryCount = categories.length;
         _loading = false;
       });
     } catch (error) {
       if (!mounted) return;
       setState(() => _loading = false);
-      _showSnack('Could not load item settings: ${friendlyError(error)}');
+      _showSnack(context.l10n.isgCouldNotLoad(friendlyError(error)));
     }
   }
 
@@ -70,7 +64,7 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _settings = previous);
-      _showSnack('Could not save: ${friendlyError(error)}');
+      _showSnack(context.l10n.isgCouldNotSave(friendlyError(error)));
     }
   }
 
@@ -108,76 +102,11 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
         _defaultBillTaxMode = taxMode ?? _defaultBillTaxMode;
       });
     } catch (error) {
-      if (mounted) _showSnack('Could not save: ${friendlyError(error)}');
+      if (mounted) {
+        _showSnack(context.l10n.isgCouldNotSave(friendlyError(error)));
+      }
     } finally {
       if (mounted) setState(() => _savingTax = false);
-    }
-  }
-
-  Future<void> _editCategoryTax(String name) async {
-    final current = _categoryTax[name] ?? CategoryPricingSettings(name: name);
-    final result = await showModalBottomSheet<CategoryPricingSettings>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => _CategoryGstSheet(settings: current),
-    );
-    if (result == null || !mounted) return;
-    final db = DatabaseHelper.instance;
-    try {
-      await db.saveCategoryPricing(result);
-      if (!mounted) return;
-      setState(() => _categoryTax = {..._categoryTax, name: result});
-      if (result.hasTaxDefault) await _offerApplyToItems(name, result);
-    } catch (error) {
-      if (mounted) _showSnack('Could not save: ${friendlyError(error)}');
-    }
-  }
-
-  /// Category GST only fills new items; existing items change only when the
-  /// owner says so. Issued bills are never touched.
-  Future<void> _offerApplyToItems(
-    String category,
-    CategoryPricingSettings pricing,
-  ) async {
-    final db = DatabaseHelper.instance;
-    final ids = await db.getProductIdsInCategory(category);
-    if (ids.isEmpty || !mounted) return;
-    final tax = _categoryTaxSelection(pricing);
-    final apply = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Also update existing items?'),
-        content: Text(
-          'Set ${tax.label} on ${ids.length} item${ids.length == 1 ? '' : 's'} '
-          'in $category. Bills already issued keep their GST.',
-        ),
-        actions: [
-          TextButton(
-            key: const ValueKey('category-tax-new-only'),
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('New items only'),
-          ),
-          FilledButton(
-            key: const ValueKey('category-tax-update-items'),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Update ${ids.length}'),
-          ),
-        ],
-      ),
-    );
-    if (apply != true) return;
-    final updated = await db.bulkSetProductTax(
-      ids,
-      taxType: tax.taxType,
-      gstPercent: tax.gstPercent,
-      cessPercent: tax.cessPercent,
-    );
-    if (mounted) {
-      _showSnack(
-        'Updated tax on $updated item${updated == 1 ? '' : 's'} in $category',
-      );
     }
   }
 
@@ -191,7 +120,7 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
     final products = await DatabaseHelper.instance.getAllProducts();
     if (!mounted) return;
     if (products.isEmpty) {
-      _showSnack('Add items first');
+      _showSnack(context.l10n.addProductsFirst);
       return;
     }
     await Navigator.of(context).push(
@@ -207,175 +136,247 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
     ).push(MaterialPageRoute<void>(builder: (_) => const _UnitsScreen()));
   }
 
+  Future<void> _openCategories() async {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const CategoriesScreen()));
+    if (!mounted) return;
+    final names = await DatabaseHelper.instance.getCategories();
+    if (mounted) setState(() => _categoryCount = names.length);
+  }
+
+  Future<void> _pickDefaultRate() async {
+    final current = _pricing.defaultGstPercent;
+    final rate = await showModalBottomSheet<double>(
+      context: context,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.surfaceOf(context),
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            0,
+            AppSpacing.xl,
+            AppSpacing.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(sheetContext.l10n.isgDefaultRate, style: AppText.title3),
+              const SizedBox(height: AppSpacing.lg),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final rate in billEntryGstRates)
+                    ChoiceChip(
+                      key: ValueKey('default-gst-${_formatRate(rate)}'),
+                      label: Text(_formatRate(rate)),
+                      selected: rate == current,
+                      onSelected: (_) => Navigator.pop(sheetContext, rate),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (rate == null || rate == current || !mounted) return;
+    await _saveTaxDefaults(defaultRate: rate);
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = _settings;
     final l10n = context.l10n;
     final onChanged = _canEdit ? _update : null;
+    final taxEditable = _canEdit && !_savingTax;
     return Scaffold(
-      backgroundColor: AppColors.surfaceOf(context),
-      appBar: AppBar(title: Text(l10n.storeTaxPricing)),
+      backgroundColor: AppColors.backgroundOf(context),
+      appBar: AppBar(title: Text(l10n.itemsSettings)),
       body: _loading
           ? const AppSkeletonList()
           : ListView(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                0,
+                AppSpacing.lg,
+                AppSpacing.xxl,
+              ),
               children: [
-                const _SettingsHeader('Pricing'),
-                _SettingSwitch(
-                  key: const ValueKey('item-setting-wholesale'),
-                  title: 'Wholesale price',
-                  subtitle: 'A separate price for bulk buyers',
-                  value: settings.wholesalePrice,
-                  onChanged: onChanged == null
-                      ? null
-                      : (value) =>
-                            onChanged(settings.copyWith(wholesalePrice: value)),
+                _SettingsHeader(l10n.isgLists),
+                _GroupCard(
+                  children: [
+                    _IsRow(
+                      key: const ValueKey('item-settings-categories'),
+                      icon: Icons.category_outlined,
+                      title: l10n.isgCategories,
+                      value: '$_categoryCount',
+                      onTap: _openCategories,
+                    ),
+                    _IsRow(
+                      key: const ValueKey('item-settings-units'),
+                      icon: Icons.straighten_rounded,
+                      title: l10n.isgUnits,
+                      subtitle: l10n.isgUnitsSub,
+                      onTap: _openUnits,
+                    ),
+                    _IsRow(
+                      key: const ValueKey('item-settings-labels'),
+                      icon: Icons.qr_code_2_rounded,
+                      title: l10n.isgLabels,
+                      subtitle: l10n.isgLabelsSub,
+                      onTap: _openLabels,
+                    ),
+                    _IsRow(
+                      key: const ValueKey('item-settings-godowns'),
+                      icon: Icons.warehouse_outlined,
+                      title: l10n.isgGodowns,
+                      subtitle: l10n.isgGodownsSub,
+                      onTap: _openGodowns,
+                    ),
+                  ],
                 ),
-                _SettingSwitch(
-                  key: const ValueKey('item-setting-party-price'),
-                  title: 'Party-wise item price',
-                  subtitle: 'Remember a price for each customer',
-                  value: settings.partyWisePrice,
-                  onChanged: onChanged == null
-                      ? null
-                      : (value) =>
-                            onChanged(settings.copyWith(partyWisePrice: value)),
-                ),
-                const _SettingsHeader('Tax'),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                  ),
-                  child: Column(
-                    children: [
-                      DropdownButtonFormField<String>(
-                        key: ValueKey(
-                          'settings-default-tax-mode-$_defaultBillTaxMode',
-                        ),
-                        initialValue: _defaultBillTaxMode,
-                        decoration: InputDecoration(
-                          labelText: l10n.bsDefaultTaxMode,
-                        ),
-                        items: [
-                          DropdownMenuItem(
-                            value: BillSettings.taxModeInclusive,
-                            child: Text(l10n.bsTaxInclusive),
-                          ),
-                          DropdownMenuItem(
-                            value: BillSettings.taxModeExclusive,
-                            child: Text(l10n.bsTaxExclusive),
-                          ),
-                        ],
-                        onChanged: _canEdit && !_savingTax
-                            ? (mode) => _saveTaxDefaults(taxMode: mode)
-                            : null,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      DropdownButtonFormField<double>(
-                        key: ValueKey(
-                          'settings-bill-default-gst-${_pricing.defaultGstPercent}',
-                        ),
-                        initialValue: _pricing.gstRegistered
-                            ? _pricing.defaultGstPercent
-                            : 0,
-                        decoration: InputDecoration(
-                          labelText: l10n.billDefaultGst,
-                        ),
-                        items: [
-                          for (final rate in billEntryGstRates)
-                            DropdownMenuItem(
-                              value: rate,
-                              child: Text(
-                                '${rate.toString().replaceFirst(RegExp(r'\.0$'), '')}%',
-                              ),
+                _SettingsHeader(l10n.isgPrices),
+                _GroupCard(
+                  children: [
+                    _IsSwitchRow(
+                      key: const ValueKey('item-setting-wholesale'),
+                      icon: Icons.inventory_2_outlined,
+                      title: l10n.isgWholesale,
+                      subtitle: l10n.isgWholesaleSub,
+                      value: settings.wholesalePrice,
+                      onChanged: onChanged == null
+                          ? null
+                          : (value) => onChanged(
+                              settings.copyWith(wholesalePrice: value),
                             ),
+                    ),
+                    _IsSwitchRow(
+                      key: const ValueKey('item-setting-party-price'),
+                      icon: Icons.people_outline_rounded,
+                      title: l10n.isgPartyPrice,
+                      subtitle: l10n.isgPartyPriceSub,
+                      value: settings.partyWisePrice,
+                      onChanged: onChanged == null
+                          ? null
+                          : (value) => onChanged(
+                              settings.copyWith(partyWisePrice: value),
+                            ),
+                    ),
+                  ],
+                ),
+                _SettingsHeader(l10n.isgGst),
+                _GroupCard(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.isgPricesAre,
+                            style: AppText.body.copyWith(
+                              color: AppColors.labelOf(context),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          SizedBox(
+                            width: double.infinity,
+                            child: SegmentedButton<String>(
+                              key: const ValueKey('settings-default-tax-mode'),
+                              showSelectedIcon: false,
+                              segments: [
+                                ButtonSegment(
+                                  value: BillSettings.taxModeInclusive,
+                                  label: Text(l10n.isgIncluding),
+                                ),
+                                ButtonSegment(
+                                  value: BillSettings.taxModeExclusive,
+                                  label: Text(l10n.isgPlus),
+                                ),
+                              ],
+                              selected: {_defaultBillTaxMode},
+                              onSelectionChanged: taxEditable
+                                  ? (modes) =>
+                                        _saveTaxDefaults(taxMode: modes.first)
+                                  : null,
+                            ),
+                          ),
                         ],
-                        onChanged:
-                            _canEdit && !_savingTax && _pricing.gstRegistered
-                            ? (rate) => _saveTaxDefaults(defaultRate: rate)
-                            : null,
+                      ),
+                    ),
+                    _IsRow(
+                      key: const ValueKey('settings-bill-default-gst'),
+                      icon: Icons.percent_rounded,
+                      title: l10n.isgDefaultRate,
+                      subtitle: _pricing.gstRegistered
+                          ? l10n.isgDefaultRateSub
+                          : l10n.isgNotRegistered,
+                      value: _pricing.gstRegistered
+                          ? _formatRate(_pricing.defaultGstPercent)
+                          : null,
+                      onTap: taxEditable && _pricing.gstRegistered
+                          ? _pickDefaultRate
+                          : null,
+                    ),
+                    _IsSwitchRow(
+                      key: const ValueKey('item-setting-category-gst'),
+                      icon: Icons.category_outlined,
+                      title: l10n.isgByCategory,
+                      subtitle: l10n.isgByCategorySub,
+                      value: settings.categoryGst,
+                      onChanged: onChanged == null
+                          ? null
+                          : (value) => onChanged(
+                              settings.copyWith(categoryGst: value),
+                            ),
+                    ),
+                  ],
+                ),
+                _SettingsHeader(l10n.isgSerials),
+                _GroupCard(
+                  children: [
+                    _IsSwitchRow(
+                      key: const ValueKey('item-setting-serial'),
+                      icon: Icons.qr_code_scanner_rounded,
+                      title: l10n.isgTrackSerial,
+                      subtitle: l10n.isgTrackSerialSub,
+                      value: settings.serialTracking,
+                      onChanged: onChanged == null
+                          ? null
+                          : (value) => onChanged(
+                              settings.copyWith(serialTracking: value),
+                            ),
+                    ),
+                    if (settings.serialTracking) ...[
+                      _IsRow(
+                        key: const ValueKey('item-setting-serial-name'),
+                        icon: Icons.edit_outlined,
+                        title: l10n.isgSerialName,
+                        subtitle: l10n.isgSerialNameSub,
+                        value: settings.serialLabel,
+                        onTap: _canEdit ? _renameSerial : null,
+                      ),
+                      _IsSwitchRow(
+                        key: const ValueKey('item-setting-serial-invoice'),
+                        icon: Icons.receipt_long_outlined,
+                        title: l10n.isgShowOnBill,
+                        subtitle: l10n.isgShowOnBillSub(settings.serialLabel),
+                        value: settings.serialOnInvoice,
+                        onChanged: onChanged == null
+                            ? null
+                            : (value) => onChanged(
+                                settings.copyWith(serialOnInvoice: value),
+                              ),
                       ),
                     ],
-                  ),
-                ),
-                _SettingSwitch(
-                  key: const ValueKey('item-setting-category-gst'),
-                  title: 'Category GST',
-                  subtitle: 'New items take the GST of their category',
-                  value: settings.categoryGst,
-                  onChanged: onChanged == null
-                      ? null
-                      : (value) =>
-                            onChanged(settings.copyWith(categoryGst: value)),
-                ),
-                if (settings.categoryGst)
-                  _CategoryGstList(
-                    categories: _categories,
-                    categoryTax: _categoryTax,
-                    onTap: _canEdit ? _editCategoryTax : null,
-                  ),
-                const _SettingsHeader('Tracking'),
-                _SettingSwitch(
-                  key: const ValueKey('item-setting-serial'),
-                  title: '${settings.serialLabel} tracking',
-                  subtitle: 'Track each unit by its own number',
-                  value: settings.serialTracking,
-                  onChanged: onChanged == null
-                      ? null
-                      : (value) =>
-                            onChanged(settings.copyWith(serialTracking: value)),
-                ),
-                if (settings.serialTracking) ...[
-                  ListTile(
-                    key: const ValueKey('item-setting-serial-name'),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                    ),
-                    title: const Text('Name', style: AppText.body),
-                    subtitle: Text(
-                      'Ex: IMEI, Serial no., Chassis no.',
-                      style: AppText.caption.copyWith(
-                        color: AppColors.secondaryLabelOf(context),
-                      ),
-                    ),
-                    trailing: Text(
-                      settings.serialLabel,
-                      style: AppText.subtitle.copyWith(
-                        color: AppColors.tintOf(context),
-                      ),
-                    ),
-                    onTap: _canEdit ? _renameSerial : null,
-                  ),
-                  _SettingSwitch(
-                    key: const ValueKey('item-setting-serial-invoice'),
-                    title: 'Show on invoice',
-                    subtitle: 'Print the ${settings.serialLabel} on bills',
-                    value: settings.serialOnInvoice,
-                    onChanged: onChanged == null
-                        ? null
-                        : (value) => onChanged(
-                            settings.copyWith(serialOnInvoice: value),
-                          ),
-                  ),
-                ],
-                const _SettingsHeader('Manage'),
-                _SettingsLink(
-                  key: const ValueKey('item-settings-godowns'),
-                  icon: Icons.warehouse_outlined,
-                  title: 'Godowns',
-                  onTap: _openGodowns,
-                ),
-                _SettingsLink(
-                  key: const ValueKey('item-settings-labels'),
-                  icon: Icons.qr_code_2_rounded,
-                  title: 'Item labels',
-                  onTap: _openLabels,
-                ),
-                _SettingsLink(
-                  key: const ValueKey('item-settings-units'),
-                  icon: Icons.straighten_rounded,
-                  title: 'Units',
-                  onTap: _openUnits,
+                  ],
                 ),
               ],
             ),
@@ -390,6 +391,7 @@ TaxSelection _categoryTaxSelection(CategoryPricingSettings pricing) =>
       cessPercent: pricing.cessPercent ?? 0,
     ).normalised();
 
+/// Small grey caps label above a group card.
 class _SettingsHeader extends StatelessWidget {
   final String title;
 
@@ -399,10 +401,10 @@ class _SettingsHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.lg,
         AppSpacing.xs,
+        AppSpacing.xl,
+        AppSpacing.xs,
+        AppSpacing.sm,
       ),
       child: Text(
         title.toUpperCase(),
@@ -416,7 +418,124 @@ class _SettingsHeader extends StatelessWidget {
   }
 }
 
-class _SettingSwitch extends StatelessWidget {
+/// A settings row: 40 dp tonal icon tile, title, grey subtitle, then a
+/// trailing widget. The whole row is the touch target.
+class _IsRowShell extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Widget trailing;
+  final VoidCallback? onTap;
+
+  const _IsRowShell({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.trailing,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = AppColors.secondaryLabelOf(context);
+    final sub = subtitle;
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 64),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.fillOf(context),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 20, color: AppColors.labelOf(context)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppText.body.copyWith(
+                        color: AppColors.labelOf(context),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (sub != null)
+                      Text(sub, style: AppText.footnote.copyWith(color: muted)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              trailing,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Row that opens something: optional value text, then a chevron.
+class _IsRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final String? value;
+  final VoidCallback? onTap;
+
+  const _IsRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.value,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = AppColors.secondaryLabelOf(context);
+    final text = value;
+    return _IsRowShell(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      onTap: onTap,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (text != null)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 120),
+              child: Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.subheadline.copyWith(color: muted),
+              ),
+            ),
+          if (onTap != null)
+            Icon(Icons.chevron_right_rounded, color: muted)
+          else
+            const SizedBox(width: 8),
+        ],
+      ),
+    );
+  }
+}
+
+/// Row with a switch; tapping anywhere on it flips the switch.
+class _IsSwitchRow extends StatelessWidget {
+  final IconData icon;
   final String title;
   final String subtitle;
   final bool value;
@@ -424,8 +543,9 @@ class _SettingSwitch extends StatelessWidget {
   /// Null shows the switch read-only (staff).
   final ValueChanged<bool>? onChanged;
 
-  const _SettingSwitch({
+  const _IsSwitchRow({
     super.key,
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.value,
@@ -434,180 +554,13 @@ class _SettingSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SwitchListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      title: Text(title, style: AppText.body),
-      subtitle: Text(
-        subtitle,
-        style: AppText.caption.copyWith(
-          color: AppColors.secondaryLabelOf(context),
-        ),
-      ),
-      value: value,
-      onChanged: onChanged,
-    );
-  }
-}
-
-class _SettingsLink extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-
-  const _SettingsLink({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      leading: Icon(icon, color: AppColors.tintOf(context)),
-      title: Text(title, style: AppText.body),
-      trailing: Icon(
-        Icons.chevron_right_rounded,
-        color: AppColors.secondaryLabelOf(context),
-      ),
-      onTap: onTap,
-    );
-  }
-}
-
-/// Each category with its GST; tapping one edits it.
-class _CategoryGstList extends StatelessWidget {
-  final List<String> categories;
-  final Map<String, CategoryPricingSettings> categoryTax;
-  final ValueChanged<String>? onTap;
-
-  const _CategoryGstList({
-    required this.categories,
-    required this.categoryTax,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = AppColors.secondaryLabelOf(context);
-    if (categories.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          0,
-          AppSpacing.lg,
-          AppSpacing.sm,
-        ),
-        child: Text(
-          'No categories yet. Add them from Store → Categories.',
-          style: AppText.caption.copyWith(color: muted),
-        ),
-      );
-    }
-    return Column(
-      children: [
-        for (final name in categories)
-          ListTile(
-            key: ValueKey('category-gst-$name'),
-            contentPadding: const EdgeInsets.only(
-              left: AppSpacing.xxl,
-              right: AppSpacing.lg,
-            ),
-            dense: true,
-            title: Text(name, style: AppText.body),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(switch (categoryTax[name]) {
-                  final pricing? when pricing.hasTaxDefault =>
-                    _categoryTaxSelection(pricing).label,
-                  _ => 'Not set',
-                }, style: AppText.caption.copyWith(color: muted)),
-                Icon(Icons.chevron_right_rounded, color: muted),
-              ],
-            ),
-            onTap: onTap == null ? null : () => onTap!(name),
-          ),
-      ],
-    );
-  }
-}
-
-/// GST and cess a category gives its new items.
-class _CategoryGstSheet extends StatefulWidget {
-  final CategoryPricingSettings settings;
-
-  const _CategoryGstSheet({required this.settings});
-
-  @override
-  State<_CategoryGstSheet> createState() => _CategoryGstSheetState();
-}
-
-class _CategoryGstSheetState extends State<_CategoryGstSheet> {
-  late bool _hasTax = widget.settings.hasTaxDefault;
-  late TaxSelection _tax = _categoryTaxSelection(widget.settings);
-
-  void _save() {
-    final tax = _tax.normalised();
-    Navigator.pop(
-      context,
-      widget.settings.copyWith(
-        taxType: _hasTax ? tax.taxType : null,
-        clearTaxType: !_hasTax,
-        gstPercent: _hasTax ? tax.gstPercent : null,
-        clearGstPercent: !_hasTax,
-        cessPercent: _hasTax ? tax.cessPercent : null,
-        clearCessPercent: !_hasTax,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        0,
-        AppSpacing.xl,
-        AppSpacing.xl + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('${widget.settings.name} GST', style: AppText.title),
-          SwitchListTile(
-            key: const ValueKey('category-tax-default'),
-            contentPadding: EdgeInsets.zero,
-            title: const Text('GST for new items', style: AppText.body),
-            subtitle: Text(
-              _hasTax
-                  ? 'New items in this category start with this tax.'
-                  : 'Off: new items start with no GST.',
-              style: AppText.caption.copyWith(
-                color: AppColors.secondaryLabelOf(context),
-              ),
-            ),
-            value: _hasTax,
-            onChanged: (value) => setState(() => _hasTax = value),
-          ),
-          if (_hasTax)
-            TaxSelector(
-              value: _tax,
-              onChanged: (value) => setState(() => _tax = value.normalised()),
-            ),
-          const SizedBox(height: AppSpacing.xl),
-          FilledButton(
-            key: const ValueKey('category-gst-save'),
-            onPressed: _save,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-            ),
-            child: Text(context.l10n.save),
-          ),
-        ],
-      ),
+    final change = onChanged;
+    return _IsRowShell(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      onTap: change == null ? null : () => change(!value),
+      trailing: Switch(value: value, onChanged: change),
     );
   }
 }

@@ -28,6 +28,8 @@ Reference docs, kept on purpose:
 | Doc | What it is |
 |---|---|
 | [UI/README.md](UI/README.md) | Android screen reviews, defects and design research |
+| [Storely Assist orchestration](docs/AI_ORCHESTRATION.md) | Shared AI contracts, parallel assignments, acceptance fixtures and rollout for all three repositories |
+| [Android AI implementation](docs/AI_IMPLEMENTATION.md) | Flutter billing, local search, voice, reports and photo review |
 | `docs/android-logo.md` | Brand colours |
 | `docs/google-sign-in-setup.md` | Google sign-in setup |
 | `docs/DATA_MODEL_PARITY.md` | Phone ↔ cloud data mapping |
@@ -58,6 +60,13 @@ Reference docs, kept on purpose:
   4. Adding a second business and switching between them.
 
 ## 2. Accounts and sign-in
+
+- **Account switching screens** (`docs/account-switching-plan.md`): the logic
+  is built. Still to do: the More account area (Switch account, Sign out,
+  Remove this account's data), the warnings S1–S5, the R1 "belongs to another
+  account" screen, and the L1 hint on the login screen. Then check on a phone:
+  the stuck 17 Dec phone, A → B → A, and removing data that has held-back
+  free-plan records.
 
 - **Phone-number sign-in (OTP)** as another identity. The table
   `app.user_identities` already allows it; there is no API or screen yet.

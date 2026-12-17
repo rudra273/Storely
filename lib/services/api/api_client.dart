@@ -323,7 +323,12 @@ class ApiClient {
     });
   }
 
+  /// The device id belongs to the open local database: forget the cached one
+  /// when that changes (another account's data on this phone).
+  void forgetDeviceId() => _cachedDeviceId = null;
+
   Future<void> _forgetSession() async {
+    _cachedDeviceId = null;
     _accessToken = null;
     _accessExpiresAt = null;
     await _tokens.clear();

@@ -40,6 +40,7 @@ part 'products/stock_history_sheet.dart';
 part 'products/product_cards.dart';
 part 'products/stock_adjust_sheet.dart';
 part 'products/item_form_screen.dart';
+part 'products/categories_screen.dart';
 part 'products/bulk_actions_screen.dart';
 part 'products/item_details_screen.dart';
 part 'products/stock_transfer_sheet.dart';
@@ -1944,7 +1945,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 widget.isActiveMainTab &&
                 !_isLoading &&
                 _allProducts.isNotEmpty
-            ? _AddItemFab(extended: _fabExtended, onPressed: _showQuickAdd)
+            ? AppExtendedFab(
+                label: l10n.itemsAddItem,
+                extended: _fabExtended,
+                onPressed: _showQuickAdd,
+                buttonKey: const ValueKey('items-add-item'),
+                semanticsId: TestKeys.addProductBtn,
+              )
             : null,
         body: _isLoading
             ? const AppSkeletonList()
@@ -1986,10 +1993,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
             AppSpacing.lg,
             0,
           ),
-          child: _ItemsSearchBar(
+          child: AppSearchBar(
             controller: _searchCtrl,
             hint: l10n.itemsSearchCount(_allProducts.length),
+            clearTooltip: l10n.clearSearch,
             onScan: _scanIntoSearch,
+            scanTooltip: l10n.itemsScanBarcode,
+            fieldKey: const ValueKey('items-search'),
+            clearKey: const ValueKey('items-search-clear'),
+            scanKey: const ValueKey('items-search-scan'),
+            semanticsId: TestKeys.productSearchField,
           ),
         ),
         SingleChildScrollView(
@@ -2001,15 +2014,15 @@ class _ProductsScreenState extends State<ProductsScreen> {
           ),
           child: Row(
             children: [
-              _ItemsChip(
+              AppFilterChip(
                 key: const ValueKey('items-filter-low-stock'),
                 label: l10n.itemsChipLow,
                 count: lowCount,
                 selected: _lowStockOnly,
                 onTap: _toggleLowStock,
               ),
-              const _ChipDivider(),
-              _ItemsChip(
+              const AppChipDivider(),
+              AppFilterChip(
                 key: const ValueKey('items-filter-category'),
                 label: categoryLabel,
                 selected: _selectedCategories.isNotEmpty,
@@ -2026,7 +2039,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               const SizedBox(width: AppSpacing.sm),
               TestKeys.tag(
                 TestKeys.productFilterBtn,
-                _ItemsChip(
+                AppFilterChip(
                   key: const ValueKey('items-filter-sort'),
                   label: l10n.itemsChipFilter,
                   badge: _filterBadgeCount > 0 ? _filterBadgeCount : null,

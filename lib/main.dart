@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'config/cloud_defaults.dart';
+import 'db/account_partitions.dart';
 import 'db/database_helper.dart';
 import 'screens/app_lock_gate.dart';
 import 'screens/home_screen.dart';
@@ -12,6 +13,7 @@ import 'screens/store_screen.dart';
 import 'screens/scan_screen.dart';
 import 'screens/startup_error_screen.dart';
 import 'screens/onboarding/language_screen.dart';
+import 'screens/onboarding/account_check_screen.dart';
 import 'screens/onboarding/login_screen.dart';
 import 'screens/reminder_host.dart';
 import 'services/app_settings_service.dart';
@@ -47,6 +49,10 @@ Future<void> _start() async {
   try {
     // A release build must only ever talk to an https API.
     CloudDefaults.checkReleaseConfig();
+    // Each account has its own database on this phone; open the one in use
+    // (or the empty lobby while signed out). See account_partitions.dart.
+    AccountPartitions.enabled = true;
+    DatabaseHelper.databaseFileName = await AccountPartitions.startupFile();
     // Open (and upgrade) the database first so a failure is caught here.
     await DatabaseHelper.instance.database;
     await AppSettingsService.instance.load();
@@ -113,7 +119,7 @@ class AppGate extends StatefulWidget {
   State<AppGate> createState() => _AppGateState();
 }
 
-enum _GateStage { loading, language, login, app }
+enum _GateStage { loading, language, login, accountCheck, app }
 
 class _AppGateState extends State<AppGate> {
   _GateStage _stage = _GateStage.loading;
@@ -143,10 +149,16 @@ class _AppGateState extends State<AppGate> {
   }
 
   /// Signed out (from Store, or the server ended the session): back to login.
+  /// The data-owner check (no internet) holds the app until it passes.
   void _onCloudChanged() {
-    if (_stage == _GateStage.app &&
-        !CloudService.instance.state.value.isSignedIn) {
+    final cloud = CloudService.instance.state.value;
+    if ((_stage == _GateStage.app || _stage == _GateStage.accountCheck) &&
+        !cloud.isSignedIn) {
       setState(() => _stage = _GateStage.login);
+    } else if (_stage == _GateStage.app && cloud.holdsApp) {
+      setState(() => _stage = _GateStage.accountCheck);
+    } else if (_stage == _GateStage.accountCheck && !cloud.holdsApp) {
+      setState(() => _stage = _GateStage.app);
     }
   }
 
@@ -156,6 +168,8 @@ class _AppGateState extends State<AppGate> {
       next = _GateStage.language;
     } else if (!CloudService.instance.state.value.isSignedIn) {
       next = _GateStage.login;
+    } else if (CloudService.instance.state.value.holdsApp) {
+      next = _GateStage.accountCheck;
     } else {
       next = _GateStage.app;
     }
@@ -172,6 +186,7 @@ class _AppGateState extends State<AppGate> {
       _GateStage.login => LoginScreen(
         onSignedIn: ({required joinedShop}) => _decide(),
       ),
+      _GateStage.accountCheck => const AccountCheckScreen(),
       _GateStage.app => KeyedSubtree(
         key: ValueKey('business-${CloudService.instance.shopGeneration.value}'),
         child: const ReminderHost(child: AppShell()),

@@ -164,18 +164,6 @@ abstract class AppLocalizations {
   /// **'A draft bill is waiting'**
   String get navDraftWaiting;
 
-  /// No description provided for @quickActions.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick Actions'**
-  String get quickActions;
-
-  /// No description provided for @scanAndBill.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan & Bill'**
-  String get scanAndBill;
-
   /// No description provided for @addProduct.
   ///
   /// In en, this message translates to:
@@ -218,23 +206,11 @@ abstract class AppLocalizations {
   /// **'Pricing'**
   String get pricing;
 
-  /// No description provided for @gstAndRates.
-  ///
-  /// In en, this message translates to:
-  /// **'GST & rates'**
-  String get gstAndRates;
-
   /// No description provided for @expenses.
   ///
   /// In en, this message translates to:
   /// **'Expenses'**
   String get expenses;
-
-  /// No description provided for @rentSalary.
-  ///
-  /// In en, this message translates to:
-  /// **'Rent, salary'**
-  String get rentSalary;
 
   /// No description provided for @unpaidBills.
   ///
@@ -254,12 +230,6 @@ abstract class AppLocalizations {
   /// **'View All →'**
   String get viewAll;
 
-  /// No description provided for @billsToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Bills Today'**
-  String get billsToday;
-
   /// No description provided for @products.
   ///
   /// In en, this message translates to:
@@ -272,29 +242,11 @@ abstract class AppLocalizations {
   /// **'Search items...'**
   String get searchItems;
 
-  /// No description provided for @searchEverything.
-  ///
-  /// In en, this message translates to:
-  /// **'Search items, bills, customers...'**
-  String get searchEverything;
-
   /// No description provided for @notifications.
   ///
   /// In en, this message translates to:
   /// **'Notifications'**
   String get notifications;
-
-  /// No description provided for @savedCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} saved'**
-  String savedCount(int count);
-
-  /// No description provided for @searchProducts.
-  ///
-  /// In en, this message translates to:
-  /// **'Search items'**
-  String get searchProducts;
 
   /// No description provided for @addItems.
   ///
@@ -320,12 +272,6 @@ abstract class AppLocalizations {
   /// **'Discard'**
   String get discard;
 
-  /// No description provided for @discardBillQ.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard this bill?'**
-  String get discardBillQ;
-
   /// No description provided for @undo.
   ///
   /// In en, this message translates to:
@@ -337,12 +283,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customer name'**
   String get customerName;
-
-  /// No description provided for @phoneOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone number (optional)'**
-  String get phoneOptional;
 
   /// No description provided for @discountPercent.
   ///
@@ -578,59 +518,17 @@ abstract class AppLocalizations {
   /// **'Saved on this phone · waiting to sync'**
   String get waitingToSync;
 
-  /// No description provided for @quickAddProduct.
-  ///
-  /// In en, this message translates to:
-  /// **'Add item'**
-  String get quickAddProduct;
-
-  /// No description provided for @productNameReq.
-  ///
-  /// In en, this message translates to:
-  /// **'Item name *'**
-  String get productNameReq;
-
-  /// No description provided for @sellingPriceReq.
-  ///
-  /// In en, this message translates to:
-  /// **'Selling price *'**
-  String get sellingPriceReq;
-
   /// No description provided for @unit.
   ///
   /// In en, this message translates to:
   /// **'Unit'**
   String get unit;
 
-  /// No description provided for @openingStock.
-  ///
-  /// In en, this message translates to:
-  /// **'Opening stock'**
-  String get openingStock;
-
-  /// No description provided for @notTracked.
-  ///
-  /// In en, this message translates to:
-  /// **'Not tracked'**
-  String get notTracked;
-
-  /// No description provided for @costPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'Cost price'**
-  String get costPrice;
-
   /// No description provided for @optional.
   ///
   /// In en, this message translates to:
   /// **'Optional'**
   String get optional;
-
-  /// No description provided for @barcodeOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Barcode (optional)'**
-  String get barcodeOptional;
 
   /// No description provided for @scanBarcode.
   ///
@@ -644,29 +542,11 @@ abstract class AppLocalizations {
   /// **'Track stock'**
   String get trackStock;
 
-  /// No description provided for @trackStockHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn off for services and loose items'**
-  String get trackStockHint;
-
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
   /// **'Save'**
   String get save;
-
-  /// No description provided for @saveAndAddAnother.
-  ///
-  /// In en, this message translates to:
-  /// **'Save & add another'**
-  String get saveAndAddAnother;
-
-  /// No description provided for @fullPurchaseEntry.
-  ///
-  /// In en, this message translates to:
-  /// **'Full purchase entry (supplier, import)'**
-  String get fullPurchaseEntry;
 
   /// No description provided for @lowStock.
   ///
@@ -692,77 +572,17 @@ abstract class AppLocalizations {
   /// **'Adjust stock'**
   String get adjustStock;
 
-  /// No description provided for @stockHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'Stock history'**
-  String get stockHistory;
-
   /// No description provided for @delete.
   ///
   /// In en, this message translates to:
   /// **'Delete'**
   String get delete;
 
-  /// No description provided for @stockNotTracked.
-  ///
-  /// In en, this message translates to:
-  /// **'Stock not tracked'**
-  String get stockNotTracked;
-
-  /// No description provided for @noProductsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No items yet'**
-  String get noProductsYet;
-
-  /// No description provided for @addProductsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add items one by one, or enter a purchase to import a list'**
-  String get addProductsHint;
-
-  /// No description provided for @newPurchaseImport.
-  ///
-  /// In en, this message translates to:
-  /// **'New purchase / import'**
-  String get newPurchaseImport;
-
-  /// No description provided for @addProductLower.
-  ///
-  /// In en, this message translates to:
-  /// **'Add item'**
-  String get addProductLower;
-
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
   /// **'Language'**
   String get language;
-
-  /// No description provided for @chooseLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose language'**
-  String get chooseLanguage;
-
-  /// No description provided for @todaysBookedSales.
-  ///
-  /// In en, this message translates to:
-  /// **'TODAY\'S BOOKED SALES'**
-  String get todaysBookedSales;
-
-  /// No description provided for @noBillsToday.
-  ///
-  /// In en, this message translates to:
-  /// **'No bills yet today'**
-  String get noBillsToday;
-
-  /// No description provided for @collectedBills.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} collected, {count} bills created'**
-  String collectedBills(String amount, int count);
 
   /// No description provided for @itemCount.
   ///
@@ -775,12 +595,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All bills are paid!'**
   String get allBillsPaid;
-
-  /// No description provided for @allStockedUp.
-  ///
-  /// In en, this message translates to:
-  /// **'All stocked up!'**
-  String get allStockedUp;
 
   /// No description provided for @walkIn.
   ///
@@ -866,12 +680,6 @@ abstract class AppLocalizations {
   /// **'No matching items'**
   String get noMatchingProducts;
 
-  /// No description provided for @pointCamera.
-  ///
-  /// In en, this message translates to:
-  /// **'Point camera at item QR code'**
-  String get pointCamera;
-
   /// No description provided for @heldBills.
   ///
   /// In en, this message translates to:
@@ -890,12 +698,6 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get done;
 
-  /// No description provided for @paidFull.
-  ///
-  /// In en, this message translates to:
-  /// **'Paid full'**
-  String get paidFull;
-
   /// No description provided for @searchItemsBtn.
   ///
   /// In en, this message translates to:
@@ -907,12 +709,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Held ({count})'**
   String heldCount(int count);
-
-  /// No description provided for @itemsInBill.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item in bill} other{{count} items in bill}}'**
-  String itemsInBill(int count);
 
   /// No description provided for @customerGstin.
   ///
@@ -950,35 +746,17 @@ abstract class AppLocalizations {
   /// **'Welcome to Storely'**
   String get welcomeTitle;
 
-  /// No description provided for @welcomeChoice.
-  ///
-  /// In en, this message translates to:
-  /// **'Start a new shop or join an existing cloud shop'**
-  String get welcomeChoice;
-
   /// No description provided for @welcomeCreate.
   ///
   /// In en, this message translates to:
   /// **'Add your shop name to get started'**
   String get welcomeCreate;
 
-  /// No description provided for @welcomeJoin.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in to join a shop you were added to'**
-  String get welcomeJoin;
-
   /// No description provided for @startFresh.
   ///
   /// In en, this message translates to:
   /// **'Start Fresh'**
   String get startFresh;
-
-  /// No description provided for @joinExistingShop.
-  ///
-  /// In en, this message translates to:
-  /// **'Join Existing Shop'**
-  String get joinExistingShop;
 
   /// No description provided for @shopName.
   ///
@@ -997,12 +775,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get continueLabel;
-
-  /// No description provided for @back.
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
-  String get back;
 
   /// No description provided for @addSampleProducts.
   ///
@@ -1574,12 +1346,6 @@ abstract class AppLocalizations {
   /// **'Amount in words'**
   String get bsAmountInWords;
 
-  /// No description provided for @bsDefaultTaxMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Default tax mode for new bills'**
-  String get bsDefaultTaxMode;
-
   /// No description provided for @bsTaxInclusive.
   ///
   /// In en, this message translates to:
@@ -1970,12 +1736,6 @@ abstract class AppLocalizations {
   /// **'Could not load Home'**
   String get homeLoadFailed;
 
-  /// No description provided for @homeSearchLoadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load search'**
-  String get homeSearchLoadFailed;
-
   /// No description provided for @billsLoadFailed.
   ///
   /// In en, this message translates to:
@@ -2246,23 +2006,11 @@ abstract class AppLocalizations {
   /// **'Store Profile'**
   String get storeShopProfile;
 
-  /// No description provided for @storeShop.
-  ///
-  /// In en, this message translates to:
-  /// **'Store'**
-  String get storeShop;
-
   /// No description provided for @storeNoShopName.
   ///
   /// In en, this message translates to:
   /// **'No store name'**
   String get storeNoShopName;
-
-  /// No description provided for @storeEditShop.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit store profile'**
-  String get storeEditShop;
 
   /// No description provided for @storeEditShopRestricted.
   ///
@@ -2306,24 +2054,6 @@ abstract class AppLocalizations {
   /// **'Not registered'**
   String get storeGstUnregistered;
 
-  /// No description provided for @storeGstRegularStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'GST registered'**
-  String get storeGstRegularStatus;
-
-  /// No description provided for @storeGstCompositionStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Composition scheme'**
-  String get storeGstCompositionStatus;
-
-  /// No description provided for @storeGstUnregisteredStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Not GST registered'**
-  String get storeGstUnregisteredStatus;
-
   /// No description provided for @storeGstRegularHint.
   ///
   /// In en, this message translates to:
@@ -2366,29 +2096,11 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get storeSaveShop;
 
-  /// No description provided for @storeBilling.
-  ///
-  /// In en, this message translates to:
-  /// **'Billing'**
-  String get storeBilling;
-
   /// No description provided for @storeTaxPricing.
   ///
   /// In en, this message translates to:
   /// **'Tax & pricing'**
   String get storeTaxPricing;
-
-  /// No description provided for @storeTaxPricingHint.
-  ///
-  /// In en, this message translates to:
-  /// **'GST, tax mode and pricing defaults'**
-  String get storeTaxPricingHint;
-
-  /// No description provided for @storeCatalog.
-  ///
-  /// In en, this message translates to:
-  /// **'Catalog'**
-  String get storeCatalog;
 
   /// No description provided for @storeCategories.
   ///
@@ -2396,65 +2108,17 @@ abstract class AppLocalizations {
   /// **'Categories'**
   String get storeCategories;
 
-  /// No description provided for @storeCategoryName.
-  ///
-  /// In en, this message translates to:
-  /// **'Category Name'**
-  String get storeCategoryName;
-
-  /// No description provided for @storeAddCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Category'**
-  String get storeAddCategory;
-
-  /// No description provided for @storeUpdateCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Update Category'**
-  String get storeUpdateCategory;
-
-  /// No description provided for @storeNoCategories.
-  ///
-  /// In en, this message translates to:
-  /// **'No categories yet'**
-  String get storeNoCategories;
-
-  /// No description provided for @storeDeleteCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete Category'**
-  String get storeDeleteCategory;
-
-  /// No description provided for @storeDeleteCategoryQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove “{name}”? Items in this category will be unassigned.'**
-  String storeDeleteCategoryQuestion(String name);
-
   /// No description provided for @storePurchases.
   ///
   /// In en, this message translates to:
   /// **'Purchases'**
   String get storePurchases;
 
-  /// No description provided for @storePurchasesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Purchase bills, returns & stock-in'**
-  String get storePurchasesHint;
-
   /// No description provided for @storeLowStock.
   ///
   /// In en, this message translates to:
   /// **'Low-stock alert'**
   String get storeLowStock;
-
-  /// No description provided for @storeLowStockHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Show stock at {threshold} or below'**
-  String storeLowStockHint(String threshold);
 
   /// No description provided for @storeMinimumStock.
   ///
@@ -2474,35 +2138,17 @@ abstract class AppLocalizations {
   /// **'Enter a value from 0 to 999999999 with up to 4 decimal places'**
   String get storeInvalidThreshold;
 
-  /// No description provided for @storeDataSecurity.
-  ///
-  /// In en, this message translates to:
-  /// **'Data & security'**
-  String get storeDataSecurity;
-
   /// No description provided for @storeAudit.
   ///
   /// In en, this message translates to:
   /// **'Activity & audit'**
   String get storeAudit;
 
-  /// No description provided for @storeAuditHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Bills, product edits, and stock changes'**
-  String get storeAuditHint;
-
   /// No description provided for @storeBackup.
   ///
   /// In en, this message translates to:
   /// **'Backup & restore'**
   String get storeBackup;
-
-  /// No description provided for @storeBackupHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Save all data to one file'**
-  String get storeBackupHint;
 
   /// No description provided for @storeAppSettings.
   ///
@@ -2521,12 +2167,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Security'**
   String get storeSecurity;
-
-  /// No description provided for @storeAppSettingsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme: {theme} • Lock: {lock} • {language}'**
-  String storeAppSettingsHint(String theme, String lock, String language);
 
   /// No description provided for @storeTheme.
   ///
@@ -2564,29 +2204,11 @@ abstract class AppLocalizations {
   /// **'Auto'**
   String get storeLanguageAuto;
 
-  /// No description provided for @storePhoneLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone language'**
-  String get storePhoneLanguage;
-
   /// No description provided for @storeLock.
   ///
   /// In en, this message translates to:
   /// **'App Lock'**
   String get storeLock;
-
-  /// No description provided for @storeLockOn.
-  ///
-  /// In en, this message translates to:
-  /// **'On'**
-  String get storeLockOn;
-
-  /// No description provided for @storeLockOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get storeLockOff;
 
   /// No description provided for @storeLockActiveHint.
   ///
@@ -2654,12 +2276,6 @@ abstract class AppLocalizations {
   /// **'Syncing…'**
   String get storeSyncing;
 
-  /// No description provided for @storeSyncSignIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in to enable backup & sync'**
-  String get storeSyncSignIn;
-
   /// No description provided for @storeSyncLast.
   ///
   /// In en, this message translates to:
@@ -2708,29 +2324,11 @@ abstract class AppLocalizations {
   /// **'Syncing on another phone'**
   String get storeSyncOtherPhone;
 
-  /// No description provided for @storeSyncFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync failed. Tap for details.'**
-  String get storeSyncFailed;
-
   /// No description provided for @storeMembers.
   ///
   /// In en, this message translates to:
   /// **'Team Members'**
   String get storeMembers;
-
-  /// No description provided for @storeMembersHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Invite and manage staff access'**
-  String get storeMembersHint;
-
-  /// No description provided for @storeHelpAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'Help & about'**
-  String get storeHelpAbout;
 
   /// No description provided for @storeReportProblem.
   ///
@@ -2768,41 +2366,17 @@ abstract class AppLocalizations {
   /// **'Privacy policy'**
   String get storePrivacy;
 
-  /// No description provided for @storePrivacyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy policy and data usage details'**
-  String get storePrivacyHint;
-
   /// No description provided for @storeAbout.
   ///
   /// In en, this message translates to:
   /// **'About'**
   String get storeAbout;
 
-  /// No description provided for @storeAboutHint.
-  ///
-  /// In en, this message translates to:
-  /// **'App information and version'**
-  String get storeAboutHint;
-
-  /// No description provided for @storeAboutVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'App information and version {version}'**
-  String storeAboutVersion(String version);
-
   /// No description provided for @storeSearch.
   ///
   /// In en, this message translates to:
   /// **'Search settings'**
   String get storeSearch;
-
-  /// No description provided for @storeSearchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Invoice, tax, stock, theme…'**
-  String get storeSearchHint;
 
   /// No description provided for @storeClearSearch.
   ///
@@ -3044,12 +2618,6 @@ abstract class AppLocalizations {
   /// **'Month'**
   String get homeMonth;
 
-  /// No description provided for @homeAllBills.
-  ///
-  /// In en, this message translates to:
-  /// **'All bills'**
-  String get homeAllBills;
-
   /// No description provided for @homeGrossProfit.
   ///
   /// In en, this message translates to:
@@ -3067,24 +2635,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get homeOtherPayments;
-
-  /// No description provided for @homeChangeFromYesterday.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} vs yesterday'**
-  String homeChangeFromYesterday(String amount);
-
-  /// No description provided for @homeChangeFromPreviousWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} vs previous 7 days'**
-  String homeChangeFromPreviousWeek(String amount);
-
-  /// No description provided for @homeChangeFromPreviousMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} vs same days last month'**
-  String homeChangeFromPreviousMonth(String amount);
 
   /// No description provided for @homeSales.
   ///
@@ -3350,24 +2900,6 @@ abstract class AppLocalizations {
   /// **'All synced'**
   String get homeSyncAllSynced;
 
-  /// No description provided for @homeCustomersOwe.
-  ///
-  /// In en, this message translates to:
-  /// **'Customers owe you'**
-  String get homeCustomersOwe;
-
-  /// No description provided for @homeRunningLow.
-  ///
-  /// In en, this message translates to:
-  /// **'Running low'**
-  String get homeRunningLow;
-
-  /// No description provided for @homeLowStockFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Low Stock'**
-  String get homeLowStockFilter;
-
   /// No description provided for @homeShareBill.
   ///
   /// In en, this message translates to:
@@ -3596,12 +3128,6 @@ abstract class AppLocalizations {
   /// **'Edit for this bill'**
   String get billEditDetails;
 
-  /// No description provided for @billUseExactCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Use exact code'**
-  String get billUseExactCode;
-
   /// No description provided for @billItemInvalid.
   ///
   /// In en, this message translates to:
@@ -3632,23 +3158,11 @@ abstract class AppLocalizations {
   /// **'Could not add this item.'**
   String get billItemCreationError;
 
-  /// No description provided for @billDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Bill details'**
-  String get billDetails;
-
   /// No description provided for @billSearchFailed.
   ///
   /// In en, this message translates to:
   /// **'Could not search. Please try again.'**
   String get billSearchFailed;
-
-  /// No description provided for @billDefaultGst.
-  ///
-  /// In en, this message translates to:
-  /// **'Default GST rate'**
-  String get billDefaultGst;
 
   /// No description provided for @billEdit.
   ///
@@ -3661,12 +3175,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only the owner or an admin can add new items.'**
   String get billNoItemAccess;
-
-  /// No description provided for @billPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'Price'**
-  String get billPrice;
 
   /// No description provided for @billAddNewParty.
   ///
@@ -3776,35 +3284,11 @@ abstract class AppLocalizations {
   /// **'Paid in full'**
   String get billPaidInFull;
 
-  /// No description provided for @billNoStock.
-  ///
-  /// In en, this message translates to:
-  /// **'Item saved. Add stock before adding it to this bill.'**
-  String get billNoStock;
-
-  /// No description provided for @billItemSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Item saved'**
-  String get billItemSaved;
-
   /// No description provided for @billCheckoutInvalidItem.
   ///
   /// In en, this message translates to:
   /// **'Enter a valid price, quantity and discount.'**
   String get billCheckoutInvalidItem;
-
-  /// No description provided for @billUpcomingNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Next invoice number'**
-  String get billUpcomingNumber;
-
-  /// No description provided for @billOutOfStock.
-  ///
-  /// In en, this message translates to:
-  /// **'Out of stock'**
-  String get billOutOfStock;
 
   /// No description provided for @billPaymentCash.
   ///
@@ -3842,12 +3326,6 @@ abstract class AppLocalizations {
   /// **'Cash received'**
   String get billCashReceived;
 
-  /// No description provided for @billPaymentReference.
-  ///
-  /// In en, this message translates to:
-  /// **'Transaction reference'**
-  String get billPaymentReference;
-
   /// No description provided for @billGstTaxPreview.
   ///
   /// In en, this message translates to:
@@ -3859,12 +3337,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tax mode'**
   String get billPriceMode;
-
-  /// No description provided for @billInvoiceNumberUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Invoice number unavailable'**
-  String get billInvoiceNumberUnavailable;
 
   /// No description provided for @billLineTaxDefault.
   ///
@@ -4238,35 +3710,11 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get storeGroupSettings;
 
-  /// No description provided for @storeGroupInventory.
-  ///
-  /// In en, this message translates to:
-  /// **'Inventory'**
-  String get storeGroupInventory;
-
-  /// No description provided for @storeGroupAccountData.
-  ///
-  /// In en, this message translates to:
-  /// **'Account & data'**
-  String get storeGroupAccountData;
-
-  /// No description provided for @storeGroupAppHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'App & help'**
-  String get storeGroupAppHelp;
-
   /// No description provided for @storePremium.
   ///
   /// In en, this message translates to:
   /// **'Storely Premium'**
   String get storePremium;
-
-  /// No description provided for @storePremiumHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Cloud backup, web app and team access'**
-  String get storePremiumHint;
 
   /// No description provided for @storeHelpSupport.
   ///
@@ -4784,12 +4232,6 @@ abstract class AppLocalizations {
   /// **'Businesses'**
   String get bizTitle;
 
-  /// No description provided for @bizRowHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch, add or join a business'**
-  String get bizRowHint;
-
   /// No description provided for @bizYours.
   ///
   /// In en, this message translates to:
@@ -4843,12 +4285,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Premium is for your account and covers all your businesses. With Premium you can own up to {limit} businesses.'**
   String bizNeedsPremiumBody(int limit);
-
-  /// No description provided for @bizRequestPremium.
-  ///
-  /// In en, this message translates to:
-  /// **'Request Premium'**
-  String get bizRequestPremium;
 
   /// No description provided for @bizLimitTitle.
   ///
@@ -4951,18 +4387,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to switch or see all your businesses'**
   String get bizMineHint;
-
-  /// No description provided for @premiumUpgradeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade to Premium'**
-  String get premiumUpgradeTitle;
-
-  /// No description provided for @premiumUpgradeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'One plan for your account and all your businesses.'**
-  String get premiumUpgradeBody;
 
   /// No description provided for @premiumBenefitBusinesses.
   ///
@@ -5252,23 +4676,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Search 1 item} other{Search {count} items}}'**
   String itemsSearchCount(int count);
 
-  /// No description provided for @itemsChipAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get itemsChipAll;
-
   /// No description provided for @itemsChipLow.
   ///
   /// In en, this message translates to:
   /// **'Low stock'**
   String get itemsChipLow;
-
-  /// No description provided for @itemsChipOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Out of stock'**
-  String get itemsChipOut;
 
   /// No description provided for @itemsChipCategory.
   ///
@@ -5360,12 +4772,6 @@ abstract class AppLocalizations {
   /// **'Item settings'**
   String get itemsSettings;
 
-  /// No description provided for @itemsSettingsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Units, categories, GST, godowns'**
-  String get itemsSettingsHint;
-
   /// No description provided for @itemsHelp.
   ///
   /// In en, this message translates to:
@@ -5395,12 +4801,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan barcode'**
   String get itemsScanBarcode;
-
-  /// No description provided for @itemsCost.
-  ///
-  /// In en, this message translates to:
-  /// **'Cost {price}'**
-  String itemsCost(String price);
 
   /// No description provided for @itemsReset.
   ///
@@ -5533,6 +4933,1104 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Z to A'**
   String get itemsSortZA;
+
+  /// No description provided for @partiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parties'**
+  String get partiesTitle;
+
+  /// No description provided for @partiesCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get partiesCustomers;
+
+  /// No description provided for @partiesSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers'**
+  String get partiesSuppliers;
+
+  /// No description provided for @partiesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or phone'**
+  String get partiesSearchHint;
+
+  /// No description provided for @partiesYouWillCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'You will collect'**
+  String get partiesYouWillCollect;
+
+  /// No description provided for @partiesYouWillPay.
+  ///
+  /// In en, this message translates to:
+  /// **'You will pay'**
+  String get partiesYouWillPay;
+
+  /// No description provided for @partiesFromCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nobody owes you} =1{from 1 customer} other{from {count} customers}}'**
+  String partiesFromCustomers(int count);
+
+  /// No description provided for @partiesToSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{You owe nobody} =1{to 1 supplier} other{to {count} suppliers}}'**
+  String partiesToSuppliers(int count);
+
+  /// No description provided for @partiesChipAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get partiesChipAll;
+
+  /// No description provided for @partiesToCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'To collect'**
+  String get partiesToCollect;
+
+  /// No description provided for @partiesToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get partiesToPay;
+
+  /// No description provided for @partiesSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get partiesSettled;
+
+  /// No description provided for @partiesCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get partiesCategory;
+
+  /// No description provided for @partiesAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get partiesAllCategories;
+
+  /// No description provided for @partiesAddCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add customer'**
+  String get partiesAddCustomer;
+
+  /// No description provided for @partiesAddSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Add supplier'**
+  String get partiesAddSupplier;
+
+  /// No description provided for @partiesSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Party settings'**
+  String get partiesSettings;
+
+  /// No description provided for @partiesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No parties yet'**
+  String get partiesEmptyTitle;
+
+  /// No description provided for @partiesEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the customers you sell to and the suppliers you buy from.'**
+  String get partiesEmptyMessage;
+
+  /// No description provided for @partiesNoneHere.
+  ///
+  /// In en, this message translates to:
+  /// **'No one here'**
+  String get partiesNoneHere;
+
+  /// No description provided for @partiesNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No party matches “{query}”.'**
+  String partiesNoMatch(String query);
+
+  /// No description provided for @partiesNoneInFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is in this filter right now.'**
+  String get partiesNoneInFilter;
+
+  /// No description provided for @moreMyBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'My business'**
+  String get moreMyBusiness;
+
+  /// No description provided for @moreDayBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Day book'**
+  String get moreDayBook;
+
+  /// No description provided for @moreSeePremium.
+  ///
+  /// In en, this message translates to:
+  /// **'See Premium'**
+  String get moreSeePremium;
+
+  /// No description provided for @moreItemsBackedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Items backed up'**
+  String get moreItemsBackedUp;
+
+  /// No description provided for @moreBillsBackedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills backed up'**
+  String get moreBillsBackedUp;
+
+  /// No description provided for @moreOfflineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing works offline, always. Past the limit, new entries stay on this phone.'**
+  String get moreOfflineNote;
+
+  /// No description provided for @moreFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Made for Indian shops'**
+  String get moreFooter;
+
+  /// No description provided for @moreGstinMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'GSTIN not added · Add it to print tax invoices'**
+  String get moreGstinMissing;
+
+  /// No description provided for @moreEditShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit shop'**
+  String get moreEditShop;
+
+  /// No description provided for @morePremiumActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get morePremiumActive;
+
+  /// No description provided for @isgLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get isgLists;
+
+  /// No description provided for @isgPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices'**
+  String get isgPrices;
+
+  /// No description provided for @isgGst.
+  ///
+  /// In en, this message translates to:
+  /// **'GST'**
+  String get isgGst;
+
+  /// No description provided for @isgSerials.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial numbers'**
+  String get isgSerials;
+
+  /// No description provided for @isgCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get isgCategories;
+
+  /// No description provided for @isgUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get isgUnits;
+
+  /// No description provided for @isgUnitsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pieces, kg, box and more'**
+  String get isgUnitsSub;
+
+  /// No description provided for @isgLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Item labels'**
+  String get isgLabels;
+
+  /// No description provided for @isgLabelsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Print barcode labels'**
+  String get isgLabelsSub;
+
+  /// No description provided for @isgGodowns.
+  ///
+  /// In en, this message translates to:
+  /// **'Godowns'**
+  String get isgGodowns;
+
+  /// No description provided for @isgGodownsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock in more than one place'**
+  String get isgGodownsSub;
+
+  /// No description provided for @isgWholesale.
+  ///
+  /// In en, this message translates to:
+  /// **'Wholesale price'**
+  String get isgWholesale;
+
+  /// No description provided for @isgWholesaleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A separate price for bulk buyers'**
+  String get isgWholesaleSub;
+
+  /// No description provided for @isgPartyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Party-wise price'**
+  String get isgPartyPrice;
+
+  /// No description provided for @isgPartyPriceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember a price for each customer'**
+  String get isgPartyPriceSub;
+
+  /// No description provided for @isgPricesAre.
+  ///
+  /// In en, this message translates to:
+  /// **'Item prices are'**
+  String get isgPricesAre;
+
+  /// No description provided for @isgIncluding.
+  ///
+  /// In en, this message translates to:
+  /// **'Including GST'**
+  String get isgIncluding;
+
+  /// No description provided for @isgPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus GST'**
+  String get isgPlus;
+
+  /// No description provided for @isgDefaultRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Default GST rate'**
+  String get isgDefaultRate;
+
+  /// No description provided for @isgDefaultRateSub.
+  ///
+  /// In en, this message translates to:
+  /// **'For new items'**
+  String get isgDefaultRateSub;
+
+  /// No description provided for @isgNotRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop is not GST registered'**
+  String get isgNotRegistered;
+
+  /// No description provided for @isgByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'GST by category'**
+  String get isgByCategory;
+
+  /// No description provided for @isgByCategorySub.
+  ///
+  /// In en, this message translates to:
+  /// **'New items take their category\'s rate. Set rates in Categories.'**
+  String get isgByCategorySub;
+
+  /// No description provided for @isgTrackSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Track serial numbers'**
+  String get isgTrackSerial;
+
+  /// No description provided for @isgTrackSerialSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Track each unit by its own number'**
+  String get isgTrackSerialSub;
+
+  /// No description provided for @isgSerialName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get isgSerialName;
+
+  /// No description provided for @isgSerialNameSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Ex: IMEI, Serial no., Chassis no.'**
+  String get isgSerialNameSub;
+
+  /// No description provided for @isgShowOnBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on bill'**
+  String get isgShowOnBill;
+
+  /// No description provided for @isgShowOnBillSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Print the {label} on bills'**
+  String isgShowOnBillSub(String label);
+
+  /// No description provided for @isgCouldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load item settings: {error}'**
+  String isgCouldNotLoad(String error);
+
+  /// No description provided for @isgCouldNotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save: {error}'**
+  String isgCouldNotSave(String error);
+
+  /// No description provided for @catCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 category} other{{count} categories}}'**
+  String catCount(int count);
+
+  /// No description provided for @catItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String catItems(int count);
+
+  /// No description provided for @catNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get catNoCategory;
+
+  /// No description provided for @catAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get catAdd;
+
+  /// No description provided for @catEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get catEdit;
+
+  /// No description provided for @catName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get catName;
+
+  /// No description provided for @catNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get catNameRequired;
+
+  /// No description provided for @catDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" already exists'**
+  String catDuplicate(String name);
+
+  /// No description provided for @catGstNew.
+  ///
+  /// In en, this message translates to:
+  /// **'GST for new items'**
+  String get catGstNew;
+
+  /// No description provided for @catGstNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get catGstNone;
+
+  /// No description provided for @catGstPill.
+  ///
+  /// In en, this message translates to:
+  /// **'GST {rate}'**
+  String catGstPill(String rate);
+
+  /// No description provided for @catInThis.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No items in this category} =1{1 item in this category} other{{count} items in this category}}'**
+  String catInThis(int count);
+
+  /// No description provided for @catDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete category'**
+  String get catDelete;
+
+  /// No description provided for @catDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String catDeleteTitle(String name);
+
+  /// No description provided for @catDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The 1 item in it stays. It moves to No category.} other{The {count} items in it stay. They move to No category.}}'**
+  String catDeleteBody(int count);
+
+  /// No description provided for @catDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String catDeleted(String name);
+
+  /// No description provided for @catEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories yet'**
+  String get catEmptyTitle;
+
+  /// No description provided for @catEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Group items like Grocery or Dairy to find them faster.'**
+  String get catEmptyBody;
+
+  /// No description provided for @catUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Also update existing items?'**
+  String get catUpdateTitle;
+
+  /// No description provided for @catUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Set {tax} on 1 item in {name}. Bills already issued keep their GST.} other{Set {tax} on {count} items in {name}. Bills already issued keep their GST.}}'**
+  String catUpdateBody(int count, String tax, String name);
+
+  /// No description provided for @catNewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'New items only'**
+  String get catNewOnly;
+
+  /// No description provided for @catUpdateN.
+  ///
+  /// In en, this message translates to:
+  /// **'Update {count}'**
+  String catUpdateN(int count);
+
+  /// No description provided for @catUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Updated tax on 1 item in {name}} other{Updated tax on {count} items in {name}}}'**
+  String catUpdated(int count, String name);
+
+  /// No description provided for @accountCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking this phone\'s data'**
+  String get accountCheckTitle;
+
+  /// No description provided for @accountCheckBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet once so Storely can check which account this phone\'s shop belongs to.'**
+  String get accountCheckBody;
+
+  /// No description provided for @shopOwnedElsewhereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This shop belongs to another account'**
+  String get shopOwnedElsewhereTitle;
+
+  /// No description provided for @shopOwnedElsewhereRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop belongs to another account'**
+  String get shopOwnedElsewhereRow;
+
+  /// No description provided for @legacyShopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this phone\'s shop?'**
+  String get legacyShopTitle;
+
+  /// No description provided for @legacyShopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has a shop, \"{shop}\", that isn\'t in any account yet. Use it for this account?'**
+  String legacyShopBody(String shop);
+
+  /// No description provided for @legacyShopCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} items · {bills} bills'**
+  String legacyShopCounts(int items, int bills);
+
+  /// No description provided for @legacyUseForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Use for my account'**
+  String get legacyUseForMe;
+
+  /// No description provided for @legacyStartFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Start fresh'**
+  String get legacyStartFresh;
+
+  /// No description provided for @accSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accSection;
+
+  /// No description provided for @accSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {time}'**
+  String accSynced(String time);
+
+  /// No description provided for @accPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}'**
+  String accPending(int count);
+
+  /// No description provided for @accOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · billing still works'**
+  String get accOffline;
+
+  /// No description provided for @accSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch account'**
+  String get accSwitch;
+
+  /// No description provided for @accSwitchSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Storely with another Google account'**
+  String get accSwitchSub;
+
+  /// No description provided for @accSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accSignOut;
+
+  /// No description provided for @accSignOutSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays on this phone'**
+  String get accSignOutSub;
+
+  /// No description provided for @accRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this account\'s data from this phone'**
+  String get accRemove;
+
+  /// No description provided for @accRemoveSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Use before giving this phone to someone else. Your cloud copy stays.'**
+  String get accRemoveSub;
+
+  /// No description provided for @accPendingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change in {shop} hasn\'t reached the cloud yet.} other{{count} changes in {shop} haven\'t reached the cloud yet.}}'**
+  String accPendingLine(int count, String shop);
+
+  /// No description provided for @accHeldLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item or bill is over the free plan\'s limit, so it\'s on this phone only.} other{{count} items and bills are over the free plan\'s limit, so they\'re on this phone only.}}'**
+  String accHeldLine(int count);
+
+  /// No description provided for @accOfflineLine.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline, so nothing was synced just now.'**
+  String get accOfflineLine;
+
+  /// No description provided for @accS1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch account?'**
+  String get accS1Title;
+
+  /// No description provided for @accS1Safe.
+  ///
+  /// In en, this message translates to:
+  /// **'They stay safe on this phone and sync when you sign in as {email} again.'**
+  String accS1Safe(String email);
+
+  /// No description provided for @accSwitchBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch'**
+  String get accSwitchBtn;
+
+  /// No description provided for @accS2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get accS2Title;
+
+  /// No description provided for @accS2Safe.
+  ///
+  /// In en, this message translates to:
+  /// **'They stay on this phone and sync next time you sign in with this account.'**
+  String get accS2Safe;
+
+  /// No description provided for @accS3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync first'**
+  String get accS3Title;
+
+  /// No description provided for @accS3Pending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change hasn\'t reached the cloud.} other{{count} changes haven\'t reached the cloud.}}'**
+  String accS3Pending(int count);
+
+  /// No description provided for @accS3Offline.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline.'**
+  String get accS3Offline;
+
+  /// No description provided for @accS3Failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last sync didn\'t finish.'**
+  String get accS3Failed;
+
+  /// No description provided for @accS3Tail.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet and sync before removing this account\'s data.'**
+  String get accS3Tail;
+
+  /// No description provided for @accSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get accSyncNow;
+
+  /// No description provided for @accAllSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes synced'**
+  String get accAllSynced;
+
+  /// No description provided for @accS4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Some records are only on this phone'**
+  String get accS4Title;
+
+  /// No description provided for @accS4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item or bill is past the free plan\'s limit and isn\'t in the cloud. Removing this account\'s data deletes it for good.} other{{count} items and bills are past the free plan\'s limit and aren\'t in the cloud. Removing this account\'s data deletes them for good.}}'**
+  String accS4Body(int count);
+
+  /// No description provided for @accBackupFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up to a file'**
+  String get accBackupFile;
+
+  /// No description provided for @accGetPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Premium'**
+  String get accGetPremium;
+
+  /// No description provided for @accBackupSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get accBackupSavedTitle;
+
+  /// No description provided for @accBackupSavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your backup file is saved. You can restore it after signing in.'**
+  String get accBackupSavedBody;
+
+  /// No description provided for @accRemoveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove anyway'**
+  String get accRemoveAnyway;
+
+  /// No description provided for @accS5Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this account\'s data?'**
+  String get accS5Title;
+
+  /// No description provided for @accS5Body.
+  ///
+  /// In en, this message translates to:
+  /// **'All shops for {email} will be removed from this phone. Your cloud copy stays, and signing in again downloads it.'**
+  String accS5Body(String email);
+
+  /// No description provided for @accRemoveBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get accRemoveBtn;
+
+  /// No description provided for @accRemovedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from this phone. Cloud copy kept.'**
+  String get accRemovedToast;
+
+  /// No description provided for @accSwitching.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching account'**
+  String get accSwitching;
+
+  /// No description provided for @accSigningOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out'**
+  String get accSigningOut;
+
+  /// No description provided for @accKeepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Storely open. This takes a few seconds.'**
+  String get accKeepOpen;
+
+  /// No description provided for @accStepSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing {shop}'**
+  String accStepSync(String shop);
+
+  /// No description provided for @accStepLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String accStepLeft(int count);
+
+  /// No description provided for @accStepOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline, skipping sync'**
+  String get accStepOffline;
+
+  /// No description provided for @accStepSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out of {email}'**
+  String accStepSignOut(String email);
+
+  /// No description provided for @accStepGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Google sign-in'**
+  String get accStepGoogle;
+
+  /// No description provided for @accStepLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Locking this account\'s data'**
+  String get accStepLock;
+
+  /// No description provided for @accSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}'**
+  String accSignedInAs(String email);
+
+  /// No description provided for @accR1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{shop}\" on this phone is linked to a different Storely account, so it can\'t sync as {email}.'**
+  String accR1Body(String shop, String email);
+
+  /// No description provided for @accR1Safe.
+  ///
+  /// In en, this message translates to:
+  /// **'Its data is safe on this phone. Nothing has been deleted.'**
+  String get accR1Safe;
+
+  /// No description provided for @accR1Paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync for this shop is paused until you choose below.'**
+  String get accR1Paused;
+
+  /// No description provided for @accR1New.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new shop'**
+  String get accR1New;
+
+  /// No description provided for @accR1Owner.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in as the owner'**
+  String get accR1Owner;
+
+  /// No description provided for @accR1Foot.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new shop gives {email} its own empty shop. \"{shop}\" stays on this phone, hidden, and opens again when its owner signs in.'**
+  String accR1Foot(String email, String shop);
+
+  /// No description provided for @accR1NewDone.
+  ///
+  /// In en, this message translates to:
+  /// **'New shop ready for {email}'**
+  String accR1NewDone(String email);
+
+  /// No description provided for @accLoginTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills, stock and dues for your shop'**
+  String get accLoginTagline;
+
+  /// No description provided for @accL1.
+  ///
+  /// In en, this message translates to:
+  /// **'Data for {email} is saved on this phone. Sign in with that account to open it.'**
+  String accL1(String email);
+
+  /// No description provided for @accLoginOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'After the first sign-in, billing works without internet.'**
+  String get accLoginOffline;
+
+  /// No description provided for @accS6Made.
+  ///
+  /// In en, this message translates to:
+  /// **'made on this phone'**
+  String get accS6Made;
+
+  /// No description provided for @accS6Foot.
+  ///
+  /// In en, this message translates to:
+  /// **'Start fresh keeps \"{shop}\" on this phone, hidden, so nothing is deleted.'**
+  String accS6Foot(String shop);
+
+  /// No description provided for @accS7Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet once'**
+  String get accS7Title;
+
+  /// No description provided for @accS7Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely needs to check which account this phone\'s shop belongs to. After that, billing works offline again.'**
+  String get accS7Body;
+
+  /// No description provided for @cloudTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud Sync'**
+  String get cloudTitle;
+
+  /// No description provided for @cloudUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading your existing data…'**
+  String get cloudUploading;
+
+  /// No description provided for @cloudStartingFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting fresh — only new data will sync.'**
+  String get cloudStartingFresh;
+
+  /// No description provided for @cloudChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your existing data…'**
+  String get cloudChecking;
+
+  /// No description provided for @cloudMoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move shop to this phone?'**
+  String get cloudMoveTitle;
+
+  /// No description provided for @cloudMoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The free plan syncs on one phone. The other phone stops syncing; everything it already backed up stays in the cloud and comes to this phone.'**
+  String get cloudMoveBody;
+
+  /// No description provided for @cloudMoveHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Move here'**
+  String get cloudMoveHere;
+
+  /// No description provided for @cloudMovedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone now syncs the shop'**
+  String get cloudMovedHere;
+
+  /// No description provided for @cloudSignedOutStage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed out. Sign in with Google to sync this shop.'**
+  String get cloudSignedOutStage;
+
+  /// No description provided for @cloudSettingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting up free cloud sync for this shop. It finishes on the next sync with an internet connection.'**
+  String get cloudSettingUp;
+
+  /// No description provided for @cloudUploadExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload My Existing Data'**
+  String get cloudUploadExisting;
+
+  /// No description provided for @cloudStartFreshNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Fresh (new data only)'**
+  String get cloudStartFreshNew;
+
+  /// No description provided for @cloudUploadLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Local Data to Cloud'**
+  String get cloudUploadLocal;
+
+  /// No description provided for @cloudFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get cloudFull;
+
+  /// No description provided for @cloudItemsInCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Items in cloud'**
+  String get cloudItemsInCloud;
+
+  /// No description provided for @cloudBillsInCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills in cloud'**
+  String get cloudBillsInCloud;
+
+  /// No description provided for @cloudOnePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'One phone. Deleted items and bills count too.'**
+  String get cloudOnePhone;
+
+  /// No description provided for @cloudNotBackedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not backed up: {what}, kept on this phone only. Billing keeps working; upgrade to back them up.'**
+  String cloudNotBackedUp(String what);
+
+  /// No description provided for @cloudItemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String cloudItemsCount(int count);
+
+  /// No description provided for @cloudBillsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bill} other{{count} bills}}'**
+  String cloudBillsCount(int count);
+
+  /// No description provided for @cloudAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String cloudAnd(String first, String second);
+
+  /// No description provided for @cloudUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Premium'**
+  String get cloudUpgrade;
+
+  /// No description provided for @cloudOtherPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing on another phone'**
+  String get cloudOtherPhoneTitle;
+
+  /// No description provided for @cloudOtherPhoneStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'The free plan syncs on one phone. Ask the shop owner to upgrade to Premium to use more phones.'**
+  String get cloudOtherPhoneStaff;
+
+  /// No description provided for @cloudOtherPhoneOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'The free plan syncs on one phone. Billing here keeps working offline but is not backed up. Move the shop here, or upgrade to use both phones.'**
+  String get cloudOtherPhoneOwner;
+
+  /// No description provided for @cloudMoveShopBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Move Shop to This Phone'**
+  String get cloudMoveShopBtn;
+
+  /// No description provided for @cloudFirstSyncPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'This device already has data. Upload it to the cloud now, or start fresh and sync only data you add from now on.'**
+  String get cloudFirstSyncPrompt;
+
+  /// No description provided for @cloudSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get cloudSignedIn;
 }
 
 class _AppLocalizationsDelegate

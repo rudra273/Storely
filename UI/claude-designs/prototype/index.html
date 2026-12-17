@@ -106,6 +106,39 @@ svg.i.fill{fill:currentColor;stroke:none}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .chip .n{font-weight:500;opacity:.65}
 .chip.on .n{opacity:.8}
+.sgl{font-size:calc(12.5px*var(--ts));font-weight:700;color:var(--ink5);text-transform:uppercase;letter-spacing:.04em;margin:20px 4px 8px}
+.row .sw{flex:none}
+.row .rv{color:var(--ink5);font-size:calc(13.5px*var(--ts));white-space:nowrap}
+.segm{display:flex;background:var(--tonal);border-radius:12px;padding:3px;margin:0 16px 14px}
+.segm button{flex:1;min-height:42px;border-radius:9px;font-weight:600;font-size:calc(14px*var(--ts))}
+.segm button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.gpill{font-size:calc(12.5px*var(--ts));font-weight:700;background:var(--tonal);border-radius:8px;padding:3px 8px;color:var(--ink7)}
+.dangerlnk{color:var(--c7);font-weight:700;min-height:48px;display:flex;align-items:center;gap:8px;margin-top:10px}
+.btn.danger{background:var(--c7);color:#fff}
+.bstack{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.acsum{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-top:14px}
+.acsum .l{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:calc(14px*var(--ts));line-height:1.4}
+.acsum .l+.l{border-top:1px solid var(--line)}
+.acsum .l .i{flex:none;margin-top:1px}
+.shead2{display:flex;gap:12px;align-items:center}
+.shead2 .oi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.acc-st{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:calc(13px*var(--ts));font-weight:600}
+.acc-st .d{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.dangerrow .t-bl{color:var(--c7);white-space:normal}
+.bstack.sfoot{margin-top:18px}
+.steps{margin-top:14px}
+.steps .st{display:flex;gap:12px;align-items:center;min-height:48px;font-size:calc(15px*var(--ts))}
+.steps .st .k{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.steps .st.now .k{border-color:var(--y500);border-top-color:transparent;animation:spin .8s linear infinite}
+.steps .st.ok .k{background:var(--ink);border-color:var(--ink);color:var(--y500)}
+.steps .st.wait{color:var(--ink5)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rm .steps .st.now .k{animation:none;border-top-color:var(--y500)}
+.gbtn{height:56px;border-radius:99px;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:calc(16px*var(--ts));width:100%}
+.gbtn:active{background:var(--tonal)}
+.hint{display:flex;gap:12px;align-items:flex-start;background:var(--y50);border:1px solid var(--y300);border-radius:14px;padding:12px 14px;text-align:left;font-size:calc(14px*var(--ts));line-height:1.45}
+.gacct{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;padding:8px 4px;text-align:left;border-bottom:1px solid var(--line)}
+.gacct .av{border-radius:50%}
 .chdiv{flex:none;width:1px;height:20px;background:var(--line);align-self:center;margin:0 4px}
 .chip.pair{padding:0;gap:0}
 .chip.pair>button{height:100%;display:inline-flex;align-items:center;gap:6px;padding:0 4px 0 14px;color:inherit;font:inherit;position:relative}
@@ -454,6 +487,9 @@ const P={
  copy:'M9 9h11v11H9zM15.5 9V4H4v11.5h5',
  userPlus:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M19 8v6M16 11h6',
  alert:'M12 3.5 2.5 20h19zM12 10v4M12 17h.01',
+ logout:'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10',
+ swap:'M7 4 3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8',
+ cloudOff:'M3 3l18 18M8.5 8.6A4.5 4.5 0 0 0 7 18.5h10.5M15 6.4A6 6 0 0 1 19.4 11 3.8 3.8 0 0 1 21 17.4',
  clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5V12l3 2',
  bag:'M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8zM9 8V6.5a3 3 0 0 1 6 0V8',
  shield:'M12 3l7.5 3v5.5c0 4.7-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.8-7.5-9.5V6zM9 12l2 2 4-4',
@@ -545,16 +581,18 @@ const lineTotal=lines=>lines.reduce((s,l)=>s+l.p*l.q,0);
 /* =========================================================
    State + router
    ========================================================= */
+const AUTH={signedIn:true,name:'Rakesh Sharma',email:'rakesh.sharma@gmail.com',shop:'Sharma General Store',pending:12,held:0,online:true,elsewhere:false,saved:[],legacy:null,lastSync:'2 min ago'};
 const S={tab:'home',stack:[],billing:false,billView:'cart',draft:{party:null,lines:[]},lastBill:null,range:'today',itemF:'all',itemQ:'',itemCats:new Set(),itemFl:{type:'all',sup:'any',date:'any',sort:'new'},pSeg:'c',pF:'all',billF:'all',banner:true,aiBanner:true,rm:false,big:false,seq:249,heroShown:false,assistIdx:0};
 const phone=document.getElementById('phone'), vp=document.getElementById('vp');
-const route=()=>S.billing?{name:'newbill'}:S.stack.length?S.stack[S.stack.length-1]:{name:S.tab};
+const route=()=>!AUTH.signedIn?{name:AUTH.legacy==='offline'?'connectOnce':'login'}:S.billing?{name:'newbill'}:S.stack.length?S.stack[S.stack.length-1]:{name:S.tab};
+const NONAV=['login','connectOnce','shopElsewhere'];
 let cur=null;
 
 function render(kind){
   const r=route(), def=SCREENS[r.name];
   const el=document.createElement('div'); el.className='screen'; el.innerHTML=def.render(r.p||{});
   const old=cur; cur=el; vp.appendChild(el);
-  phone.classList.toggle('nonav',!!S.billing);
+  phone.classList.toggle('nonav',!!S.billing||NONAV.includes(route().name));
   document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',!S.billing&&b.dataset.arg===S.tab));
   document.getElementById('nbBtn').classList.toggle('draft',!S.billing&&S.draft.lines.length>0);
   wireScreen(el); def.mount&&def.mount(el,r.p||{});
@@ -624,7 +662,8 @@ ACT.toast=a=>toast(a);
 let sheetOpen=false, sheetClose=null;
 const sheet=document.getElementById('sheet'), sbody=document.getElementById('sbody'), scrim=document.getElementById('scrim');
 function openSheet(html,mount,onClose){ sbody.innerHTML=html; sbody.scrollTop=0; scrim.style.display='block'; requestAnimationFrame(()=>{scrim.classList.add('on');sheet.classList.add('on');}); sheetOpen=true; sheetClose=onClose||null; mount&&mount(sbody); const f=sbody.querySelector('[autofocus]'); if(f) setTimeout(()=>f.focus(),320); }
-function closeSheet(){ if(!sheetOpen) return; sheet.classList.remove('on'); scrim.classList.remove('on'); sheetOpen=false; const c=sheetClose; sheetClose=null; c&&c(); setTimeout(()=>{ if(!sheetOpen){ scrim.style.display='none'; } },300); timers.forEach(clearTimeout); timers=[]; }
+let sheetLocked=false;
+function closeSheet(){ if(!sheetOpen||sheetLocked) return; sheet.classList.remove('on'); scrim.classList.remove('on'); sheetOpen=false; const c=sheetClose; sheetClose=null; c&&c(); setTimeout(()=>{ if(!sheetOpen){ scrim.style.display='none'; } },300); timers.forEach(clearTimeout); timers=[]; }
 scrim.addEventListener('click',closeSheet); scrim.style.display='none';
 let timers=[]; const later=(f,ms)=>timers.push(setTimeout(f,S.rm?Math.min(ms,60):ms));
 ACT.close=()=>closeSheet();
@@ -776,7 +815,219 @@ const SHELF=`<svg width="120" height="86" viewBox="0 0 120 86" aria-hidden="true
 function itemsList(){ const l=filteredItems(), sel=S.sel;
   if(!l.length) return `<div class="empty">${SHELF}<div class="t-tm" style="margin-top:12px">No items match</div><div class="t-bm">Try another name, or clear the filter.</div></div>`;
   return `<div class="cards">${l.map(i=>{ const on=sel&&sel.has(i.id);
-    return `<button class="row ${on?'sel':''}" data-act="itemTap" data-arg="${i.id}" aria-pressed="${sel?on:''}">${sel?`<span class="selc ${on?'on':''}">${on?ic('check','s20'):''}</span>`:itemTile(i)}<div class="mid"><div class="t-bl b">${esc(i.name)}</div><div class="t-cap mut">${i.cat}</div></div><div class="end"><div class="t-bl bb num">${inr(i.price)}</div>${stockPill(i)}</div></button>`; }).join('')}</div>`; }
+    return `<button class="row ${on?'sel':''}" data-act="itemTap" data-arg="${i.id}" aria-pressed="${sel?on:''}">${sel?`<span class="selc ${on?'on':''}">${on?ic('check','s20'):''}</span>`:itemTile(i)}<div class="mid"><div class="t-bl b">${esc(i.name)}</div><div class="t-cap mut">${i.cat||'No category'}</div></div><div class="end"><div class="t-bl bb num">${inr(i.price)}</div>${stockPill(i)}</div></button>`; }).join('')}</div>`; }
+/* ---------- Account: switch, sign out, remove data, recovery ---------- */
+const mask=e=>{ const [u,d]=e.split('@'); return u[0]+'•••'+u[u.length-1]+'@'+d; };
+const accStatus=()=>AUTH.elsewhere?`<span class="acc-st coral">${ic('alert','s16')}Shop belongs to another account</span>`
+  :!AUTH.online?`<span class="acc-st mut"><span class="d"></span>Offline · billing still works</span>`
+  :AUTH.pending?`<span class="acc-st orange"><span class="d"></span>${AUTH.pending} changes waiting to sync</span>`
+  :`<span class="acc-st green"><span class="d"></span>Synced ${AUTH.lastSync}</span>`;
+function accountSection(){ return `<section class="sect"><div class="shead"><h2 class="t-tm">Account</h2></div>
+   <div class="card">
+    <button class="row" data-act="${AUTH.elsewhere?'go':'toast'}" data-arg="${AUTH.elsewhere?'shopElsewhere':'Sync details'}"><span class="av round" style="background:var(--y500);width:44px;height:44px">${AUTH.name[0]}</span><div class="mid"><div class="t-bl b">${esc(AUTH.name)}</div><div class="t-cap mut">${esc(AUTH.email)}</div>${accStatus()}</div>${ic('chevR','s20 mut')}</button>
+    <button class="row" data-act="accSwitch"><span class="av" style="background:var(--tonal)">${ic('swap','s20')}</span><div class="mid"><div class="t-bl b">Switch account</div><div class="t-cap mut">Use Storely with another Google account</div></div></button>
+    <button class="row" data-act="accSignOut"><span class="av" style="background:var(--tonal)">${ic('logout','s20')}</span><div class="mid"><div class="t-bl b">Sign out</div><div class="t-cap mut">Your data stays on this phone</div></div></button>
+   </div>
+   <div class="card" style="margin-top:12px"><button class="row dangerrow" data-act="accRemove"><span class="av" style="background:var(--c0);color:var(--c7)">${ic('trash','s20')}</span><div class="mid"><div class="t-bl b">Remove this account's data from this phone</div><div class="t-cap mut" style="white-space:normal">Use before giving this phone to someone else. Your cloud copy stays.</div></div></button></div>
+  </section>`; }
+const sumBox=(opts={})=>{ const L=[];
+  if(AUTH.pending) L.push(`<div class="l">${ic('cloud','s20 orange i')}<span><b>${AUTH.pending} changes</b> in ${esc(AUTH.shop)} haven't reached the cloud yet.</span></div>`);
+  if(AUTH.held) L.push(`<div class="l">${ic('alert','s20 orange i')}<span><b>${AUTH.held} items and bills</b> are over the free plan's limit, so they're on this phone only.</span></div>`);
+  if(!AUTH.online) L.push(`<div class="l">${ic('cloudOff','s20 mut i')}<span>You're offline, so nothing was synced just now.</span></div>`);
+  if(opts.safe) L.push(`<div class="l">${ic('shield','s20 green i')}<span>${opts.safe}</span></div>`);
+  return L.length?`<div class="acsum">${L.join('')}</div>`:''; };
+const sHead=(icn,tint,col,title)=>`<div class="shead2"><span class="oi" style="background:${tint};color:${col}">${ic(icn)}</span><h2 style="margin:0">${title}</h2></div>`;
+const needLock=(why,next)=>{ openSheet(`${sHead('shield','var(--tonal)','var(--ink)','Confirm it’s you')}<p class="t-bm sec" style="margin-top:10px">App lock is on. Use your fingerprint or phone PIN to ${why}.</p><div class="bstack sfoot"><button class="btn pri block" data-act="lockOk">${ic('shield','s20')}Unlock</button><button class="btn ton block" data-act="closeSheet">Cancel</button></div>`); ACT.lockOk=()=>{ closeSheet(); setTimeout(next,S.rm?10:280); }; };
+/* Switch account: lock → sync → S1 (if anything pending/held) → progress → Google picker */
+ACT.accSwitch=()=>needLock('switch account',()=>{
+  if(!AUTH.pending&&!AUTH.held&&AUTH.online){ switchProgress(); return; }
+  openSheet(`${sHead('swap','var(--y100)','var(--ink)','Switch account?')}
+   ${sumBox({safe:'They stay safe on this phone and sync when you sign in as '+esc(AUTH.email)+' again.'})}
+   <div class="bstack sfoot"><button class="btn pri block" data-act="swGo">Switch</button><button class="btn ton block" data-act="closeSheet">Cancel</button></div>`);
+  ACT.swGo=()=>{ closeSheet(); setTimeout(switchProgress,S.rm?10:280); }; });
+function switchProgress(signOutOnly){
+  const steps=[[AUTH.online?'Syncing '+AUTH.shop:'Offline, skipping sync','sync'],['Signing out of '+mask(AUTH.email),'out'],[signOutOnly?'Locking this account’s data':'Opening Google sign-in','g']];
+  const draw=k=>`<h2>${signOutOnly?'Signing out':'Switching account'}</h2><p class="t-bm sec">Keep Storely open. This takes a few seconds.</p><div class="steps" role="status" aria-live="polite">${steps.map(([t],i)=>`<div class="st ${i<k?'ok':i===k?'now':'wait'}"><span class="k">${i<k?ic('check','s16'):''}</span>${esc(t)}${i===0&&i===k&&AUTH.online&&AUTH.pending?` <span class="mut num">· ${AUTH.pending} left</span>`:''}</div>`).join('')}</div>`;
+  openSheet(draw(0)); sheetLocked=true; let k=0;
+  const tick=()=>{ k++; if(k===1&&AUTH.online){ AUTH.pending=0; } if(k<3){ sbody.innerHTML=draw(k); setTimeout(tick,S.rm?300:900); return; }
+    sbody.innerHTML=draw(3); setTimeout(()=>{ sheetLocked=false; closeSheet();
+      const old=AUTH.email; if(!AUTH.saved.includes(old)) AUTH.saved.push(old);
+      AUTH.signedIn=false; AUTH.elsewhere=false; S.stack=[]; S.billing=false; S.tab='home'; render('fade');
+      if(!signOutOnly) setTimeout(googlePicker,S.rm?10:350); },S.rm?200:600); };
+  setTimeout(tick,S.rm?300:900); }
+/* Sign out: lock (only if pending) → S2 (only if pending/held) → progress → login */
+ACT.accSignOut=()=>{ const go2=()=>{ if(!AUTH.pending&&!AUTH.held){ switchProgress(true); return; }
+   openSheet(`${sHead('logout','var(--tonal)','var(--ink)','Sign out?')}
+    ${sumBox({safe:'They stay on this phone and sync next time you sign in with this account.'})}
+    <div class="bstack sfoot"><button class="btn dark block" data-act="soGo">Sign out</button><button class="btn ton block" data-act="closeSheet">Cancel</button></div>`);
+   ACT.soGo=()=>{ closeSheet(); setTimeout(()=>switchProgress(true),S.rm?10:280); }; };
+  AUTH.pending?needLock('sign out',go2):go2(); };
+/* Remove data: lock → S3 (pending) | S4 (held) | S5 (final) */
+let backedUp=false;
+ACT.accRemove=()=>needLock('remove this account’s data',()=>{
+  if(!AUTH.online||AUTH.pending){ openSheet(`${sHead('cloud','var(--o0)','var(--o7)','Sync first')}
+     <p class="t-bm sec" style="margin-top:10px">${AUTH.pending?`<b>${AUTH.pending} changes</b> haven't reached the cloud.`:'You’re offline.'} Connect to the internet and sync before removing this account's data.</p>
+     <div class="bstack sfoot"><button class="btn pri block" data-act="rmSync" ${AUTH.online?'':'disabled'}>${ic('sync','s20')}Sync now</button><button class="btn ton block" data-act="closeSheet">Close</button></div>`);
+   ACT.rmSync=()=>{ sbody.querySelector('[data-act=rmSync]').innerHTML='Syncing…'; setTimeout(()=>{ AUTH.pending=0; closeSheet(); refresh(); toast('All changes synced'); },S.rm?200:1200); }; return; }
+  if(AUTH.held&&!backedUp){ openSheet(`${sHead('alert','var(--o0)','var(--o7)','Some records are only on this phone')}
+     <p class="t-bm sec" style="margin-top:10px"><b>${AUTH.held} items and bills</b> are past the free plan's limit and aren't in the cloud. Removing this account's data deletes them for good.</p>
+     <div class="bstack sfoot"><button class="btn pri block" data-act="rmBackup">${ic('file','s20')}Back up to a file</button><button class="btn ton block" data-act="plans">${ic('crown','s20')}Get Premium</button><button class="btn ton block" data-act="closeSheet" style="background:transparent">Cancel</button></div>`);
+   ACT.rmBackup=()=>{ backedUp=true; sbody.innerHTML=`${sHead('check','var(--g0)','var(--g7)','Backup saved')}<p class="t-bm sec" style="margin-top:10px">Saved to Downloads as <b class="num">Storely-backup-17-Dec-2026.storely</b>. You can restore it after signing in.</p><div class="bstack sfoot"><button class="btn danger block" data-act="rmFinal">Remove anyway</button><button class="btn ton block" data-act="closeSheet">Cancel</button></div>`; }; return; }
+  ACT.rmFinal(); });
+ACT.rmFinal=()=>{ openSheet(`${sHead('trash','var(--c0)','var(--c7)','Remove this account’s data?')}
+   <p class="t-bm sec" style="margin-top:10px">All shops for <b>${esc(AUTH.email)}</b> will be removed from this phone. Your cloud copy stays, and signing in again downloads it.</p>
+   <div class="bstack sfoot"><button class="btn danger block" data-act="rmGo">${ic('trash','s20')}Remove</button><button class="btn ton block" data-act="closeSheet">Cancel</button></div>`);
+  ACT.rmGo=()=>{ closeSheet(); AUTH.saved=AUTH.saved.filter(e=>e!==AUTH.email); AUTH.signedIn=false; S.stack=[]; S.tab='home'; render('fade'); setTimeout(()=>toast('Removed from this phone. Cloud copy kept.'),300); }; };
+/* Google account picker (mock of the system sheet) */
+const GACCTS=[['Rakesh Sharma','rakesh.sharma@gmail.com','#FFC21A'],['Sharma Store','sharmastore.billing@gmail.com','#D6E6FA']];
+function googlePicker(){ openSheet(`<div style="text-align:center"><div class="t-cap mut">Google</div><h2>Choose an account</h2><p class="t-cap mut">to continue to Storely</p></div>
+  <div style="margin-top:10px">${GACCTS.map(([n,e,c],i)=>`<button class="gacct" data-act="gPick" data-arg="${i}"><span class="av" style="background:${c}">${n[0]}</span><span><span class="t-bl b" style="display:block">${n}</span><span class="t-cap mut">${e}</span></span></button>`).join('')}
+  <button class="gacct" data-act="toast" data-arg="Opens Google’s add-account flow" style="border:0"><span class="av" style="background:var(--tonal)">${ic('plus','s20')}</span><span class="t-bl b">Use another account</span></button></div>`); }
+ACT.gPick=i=>{ const [n,e]=GACCTS[+i]; closeSheet();
+  if(AUTH.legacy==='never'){ AUTH.name=n; AUTH.email=e; setTimeout(()=>openSheet(`${sHead('store','var(--y100)','var(--ink)','Use this phone’s shop?')}
+     <p class="t-bm sec" style="margin-top:10px">This phone has a shop, <b>“Ganesh Kirana”</b>, that isn’t in any account yet. Use it for <b>${esc(e)}</b>?</p>
+     <div class="acsum"><div class="l">${ic('box','s20 mut i')}<span><b>Ganesh Kirana</b> · 64 items · 210 bills · made on this phone</span></div></div>
+     <p class="t-cap mut" style="margin-top:12px">Start fresh keeps “Ganesh Kirana” on this phone, hidden, so nothing is deleted.</p>
+     <div class="bstack sfoot"><button class="btn pri block" data-act="s6Use">Use for my account</button><button class="btn ton block" data-act="s6Fresh">Start fresh</button></div>`),S.rm?10:300);
+    ACT.s6Use=()=>{ AUTH.shop='Ganesh Kirana'; finishSignIn(); }; ACT.s6Fresh=()=>{ AUTH.shop='My shop'; finishSignIn(); }; return; }
+  if(AUTH.legacy==='offline'){ AUTH.name=n; AUTH.email=e; render('fade'); return; }
+  const back2=AUTH.saved.includes(e); AUTH.name=n; AUTH.email=e; AUTH.pending=back2?0:0; AUTH.held=0;
+  AUTH.shop=back2?'Sharma General Store':'My shop'; finishSignIn(); };
+function finishSignIn(){ closeSheet(); AUTH.legacy=null; AUTH.signedIn=true; AUTH.lastSync='just now'; S.stack=[]; S.tab='home'; render('fade'); setTimeout(()=>toast('Signed in as '+AUTH.email),300); }
+SCREENS.login={
+ note:'<b>Sign in.</b> Google only on Android. When another account’s data is kept on this phone, a yellow hint says so with a masked email (L1), so nobody is surprised that their shop “disappeared”. It never lists shop names or amounts.',
+ render(){ return `<div class="content" style="display:flex;flex-direction:column;justify-content:center;padding:32px 24px">
+   <div style="text-align:center"><svg width="72" height="72" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="7" fill="#FFC21A"/><path d="M15.5 8.5c-.6-1-1.8-1.5-3.3-1.5-2 0-3.2 1-3.2 2.4 0 3.3 6.8 1.8 6.8 5.1 0 1.5-1.4 2.5-3.5 2.5-1.6 0-3-.6-3.6-1.8" fill="none" stroke="#16171B" stroke-width="2" stroke-linecap="round"/></svg>
+    <div class="t-h" style="margin-top:14px">Storely</div><div class="t-bm sec" style="margin-top:6px">Bills, stock and dues for your shop</div></div>
+   <div style="margin-top:36px;display:flex;flex-direction:column;gap:14px">
+    ${AUTH.saved.map(e=>`<div class="hint">${ic('shield','s20 i')}<span>Data for <b class="num">${mask(e)}</b> is saved on this phone. Sign in with that account to open it.</span></div>`).join('')}
+    <button class="gbtn" data-act="gSignIn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+   </div>
+   <p class="t-cap mut" style="text-align:center;margin-top:18px">After the first sign-in, billing works without internet.</p>
+  </div>`; }
+};
+ACT.gSignIn=()=>googlePicker();
+SCREENS.connectOnce={
+ note:'<b>Connect once (S7).</b> An old install with a shop that was never tied to an account, opened offline: Storely shows no shop data until it can check which account owns it.',
+ render(){ return `<div class="content" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px 24px">
+   <span class="oi" style="width:72px;height:72px;border-radius:24px;background:var(--tonal);display:grid;place-items:center">${ic('cloudOff')}</span>
+   <div class="t-tl bb" style="margin-top:18px">Connect to the internet once</div>
+   <p class="t-bm sec" style="margin-top:8px;max-width:300px">Storely needs to check which account this phone’s shop belongs to. After that, billing works offline again.</p>
+   <p class="t-cap mut" style="margin-top:6px">Signed in as ${esc(AUTH.email)}</p>
+   <div class="bstack" style="width:100%;max-width:320px"><button class="btn pri block" data-act="s7Try">${ic('sync','s20')}Try again</button><button class="btn ton block" data-act="s7Other">Use another account</button></div>
+  </div>`; }
+};
+ACT.s7Try=()=>{ toast('Checking…'); setTimeout(()=>{ AUTH.legacy=null; finishSignIn(); },S.rm?100:900); };
+ACT.s7Other=()=>{ AUTH.legacy=null; AUTH.signedIn=false; render('fade'); setTimeout(googlePicker,300); };
+SCREENS.shopElsewhere={
+ note:'<b>Shop belongs to another account (R1).</b> Replaces the endless “Sync failed”. Never says who the owner is, only the shop name stored on this phone. Sync for that shop stops until you pick one of three ways out.',
+ render(){ return `${appbar('',{backBtn:true})}
+  <div class="content" style="padding:8px 24px 32px">
+   <span class="oi" style="width:64px;height:64px;border-radius:20px;background:var(--c0);color:var(--c7);display:grid;place-items:center">${ic('store')}</span>
+   <div class="t-tl bb" style="margin-top:18px">This shop belongs to another account</div>
+   <p class="t-bm sec" style="margin-top:8px">“${esc(AUTH.shop)}” on this phone is linked to a different Storely account, so it can’t sync as <b>${esc(AUTH.email)}</b>.</p>
+   <div class="acsum"><div class="l">${ic('shield','s20 green i')}<span>Its data is safe on this phone. Nothing has been deleted.</span></div><div class="l">${ic('cloudOff','s20 mut i')}<span>Sync for this shop is paused until you choose below.</span></div></div>
+   <div class="bstack">
+    <button class="btn pri block" data-act="r1New">${ic('plus','s20')}Start a new shop</button>
+    <button class="btn ton block" data-act="r1Owner">${ic('swap','s20')}Sign in as the owner</button>
+    <button class="btn ton block" data-act="r1Backup" style="background:transparent;border:1.5px solid var(--line)">${ic('file','s20')}Back up to a file</button>
+   </div>
+   <p class="t-cap mut" style="margin-top:14px">Start a new shop gives ${esc(AUTH.email)} its own empty shop. “${esc(AUTH.shop)}” stays on this phone, hidden, and opens again when its owner signs in.</p>
+  </div>`; }
+};
+ACT.r1New=()=>{ AUTH.elsewhere=false; AUTH.shop='My shop'; AUTH.pending=0; S.stack=[]; S.tab='home'; render('fade'); setTimeout(()=>toast('New shop ready for '+AUTH.email),300); };
+ACT.r1Owner=()=>{ S.stack=[]; ACT.accSwitch(); };
+ACT.r1Backup=()=>toast('Saved to Downloads · Storely-backup-17-Dec-2026.storely');
+
+/* ---------- Item settings + Categories ---------- */
+const IS={wholesale:false,partyPrice:true,taxMode:'incl',gst:5,catGst:true,serial:false,serialName:'IMEI',serialOnBill:true};
+const CATGST={Staples:5,Snacks:18,Dairy:12,Beverages:5,'Home care':18,'Personal care':18,Bakery:0};
+const catCount=c=>ITEMS.filter(i=>!i.hidden&&i.cat===c).length;
+const isRow=(icn,t,sub,trail,act,arg)=>`<button class="row" data-act="${act}" ${arg!=null?`data-arg="${arg}"`:''}><span class="av" style="background:var(--tonal)">${ic(icn,'s20')}</span><div class="mid"><div class="t-bl b">${t}</div>${sub?`<div class="t-cap mut" style="white-space:normal">${sub}</div>`:''}</div>${trail}</button>`;
+const swT=(on)=>`<span class="sw ${on?'on':''}" role="switch" aria-checked="${on}"></span>`;
+const chev=`${ic('chevR','s20 mut')}`;
+SCREENS.itemSettings={
+ note:'<b>Item settings.</b> Four groups. <i>Lists</i> first (what you open most): Categories, Units, Item labels, Godowns. Then <i>Prices</i> and <i>GST</i> switches, then <i>Serial numbers</i>. GST per category lives inside Categories; here is only the switch that turns it on.',
+ render(){ const nc=Object.keys(CAT).length;
+  return `${appbar('Item settings',{backBtn:true})}
+  <div class="content">
+   <div class="sgl">Lists</div>
+   <div class="card">
+    ${isRow('grid','Categories',`${nc} categories`,`<span class="rv num">${nc}</span>${chev}`,'go','categories')}
+    ${isRow('box','Units','pcs, kg, g, litre, pack, dozen',chev,'toast','Units: add, rename, delete (same pattern as Categories)')}
+    ${isRow('tag','Item labels','Barcode label size and fields',chev,'toast','Item labels')}
+    ${isRow('store','Godowns','Where stock is kept',chev,'toast','Godowns')}
+   </div>
+   <div class="sgl">Prices</div>
+   <div class="card">
+    ${isRow('rupee','Wholesale price','A separate price for bulk buyers',swT(IS.wholesale),'isTog','wholesale')}
+    ${isRow('users','Party-wise price','Remember a price for each customer',swT(IS.partyPrice),'isTog','partyPrice')}
+   </div>
+   <div class="sgl">GST</div>
+   <div class="card">
+    <div style="padding:14px 16px 4px"><div class="t-bl b">Item prices are</div><div class="t-cap mut">Used when you add a new item</div></div>
+    <div class="segm" role="radiogroup" aria-label="Item prices are">${[['incl','Including GST'],['excl','Plus GST']].map(([k,l])=>`<button class="${IS.taxMode===k?'on':''}" role="radio" aria-checked="${IS.taxMode===k}" data-act="isMode" data-arg="${k}">${l}</button>`).join('')}</div>
+    ${isRow('file','Default GST rate','For new items',`<span class="rv num">${IS.gst}%</span>${chev}`,'isGst')}
+    ${isRow('grid','GST by category',IS.catGst?'New items take their category’s rate. Set rates in Categories.':'Off: every new item starts at the default rate',swT(IS.catGst),'isTog','catGst')}
+   </div>
+   <div class="sgl">Serial numbers</div>
+   <div class="card">
+    ${isRow('barcode','Track serial numbers','Track each unit by its own number, like IMEI',swT(IS.serial),'isTog','serial')}
+    ${IS.serial?`${isRow('edit','Name',`Shown as “${esc(IS.serialName)}” on items and bills`,`<span class="rv">${esc(IS.serialName)}</span>${chev}`,'isSerialName')}
+    ${isRow('printer','Show on bill','Print the '+esc(IS.serialName)+' under the item',swT(IS.serialOnBill),'isTog','serialOnBill')}`:''}
+   </div>
+   <div style="height:24px"></div>
+  </div>`; }
+};
+ACT.isTog=k=>{ IS[k]=!IS[k]; refresh(); };
+ACT.isMode=k=>{ IS.taxMode=k; refresh(); };
+const gstChips=(cur,act)=>`<div class="gst" role="radiogroup" aria-label="GST rate">${[0,5,12,18,28].map(r=>`<button class="chip ${cur===r?'on':''}" role="radio" aria-checked="${cur===r}" data-act="${act}" data-arg="${r}">${cur===r?ic('check','s16'):''}${r}%</button>`).join('')}</div>`;
+ACT.isGst=()=>{ openSheet(`<h2>Default GST rate</h2><p class="t-bm sec">New items start with this rate.</p><div style="margin-top:14px">${gstChips(IS.gst,'isGstSet')}</div>`); };
+ACT.isGstSet=r=>{ IS.gst=+r; closeSheet(); refresh(); toast('New items will use '+r+'% GST'); };
+ACT.isSerialName=()=>openSheet(`<h2>Name for serial numbers</h2><label class="field"><span>Name</span><input id="snN" value="${esc(IS.serialName)}" autofocus></label><p class="t-cap mut" style="margin-top:8px">For example IMEI, Serial no., Frame no.</p><div class="sfoot"><button class="btn pri block" data-act="isSerialSave">Save</button></div>`);
+ACT.isSerialSave=()=>{ const v=sbody.querySelector('#snN').value.trim(); if(!v){ toast('Add a name'); return; } IS.serialName=v; closeSheet(); refresh(); };
+
+const CAT_TINTS=['#FFE7A3','#FAD9CF','#D6E6FA','#F5E0C8','#D7EEDD','#EADCF7','#F7E3B5','#DDE7C7'];
+SCREENS.categories={
+ note:'<b>Categories.</b> One list in a white card: colour tile, name, item count, and the GST rate when GST by category is on. Tap a row to rename, change GST or delete. Deleting never deletes items: they move to <i>No category</i>, with Undo. Add with the yellow button.',
+ render(){ const cats=Object.keys(CAT).sort((a,b)=>a.localeCompare(b)); const none=ITEMS.filter(i=>!i.hidden&&!CAT[i.cat]).length;
+  return `${appbar('Categories',{backBtn:true,sub:cats.length+' categories'})}
+  <div class="content">
+   ${cats.length>8?`<div class="search" style="margin:4px 0 12px">${ic('search','s20 mut')}<input placeholder="Search categories" aria-label="Search categories"></div>`:''}
+   ${cats.length?`<div class="card" style="margin-top:4px">${cats.map(c=>{ const n=catCount(c); return `<button class="row" data-act="catEdit" data-arg="${esc(c)}"><span class="av" style="background:${CAT[c]}">${initials(c)}</span><div class="mid"><div class="t-bl b">${esc(c)}</div><div class="t-cap mut num">${n} item${n===1?'':'s'}</div></div>${IS.catGst?`<span class="gpill num">GST ${CATGST[c]??IS.gst}%</span>`:''}${chev}</button>`; }).join('')}</div>`
+    :`<div class="empty">${SHELF}<div class="t-tm" style="margin-top:12px">No categories yet</div><div class="t-bm">Group items like Dairy or Snacks to find them faster.</div></div>`}
+   ${none?`<div class="card" style="margin-top:12px"><div class="row"><span class="av" style="background:var(--tonal)">—</span><div class="mid"><div class="t-bl b">No category</div><div class="t-cap mut num">${none} item${none===1?'':'s'}</div></div></div></div>`:''}
+   ${IS.catGst?'':`<p class="t-cap mut" style="margin:12px 4px">GST by category is off. Turn it on in Item settings to give each category its own rate.</p>`}
+   <div style="height:90px"></div>
+  </div>
+  <button class="fab" data-act="catNew">${ic('plus')}<span class="lbl">Add category</span></button>`; }
+};
+const catForm=(title,name,gst,saveAct,extra='')=>`<h2>${title}</h2>
+  <label class="field"><span>Name</span><input id="cfN" value="${esc(name)}" placeholder="e.g. Frozen food" autofocus></label>
+  ${IS.catGst?`<div class="field"><span>GST rate for new items</span>${gstChips(gst,'cfGst')}</div>`:''}
+  ${extra}
+  <div class="sfoot"><button class="btn pri block" data-act="${saveAct}">Save</button></div>`;
+let CF={gst:5,orig:null};
+ACT.closeSheet=()=>closeSheet();
+ACT.cfGst=(r,el)=>{ CF.gst=+r; el.parentElement.querySelectorAll('.chip').forEach(c=>{ const on=+c.dataset.arg===CF.gst; c.classList.toggle('on',on); c.setAttribute('aria-checked',on); c.innerHTML=(on?ic('check','s16'):'')+c.dataset.arg+'%'; }); };
+ACT.catNew=()=>{ CF={gst:IS.gst,orig:null}; openSheet(catForm('New category','',CF.gst,'catSave')); };
+ACT.catEdit=c=>{ const n=catCount(c); CF={gst:CATGST[c]??IS.gst,orig:c};
+  openSheet(catForm('Edit category',c,CF.gst,'catSave',`<p class="t-cap mut" style="margin-top:10px">${n} item${n===1?'':'s'} in this category.${IS.catGst?' Changing GST here sets it for new items; you’ll be asked about existing ones.':''}</p><button class="dangerlnk" data-act="catDel">${ic('trash','s20')}Delete category</button>`)); };
+ACT.catSave=()=>{ const v=sbody.querySelector('#cfN').value.trim(); if(!v){ toast('Add a name'); return; }
+  const o=CF.orig; if(Object.keys(CAT).some(k=>k.toLowerCase()===v.toLowerCase()&&k!==o)){ toast('“'+v+'” already exists'); return; }
+  if(!o){ CAT[v]=CAT_TINTS[Object.keys(CAT).length%CAT_TINTS.length]; CATGST[v]=CF.gst; closeSheet(); refresh(); toast('Added “'+v+'”'); return; }
+  const gstChanged=IS.catGst&&CF.gst!==(CATGST[o]??IS.gst), n=catCount(o);
+  if(v!==o){ CAT[v]=CAT[o]; delete CAT[o]; CATGST[v]=CATGST[o]; delete CATGST[o]; ITEMS.forEach(i=>{ if(i.cat===o) i.cat=v; }); }
+  CATGST[v]=CF.gst; closeSheet(); refresh();
+  if(gstChanged&&n){ setTimeout(()=>openSheet(`<h2>Also update existing items?</h2><p class="t-bm sec">Set ${CF.gst}% GST on the ${n} item${n===1?'':'s'} already in ${esc(v)}?</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn ton" style="flex:1" data-act="closeSheet">New items only</button><button class="btn pri" style="flex:1" data-act="catGstAll" data-arg="${esc(v)}">Update ${n}</button></div>`),S.rm?10:300); }
+  else toast(v!==o?'Renamed to “'+v+'”':'Saved'); };
+ACT.catGstAll=c=>{ ITEMS.forEach(i=>{ if(i.cat===c) i.gst=CATGST[c]; }); closeSheet(); toast('GST updated on '+catCount(c)+' items'); };
+ACT.catDel=()=>{ const c=CF.orig, n=catCount(c);
+  const doDel=()=>{ const moved=ITEMS.filter(i=>i.cat===c), tint=CAT[c], g=CATGST[c]; moved.forEach(i=>i.cat=''); delete CAT[c]; delete CATGST[c]; closeSheet(); refresh();
+    toast('Deleted “'+c+'”'+(n?' · '+n+' moved to No category':''),'Undo',()=>{ CAT[c]=tint; CATGST[c]=g; moved.forEach(i=>i.cat=c); refresh(); }); };
+  if(!n){ doDel(); return; }
+  sbody.innerHTML=`<h2>Delete “${esc(c)}”?</h2><p class="t-bm sec">The ${n} item${n===1?'':'s'} in it stay. They move to <b>No category</b>.</p><div style="display:flex;gap:10px;margin-top:18px"><button class="btn ton" style="flex:1" data-act="closeSheet">Cancel</button><button class="btn dark" style="flex:1" data-act="catDelGo">Delete</button></div>`;
+  ACT.catDelGo=doDel; };
 SCREENS.items={
  note:'<b>Items.</b> One yellow <i>Add item</i> button that opens the form directly. Bulk actions (import, export, labels, select) live in the <b>⋮</b> menu. Chips: <i>All · Low stock · Out of stock</i>, then <i>Category ▾</i> (multi-select sheet) and <i>Filter</i> (type, supplier, purchase date, sort), each with a <i>Show N items</i> button. <b>Long-press</b> an item to select several and get a contextual action bar (price, category, labels, delete). When the shop has no items, the empty state offers <i>Add</i> and <i>Import</i> side by side. Try the <i>Items (empty)</i> jump.',
  render(){
@@ -885,7 +1136,8 @@ ACT.itemsMore=()=>openSheet(`<h2>Items</h2>
   <button class="opt" data-act="toast" data-arg="Item list saved as Excel to Downloads"><span class="oi">${ic('copy')}</span><span><span class="t-bl b" style="display:block">Export item list</span><span class="t-cap mut">Excel or PDF</span></span></button>
   <button class="opt" data-act="selStart"><span class="oi">${ic('check')}</span><span><span class="t-bl b" style="display:block">Select items</span><span class="t-cap mut">Change price or category, print labels, delete. Tip: long-press an item.</span></span></button>
   <button class="opt" data-act="toast" data-arg="Pick items, then label size"><span class="oi">${ic('tag')}</span><span><span class="t-bl b" style="display:block">Print barcode labels</span></span></button>
-  <button class="opt" data-act="toast" data-arg="Units, categories, low-stock alerts"><span class="oi">${ic('sliders')}</span><span><span class="t-bl b" style="display:block">Item settings</span><span class="t-cap mut">Units, categories, low-stock alerts</span></span></button>`);
+  <button class="opt" data-act="isOpen"><span class="oi">${ic('sliders')}</span><span><span class="t-bl b" style="display:block">Item settings</span><span class="t-cap mut">Categories, units, prices, GST</span></span></button>`);
+ACT.isOpen=()=>{ closeSheet(); setTimeout(()=>go('itemSettings'),S.rm?10:220); };
 ACT.selStart=()=>{ closeSheet(); if(S.itemsEmpty){ toast('Add some items first'); return; } S.sel=new Set(); refresh(); };
 ACT.importSheet=()=>{ const go2=()=>openSheet(`<h2>Import items</h2><p class="t-bm sec">Columns we read: Name, Price, Stock, Unit, GST, Barcode. Extra columns are ignored.</p>
    <button class="card opt" style="margin-top:14px;padding:12px 14px" data-act="importRun"><span class="oi" style="background:var(--g0)">${ic('file','green')}</span><span style="flex:1"><span class="t-bl b" style="display:block">kirana-items.xlsx</span><span class="t-cap mut">Downloads · 18 rows · 2 min ago</span></span>${ic('chevR','s20')}</button>
@@ -1068,9 +1320,9 @@ function partyList(){ let l=PARTIES.filter(p=>p.t===S.pSeg); const q=(S.pQ||'').
   if(S.pF==='collect') l=l.filter(p=>bal(p)>0); else if(S.pF==='overdue') l=l.filter(p=>dueDays(p)>30); else if(S.pF==='settled') l=l.filter(p=>bal(p)<=0);
   l=l.slice().sort((a,b)=>bal(b)-bal(a));
   if(!l.length) return `<div class="empty"><div class="t-tm">No one here</div><div class="t-bm">${q?'No party matches “'+esc(q)+'”.':'Everyone in this filter is settled.'}</div></div>`;
-  return `<div class="plain">${l.map(p=>{const v=bal(p),d=dueDays(p);return `<button class="row" data-act="go" data-arg="party:${p.id}"><div class="av round" style="background:${tint(p.name)}">${initials(p.name)}</div><div class="mid"><div class="t-bl b">${esc(p.name)}</div><div class="t-cap mut num">${p.ph}</div></div><div class="end">${v>0?`<div class="t-bl bb num ${p.t==='c'?'coral':'blue'}">${inr(v)}</div><span class="t-cap ${d>30?'coral b':'mut'}">${p.t==='c'?'owes you':'you owe'} · ${daysTxt(d)}</span>`:`<span class="tag paid">${ic('check','s16')}Settled</span>`}</div></button>`;}).join('')}</div>`; }
+  return `<div class="plain">${l.map(p=>{const v=bal(p),d=dueDays(p);return `<button class="row" data-act="go" data-arg="party:${p.id}"><div class="av round" style="background:${tint(p.name)}">${initials(p.name)}</div><div class="mid"><div class="t-bl b">${esc(p.name)}</div><div class="t-cap mut num">${p.ph}</div></div><div class="end"><div class="t-bl bb num">${inr(Math.max(v,0))}</div><span class="t-bm ${v>0?(p.t==='c'?'coral':'blue'):'green'}">${v>0?(p.t==='c'?'To collect':'To pay'):'Settled'}</span></div></button>`;}).join('')}</div>`; }
 SCREENS.parties={
- note:'<b>Parties.</b> No cards: plain rows with hairlines between them, plus a soft filled search bar. Customers and suppliers split. A summary tells you what you will collect or pay. Coral = they owe you, blue = you owe them, always with words and age (“34 days”). Rows sort by amount owed.',
+ note:'<b>Parties.</b> No cards: plain rows with hairlines between them, plus a soft filled search bar. Customers and suppliers split. A summary tells you what you will collect or pay. Each row ends with the amount in ink and one plain word under it: <i>To collect</i> (coral), <i>To pay</i> (blue) or <i>Settled</i> (green). The age of a due lives on the party’s page, not in the list. Rows sort by amount owed.',
  render(){ const c=S.pSeg==='c'; const list=PARTIES.filter(p=>p.t===S.pSeg), owing=list.filter(p=>bal(p)>0), sum=owing.reduce((s,p)=>s+bal(p),0);
   return `${appbar('Parties',{actions:`<button class="ibtn" data-act="toast" data-arg="Import from phone contacts" aria-label="More">${ic('more')}</button>`})}
   <div class="content">
@@ -1174,6 +1426,7 @@ SCREENS.more={
    <section class="sect"><div class="shead"><h2 class="t-tm">Settings</h2></div>
     <div class="card">${[['printer','Bill & print','INV/2627 · Classic · 58 mm printer'],['rupee','Tax & GST','Prices include GST'],['globe','Language','English','lang'],['users','Staff & roles','Premium'],['sync','Backup & sync','Synced 2 min ago'],['a11y','Display & accessibility','Text size, motion','disp'],['shield','Security','Screen lock on']].map(([i,t,s,a])=>`<button class="row" data-act="${a||'toast'}" data-arg="${t}"><span class="av" style="background:var(--tonal)">${ic(i,'s20')}</span><div class="mid"><div class="t-bl b">${t}</div><div class="t-cap mut">${s}</div></div>${ic('chevR','s20 mut')}</button>`).join('')}</div>
    </section>
+   ${accountSection()}
    <section class="sect"><div class="card">${[['help','Help & support','Chat with us on WhatsApp'],['crown','Storely Premium','More phones, staff, web editing']].map(([i,t,s])=>`<button class="row" data-act="${i==='crown'?'plans':'toast'}" data-arg="${t}"><span class="av" style="background:${i==='crown'?'var(--y100)':'var(--tonal)'}">${ic(i,'s20')}</span><div class="mid"><div class="t-bl b">${t}</div><div class="t-cap mut">${s}</div></div>${ic('chevR','s20 mut')}</button>`).join('')}</div></section>
    <div style="text-align:center;margin:28px 0 8px" class="t-cap mut"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="7" fill="#FFC21A"/><path d="M15.5 8.5c-.6-1-1.8-1.5-3.3-1.5-2 0-3.2 1-3.2 2.4 0 3.3 6.8 1.8 6.8 5.1 0 1.5-1.4 2.5-3.5 2.5-1.6 0-3-.6-3.6-1.8" fill="none" stroke="#16171B" stroke-width="2" stroke-linecap="round"/></svg><br>Storely 2.0 · Made for Indian shops</div>
   </div>`; }
@@ -1286,7 +1539,13 @@ document.getElementById('swRm').onclick=()=>setRm(!S.rm);
 document.getElementById('swBig').onclick=()=>setBig(!S.big);
 const JUMPS=[['Home',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';render('fade');}],['Items',()=>{closeSheet();setTab('items');}],['New Bill',()=>{closeSheet();S.stack=[];openBilling();}],['Parties',()=>{closeSheet();setTab('parties');}],['More',()=>{closeSheet();setTab('more');}],
  ['All bills',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';S.billF='all';render(null);go('bills');}],['Bill detail',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';render(null);go('bill','245');}],['Party detail',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='parties';render(null);go('party','c1');}],
- ['Items (empty)',()=>{closeSheet();S.billing=false;S.stack=[];S.sel=null;S.itemsEmpty=true;S.tab='items';render('fade');}],['Add item',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='items';render(null);go('createItem');}],['Reports',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='more';render(null);go('reports');}],['Voice bill',()=>{closeSheet();S.stack=[];openBilling();setTimeout(()=>ACT.voice(),S.rm?50:400);}],['Payment sheet',()=>{closeSheet();S.stack=[];if(!S.draft.lines.length){addToDraft(6,3);addToDraft(9,2);addToDraft(3,1);}openBilling();setTimeout(()=>ACT.collect(),S.rm?50:400);}]];
+ ['Items (empty)',()=>{closeSheet();S.billing=false;S.stack=[];S.sel=null;S.itemsEmpty=true;S.tab='items';render('fade');}],['Add item',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='items';render(null);go('createItem');}],['Reports',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='more';render(null);go('reports');}],['Voice bill',()=>{closeSheet();S.stack=[];openBilling();setTimeout(()=>ACT.voice(),S.rm?50:400);}],['Payment sheet',()=>{closeSheet();S.stack=[];if(!S.draft.lines.length){addToDraft(6,3);addToDraft(9,2);addToDraft(3,1);}openBilling();setTimeout(()=>ACT.collect(),S.rm?50:400);}],
+ ['Account · 12 unsynced',()=>{acctReset({pending:12});}],['Account · free limit',()=>{acctReset({pending:0,held:37});}],['Account · offline',()=>{acctReset({pending:5,online:false});}],
+ ['Shop elsewhere (R1)',()=>{acctReset({elsewhere:true,pending:0,email:'sharmastore.billing@gmail.com',name:'Sharma Store',shop:'Shop 1'});go('shopElsewhere');}],
+ ['Login · saved data',()=>{acctReset({});AUTH.saved=['rakesh.sharma@gmail.com'];AUTH.signedIn=false;render('fade');}],
+ ['Login · old shop (S6)',()=>{acctReset({});AUTH.legacy='never';AUTH.signedIn=false;render('fade');}],
+ ['Login · offline (S7)',()=>{acctReset({});AUTH.legacy='offline';AUTH.signedIn=false;AUTH.email='rakesh.sharma@gmail.com';render('fade');}]];
+function acctReset(o){ closeSheet(); sheetLocked=false; backedUp=false; Object.assign(AUTH,{signedIn:true,name:'Rakesh Sharma',email:'rakesh.sharma@gmail.com',shop:'Sharma General Store',pending:12,held:0,online:true,elsewhere:false,saved:[],legacy:null,lastSync:'2 min ago'},o); S.billing=false; S.stack=[]; S.sel=null; S.tab='more'; render('fade'); if(!AUTH.legacy&&AUTH.signedIn) setTimeout(()=>{ const c=cur.querySelector('.content'); const a=[...cur.querySelectorAll('.sect .t-tm')].find(h=>h.textContent==='Account'); if(c&&a) c.scrollTop=a.closest('.sect').offsetTop-70; },60); }
 document.getElementById('jump').innerHTML=JUMPS.map((j,i)=>`<button data-j="${i}">${j[0]}</button>`).join('');
 document.getElementById('jump').onclick=e=>{ const b=e.target.closest('[data-j]'); if(b) JUMPS[+b.dataset.j][1](); };
 function fit(){ const w=document.getElementById('devwrap'); const s=Math.min(1,(innerHeight-40)/892,(innerWidth-40)/432); w.style.transform=`scale(${s})`; w.style.width=432*s+'px'; w.style.height=892*s+'px'; w.style.transformOrigin='top left'; w.firstElementChild.style.width='412px'; w.firstElementChild.style.marginLeft='0'; }

@@ -648,11 +648,6 @@ void main() {
       });
       await pumpItems(tester);
       expect(find.byKey(const ValueKey('items-add-item')), findsOneWidget);
-      expect(find.byKey(const ValueKey('items-filter-all')), findsNothing);
-      expect(
-        find.byKey(const ValueKey('items-filter-out-of-stock')),
-        findsNothing,
-      );
 
       await tapVisible(
         tester,

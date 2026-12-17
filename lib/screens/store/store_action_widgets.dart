@@ -1,185 +1,11 @@
 part of '../store_screen.dart';
 
-/// The compact store header at the top of the Store page: logo or initial,
-/// store name, one status line, and a shortcut to the full store profile.
-class _StoreHeader extends StatelessWidget {
-  final ShopProfile? profile;
-  final Uint8List? logo;
-  final bool gstRegistered;
-  final VoidCallback? onEdit;
-  final String? roleLabel;
-
-  const _StoreHeader({
-    required this.profile,
-    required this.logo,
-    required this.gstRegistered,
-    required this.onEdit,
-    this.roleLabel,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final gstScheme =
-        profile?.gstScheme ??
-        (gstRegistered ? GstScheme.regular : GstScheme.unregistered);
-    final status = [
-      switch (gstScheme) {
-        GstScheme.regular => l10n.storeGstRegularStatus,
-        GstScheme.composition => l10n.storeGstCompositionStatus,
-        _ => l10n.storeGstUnregisteredStatus,
-      },
-      if (profile?.city != null) profile!.city!,
-    ].join(' · ');
-    final name = profile?.name.trim() ?? '';
-    return AppCard(
-      onTap: onEdit,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
-        children: [
-          StoreAvatar(name: name, logo: logo),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name.isEmpty ? l10n.storeNoShopName : name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.title3.copyWith(
-                    color: AppColors.labelOf(context),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  status,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.footnote.copyWith(
-                    color: AppColors.secondaryLabelOf(context),
-                  ),
-                ),
-                if (roleLabel != null) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  StatusPill(
-                    label: _storeRoleLabel(l10n, roleLabel!),
-                    variant: roleLabel == 'owner' || roleLabel == 'admin'
-                        ? PillVariant.warning
-                        : PillVariant.info,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          // At large text sizes the label would crowd out the shop name;
-          // the chevron alone still says the card opens the profile.
-          if (onEdit != null && AppText.isLarge(context))
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 18,
-              color: AppColors.tertiaryLabelOf(context),
-              semanticLabel: l10n.storeShopProfile,
-            )
-          else if (onEdit != null)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.storeShopProfile,
-                  style: AppText.subheadline.copyWith(
-                    color: AppColors.secondaryLabelOf(context),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(width: 2),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.tertiaryLabelOf(context),
-                  size: 18,
-                ),
-              ],
-            )
-          else
-            Tooltip(
-              message: l10n.storeEditShopRestricted,
-              child: Icon(
-                Icons.lock_outline_rounded,
-                color: AppColors.secondaryLabelOf(
-                  context,
-                ).withValues(alpha: 0.5),
-                size: 22,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The highlighted "Storely Premium" row under the store header: crisp white
-/// card with subtle gold border and one brand-gold icon tile.
-class _PremiumRow extends StatelessWidget {
-  final VoidCallback onTap;
-
-  const _PremiumRow({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return AppCard(
-      key: const ValueKey('store-premium'),
-      onTap: onTap,
-      borderColor: AppColors.brandGoldBorderOf(context),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: 12,
-      ),
-      child: Row(
-        children: [
-          const AppIconTile(icon: Icons.workspace_premium_rounded, brand: true),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.storePremium,
-                  style: AppText.headline.copyWith(
-                    color: AppColors.labelOf(context),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.storePremiumHint,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.subheadline.copyWith(
-                    color: AppColors.secondaryLabelOf(context),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(
-            Icons.chevron_right_rounded,
-            color: AppColors.tertiaryLabelOf(context),
-            size: 18,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// One row inside a grouped settings card: icon, title, an optional short
-/// value on the right, a pill only when something needs attention.
+/// value on the right.
 class _SettingsRow extends StatelessWidget {
   final String title;
   final String? subtitle;
   final String? value;
-  final StatusPill? attention;
   final IconData icon;
   final VoidCallback onTap;
 
@@ -190,7 +16,6 @@ class _SettingsRow extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.value,
-    this.attention,
   });
 
   @override
@@ -203,7 +28,6 @@ class _SettingsRow extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (attention != null) ...[attention!, const SizedBox(width: 6)],
           if (value != null && value!.isNotEmpty)
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 132),
@@ -224,56 +48,6 @@ class _SettingsRow extends StatelessWidget {
             size: 18,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _OptionRow extends StatelessWidget {
-  final String name;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  const _OptionRow({
-    required this.name,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: AppCard(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.xs,
-          AppSpacing.xs,
-          AppSpacing.xs,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.subtitle,
-              ),
-            ),
-            IconButton(
-              onPressed: onEdit,
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              tooltip: context.l10n.edit,
-            ),
-            IconButton(
-              onPressed: onDelete,
-              icon: const Icon(Icons.delete_outline, size: 18),
-              color: AppColors.dangerOf(context),
-              tooltip: context.l10n.delete,
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -346,6 +120,492 @@ class _SettingsSheetFrame extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Top of More (design): one white card with the shop (yellow initial or
+/// logo, name, who is signed in and their role, edit) and the plan inside a
+/// light grey box: usage bars on Free, "Storely Premium · Active" on Premium.
+class _MoreHero extends StatelessWidget {
+  final ShopProfile? profile;
+  final Uint8List? logo;
+  final bool gstRegistered;
+  final String? email;
+  final String? roleLabel;
+  final VoidCallback? onEdit;
+  final CloudPlan? plan;
+  final VoidCallback onPremium;
+
+  const _MoreHero({
+    required this.profile,
+    required this.logo,
+    required this.gstRegistered,
+    required this.email,
+    required this.roleLabel,
+    required this.onEdit,
+    required this.plan,
+    required this.onPremium,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final name = profile?.name.trim() ?? '';
+    final muted = AppColors.secondaryLabelOf(context);
+    final scheme =
+        profile?.gstScheme ??
+        (gstRegistered ? GstScheme.regular : GstScheme.unregistered);
+    final needsGstin =
+        scheme != GstScheme.unregistered &&
+        (profile?.gstin?.trim().isEmpty ?? true);
+    final role = roleLabel;
+    final edit = onEdit;
+    return Container(
+      key: const ValueKey('store-hero'),
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 16),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceOf(context),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              logo != null
+                  ? StoreAvatar(name: name, logo: logo, size: 52)
+                  : Container(
+                      width: 52,
+                      height: 52,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.yellow500,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        name.isEmpty
+                            ? 'S'
+                            : name.characters.first.toUpperCase(),
+                        textScaler: TextScaler.noScaling,
+                        style: AppText.title2.copyWith(
+                          color: AppColors.ink900,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      name.isEmpty ? l10n.storeNoShopName : name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.title3.copyWith(
+                        color: AppColors.labelOf(context),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (email != null || role != null) ...[
+                      const SizedBox(height: 2),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (email != null)
+                            Text(
+                              email!,
+                              style: AppText.footnote.copyWith(color: muted),
+                            ),
+                          if (role != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.fillOf(context),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                _storeRoleLabel(l10n, role),
+                                style: AppText.caption.copyWith(
+                                  color: AppColors.labelOf(context),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              edit != null
+                  ? IconButton(
+                      key: const ValueKey('store-edit-shop'),
+                      tooltip: l10n.moreEditShop,
+                      onPressed: edit,
+                      icon: const Icon(Icons.edit_outlined, size: 20),
+                    )
+                  : Tooltip(
+                      message: l10n.storeEditShopRestricted,
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Icon(
+                          Icons.lock_outline_rounded,
+                          size: 20,
+                          color: muted.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ),
+            ],
+          ),
+          if (needsGstin)
+            InkWell(
+              key: const ValueKey('store-gstin-missing'),
+              onTap: edit,
+              borderRadius: BorderRadius.circular(8),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8, right: 8),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.error_outline_rounded,
+                        size: 16,
+                        color: AppColors.warningOf(context),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          l10n.moreGstinMissing,
+                          style: AppText.footnote.copyWith(
+                            color: AppColors.warningOf(context),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: 14),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            // "Active" only when the server said Premium; free or not yet
+            // known shows the Free plan box (bars once usage is known).
+            child: plan?.premium == true
+                ? _HeroPremium(onTap: onPremium)
+                : _HeroFreePlan(plan: plan, onPremium: onPremium),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Free plan inside the hero: usage bars, See Premium, the offline note.
+class _HeroFreePlan extends StatelessWidget {
+  final CloudPlan? plan;
+  final VoidCallback onPremium;
+
+  const _HeroFreePlan({required this.plan, required this.onPremium});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final usage = plan;
+    return Container(
+      key: const ValueKey('store-free-plan'),
+      padding: const EdgeInsets.fromLTRB(12, 4, 4, 12),
+      decoration: BoxDecoration(
+        color: AppColors.backgroundOf(context),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  l10n.bizPlanFree,
+                  style: AppText.headline.copyWith(
+                    color: AppColors.labelOf(context),
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                key: const ValueKey('store-see-premium'),
+                onPressed: onPremium,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.labelOf(context),
+                  minimumSize: const Size(48, 48),
+                ),
+                icon: const Icon(Icons.workspace_premium_outlined, size: 18),
+                label: Text(l10n.moreSeePremium),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (usage != null) ...[
+                  _UsageLine(
+                    label: l10n.moreItemsBackedUp,
+                    used: usage.productsUsed,
+                    limit: usage.productLimit,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  _UsageLine(
+                    label: l10n.moreBillsBackedUp,
+                    used: usage.billsUsed,
+                    limit: usage.billLimit,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                Text(
+                  l10n.moreOfflineNote,
+                  style: AppText.footnote.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Premium inside the hero: crown, "Storely Premium", Active; opens the
+/// Premium page.
+class _HeroPremium extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _HeroPremium({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Material(
+      color: AppColors.backgroundOf(context),
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const ValueKey('store-premium'),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.accentSoftOf(context),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    Icons.workspace_premium_rounded,
+                    size: 20,
+                    color: AppColors.labelOf(context),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l10n.storePremium,
+                    style: AppText.headline.copyWith(
+                      color: AppColors.labelOf(context),
+                    ),
+                  ),
+                ),
+                StatusPill(
+                  label: l10n.morePremiumActive,
+                  variant: PillVariant.success,
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: AppColors.tertiaryLabelOf(context),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One "My business" shortcut: icon tile over a label, in a white card.
+typedef _BusinessTile = ({
+  String key,
+  IconData icon,
+  String label,
+  VoidCallback onTap,
+});
+
+/// "My business" grid (design More): the screens the owner uses, three per
+/// row; two per row at large text.
+class _BusinessGrid extends StatelessWidget {
+  final List<_BusinessTile> tiles;
+
+  const _BusinessGrid({required this.tiles});
+
+  @override
+  Widget build(BuildContext context) {
+    final perRow = AppText.isLarge(context) ? 2 : 3;
+    final rows = <Widget>[];
+    for (var i = 0; i < tiles.length; i += perRow) {
+      final slice = tiles.skip(i).take(perRow).toList();
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: AppSpacing.sm));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var j = 0; j < perRow; j++) ...[
+                if (j > 0) const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: j < slice.length
+                      ? _BusinessTileCard(tile: slice[j])
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+    return Column(children: rows);
+  }
+}
+
+class _BusinessTileCard extends StatelessWidget {
+  final _BusinessTile tile;
+
+  const _BusinessTileCard({required this.tile});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceOf(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: AppColors.cardBorderOf(context)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey(tile.key),
+        onTap: tile.onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 88),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.md,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.fillOf(context),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    tile.icon,
+                    size: 22,
+                    color: AppColors.labelOf(context),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  tile.label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.subheadline.copyWith(
+                    color: AppColors.labelOf(context),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Storely mark and version at the bottom of More.
+class _MoreFooter extends StatelessWidget {
+  final String? version;
+
+  const _MoreFooter({required this.version});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xl),
+      child: Column(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.yellow500,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              'S',
+              textScaler: TextScaler.noScaling,
+              style: AppText.headline.copyWith(
+                color: AppColors.ink900,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            [
+              version == null ? 'Storely' : 'Storely $version',
+              l10n.moreFooter,
+            ].join(' · '),
+            textAlign: TextAlign.center,
+            style: AppText.footnote.copyWith(
+              color: AppColors.tertiaryLabelOf(context),
+            ),
+          ),
+        ],
       ),
     );
   }

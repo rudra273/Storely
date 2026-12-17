@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'premium_request_screen.dart';
@@ -15,10 +18,13 @@ import '../models/pricing.dart';
 import '../models/shop_profile.dart';
 import '../services/app_lock_service.dart';
 import '../services/cloud_service.dart';
+import '../services/cloud/cloud_backend.dart' show CloudPlan;
 import '../services/app_settings_service.dart';
 import '../services/thermal/thermal_printer_service.dart';
 import 'store/printer_setup_screen.dart';
 import 'store/backup_sheet.dart';
+import '../services/backup_service.dart';
+import 'onboarding/login_screen.dart';
 import '../services/problem_report.dart';
 import '../l10n/l10n.dart';
 import 'shared/sync_status_widgets.dart';
@@ -32,9 +38,16 @@ import 'store/audit_log_screen.dart';
 import 'store/bill_settings_screen.dart';
 import 'store/store_profile_screen.dart';
 import 'store/reminders_screen.dart';
+import 'analytics_screen.dart';
+import 'bills_screen.dart';
+import 'expenses_screen.dart';
+import 'qr_sheet_screen.dart';
+import 'reports_screens.dart' show DayBookScreen;
+import 'onboarding/language_screen.dart';
 import '../services/reminder_service.dart';
 
 part 'store/store_panels.dart';
+part 'store/account_flows.dart';
 part 'store/cloud_setup_sheet.dart';
 part 'store/members_sheet.dart';
 part 'store/store_action_widgets.dart';
@@ -61,7 +74,6 @@ class _StoreScreenState extends State<StoreScreen> {
   String? _shopName;
   ShopProfile? _shopProfile;
   Uint8List? _logo;
-  List<String> _categories = [];
   GlobalPricingSettings _pricingSettings = const GlobalPricingSettings();
   BillSettings _billSettings = BillSettings();
   String _nextBillNumber = '';
@@ -180,7 +192,6 @@ class _StoreScreenState extends State<StoreScreen> {
     final (
       baseline,
       shopProfile,
-      categories,
       pricingSettings,
       billSettings,
       nextBillNumber,
@@ -189,7 +200,6 @@ class _StoreScreenState extends State<StoreScreen> {
     ) = await (
       db.captureSettingsEditBaseline(),
       db.getShopProfile(),
-      db.getCategories(),
       db.getGlobalPricingSettings(),
       db.getBillSettings(),
       db.previewNextBillNumber(),
@@ -209,7 +219,6 @@ class _StoreScreenState extends State<StoreScreen> {
       _settingsBaseline = baseline;
       _shopName = shopProfile?.name;
       _shopProfile = shopProfile;
-      _categories = categories;
       _pricingSettings = pricingSettings;
       _billSettings = billSettings;
       _logo = _decodeLogo(billSettings.shopLogoBase64);
@@ -247,43 +256,6 @@ class _StoreScreenState extends State<StoreScreen> {
     );
     if (!mounted || saved != true) return;
     await _loadStoreData();
-  }
-
-  Future<void> _addCategory() async {
-    final value = await showDialog<String>(
-      context: context,
-      builder: (_) => _NameDialog(
-        title: context.l10n.storeAddCategory,
-        label: context.l10n.storeCategoryName,
-      ),
-    );
-    if (!mounted || value == null) return;
-    await _runStoreAction(
-      () => DatabaseHelper.instance.addCategoryOption(value),
-    );
-  }
-
-  Future<void> _editCategory(String currentName) async {
-    final value = await showDialog<String>(
-      context: context,
-      builder: (_) => _NameDialog(
-        title: context.l10n.storeUpdateCategory,
-        label: context.l10n.storeCategoryName,
-        initialValue: currentName,
-      ),
-    );
-    if (!mounted || value == null) return;
-    await _runStoreAction(
-      () => DatabaseHelper.instance.updateCategoryOption(currentName, value),
-    );
-  }
-
-  Future<void> _deleteCategory(String name) async {
-    final confirmed = await _confirmDeleteCategory(name);
-    if (!mounted || !confirmed) return;
-    await _runStoreAction(
-      () => DatabaseHelper.instance.deleteCategoryOption(name),
-    );
   }
 
   Future<void> _editLowStockThreshold() async {
@@ -421,18 +393,6 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
-  Future<void> _showCategoryManager() {
-    return _showOptionManager(
-      title: context.l10n.storeCategories,
-      emptyText: context.l10n.storeNoCategories,
-      icon: Icons.category_outlined,
-      loadOptions: DatabaseHelper.instance.getCategories,
-      onAdd: _addCategory,
-      onEdit: _editCategory,
-      onDelete: _deleteCategory,
-    );
-  }
-
   Future<void> _showBillSettings() async {
     // The full-page editor loads and saves its own data; it pops `true` when
     // changes were persisted so we just reload to reflect them here.
@@ -446,153 +406,6 @@ class _StoreScreenState extends State<StoreScreen> {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(builder: (_) => const AuditLogScreen()),
     );
-  }
-
-  Future<void> _showOptionManager({
-    required String title,
-    required String emptyText,
-    required IconData icon,
-    required Future<List<String>> Function() loadOptions,
-    required Future<void> Function() onAdd,
-    required Future<void> Function(String value) onEdit,
-    required Future<void> Function(String value) onDelete,
-  }) async {
-    var options = await loadOptions();
-    if (!mounted) return;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) {
-          Future<void> refreshSheet() async {
-            options = await loadOptions();
-            if (ctx.mounted) setSheet(() {});
-          }
-
-          Future<void> runAndRefresh(Future<void> Function() action) async {
-            await action();
-            if (!ctx.mounted) return;
-            await refreshSheet();
-          }
-
-          final isDark = AppColors.isDark(ctx);
-          return SafeArea(
-            top: false,
-            child: Container(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(ctx).height * 0.78,
-              ),
-              margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceElevatedOf(ctx),
-                borderRadius: AppRadius.xlRadius,
-                border: isDark
-                    ? Border.all(color: AppColors.cardBorderOf(ctx))
-                    : null,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.separatorOf(ctx),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      _PanelIcon(icon: icon),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: AppText.title3.copyWith(
-                            color: AppColors.labelOf(ctx),
-                          ),
-                        ),
-                      ),
-                      IconButton.filledTonal(
-                        onPressed: () => runAndRefresh(onAdd),
-                        icon: const Icon(Icons.add_rounded),
-                        tooltip: ctx.l10n.storeAddCategory,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Flexible(
-                    child: options.isEmpty
-                        ? Center(
-                            child: Text(
-                              emptyText,
-                              style: TextStyle(
-                                color: AppColors.secondaryLabelOf(ctx),
-                              ),
-                            ),
-                          )
-                        : ListView.builder(
-                            shrinkWrap: true,
-                            itemCount: options.length,
-                            itemBuilder: (_, index) {
-                              final name = options[index];
-                              return _OptionRow(
-                                name: name,
-                                onEdit: () => runAndRefresh(() => onEdit(name)),
-                                onDelete: () =>
-                                    runAndRefresh(() => onDelete(name)),
-                              );
-                            },
-                          ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Future<bool> _confirmDeleteCategory(String name) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.delete_outline, color: AppColors.error),
-        title: Text(ctx.l10n.storeDeleteCategory),
-        content: Text(ctx.l10n.storeDeleteCategoryQuestion(name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(ctx.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: StorelyTheme.destructiveButton(context),
-            child: Text(ctx.l10n.delete),
-          ),
-        ],
-      ),
-    );
-    return confirmed == true;
-  }
-
-  Future<void> _runStoreAction(Future<void> Function() action) async {
-    try {
-      await action();
-      if (mounted) await _loadStoreData();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString().replaceFirst('Invalid argument: ', '')),
-        ),
-      );
-    }
   }
 
   Future<void> _openCloudSetup() async {
@@ -624,11 +437,6 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
-  Future<void> _openBusinesses({bool add = false}) async {
-    await openBusinesses(context, add: add);
-    if (mounted) await _loadStoreData();
-  }
-
   Future<void> _openReceiptPrinter() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(builder: (_) => const PrinterSetupScreen()),
@@ -648,6 +456,35 @@ class _StoreScreenState extends State<StoreScreen> {
       MaterialPageRoute<void>(builder: (_) => const ItemSettingsScreen()),
     );
     if (mounted) await _loadStoreData();
+  }
+
+  Future<void> _push(Widget screen) async {
+    await Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute<void>(builder: (_) => screen));
+    if (mounted) await _loadStoreData();
+  }
+
+  Future<void> _openLanguage() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (routeContext) =>
+            LanguageScreen(onContinue: () => Navigator.of(routeContext).pop()),
+      ),
+    );
+  }
+
+  /// Barcode label sheets for every item (the existing labels screen).
+  Future<void> _openLabels() async {
+    final products = await DatabaseHelper.instance.getAllProducts();
+    if (!mounted) return;
+    if (products.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.addProductsFirst)));
+      return;
+    }
+    await _push(QrSheetScreen(products: products));
   }
 
   Future<void> _openPurchases() async {
@@ -712,43 +549,76 @@ class _StoreScreenState extends State<StoreScreen> {
         card: false,
         entries: [
           _SettingsSearchEntry(
-            targets: const [SettingsSearchTarget.shopProfile],
-            child: _StoreHeader(
-              profile: _shopProfile,
-              logo: _logo,
-              gstRegistered: _pricingSettings.gstRegistered,
-              onEdit: cloudState.isAdmin
-                  ? () => _openSetting(_editShopProfile)
-                  : null,
-              roleLabel: cloudState.isConfigured && cloudState.isSignedIn
-                  ? cloudState.shopRole
-                  : null,
-            ),
-          ),
-          _SettingsSearchEntry(
-            targets: const [SettingsSearchTarget.businesses],
-            child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.lg),
-              child: MyBusinessSection(
-                name: _shopProfile?.name ?? '',
-                onOpen: () => _openSetting(_openBusinesses),
-                onAdd: () => _openSetting(() => _openBusinesses(add: true)),
+            targets: const [
+              SettingsSearchTarget.shopProfile,
+              SettingsSearchTarget.premium,
+            ],
+            child: ValueListenableBuilder<CloudState>(
+              valueListenable: CloudService.instance.state,
+              builder: (context, state, _) => _MoreHero(
+                profile: _shopProfile,
+                logo: _logo,
+                gstRegistered: _pricingSettings.gstRegistered,
+                email: state.isSignedIn ? state.user?.email : null,
+                roleLabel: state.isConfigured && state.isSignedIn
+                    ? state.shopRole
+                    : null,
+                onEdit: state.isAdmin
+                    ? () => _openSetting(_editShopProfile)
+                    : null,
+                plan: state.plan,
+                onPremium: () => _openSetting(_openPremium),
               ),
             ),
           ),
+        ],
+      ),
+      _SettingsGroup(
+        title: l10n.moreMyBusiness,
+        card: false,
+        entries: [
           _SettingsSearchEntry(
-            targets: const [SettingsSearchTarget.premium],
-            child: Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.lg),
-              // Free accounts see what Premium unlocks; Premium ones the row.
-              child: ValueListenableBuilder<CloudState>(
-                valueListenable: CloudService.instance.state,
-                builder: (context, state, _) => state.plan?.isFree == true
-                    ? PremiumUpgradeCard(
-                        onUpgrade: () => _openSetting(_openPremium),
-                      )
-                    : _PremiumRow(onTap: () => _openSetting(_openPremium)),
-              ),
+            targets: const [SettingsSearchTarget.purchases],
+            child: _BusinessGrid(
+              tiles: [
+                (
+                  key: 'more-bills',
+                  icon: Icons.receipt_long_outlined,
+                  label: l10n.navBills,
+                  onTap: () => _push(const BillsScreen()),
+                ),
+                (
+                  key: 'more-reports',
+                  icon: Icons.bar_chart_rounded,
+                  label: l10n.reports,
+                  onTap: () => _push(const AnalyticsScreen()),
+                ),
+                (
+                  key: 'more-day-book',
+                  icon: Icons.menu_book_outlined,
+                  label: l10n.moreDayBook,
+                  onTap: () => _push(const DayBookScreen()),
+                ),
+                (
+                  key: 'more-expenses',
+                  icon: Icons.payments_outlined,
+                  label: l10n.expenses,
+                  onTap: () => _push(const ExpensesScreen()),
+                ),
+                if (canMutate)
+                  (
+                    key: 'store-purchases',
+                    icon: Icons.local_shipping_outlined,
+                    label: l10n.storePurchases,
+                    onTap: () => _openSetting(_openPurchases),
+                  ),
+                (
+                  key: 'more-labels',
+                  icon: Icons.sell_outlined,
+                  label: l10n.labels,
+                  onTap: _openLabels,
+                ),
+              ],
             ),
           ),
         ],
@@ -784,50 +654,20 @@ class _StoreScreenState extends State<StoreScreen> {
               ),
             ),
           ),
-          _settingsRow(
-            SettingsSearchTarget.reminders,
-            key: const ValueKey('store-reminders'),
-            value: _remindersOn == 0 ? null : l10n.remOnCount(_remindersOn),
-            icon: Icons.notifications_active_outlined,
-            onTap: _openReminders,
-          ),
-        ],
-      ),
-      _SettingsGroup(
-        title: l10n.storeGroupInventory,
-        entries: [
-          _settingsRow(
-            SettingsSearchTarget.categories,
-            value: '${_categories.length}',
-            icon: Icons.category_outlined,
-            onTap: _showCategoryManager,
-          ),
-          if (canMutate)
-            _settingsRow(
-              SettingsSearchTarget.purchases,
-              key: const ValueKey('store-purchases'),
-              icon: Icons.add_shopping_cart_outlined,
-              onTap: _openPurchases,
-            ),
-          _settingsRow(
-            SettingsSearchTarget.lowStock,
-            value: lowStockThresholdText(_lowStockThreshold),
-            icon: Icons.inventory_rounded,
-            onTap: _editLowStockThreshold,
-          ),
-        ],
-      ),
-      _SettingsGroup(
-        title: l10n.storeGroupAccountData,
-        entries: [
           _SettingsSearchEntry(
-            targets: [
-              cloudState.isSignedIn
-                  ? SettingsSearchTarget.account
-                  : SettingsSearchTarget.signIn,
-              SettingsSearchTarget.cloudSync,
-            ],
-            child: _AccountRow(onTap: () => _openSetting(_openCloudSetup)),
+            targets: const [SettingsSearchTarget.appSettings],
+            child: ListenableBuilder(
+              listenable: appSettings,
+              builder: (context, _) => _SettingsRow(
+                key: const ValueKey('store-language'),
+                title: l10n.language,
+                value: Localizations.localeOf(context).languageCode == 'hi'
+                    ? 'हिन्दी'
+                    : 'English',
+                icon: Icons.language_rounded,
+                onTap: () => _openSetting(_openLanguage),
+              ),
+            ),
           ),
           if (_showsMembers(cloudState))
             _settingsRow(
@@ -840,18 +680,6 @@ class _StoreScreenState extends State<StoreScreen> {
             icon: Icons.backup_outlined,
             onTap: _showBackup,
           ),
-          if (cloudState.isAdmin && canMutate)
-            _settingsRow(
-              SettingsSearchTarget.audit,
-              key: const ValueKey('store-audit-log'),
-              icon: Icons.history_rounded,
-              onTap: _openAuditLog,
-            ),
-        ],
-      ),
-      _SettingsGroup(
-        title: l10n.storeGroupAppHelp,
-        entries: [
           _SettingsSearchEntry(
             targets: const [SettingsSearchTarget.appSettings],
             child: ListenableBuilder(
@@ -866,6 +694,48 @@ class _StoreScreenState extends State<StoreScreen> {
               ),
             ),
           ),
+          _settingsRow(
+            SettingsSearchTarget.reminders,
+            key: const ValueKey('store-reminders'),
+            value: _remindersOn == 0 ? null : l10n.remOnCount(_remindersOn),
+            icon: Icons.notifications_active_outlined,
+            onTap: _openReminders,
+          ),
+          _settingsRow(
+            SettingsSearchTarget.lowStock,
+            value: lowStockThresholdText(_lowStockThreshold),
+            icon: Icons.inventory_rounded,
+            onTap: _editLowStockThreshold,
+          ),
+          if (cloudState.isAdmin && canMutate)
+            _settingsRow(
+              SettingsSearchTarget.audit,
+              key: const ValueKey('store-audit-log'),
+              icon: Icons.history_rounded,
+              onTap: _openAuditLog,
+            ),
+        ],
+      ),
+      _SettingsGroup(
+        title: l10n.accSection,
+        card: false,
+        entries: [
+          _SettingsSearchEntry(
+            targets: [
+              cloudState.isSignedIn
+                  ? SettingsSearchTarget.account
+                  : SettingsSearchTarget.signIn,
+              SettingsSearchTarget.cloudSync,
+            ],
+            child: _AccountSection(
+              onOpenSync: () => _openSetting(_openCloudSetup),
+              onPremium: () => _openSetting(_openPremium),
+            ),
+          ),
+        ],
+      ),
+      _SettingsGroup(
+        entries: [
           _settingsRow(
             SettingsSearchTarget.help,
             icon: Icons.support_agent_rounded,
@@ -884,6 +754,15 @@ class _StoreScreenState extends State<StoreScreen> {
           ),
         ],
       ),
+      _SettingsGroup(
+        card: false,
+        entries: [
+          _SettingsSearchEntry(
+            targets: const [],
+            child: _MoreFooter(version: _appVersion),
+          ),
+        ],
+      ),
     ];
   }
 
@@ -892,7 +771,7 @@ class _StoreScreenState extends State<StoreScreen> {
     final l10n = context.l10n;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(title: Text(l10n.navStore)),
+      appBar: AppBar(title: Text(l10n.more)),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -907,52 +786,11 @@ class _StoreScreenState extends State<StoreScreen> {
                   AppSpacing.xxl,
                 ),
                 children: [
-                  TextField(
-                    key: const ValueKey('store-settings-search'),
+                  AppSearchBar(
                     controller: _settingsSearch,
-                    maxLength: 60,
-                    textInputAction: TextInputAction.search,
-                    style: AppText.body.copyWith(
-                      color: AppColors.labelOf(context),
-                    ),
-                    decoration: InputDecoration(
-                      hintText: l10n.storeSearch,
-                      counterText: '',
-                      isDense: true,
-                      filled: true,
-                      fillColor: AppColors.surfaceOf(context),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: 11,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: AppRadius.mdRadius,
-                        borderSide: BorderSide(
-                          color: AppColors.cardBorderOf(context),
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: AppRadius.mdRadius,
-                        borderSide: BorderSide(
-                          color: AppColors.cardBorderOf(context),
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: AppRadius.mdRadius,
-                        borderSide: BorderSide(
-                          color: AppColors.accentOf(context),
-                          width: 1.5,
-                        ),
-                      ),
-                      prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                      suffixIcon: _settingsQuery.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: l10n.storeClearSearch,
-                              onPressed: _settingsSearch.clear,
-                              icon: const Icon(Icons.close_rounded, size: 18),
-                            ),
-                    ),
+                    hint: l10n.storeSearch,
+                    clearTooltip: l10n.storeClearSearch,
+                    fieldKey: const ValueKey('store-settings-search'),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   ..._layoutGroups(_settingsGroups()),

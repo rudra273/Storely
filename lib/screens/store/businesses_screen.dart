@@ -447,20 +447,16 @@ Future<void> openBusinesses(BuildContext context, {bool add = false}) =>
       ),
     );
 
-/// "My business": the open business (tap to switch or see all) and the way
-/// to add another. Used on Store and on Store profile.
+/// "My business" on Store profile: the open business; tap to switch or see
+/// all (adding one happens there, or from Home's shop-name sheet).
 class MyBusinessSection extends StatelessWidget {
   final String name;
   final VoidCallback onOpen;
-
-  /// Shows "Add a business" when set (Store); Store profile leaves it out.
-  final VoidCallback? onAdd;
 
   const MyBusinessSection({
     super.key,
     required this.name,
     required this.onOpen,
-    this.onAdd,
   });
 
   @override
@@ -482,18 +478,6 @@ class MyBusinessSection extends StatelessWidget {
           ),
           onTap: onOpen,
         ),
-        if (onAdd case final add?)
-          CompactListRow(
-            key: const ValueKey('my-business-add'),
-            leading: const AppIconTile(icon: Icons.add_business_outlined),
-            title: l10n.bizAdd,
-            trailing: Icon(
-              Icons.add_rounded,
-              color: AppColors.tintOf(context),
-              size: 22,
-            ),
-            onTap: add,
-          ),
       ],
     );
   }
@@ -542,64 +526,6 @@ class PremiumBenefitList extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// Shown to free accounts on Store: what Premium unlocks and the way to it.
-class PremiumUpgradeCard extends StatelessWidget {
-  final VoidCallback onUpgrade;
-
-  const PremiumUpgradeCard({super.key, required this.onUpgrade});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return AppCard(
-      key: const ValueKey('premium-upgrade'),
-      borderColor: AppColors.brandGoldBorderOf(context),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              const AppIconTile(
-                icon: Icons.workspace_premium_rounded,
-                brand: true,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Text(
-                  l10n.premiumUpgradeTitle,
-                  style: AppText.headline.copyWith(
-                    color: AppColors.labelOf(context),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            l10n.premiumUpgradeBody,
-            style: AppText.subheadline.copyWith(
-              color: AppColors.secondaryLabelOf(context),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          const PremiumBenefitList(),
-          const SizedBox(height: AppSpacing.lg),
-          FilledButton(
-            key: const ValueKey('premium-upgrade-action'),
-            onPressed: onUpgrade,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
-            ),
-            child: Text(l10n.premiumUpgradeAction),
-          ),
-        ],
-      ),
     );
   }
 }
