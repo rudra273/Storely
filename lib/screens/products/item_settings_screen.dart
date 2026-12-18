@@ -1,8 +1,9 @@
 part of '../products_screen.dart';
 
 /// Shop-wide item settings (design: grouped white cards): the item lists
-/// (categories, units, labels, godowns), price and GST defaults, and serial
-/// numbers. Category GST rates are set in [CategoriesScreen].
+/// (categories, units, labels, godowns), low-stock alert threshold, price and
+/// GST defaults, and serial numbers. Category GST rates are set in
+/// [CategoriesScreen].
 class ItemSettingsScreen extends StatefulWidget {
   const ItemSettingsScreen({super.key});
 
@@ -17,6 +18,7 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
   bool _savingTax = false;
   GlobalPricingSettings _pricing = const GlobalPricingSettings();
   String _defaultBillTaxMode = BillSettings.taxModeInclusive;
+  double _lowStockThreshold = 5;
 
   bool get _canEdit =>
       DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
@@ -34,12 +36,14 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
       final pricing = await db.getGlobalPricingSettings();
       final billSettings = await db.getBillSettings();
       final categories = await db.getCategories();
+      final lowStockThreshold = await db.getLowStockThreshold();
       if (!mounted) return;
       setState(() {
         _settings = settings;
         _pricing = pricing;
         _defaultBillTaxMode = billSettings.defaultTaxMode;
         _categoryCount = categories.length;
+        _lowStockThreshold = lowStockThreshold;
         _loading = false;
       });
     } catch (error) {
@@ -75,6 +79,29 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
     );
     if (label == null || label == _settings.serialLabel || !mounted) return;
     await _update(_settings.copyWith(serialLabel: label));
+  }
+
+  Future<void> _editLowStockThreshold() async {
+    if (!_canEdit) return;
+    final db = DatabaseHelper.instance;
+    final baseline = await db.captureSettingsEditBaseline();
+    if (!mounted) return;
+    final current = await db.getLowStockThreshold();
+    if (!mounted) return;
+    final value = await showDialog<double>(
+      context: context,
+      builder: (_) => _LowStockThresholdDialog(
+        title: context.l10n.needsAttention,
+        label: context.l10n.storeMinimumStock,
+        initialValue: current,
+        onSave: (value) => db.saveLowStockThreshold(value, baseline: baseline),
+      ),
+    );
+    if (!mounted) return;
+    if (value != null) {
+      setState(() => _lowStockThreshold = value);
+    }
+    await _load();
   }
 
   Future<void> _saveTaxDefaults({double? defaultRate, String? taxMode}) async {
@@ -238,6 +265,19 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
                       title: l10n.isgGodowns,
                       subtitle: l10n.isgGodownsSub,
                       onTap: _openGodowns,
+                    ),
+                  ],
+                ),
+                _SettingsHeader(l10n.isgStock),
+                _GroupCard(
+                  children: [
+                    _IsRow(
+                      key: const ValueKey('item-settings-low-stock'),
+                      icon: Icons.inventory_rounded,
+                      title: l10n.storeLowStock,
+                      subtitle: l10n.storeMinimumStock,
+                      value: lowStockThresholdText(_lowStockThreshold),
+                      onTap: _canEdit ? _editLowStockThreshold : null,
                     ),
                   ],
                 ),
@@ -621,6 +661,111 @@ class _SerialLabelDialogState extends State<_SerialLabelDialog> {
           child: Text(context.l10n.save),
         ),
       ],
+    );
+  }
+}
+
+class _LowStockThresholdDialog extends StatefulWidget {
+  final String title;
+  final String label;
+  final double initialValue;
+  final Future<void> Function(double) onSave;
+
+  const _LowStockThresholdDialog({
+    required this.title,
+    required this.label,
+    required this.initialValue,
+    required this.onSave,
+  });
+
+  @override
+  State<_LowStockThresholdDialog> createState() =>
+      _LowStockThresholdDialogState();
+}
+
+class _LowStockThresholdDialogState extends State<_LowStockThresholdDialog> {
+  bool _saving = false;
+  String? _saveError;
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: lowStockThresholdText(widget.initialValue),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+    final value = LowStockThreshold.parse(_controller.text)!.value;
+    setState(() {
+      _saving = true;
+      _saveError = null;
+    });
+    try {
+      await widget.onSave(value);
+      if (mounted) Navigator.pop(context, value);
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () => _saveError = error is FormatException
+              ? context.l10n.storeInvalidThreshold
+              : friendlyError(error),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !_saving,
+      child: AlertDialog(
+        title: Text(widget.title),
+        content: Form(
+          key: _formKey,
+          child: TextFormField(
+            key: const ValueKey('low-stock-threshold-input'),
+            enabled: !_saving,
+            controller: _controller,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              labelText: widget.label,
+              errorText: _saveError,
+              suffixText: context.l10n.storeStockUnits,
+            ),
+            validator: (value) {
+              return LowStockThreshold.parse(value) == null
+                  ? context.l10n.storeInvalidThreshold
+                  : null;
+            },
+            onFieldSubmitted: (_) => _submit(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.pop(context),
+            child: Text(context.l10n.cancel),
+          ),
+          FilledButton(
+            key: const ValueKey('low-stock-threshold-save'),
+            onPressed: _saving ? null : _submit,
+            child: Text(context.l10n.save),
+          ),
+        ],
+      ),
     );
   }
 }

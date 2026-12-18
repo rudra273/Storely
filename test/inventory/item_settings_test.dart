@@ -154,7 +154,9 @@ void main() {
       expect(saved.serialLabel, 'IMEI');
     });
 
-    testWidgets('holds godowns, item labels and units', (tester) async {
+    testWidgets('holds godowns, item labels, units and low-stock alert', (
+      tester,
+    ) async {
       await pumpSettings(tester);
       final units = find.byKey(const ValueKey('item-settings-units'));
       await tester.scrollUntilVisible(units, 240);
@@ -166,7 +168,38 @@ void main() {
         find.byKey(const ValueKey('item-settings-labels')),
         findsOneWidget,
       );
+      expect(
+        find.byKey(const ValueKey('item-settings-low-stock')),
+        findsOneWidget,
+      );
       expect(units, findsOneWidget);
+    });
+
+    testWidgets('low-stock alert updates threshold and is read-only for staff', (
+      tester,
+    ) async {
+      await pumpSettings(tester);
+      final row = find.byKey(const ValueKey('item-settings-low-stock'));
+      expect(find.descendant(of: row, matching: find.text('5')), findsOneWidget);
+      await _tap(tester, row);
+      await tester.enterText(
+        find.byKey(const ValueKey('low-stock-threshold-input')),
+        '12',
+      );
+      await _tap(tester, find.byKey(const ValueKey('low-stock-threshold-save')));
+      expect(await tester.runAsync(db.getLowStockThreshold), 12);
+      expect(
+        find.descendant(of: row, matching: find.text('12')),
+        findsOneWidget,
+      );
+
+      db.isAdminMutationAllowed = () => false;
+      await pumpSettings(tester);
+      await _tap(tester, row);
+      expect(
+        find.byKey(const ValueKey('low-stock-threshold-input')),
+        findsNothing,
+      );
     });
   });
 

@@ -116,6 +116,12 @@ abstract class AppLocalizations {
   /// **'Bills'**
   String get navBills;
 
+  /// No description provided for @billsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices & Bills'**
+  String get billsTitle;
+
   /// No description provided for @navParties.
   ///
   /// In en, this message translates to:
@@ -2717,7 +2723,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeQaRecordPayment.
   ///
   /// In en, this message translates to:
-  /// **'Record payment'**
+  /// **'Invoices'**
   String get homeQaRecordPayment;
 
   /// No description provided for @homeQaAddItem.
@@ -2741,7 +2747,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeQaBarcodeLabels.
   ///
   /// In en, this message translates to:
-  /// **'Barcode labels'**
+  /// **'Labels'**
   String get homeQaBarcodeLabels;
 
   /// No description provided for @homeLatestBills.
@@ -5107,6 +5113,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lists'**
   String get isgLists;
+
+  /// No description provided for @isgStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get isgStock;
 
   /// No description provided for @isgPrices.
   ///

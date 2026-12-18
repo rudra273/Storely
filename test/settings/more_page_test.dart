@@ -15,7 +15,8 @@ import '../support/test_database.dart';
 import '../support/widget_io.dart';
 
 /// The More page (design "More"): one hero card with the shop and its plan,
-/// the My business grid, and no Categories row (it lives in Item settings).
+/// the My business grid, and no Categories or Low-stock alert rows (they live
+/// in Item settings).
 void main() {
   final db = DatabaseHelper.instance;
   final cloud = CloudService.instance;
@@ -153,6 +154,7 @@ void main() {
       expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
     }
     expect(find.text('Categories'), findsNothing);
+    expect(find.text('Low-stock alert'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('more-bills')));
     await waitForWidget(tester, find.byType(BillsScreen));

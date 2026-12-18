@@ -5,7 +5,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/low_stock_threshold.dart';
 import 'package:storely/models/product.dart';
-import 'package:storely/screens/store_screen.dart';
+import 'package:storely/screens/products_screen.dart';
 import 'package:storely/l10n/l10n.dart';
 
 import '../support/test_database.dart';
@@ -161,7 +161,7 @@ void main() {
     },
   );
   testWidgets(
-    'Store editor keeps invalid and stale entries, then corrected decimal saves on reopen',
+    'Item settings editor keeps invalid and stale entries, then corrected decimal saves on reopen',
     (tester) async {
       tester.view.physicalSize = const Size(1000, 2000);
       tester.view.devicePixelRatio = 1;
@@ -169,27 +169,16 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.runAsync(() => db.saveLowStockThreshold(5));
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const StoreScreen(),
+          home: ItemSettingsScreen(),
         ),
       );
-      await settleIo(tester);
-      for (
-        var attempt = 0;
-        attempt < 150 &&
-            find
-                .byKey(const ValueKey('store-settings-search'))
-                .evaluate()
-                .isEmpty;
-        attempt++
-      ) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await tester.pump(const Duration(milliseconds: 50));
-      }
+      await waitForWidget(
+        tester,
+        find.byKey(const ValueKey('item-settings-low-stock')),
+      );
       await tester.scrollUntilVisible(
         find.text('Low-stock alert'),
         200,

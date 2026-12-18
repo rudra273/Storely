@@ -359,7 +359,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           _AssistBar(onTap: _showAiPromo),
                           const SizedBox(height: AppSpacing.lg),
                           _QuickActionsSection(
-                            onRecordPayment: _openUnpaidBills,
+                            onInvoices: _openBills,
                             onAddProduct: showItemSetup
                                 ? null
                                 : widget.onAddProduct,
@@ -470,18 +470,26 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openUnpaidBills() => _openBills(unpaidOnly: true);
 
   Future<void> _openQrSheet() async {
-    final products = await DatabaseHelper.instance.getAllProducts();
-    if (!mounted) return;
-    if (products.isEmpty) {
+    try {
+      final products = await DatabaseHelper.instance.getAllProducts();
+      if (!mounted) return;
+      if (products.isEmpty) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.addProductsFirst)));
+        return;
+      }
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => QrSheetScreen(products: products)),
+      );
+    } catch (error) {
+      debugPrint('Home failed to open labels: $error');
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.addProductsFirst)));
-      return;
+      ).showSnackBar(SnackBar(content: Text(context.l10n.genericLoadFailed)));
     }
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => QrSheetScreen(products: products)),
-    );
   }
 
   void _openReports() {
@@ -636,10 +644,12 @@ class _EmptyState extends StatelessWidget {
         children: [
           Icon(icon, size: 20, color: AppColors.secondaryLabelOf(context)),
           const SizedBox(width: AppSpacing.sm),
-          Text(
-            message,
-            style: AppText.caption.copyWith(
-              color: AppColors.secondaryLabelOf(context),
+          Flexible(
+            child: Text(
+              message,
+              style: AppText.caption.copyWith(
+                color: AppColors.secondaryLabelOf(context),
+              ),
             ),
           ),
         ],

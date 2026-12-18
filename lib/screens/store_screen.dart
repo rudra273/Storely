@@ -11,7 +11,6 @@ import '../db/database_helper.dart';
 import '../theme/app_theme.dart';
 import '../models/bill_settings.dart';
 import '../invoice/templates/template_registry.dart';
-import '../models/low_stock_threshold.dart';
 import '../models/settings_search.dart';
 import '../services/home_search.dart';
 import '../models/pricing.dart';
@@ -78,7 +77,6 @@ class _StoreScreenState extends State<StoreScreen> {
   GlobalPricingSettings _pricingSettings = const GlobalPricingSettings();
   BillSettings _billSettings = BillSettings();
   String _nextBillNumber = '';
-  double _lowStockThreshold = 5;
   int _remindersOn = 0;
   bool _isLoading = true;
   String? _appVersion;
@@ -209,7 +207,6 @@ class _StoreScreenState extends State<StoreScreen> {
       pricingSettings,
       billSettings,
       nextBillNumber,
-      lowStockThreshold,
       reminders,
     ) = await (
       db.captureSettingsEditBaseline(),
@@ -217,7 +214,6 @@ class _StoreScreenState extends State<StoreScreen> {
       db.getGlobalPricingSettings(),
       db.getBillSettings(),
       _previewBillNumber(db),
-      db.getLowStockThreshold(),
       ReminderSettings.load(),
     ).wait;
     if (!mounted || generation != _loadGeneration) return;
@@ -237,7 +233,6 @@ class _StoreScreenState extends State<StoreScreen> {
       _billSettings = billSettings;
       _logo = _decodeLogo(billSettings.shopLogoBase64);
       _nextBillNumber = nextBillNumber;
-      _lowStockThreshold = lowStockThreshold;
       _remindersOn = reminders.enabledCount;
       _isLoading = false;
     });
@@ -280,25 +275,6 @@ class _StoreScreenState extends State<StoreScreen> {
       ),
     );
     if (!mounted || saved != true) return;
-    await _loadStoreData();
-  }
-
-  Future<void> _editLowStockThreshold() async {
-    final db = DatabaseHelper.instance;
-    final baseline = await db.captureSettingsEditBaseline();
-    if (!mounted) return;
-    final current = await db.getLowStockThreshold();
-    if (!mounted) return;
-    final value = await showDialog<double>(
-      context: context,
-      builder: (_) => _NumberDialog(
-        title: context.l10n.needsAttention,
-        label: context.l10n.storeMinimumStock,
-        initialValue: current,
-        onSave: (value) => db.saveLowStockThreshold(value, baseline: baseline),
-      ),
-    );
-    if (!mounted || value == null) return;
     await _loadStoreData();
   }
 
@@ -657,10 +633,16 @@ class _StoreScreenState extends State<StoreScreen> {
             icon: Icons.receipt_long_outlined,
             onTap: _showBillSettings,
           ),
-          _settingsRow(
-            SettingsSearchTarget.taxPricing,
-            icon: Icons.percent_rounded,
-            onTap: _openTaxPricing,
+          _SettingsSearchEntry(
+            targets: const [
+              SettingsSearchTarget.taxPricing,
+              SettingsSearchTarget.lowStock,
+            ],
+            child: _SettingsRow(
+              title: SettingsSearchTarget.taxPricing.title(l10n),
+              icon: Icons.percent_rounded,
+              onTap: () => _openSetting(_openTaxPricing),
+            ),
           ),
           _SettingsSearchEntry(
             targets: const [SettingsSearchTarget.printer],
@@ -727,12 +709,6 @@ class _StoreScreenState extends State<StoreScreen> {
             value: _remindersOn == 0 ? null : l10n.remOnCount(_remindersOn),
             icon: Icons.notifications_active_outlined,
             onTap: _openReminders,
-          ),
-          _settingsRow(
-            SettingsSearchTarget.lowStock,
-            value: lowStockThresholdText(_lowStockThreshold),
-            icon: Icons.inventory_rounded,
-            onTap: _editLowStockThreshold,
           ),
           if (cloudState.isAdmin && canMutate)
             _settingsRow(

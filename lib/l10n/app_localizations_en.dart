@@ -18,6 +18,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navBills => 'Bills';
 
   @override
+  String get billsTitle => 'Invoices & Bills';
+
+  @override
   String get navParties => 'Parties';
 
   @override
@@ -1426,7 +1429,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeShopSettings => 'Shop settings';
 
   @override
-  String get homeQaRecordPayment => 'Record payment';
+  String get homeQaRecordPayment => 'Invoices';
 
   @override
   String get homeQaAddItem => 'Add item';
@@ -1438,7 +1441,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQaDayBook => 'Day book';
 
   @override
-  String get homeQaBarcodeLabels => 'Barcode labels';
+  String get homeQaBarcodeLabels => 'Labels';
 
   @override
   String get homeLatestBills => 'Latest bills';
@@ -2807,6 +2810,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get isgLists => 'Lists';
+
+  @override
+  String get isgStock => 'Stock';
 
   @override
   String get isgPrices => 'Prices';

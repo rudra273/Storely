@@ -13,6 +13,7 @@ import '../db/database_helper.dart';
 import '../models/godown.dart';
 import '../models/bill_settings.dart';
 import '../models/item_settings.dart';
+import '../models/low_stock_threshold.dart';
 import '../models/product.dart';
 import '../models/product_purchase.dart';
 import '../models/purchase_document.dart';
@@ -756,6 +757,32 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     scanned = true;
                     Navigator.pop(ctx, raw.trim());
                   },
+                  errorBuilder: (context, error, _) => Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.videocam_off_outlined,
+                            size: 36,
+                            color: AppColors.secondaryLabelOf(context),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            error.errorCode ==
+                                    MobileScannerErrorCode.permissionDenied
+                                ? 'Camera permission is off. Allow it in Settings, or type the barcode.'
+                                : 'Camera is not available. Type the barcode instead.',
+                            textAlign: TextAlign.center,
+                            style: AppText.body.copyWith(
+                              color: AppColors.secondaryLabelOf(context),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -813,10 +840,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
     _applyFilter();
   }
 
-  void _openItemSettings() {
-    Navigator.of(
+  Future<void> _openItemSettings() async {
+    await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const ItemSettingsScreen()));
+    if (mounted) await _loadProducts();
   }
 
   void _showItemsHelp() {

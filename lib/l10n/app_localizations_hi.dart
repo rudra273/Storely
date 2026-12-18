@@ -18,6 +18,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navBills => 'बिल';
 
   @override
+  String get billsTitle => 'इनवॉइस और बिल';
+
+  @override
   String get navParties => 'पार्टी';
 
   @override
@@ -1422,7 +1425,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeShopSettings => 'दुकान की सेटिंग';
 
   @override
-  String get homeQaRecordPayment => 'भुगतान दर्ज करें';
+  String get homeQaRecordPayment => 'इनवॉइस';
 
   @override
   String get homeQaAddItem => 'सामान जोड़ें';
@@ -1434,7 +1437,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeQaDayBook => 'दिन का हिसाब';
 
   @override
-  String get homeQaBarcodeLabels => 'बारकोड लेबल';
+  String get homeQaBarcodeLabels => 'लेबल';
 
   @override
   String get homeLatestBills => 'हाल के बिल';
@@ -2799,6 +2802,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get isgLists => 'सूचियाँ';
+
+  @override
+  String get isgStock => 'स्टॉक';
 
   @override
   String get isgPrices => 'कीमतें';

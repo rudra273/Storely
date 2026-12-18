@@ -144,6 +144,7 @@ do not introduce a state-management package or rearchitect unless I ask.
 ### Useful commands
 ```
 flutter analyze
-flutter run                 # debug on device/emulator
+scripts/build-debug.sh run  # debug on device/emulator (uses dart_define.json)
+scripts/build-debug.sh      # debug APK (uses dart_define.json)
 scripts/build-release.sh    # release: obfuscated, symbols in symbols/ (git-ignored)
 ```

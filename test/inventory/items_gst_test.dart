@@ -956,6 +956,39 @@ void main() {
       await settleIo(tester);
     });
 
+    testWidgets(
+      'empty bill Total field lifts above the soft keyboard without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ScanScreen(initialMode: BillingEntryMode.manual),
+          ),
+        );
+        await settleIo(tester);
+
+        final amount = find.byKey(const ValueKey('checkout-amount-field'));
+        final billBtn = find.byKey(const ValueKey('checkout-amount-bill'));
+        expect(amount, findsOneWidget);
+        final restBottom = tester.getBottomLeft(amount).dy;
+
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(tester.getBottomLeft(amount).dy, lessThanOrEqualTo(340));
+        expect(tester.getBottomLeft(billBtn).dy, lessThanOrEqualTo(340));
+        expect(tester.getBottomLeft(amount).dy, lessThan(restBottom));
+
+        await tester.pumpWidget(const SizedBox());
+        await settleIo(tester);
+      },
+    );
+
     testWidgets('payment starts paid for walk-in and unpaid for a customer', (
       tester,
     ) async {

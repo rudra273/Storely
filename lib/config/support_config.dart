@@ -1,5 +1,4 @@
-/// Where problem reports go. Fill in your support email; while it is
-/// empty, reports open the share sheet without a recipient.
+/// Where problem reports go.
 class SupportConfig {
-  static const email = '';
+  static const email = 'rosmoxx@gmail.com';
 }

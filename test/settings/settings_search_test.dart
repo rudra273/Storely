@@ -156,12 +156,14 @@ void main() {
       expect(label('Private Sapphire Shop'), findsNothing);
       await tester.enterText(search, 'threshold');
       await tester.pump();
-      expect(label('Low-stock alert'), findsOneWidget);
+      expect(label('Tax & pricing'), findsOneWidget);
+      expect(label('Low-stock alert'), findsNothing);
       expect(label('Bill Settings'), findsNothing);
       expect(label('Billing'), findsNothing);
-      await tester.tap(label('Low-stock alert'));
-      await waitForWidget(tester, label('Needs Attention'));
-      await tester.tap(label('Cancel'));
+      await tester.tap(label('Tax & pricing'));
+      await waitForWidget(tester, find.byType(ItemSettingsScreen));
+      await waitForWidget(tester, label('Low-stock alert'));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(await tester.runAsync(db.captureSettingsEditBaseline), isNotNull);
       expect(
@@ -175,7 +177,7 @@ void main() {
       await tester.enterText(search, '');
       await tester.pump();
       expect(label('Bill Settings'), findsOneWidget);
-      expect(label('Low-stock alert'), findsOneWidget);
+      expect(label('Low-stock alert'), findsNothing);
       // No plan from the server: the hero shows the Free plan box.
       expect(label('Free plan'), findsOneWidget);
       expect(label('Settings'), findsOneWidget);
@@ -228,16 +230,16 @@ void main() {
       await mount(tester);
       await tester.enterText(search, 'threshold');
       await tester.pump();
-      expect(label('Low-stock alert'), findsOneWidget);
+      expect(label('Tax & pricing'), findsOneWidget);
       await tester.runAsync(
         () => db.setCloudSyncState('preference_owner', 'different-owner'),
       );
-      await tester.tap(label('Low-stock alert'));
+      await tester.tap(label('Tax & pricing'));
       await waitForWidget(
         tester,
         label('Shop changed. Search settings again.'),
       );
-      expect(label('Needs Attention'), findsNothing);
+      expect(find.byType(ItemSettingsScreen), findsNothing);
       expect(tester.widget<TextField>(search).controller!.text, isEmpty);
       await unmount(tester);
     },

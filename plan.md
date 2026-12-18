@@ -194,7 +194,3 @@ exist in the app, API or web.
 - **Staff:** configurable permissions per staff member (beyond owner/admin/staff).
 - **Languages:** more app languages after Hindi (Marathi, Tamil, Telugu,
   Bengali, Odia).
-
-## 9. Housekeeping
-
-- Move `lib/db/inject_hook.dart` (a dev script) out of `lib/`.

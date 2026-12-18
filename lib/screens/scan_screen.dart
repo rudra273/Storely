@@ -2094,18 +2094,17 @@ class _ScanScreenState extends State<ScanScreen> {
             ),
           ),
           Expanded(child: _buildBillItemsPanel()),
-        ],
-      ),
-      // ── Bottom Total + Complete Button ──
-      bottomNavigationBar: _items.isEmpty
-          ? (_canAddCustomLines
-                ? _AmountBar(
-                    controller: _amountCtrl,
-                    billLabel: context.l10n.bill,
-                    onBill: _billTypedAmount,
-                  )
-                : null)
-          : _PickerFooter(
+          // ── Bottom Total + Complete Button ──
+          // Kept inside body so Scaffold resizes above the soft keyboard when
+          // typing into _AmountBar.
+          if (_items.isEmpty && _canAddCustomLines)
+            _AmountBar(
+              controller: _amountCtrl,
+              billLabel: context.l10n.bill,
+              onBill: _billTypedAmount,
+            )
+          else if (_items.isNotEmpty)
+            _PickerFooter(
               summary:
                   '${context.l10n.billFooterItemCount(_items.length)} · ${rupees(_subtotal)}',
               billLabel: _checkoutState['pending'] != null
@@ -2113,6 +2112,8 @@ class _ScanScreenState extends State<ScanScreen> {
                   : context.l10n.bill,
               onBill: _openBillSheet,
             ),
+        ],
+      ),
     );
   }
 
@@ -2339,7 +2340,7 @@ class _ScanScreenState extends State<ScanScreen> {
     final l10n = context.l10n;
     if (_items.isEmpty) {
       return Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,

@@ -214,7 +214,7 @@ void main() {
       closeTo(tester.getCenter(find.text(time).first).dy, 1),
     );
 
-    await tester.tap(find.byTooltip('Filters'));
+    await tester.tap(find.byKey(const ValueKey('bills-filter-button')));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Custom'));
     await tester.pumpAndSettle();
@@ -257,4 +257,116 @@ void main() {
     expect(find.text('Bill Settings'), findsOneWidget);
     expect(find.text('Bills Help'), findsOneWidget);
   });
+
+  testWidgets(
+    'Invoices & Bills header and Unpaid/Cancelled/Filter pills work cleanly',
+    (tester) async {
+      final today = DateTime.now();
+      await tester.runAsync(() async {
+        final sql = await db.database;
+        final batch = sql.batch();
+        addBill(batch, 'INV-PAID', today, total: 200, paid: 200);
+        addBill(batch, 'INV-UNPAID', today, total: 150, paid: 0);
+        addBill(batch, 'INV-VOID', today, total: 90, cancelled: true);
+        await batch.commit(noResult: true);
+      });
+
+      tester.view.physicalSize = const Size(390, 880);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: StorelyTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const BillsScreen(),
+        ),
+      );
+      await waitForWidget(tester, find.text('INV-PAID'));
+      expect(find.text('Invoices & Bills'), findsOneWidget);
+      expect(find.text('Unpaid bills summary'), findsNothing);
+      expect(find.text('Due by customer'), findsNothing);
+      expect(find.textContaining('Active ('), findsNothing);
+      expect(find.text('INV-UNPAID'), findsOneWidget);
+      expect(find.text('INV-VOID'), findsNothing);
+
+      final pill = find.byKey(const ValueKey('bills-filter-unpaid'));
+      final cancelledPill = find.byKey(
+        const ValueKey('bills-filter-cancelled'),
+      );
+      final filterPill = find.byKey(const ValueKey('bills-filter-button'));
+      final searchField = find.byKey(const ValueKey('bills-search'));
+      expect(pill, findsOneWidget);
+      expect(cancelledPill, findsOneWidget);
+      expect(filterPill, findsOneWidget);
+      expect(searchField, findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.search),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.tune_rounded),
+        ),
+        findsNothing,
+      );
+      expect(tester.widget<AppFilterChip>(pill).selected, isFalse);
+      expect(tester.widget<AppFilterChip>(pill).count, 1);
+      expect(tester.widget<AppFilterChip>(cancelledPill).selected, isFalse);
+      expect(tester.widget<AppFilterChip>(cancelledPill).count, 1);
+      expect(tester.widget<AppFilterChip>(filterPill).selected, isFalse);
+
+      // Toggle Unpaid on.
+      await tester.tap(pill);
+      await tester.pump();
+      await waitForIo(
+        tester,
+        () => find.byType(AppSkeletonList).evaluate().isEmpty,
+        reason: 'Expected unpaid filter reload to finish',
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<AppFilterChip>(pill).selected, isTrue);
+      expect(tester.widget<AppFilterChip>(cancelledPill).selected, isFalse);
+      expect(tester.widget<AppFilterChip>(filterPill).selected, isFalse);
+      expect(find.text('INV-UNPAID'), findsOneWidget);
+      expect(find.text('INV-PAID'), findsNothing);
+      expect(find.widgetWithText(InputChip, 'Unpaid Bills'), findsNothing);
+
+      // Tapping Cancelled switches cleanly and turns Unpaid off.
+      await tester.ensureVisible(cancelledPill);
+      await tester.tap(cancelledPill);
+      await tester.pump();
+      await waitForWidget(tester, find.text('INV-VOID'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<AppFilterChip>(cancelledPill).selected, isTrue);
+      expect(tester.widget<AppFilterChip>(pill).selected, isFalse);
+      expect(tester.widget<AppFilterChip>(filterPill).selected, isFalse);
+      expect(find.text('INV-UNPAID'), findsNothing);
+      expect(find.text('INV-PAID'), findsNothing);
+
+      // Tapping Unpaid from Cancelled switches back to Unpaid.
+      await tester.tap(pill);
+      await tester.pump();
+      await waitForWidget(tester, find.text('INV-UNPAID'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<AppFilterChip>(pill).selected, isTrue);
+      expect(tester.widget<AppFilterChip>(cancelledPill).selected, isFalse);
+      expect(find.text('INV-VOID'), findsNothing);
+
+      // Tapping Unpaid again returns to all active bills.
+      await tester.tap(pill);
+      await tester.pump();
+      await waitForWidget(tester, find.text('INV-PAID'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<AppFilterChip>(pill).selected, isFalse);
+      expect(tester.widget<AppFilterChip>(cancelledPill).selected, isFalse);
+      expect(find.text('INV-UNPAID'), findsOneWidget);
+      expect(find.text('INV-VOID'), findsNothing);
+    },
+  );
 }

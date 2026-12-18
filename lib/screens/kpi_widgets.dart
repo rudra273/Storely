@@ -45,11 +45,13 @@ class KpiSectionHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Text(
-            title,
-            style: AppText.title3.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppColors.labelOf(context),
+          Expanded(
+            child: Text(
+              title,
+              style: AppText.title3.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.labelOf(context),
+              ),
             ),
           ),
         ],

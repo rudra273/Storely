@@ -804,7 +804,7 @@ class _BillAvatar extends StatelessWidget {
 /// a 56 dp white tile with a hairline border, a two-line label under it).
 /// The row runs to the screen edges so a cut-off item hints at scrolling.
 class _QuickActionsSection extends StatelessWidget {
-  final VoidCallback onRecordPayment;
+  final VoidCallback onInvoices;
   final VoidCallback? onAddProduct;
   final VoidCallback onExpenses;
   final VoidCallback onDayBook;
@@ -812,7 +812,7 @@ class _QuickActionsSection extends StatelessWidget {
   final VoidCallback onQrSheet;
 
   const _QuickActionsSection({
-    required this.onRecordPayment,
+    required this.onInvoices,
     required this.onAddProduct,
     required this.onExpenses,
     required this.onDayBook,
@@ -825,10 +825,10 @@ class _QuickActionsSection extends StatelessWidget {
     final l10n = context.l10n;
     final actions = [
       (
-        'btn_quick_record_payment',
-        Icons.account_balance_wallet_outlined,
+        'btn_quick_invoices',
+        Icons.receipt_long_outlined,
         l10n.homeQaRecordPayment,
-        onRecordPayment,
+        onInvoices,
       ),
       if (onAddProduct case final add?)
         (

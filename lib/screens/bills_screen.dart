@@ -76,13 +76,13 @@ class _BillsScreenState extends State<BillsScreen> {
   bool _hasMore = false;
   bool _loadFailed = false;
   bool _loadMoreFailed = false;
-  bool _searchOpen = false;
   String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _scrollCtrl.addListener(_maybeLoadMore);
+    _searchCtrl.addListener(_onSearchChanged);
     _loadBills();
   }
 
@@ -95,6 +95,7 @@ class _BillsScreenState extends State<BillsScreen> {
   @override
   void dispose() {
     _searchDebounce?.cancel();
+    _searchCtrl.removeListener(_onSearchChanged);
     _scrollCtrl.dispose();
     _searchCtrl.dispose();
     super.dispose();
@@ -195,6 +196,8 @@ class _BillsScreenState extends State<BillsScreen> {
     }
   }
 
+  void _onSearchChanged() => _changeSearch(_searchCtrl.text);
+
   void _changeSearch(String value) {
     final query = value.trim();
     if (query == _searchQuery) return;
@@ -208,20 +211,19 @@ class _BillsScreenState extends State<BillsScreen> {
     _searchDebounce = Timer(const Duration(milliseconds: 250), _loadBills);
   }
 
-  void _toggleSearch() {
-    setState(() => _searchOpen = !_searchOpen);
-    if (!_searchOpen) {
-      _searchCtrl.clear();
-      if (_searchQuery.isNotEmpty) {
-        _searchQuery = '';
-        _loadBills();
+  void _toggleCancelled() {
+    final nextCancelled = !_showCancelled;
+    setState(() {
+      _showCancelled = nextCancelled;
+      if (nextCancelled && _filters.status == BillStatusFilter.outstanding) {
+        _filters = (
+          preset: _filters.preset,
+          custom: _filters.custom,
+          status: null,
+          method: _filters.method,
+        );
       }
-    }
-  }
-
-  void _showTab(bool cancelled) {
-    if (_showCancelled == cancelled) return;
-    setState(() => _showCancelled = cancelled);
+    });
     _loadBills();
   }
 
@@ -250,12 +252,20 @@ class _BillsScreenState extends State<BillsScreen> {
     _setFilters(filters);
   }
 
-  void _showUnpaid() => _setFilters((
-    preset: null,
-    custom: null,
-    status: BillStatusFilter.outstanding,
-    method: null,
-  ));
+  void _toggleUnpaid() {
+    final nextUnpaid =
+        _showCancelled || _filters.status != BillStatusFilter.outstanding;
+    setState(() {
+      _showCancelled = false;
+      _filters = (
+        preset: _filters.preset,
+        custom: _filters.custom,
+        status: nextUnpaid ? BillStatusFilter.outstanding : null,
+        method: _filters.method,
+      );
+    });
+    _loadBills();
+  }
 
   Future<void> _openBillDetail(BillPageEntry entry) async {
     final scope = _scope;
@@ -555,109 +565,158 @@ class _BillsScreenState extends State<BillsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: !_searchOpen,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-        if (_searchOpen) _toggleSearch();
-      },
-      child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(
-          title: _searchOpen
-              ? TestKeys.tag(
-                  TestKeys.billSearchField,
-                  TextField(
-                    controller: _searchCtrl,
-                    autofocus: true,
-                    style: AppText.body.copyWith(
-                      color: AppColors.labelOf(context),
-                    ),
-                    cursorColor: AppColors.tintOf(context),
-                    decoration: InputDecoration(
-                      isCollapsed: true,
-                      hintText: context.l10n.searchBills,
-                      hintStyle: AppText.body.copyWith(
-                        color: AppColors.secondaryLabelOf(context),
-                      ),
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                    ),
-                    onChanged: _changeSearch,
-                  ),
-                  textField: true,
-                )
-              : Text(context.l10n.navBills),
-          actions: [
-            IconButton(
-              tooltip: _searchOpen ? context.l10n.close : context.l10n.search,
-              onPressed: _toggleSearch,
-              icon: Icon(_searchOpen ? Icons.close : Icons.search),
-            ),
-            IconButton(
-              tooltip: _filters.count == 0
-                  ? context.l10n.billFilters
-                  : context.l10n.billFiltersCount(_filters.count),
-              onPressed: _openFilters,
-              icon: ExcludeSemantics(
-                child: Badge.count(
-                  count: _filters.count,
-                  isLabelVisible: _filters.count > 0,
-                  child: const Icon(Icons.tune_rounded),
-                ),
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: Text(context.l10n.billsTitle, overflow: TextOverflow.ellipsis),
+        actions: [
+          PopupMenuButton<_BillsMenuAction>(
+            tooltip: context.l10n.more,
+            onSelected: (action) => switch (action) {
+              _BillsMenuAction.settings => _openBillSettings(),
+              _BillsMenuAction.help => _showBillsHelp(),
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: _BillsMenuAction.settings,
+                child: Text(context.l10n.bsTitle),
               ),
-            ),
-            PopupMenuButton<_BillsMenuAction>(
-              tooltip: context.l10n.more,
-              onSelected: (action) => switch (action) {
-                _BillsMenuAction.settings => _openBillSettings(),
-                _BillsMenuAction.help => _showBillsHelp(),
-              },
-              itemBuilder: (context) => [
-                PopupMenuItem(
-                  value: _BillsMenuAction.settings,
-                  child: Text(context.l10n.bsTitle),
-                ),
-                PopupMenuItem(
-                  value: _BillsMenuAction.help,
-                  child: Text(context.l10n.billsHelp),
-                ),
-              ],
-            ),
-          ],
-        ),
-        body: RefreshIndicator(
-          color: AppColors.tintOf(context),
-          onRefresh: _loadBills,
-          child: CustomScrollView(
-            controller: _scrollCtrl,
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: _buildBillSlivers(),
+              PopupMenuItem(
+                value: _BillsMenuAction.help,
+                child: Text(context.l10n.billsHelp),
+              ),
+            ],
           ),
-        ),
-        floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
-        floatingActionButton:
-            !widget.isActiveMainTab ||
-                _isLoading ||
-                _loadFailed ||
-                (_summary?.active == 0 && _summary?.cancelled == 0)
-            ? null
-            : TestKeys.tag(
-                TestKeys.createBillBtn,
-                FloatingActionButton.extended(
-                  onPressed: () => _openBillCreator(BillingEntryMode.manual),
-                  icon: const Icon(Icons.receipt_long_rounded),
-                  label: Text(context.l10n.newBill),
-                ),
-                button: true,
-              ),
+        ],
       ),
+      body: _buildBody(),
+      floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
+      floatingActionButton:
+          !widget.isActiveMainTab ||
+              _summary == null ||
+              _loadFailed ||
+              (_summary!.active == 0 && _summary!.cancelled == 0)
+          ? null
+          : TestKeys.tag(
+              TestKeys.createBillBtn,
+              FloatingActionButton.extended(
+                onPressed: () => _openBillCreator(BillingEntryMode.manual),
+                icon: const Icon(Icons.receipt_long_rounded),
+                label: Text(context.l10n.newBill),
+              ),
+              button: true,
+            ),
     );
   }
 
-  List<Widget> _buildBillSlivers() {
+  Widget _buildBody() {
+    final summary = _summary;
+    if (summary == null) {
+      if (_loadFailed) {
+        return AppErrorState(
+          title: context.l10n.billsLoadFailed,
+          onRetry: _loadBills,
+        );
+      }
+      return const AppSkeletonList();
+    }
+    if (!_isLoading &&
+        !_loadFailed &&
+        summary.active == 0 &&
+        summary.cancelled == 0 &&
+        _filters.count == 0 &&
+        _searchQuery.isEmpty) {
+      return _buildEmpty();
+    }
+    final l10n = context.l10n;
+    final hideOutstandingChip =
+        !_showCancelled && _filters.status == BillStatusFilter.outstanding;
+    final extraFilterCount =
+        (_filters.preset != null ? 1 : 0) +
+        (_filters.method != null ? 1 : 0) +
+        (_filters.status != null && !hideOutstandingChip ? 1 : 0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            0,
+          ),
+          child: AppSearchBar(
+            controller: _searchCtrl,
+            hint: l10n.searchBills,
+            clearTooltip: l10n.clearSearch,
+            fieldKey: const ValueKey('bills-search'),
+            clearKey: const ValueKey('bills-search-clear'),
+            semanticsId: TestKeys.billSearchField,
+          ),
+        ),
+        SingleChildScrollView(
+          key: const ValueKey('bills-chips'),
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: 2,
+          ),
+          child: Row(
+            children: [
+              AppFilterChip(
+                key: const ValueKey('bills-filter-button'),
+                label: l10n.itemsChipFilter,
+                icon: Icons.filter_list_rounded,
+                badge: extraFilterCount > 0 ? extraFilterCount : null,
+                selected: extraFilterCount > 0,
+                onTap: _openFilters,
+              ),
+              const AppChipDivider(),
+              AppFilterChip(
+                key: const ValueKey('bills-filter-unpaid'),
+                label: l10n.unpaid,
+                count: summary.unpaid,
+                selected:
+                    !_showCancelled &&
+                    _filters.status == BillStatusFilter.outstanding,
+                onTap: _toggleUnpaid,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              AppFilterChip(
+                key: const ValueKey('bills-filter-cancelled'),
+                label: l10n.cancelled,
+                count: summary.cancelled,
+                selected: _showCancelled,
+                onTap: _toggleCancelled,
+              ),
+            ],
+          ),
+        ),
+        if (extraFilterCount > 0)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: _BillFilterChips(
+              filters: _filters,
+              hideOutstanding: hideOutstandingChip,
+              onRemove: _removeFilter,
+            ),
+          ),
+        Expanded(
+          child: RefreshIndicator(
+            color: AppColors.tintOf(context),
+            onRefresh: _loadBills,
+            child: CustomScrollView(
+              controller: _scrollCtrl,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: _buildBillListSlivers(l10n),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _buildBillListSlivers(AppLocalizations l10n) {
     if (_isLoading) {
       return const [SliverFillRemaining(child: AppSkeletonList())];
     }
@@ -666,85 +725,41 @@ class _BillsScreenState extends State<BillsScreen> {
         SliverFillRemaining(
           hasScrollBody: false,
           child: AppErrorState(
-            title: context.l10n.billsLoadFailed,
+            title: l10n.billsLoadFailed,
             onRetry: _loadBills,
           ),
         ),
       ];
     }
-    final summary = _summary!;
-    if (summary.active == 0 &&
-        summary.cancelled == 0 &&
-        _filters.count == 0 &&
-        _searchQuery.isEmpty) {
-      return [SliverFillRemaining(child: _buildEmpty())];
-    }
-    const sidePadding = EdgeInsets.symmetric(horizontal: AppSpacing.lg);
-    return [
-      SliverPadding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        sliver: SliverToBoxAdapter(
-          child: _BillFilterTabs(
-            showCancelled: _showCancelled,
-            activeCount: summary.active,
-            cancelledCount: summary.cancelled,
-            onChanged: _showTab,
-          ),
-        ),
-      ),
-      if (!_showCancelled &&
-          _filters.count == 0 &&
-          _searchQuery.isEmpty &&
-          summary.unpaid > 0)
-        SliverPadding(
-          padding: sidePadding,
-          sliver: SliverToBoxAdapter(
-            child: _UnpaidSummary(
-              count: summary.unpaid,
-              balance: summary.balance,
-              onViewUnpaid: _showUnpaid,
-              onViewCustomers: () => showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                useSafeArea: true,
-                builder: (_) => _UnpaidCustomerTotals(shopId: _scope!.shopId),
-              ),
-            ),
-          ),
-        ),
-      if (_filters.count > 0)
-        SliverPadding(
-          padding: sidePadding,
-          sliver: SliverToBoxAdapter(
-            child: _BillFilterChips(filters: _filters, onRemove: _removeFilter),
-          ),
-        ),
-      if (_entries.isEmpty)
+    if (_entries.isEmpty) {
+      return [
         SliverFillRemaining(
           hasScrollBody: false,
           child: AppEmptyState(
             icon: Icons.receipt_long_outlined,
             title: _searchQuery.isNotEmpty
-                ? context.l10n.noMatchingBills
+                ? l10n.noMatchingBills
                 : !_showCancelled &&
                       _filters.status == BillStatusFilter.outstanding &&
                       _filters.count == 1
-                ? context.l10n.allBillsPaid
+                ? l10n.allBillsPaid
                 : _filters.count > 0
-                ? context.l10n.noBillsMatchFilters
+                ? l10n.noBillsMatchFilters
                 : _showCancelled
-                ? context.l10n.noCancelledBills
-                : context.l10n.noBillsYet,
-          ),
-        )
-      else
-        SliverPadding(
-          padding: sidePadding,
-          sliver: SliverList.builder(
-            itemCount: _entries.length,
-            itemBuilder: (_, index) => _buildBillRow(index),
+                ? l10n.noCancelledBills
+                : l10n.noBillsYet,
           ),
         ),
+      ];
+    }
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        sliver: SliverList.builder(
+          itemCount: _entries.length,
+          itemBuilder: (_, index) => _buildBillRow(index),
+        ),
+      ),
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,
@@ -759,7 +774,7 @@ class _BillsScreenState extends State<BillsScreen> {
               ? Center(
                   child: TextButton(
                     onPressed: _loadMore,
-                    child: Text(context.l10n.retry),
+                    child: Text(l10n.retry),
                   ),
                 )
               : null,
