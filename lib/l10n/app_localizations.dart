@@ -2606,6 +2606,12 @@ abstract class AppLocalizations {
   /// **'7 days'**
   String get homeSevenDays;
 
+  /// No description provided for @homeWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get homeWeek;
+
   /// No description provided for @homeMonth.
   ///
   /// In en, this message translates to:

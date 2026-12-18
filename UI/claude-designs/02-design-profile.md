@@ -146,6 +146,17 @@ panel (18 dp radius) holding "Money received", the payment-mode bar and "Not
 yet paid". No notches or perforations: it is a dashboard card, not a ticket. Contains a range switch
 (Today / Week / Month) as an ink-on-yellow segmented control *inside* the card.
 
+**Compact hero (18 Dec 2026).** The hero is the same content in less height,
+about 296 dp instead of about 372 dp with the Not yet paid row:
+- The big amount and the bar chart share one row. The amount, bills and delta
+  are on the left. The bars are on the right, 40 % wide (at most 150 dp) and
+  52 dp tall, aligned to the bottom of the text. At 200 % text the bars drop
+  to a full-width 36 dp row under the text.
+- Card padding is 14/14/6. The white inset has 12/12/4 padding, a 12 dp gap
+  above it and an 8 dp side overhang.
+- Nothing is removed: range tabs, amount, bills, delta, chart, Money received
+  with its stacked bar and legend, and Not yet paid all stay.
+
 ### 7.3 Money summary (Parties)
 A tinted summary card at the top of Parties: *You will collect* (coral) on the
 Customers tab, *You will pay* (blue) on Suppliers, with an arrow badge, big
@@ -499,6 +510,12 @@ Premium, Staff & roles, and S4 → Get Premium open it too.
     each thing appears once.
   - Still fits without scrolling at 100 % text (the tallest context is about
     the same height as before).
+- **Black AI row, compact (18 Dec 2026):** it mirrors the price row above it.
+  The Storely AI wordmark sits on the left, followed by a 2 dp yellow divider
+  at 50 %. On the right, *Bill by voice*, *Items from photo* and *Ask your
+  shop* are stacked as plain lines (yellow icon, white 12.5 sp, 4 dp gap),
+  with no pills. Padding is 10/14. Height drops from about 124 dp to about
+  80 dp. At 200 % text the wordmark wraps above the lines.
 
 ### New Bill (billing mode)
 Party chip (Walk-in by default), search with mic + barcode, frequent items

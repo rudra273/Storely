@@ -553,6 +553,7 @@
   "booked": "Booked",
   "collected": "Collected",
   "homeSevenDays": "7 days",
+  "homeWeek": "Week",
   "homeMonth": "Month",
   "homeGrossProfit": "Gross profit",
   "paymentUpi": "UPI",

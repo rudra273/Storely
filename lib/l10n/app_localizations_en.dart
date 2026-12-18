@@ -1360,6 +1360,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSevenDays => '7 days';
 
   @override
+  String get homeWeek => 'Week';
+
+  @override
   String get homeMonth => 'Month';
 
   @override

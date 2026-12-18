@@ -212,7 +212,7 @@ void main() {
       ).removeCurrentSnackBar();
       await tester.pump();
 
-      await tester.tap(find.text('7 days'));
+      await tester.tap(find.text('Week'));
       await waitForWidget(tester, find.text('150%'));
       expect(find.text('vs previous 7 days'), findsOneWidget);
       final storage = await tester.runAsync(SharedPreferences.getInstance);

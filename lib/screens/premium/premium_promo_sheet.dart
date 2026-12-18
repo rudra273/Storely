@@ -503,66 +503,78 @@ class _BenefitRow extends StatelessWidget {
   }
 }
 
-/// The ink band: Storely AI only, centred. The wordmark, then three chips.
-/// No quota line.
+/// The ink band: Storely AI only. Like the price row above it: the
+/// wordmark, a yellow divider, then the three features as plain lines. At
+/// large text the wordmark goes above the lines, with no divider.
 class _AiBand extends StatelessWidget {
   const _AiBand();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Container(
-      key: const ValueKey('promo-ai-band'),
-      color: AppColors.ink900,
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 13),
-      child: Column(
-        children: [
-          const StorelyAiWordmark(size: 20, onDark: true),
-          const SizedBox(height: 9),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 6,
-            runSpacing: 6,
+    final large = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final lines = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, (icon, text)) in [
+          (Icons.mic_none_rounded, l10n.promoAiVoice),
+          (Icons.photo_camera_outlined, l10n.promoAiPhoto),
+          (Icons.lightbulb_outline_rounded, l10n.promoAiAsk),
+        ].indexed) ...[
+          if (i > 0) const SizedBox(height: 4),
+          Row(
             children: [
-              for (final (icon, text) in [
-                (Icons.mic_none_rounded, l10n.promoAiVoice),
-                (Icons.photo_camera_outlined, l10n.promoAiPhoto),
-                (Icons.lightbulb_outline_rounded, l10n.promoAiAsk),
-              ])
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(99),
-                    border: Border.all(
-                      color: AppColors.yellow500.withValues(alpha: 0.45),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(icon, size: 14, color: AppColors.yellow500),
-                      const SizedBox(width: 5),
-                      Flexible(
-                        child: Text(
-                          text,
-                          style: AppText.caption1.copyWith(
-                            fontSize: 12,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
+              Icon(icon, size: 15, color: AppColors.yellow500),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  text,
+                  style: AppText.caption1.copyWith(
+                    fontSize: 12.5,
+                    height: 1.2,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
+              ),
             ],
           ),
         ],
-      ),
+      ],
+    );
+    const mark = StorelyAiWordmark(size: 20, onDark: true);
+    return Container(
+      key: const ValueKey('promo-ai-band'),
+      color: AppColors.ink900,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: large
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [mark, const SizedBox(height: 8), lines],
+            )
+          : IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding: const EdgeInsetsDirectional.only(end: 12),
+                    alignment: AlignmentDirectional.centerStart,
+                    decoration: BoxDecoration(
+                      border: BorderDirectional(
+                        end: BorderSide(
+                          color: AppColors.yellow500.withValues(alpha: 0.5),
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                    child: mark,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Center(child: lines)),
+                ],
+              ),
+            ),
     );
   }
 }

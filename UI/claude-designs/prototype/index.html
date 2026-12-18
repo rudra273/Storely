@@ -136,7 +136,7 @@ svg.i.fill{fill:currentColor;stroke:none}
 .rm .steps .st.now .k{animation:none;border-top-color:var(--y500)}
 .gbtn{height:56px;border-radius:99px;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:calc(16px*var(--ts));width:100%}
 .gbtn:active{background:var(--tonal)}
-.hint{display:flex;gap:12px;align-items:flex-start;background:var(--y50);border:1px solid var(--y300);border-radius:14px;padding:12px 14px;text-align:left;font-size:calc(14px*var(--ts));line-height:1.45}
+.lhint{display:flex;gap:12px;align-items:flex-start;background:var(--y50);border:1px solid var(--y300);border-radius:14px;padding:12px 14px;text-align:left;font-size:calc(14px*var(--ts));line-height:1.45}
 .gacct{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;padding:8px 4px;text-align:left;border-bottom:1px solid var(--line)}
 .gacct .av{border-radius:50%}
 .promo{position:absolute;left:0;right:0;bottom:0;max-height:92%;z-index:45;border-radius:32px 32px 0 0;background:radial-gradient(120% 70% at 50% 34%,#FFF6D6 0%,#FFE27A 55%,#FFC21A 100%);transform:translateY(105%);transition:transform .38s var(--ease);display:flex;flex-direction:column}
@@ -169,12 +169,14 @@ svg.i.fill{fill:currentColor;stroke:none}
 .aimark{flex:none;display:block}
 .promo .ben .bi.ai{background:none;width:24px;height:24px}
 .promo .pai-q{font-size:calc(12px*var(--ts));color:#4B3A99;margin-top:8px;font-weight:600}
-.promo .pband.ai{display:block;padding:12px 12px 13px}
-.promo .pband.ai .pai-h{display:flex;align-items:center}
+.promo .pband.ai{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;padding:10px 14px}
+.promo .pband.ai .pai-h{display:flex;align-items:center;flex:none;padding-right:12px;border-right:2px solid rgba(255,194,26,.5);align-self:stretch}
 .promo .pband.ai .aiword{color:#fff}
 .promo .pband.ai .aiword b{color:var(--ink)}
-.promo .pband.ai .pai-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.promo .pband.ai .pai-l span{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.1);border:1px solid rgba(255,194,26,.45);border-radius:99px;padding:5px 9px;font-size:calc(12px*var(--ts));font-weight:700;color:#fff}
+.promo .pband.ai .pai-l{display:flex;flex-direction:column;align-items:flex-start;gap:4px;flex:1 1 auto;min-width:0}
+.promo .pband.ai .pai-l span{background:none;border:0;padding:0;border-radius:0;display:inline-flex;align-items:center;gap:7px;font-size:calc(12.5px*var(--ts));font-weight:700;color:#fff;line-height:1.25}
+.bigtext .promo .pband.ai{flex-wrap:wrap}
+.bigtext .promo .pband.ai .pai-h{border-right:0;padding-right:0}
 .promo .pband.ai .pai-l span .i{color:var(--y500)}
 .promo .pband{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;gap:8px 6px;padding:10px 10px 11px}
 .promo .pband div{flex:1 1 140px;display:flex;gap:10px;align-items:center;justify-content:center;font-size:calc(13.5px*var(--ts));font-weight:600;line-height:1.2;text-align:left}
@@ -258,14 +260,19 @@ svg.i.fill{fill:currentColor;stroke:none}
 .fab:active{transform:scale(.96)}
 
 /* hero: yellow summary card with a white inset panel */
-.hero{background:var(--y500);border-radius:24px;padding:16px 16px 6px;position:relative;margin-top:4px}
-.hin{background:#fff;border-radius:18px;padding:14px 14px 6px;margin:14px -10px 4px}
+.hero{background:var(--y500);border-radius:24px;padding:14px 14px 6px;position:relative;margin-top:4px}
+.hin{background:#fff;border-radius:18px;padding:12px 12px 4px;margin:12px -8px 2px}
 .stubline{height:0;border-top:1.5px dashed var(--line);margin:14px 0}
 .hseg{display:inline-flex;background:rgba(22,23,27,.08);border-radius:10px;padding:3px}
 .hseg button{height:30px;padding:0 10px;border-radius:8px;font-size:calc(12.5px*var(--ts));font-weight:600;color:rgba(22,23,27,.7);position:relative}
 .hseg button::before{content:"";position:absolute;inset:-9px 0}
 .hseg button.on{background:var(--ink);color:var(--y500)}
 .delta{display:inline-flex;align-items:center;gap:3px;font-weight:700;background:rgba(22,23,27,.08);border-radius:6px;padding:2px 7px;font-size:calc(12.5px*var(--ts))}
+.hrow{display:flex;align-items:flex-end;gap:14px;margin-top:6px}
+.hleft{flex:1;min-width:0}
+.hrow .bars{flex:none;width:40%;max-width:150px;margin:0 0 4px;height:52px;gap:3px}
+.bigtext .hrow{flex-wrap:wrap}
+.bigtext .hrow .bars{width:100%;max-width:none;height:36px}
 .bars{display:flex;align-items:flex-end;gap:4px;height:44px;margin-top:14px}
 .bars i{flex:1;background:rgba(22,23,27,.16);border-radius:3px 3px 1px 1px;min-height:3px;transform-origin:bottom;animation:grow .5s var(--ease) both}
 .bars i.now{background:var(--ink)}
@@ -767,12 +774,16 @@ SCREENS.home={
        <span class="t-lb">Sales · ${d.label}</span>
        <div class="hseg" role="tablist">${['today','week','month'].map(k=>`<button role="tab" aria-selected="${S.range===k}" class="${S.range===k?'on':''}" data-act="range" data-arg="${k}">${{today:'Today',week:'Week',month:'Month'}[k]}</button>`).join('')}</div>
      </div>
-     <div class="t-d num" id="heroAmt" style="margin-top:8px">${inr(d.total)}</div>
-     <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">
-       <span class="t-bm b num">${d.count} bills</span>
-       <span class="delta num">${d.delta>=0?'▲':'▼'} ${Math.abs(d.delta)}%</span><span class="t-cap" style="opacity:.75">${d.cmp}</span>
+     <div class="hrow">
+      <div class="hleft">
+       <div class="t-d num" id="heroAmt">${inr(d.total)}</div>
+       <div style="display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap">
+        <span class="t-bm b num">${d.count} bills</span>
+        <span class="delta num">${d.delta>=0?'▲':'▼'} ${Math.abs(d.delta)}%</span><span class="t-cap" style="opacity:.75">${d.cmp}</span>
+       </div>
+      </div>
+      <div class="bars" aria-hidden="true">${d.bars.map((v,i)=>`<i class="${i===d.now?'now':''}" style="height:${Math.max(6,v/max*100)}%;animation-delay:${i*25}ms"></i>`).join('')}</div>
      </div>
-     <div class="bars" aria-hidden="true">${d.bars.map((v,i)=>`<i class="${i===d.now?'now':''}" style="height:${Math.max(6,v/max*100)}%;animation-delay:${i*25}ms"></i>`).join('')}</div>
      <div class="hin">
        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="t-lb sec">Money received</span><span class="t-tm bb num green">${inr(d.recv)}</span></div>
        <div class="stack" aria-hidden="true"><i style="width:${pct('Cash')}%;background:var(--ink)"></i><i style="width:${pct('UPI')}%;background:var(--y500)"></i><i style="width:${pct('Card')}%;background:var(--ink3)"></i></div>
@@ -956,7 +967,7 @@ SCREENS.login={
    <div style="text-align:center"><svg width="72" height="72" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="7" fill="#FFC21A"/><path d="M15.5 8.5c-.6-1-1.8-1.5-3.3-1.5-2 0-3.2 1-3.2 2.4 0 3.3 6.8 1.8 6.8 5.1 0 1.5-1.4 2.5-3.5 2.5-1.6 0-3-.6-3.6-1.8" fill="none" stroke="#16171B" stroke-width="2" stroke-linecap="round"/></svg>
     <div class="t-h" style="margin-top:14px">Storely</div><div class="t-bm sec" style="margin-top:6px">Bills, stock and dues for your shop</div></div>
    <div style="margin-top:36px;display:flex;flex-direction:column;gap:14px">
-    ${AUTH.saved.map(e=>`<div class="hint">${ic('shield','s20 i')}<span>Data for <b class="num">${mask(e)}</b> is saved on this phone. Sign in with that account to open it.</span></div>`).join('')}
+    ${AUTH.saved.map(e=>`<div class="lhint">${ic('shield','s20 i')}<span>Data for <b class="num">${mask(e)}</b> is saved on this phone. Sign in with that account to open it.</span></div>`).join('')}
     <button class="gbtn" data-act="gSignIn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
    </div>
    <p class="t-cap mut" style="text-align:center;margin-top:18px">After the first sign-in, billing works without internet.</p>

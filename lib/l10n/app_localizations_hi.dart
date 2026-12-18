@@ -1356,6 +1356,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeSevenDays => '7 दिन';
 
   @override
+  String get homeWeek => 'हफ़्ता';
+
+  @override
   String get homeMonth => 'महीना';
 
   @override
