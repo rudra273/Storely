@@ -1092,7 +1092,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                           child: const Padding(
                             padding: EdgeInsets.all(12),
                             child: Text(
-                              'Local-only mode: sign in to cloud sync to record payment terms, return items, or reverse posted purchases.',
+                              'Local-only mode: log in to cloud sync to record payment terms, return items, or reverse posted purchases.',
                             ),
                           ),
                         ),

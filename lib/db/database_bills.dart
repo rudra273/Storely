@@ -63,6 +63,7 @@ mixin DatabaseBills {
     required List<BillItem> items,
     CheckoutCart? expectedCart,
   }) async {
+    await DatabaseHelper.instance.authorizeCheckout?.call(expectedShopId);
     if (attemptId.isEmpty || bill.uuid.isEmpty) {
       throw ArgumentError('Missing checkout identity');
     }
@@ -296,6 +297,9 @@ mixin DatabaseBills {
 
   Future<int> insertBill(Bill bill, List<BillItem> items) async {
     final db = await database;
+    await DatabaseHelper.instance.authorizeCheckout?.call(
+      await _activeShopId(db),
+    );
     return db.transaction((txn) => _insertBillTxn(txn, bill, items));
   }
 

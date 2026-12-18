@@ -358,7 +358,7 @@ mixin DatabaseSync {
     });
   }
 
-  /// Permanent id of this install, used to register its bill-number letter.
+  /// Origin of this account database, including any pending billing commands.
   Future<String> localDeviceId() async {
     final existing = await getCloudSyncState(_deviceIdKey);
     if (existing != null && existing.isNotEmpty) return existing;
@@ -1537,5 +1537,15 @@ Future<String> _deviceCodeFor(DatabaseExecutor executor, String shopId) async {
     whereArgs: [_deviceCodeKey(shopId)],
     limit: 1,
   );
+  if (rows.isEmpty) {
+    final pending = await executor.rawQuery(
+      "SELECT 1 FROM cloud_sync_state WHERE key = 'restored_numbering_id' "
+      "UNION ALL SELECT 1 FROM shops WHERE uuid = ? AND created_at = ? LIMIT 1",
+      [shopId, DatabaseHelper._placeholderTimestamp],
+    );
+    if (pending.isNotEmpty) {
+      throw StateError('Sync this business online to set up bill numbers.');
+    }
+  }
   return rows.isEmpty ? '' : rows.single['value']?.toString() ?? '';
 }

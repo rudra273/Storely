@@ -466,8 +466,8 @@
   "storeLockDisable": "Confirm your device lock to turn off Storely App Lock",
   "storeLockVerifyFailed": "Unable to verify the device lock. Try again.",
   "storeAccount": "Account",
-  "storeSignIn": "Sign In",
-  "storeSignInHint": "Sign in to back up and sync your data",
+  "storeSignIn": "Log In",
+  "storeSignInHint": "Log in to back up and sync your data",
   "storeCloudSync": "Cloud Backup & Sync",
   "storeSyncing": "Syncing…",
   "storeSyncLast": "Last synced {time}",
@@ -505,7 +505,6 @@
       }
     }
   },
-  "storeSyncOtherPhone": "Syncing on another phone",
   "storeMembers": "Team Members",
   "storeReportProblem": "Report a problem",
   "storeReportProblemHint": "Send app details and recent errors to support",
@@ -618,7 +617,7 @@
   "homeAddBusinessHint": "Run another shop from the same phone",
   "homeMenuTitle": "Home",
   "homeShopSettingsHint": "Name, address, GST",
-  "homeSyncOff": "Sign in to back up",
+  "homeSyncOff": "Log in to back up",
   "homeSyncing": "Syncing…",
   "homeSyncProblem": "Sync problem. Tap to see",
   "homeSyncWaiting": "{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}",
@@ -979,12 +978,12 @@
   "homeFirstBillDetail": "Pick your items, take the payment, then share or print the bill.",
   "onboardLanguageTitle": "Choose your language",
   "onboardLanguageHint": "अपनी भाषा चुनें. You can change it later in Store settings.",
-  "loginSubtitle": "Sign in to start billing. Bills stay on your phone and work offline.",
+  "loginSubtitle": "Log in to start billing. Bills stay on your phone and work offline.",
   "loginWithGoogle": "Continue with Google",
   "loginJoinBusiness": "Join a business",
-  "loginNotAvailable": "Sign-in is not set up in this build of the app.",
-  "loginGoogleUnavailable": "Google sign-in did not work on this phone. Check Google Play services and try again.",
-  "loginFailed": "Could not sign in. Check your internet and try again.",
+  "loginNotAvailable": "Login is not set up in this build of the app.",
+  "loginGoogleUnavailable": "Google login did not work on this phone. Check Google Play services and try again.",
+  "loginFailed": "Could not log in. Check your internet and try again.",
   "joinBusinessTitle": "Join a business as staff",
   "joinBusinessStep1": "Ask the owner to invite your Gmail address from Store → Team Members.",
   "joinBusinessStep2": "Then continue with that Google account here. You join their business automatically.",
@@ -1073,7 +1072,7 @@
   "bizMineHint": "Tap to switch or see all your businesses",
   "premiumBenefitBusinesses": "Multiple businesses, up to {limit}",
   "premiumBenefitSync": "Unlimited cloud sync, no 100 item or 500 bill limit",
-  "premiumBenefitStaff": "Add staff who sign in on their own phones",
+  "premiumBenefitStaff": "Add staff who log in on their own phones",
   "premiumBenefitPhones": "Use your business on more phones",
   "premiumBenefitWeb": "Add and edit from the web app",
   "premiumBenefitMore": "And more Premium features as they arrive",
@@ -1086,9 +1085,9 @@
     }
   },
   "premiumReqTitle": "Request Premium",
-  "premiumReqAbout": "Premium is for your account: it covers all your businesses. The free plan syncs up to 100 items and 500 bills per business on one phone. Premium removes the limits, adds more phones, staff and web editing, and lets you own up to 5 businesses.",
+  "premiumReqAbout": "Free includes one signed-in phone and 100 items and 500 bills in the cloud per business. Premium removes cloud limits and adds more phones, staff, web editing and up to 5 businesses.",
   "premiumReqOffline": "Requests need an internet connection and a configured Storely service. You can keep using the app offline.",
-  "premiumReqSignIn": "Sign in to request Premium.",
+  "premiumReqSignIn": "Log in to request Premium.",
   "premiumReqBusinessName": "Business name",
   "premiumReqBusinessNameError": "Enter the business name",
   "premiumReqContactName": "Contact name",
@@ -1113,7 +1112,7 @@
   "premiumReqSendError": "Could not send the request. Check your internet and try again.",
   "premiumReqLoadError": "Could not load your request. Check your internet and try again.",
   "googleLinkTitle": "Confirm it is your email",
-  "googleLinkBody": "A Storely account already uses {email}. To add Google sign-in to it, enter the 6-digit code we emailed to that address.",
+  "googleLinkBody": "A Storely account already uses {email}. To add Google login to it, enter the 6-digit code we emailed to that address.",
   "@googleLinkBody": {
     "placeholders": {
       "email": {
@@ -1259,7 +1258,7 @@
   "moreSeePremium": "See Premium",
   "moreItemsBackedUp": "Items backed up",
   "moreBillsBackedUp": "Bills backed up",
-  "moreOfflineNote": "Billing works offline, always. Past the limit, new entries stay on this phone.",
+  "moreOfflineNote": "Owners can bill offline. Records above the cloud limit stay on this phone.",
   "moreFooter": "Made for Indian shops",
   "moreGstinMissing": "GSTIN not added · Add it to print tax invoices",
   "moreEditShop": "Edit shop",
@@ -1469,9 +1468,7 @@
     }
   },
   "accOffline": "Offline · billing still works",
-  "accSwitch": "Switch account",
-  "accSwitchSub": "Use Storely with another Google account",
-  "accSignOut": "Sign out",
+  "accSignOut": "Log out",
   "accSignOutSub": "Your data stays on this phone",
   "accRemove": "Remove this account's data from this phone",
   "accRemoveSub": "Use before giving this phone to someone else. Your cloud copy stays.",
@@ -1495,18 +1492,8 @@
     }
   },
   "accOfflineLine": "You're offline, so nothing was synced just now.",
-  "accS1Title": "Switch account?",
-  "accS1Safe": "They stay safe on this phone and sync when you sign in as {email} again.",
-  "@accS1Safe": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
-  "accSwitchBtn": "Switch",
-  "accS2Title": "Sign out?",
-  "accS2Safe": "They stay on this phone and sync next time you sign in with this account.",
+  "accS2Title": "Log out?",
+  "accS2Safe": "They stay on this phone and sync next time you log in with this account.",
   "accS3Title": "Sync first",
   "accS3Pending": "{count, plural, =1{1 change hasn't reached the cloud.} other{{count} changes haven't reached the cloud.}}",
   "@accS3Pending": {
@@ -1532,11 +1519,11 @@
   },
   "accBackupFile": "Back up to a file",
   "accGetPremium": "Get Premium",
-  "accBackupSavedTitle": "Backup saved",
-  "accBackupSavedBody": "Your backup file is saved. You can restore it after signing in.",
+  "accBackupSavedTitle": "Check your backup",
+  "accBackupSavedBody": "Check that the file was saved before removing data. Only this account can restore it.",
   "accRemoveAnyway": "Remove anyway",
   "accS5Title": "Remove this account's data?",
-  "accS5Body": "All shops for {email} will be removed from this phone. Your cloud copy stays, and signing in again downloads it.",
+  "accS5Body": "All shops for {email} will be removed from this phone. Your cloud copy stays, and logging in again downloads it.",
   "@accS5Body": {
     "placeholders": {
       "email": {
@@ -1546,37 +1533,8 @@
   },
   "accRemoveBtn": "Remove",
   "accRemovedToast": "Removed from this phone. Cloud copy kept.",
-  "accSwitching": "Switching account",
-  "accSigningOut": "Signing out",
-  "accKeepOpen": "Keep Storely open. This takes a few seconds.",
-  "accStepSync": "Syncing {shop}",
-  "@accStepSync": {
-    "placeholders": {
-      "shop": {
-        "type": "String"
-      }
-    }
-  },
-  "accStepLeft": "{count} left",
-  "@accStepLeft": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "accStepOffline": "Offline, skipping sync",
-  "accStepSignOut": "Signing out of {email}",
-  "@accStepSignOut": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
-  "accStepGoogle": "Opening Google sign-in",
-  "accStepLock": "Locking this account's data",
-  "accSignedInAs": "Signed in as {email}",
+  "accSigningOut": "Logging out",
+  "accSignedInAs": "Logged in as {email}",
   "@accSignedInAs": {
     "placeholders": {
       "email": {
@@ -1598,7 +1556,7 @@
   "accR1Safe": "Its data is safe on this phone. Nothing has been deleted.",
   "accR1Paused": "Sync for this shop is paused until you choose below.",
   "accR1New": "Start a new shop",
-  "accR1Owner": "Sign in as the owner",
+  "accR1Owner": "Log out so the owner can log in",
   "accR1Foot": "Start a new shop gives {email} its own empty shop. \"{shop}\" stays on this phone, hidden, and opens again when its owner signs in.",
   "@accR1Foot": {
     "placeholders": {
@@ -1619,7 +1577,7 @@
     }
   },
   "accLoginTagline": "Bills, stock and dues for your shop",
-  "accL1": "Data for {email} is saved on this phone. Sign in with that account to open it.",
+  "accL1": "Data for {email} is saved on this phone. Log in with that account to open it.",
   "@accL1": {
     "placeholders": {
       "email": {
@@ -1627,7 +1585,41 @@
       }
     }
   },
-  "accLoginOffline": "After the first sign-in, billing works without internet.",
+  "sessionReplaceTitle": "Continue on this phone?",
+  "sessionReplaceAction": "Continue here",
+  "sessionReplaceBody": "Free accounts can sign in on one phone at a time. Continuing signs out your previous session. Records saved only on that phone will stay there.",
+  "sessionEnded": "Your session ended. Sign in again to open your local records.",
+  "shopAccessDenied": "You no longer have access to this business, or its Premium plan has ended.",
+  "returnToOwnedShop": "Open my business",
+  "sessionVerifyTitle": "Business access",
+  "sessionVerifyBody": "Connect to check your access to this business. Staff and admins need an internet connection.",
+  "loginLegalStart": "By continuing, you agree to our ",
+  "loginLegalMiddle": " and acknowledge our ",
+  "loginLegalEnd": ".",
+  "termsTitle": "Terms of Service",
+  "privacyTitle": "Privacy Policy",
+  "termsIntro": "By continuing with Google, you agree to these terms for using Storely to manage your business.",
+  "termsAccessTitle": "Your account",
+  "termsAccess": "Use your own Google account and only access businesses you are authorized to manage. Keep your phone secure and log out before handing it to someone else.",
+  "termsPlanTitle": "Free and Premium",
+  "termsPlan": "Free allows one active mobile login per account. Each Free shop can sync 100 items and 500 bills, including deleted records. Web access is read-only. Premium adds multiple mobile logins, staff access, web editing and higher cloud limits. When Premium ends, Free limits apply again.",
+  "termsOfflineTitle": "Offline use and backups",
+  "termsOffline": "Owners can bill offline after setup. Staff and admins need internet access. Changing phones does not transfer unsynced records. Back up your own records before clearing data, uninstalling or changing phones. Keep backups private.",
+  "termsRecordsTitle": "Business records",
+  "termsRecords": "Only enter information you have permission to use and share. Check invoices, stock, tax settings and reports before relying on them or sharing them with customers.",
+  "termsPrivacyTitle": "Your privacy",
+  "termsPrivacy": "The Privacy Policy explains how Storely uses your data. Sharing account switching analytics is optional. You can use Storely without agreeing to analytics.",
+  "termsHelpTitle": "Contact Storely",
+  "termsHelp": "For questions about these terms or your account, email rosmoxx@gmail.com.",
+  "analyticsTitle": "Share account switching data?",
+  "analyticsBody": "If you agree, Storely sends a random installation ID and app version to our server each time you log in. We use this to count logins and see which consenting accounts share this installation.\n\nLinks expire after 180 days without a report. You can decline and still use Storely. To change your choice, open Privacy policy under More.",
+  "analyticsAllow": "I agree",
+  "analyticsDecline": "No thanks",
+  "analyticsSetting": "Account switching analytics",
+  "analyticsSettingHint": "Share data at future logins for this account on this installation.",
+  "analyticsError": "Could not update your data sharing choice. Try again.",
+  "privacyCopy": "Copy privacy policy",
+  "privacyCopied": "Privacy policy copied",
   "accS6Made": "made on this phone",
   "accS6Foot": "Start fresh keeps \"{shop}\" on this phone, hidden, so nothing is deleted.",
   "@accS6Foot": {
@@ -1643,11 +1635,7 @@
   "cloudUploading": "Uploading your existing data…",
   "cloudStartingFresh": "Starting fresh — only new data will sync.",
   "cloudChecking": "Checking your existing data…",
-  "cloudMoveTitle": "Move shop to this phone?",
-  "cloudMoveBody": "The free plan syncs on one phone. The other phone stops syncing; everything it already backed up stays in the cloud and comes to this phone.",
-  "cloudMoveHere": "Move here",
-  "cloudMovedHere": "This phone now syncs the shop",
-  "cloudSignedOutStage": "You are signed out. Sign in with Google to sync this shop.",
+  "cloudSignedOutStage": "You are logged out. Log in with Google to sync this shop.",
   "cloudSettingUp": "Setting up free cloud sync for this shop. It finishes on the next sync with an internet connection.",
   "cloudUploadExisting": "Upload My Existing Data",
   "cloudStartFreshNew": "Start Fresh (new data only)",
@@ -1655,7 +1643,7 @@
   "cloudFull": "Full",
   "cloudItemsInCloud": "Items in cloud",
   "cloudBillsInCloud": "Bills in cloud",
-  "cloudOnePhone": "One phone. Deleted items and bills count too.",
+  "cloudOnePhone": "One signed-in phone at a time. Deleted items and bills count too.",
   "cloudNotBackedUp": "Not backed up: {what}, kept on this phone only. Billing keeps working; upgrade to back them up.",
   "@cloudNotBackedUp": {
     "placeholders": {
@@ -1692,10 +1680,6 @@
     }
   },
   "cloudUpgrade": "Upgrade to Premium",
-  "cloudOtherPhoneTitle": "Syncing on another phone",
-  "cloudOtherPhoneStaff": "The free plan syncs on one phone. Ask the shop owner to upgrade to Premium to use more phones.",
-  "cloudOtherPhoneOwner": "The free plan syncs on one phone. Billing here keeps working offline but is not backed up. Move the shop here, or upgrade to use both phones.",
-  "cloudMoveShopBtn": "Move Shop to This Phone",
   "cloudFirstSyncPrompt": "This device already has data. Upload it to the cloud now, or start fresh and sync only data you add from now on.",
-  "cloudSignedIn": "Signed in"
+  "cloudSignedIn": "Logged in"
 }

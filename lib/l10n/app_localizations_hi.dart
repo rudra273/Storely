@@ -1152,11 +1152,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeAccount => 'खाता';
 
   @override
-  String get storeSignIn => 'साइन इन करें';
+  String get storeSignIn => 'लॉग इन करें';
 
   @override
-  String get storeSignInHint =>
-      'डेटा का बैकअप और सिंक करने के लिए साइन इन करें';
+  String get storeSignInHint => 'डेटा का बैकअप और सिंक करने के लिए लॉग इन करें';
 
   @override
   String get storeCloudSync => 'क्लाउड बैकअप और सिंक';
@@ -1192,9 +1191,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String storeSyncHeldBack(int count) {
     return '$count सिर्फ़ इस फ़ोन पर';
   }
-
-  @override
-  String get storeSyncOtherPhone => 'दूसरे फ़ोन पर सिंक हो रहा है';
 
   @override
   String get storeMembers => 'टीम के सदस्य';
@@ -1502,7 +1498,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeShopSettingsHint => 'नाम, पता, GST';
 
   @override
-  String get homeSyncOff => 'बैकअप के लिए साइन इन करें';
+  String get homeSyncOff => 'बैकअप के लिए लॉग इन करें';
 
   @override
   String get homeSyncing => 'सिंक हो रहा है…';
@@ -2191,7 +2187,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get loginSubtitle =>
-      'बिलिंग शुरू करने के लिए साइन इन करें। बिल आपके फ़ोन में रहते हैं और बिना इंटरनेट भी चलते हैं।';
+      'बिलिंग शुरू करने के लिए लॉग इन करें। बिल आपके फ़ोन में रहते हैं और बिना इंटरनेट भी चलते हैं।';
 
   @override
   String get loginWithGoogle => 'Google से जारी रखें';
@@ -2200,15 +2196,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get loginJoinBusiness => 'किसी व्यवसाय से जुड़ें';
 
   @override
-  String get loginNotAvailable => 'ऐप के इस संस्करण में साइन-इन सेट नहीं है।';
+  String get loginNotAvailable => 'ऐप के इस संस्करण में लॉगिन सेट नहीं है।';
 
   @override
   String get loginGoogleUnavailable =>
-      'इस फ़ोन पर Google साइन-इन नहीं हुआ। Google Play services जाँचें और फिर कोशिश करें।';
+      'इस फ़ोन पर Google लॉगिन नहीं हुआ। Google Play services जाँचें और फिर कोशिश करें।';
 
   @override
   String get loginFailed =>
-      'साइन इन नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।';
+      'लॉग इन नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।';
 
   @override
   String get joinBusinessTitle => 'स्टाफ़ के रूप में व्यवसाय से जुड़ें';
@@ -2384,7 +2380,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get premiumBenefitStaff =>
-      'स्टाफ़ जोड़ें, जो अपने फ़ोन पर साइन इन करें';
+      'स्टाफ़ जोड़ें, जो अपने फ़ोन पर लॉग इन करें';
 
   @override
   String get premiumBenefitPhones => 'अपना व्यवसाय और फ़ोन पर चलाएँ';
@@ -2403,14 +2399,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get premiumReqAbout =>
-      'प्रीमियम आपके खाते के लिए है: इसमें आपके सभी व्यवसाय शामिल हैं। फ़्री प्लान एक फ़ोन पर हर व्यवसाय के 100 आइटम और 500 बिल तक सिंक करता है। प्रीमियम ये सीमाएँ हटाता है, और फ़ोन, स्टाफ़ और वेब पर बदलाव जोड़ता है, और आप 5 व्यवसाय तक रख सकते हैं।';
+      'फ़्री में एक समय में एक फ़ोन पर लॉग इन और हर व्यवसाय के 100 आइटम और 500 बिल क्लाउड में रख सकते हैं। प्रीमियम में क्लाउड की सीमा हटती है और ज़्यादा फ़ोन, स्टाफ़, वेब एडिटिंग और 5 व्यवसाय मिलते हैं।';
 
   @override
   String get premiumReqOffline =>
       'अनुरोध के लिए इंटरनेट और Storely सेवा चाहिए। आप ऐप को ऑफ़लाइन चलाते रह सकते हैं।';
 
   @override
-  String get premiumReqSignIn => 'प्रीमियम का अनुरोध करने के लिए साइन इन करें।';
+  String get premiumReqSignIn => 'प्रीमियम का अनुरोध करने के लिए लॉग इन करें।';
 
   @override
   String get premiumReqBusinessName => 'व्यवसाय का नाम';
@@ -2493,7 +2489,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String googleLinkBody(String email) {
-    return '$email पर पहले से एक Storely खाता है। उसमें Google साइन-इन जोड़ने के लिए उस पते पर भेजा गया 6 अंकों का कोड डालें।';
+    return '$email पर पहले से एक Storely खाता है। उसमें Google लॉगिन जोड़ने के लिए उस पते पर भेजा गया 6 अंकों का कोड डालें।';
   }
 
   @override
@@ -2796,7 +2792,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get moreOfflineNote =>
-      'बिलिंग हमेशा बिना इंटरनेट चलती है। सीमा के बाद नई एंट्री इसी फ़ोन पर रहती हैं।';
+      'मालिक ऑफ़लाइन बिल बना सकते हैं। क्लाउड सीमा से ज़्यादा रिकॉर्ड इसी फ़ोन पर रहते हैं।';
 
   @override
   String get moreFooter => 'भारतीय दुकानों के लिए बना';
@@ -3096,13 +3092,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get accOffline => 'ऑफ़लाइन · बिलिंग चलती रहेगी';
 
   @override
-  String get accSwitch => 'खाता बदलें';
-
-  @override
-  String get accSwitchSub => 'दूसरे Google खाते से Storely चलाएँ';
-
-  @override
-  String get accSignOut => 'साइन आउट';
+  String get accSignOut => 'लॉग आउट';
 
   @override
   String get accSignOutSub => 'आपका डेटा इसी फ़ोन पर रहेगा';
@@ -3142,22 +3132,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get accOfflineLine => 'आप ऑफ़लाइन हैं, इसलिए अभी कुछ सिंक नहीं हुआ।';
 
   @override
-  String get accS1Title => 'खाता बदलें?';
-
-  @override
-  String accS1Safe(String email) {
-    return 'ये इसी फ़ोन पर सुरक्षित रहेंगे और $email से फिर साइन इन करने पर सिंक होंगे।';
-  }
-
-  @override
-  String get accSwitchBtn => 'बदलें';
-
-  @override
-  String get accS2Title => 'साइन आउट करें?';
+  String get accS2Title => 'लॉग आउट करें?';
 
   @override
   String get accS2Safe =>
-      'ये इसी फ़ोन पर रहेंगे और अगली बार इस खाते से साइन इन करने पर सिंक होंगे।';
+      'ये इसी फ़ोन पर रहेंगे और अगली बार इस खाते से लॉग इन करने पर सिंक होंगे।';
 
   @override
   String get accS3Title => 'पहले सिंक करें';
@@ -3212,11 +3191,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get accGetPremium => 'प्रीमियम लें';
 
   @override
-  String get accBackupSavedTitle => 'बैकअप सेव हो गया';
+  String get accBackupSavedTitle => 'बैकअप जाँचें';
 
   @override
   String get accBackupSavedBody =>
-      'आपकी बैकअप फ़ाइल सेव हो गई। साइन इन के बाद इसे वापस ला सकते हैं।';
+      'डेटा हटाने से पहले जाँचें कि फ़ाइल सेव हो गई है। इसे वापस लाने के लिए इसी खाते से लॉग इन करें।';
 
   @override
   String get accRemoveAnyway => 'फिर भी हटाएँ';
@@ -3226,7 +3205,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String accS5Body(String email) {
-    return '$email की सभी दुकानें इस फ़ोन से हट जाएँगी। आपकी क्लाउड कॉपी रहेगी, और फिर से साइन इन करने पर डाउनलोड हो जाएगी।';
+    return '$email की सभी दुकानें इस फ़ोन से हट जाएँगी। आपकी क्लाउड कॉपी रहेगी, और फिर से लॉग इन करने पर डाउनलोड हो जाएगी।';
   }
 
   @override
@@ -3236,41 +3215,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get accRemovedToast => 'इस फ़ोन से हटा दिया। क्लाउड कॉपी रखी गई।';
 
   @override
-  String get accSwitching => 'खाता बदल रहे हैं';
-
-  @override
-  String get accSigningOut => 'साइन आउट हो रहा है';
-
-  @override
-  String get accKeepOpen => 'Storely खुला रखें। इसमें कुछ सेकंड लगेंगे।';
-
-  @override
-  String accStepSync(String shop) {
-    return '$shop सिंक हो रहा है';
-  }
-
-  @override
-  String accStepLeft(int count) {
-    return '$count बाकी';
-  }
-
-  @override
-  String get accStepOffline => 'ऑफ़लाइन, सिंक छोड़ रहे हैं';
-
-  @override
-  String accStepSignOut(String email) {
-    return '$email से साइन आउट';
-  }
-
-  @override
-  String get accStepGoogle => 'Google साइन-इन खुल रहा है';
-
-  @override
-  String get accStepLock => 'इस खाते का डेटा बंद कर रहे हैं';
+  String get accSigningOut => 'लॉग आउट हो रहा है';
 
   @override
   String accSignedInAs(String email) {
-    return '$email से साइन इन किया';
+    return '$email से लॉग इन किया';
   }
 
   @override
@@ -3289,11 +3238,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get accR1New => 'नई दुकान शुरू करें';
 
   @override
-  String get accR1Owner => 'मालिक के खाते से साइन इन करें';
+  String get accR1Owner => 'लॉग आउट करें ताकि मालिक लॉग इन कर सके';
 
   @override
   String accR1Foot(String email, String shop) {
-    return 'नई दुकान शुरू करने से $email को अपनी खाली दुकान मिलेगी। \"$shop\" इसी फ़ोन पर छिपी रहेगी और मालिक के साइन इन करने पर फिर खुलेगी।';
+    return 'नई दुकान शुरू करने से $email को अपनी खाली दुकान मिलेगी। \"$shop\" इसी फ़ोन पर छिपी रहेगी और मालिक के लॉग इन करने पर फिर खुलेगी।';
   }
 
   @override
@@ -3306,12 +3255,127 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String accL1(String email) {
-    return '$email का डेटा इस फ़ोन पर सेव है। उसे खोलने के लिए उसी खाते से साइन इन करें।';
+    return '$email का डेटा इस फ़ोन पर सेव है। उसे खोलने के लिए उसी खाते से लॉग इन करें।';
   }
 
   @override
-  String get accLoginOffline =>
-      'पहले साइन इन के बाद बिलिंग बिना इंटरनेट चलती है।';
+  String get sessionReplaceTitle => 'इस फ़ोन पर जारी रखें?';
+
+  @override
+  String get sessionReplaceAction => 'यहाँ जारी रखें';
+
+  @override
+  String get sessionReplaceBody =>
+      'फ़्री खाते से एक बार में एक ही फ़ोन पर लॉग इन कर सकते हैं। जारी रखने पर पिछला सेशन बंद हो जाएगा। सिर्फ़ उस फ़ोन पर सेव किए गए रिकॉर्ड वहीं रहेंगे।';
+
+  @override
+  String get sessionEnded =>
+      'आपका सेशन बंद हो गया है। अपने स्थानीय रिकॉर्ड खोलने के लिए फिर से लॉग इन करें।';
+
+  @override
+  String get shopAccessDenied =>
+      'आपके पास अब इस कारोबार की अनुमति नहीं है या इसका प्रीमियम प्लान खत्म हो गया है।';
+
+  @override
+  String get returnToOwnedShop => 'अपना कारोबार खोलें';
+
+  @override
+  String get sessionVerifyTitle => 'कारोबार की अनुमति';
+
+  @override
+  String get sessionVerifyBody =>
+      'अनुमति जाँचने के लिए इंटरनेट से जुड़ें। स्टाफ़ और एडमिन के लिए इंटरनेट ज़रूरी है।';
+
+  @override
+  String get loginLegalStart => 'आगे बढ़ने पर आप हमारी ';
+
+  @override
+  String get loginLegalMiddle => ' से सहमत होते हैं और हमारी ';
+
+  @override
+  String get loginLegalEnd => ' पढ़ने की पुष्टि करते हैं।';
+
+  @override
+  String get termsTitle => 'सेवा की शर्तें';
+
+  @override
+  String get privacyTitle => 'गोपनीयता नीति';
+
+  @override
+  String get termsIntro =>
+      'Google से आगे बढ़कर आप अपना कारोबार संभालने के लिए Storely के इस्तेमाल की इन शर्तों से सहमत होते हैं।';
+
+  @override
+  String get termsAccessTitle => 'आपका खाता';
+
+  @override
+  String get termsAccess =>
+      'अपने Google खाते का इस्तेमाल करें। केवल उन्हीं दुकानों का डेटा खोलें जिनके लिए आपको अनुमति है। फ़ोन सुरक्षित रखें और किसी और को देने से पहले लॉग आउट करें।';
+
+  @override
+  String get termsPlanTitle => 'फ़्री और प्रीमियम';
+
+  @override
+  String get termsPlan =>
+      'फ़्री खाते से एक समय में एक फ़ोन पर लॉग इन कर सकते हैं। हर फ़्री दुकान के 100 आइटम और 500 बिल तक सिंक होते हैं। हटाए गए रिकॉर्ड भी गिने जाते हैं। वेब पर डेटा सिर्फ़ देख सकते हैं। प्रीमियम में कई फ़ोन, स्टाफ़, वेब पर बदलाव और ज़्यादा क्लाउड स्टोरेज की सुविधा मिलती है। प्रीमियम खत्म होने पर फ़्री सीमाएँ दोबारा लागू होती हैं।';
+
+  @override
+  String get termsOfflineTitle => 'ऑफ़लाइन इस्तेमाल और बैकअप';
+
+  @override
+  String get termsOffline =>
+      'सेटअप के बाद मालिक ऑफ़लाइन बिल बना सकते हैं। स्टाफ़ और एडमिन के लिए इंटरनेट ज़रूरी है। फ़ोन बदलने पर बिना सिंक किए रिकॉर्ड अपने आप दूसरे फ़ोन पर नहीं जाते। डेटा मिटाने, ऐप हटाने या फ़ोन बदलने से पहले बैकअप लें। बैकअप फ़ाइलें सुरक्षित रखें।';
+
+  @override
+  String get termsRecordsTitle => 'कारोबार के रिकॉर्ड';
+
+  @override
+  String get termsRecords =>
+      'वही जानकारी दर्ज करें जिसका इस्तेमाल करने और जिसे साझा करने की आपको अनुमति है। बिल, स्टॉक, टैक्स सेटिंग और रिपोर्ट का इस्तेमाल करने या ग्राहकों को भेजने से पहले उनकी जाँच करें।';
+
+  @override
+  String get termsPrivacyTitle => 'आपकी गोपनीयता';
+
+  @override
+  String get termsPrivacy =>
+      'गोपनीयता नीति में बताया गया है कि Storely आपके डेटा का इस्तेमाल कैसे करता है। खाते बदलने की जानकारी साझा करना वैकल्पिक है। इसके बिना भी आप Storely इस्तेमाल कर सकते हैं।';
+
+  @override
+  String get termsHelpTitle => 'Storely से संपर्क करें';
+
+  @override
+  String get termsHelp =>
+      'इन शर्तों या अपने खाते के बारे में सवालों के लिए rosmoxx@gmail.com पर ईमेल करें।';
+
+  @override
+  String get analyticsTitle => 'खाते बदलने की जानकारी साझा करें?';
+
+  @override
+  String get analyticsBody =>
+      'आपकी सहमति मिलने पर ही Storely लॉग इन के समय एक रैंडम इंस्टॉलेशन आईडी और ऐप का वर्ज़न अपने सर्वर पर भेजता है। इससे Storely लॉग इन की गिनती कर सकता है और इस खाते को इसी इंस्टॉलेशन पर सहमति देने वाले दूसरे खातों से जोड़ सकता है।\n\n180 दिनों तक रिपोर्ट न मिलने पर यह संबंध मिट जाता है। मना करने पर भी आप Storely इस्तेमाल कर सकते हैं। अपना फ़ैसला बदलने के लिए ‘और’ में ‘गोपनीयता नीति’ खोलें।';
+
+  @override
+  String get analyticsAllow => 'मैं सहमत हूँ';
+
+  @override
+  String get analyticsDecline => 'नहीं, धन्यवाद';
+
+  @override
+  String get analyticsSetting => 'खाते बदलने की जानकारी';
+
+  @override
+  String get analyticsSettingHint =>
+      'इस इंस्टॉलेशन पर इस खाते से अगली बार लॉग इन करने पर जानकारी साझा करें।';
+
+  @override
+  String get analyticsError =>
+      'जानकारी साझा करने का विकल्प अपडेट नहीं हो सका। फिर कोशिश करें।';
+
+  @override
+  String get privacyCopy => 'गोपनीयता नीति कॉपी करें';
+
+  @override
+  String get privacyCopied => 'गोपनीयता नीति कॉपी हो गई';
 
   @override
   String get accS6Made => 'इसी फ़ोन पर बनी';
@@ -3341,21 +3405,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cloudChecking => 'आपका मौजूदा डेटा जाँचा जा रहा है…';
 
   @override
-  String get cloudMoveTitle => 'दुकान इस फ़ोन पर लाएँ?';
-
-  @override
-  String get cloudMoveBody =>
-      'फ़्री प्लान एक ही फ़ोन पर सिंक होता है। दूसरे फ़ोन का सिंक रुक जाएगा; उसका बैकअप हुआ सब कुछ क्लाउड में रहेगा और इस फ़ोन पर आ जाएगा।';
-
-  @override
-  String get cloudMoveHere => 'यहाँ लाएँ';
-
-  @override
-  String get cloudMovedHere => 'अब यह फ़ोन दुकान सिंक करता है';
-
-  @override
   String get cloudSignedOutStage =>
-      'आप साइन आउट हैं। इस दुकान को सिंक करने के लिए Google से साइन इन करें।';
+      'आप लॉग आउट हैं। इस दुकान को सिंक करने के लिए Google से लॉग इन करें।';
 
   @override
   String get cloudSettingUp =>
@@ -3380,7 +3431,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cloudBillsInCloud => 'क्लाउड में बिल';
 
   @override
-  String get cloudOnePhone => 'एक फ़ोन। मिटाए गए आइटम और बिल भी गिने जाते हैं।';
+  String get cloudOnePhone =>
+      'एक समय में एक फ़ोन पर लॉग इन। हटाए गए आइटम और बिल भी गिने जाते हैं।';
 
   @override
   String cloudNotBackedUp(String what) {
@@ -3418,23 +3470,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cloudUpgrade => 'प्रीमियम में अपग्रेड करें';
 
   @override
-  String get cloudOtherPhoneTitle => 'दूसरे फ़ोन पर सिंक हो रहा है';
-
-  @override
-  String get cloudOtherPhoneStaff =>
-      'फ़्री प्लान एक ही फ़ोन पर सिंक होता है। ज़्यादा फ़ोन के लिए दुकान मालिक से प्रीमियम लेने को कहें।';
-
-  @override
-  String get cloudOtherPhoneOwner =>
-      'फ़्री प्लान एक ही फ़ोन पर सिंक होता है। यहाँ बिलिंग बिना इंटरनेट चलती रहेगी पर बैकअप नहीं होगा। दुकान यहाँ लाएँ, या दोनों फ़ोन के लिए अपग्रेड करें।';
-
-  @override
-  String get cloudMoveShopBtn => 'दुकान इस फ़ोन पर लाएँ';
-
-  @override
   String get cloudFirstSyncPrompt =>
       'इस फ़ोन में पहले से डेटा है। अभी क्लाउड पर अपलोड करें, या नई शुरुआत करें और अब से जोड़ा डेटा ही सिंक करें।';
 
   @override
-  String get cloudSignedIn => 'साइन इन किया';
+  String get cloudSignedIn => 'लॉग इन किया';
 }

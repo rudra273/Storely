@@ -6,6 +6,7 @@ import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/shop_profile.dart';
 import 'package:storely/screens/bills_screen.dart';
 import 'package:storely/screens/store_screen.dart';
+import 'package:storely/screens/store/backup_sheet.dart';
 import 'package:storely/services/cloud/cloud_backend.dart';
 import 'package:storely/services/cloud_service.dart';
 import 'package:storely/theme/app_theme.dart';
@@ -59,6 +60,23 @@ void main() {
   Future<void> unmount(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await settleIo(tester);
+  }
+
+  for (final role in ['owner', 'admin', 'staff']) {
+    testWidgets('Backup and restore permissions for $role', (tester) async {
+      cloud.state.value = signedIn(null).copyWith(shopRole: role);
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: BackupSheet())),
+      );
+      await tester.pumpAndSettle();
+      for (final key in ['backup-now', 'restore-backup']) {
+        final button = tester.widget<ButtonStyleButton>(
+          find.byKey(ValueKey(key)),
+        );
+        expect(button.enabled, role == 'owner');
+      }
+      await unmount(tester);
+    });
   }
 
   testWidgets('a free shop sees its cloud usage in the hero', (tester) async {
@@ -140,6 +158,27 @@ void main() {
     await waitForWidget(tester, find.byType(BillsScreen));
     await tester.binding.handlePopRoute();
     await settleIo(tester);
+    await unmount(tester);
+  });
+
+  testWidgets('a shop waiting for its bill-number letter still loads More', (
+    tester,
+  ) async {
+    // A restored shop gets its letter on the first sync; until then the
+    // preview throws, and More must still load without it.
+    await tester.runAsync(() async {
+      final sqlite = await db.database;
+      await sqlite.insert('cloud_sync_state', {
+        'key': 'restored_numbering_id',
+        'value': 'pending',
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      });
+      await expectLater(db.previewNextBillNumber(), throwsStateError);
+    });
+    cloud.state.value = signedIn(null);
+    await mount(tester);
+    expect(find.text('Sharma General Store'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await unmount(tester);
   });
 }

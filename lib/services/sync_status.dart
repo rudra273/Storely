@@ -14,13 +14,24 @@ class SyncStatus extends ChangeNotifier {
 
   int get pendingTotal => pending.values.fold(0, (s, n) => s + n);
 
+  int _generation = 0;
+
   Future<void> refresh() async {
+    final generation = ++_generation;
+    final file = DatabaseHelper.databaseFileName;
+    bool current() =>
+        generation == _generation && file == DatabaseHelper.databaseFileName;
     try {
       final db = DatabaseHelper.instance;
-      pending = await db.pendingSyncCounts();
-      conflicts = await db.getSyncConflicts();
+      final counts = await db.pendingSyncCounts();
+      if (!current()) return;
+      final issues = await db.getSyncConflicts();
+      if (!current()) return;
+      pending = counts;
+      conflicts = issues;
       notifyListeners();
     } catch (error) {
+      if (!current()) return;
       debugPrint('Sync status refresh failed: $error');
     }
   }

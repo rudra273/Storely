@@ -45,6 +45,7 @@ part 'database_checkout_drafts.dart';
 part 'database_native_sales.dart';
 part 'database_native_billing_commands.dart';
 part 'database_sync.dart';
+part 'shop_cache.dart';
 part 'database_kpi.dart';
 part 'database_expenses.dart';
 part 'database_reports.dart';
@@ -97,8 +98,7 @@ class DatabaseHelper
 
   DatabaseHelper._init();
 
-  /// Full path of the database file (for backups and the startup error
-  /// screen's "save a copy").
+  /// Full path of the database file for authenticated backup and restore.
   static Future<String> databasePath() async =>
       join(await getDatabasesPath(), databaseFileName);
 
@@ -173,6 +173,7 @@ class DatabaseHelper
 
   VoidCallback? onDatabaseChanged;
   Future<void> Function()? assertAdminMutation;
+  Future<void> Function(String shop)? authorizeCheckout;
 
   /// Read-only check used to skip (rather than throw on) admin-only work that
   /// runs implicitly on screen load — e.g. recomputing display prices. Returns

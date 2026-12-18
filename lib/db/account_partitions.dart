@@ -72,6 +72,27 @@ class AccountPartitions {
 
   static const _suffixes = ['', '-wal', '-shm', '-journal'];
 
+  /// Consult the pinned account before adopting any set-aside database.
+  static Future<String?> recordedOwner(String file) async {
+    final db = await openDatabase(
+      await pathOf(file),
+      readOnly: true,
+      singleInstance: false,
+    );
+    try {
+      final rows = await db.query(
+        'cloud_sync_state',
+        columns: ['value'],
+        where: 'key = ?',
+        whereArgs: ['preference_owner'],
+        limit: 1,
+      );
+      return rows.firstOrNull?['value'] as String?;
+    } finally {
+      await db.close();
+    }
+  }
+
   /// Renames a closed database file with its journal files.
   static Future<void> rename(String from, String to) async {
     for (final suffix in _suffixes) {
@@ -114,8 +135,8 @@ class PartitionAccount {
 }
 
 /// A database whose owner is unknown on this phone (it held a shop another
-/// account registered). Kept hidden until an account that is a member of one
-/// of [shopIds] signs in and claims it.
+/// account registered). Kept hidden until an account authorized for all of
+/// [shopIds] signs in and claims it.
 class OrphanPartition {
   final String file;
   final List<String> shopIds;

@@ -1156,10 +1156,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeAccount => 'Account';
 
   @override
-  String get storeSignIn => 'Sign In';
+  String get storeSignIn => 'Log In';
 
   @override
-  String get storeSignInHint => 'Sign in to back up and sync your data';
+  String get storeSignInHint => 'Log in to back up and sync your data';
 
   @override
   String get storeCloudSync => 'Cloud Backup & Sync';
@@ -1195,9 +1195,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String storeSyncHeldBack(int count) {
     return '$count on this phone only';
   }
-
-  @override
-  String get storeSyncOtherPhone => 'Syncing on another phone';
 
   @override
   String get storeMembers => 'Team Members';
@@ -1504,7 +1501,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeShopSettingsHint => 'Name, address, GST';
 
   @override
-  String get homeSyncOff => 'Sign in to back up';
+  String get homeSyncOff => 'Log in to back up';
 
   @override
   String get homeSyncing => 'Syncing…';
@@ -2198,7 +2195,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginSubtitle =>
-      'Sign in to start billing. Bills stay on your phone and work offline.';
+      'Log in to start billing. Bills stay on your phone and work offline.';
 
   @override
   String get loginWithGoogle => 'Continue with Google';
@@ -2208,15 +2205,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginNotAvailable =>
-      'Sign-in is not set up in this build of the app.';
+      'Login is not set up in this build of the app.';
 
   @override
   String get loginGoogleUnavailable =>
-      'Google sign-in did not work on this phone. Check Google Play services and try again.';
+      'Google login did not work on this phone. Check Google Play services and try again.';
 
   @override
   String get loginFailed =>
-      'Could not sign in. Check your internet and try again.';
+      'Could not log in. Check your internet and try again.';
 
   @override
   String get joinBusinessTitle => 'Join a business as staff';
@@ -2391,7 +2388,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unlimited cloud sync, no 100 item or 500 bill limit';
 
   @override
-  String get premiumBenefitStaff => 'Add staff who sign in on their own phones';
+  String get premiumBenefitStaff => 'Add staff who log in on their own phones';
 
   @override
   String get premiumBenefitPhones => 'Use your business on more phones';
@@ -2410,14 +2407,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumReqAbout =>
-      'Premium is for your account: it covers all your businesses. The free plan syncs up to 100 items and 500 bills per business on one phone. Premium removes the limits, adds more phones, staff and web editing, and lets you own up to 5 businesses.';
+      'Free includes one signed-in phone and 100 items and 500 bills in the cloud per business. Premium removes cloud limits and adds more phones, staff, web editing and up to 5 businesses.';
 
   @override
   String get premiumReqOffline =>
       'Requests need an internet connection and a configured Storely service. You can keep using the app offline.';
 
   @override
-  String get premiumReqSignIn => 'Sign in to request Premium.';
+  String get premiumReqSignIn => 'Log in to request Premium.';
 
   @override
   String get premiumReqBusinessName => 'Business name';
@@ -2502,7 +2499,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String googleLinkBody(String email) {
-    return 'A Storely account already uses $email. To add Google sign-in to it, enter the 6-digit code we emailed to that address.';
+    return 'A Storely account already uses $email. To add Google login to it, enter the 6-digit code we emailed to that address.';
   }
 
   @override
@@ -2803,7 +2800,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreOfflineNote =>
-      'Billing works offline, always. Past the limit, new entries stay on this phone.';
+      'Owners can bill offline. Records above the cloud limit stay on this phone.';
 
   @override
   String get moreFooter => 'Made for Indian shops';
@@ -3103,13 +3100,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accOffline => 'Offline · billing still works';
 
   @override
-  String get accSwitch => 'Switch account';
-
-  @override
-  String get accSwitchSub => 'Use Storely with another Google account';
-
-  @override
-  String get accSignOut => 'Sign out';
+  String get accSignOut => 'Log out';
 
   @override
   String get accSignOutSub => 'Your data stays on this phone';
@@ -3150,22 +3141,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'re offline, so nothing was synced just now.';
 
   @override
-  String get accS1Title => 'Switch account?';
-
-  @override
-  String accS1Safe(String email) {
-    return 'They stay safe on this phone and sync when you sign in as $email again.';
-  }
-
-  @override
-  String get accSwitchBtn => 'Switch';
-
-  @override
-  String get accS2Title => 'Sign out?';
+  String get accS2Title => 'Log out?';
 
   @override
   String get accS2Safe =>
-      'They stay on this phone and sync next time you sign in with this account.';
+      'They stay on this phone and sync next time you log in with this account.';
 
   @override
   String get accS3Title => 'Sync first';
@@ -3220,11 +3200,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accGetPremium => 'Get Premium';
 
   @override
-  String get accBackupSavedTitle => 'Backup saved';
+  String get accBackupSavedTitle => 'Check your backup';
 
   @override
   String get accBackupSavedBody =>
-      'Your backup file is saved. You can restore it after signing in.';
+      'Check that the file was saved before removing data. Only this account can restore it.';
 
   @override
   String get accRemoveAnyway => 'Remove anyway';
@@ -3234,7 +3214,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String accS5Body(String email) {
-    return 'All shops for $email will be removed from this phone. Your cloud copy stays, and signing in again downloads it.';
+    return 'All shops for $email will be removed from this phone. Your cloud copy stays, and logging in again downloads it.';
   }
 
   @override
@@ -3244,41 +3224,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accRemovedToast => 'Removed from this phone. Cloud copy kept.';
 
   @override
-  String get accSwitching => 'Switching account';
-
-  @override
-  String get accSigningOut => 'Signing out';
-
-  @override
-  String get accKeepOpen => 'Keep Storely open. This takes a few seconds.';
-
-  @override
-  String accStepSync(String shop) {
-    return 'Syncing $shop';
-  }
-
-  @override
-  String accStepLeft(int count) {
-    return '$count left';
-  }
-
-  @override
-  String get accStepOffline => 'Offline, skipping sync';
-
-  @override
-  String accStepSignOut(String email) {
-    return 'Signing out of $email';
-  }
-
-  @override
-  String get accStepGoogle => 'Opening Google sign-in';
-
-  @override
-  String get accStepLock => 'Locking this account\'s data';
+  String get accSigningOut => 'Logging out';
 
   @override
   String accSignedInAs(String email) {
-    return 'Signed in as $email';
+    return 'Logged in as $email';
   }
 
   @override
@@ -3298,7 +3248,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accR1New => 'Start a new shop';
 
   @override
-  String get accR1Owner => 'Sign in as the owner';
+  String get accR1Owner => 'Log out so the owner can log in';
 
   @override
   String accR1Foot(String email, String shop) {
@@ -3315,12 +3265,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String accL1(String email) {
-    return 'Data for $email is saved on this phone. Sign in with that account to open it.';
+    return 'Data for $email is saved on this phone. Log in with that account to open it.';
   }
 
   @override
-  String get accLoginOffline =>
-      'After the first sign-in, billing works without internet.';
+  String get sessionReplaceTitle => 'Continue on this phone?';
+
+  @override
+  String get sessionReplaceAction => 'Continue here';
+
+  @override
+  String get sessionReplaceBody =>
+      'Free accounts can sign in on one phone at a time. Continuing signs out your previous session. Records saved only on that phone will stay there.';
+
+  @override
+  String get sessionEnded =>
+      'Your session ended. Sign in again to open your local records.';
+
+  @override
+  String get shopAccessDenied =>
+      'You no longer have access to this business, or its Premium plan has ended.';
+
+  @override
+  String get returnToOwnedShop => 'Open my business';
+
+  @override
+  String get sessionVerifyTitle => 'Business access';
+
+  @override
+  String get sessionVerifyBody =>
+      'Connect to check your access to this business. Staff and admins need an internet connection.';
+
+  @override
+  String get loginLegalStart => 'By continuing, you agree to our ';
+
+  @override
+  String get loginLegalMiddle => ' and acknowledge our ';
+
+  @override
+  String get loginLegalEnd => '.';
+
+  @override
+  String get termsTitle => 'Terms of Service';
+
+  @override
+  String get privacyTitle => 'Privacy Policy';
+
+  @override
+  String get termsIntro =>
+      'By continuing with Google, you agree to these terms for using Storely to manage your business.';
+
+  @override
+  String get termsAccessTitle => 'Your account';
+
+  @override
+  String get termsAccess =>
+      'Use your own Google account and only access businesses you are authorized to manage. Keep your phone secure and log out before handing it to someone else.';
+
+  @override
+  String get termsPlanTitle => 'Free and Premium';
+
+  @override
+  String get termsPlan =>
+      'Free allows one active mobile login per account. Each Free shop can sync 100 items and 500 bills, including deleted records. Web access is read-only. Premium adds multiple mobile logins, staff access, web editing and higher cloud limits. When Premium ends, Free limits apply again.';
+
+  @override
+  String get termsOfflineTitle => 'Offline use and backups';
+
+  @override
+  String get termsOffline =>
+      'Owners can bill offline after setup. Staff and admins need internet access. Changing phones does not transfer unsynced records. Back up your own records before clearing data, uninstalling or changing phones. Keep backups private.';
+
+  @override
+  String get termsRecordsTitle => 'Business records';
+
+  @override
+  String get termsRecords =>
+      'Only enter information you have permission to use and share. Check invoices, stock, tax settings and reports before relying on them or sharing them with customers.';
+
+  @override
+  String get termsPrivacyTitle => 'Your privacy';
+
+  @override
+  String get termsPrivacy =>
+      'The Privacy Policy explains how Storely uses your data. Sharing account switching analytics is optional. You can use Storely without agreeing to analytics.';
+
+  @override
+  String get termsHelpTitle => 'Contact Storely';
+
+  @override
+  String get termsHelp =>
+      'For questions about these terms or your account, email rosmoxx@gmail.com.';
+
+  @override
+  String get analyticsTitle => 'Share account switching data?';
+
+  @override
+  String get analyticsBody =>
+      'If you agree, Storely sends a random installation ID and app version to our server each time you log in. We use this to count logins and see which consenting accounts share this installation.\n\nLinks expire after 180 days without a report. You can decline and still use Storely. To change your choice, open Privacy policy under More.';
+
+  @override
+  String get analyticsAllow => 'I agree';
+
+  @override
+  String get analyticsDecline => 'No thanks';
+
+  @override
+  String get analyticsSetting => 'Account switching analytics';
+
+  @override
+  String get analyticsSettingHint =>
+      'Share data at future logins for this account on this installation.';
+
+  @override
+  String get analyticsError =>
+      'Could not update your data sharing choice. Try again.';
+
+  @override
+  String get privacyCopy => 'Copy privacy policy';
+
+  @override
+  String get privacyCopied => 'Privacy policy copied';
 
   @override
   String get accS6Made => 'made on this phone';
@@ -3350,21 +3415,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cloudChecking => 'Checking your existing data…';
 
   @override
-  String get cloudMoveTitle => 'Move shop to this phone?';
-
-  @override
-  String get cloudMoveBody =>
-      'The free plan syncs on one phone. The other phone stops syncing; everything it already backed up stays in the cloud and comes to this phone.';
-
-  @override
-  String get cloudMoveHere => 'Move here';
-
-  @override
-  String get cloudMovedHere => 'This phone now syncs the shop';
-
-  @override
   String get cloudSignedOutStage =>
-      'You are signed out. Sign in with Google to sync this shop.';
+      'You are logged out. Log in with Google to sync this shop.';
 
   @override
   String get cloudSettingUp =>
@@ -3389,7 +3441,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cloudBillsInCloud => 'Bills in cloud';
 
   @override
-  String get cloudOnePhone => 'One phone. Deleted items and bills count too.';
+  String get cloudOnePhone =>
+      'One signed-in phone at a time. Deleted items and bills count too.';
 
   @override
   String cloudNotBackedUp(String what) {
@@ -3427,23 +3480,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cloudUpgrade => 'Upgrade to Premium';
 
   @override
-  String get cloudOtherPhoneTitle => 'Syncing on another phone';
-
-  @override
-  String get cloudOtherPhoneStaff =>
-      'The free plan syncs on one phone. Ask the shop owner to upgrade to Premium to use more phones.';
-
-  @override
-  String get cloudOtherPhoneOwner =>
-      'The free plan syncs on one phone. Billing here keeps working offline but is not backed up. Move the shop here, or upgrade to use both phones.';
-
-  @override
-  String get cloudMoveShopBtn => 'Move Shop to This Phone';
-
-  @override
   String get cloudFirstSyncPrompt =>
       'This device already has data. Upload it to the cloud now, or start fresh and sync only data you add from now on.';
 
   @override
-  String get cloudSignedIn => 'Signed in';
+  String get cloudSignedIn => 'Logged in';
 }

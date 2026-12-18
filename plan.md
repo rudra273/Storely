@@ -1,6 +1,6 @@
 # Storely: what is left to build
 
-Updated 16 Dec 2026. This file lists only work that is **not built yet**, across
+Updated 18 Dec 2026. This file lists only work that is **not built yet**, across
 the three projects:
 
 - Mobile app: `Storely` (Flutter)
@@ -14,8 +14,8 @@ Decisions already made, still in force:
 
 - Everyone signs in. Android uses Google only; the web uses Google or an
   emailed code.
-- Sync is free for everyone. The free plan keeps 100 items, 500 bills and one
-  phone, and the web is read-only.
+- Owners can bill offline without a deadline. Staff and admins require live
+  membership in a Premium shop. Free allows one mobile cloud session. Each shop can sync 100 items and 500 bills. Web is read-only.
 - Premium is on the owner's account. It allows up to 5 businesses, staff, more
   phones and web editing. When it ends, every business follows the free rules.
 - Two-factor is only for developer accounts, to open the developer console.
@@ -27,6 +27,7 @@ Reference docs, kept on purpose:
 
 | Doc | What it is |
 |---|---|
+| [Mobile access architecture](docs/mobile-access-architecture.md) | Sessions, storage, offline operation and backups |
 | [UI/README.md](UI/README.md) | Android screen reviews, defects and design research |
 | [Storely Assist orchestration](docs/AI_ORCHESTRATION.md) | Shared AI contracts, parallel assignments, acceptance fixtures and rollout for all three repositories |
 | [Android AI implementation](docs/AI_IMPLEMENTATION.md) | Flutter billing, local search, voice, reports and photo review |
@@ -61,12 +62,9 @@ Reference docs, kept on purpose:
 
 ## 2. Accounts and sign-in
 
-- **Account switching screens** (`docs/account-switching-plan.md`): the logic
-  is built. Still to do: the More account area (Switch account, Sign out,
-  Remove this account's data), the warnings S1–S5, the R1 "belongs to another
-  account" screen, and the L1 hint on the login screen. Then check on a phone:
-  the stuck 17 Dec phone, A → B → A, and removing data that has held-back
-  free-plan records.
+- **Android acceptance** on two devices following the
+  [mobile release checks](docs/mobile-access-architecture.md#release-checks).
+  Include the 17 Dec legacy phone and local removal with records over quota.
 
 - **Phone-number sign-in (OTP)** as another identity. The table
   `app.user_identities` already allows it; there is no API or screen yet.

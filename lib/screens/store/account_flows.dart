@@ -1,12 +1,12 @@
 part of '../store_screen.dart';
 
-// More → Account (design "Account: switch, sign out, remove data"; copy ids
-// S1–S5, R1-row and T1 from docs/account-switching-plan.md §5). The logic is
-// CloudService's: switchAccount, signOut, localAccountDataSummary,
-// removeLocalAccountData. Both switchAccount and removeLocalAccountData ask
-// for the App Lock themselves, so the UI never prompts for it again.
+// More → Account: log out and remove data (copy ids S2–S5 and R1 from
+// docs/account-switching-plan.md §5; no Switch account, decided 18 Dec 2026).
+// The logic is CloudService's: signOut, localAccountDataSummary,
+// removeLocalAccountData. signOut(confirmLock:) and removeLocalAccountData
+// ask for the App Lock themselves, so the UI never prompts for it again.
 
-/// Account card (who, status, Switch, Sign out) and the separate Remove card.
+/// Account card (who, status, Log out) and the separate Remove card.
 class _AccountSection extends StatefulWidget {
   final VoidCallback onOpenSync;
   final VoidCallback onPremium;
@@ -88,13 +88,6 @@ class _AccountSectionState extends State<_AccountSection> {
                       : widget.onOpenSync,
                 ),
                 _AccountActionRow(
-                  key: const ValueKey('account-switch'),
-                  icon: Icons.swap_horiz_rounded,
-                  title: l10n.accSwitch,
-                  subtitle: l10n.accSwitchSub,
-                  onTap: () => startSwitchAccount(context),
-                ),
-                _AccountActionRow(
                   key: const ValueKey('account-sign-out'),
                   icon: Icons.logout_rounded,
                   title: l10n.accSignOut,
@@ -134,9 +127,6 @@ class _AccountSectionState extends State<_AccountSection> {
       return _AccountStatus(l10n.storeSyncing, _StatusTone.muted);
     }
     if (!_online) return _AccountStatus(l10n.accOffline, _StatusTone.muted);
-    if (state.deviceBlocked) {
-      return _AccountStatus(l10n.storeSyncOtherPhone, _StatusTone.warning);
-    }
     if (state.error != null) {
       return _AccountStatus(l10n.storeSyncFailedShort, _StatusTone.danger);
     }
@@ -618,315 +608,137 @@ Future<T?> _showAccountSheet<T>(
   builder: builder,
 );
 
-/// S1 / S2: loads the summary (it syncs first when online), then either
-/// pops `data` straight away when nothing would be left behind, or shows the
-/// warning. Pops `data` to go ahead, null to cancel.
-class _LeaveSheet extends StatefulWidget {
-  final bool signOut;
-
-  const _LeaveSheet({required this.signOut});
+/// Log out (S2). Loads the summary (it syncs first when online). When
+/// nothing would stay behind it logs out at once; otherwise it shows what
+/// stays on this phone and asks first (with the phone's lock, when App Lock
+/// is on).
+///
+/// The sheet does the log-out itself. Logging out closes every screen of the
+/// business, this sheet included, so it closes itself only if it is still
+/// open: popping a second time would pop the login screen.
+class _LogOutSheet extends StatefulWidget {
+  const _LogOutSheet();
 
   @override
-  State<_LeaveSheet> createState() => _LeaveSheetState();
+  State<_LogOutSheet> createState() => _LogOutSheetState();
 }
 
-class _LeaveSheetState extends State<_LeaveSheet> {
+class _LogOutSheetState extends State<_LogOutSheet> {
   LocalAccountData? _data;
+  bool _loaded = false;
+  bool _busy = false;
 
   @override
   void initState() {
     super.initState();
-    CloudService.instance.localAccountDataSummary().then((data) {
-      if (!mounted) return;
-      final nothingLeft =
-          data.unsyncedTotal == 0 && !data.hasHeldBack && data.online;
-      if (nothingLeft) {
-        Navigator.pop(context, data);
-      } else {
-        setState(() => _data = data);
-      }
+    _load();
+  }
+
+  Future<void> _load() async {
+    LocalAccountData? data;
+    try {
+      data = await CloudService.instance.localAccountDataSummary();
+    } catch (_) {
+      // Could not count: ask anyway, with the lock, rather than guess.
+      data = null;
+    }
+    if (!mounted) return;
+    final nothingLeft =
+        data != null &&
+        data.unsyncedTotal == 0 &&
+        !data.hasHeldBack &&
+        data.online;
+    setState(() {
+      _data = data;
+      _loaded = true;
     });
+    if (nothingLeft) await _logOut();
+  }
+
+  Future<void> _logOut() async {
+    if (_busy) return;
+    final data = _data;
+    final route = ModalRoute.of(context);
+    setState(() => _busy = true);
+    var loggedOut = false;
+    try {
+      loggedOut = await CloudService.instance.signOut(
+        confirmLock: data == null || data.unsyncedTotal > 0 || data.hasHeldBack,
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(
+          context,
+        )?.showSnackBar(SnackBar(content: Text(friendlyError(error))));
+      }
+    }
+    if (!loggedOut) {
+      if (mounted) setState(() => _busy = false);
+      return;
+    }
+    if (route != null && route.isActive) {
+      route.navigator?.removeRoute(route);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final data = _data;
-    if (data == null) {
-      return const SizedBox(
+    final quiet =
+        data != null &&
+        data.unsyncedTotal == 0 &&
+        !data.hasHeldBack &&
+        data.online;
+    if (!_loaded || (_busy && quiet)) {
+      return SizedBox(
         height: 160,
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              if (_busy) ...[
+                const SizedBox(height: AppSpacing.md),
+                Text(l10n.accSigningOut),
+              ],
+            ],
+          ),
+        ),
       );
     }
-    final email = data.email;
     return _AccountSheetFrame(
-      icon: widget.signOut ? Icons.logout_rounded : Icons.swap_horiz_rounded,
-      tint: widget.signOut ? AppColors.fillOf(context) : AppColors.yellow100,
-      iconColor: widget.signOut ? AppColors.labelOf(context) : AppColors.ink900,
-      title: widget.signOut ? l10n.accS2Title : l10n.accS1Title,
+      icon: Icons.logout_rounded,
+      tint: AppColors.fillOf(context),
+      iconColor: AppColors.labelOf(context),
+      title: l10n.accS2Title,
       body: [
         _SummaryBox(
-          lines: _summaryLines(
-            l10n,
-            data,
-            safe: widget.signOut ? l10n.accS2Safe : l10n.accS1Safe(email),
-          ),
+          lines: data == null
+              ? [(_SummaryIcon.safe, l10n.accS2Safe)]
+              : _summaryLines(l10n, data, safe: l10n.accS2Safe),
         ),
       ],
       buttons: [
         _AccButton(
           key: const ValueKey('account-leave-confirm'),
-          label: widget.signOut ? l10n.accSignOut : l10n.accSwitchBtn,
-          style: widget.signOut ? _AccButtonStyle.ink : _AccButtonStyle.yellow,
-          onPressed: () => Navigator.pop(context, data),
+          label: _busy ? l10n.accSigningOut : l10n.accSignOut,
+          style: _AccButtonStyle.ink,
+          onPressed: _busy ? null : _logOut,
         ),
         _AccButton(
           label: l10n.cancel,
           style: _AccButtonStyle.tonal,
-          onPressed: () => Navigator.pop(context),
+          onPressed: _busy ? null : () => Navigator.pop(context),
         ),
       ],
     );
   }
 }
 
-/// Switch account: S1 when something would stay behind, then the progress
-/// sheet; at the end LoginScreen opens Google's account picker.
-Future<void> startSwitchAccount(BuildContext context) async {
-  final data = await _showAccountSheet<LocalAccountData>(
-    context,
-    (_) => const _LeaveSheet(signOut: false),
-  );
-  if (data == null || !context.mounted) return;
-  await _runLeaveProgress(context, data, signOutOnly: false);
-}
-
-/// Sign out: S2 when something would stay behind, then the progress sheet.
-Future<void> startSignOut(BuildContext context) async {
-  final data = await _showAccountSheet<LocalAccountData>(
-    context,
-    (_) => const _LeaveSheet(signOut: true),
-  );
-  if (data == null || !context.mounted) return;
-  await _runLeaveProgress(context, data, signOutOnly: true);
-}
-
-class _LeaveProgress {
-  final int step;
-  final int? left;
-  const _LeaveProgress(this.step, this.left);
-}
-
-Future<void> _runLeaveProgress(
-  BuildContext context,
-  LocalAccountData data, {
-  required bool signOutOnly,
-}) async {
-  final cloud = CloudService.instance;
-  final progress = ValueNotifier(
-    _LeaveProgress(data.online ? 0 : 1, data.unsyncedTotal),
-  );
-  NavigatorState? sheetNavigator;
-  void showSheet() {
-    if (sheetNavigator != null || !context.mounted) return;
-    _showAccountSheet<void>(context, (sheetContext) {
-      sheetNavigator ??= Navigator.of(sheetContext);
-      return PopScope(
-        canPop: false,
-        child: _LeaveProgressSheet(
-          data: data,
-          signOutOnly: signOutOnly,
-          progress: progress,
-        ),
-      );
-    }, dismissible: false);
-  }
-
-  Future<void> finish() async {
-    progress.value = const _LeaveProgress(3, null);
-    await Future<void>.delayed(const Duration(milliseconds: 450));
-    sheetNavigator?.pop();
-  }
-
-  if (signOutOnly) {
-    showSheet();
-    progress.value = const _LeaveProgress(1, null);
-    // The phone lock only when something would stay behind (design).
-    final signedOut = await cloud.signOut(
-      confirmLock: data.unsyncedTotal > 0 || data.hasHeldBack,
-    );
-    if (!signedOut) {
-      sheetNavigator?.pop();
-      return;
-    }
-    progress.value = const _LeaveProgress(2, null);
-    await finish();
-    return;
-  }
-
-  // LoginScreen opens Google's picker when it appears after this switch.
-  LoginScreen.openGooglePickerNext = true;
-  final switched = await cloud.switchAccount(
-    onProgress: (event) {
-      showSheet();
-      progress.value = switch (event.step) {
-        SwitchAccountStep.syncing => _LeaveProgress(0, event.recordsLeft),
-        SwitchAccountStep.signingOut => const _LeaveProgress(1, null),
-        SwitchAccountStep.choosingAccount => const _LeaveProgress(2, null),
-      };
-    },
-  );
-  if (!switched) {
-    LoginScreen.openGooglePickerNext = false;
-    sheetNavigator?.pop();
-    return;
-  }
-  await finish();
-}
-
-/// Cannot be dismissed: three steps, each a spinner and then an ink check.
-class _LeaveProgressSheet extends StatelessWidget {
-  final LocalAccountData data;
-  final bool signOutOnly;
-  final ValueListenable<_LeaveProgress> progress;
-
-  const _LeaveProgressSheet({
-    required this.data,
-    required this.signOutOnly,
-    required this.progress,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-        child: ValueListenableBuilder<_LeaveProgress>(
-          valueListenable: progress,
-          builder: (context, value, _) {
-            final steps = [
-              data.online
-                  ? l10n.accStepSync(data.activeShopName)
-                  : l10n.accStepOffline,
-              l10n.accStepSignOut(_maskEmail(data.email)),
-              signOutOnly ? l10n.accStepLock : l10n.accStepGoogle,
-            ];
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  signOutOnly ? l10n.accSigningOut : l10n.accSwitching,
-                  style: AppText.title3.copyWith(
-                    color: AppColors.labelOf(context),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.accKeepOpen,
-                  style: AppText.subheadline.copyWith(
-                    color: AppColors.secondaryLabelOf(context),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Semantics(
-                  liveRegion: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < steps.length; i++)
-                        _ProgressStep(
-                          text:
-                              i == 0 &&
-                                  value.step == 0 &&
-                                  data.online &&
-                                  (value.left ?? 0) > 0
-                              ? '${steps[i]} · ${l10n.accStepLeft(value.left!)}'
-                              : steps[i],
-                          state: i < value.step
-                              ? _StepState.done
-                              : i == value.step
-                              ? _StepState.now
-                              : _StepState.waiting,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-enum _StepState { done, now, waiting }
-
-class _ProgressStep extends StatelessWidget {
-  final String text;
-  final _StepState state;
-
-  const _ProgressStep({required this.text, required this.state});
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = AppColors.tertiaryLabelOf(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 24,
-            height: 24,
-            child: switch (state) {
-              _StepState.done => Icon(
-                Icons.check_rounded,
-                size: 20,
-                color: AppColors.labelOf(context),
-              ),
-              _StepState.now => const Padding(
-                padding: EdgeInsets.all(3),
-                child: CircularProgressIndicator(strokeWidth: 2.5),
-              ),
-              _StepState.waiting => Icon(
-                Icons.circle_outlined,
-                size: 16,
-                color: muted,
-              ),
-            },
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              text,
-              style: AppText.body.copyWith(
-                color: state == _StepState.waiting
-                    ? muted
-                    : AppColors.labelOf(context),
-                fontWeight: state == _StepState.now
-                    ? FontWeight.w600
-                    : FontWeight.w400,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// "a•••b@gmail.com": first and last letter of the name only.
-String _maskEmail(String email) {
-  final at = email.indexOf('@');
-  if (at <= 0) return email;
-  final name = email.substring(0, at);
-  final last = name.length > 1 ? name[name.length - 1] : '';
-  return '${name[0]}•••$last${email.substring(at)}';
-}
+/// More → Log out.
+Future<void> startSignOut(BuildContext context) =>
+    _showAccountSheet<void>(context, (_) => const _LogOutSheet());
 
 // ------------------------------------------------------------- remove data
 
@@ -1250,12 +1062,13 @@ class _ShopOwnedElsewhereScreenState extends State<ShopOwnedElsewhereScreen> {
     }
   }
 
-  Future<void> _signInAsOwner() async {
+  /// The owner logs in after this account logs out.
+  Future<void> _logOutForOwner() async {
     final navigator = Navigator.of(context, rootNavigator: true);
     navigator.popUntil((route) => route.isFirst);
     // This screen is gone now; the overlay lives below the navigator.
     final below = navigator.overlay?.context;
-    if (below != null && below.mounted) await startSwitchAccount(below);
+    if (below != null && below.mounted) await startSignOut(below);
   }
 
   Future<void> _backup() async {
@@ -1331,9 +1144,9 @@ class _ShopOwnedElsewhereScreenState extends State<ShopOwnedElsewhereScreen> {
             _AccButton(
               key: const ValueKey('r1-owner'),
               label: l10n.accR1Owner,
-              icon: Icons.swap_horiz_rounded,
+              icon: Icons.logout_rounded,
               style: _AccButtonStyle.tonal,
-              onPressed: _busy ? null : _signInAsOwner,
+              onPressed: _busy ? null : _logOutForOwner,
             ),
             const SizedBox(height: AppSpacing.sm),
             _AccButton(

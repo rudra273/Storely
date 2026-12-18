@@ -19,6 +19,7 @@ import '../support/test_database.dart';
 class _MixedVersionBackend extends FakeSyncBackend
     implements NativeSaleSyncBackend, NativeBillingCommandSyncBackend {
   bool saleSupported = true;
+  bool full = false;
   bool billingCommandsSupported = true;
 
   final callOrder = <String>[];
@@ -40,6 +41,9 @@ class _MixedVersionBackend extends FakeSyncBackend
     String attemptId,
     Map<String, dynamic> request,
   ) async {
+    if (full) {
+      throw const SyncRowRejected('Full', code: SyncRowRejected.freeLimitCode);
+    }
     callOrder.add('sale');
     sentSales.add((attemptId, jsonEncode(request)));
     final lines = (request['lines'] as List).cast<Map>();
@@ -310,6 +314,26 @@ void main() {
       await work.delete(recursive: true);
     }
   });
+
+  test(
+    'Free quota holds a native invoice and retries the unchanged request',
+    () async {
+      final saved = await seedPendingSaleAndPaymentReservations();
+      server.full = true;
+      final result = await sync(mode: FirstSyncMode.uploadExisting);
+      expect(result.heldBack['bills'], greaterThanOrEqualTo(1));
+      expect(
+        (await helper.pendingNativeSales(scope)).first.request,
+        saved.saleRequestJson,
+      );
+      server.full = false;
+      await sync();
+      expect(server.sentSales.first, (
+        saved.saleAttemptId,
+        saved.saleRequestJson,
+      ));
+    },
+  );
 
   test(
     'pre-native_billing_commands SQLite schema upgrade preserves all checkout_acceptances',

@@ -2255,13 +2255,13 @@ abstract class AppLocalizations {
   /// No description provided for @storeSignIn.
   ///
   /// In en, this message translates to:
-  /// **'Sign In'**
+  /// **'Log In'**
   String get storeSignIn;
 
   /// No description provided for @storeSignInHint.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to back up and sync your data'**
+  /// **'Log in to back up and sync your data'**
   String get storeSignInHint;
 
   /// No description provided for @storeCloudSync.
@@ -2317,12 +2317,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} on this phone only'**
   String storeSyncHeldBack(int count);
-
-  /// No description provided for @storeSyncOtherPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Syncing on another phone'**
-  String get storeSyncOtherPhone;
 
   /// No description provided for @storeMembers.
   ///
@@ -2873,7 +2867,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeSyncOff.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to back up'**
+  /// **'Log in to back up'**
   String get homeSyncOff;
 
   /// No description provided for @homeSyncing.
@@ -4067,7 +4061,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to start billing. Bills stay on your phone and work offline.'**
+  /// **'Log in to start billing. Bills stay on your phone and work offline.'**
   String get loginSubtitle;
 
   /// No description provided for @loginWithGoogle.
@@ -4085,19 +4079,19 @@ abstract class AppLocalizations {
   /// No description provided for @loginNotAvailable.
   ///
   /// In en, this message translates to:
-  /// **'Sign-in is not set up in this build of the app.'**
+  /// **'Login is not set up in this build of the app.'**
   String get loginNotAvailable;
 
   /// No description provided for @loginGoogleUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Google sign-in did not work on this phone. Check Google Play services and try again.'**
+  /// **'Google login did not work on this phone. Check Google Play services and try again.'**
   String get loginGoogleUnavailable;
 
   /// No description provided for @loginFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not sign in. Check your internet and try again.'**
+  /// **'Could not log in. Check your internet and try again.'**
   String get loginFailed;
 
   /// No description provided for @joinBusinessTitle.
@@ -4403,7 +4397,7 @@ abstract class AppLocalizations {
   /// No description provided for @premiumBenefitStaff.
   ///
   /// In en, this message translates to:
-  /// **'Add staff who sign in on their own phones'**
+  /// **'Add staff who log in on their own phones'**
   String get premiumBenefitStaff;
 
   /// No description provided for @premiumBenefitPhones.
@@ -4439,7 +4433,7 @@ abstract class AppLocalizations {
   /// No description provided for @premiumReqAbout.
   ///
   /// In en, this message translates to:
-  /// **'Premium is for your account: it covers all your businesses. The free plan syncs up to 100 items and 500 bills per business on one phone. Premium removes the limits, adds more phones, staff and web editing, and lets you own up to 5 businesses.'**
+  /// **'Free includes one signed-in phone and 100 items and 500 bills in the cloud per business. Premium removes cloud limits and adds more phones, staff, web editing and up to 5 businesses.'**
   String get premiumReqAbout;
 
   /// No description provided for @premiumReqOffline.
@@ -4451,7 +4445,7 @@ abstract class AppLocalizations {
   /// No description provided for @premiumReqSignIn.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to request Premium.'**
+  /// **'Log in to request Premium.'**
   String get premiumReqSignIn;
 
   /// No description provided for @premiumReqBusinessName.
@@ -4601,7 +4595,7 @@ abstract class AppLocalizations {
   /// No description provided for @googleLinkBody.
   ///
   /// In en, this message translates to:
-  /// **'A Storely account already uses {email}. To add Google sign-in to it, enter the 6-digit code we emailed to that address.'**
+  /// **'A Storely account already uses {email}. To add Google login to it, enter the 6-digit code we emailed to that address.'**
   String googleLinkBody(String email);
 
   /// No description provided for @googleLinkCodeLabel.
@@ -5099,7 +5093,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreOfflineNote.
   ///
   /// In en, this message translates to:
-  /// **'Billing works offline, always. Past the limit, new entries stay on this phone.'**
+  /// **'Owners can bill offline. Records above the cloud limit stay on this phone.'**
   String get moreOfflineNote;
 
   /// No description provided for @moreFooter.
@@ -5528,22 +5522,10 @@ abstract class AppLocalizations {
   /// **'Offline · billing still works'**
   String get accOffline;
 
-  /// No description provided for @accSwitch.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch account'**
-  String get accSwitch;
-
-  /// No description provided for @accSwitchSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Use Storely with another Google account'**
-  String get accSwitchSub;
-
   /// No description provided for @accSignOut.
   ///
   /// In en, this message translates to:
-  /// **'Sign out'**
+  /// **'Log out'**
   String get accSignOut;
 
   /// No description provided for @accSignOutSub.
@@ -5582,34 +5564,16 @@ abstract class AppLocalizations {
   /// **'You\'re offline, so nothing was synced just now.'**
   String get accOfflineLine;
 
-  /// No description provided for @accS1Title.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch account?'**
-  String get accS1Title;
-
-  /// No description provided for @accS1Safe.
-  ///
-  /// In en, this message translates to:
-  /// **'They stay safe on this phone and sync when you sign in as {email} again.'**
-  String accS1Safe(String email);
-
-  /// No description provided for @accSwitchBtn.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch'**
-  String get accSwitchBtn;
-
   /// No description provided for @accS2Title.
   ///
   /// In en, this message translates to:
-  /// **'Sign out?'**
+  /// **'Log out?'**
   String get accS2Title;
 
   /// No description provided for @accS2Safe.
   ///
   /// In en, this message translates to:
-  /// **'They stay on this phone and sync next time you sign in with this account.'**
+  /// **'They stay on this phone and sync next time you log in with this account.'**
   String get accS2Safe;
 
   /// No description provided for @accS3Title.
@@ -5681,13 +5645,13 @@ abstract class AppLocalizations {
   /// No description provided for @accBackupSavedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Backup saved'**
+  /// **'Check your backup'**
   String get accBackupSavedTitle;
 
   /// No description provided for @accBackupSavedBody.
   ///
   /// In en, this message translates to:
-  /// **'Your backup file is saved. You can restore it after signing in.'**
+  /// **'Check that the file was saved before removing data. Only this account can restore it.'**
   String get accBackupSavedBody;
 
   /// No description provided for @accRemoveAnyway.
@@ -5705,7 +5669,7 @@ abstract class AppLocalizations {
   /// No description provided for @accS5Body.
   ///
   /// In en, this message translates to:
-  /// **'All shops for {email} will be removed from this phone. Your cloud copy stays, and signing in again downloads it.'**
+  /// **'All shops for {email} will be removed from this phone. Your cloud copy stays, and logging in again downloads it.'**
   String accS5Body(String email);
 
   /// No description provided for @accRemoveBtn.
@@ -5720,64 +5684,16 @@ abstract class AppLocalizations {
   /// **'Removed from this phone. Cloud copy kept.'**
   String get accRemovedToast;
 
-  /// No description provided for @accSwitching.
-  ///
-  /// In en, this message translates to:
-  /// **'Switching account'**
-  String get accSwitching;
-
   /// No description provided for @accSigningOut.
   ///
   /// In en, this message translates to:
-  /// **'Signing out'**
+  /// **'Logging out'**
   String get accSigningOut;
-
-  /// No description provided for @accKeepOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep Storely open. This takes a few seconds.'**
-  String get accKeepOpen;
-
-  /// No description provided for @accStepSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Syncing {shop}'**
-  String accStepSync(String shop);
-
-  /// No description provided for @accStepLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} left'**
-  String accStepLeft(int count);
-
-  /// No description provided for @accStepOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'Offline, skipping sync'**
-  String get accStepOffline;
-
-  /// No description provided for @accStepSignOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Signing out of {email}'**
-  String accStepSignOut(String email);
-
-  /// No description provided for @accStepGoogle.
-  ///
-  /// In en, this message translates to:
-  /// **'Opening Google sign-in'**
-  String get accStepGoogle;
-
-  /// No description provided for @accStepLock.
-  ///
-  /// In en, this message translates to:
-  /// **'Locking this account\'s data'**
-  String get accStepLock;
 
   /// No description provided for @accSignedInAs.
   ///
   /// In en, this message translates to:
-  /// **'Signed in as {email}'**
+  /// **'Logged in as {email}'**
   String accSignedInAs(String email);
 
   /// No description provided for @accR1Body.
@@ -5807,7 +5723,7 @@ abstract class AppLocalizations {
   /// No description provided for @accR1Owner.
   ///
   /// In en, this message translates to:
-  /// **'Sign in as the owner'**
+  /// **'Log out so the owner can log in'**
   String get accR1Owner;
 
   /// No description provided for @accR1Foot.
@@ -5831,14 +5747,218 @@ abstract class AppLocalizations {
   /// No description provided for @accL1.
   ///
   /// In en, this message translates to:
-  /// **'Data for {email} is saved on this phone. Sign in with that account to open it.'**
+  /// **'Data for {email} is saved on this phone. Log in with that account to open it.'**
   String accL1(String email);
 
-  /// No description provided for @accLoginOffline.
+  /// No description provided for @sessionReplaceTitle.
   ///
   /// In en, this message translates to:
-  /// **'After the first sign-in, billing works without internet.'**
-  String get accLoginOffline;
+  /// **'Continue on this phone?'**
+  String get sessionReplaceTitle;
+
+  /// No description provided for @sessionReplaceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue here'**
+  String get sessionReplaceAction;
+
+  /// No description provided for @sessionReplaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Free accounts can sign in on one phone at a time. Continuing signs out your previous session. Records saved only on that phone will stay there.'**
+  String get sessionReplaceBody;
+
+  /// No description provided for @sessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session ended. Sign in again to open your local records.'**
+  String get sessionEnded;
+
+  /// No description provided for @shopAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'You no longer have access to this business, or its Premium plan has ended.'**
+  String get shopAccessDenied;
+
+  /// No description provided for @returnToOwnedShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my business'**
+  String get returnToOwnedShop;
+
+  /// No description provided for @sessionVerifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business access'**
+  String get sessionVerifyTitle;
+
+  /// No description provided for @sessionVerifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to check your access to this business. Staff and admins need an internet connection.'**
+  String get sessionVerifyBody;
+
+  /// No description provided for @loginLegalStart.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing, you agree to our '**
+  String get loginLegalStart;
+
+  /// No description provided for @loginLegalMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **' and acknowledge our '**
+  String get loginLegalMiddle;
+
+  /// No description provided for @loginLegalEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'.'**
+  String get loginLegalEnd;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get termsTitle;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyTitle;
+
+  /// No description provided for @termsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing with Google, you agree to these terms for using Storely to manage your business.'**
+  String get termsIntro;
+
+  /// No description provided for @termsAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account'**
+  String get termsAccessTitle;
+
+  /// No description provided for @termsAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your own Google account and only access businesses you are authorized to manage. Keep your phone secure and log out before handing it to someone else.'**
+  String get termsAccess;
+
+  /// No description provided for @termsPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free and Premium'**
+  String get termsPlanTitle;
+
+  /// No description provided for @termsPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Free allows one active mobile login per account. Each Free shop can sync 100 items and 500 bills, including deleted records. Web access is read-only. Premium adds multiple mobile logins, staff access, web editing and higher cloud limits. When Premium ends, Free limits apply again.'**
+  String get termsPlan;
+
+  /// No description provided for @termsOfflineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline use and backups'**
+  String get termsOfflineTitle;
+
+  /// No description provided for @termsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Owners can bill offline after setup. Staff and admins need internet access. Changing phones does not transfer unsynced records. Back up your own records before clearing data, uninstalling or changing phones. Keep backups private.'**
+  String get termsOffline;
+
+  /// No description provided for @termsRecordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business records'**
+  String get termsRecordsTitle;
+
+  /// No description provided for @termsRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Only enter information you have permission to use and share. Check invoices, stock, tax settings and reports before relying on them or sharing them with customers.'**
+  String get termsRecords;
+
+  /// No description provided for @termsPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your privacy'**
+  String get termsPrivacyTitle;
+
+  /// No description provided for @termsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'The Privacy Policy explains how Storely uses your data. Sharing account switching analytics is optional. You can use Storely without agreeing to analytics.'**
+  String get termsPrivacy;
+
+  /// No description provided for @termsHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Storely'**
+  String get termsHelpTitle;
+
+  /// No description provided for @termsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For questions about these terms or your account, email rosmoxx@gmail.com.'**
+  String get termsHelp;
+
+  /// No description provided for @analyticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share account switching data?'**
+  String get analyticsTitle;
+
+  /// No description provided for @analyticsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you agree, Storely sends a random installation ID and app version to our server each time you log in. We use this to count logins and see which consenting accounts share this installation.\n\nLinks expire after 180 days without a report. You can decline and still use Storely. To change your choice, open Privacy policy under More.'**
+  String get analyticsBody;
+
+  /// No description provided for @analyticsAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get analyticsAllow;
+
+  /// No description provided for @analyticsDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get analyticsDecline;
+
+  /// No description provided for @analyticsSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Account switching analytics'**
+  String get analyticsSetting;
+
+  /// No description provided for @analyticsSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share data at future logins for this account on this installation.'**
+  String get analyticsSettingHint;
+
+  /// No description provided for @analyticsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update your data sharing choice. Try again.'**
+  String get analyticsError;
+
+  /// No description provided for @privacyCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy privacy policy'**
+  String get privacyCopy;
+
+  /// No description provided for @privacyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy copied'**
+  String get privacyCopied;
 
   /// No description provided for @accS6Made.
   ///
@@ -5888,34 +6008,10 @@ abstract class AppLocalizations {
   /// **'Checking your existing data…'**
   String get cloudChecking;
 
-  /// No description provided for @cloudMoveTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Move shop to this phone?'**
-  String get cloudMoveTitle;
-
-  /// No description provided for @cloudMoveBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The free plan syncs on one phone. The other phone stops syncing; everything it already backed up stays in the cloud and comes to this phone.'**
-  String get cloudMoveBody;
-
-  /// No description provided for @cloudMoveHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Move here'**
-  String get cloudMoveHere;
-
-  /// No description provided for @cloudMovedHere.
-  ///
-  /// In en, this message translates to:
-  /// **'This phone now syncs the shop'**
-  String get cloudMovedHere;
-
   /// No description provided for @cloudSignedOutStage.
   ///
   /// In en, this message translates to:
-  /// **'You are signed out. Sign in with Google to sync this shop.'**
+  /// **'You are logged out. Log in with Google to sync this shop.'**
   String get cloudSignedOutStage;
 
   /// No description provided for @cloudSettingUp.
@@ -5963,7 +6059,7 @@ abstract class AppLocalizations {
   /// No description provided for @cloudOnePhone.
   ///
   /// In en, this message translates to:
-  /// **'One phone. Deleted items and bills count too.'**
+  /// **'One signed-in phone at a time. Deleted items and bills count too.'**
   String get cloudOnePhone;
 
   /// No description provided for @cloudNotBackedUp.
@@ -5996,30 +6092,6 @@ abstract class AppLocalizations {
   /// **'Upgrade to Premium'**
   String get cloudUpgrade;
 
-  /// No description provided for @cloudOtherPhoneTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Syncing on another phone'**
-  String get cloudOtherPhoneTitle;
-
-  /// No description provided for @cloudOtherPhoneStaff.
-  ///
-  /// In en, this message translates to:
-  /// **'The free plan syncs on one phone. Ask the shop owner to upgrade to Premium to use more phones.'**
-  String get cloudOtherPhoneStaff;
-
-  /// No description provided for @cloudOtherPhoneOwner.
-  ///
-  /// In en, this message translates to:
-  /// **'The free plan syncs on one phone. Billing here keeps working offline but is not backed up. Move the shop here, or upgrade to use both phones.'**
-  String get cloudOtherPhoneOwner;
-
-  /// No description provided for @cloudMoveShopBtn.
-  ///
-  /// In en, this message translates to:
-  /// **'Move Shop to This Phone'**
-  String get cloudMoveShopBtn;
-
   /// No description provided for @cloudFirstSyncPrompt.
   ///
   /// In en, this message translates to:
@@ -6029,7 +6101,7 @@ abstract class AppLocalizations {
   /// No description provided for @cloudSignedIn.
   ///
   /// In en, this message translates to:
-  /// **'Signed in'**
+  /// **'Logged in'**
   String get cloudSignedIn;
 }
 

@@ -184,7 +184,7 @@ void main() {
         phoneHasData: false,
       ),
       busy: true,
-      error: 'Could not sign in. Check your internet and try again.',
+      error: 'Could not log in. Check your internet and try again.',
       onOpen: (_) {},
       onJoin: (_) {},
     ),

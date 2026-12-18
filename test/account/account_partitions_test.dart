@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/account_partitions.dart';
@@ -50,6 +51,16 @@ class _FakeBackend implements CloudBackend {
 
   int registerCalls = 0;
 
+  /// The role the server reports; an Exception makes the call fail.
+  Object? role = 'owner';
+
+  @override
+  Future<String?> fetchRole(String shopId) async {
+    final value = role;
+    if (value is Exception) throw value;
+    return value as String?;
+  }
+
   @override
   Future<void> registerShop(ShopRegistration shop) async {
     registerCalls++;
@@ -80,6 +91,7 @@ void main() {
   setUpAll(initTestDatabase);
 
   setUp(() async {
+    FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     server = _FakeBackend();
     cloud.setBackendForTesting(server);
@@ -99,6 +111,7 @@ void main() {
 
   tearDown(() async {
     network = 'none';
+    await cloud.settleSyncForTesting();
     AccountPartitions.enabled = false;
     cloud.setBackendForTesting(null);
     cloud.state.value = const CloudState();
@@ -138,6 +151,10 @@ void main() {
       AccountPartitions.fileFor('user-a'),
     );
     await addProduct('A item');
+    expect(
+      await db.getCloudSyncState('account_file'),
+      AccountPartitions.fileFor('user-a'),
+    );
 
     await cloud.signOut();
     expect(DatabaseHelper.databaseFileName, AccountPartitions.lobbyFile);
@@ -191,6 +208,23 @@ void main() {
     expect((await AccountPartitions.load()).orphans, isEmpty);
   });
 
+  test(
+    'a shared shop cannot transfer a pinned account file to another user',
+    () async {
+      final shopId = await legacyPhone(synced: true);
+      await db.setCloudSyncState('preference_owner', 'user-a');
+      for (final id in ['user-b', 'user-c', 'user-a']) {
+        server.shopsByUser[id] = [shopId];
+        await signIn(id);
+        expect(
+          await productNames(),
+          id == 'user-a' ? ['Old phone item'] : isEmpty,
+        );
+        await cloud.signOut();
+      }
+    },
+  );
+
   test('offline, an unknown owner holds the app until checked', () async {
     await legacyPhone(synced: true);
     server.offline = true;
@@ -224,21 +258,6 @@ void main() {
     expect(cloud.state.value.holdsApp, isFalse);
     expect(await productNames(), isEmpty);
     expect((await AccountPartitions.load()).orphans, hasLength(1));
-  });
-
-  test('switching reports its steps in order', () async {
-    await signIn('user-a');
-    final steps = <SwitchAccountStep>[];
-    expect(
-      await cloud.switchAccount(onProgress: (p) => steps.add(p.step)),
-      isTrue,
-    );
-    // Offline here: no sync step.
-    expect(steps, [
-      SwitchAccountStep.signingOut,
-      SwitchAccountStep.choosingAccount,
-    ]);
-    expect(DatabaseHelper.databaseFileName, AccountPartitions.lobbyFile);
   });
 
   test('unsynced records are counted per business', () async {
@@ -283,5 +302,16 @@ void main() {
     expect(await cloud.signOut(confirmLock: true), isTrue);
     expect(cloud.state.value.isSignedIn, isFalse);
     expect(DatabaseHelper.databaseFileName, AccountPartitions.lobbyFile);
+  });
+
+  test('switching accounts retains the original billing IDs', () async {
+    await signIn('user-a');
+    final a = await db.localDeviceId();
+    await cloud.signOut();
+    await signIn('user-b');
+    expect(await db.localDeviceId(), isNot(a));
+    await cloud.signOut();
+    await signIn('user-a');
+    expect(await db.localDeviceId(), a);
   });
 }

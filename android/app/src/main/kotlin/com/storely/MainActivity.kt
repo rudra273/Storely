@@ -1,6 +1,8 @@
 package com.storely
 
 import android.os.Build
+import java.io.File
+import java.util.UUID
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -18,6 +20,17 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "storely/window")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "installationId" -> try {
+                        val file = File(noBackupFilesDir, "storely-installation")
+                        val id = if (file.exists()) {
+                            UUID.fromString(file.readText())
+                        } else {
+                            UUID.randomUUID().also { file.writeText(it.toString()) }
+                        }
+                        result.success(id.toString())
+                    } catch (error: Exception) {
+                        result.error("unavailable", "Installation storage unavailable", null)
+                    }
                     "setSecure" -> {
                         setSecure(call.argument<Boolean>("secure") == true)
                         result.success(null)

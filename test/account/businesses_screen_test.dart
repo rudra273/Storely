@@ -84,7 +84,7 @@ void main() {
     expect(find.textContaining('all your businesses'), findsOneWidget);
     expect(find.byKey(const ValueKey('premium-benefits')), findsOneWidget);
     expect(
-      find.text('Add staff who sign in on their own phones'),
+      find.text('Add staff who log in on their own phones'),
       findsOneWidget,
     );
     await tester.ensureVisible(

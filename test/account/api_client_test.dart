@@ -336,7 +336,7 @@ void main() {
         pings++;
         return request.headers['authorization'] == 'Bearer acc2'
             ? json({'ok': true})
-            : failure(401, 'invalid_token', 'Sign in again.');
+            : failure(401, 'invalid_token', 'Log in again.');
       });
     final api = build(script, MemoryTokenStore());
     await api.login('a@b.com', 'pw');
@@ -357,9 +357,9 @@ void main() {
         }))
         ..handlers['GET /v1/me'] = ((_) => json(meJson))
         ..handlers['GET /v1/ping'] = ((_) =>
-            failure(401, 'invalid_token', 'Sign in again.'))
+            failure(401, 'invalid_token', 'Log in again.'))
         ..handlers['POST /v1/auth/refresh'] = ((_) =>
-            failure(401, 'invalid_token', 'Sign in again.'));
+            failure(401, 'invalid_token', 'Log in again.'));
       final tokens = MemoryTokenStore();
       final api = build(script, tokens);
       await api.login('a@b.com', 'pw');
@@ -441,7 +441,7 @@ void main() {
     () async {
       final script = Script()
         ..handlers['POST /v1/auth/refresh'] = ((_) =>
-            failure(401, 'invalid_token', 'Sign in again.'));
+            failure(401, 'invalid_token', 'Log in again.'));
       final tokens = MemoryTokenStore()..token = 'ref-old';
       final api = build(script, tokens);
 

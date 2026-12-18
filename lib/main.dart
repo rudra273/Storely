@@ -18,6 +18,7 @@ import 'screens/onboarding/login_screen.dart';
 import 'screens/reminder_host.dart';
 import 'services/app_settings_service.dart';
 import 'services/cloud_service.dart';
+import 'services/auth/mobile_access.dart';
 import 'services/home_section_prefs.dart';
 import 'services/thermal/thermal_printer_service.dart';
 import 'services/kpi_prefs.dart';
@@ -43,7 +44,7 @@ Future<void> main() async {
 }
 
 /// Opens the database and loads settings, then runs the app. A failure shows
-/// [StartupErrorApp] (retry / save data / copy details) instead of a blank
+/// [StartupErrorApp] (retry / copy diagnostics) instead of a blank
 /// screen.
 Future<void> _start() async {
   try {
@@ -99,7 +100,73 @@ class StorelyApp extends StatelessWidget {
         // App Lock sits above the Navigator so it covers every screen.
         builder: (context, child) => AppLockGate(
           navigatorKey: _navigatorKey,
-          child: child ?? const SizedBox.shrink(),
+          child: ValueListenableBuilder<AccessCheck>(
+            valueListenable: CloudService.instance.mobileAccess.status,
+            child: child,
+            builder: (context, access, navigator) => Stack(
+              fit: StackFit.expand,
+              children: [
+                ExcludeFocus(
+                  excluding: access != AccessCheck.open,
+                  child: Offstage(
+                    offstage: access != AccessCheck.open,
+                    child: navigator,
+                  ),
+                ),
+                if (access != AccessCheck.open)
+                  Scaffold(
+                    body: SafeArea(
+                      child: Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(AppSpacing.xl),
+                          child: access == AccessCheck.checking
+                              ? const CircularProgressIndicator()
+                              : Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      context.l10n.sessionVerifyTitle,
+                                      style: AppText.headline,
+                                    ),
+                                    const SizedBox(height: AppSpacing.md),
+                                    Text(
+                                      access == AccessCheck.denied
+                                          ? context.l10n.shopAccessDenied
+                                          : context.l10n.sessionVerifyBody,
+                                    ),
+                                    if (CloudService
+                                        .instance
+                                        .mobileAccess
+                                        .owned
+                                        .isNotEmpty)
+                                      TextButton(
+                                        onPressed: CloudService
+                                            .instance
+                                            .returnToOwnedBusiness,
+                                        child: Text(
+                                          context.l10n.returnToOwnedShop,
+                                        ),
+                                      ),
+                                    const SizedBox(height: AppSpacing.lg),
+                                    FilledButton(
+                                      onPressed: () => CloudService.instance
+                                          .verifyAccess(cover: true),
+                                      child: Text(context.l10n.retry),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => CloudService.instance
+                                          .signOut(confirmLock: true),
+                                      child: Text(context.l10n.accSignOut),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
         home: const AppGate(),
       ),
@@ -110,8 +177,7 @@ class StorelyApp extends StatelessWidget {
 /// Decides the first screen: language → sign in → the app.
 ///
 /// Everyone signs in (Google). The language is asked once; sign-in is asked
-/// again whenever the phone is signed out. Billing keeps working offline once
-/// signed in. The shop name is not asked up front: Home offers it later.
+/// again whenever the phone is signed out. Owners can keep working offline. The shop name is not asked up front: Home offers it later.
 class AppGate extends StatefulWidget {
   const AppGate({super.key});
 
@@ -158,6 +224,7 @@ class _AppGateState extends State<AppGate> {
     } else if (_stage == _GateStage.app && cloud.holdsApp) {
       setState(() => _stage = _GateStage.accountCheck);
     } else if (_stage == _GateStage.accountCheck && !cloud.holdsApp) {
+      CloudService.instance.openWorkspace();
       setState(() => _stage = _GateStage.app);
     }
   }
@@ -172,6 +239,9 @@ class _AppGateState extends State<AppGate> {
       next = _GateStage.accountCheck;
     } else {
       next = _GateStage.app;
+    }
+    if (next == _GateStage.app && !CloudService.instance.mobileAccess.active) {
+      CloudService.instance.openWorkspace();
     }
     if (mounted) setState(() => _stage = next);
   }

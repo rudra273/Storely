@@ -10,6 +10,9 @@ class FakeSyncBackend implements SyncBackend {
   bool admin = true;
   Object? adminCheckError;
 
+  /// Thrown by [registerDevice].
+  Object? registerDeviceError;
+
   /// Keys the server refuses (simulates a constraint/permission error).
   final Set<String> rejectKeys = {};
 
@@ -157,6 +160,7 @@ class FakeSyncBackend implements SyncBackend {
 
   @override
   Future<String> registerDevice(String shopId, String deviceId) async {
+    if (registerDeviceError != null) throw registerDeviceError!;
     final devices = _devices.putIfAbsent(shopId, () => []);
     if (!devices.contains(deviceId)) devices.add(deviceId);
     final index = devices.indexOf(deviceId);

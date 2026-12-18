@@ -34,14 +34,17 @@ before touching anything cloud-related.
   (`AppGate` in `lib/main.dart`). Android shows Google only; email + password
   stays on the web. Phone-number sign-in comes later as another identity
   (`app.user_identities` in storelyapi). Setup: `docs/google-sign-in-setup.md`.
-- Sync is free for everyone (decided 13 Dec 2026). The free plan keeps the first
-  100 items and 500 bills in the cloud (deleted ones count) for the owner on one
-  phone, with read-only web; anything past the limit stays on the phone until an
-  upgrade. Premium removes the limits and adds more phones, staff, web editing and
-  more businesses. Rules: storelyapi `docs/API_CONTRACT.md`, "Free plan".
-- The Flutter app stays offline-first: after the first sign-in, billing keeps
-  working with no internet. Cloud sync goes through `SyncBackend`
-  (`lib/services/sync/sync_backend.dart`); new backend = new implementation.
+- Owners can bill offline without a deadline. Staff and admins require live
+  membership in a Premium shop. Free allows one mobile cloud session.
+  Each Free business syncs 100 items and 500 bills including
+  deleted rows. Additional records stay local. Premium adds staff, concurrent
+  sessions, web editing and more businesses. See
+  [Mobile access architecture](docs/mobile-access-architecture.md).
+- Link the Terms of Service and Privacy Policy beside Google login on both
+  sign-in paths. Ask separately after authentication before reading or
+  reporting the analytics installation ID. Honor each account's choice on
+  this installation. Keep analytics independent of billing registrations
+  and access decisions. Preserve local files on logout.
 - The web app is cloud-only and talks only to `storelyapi`, never to Supabase.
 - Android uses only the Storely API. No alternate backend SDK, keys or setup UI.
 - Until the first public test release there are no schema migrations: API schema

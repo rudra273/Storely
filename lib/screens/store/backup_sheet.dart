@@ -6,7 +6,7 @@ import '../../services/backup_service.dart';
 import '../../services/cloud_service.dart';
 import '../../theme/app_theme.dart';
 
-/// Back up all shop data to one file, or restore from one.
+/// Back up owned businesses to one file, or restore from one.
 /// Pops `true` after a restore (callers should reload everything).
 class BackupSheet extends StatefulWidget {
   final Future<void> Function()? assertWorkspace;
@@ -73,13 +73,14 @@ class _BackupSheetState extends State<BackupSheet> {
         context: context,
         builder: (ctx) => AlertDialog(
           icon: const Icon(Icons.restore_rounded, size: 32),
+          scrollable: true,
           title: const Text('Replace data on this phone?'),
           content: Text(
             '${info.shopName}\n'
             'Backed up ${DateFormat('dd MMM yyyy, hh:mm a').format(info.createdAt)}\n'
             '${info.products} products · ${info.bills} bills · '
             '${info.parties} parties\n\n'
-            'Everything on this phone now is replaced by this backup. '
+            'This account’s local data will be replaced. Connect to the internet before issuing new bills. '
             'A copy of the current data is kept on the phone first.',
           ),
           actions: [
@@ -99,7 +100,7 @@ class _BackupSheetState extends State<BackupSheet> {
         return;
       }
       await widget.assertWorkspace?.call();
-      await BackupService.restore(dbBytes);
+      await CloudService.instance.restoreAccountBackup(dbBytes);
       if (!mounted) return;
       Navigator.pop(context, true);
     } on BackupException catch (error) {
@@ -119,11 +120,15 @@ class _BackupSheetState extends State<BackupSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final signedIn = CloudService.instance.state.value.isSignedIn;
+    final state = CloudService.instance.state.value;
+    final canManage =
+        !state.isConfigured ||
+        (state.isSignedIn &&
+            (state.shopRole == 'owner' || state.needsShopRegistration));
     final last = _lastBackup;
     final stale = last == null || DateTime.now().difference(last).inDays >= 7;
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -133,7 +138,7 @@ class _BackupSheetState extends State<BackupSheet> {
             const SizedBox(height: AppSpacing.xs),
             Text(
               last == null
-                  ? 'No backup yet. If this phone is lost, so is the data.'
+                  ? 'No manual backup yet. Unsynced records can be lost with this phone.'
                   : 'Last backup ${DateFormat('dd MMM yyyy, hh:mm a').format(last)}',
               style: AppText.caption.copyWith(
                 color: stale ? AppColors.error : null,
@@ -142,28 +147,29 @@ class _BackupSheetState extends State<BackupSheet> {
             const SizedBox(height: AppSpacing.lg),
             FilledButton.icon(
               key: const ValueKey('backup-now'),
-              onPressed: _busy ? null : _backup,
+              onPressed: _busy || !canManage ? null : _backup,
               icon: const Icon(Icons.backup_outlined),
               label: const Text('Back up now'),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Makes one file with all products, bills, customers and '
-              'settings. Save it to Google Drive, WhatsApp it to yourself, '
-              'or keep it in Files.',
+              'Save an unencrypted copy of your own businesses in a safe place. '
+              'Shared businesses where you are staff or admin are excluded.',
               style: AppText.caption,
             ),
             const SizedBox(height: AppSpacing.lg),
             OutlinedButton.icon(
-              onPressed: _busy || signedIn ? null : _restore,
+              key: const ValueKey('restore-backup'),
+              onPressed: _busy || !canManage ? null : _restore,
               icon: const Icon(Icons.restore_rounded),
               label: const Text('Restore from a backup file'),
             ),
-            if (signedIn) ...[
+            if (state.isSignedIn) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'This phone syncs with cloud, so your data is already safe '
-                'there. Sign out of cloud to restore a file instead.',
+                canManage
+                    ? 'Only synced records appear on another phone. Restore a file from this account to recover local records.'
+                    : 'Only the business owner can back up or restore data.',
                 style: AppText.caption,
               ),
             ],

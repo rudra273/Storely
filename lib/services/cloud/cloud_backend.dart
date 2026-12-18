@@ -140,7 +140,7 @@ typedef GoogleIdTokenSource = Future<String> Function(String nonce);
 
 /// The shop's plan as the server reports it. On the free plan the cloud keeps
 /// the first [productLimit] items and [billLimit] bills (deleted ones count)
-/// for one phone; Premium has no limits.
+/// per shop. Premium has no limits.
 class CloudPlan {
   final bool premium;
   final int? productLimit;
@@ -362,10 +362,6 @@ abstract class CloudBackend {
 
   /// The shop's plan and cloud usage; null when it cannot be read right now.
   Future<CloudPlan?> fetchPlan(String shopId);
-
-  /// Free plan: makes this phone the shop's one phone (the old one stops
-  /// syncing) and returns this phone's bill-number letter.
-  Future<String> moveShopToThisDevice(String shopId, String deviceId);
 
   Future<void> inviteMember(String shopId, String email, String role);
   Future<List<ShopMember>> listMembers(String shopId);

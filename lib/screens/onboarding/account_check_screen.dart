@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../l10n/l10n.dart';
 import '../../services/cloud_service.dart';
 import '../../theme/app_theme.dart';
-import 'login_screen.dart';
 
 /// Signed in, but whose data is on this phone is not settled yet. Nothing of
 /// it is shown until it is (design "Login · old shop (S6)" / "offline (S7)"):
@@ -31,8 +30,6 @@ class _AccountCheckScreenState extends State<AccountCheckScreen> {
   }
 
   Future<void> _useAnotherAccount() async {
-    // Login opens Google's account picker by itself.
-    LoginScreen.openGooglePickerNext = true;
     await CloudService.instance.signOut();
   }
 

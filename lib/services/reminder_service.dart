@@ -362,7 +362,9 @@ class ReminderService {
     await init();
     if (!_initialized) return;
     final settings = await ReminderSettings.load();
-    if (settings.enabledCount == 0) {
+    final access = CloudService.instance.mobileAccess;
+    if (settings.enabledCount == 0 ||
+        (CloudService.instance.state.value.isSignedIn && !access.owner)) {
       for (final kind in ReminderKind.values) {
         await _scheduler.cancel(kind.notificationId);
       }

@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart' show DatabaseException;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'premium_request_screen.dart';
 import '../db/database_helper.dart';
@@ -17,6 +17,7 @@ import '../services/home_search.dart';
 import '../models/pricing.dart';
 import '../models/shop_profile.dart';
 import '../services/app_lock_service.dart';
+import '../services/app_log.dart';
 import '../services/cloud_service.dart';
 import '../services/cloud/cloud_backend.dart' show CloudPlan;
 import '../services/app_settings_service.dart';
@@ -24,7 +25,6 @@ import '../services/thermal/thermal_printer_service.dart';
 import 'store/printer_setup_screen.dart';
 import 'store/backup_sheet.dart';
 import '../services/backup_service.dart';
-import 'onboarding/login_screen.dart';
 import '../services/problem_report.dart';
 import '../l10n/l10n.dart';
 import 'shared/sync_status_widgets.dart';
@@ -184,7 +184,20 @@ class _StoreScreenState extends State<StoreScreen> {
     }
   }
 
-  Future<void> _loadStoreData() async {
+  /// Loads More's data. If the account's data file closes mid-load (logging
+  /// in or out swaps it), the load is dropped when this screen is gone, or
+  /// retried once the new file is open (the database waits for it).
+  Future<void> _loadStoreData({bool retried = false}) async {
+    try {
+      await _loadStoreDataOnce();
+    } on DatabaseException catch (error) {
+      if (!error.isDatabaseClosedError()) rethrow;
+      if (!mounted || retried) return;
+      await _loadStoreData(retried: true);
+    }
+  }
+
+  Future<void> _loadStoreDataOnce() async {
     final generation = ++_loadGeneration;
     final db = DatabaseHelper.instance;
     final scope = await db.captureCheckoutScope();
@@ -202,7 +215,7 @@ class _StoreScreenState extends State<StoreScreen> {
       db.getShopProfile(),
       db.getGlobalPricingSettings(),
       db.getBillSettings(),
-      db.previewNextBillNumber(),
+      _previewBillNumber(db),
       db.getLowStockThreshold(),
       ReminderSettings.load(),
     ).wait;
@@ -227,6 +240,17 @@ class _StoreScreenState extends State<StoreScreen> {
       _remindersOn = reminders.enabledCount;
       _isLoading = false;
     });
+  }
+
+  /// A shop that has not synced yet has no bill-number letter, so the preview
+  /// throws; More still loads and shows no number until it syncs.
+  static Future<String> _previewBillNumber(DatabaseHelper db) async {
+    try {
+      return await db.previewNextBillNumber();
+    } on StateError catch (error, stack) {
+      AppLog.error('Preview bill number', error, stack);
+      return '';
+    }
   }
 
   static Uint8List? _decodeLogo(String? base64) {
@@ -280,7 +304,11 @@ class _StoreScreenState extends State<StoreScreen> {
   void _openPrivacyPolicy() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen()),
+      MaterialPageRoute(
+        builder: (_) => PrivacyPolicyScreen(
+          userId: CloudService.instance.accountApi?.user?.id,
+        ),
+      ),
     );
   }
 
@@ -675,11 +703,14 @@ class _StoreScreenState extends State<StoreScreen> {
               icon: Icons.group_outlined,
               onTap: _openMembers,
             ),
-          _settingsRow(
-            SettingsSearchTarget.backup,
-            icon: Icons.backup_outlined,
-            onTap: _showBackup,
-          ),
+          if (!cloudState.isSignedIn ||
+              cloudState.shopRole == 'owner' ||
+              cloudState.needsShopRegistration)
+            _settingsRow(
+              SettingsSearchTarget.backup,
+              icon: Icons.backup_outlined,
+              onTap: _showBackup,
+            ),
           _SettingsSearchEntry(
             targets: const [SettingsSearchTarget.appSettings],
             child: ListenableBuilder(

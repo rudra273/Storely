@@ -133,31 +133,6 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
     successMessage: context.l10n.cloudChecking,
   );
 
-  Future<void> _moveShopHere() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.cloudMoveTitle),
-        content: Text(context.l10n.cloudMoveBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(context.l10n.cloudMoveHere),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    await _run(
-      CloudService.instance.moveShopToThisPhone,
-      successMessage: context.l10n.cloudMovedHere,
-    );
-  }
-
   void _openUpgrade() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const PremiumRequestScreen()),
@@ -363,14 +338,7 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
         final plan = state.plan;
         return [
           _CloudAccountCard(state: state, compact: false),
-          if (state.deviceBlocked) ...[
-            const SizedBox(height: AppSpacing.md),
-            _OtherPhoneCard(
-              busy: _isBusy,
-              onMove: state.shopRole == 'owner' ? _moveShopHere : null,
-              onUpgrade: _openUpgrade,
-            ),
-          ] else if (plan != null && plan.isFree) ...[
+          if (plan != null && plan.isFree) ...[
             const SizedBox(height: AppSpacing.md),
             _FreePlanCard(state: state, onUpgrade: _openUpgrade),
           ],
@@ -514,63 +482,6 @@ class _UsageLine extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// Free plan: the shop syncs on another phone, so this one does not.
-class _OtherPhoneCard extends StatelessWidget {
-  final bool busy;
-  final VoidCallback? onMove;
-  final VoidCallback onUpgrade;
-
-  const _OtherPhoneCard({
-    required this.busy,
-    required this.onMove,
-    required this.onUpgrade,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      key: const ValueKey('other-phone-card'),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(context.l10n.cloudOtherPhoneTitle, style: AppText.headline),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            onMove == null
-                ? context.l10n.cloudOtherPhoneStaff
-                : context.l10n.cloudOtherPhoneOwner,
-            style: AppText.footnote.copyWith(
-              color: AppColors.secondaryLabelOf(context),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (onMove != null) ...[
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                key: const ValueKey('move-shop-here'),
-                onPressed: busy ? null : onMove,
-                icon: const Icon(Icons.phone_android_rounded),
-                label: Text(context.l10n.cloudMoveShopBtn),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: busy ? null : onUpgrade,
-              icon: const Icon(Icons.workspace_premium_outlined),
-              label: Text(context.l10n.cloudUpgrade),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

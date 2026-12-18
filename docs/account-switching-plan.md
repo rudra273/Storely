@@ -1,19 +1,28 @@
 # Account switching on one Android phone: plan
 
-Written 17 Dec 2026. Status: **approved 17 Dec 2026. The logic is built; the
-screens are with the UI/UX redesign session.**
+Approved 17 Dec 2026. Updated 18 Dec. The sections below retain the original
+design and copy proposals. The [current architecture](mobile-access-architecture.md)
+governs sign-in, session replacement, role-based offline access and backup restore.
 
-Built (uncommitted, `dev`):
+Implemented on `dev`
+
 - Per-account database files and the registry (`lib/db/account_partitions.dart`),
   swapped through `DatabaseHelper.reopenAs`.
 - Binding of the old `storely.db`, orphans and claims, the offline
   `AccountCheckScreen` (S7), and a `shop_taken` that is final
   (`ShopOwnedElsewhere`).
 - Teardown on sign-out.
-- `CloudService.switchAccount`, `localAccountDataSummary`,
+- `CloudService.localAccountDataSummary`,
   `removeLocalAccountData`, `startNewShopForThisAccount` and
   `savedAccountsHint`.
 - API contract, threat model (T46) and tests.
+
+**Decided 18 Dec 2026: no "Switch account".** Log in opens that account's
+data on this phone. Log out ends the connection and closes the data. Logging
+in again opens it again. `switchAccount()`, its progress sheet and S1 are
+removed. R1's owner action is now Log out. The app says "Log in" / "Log out"
+(Hindi "लॉग इन" / "लॉग आउट") instead of sign in / sign out. Google's own
+button stays "Continue with Google".
 
 Where the build differs from this plan:
 - **S6 asks only when needed.** Data that never synced goes silently to the
@@ -86,8 +95,7 @@ wrong in two ways:
   `heldBills` and `heldRecords` on `CloudState`).
 - A refresh token kept only in Android Keystore. Logout revokes it on the
   server and deletes it locally (`ApiClient.logout` → `_forgetSession`).
-- The free-plan "Move to this phone" flow (`moveShopToThisPhone`,
-  `deviceBlocked`).
+- Explicit replacement of a previous mobile login after successful authentication.
 - The app lock (`AppLockGate`, `AppLockService`), which is a phone-wide setting.
 - `DatabaseHelper.databaseFileName`, already switchable (used by tests to
   simulate several devices).
@@ -151,7 +159,7 @@ that this plan does not include.
   missed filter can only show the right person's own data.
 - **Removal deletes one file.** Backup and restore cover one account. A future
   SQLCipher key (T26) can be per file.
-- **It suits the free plan's one-phone rule.** The device id lives in the
+- **Billing origins stay independent.** The device id lives in the
   database (`localDeviceId()`, in `cloud_sync_state`). Each partition is a
   separate bill-numbering device as far as the server can tell. That is
   correct, because two partitions issue bill numbers independently.
@@ -275,13 +283,10 @@ first start of the new build:
     ("Connect to the internet once…") and show no data until the check runs.
 - **Signed out:** leave the file unbound. The next sign-in runs the check
   above.
-- **An orphan file is claimed later.** Whenever account X signs in and
-  `GET /v1/shops` lists the orphan's synced shop, the orphan becomes X's
-  partition, if X has none yet. If X already has a partition, the orphan's
-  unsynced rows are uploaded from it once, and then it is removed. *(Decision
-  D4: the first version can simply bind when X has no partition yet, and
-  otherwise keep the orphan and say so. Merging two partitions is rare and can
-  wait.)*
+- **An orphan file is claimed later.** The account must have all shops
+  listed in the orphan and match the recorded account if present. Without
+  an owner marker, ownership of all listed shops is required. An existing
+  partition takes priority. Unclaimed files stay separate.
 
 **The user's stuck phone** (A's "Shop 1", signed in as B): online at first
 start, B's `GET /v1/shops` is empty and Shop 1 has synced before, so the file
@@ -321,7 +326,7 @@ Today `signOut()` clears the user, the role and preferences. It also needs to:
   `isSignedIn`), `_debounceTimer` and the coordinator queue. Wait for
   in-flight sync before closing the database (the `_switching` guard).
 - clear `CloudState` fully: `plan`, `membership`, held counts,
-  `deviceBlocked`, `firstSyncChoicePending`, `lastSyncedAt`, and the new
+  `firstSyncChoicePending`, `lastSyncedAt`, and the new
   `shopOwnedElsewhere`.
 - `SyncStatus.instance` back to zero.
 - **cancel every scheduled local notification** from `ReminderService`. Dues
@@ -334,18 +339,18 @@ Today `signOut()` clears the user, the role and preferences. It also needs to:
 - `DatabaseHelper.close()`, then set the file name to null, so any late query
   fails loudly instead of opening the wrong file.
 
-### 4.8 Staff, members, multi-business and the one-phone rule
+### 4.8 Staff, members, multiple businesses and mobile sessions
 
 | Case | Behaviour |
 |---|---|
 | **Owner A switches to their own second account B** | Separate partitions. B starts empty, with B's own free shop. To use A's shop under B, A invites B (Premium) and B downloads it. |
 | **Staff S signs in on the owner's phone** (a shared counter phone) | S gets a separate partition and downloads the shop from the cloud. Staff need the owner to have Premium, as today. A's unsynced records stay in A's partition until A signs in. Copy S1 warns A about them at switch time. For a shared counter phone, the owner should sync before handing over. |
-| **Staff S on their own phone** | Unchanged: S's partition, shop downloaded through invite or join. |
+| **Staff S on their own phone** | S needs internet and a current Premium shop membership. Delegated data is excluded from owner backups. |
 | **Invited person signing in on a phone with someone else's shop** | Can no longer adopt that shop by accident: they get a new partition, so `adoptCloudShopId` only ever runs on an empty file. |
 | **Premium multi-business** | Unchanged inside a partition. `switchBusiness` and `addBusiness` work as today. The Businesses list shows only the signed-in account's shops (it already filters local-only shops when the cloud list is known). |
-| **Premium ends** | Unchanged. Each shop follows free rules, and records past the limit stay on the phone. |
-| **Free one-phone (`deviceBlocked`)** | The device id is per partition. If A and B are both free owners sharing a phone, each is "one phone" for their own shop, with no conflict. If A moves to a new phone, the old phone's A partition gets `free_device_limit` on its next sync and shows the existing "Move to this phone" card. That is still correct. |
-| **Same account on two phones** | Unchanged (Premium allows it; free uses the move flow). |
+| **Premium ends** | Owners keep local access. Staff and admins lose access. Over-limit records stay on the phone. |
+| **Free accounts on a shared phone** | A and B have separate files, logins and bill origins. Each account can have one mobile session. |
+| **Same account on two phones** | Free asks for confirmation on the new phone. The previous session ends on the server and the previous phone signs out on contact. Premium permits concurrent sessions. |
 
 ### 4.9 Security
 
@@ -417,7 +422,7 @@ the existing l10n: short and plain, with no jargon.
 | `lib/services/cloud/api_cloud_backend.dart` | Map `ApiException('shop_taken')` from `registerShop` to `ShopOwnedElsewhere`. |
 | `lib/services/reminder_service.dart` | `cancelAll()` on teardown. Reschedule after a partition opens. |
 | `lib/services/bill_share.dart`, `product_export.dart` | `clearTempFiles()` on teardown. |
-| `lib/services/backup_service.dart` | Back up and restore the active partition only. Restoring a file whose shop is owned elsewhere ends in R1, not a loop. |
+| `lib/services/backup_service.dart` | Back up and restore the active partition only. Verify the account marker before replacing the file and register fresh bill numbering. |
 | `lib/main.dart` (`AppGate` only, bottom nav untouched) | While signed out, the login stage opens no database. The legacy binding check runs before the `app` stage. |
 | `lib/screens/onboarding/login_screen.dart` | L1 hint. S6 and S7 states. `_useAnotherAccount` uses `switchAccount()`. |
 | `lib/screens/store/cloud_setup_sheet.dart`, `store_panels.dart`, the More account row | Switch account, Sign out with S2, and Remove this account's data with S3, S4 and S5. R1 card in place of "Sync failed". Delete-account copy updated (D3). |
@@ -428,19 +433,15 @@ the existing l10n: short and plain, with no jargon.
 
 ### API (`storelyapi`, branch `dev`)
 
-**No endpoint or schema change is required.** The server already refuses
-correctly, and `GET /v1/shops`, `/role`, logout and device moves cover
-everything the phone needs. Small items:
-
-| File | Change |
-|---|---|
-| `docs/API_CONTRACT.md` | Under "Shops, members, devices", document `POST /v1/shops` → `409 shop_taken` ("the id belongs to a shop this account is not in; the response names no owner"). Note that the phone must treat it as final, not retry. |
-| `tests/…/test_shops.py` (or wherever shop creation is tested) | New tests, listed below. |
-| `docs/THREAT_MODEL.md` | Shared-phone threat (client-side mitigation, server confirms no leak). |
-
-Optional, not proposed now: a "release this phone's device slot" call on
-sign-out. It is not needed, because the newest active phone wins and the move
-endpoint exists.
+The API checks the mobile session at login, refresh and authenticated
+requests. `POST /v1/auth/replace-mobile` confirms a specific session after
+authentication. `GET /v1/me/mobile-access` checks the current mobile login.
+Android links the Terms of Service and Privacy Policy beside Google login.
+It sends `POST /v1/me/installation` only after interactive authentication
+and separate analytics opt-in for that account on this installation.
+The API contract documents these routes and the legacy billing registration
+alias. A shop creation
+conflict still returns `409 shop_taken` without disclosing the owner.
 
 ---
 

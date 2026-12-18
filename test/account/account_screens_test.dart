@@ -82,8 +82,8 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('More shows Account after Settings, with Switch, Sign out and '
-      'a separate Remove card', (tester) async {
+  testWidgets('More shows Account after Settings, with Log out (no Switch '
+      'account) and a separate Remove card', (tester) async {
     cloud.state.value = signedIn(lastSyncedAt: DateTime(2026, 12, 17, 10, 59));
     await pump(tester, const StoreScreen());
     await openAccount(tester);
@@ -94,14 +94,13 @@ void main() {
     );
     expect(find.text('rakesh@test.invalid'), findsWidgets);
     expect(find.textContaining('Synced'), findsOneWidget);
-    for (final key in const [
-      'account-switch',
-      'account-sign-out',
-      'account-remove',
-    ]) {
+    expect(find.byKey(const ValueKey('account-switch')), findsNothing);
+    expect(find.text('Switch account'), findsNothing);
+    for (final key in const ['account-sign-out', 'account-remove']) {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
       expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
     }
+    expect(find.text('Log out'), findsOneWidget);
     expect(find.text(en.accRemove), findsOneWidget);
     expect(find.text(en.accRemoveSub), findsOneWidget);
     // "Sync failed" is never shown for a shop owned elsewhere.
