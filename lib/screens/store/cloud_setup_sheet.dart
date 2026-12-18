@@ -134,8 +134,9 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
   );
 
   void _openUpgrade() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const PremiumRequestScreen()),
+    showPremiumPromo(
+      context,
+      promo: PremiumPromoContext.forCloud(CloudService.instance.state.value),
     );
   }
 

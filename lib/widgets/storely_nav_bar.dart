@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
+import '../screens/premium/premium_promo_sheet.dart';
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 
 /// How the "Start a bill" sheet opens the bill screen.
 enum BillStartOption { scanBarcode, searchItems }
+
+/// The Start a bill sheet's "Speak a bill" row: opens the Premium pop-up.
+const _speakABill = #speakABill;
 
 /// Main bottom bar: Home · Items · New Bill · Parties · More.
 ///
@@ -121,14 +125,18 @@ class StorelyNavBar extends StatelessWidget {
 
   Future<void> _showStartSheet(BuildContext context) async {
     HapticFeedback.lightImpact();
-    final option = await showModalBottomSheet<BillStartOption>(
+    final option = await showModalBottomSheet<Object>(
       context: context,
       showDragHandle: true,
       // Grows with large text instead of being capped at 9/16 of the screen.
       isScrollControlled: true,
       builder: (sheetContext) => _StartBillSheet(),
     );
-    if (option != null) onStartBill(option);
+    if (option is BillStartOption) onStartBill(option);
+    if (option == _speakABill && context.mounted) {
+      // Storely AI isn't built yet.
+      await showPremiumPromo(context, promo: PremiumPromoContext.ai);
+    }
   }
 }
 
@@ -569,8 +577,9 @@ class _StartBillSheet extends StatelessWidget {
             ),
             CompactListRow(
               key: const ValueKey('start-bill-voice'),
-              leading: tile(Icons.auto_awesome_outlined),
+              leading: const StorelyAiMark(size: 40),
               title: l10n.navSpeakABill,
+              onTap: () => Navigator.pop(context, _speakABill),
               // Very large text: the tag moves under the title so it fits.
               subtitle: large ? l10n.navComingSoon : null,
               trailing: large

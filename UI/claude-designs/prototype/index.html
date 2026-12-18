@@ -139,6 +139,60 @@ svg.i.fill{fill:currentColor;stroke:none}
 .hint{display:flex;gap:12px;align-items:flex-start;background:var(--y50);border:1px solid var(--y300);border-radius:14px;padding:12px 14px;text-align:left;font-size:calc(14px*var(--ts));line-height:1.45}
 .gacct{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;padding:8px 4px;text-align:left;border-bottom:1px solid var(--line)}
 .gacct .av{border-radius:50%}
+.promo{position:absolute;left:0;right:0;bottom:0;max-height:92%;z-index:45;border-radius:32px 32px 0 0;background:radial-gradient(120% 70% at 50% 34%,#FFF6D6 0%,#FFE27A 55%,#FFC21A 100%);transform:translateY(105%);transition:transform .38s var(--ease);display:flex;flex-direction:column}
+.promo.on{transform:none}
+.rm .promo{transition:none}
+.promo .pclose{position:absolute;right:16px;top:-62px;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transition:opacity .2s .2s}
+.promo.on .pclose{opacity:1}
+.promo .pbody{flex:1;overflow-y:auto;padding:22px 18px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;scrollbar-width:none}
+.promo .pbody::-webkit-scrollbar{display:none}
+.promo .pbody>*{flex-shrink:0}
+.promo .ph1{font-size:calc(23px*var(--ts));line-height:1.15;font-weight:800;letter-spacing:-.4px;color:var(--y800)}
+.promo .ph2{font-size:calc(23px*var(--ts));line-height:1.15;font-weight:800;letter-spacing:-.5px;color:var(--ink);margin-top:2px}
+.promo .art{position:relative;width:100%;max-width:220px;margin:8px auto -16px;z-index:3;pointer-events:none}
+.promo .seal{position:absolute;right:-30px;bottom:10px;width:80px;height:80px;filter:drop-shadow(0 6px 12px rgba(22,23,27,.25))}
+.promo .pcard{position:relative;z-index:2;width:100%;background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(107,78,0,.22);overflow:hidden;text-align:left}
+.promo .ptop{display:flex;align-items:stretch;padding:20px 14px 12px;gap:12px}
+.promo .price{flex:none;display:flex;flex-direction:column;justify-content:center;padding-right:14px;border-right:2px solid var(--y300)}
+.promo .price .amt{font-size:calc(34px*var(--ts));font-weight:800;letter-spacing:-1.5px;line-height:1;color:var(--ink)}
+.promo .price .per{font-size:calc(13px*var(--ts));font-weight:600;color:var(--ink5);margin-top:4px}
+.promo .ben{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+.promo .ben div{display:flex;gap:8px;align-items:center;font-size:calc(13.5px*var(--ts));font-weight:600;line-height:1.25}
+.promo .ben .bi{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--y500);display:grid;place-items:center;flex:none}
+.promo .paistrip{background:var(--y50);padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;border-top:1px solid var(--y100)}
+.promo .pai-h{display:flex;align-items:center}
+.promo .pai-l{display:flex;flex-wrap:wrap;gap:5px}
+.promo .pai-l span{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--y300);border-radius:99px;padding:4px 8px;font-size:calc(12px*var(--ts));font-weight:700;color:var(--ink)}
+.promo .pai-l span .i{color:var(--ink)}
+.aiword{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:calc(15px*var(--ts));letter-spacing:-.2px;color:var(--ink)}
+.aiword b{background:var(--y500);border-radius:6px;padding:0 5px;font-weight:800}
+.aimark{flex:none;display:block}
+.promo .ben .bi.ai{background:none;width:24px;height:24px}
+.promo .pai-q{font-size:calc(12px*var(--ts));color:#4B3A99;margin-top:8px;font-weight:600}
+.promo .pband.ai{display:block;padding:12px 12px 13px}
+.promo .pband.ai .pai-h{display:flex;align-items:center}
+.promo .pband.ai .aiword{color:#fff}
+.promo .pband.ai .aiword b{color:var(--ink)}
+.promo .pband.ai .pai-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.promo .pband.ai .pai-l span{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.1);border:1px solid rgba(255,194,26,.45);border-radius:99px;padding:5px 9px;font-size:calc(12px*var(--ts));font-weight:700;color:#fff}
+.promo .pband.ai .pai-l span .i{color:var(--y500)}
+.promo .pband{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;gap:8px 6px;padding:10px 10px 11px}
+.promo .pband div{flex:1 1 140px;display:flex;gap:10px;align-items:center;justify-content:center;font-size:calc(13.5px*var(--ts));font-weight:600;line-height:1.2;text-align:left}
+.promo .pband .ti{width:30px;height:30px;border-radius:9px;background:var(--y500);color:var(--ink);display:grid;place-items:center;flex:none}
+.promo .bill{display:flex;background:rgba(255,255,255,.6);border-radius:99px;padding:3px;margin-top:12px;width:100%;max-width:300px}
+.promo .bill button::before{content:"";position:absolute;inset:-4px 0}
+.promo .bill button{position:relative;flex:1;min-height:40px;border-radius:99px;font-weight:700;font-size:calc(14px*var(--ts));color:var(--y800)}
+.promo .bill button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(107,78,0,.18)}
+.promo .bill .save{background:var(--g0);color:var(--g7);border-radius:6px;padding:1px 6px;font-size:calc(11.5px*var(--ts));margin-left:4px}
+.promo .pcta{margin-top:12px;height:54px;padding:0 40px;border-radius:99px;background:var(--ink);color:#fff;font-weight:800;font-size:calc(18px*var(--ts));display:inline-flex;align-items:center;gap:10px;box-shadow:0 8px 20px rgba(22,23,27,.28)}
+.promo .pcta .i{color:var(--y500)}
+.promo .pcta:active{transform:scale(.97)}
+.promo .fine{font-size:calc(12px*var(--ts));color:var(--y800);margin-top:10px;font-weight:500}
+.promo .later{margin-top:6px;min-height:48px;padding:0 16px;font-weight:700;color:var(--y800)}
+.promo .ctx{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.75);border-radius:99px;padding:5px 12px;font-size:calc(12.5px*var(--ts));font-weight:700;color:var(--y800);margin-bottom:12px}
+@keyframes sealIn{from{transform:scale(.6) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.promo.on .seal{animation:sealIn .5s .25s var(--ease) both}
+.rm .promo.on .seal{animation:none}
 .chdiv{flex:none;width:1px;height:20px;background:var(--line);align-self:center;margin:0 4px}
 .chip.pair{padding:0;gap:0}
 .chip.pair>button{height:100%;display:inline-flex;align-items:center;gap:6px;padding:0 4px 0 14px;color:inherit;font:inherit;position:relative}
@@ -444,6 +498,7 @@ svg.i.fill{fill:currentColor;stroke:none}
       </nav>
       <div class="scrim" id="scrim"></div>
       <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="handle"></div><div class="sbody" id="sbody"></div></div>
+      <div class="promo" id="promo" role="dialog" aria-modal="true" aria-labelledby="promoT"><button class="pclose" data-act="promoClose" aria-label="Close"></button><div class="pbody" id="pbody"></div></div>
       <div class="snack" id="snack" role="status"><span id="snackTxt" style="flex:1"></span><button id="snackAct"></button></div>
       <div class="gesture"></div>
     </div>
@@ -622,6 +677,7 @@ function animateSwap(old,el,kind){
 }
 function go(name,p){ S.stack.push({name,p}); render('push'); }
 function back(){
+  if(promoOpen){ ACT.promoClose(); return true; }
   if(sheetOpen){ closeSheet(); return true; }
   if(S.billing){
     if(S.billView==='done'){ S.billView='cart'; }
@@ -664,7 +720,7 @@ const sheet=document.getElementById('sheet'), sbody=document.getElementById('sbo
 function openSheet(html,mount,onClose){ sbody.innerHTML=html; sbody.scrollTop=0; scrim.style.display='block'; requestAnimationFrame(()=>{scrim.classList.add('on');sheet.classList.add('on');}); sheetOpen=true; sheetClose=onClose||null; mount&&mount(sbody); const f=sbody.querySelector('[autofocus]'); if(f) setTimeout(()=>f.focus(),320); }
 let sheetLocked=false;
 function closeSheet(){ if(!sheetOpen||sheetLocked) return; sheet.classList.remove('on'); scrim.classList.remove('on'); sheetOpen=false; const c=sheetClose; sheetClose=null; c&&c(); setTimeout(()=>{ if(!sheetOpen){ scrim.style.display='none'; } },300); timers.forEach(clearTimeout); timers=[]; }
-scrim.addEventListener('click',closeSheet); scrim.style.display='none';
+scrim.addEventListener('click',()=>{ if(promoOpen) ACT.promoClose(); else closeSheet(); }); scrim.style.display='none';
 let timers=[]; const later=(f,ms)=>timers.push(setTimeout(f,S.rm?Math.min(ms,60):ms));
 ACT.close=()=>closeSheet();
 let snackT=null;
@@ -738,7 +794,7 @@ SCREENS.home={
 
    ${S.aiBanner?`<section class="sect"><div class="aib" role="button" tabindex="0" data-act="voiceFromHome" aria-label="Storely AI: Bill by voice. Preview.">
      <div style="flex:1;min-width:0">
-       <div class="al t-lb" style="display:flex;align-items:center;gap:6px">${ic('spark','s18')}Storely AI</div>
+       <div class="al t-lb" style="display:flex;align-items:center">${AIWORD(20)}</div>
        <div class="ttl t-tl bb">Bill by voice</div>
        <div class="al t-bm b" style="display:inline-flex;align-items:center;gap:6px">Preview ${ic('back','s18" style="transform:rotate(180deg)')}</div>
      </div>
@@ -871,7 +927,7 @@ ACT.accRemove=()=>needLock('remove this account’s data',()=>{
    ACT.rmSync=()=>{ sbody.querySelector('[data-act=rmSync]').innerHTML='Syncing…'; setTimeout(()=>{ AUTH.pending=0; closeSheet(); refresh(); toast('All changes synced'); },S.rm?200:1200); }; return; }
   if(AUTH.held&&!backedUp){ openSheet(`${sHead('alert','var(--o0)','var(--o7)','Some records are only on this phone')}
      <p class="t-bm sec" style="margin-top:10px"><b>${AUTH.held} items and bills</b> are past the free plan's limit and aren't in the cloud. Removing this account's data deletes them for good.</p>
-     <div class="bstack sfoot"><button class="btn pri block" data-act="rmBackup">${ic('file','s20')}Back up to a file</button><button class="btn ton block" data-act="plans">${ic('crown','s20')}Get Premium</button><button class="btn ton block" data-act="closeSheet" style="background:transparent">Cancel</button></div>`);
+     <div class="bstack sfoot"><button class="btn pri block" data-act="rmBackup">${ic('file','s20')}Back up to a file</button><button class="btn ton block" data-act="plans" data-arg="held">${ic('crown','s20')}Get Premium</button><button class="btn ton block" data-act="closeSheet" style="background:transparent">Cancel</button></div>`);
    ACT.rmBackup=()=>{ backedUp=true; sbody.innerHTML=`${sHead('check','var(--g0)','var(--g7)','Backup saved')}<p class="t-bm sec" style="margin-top:10px">Saved to Downloads as <b class="num">Storely-backup-17-Dec-2026.storely</b>. You can restore it after signing in.</p><div class="bstack sfoot"><button class="btn danger block" data-act="rmFinal">Remove anyway</button><button class="btn ton block" data-act="closeSheet">Cancel</button></div>`; }; return; }
   ACT.rmFinal(); });
 ACT.rmFinal=()=>{ openSheet(`${sHead('trash','var(--c0)','var(--c7)','Remove this account’s data?')}
@@ -1424,16 +1480,66 @@ SCREENS.more={
    </section>
 
    <section class="sect"><div class="shead"><h2 class="t-tm">Settings</h2></div>
-    <div class="card">${[['printer','Bill & print','INV/2627 · Classic · 58 mm printer'],['rupee','Tax & GST','Prices include GST'],['globe','Language','English','lang'],['users','Staff & roles','Premium'],['sync','Backup & sync','Synced 2 min ago'],['a11y','Display & accessibility','Text size, motion','disp'],['shield','Security','Screen lock on']].map(([i,t,s,a])=>`<button class="row" data-act="${a||'toast'}" data-arg="${t}"><span class="av" style="background:var(--tonal)">${ic(i,'s20')}</span><div class="mid"><div class="t-bl b">${t}</div><div class="t-cap mut">${s}</div></div>${ic('chevR','s20 mut')}</button>`).join('')}</div>
+    <div class="card">${[['printer','Bill & print','INV/2627 · Classic · 58 mm printer'],['rupee','Tax & GST','Prices include GST'],['globe','Language','English','lang'],['users','Staff & roles','Premium','staffP'],['sync','Backup & sync','Synced 2 min ago'],['a11y','Display & accessibility','Text size, motion','disp'],['shield','Security','Screen lock on']].map(([i,t,s,a])=>`<button class="row" data-act="${a||'toast'}" data-arg="${t}"><span class="av" style="background:var(--tonal)">${ic(i,'s20')}</span><div class="mid"><div class="t-bl b">${t}</div><div class="t-cap mut">${s}</div></div>${ic('chevR','s20 mut')}</button>`).join('')}</div>
    </section>
    ${accountSection()}
-   <section class="sect"><div class="card">${[['help','Help & support','Chat with us on WhatsApp'],['crown','Storely Premium','More phones, staff, web editing']].map(([i,t,s])=>`<button class="row" data-act="${i==='crown'?'plans':'toast'}" data-arg="${t}"><span class="av" style="background:${i==='crown'?'var(--y100)':'var(--tonal)'}">${ic(i,'s20')}</span><div class="mid"><div class="t-bl b">${t}</div><div class="t-cap mut">${s}</div></div>${ic('chevR','s20 mut')}</button>`).join('')}</div></section>
+   <section class="sect"><div class="card">${[['help','Help & support','Chat with us on WhatsApp'],['crown','Storely Premium','More phones, staff, web access']].map(([i,t,s])=>`<button class="row" data-act="${i==='crown'?'plans':'toast'}" data-arg="${t}"><span class="av" style="background:${i==='crown'?'var(--y100)':'var(--tonal)'}">${ic(i,'s20')}</span><div class="mid"><div class="t-bl b">${t}</div><div class="t-cap mut">${s}</div></div>${ic('chevR','s20 mut')}</button>`).join('')}</div></section>
    <div style="text-align:center;margin:28px 0 8px" class="t-cap mut"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="7" fill="#FFC21A"/><path d="M15.5 8.5c-.6-1-1.8-1.5-3.3-1.5-2 0-3.2 1-3.2 2.4 0 3.3 6.8 1.8 6.8 5.1 0 1.5-1.4 2.5-3.5 2.5-1.6 0-3-.6-3.6-1.8" fill="none" stroke="#16171B" stroke-width="2" stroke-linecap="round"/></svg><br>Storely 2.0 · Made for Indian shops</div>
   </div>`; }
 };
-ACT.plans=()=>openSheet(`<h2>Storely Premium</h2><p class="t-bm sec">Everything in Free, without limits.</p>
-  <div class="card" style="margin-top:14px">${[['Unlimited items and bills in the cloud'],['Use on more phones'],['Staff with their own login'],['Edit on the web, on a big screen'],['More than one business'],['Remove “Made with Storely” from bills']].map(([t])=>`<div class="row" style="min-height:52px">${ic('check','s20 green')}<div class="mid t-bm">${t}</div></div>`).join('')}</div>
-  <button class="btn pri block" style="margin-top:18px" data-act="toast" data-arg="Plans open in Google Play billing">See prices</button>`);
+/* ---------- Storely Premium upgrade pop-up ---------- */
+let _aim=0;
+const AIMARK=(sz=24)=>{ const id='aim'+(++_aim); return `<svg class="aimark" width="${sz}" height="${sz}" viewBox="4 4 56 56" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD84D"/><stop offset="1" stop-color="#F0AE00"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="18" fill="url(#${id})"/><path d="M30 13c1.3 9.4 4.6 13.4 16 16-11.4 2.6-14.7 6.6-16 16-1.3-9.4-4.6-13.4-16-16 11.4-2.6 14.7-6.6 16-16z" fill="#16171B"/><path d="M47 9c.5 3.6 1.8 5.2 6 6-4.2.8-5.5 2.4-6 6-.5-3.6-1.8-5.2-6-6 4.2-.8 5.5-2.4 6-6z" fill="#fff" stroke="#16171B" stroke-width="1.4" stroke-linejoin="round"/></svg>`; };
+const AIWORD=(sz=24)=>`<span class="aiword">${AIMARK(sz)}<span>Storely</span><b>AI</b></span>`;
+const PREMIUM={month:{amt:'₹199',per:'per month'},year:{amt:'₹1,999',per:'per year · ₹167/month'}}; /* sample prices: real ones come from Google Play */
+const PROMO={
+ general:{ctx:'',h1:'Grow your shop',h2:'with Storely AI + Premium',ben:[['cloud','Unlimited cloud'],['users','Staff logins'],['phone','Use on more phones'],['globe','Web access'],['store','More businesses']]},
+ items:{ctx:'100 of 100 items in the cloud',h1:'Your shop is growing!',h2:'Back up every item',ben:[['cloud','Unlimited cloud'],['users','Staff logins'],['phone','Use on more phones'],['globe','Web access'],['store','More businesses']]},
+ bills:{ctx:'500 of 500 bills in the cloud',h1:'500 bills done!',h2:'Keep every bill safe',ben:[['cloud','Unlimited cloud'],['users','Staff logins'],['phone','Use on more phones'],['globe','Web access'],['store','More businesses']]},
+ staff:{ctx:'Staff & roles',h1:'Let your staff',h2:'make bills too',ben:[['users','Staff logins'],['cloud','Unlimited cloud'],['phone','Use on more phones'],['globe','Web access'],['store','More businesses']]},
+ phone:{ctx:'Free plan works on one phone',h1:'One shop,',h2:'many phones',ben:[['phone','Use on more phones'],['cloud','Unlimited cloud'],['users','Staff logins'],['globe','Web access'],['store','More businesses']]},
+ ai:{ctx:'',h1:'Speak bills, snap items',h2:'with more Storely AI',ben:[['cloud','Unlimited cloud'],['users','Staff logins'],['phone','Use on more phones'],['globe','Web access'],['store','More businesses']]},
+ held:{ctx:'Some records are only on this phone',h1:'Don’t lose a bill',h2:'Back up everything',ben:[['cloud','Unlimited cloud'],['users','Staff logins'],['phone','Use on more phones'],['globe','Web access'],['store','More businesses']]},
+};
+const SEAL=`<svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sealArc" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0"/></defs>
+ <circle cx="60" cy="60" r="56" fill="#16171B"/><circle cx="60" cy="60" r="35" fill="#fff"/>
+ <text font-family="Inter,sans-serif" font-size="11.5" font-weight="800" letter-spacing="2.2" fill="#FFC21A"><textPath href="#sealArc" startOffset="2%">STORELY PREMIUM · NO LIMITS ·</textPath></text>
+ <text x="60" y="58" text-anchor="middle" font-family="Inter,sans-serif" font-size="30" font-weight="800" fill="#16171B">∞</text>
+ <text x="60" y="76" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#16171B" letter-spacing=".5">CLOUD</text></svg>`;
+const PROMO_ART=`<svg viewBox="0 0 330 200" width="100%" aria-hidden="true">
+ <ellipse cx="160" cy="190" rx="140" ry="10" fill="#6B4E00" opacity=".14"/>
+ <rect x="22" y="30" width="190" height="122" rx="10" fill="#fff" stroke="#16171B" stroke-width="6"/>
+ <rect x="34" y="42" width="166" height="98" rx="6" fill="#FFF9E8"/>
+ <rect x="44" y="52" width="70" height="10" rx="5" fill="#16171B"/><rect x="44" y="70" width="146" height="8" rx="4" fill="#FFD966"/><rect x="44" y="84" width="120" height="8" rx="4" fill="#FFE7A3"/><rect x="44" y="98" width="134" height="8" rx="4" fill="#FFE7A3"/>
+ <rect x="140" y="114" width="50" height="16" rx="8" fill="#FFC21A"/>
+ <path d="M104 152h26l4 24h-34z" fill="#16171B"/><rect x="78" y="174" width="78" height="9" rx="4.5" fill="#16171B"/>
+ <rect x="186" y="58" width="78" height="134" rx="14" fill="#16171B"/><rect x="192" y="68" width="66" height="112" rx="8" fill="#fff"/>
+ <rect x="200" y="78" width="40" height="7" rx="3.5" fill="#16171B"/><rect x="200" y="93" width="50" height="6" rx="3" fill="#FFD966"/><rect x="200" y="105" width="44" height="6" rx="3" fill="#FFE7A3"/><rect x="200" y="117" width="50" height="6" rx="3" fill="#FFE7A3"/>
+ <rect x="200" y="152" width="50" height="18" rx="9" fill="#FFC21A"/><path d="M216 161h18" stroke="#16171B" stroke-width="2.5" stroke-linecap="round"/>
+ <circle cx="58" cy="22" r="14" fill="#fff" stroke="#16171B" stroke-width="3"/><path d="M52 22l4 4 8-8" fill="none" stroke="#11784A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+ <g transform="translate(246 0)"><rect x="0" y="0" width="48" height="48" rx="15" fill="#FFC21A" stroke="#16171B" stroke-width="3"/><path d="M22 9c1.1 8 3.9 11.4 13.6 13.6C25.9 24.8 23.1 28.2 22 36.2 20.9 28.2 18.1 24.8 8.4 22.6 18.1 20.4 20.9 17 22 9z" fill="#16171B"/><path d="M38 6c.4 3 1.5 4.4 5 5-3.5.6-4.6 2-5 5-.4-3-1.5-4.4-5-5 3.5-.6 4.6-2 5-5z" fill="#fff" stroke="#16171B" stroke-width="1.2"/></g>
+</svg>`;
+let promoCycle='month', promoCtx='general';
+function promoHTML(){ const c=PROMO[promoCtx]||PROMO.general, pr=PREMIUM[promoCycle];
+ return `${c.ctx?`<span class="ctx">${ic('alert','s16')}${c.ctx}</span>`:''}
+  <div class="ph1" id="promoT">${c.h1}</div><div class="ph2">${c.h2}</div>
+  <div class="art">${PROMO_ART}${SEAL}</div>
+  <div class="pcard">
+   <div class="ptop"><div class="price"><div class="amt num">${pr.amt}</div><div class="per">${pr.per}</div></div>
+    <div class="ben">${c.ben.map(([i,t])=>`<div>${i==='AI'?`<span class="bi ai">${AIMARK(24)}</span>`:`<span class="bi">${ic(i,'s16')}</span>`}${t}</div>`).join('')}</div></div>
+   <div class="pband ai"><div class="pai-h">${AIWORD(22)}</div><div class="pai-l">${[['mic','Bill by voice'],['camera','Items from photo'],['bulb','Ask your shop']].map(([i,t])=>`<span>${ic(i,'s16')}${t}</span>`).join('')}</div></div>
+  </div>
+  <div class="bill" role="radiogroup" aria-label="Billing period"><button class="${promoCycle==='month'?'on':''}" role="radio" aria-checked="${promoCycle==='month'}" data-act="promoCycle" data-arg="month">Monthly</button><button class="${promoCycle==='year'?'on':''}" role="radio" aria-checked="${promoCycle==='year'}" data-act="promoCycle" data-arg="year">Yearly<span class="save">Save 16%</span></button></div>
+  <button class="pcta" data-act="promoBuy">${ic('crown','s20')}Get Premium</button>`; }
+const promo=document.getElementById('promo'), pbody=document.getElementById('pbody');
+promo.querySelector('.pclose').innerHTML=ic('x');
+let promoOpen=false;
+ACT.plans=ctx=>{ if(sheetOpen){ sheetLocked=false; closeSheet(); } promoCtx=PROMO[ctx]?ctx:'general'; promoCycle='month'; pbody.innerHTML=promoHTML(); pbody.scrollTop=0;
+  scrim.style.display='block'; requestAnimationFrame(()=>{ scrim.classList.add('on'); promo.classList.add('on'); }); promoOpen=true; setTimeout(()=>promo.querySelector('.pcta').focus({preventScroll:true}),S.rm?0:400); };
+ACT.staffP=()=>ACT.plans('staff');
+ACT.promoCycle=c=>{ promoCycle=c; const t=pbody.scrollTop; pbody.innerHTML=promoHTML(); pbody.scrollTop=t; };
+ACT.promoClose=()=>{ if(!promoOpen) return; promo.classList.remove('on'); scrim.classList.remove('on'); promoOpen=false; setTimeout(()=>{ if(!promoOpen&&!sheetOpen) scrim.style.display='none'; },S.rm?0:380); };
+ACT.promoBuy=()=>{ ACT.promoClose(); setTimeout(()=>toast('Google Play opens to confirm '+PREMIUM[promoCycle].amt+' '+(promoCycle==='month'?'a month':'a year')),S.rm?0:300); };
 ACT.lang=()=>{ const L=[['English','English'],['हिन्दी','Hindi'],['ગુજરાતી','Gujarati'],['मराठी','Marathi'],['বাংলা','Bengali'],['தமிழ்','Tamil'],['తెలుగు','Telugu'],['ಕನ್ನಡ','Kannada']];
   openSheet(`<h2>Language</h2><p class="t-bm sec">Bills can print in a different language from the app.</p><div class="lang" style="margin-top:8px">${L.map(([n,e],i)=>`<button class="opt" data-act="pickLang"><span class="t-bl b">${n}</span>${i?`<span class="t-bm mut">${e}</span>`:''}<span class="radio ${i?'':'on'}"></span></button>`).join('')}</div>`); };
 ACT.pickLang=(a,el)=>{ el.parentElement.querySelectorAll('.radio').forEach(r=>r.classList.remove('on')); el.querySelector('.radio').classList.add('on'); later(()=>{ closeSheet(); toast('Language preview only in this prototype'); },350); };
@@ -1539,7 +1645,8 @@ document.getElementById('swRm').onclick=()=>setRm(!S.rm);
 document.getElementById('swBig').onclick=()=>setBig(!S.big);
 const JUMPS=[['Home',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';render('fade');}],['Items',()=>{closeSheet();setTab('items');}],['New Bill',()=>{closeSheet();S.stack=[];openBilling();}],['Parties',()=>{closeSheet();setTab('parties');}],['More',()=>{closeSheet();setTab('more');}],
  ['All bills',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';S.billF='all';render(null);go('bills');}],['Bill detail',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';render(null);go('bill','245');}],['Party detail',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='parties';render(null);go('party','c1');}],
- ['Items (empty)',()=>{closeSheet();S.billing=false;S.stack=[];S.sel=null;S.itemsEmpty=true;S.tab='items';render('fade');}],['Add item',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='items';render(null);go('createItem');}],['Reports',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='more';render(null);go('reports');}],['Voice bill',()=>{closeSheet();S.stack=[];openBilling();setTimeout(()=>ACT.voice(),S.rm?50:400);}],['Payment sheet',()=>{closeSheet();S.stack=[];if(!S.draft.lines.length){addToDraft(6,3);addToDraft(9,2);addToDraft(3,1);}openBilling();setTimeout(()=>ACT.collect(),S.rm?50:400);}],
+ ['Items (empty)',()=>{closeSheet();S.billing=false;S.stack=[];S.sel=null;S.itemsEmpty=true;S.tab='items';render('fade');}],['Add item',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='items';render(null);go('createItem');}],['Reports',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='more';render(null);go('reports');}],['Voice bill',()=>{closeSheet();S.stack=[];openBilling();setTimeout(()=>ACT.voice(),S.rm?50:400);}],['Premium pop-up',()=>{closeSheet();ACT.plans();}],['Premium · item limit',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='items';render('fade');setTimeout(()=>ACT.plans('items'),S.rm?50:500);}],['Premium · AI limit',()=>{closeSheet();ACT.plans('ai');}],['Premium · staff',()=>{closeSheet();ACT.plans('staff');}],
+ ['Payment sheet',()=>{closeSheet();S.stack=[];if(!S.draft.lines.length){addToDraft(6,3);addToDraft(9,2);addToDraft(3,1);}openBilling();setTimeout(()=>ACT.collect(),S.rm?50:400);}],
  ['Account · 12 unsynced',()=>{acctReset({pending:12});}],['Account · free limit',()=>{acctReset({pending:0,held:37});}],['Account · offline',()=>{acctReset({pending:5,online:false});}],
  ['Shop elsewhere (R1)',()=>{acctReset({elsewhere:true,pending:0,email:'sharmastore.billing@gmail.com',name:'Sharma Store',shop:'Shop 1'});go('shopElsewhere');}],
  ['Login · saved data',()=>{acctReset({});AUTH.saved=['rakesh.sharma@gmail.com'];AUTH.signedIn=false;render('fade');}],

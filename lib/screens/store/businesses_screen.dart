@@ -162,6 +162,14 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
     required bool premiumRequired,
     required int limit,
   }) async {
+    if (premiumRequired && widget.onRequestPremium == null) {
+      final went = await showPremiumPromo(
+        context,
+        promo: PremiumPromoContext.businesses,
+      );
+      if (went && mounted) await _reload();
+      return;
+    }
     final request = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,

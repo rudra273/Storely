@@ -185,12 +185,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Your businesses'), findsNothing);
 
-      // Storely AI banner: hides on ×, Undo brings it back; Assist is a
-      // preview that only says it is coming soon.
+      // Storely AI banner: hides on ×, Undo brings it back. Storely AI
+      // isn't built: Assist opens the Premium pop-up (AI context).
       expect(find.text('Bill by voice'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('home-assist-bar')));
-      await tester.pump();
-      expect(find.text('Billing by voice is coming soon.'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('premium-promo')), findsOneWidget);
+      expect(find.text('Speak bills, snap items'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('promo-close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('premium-promo')), findsNothing);
       await tester.ensureVisible(
         find.byKey(const ValueKey('home-ai-banner-dismiss')),
       );

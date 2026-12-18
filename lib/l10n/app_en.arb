@@ -605,7 +605,6 @@
   "homeAssistExample2": "“3 Maggi and 2 Parle-G for Ramesh”",
   "homeAssistExample3": "“How much did I sell this week?”",
   "homeAssistLabel": "Storely Assist. Speak or type a bill. Preview",
-  "homeAssistComingSoon": "Billing by voice is coming soon.",
   "homeStorelyAi": "Storely AI",
   "homeBillByVoice": "Bill by voice",
   "homePreview": "Preview",
@@ -993,9 +992,6 @@
   "joinStillNoInvite": "Still no invitation for this address.",
   "joinUseAnotherAccount": "Use another Google account",
   "joinStartOwnBusiness": "Start my own business instead",
-  "teamPremiumTitle": "Team members need Premium",
-  "teamPremiumBody": "Staff work in your business from their own phones, so it has to be on Storely Cloud. Premium turns on cloud sync and lets you invite staff.",
-  "teamPremiumAction": "Request Premium",
   "inviteEmailLabel": "Gmail address",
   "inviteEmailHint": "They join by continuing with Google using this address.",
   "@joinNoInviteBody": {
@@ -1681,5 +1677,73 @@
   },
   "cloudUpgrade": "Upgrade to Premium",
   "cloudFirstSyncPrompt": "This device already has data. Upload it to the cloud now, or start fresh and sync only data you add from now on.",
-  "cloudSignedIn": "Logged in"
+  "cloudSignedIn": "Logged in",
+  "promoChipItems": "{used} of {limit} items in the cloud",
+  "@promoChipItems": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "promoChipBills": "{used} of {limit} bills in the cloud",
+  "@promoChipBills": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "promoChipStaff": "Staff & roles",
+  "promoChipPhone": "Free plan works on one phone",
+  "promoChipHeld": "Some records are only on this phone",
+  "promoGeneral1": "Grow your shop",
+  "promoGeneral2": "with Storely AI + Premium",
+  "promoAi1": "Speak bills, snap items",
+  "promoAi2": "with more Storely AI",
+  "promoItems1": "Your shop is growing!",
+  "promoItems2": "Back up every item",
+  "promoBills1": "{count} bills done!",
+  "@promoBills1": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "promoBills2": "Keep every bill safe",
+  "promoStaff1": "Let your staff",
+  "promoStaff2": "make bills too",
+  "promoPhone1": "One shop,",
+  "promoPhone2": "many phones",
+  "promoHeld1": "Don’t lose a bill",
+  "promoHeld2": "Back up everything",
+  "promoBenCloud": "Unlimited cloud",
+  "promoBenStaff": "Staff logins",
+  "promoBenPhones": "Use on more phones",
+  "promoAiVoice": "Bill by voice",
+  "promoAiPhoto": "Items from photo",
+  "promoAiAsk": "Ask your shop",
+  "promoWeb": "Web access",
+  "promoBusinesses": "More businesses",
+  "promoPerMonth": "per month",
+  "promoPerYear": "per year",
+  "promoMonthly": "Monthly",
+  "promoYearly": "Yearly",
+  "promoSave": "Save {percent}%",
+  "@promoSave": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "promoPeriod": "Billing period",
+  "promoGet": "Get Premium"
 }

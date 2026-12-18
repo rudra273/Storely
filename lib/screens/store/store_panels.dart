@@ -24,7 +24,7 @@ class _SectionLabel extends StatelessWidget {
 
 /// Team members is its own row, shown to a shop's owners and admins. Before
 /// the shop is on the cloud (no Premium yet) it explains that staff need
-/// Premium; see [_TeamNeedsPremiumSheet].
+/// Premium (the Premium pop-up, staff context).
 bool _showsMembers(CloudState state) =>
     state.isConfigured && state.isSignedIn && state.isAdmin;
 

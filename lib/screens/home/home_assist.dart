@@ -213,7 +213,7 @@ class _AiBanner extends StatelessWidget {
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const _SparkIcon(size: 18, color: violet),
+                                    const StorelyAiMark(size: 18),
                                     const SizedBox(width: 6),
                                     Flexible(
                                       child: Text(

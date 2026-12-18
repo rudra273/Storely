@@ -38,6 +38,7 @@ import 'store/audit_log_screen.dart';
 import 'store/bill_settings_screen.dart';
 import 'store/store_profile_screen.dart';
 import 'store/reminders_screen.dart';
+import 'premium/premium_promo_sheet.dart';
 import 'analytics_screen.dart';
 import 'bills_screen.dart';
 import 'expenses_screen.dart';
@@ -333,11 +334,12 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
-  Future<void> _openPremium() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const PremiumRequestScreen()),
-    );
-    if (mounted) await _loadStoreData();
+  /// The Storely Premium pop-up; "Get Premium" opens the request page.
+  Future<void> _openPremium({
+    PremiumPromoContext promo = PremiumPromoContext.general,
+  }) async {
+    final went = await showPremiumPromo(context, promo: promo);
+    if (went && mounted) await _loadStoreData();
   }
 
   List<AppInfoSection> _helpSections(AppLocalizations l10n) => [
@@ -448,13 +450,7 @@ class _StoreScreenState extends State<StoreScreen> {
 
   Future<void> _openMembers() async {
     if (!_membersOnCloud(CloudService.instance.state.value)) {
-      final request = await showModalBottomSheet<bool>(
-        context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
-        builder: (_) => const _TeamNeedsPremiumSheet(),
-      );
-      if (request == true && mounted) await _openPremium();
+      await _openPremium(promo: PremiumPromoContext.staff);
       return;
     }
     await showModalBottomSheet<void>(
@@ -760,7 +756,9 @@ class _StoreScreenState extends State<StoreScreen> {
             ],
             child: _AccountSection(
               onOpenSync: () => _openSetting(_openCloudSetup),
-              onPremium: () => _openSetting(_openPremium),
+              onPremium: () => _openSetting(
+                () => _openPremium(promo: PremiumPromoContext.held),
+              ),
             ),
           ),
         ],

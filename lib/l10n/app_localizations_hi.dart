@@ -1462,9 +1462,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'Storely असिस्ट। बोलकर या लिखकर बिल बनाएं। प्रीव्यू';
 
   @override
-  String get homeAssistComingSoon => 'बोलकर बिल बनाना जल्द आ रहा है।';
-
-  @override
   String get homeStorelyAi => 'Storely AI';
 
   @override
@@ -2236,16 +2233,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get joinStartOwnBusiness => 'इसके बजाय अपना व्यवसाय शुरू करें';
-
-  @override
-  String get teamPremiumTitle => 'टीम के सदस्यों के लिए Premium चाहिए';
-
-  @override
-  String get teamPremiumBody =>
-      'स्टाफ़ अपने फ़ोन से आपके व्यवसाय में काम करता है, इसलिए व्यवसाय Storely Cloud पर होना चाहिए। Premium से क्लाउड सिंक चालू होता है और आप स्टाफ़ को आमंत्रित कर सकते हैं।';
-
-  @override
-  String get teamPremiumAction => 'Premium का अनुरोध करें';
 
   @override
   String get inviteEmailLabel => 'Gmail पता';
@@ -3475,4 +3462,114 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get cloudSignedIn => 'लॉग इन किया';
+
+  @override
+  String promoChipItems(int used, int limit) {
+    return 'क्लाउड में $limit में से $used आइटम';
+  }
+
+  @override
+  String promoChipBills(int used, int limit) {
+    return 'क्लाउड में $limit में से $used बिल';
+  }
+
+  @override
+  String get promoChipStaff => 'स्टाफ़ और भूमिकाएँ';
+
+  @override
+  String get promoChipPhone => 'फ़्री प्लान एक फ़ोन पर चलता है';
+
+  @override
+  String get promoChipHeld => 'कुछ रिकॉर्ड सिर्फ़ इस फ़ोन पर हैं';
+
+  @override
+  String get promoGeneral1 => 'अपनी दुकान बढ़ाएँ';
+
+  @override
+  String get promoGeneral2 => 'Storely AI + Premium के साथ';
+
+  @override
+  String get promoAi1 => 'बोलकर बिल, फ़ोटो से आइटम';
+
+  @override
+  String get promoAi2 => 'और ज़्यादा Storely AI के साथ';
+
+  @override
+  String get promoItems1 => 'आपकी दुकान बढ़ रही है!';
+
+  @override
+  String get promoItems2 => 'हर आइटम का बैकअप लें';
+
+  @override
+  String promoBills1(int count) {
+    return '$count बिल पूरे!';
+  }
+
+  @override
+  String get promoBills2 => 'हर बिल सुरक्षित रखें';
+
+  @override
+  String get promoStaff1 => 'अपने स्टाफ़ को भी';
+
+  @override
+  String get promoStaff2 => 'बिल बनाने दें';
+
+  @override
+  String get promoPhone1 => 'एक दुकान,';
+
+  @override
+  String get promoPhone2 => 'कई फ़ोन';
+
+  @override
+  String get promoHeld1 => 'कोई बिल न खोएँ';
+
+  @override
+  String get promoHeld2 => 'सब कुछ बैकअप करें';
+
+  @override
+  String get promoBenCloud => 'असीमित क्लाउड';
+
+  @override
+  String get promoBenStaff => 'स्टाफ़ लॉग इन';
+
+  @override
+  String get promoBenPhones => 'ज़्यादा फ़ोन पर चलाएँ';
+
+  @override
+  String get promoAiVoice => 'बोलकर बिल';
+
+  @override
+  String get promoAiPhoto => 'फ़ोटो से आइटम';
+
+  @override
+  String get promoAiAsk => 'अपनी दुकान से पूछें';
+
+  @override
+  String get promoWeb => 'वेब पर इस्तेमाल';
+
+  @override
+  String get promoBusinesses => 'ज़्यादा बिज़नेस';
+
+  @override
+  String get promoPerMonth => 'हर महीने';
+
+  @override
+  String get promoPerYear => 'हर साल';
+
+  @override
+  String get promoMonthly => 'मासिक';
+
+  @override
+  String get promoYearly => 'सालाना';
+
+  @override
+  String promoSave(int percent) {
+    return '$percent% बचाएँ';
+  }
+
+  @override
+  String get promoPeriod => 'भुगतान अवधि';
+
+  @override
+  String get promoGet => 'Premium लें';
 }

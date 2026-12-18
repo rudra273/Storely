@@ -387,6 +387,119 @@ Logic and copy ids (S1–S7, R1, L1, T1) come from `docs/account-switching-plan.
   internet once", one line of why, "Signed in as {email}", then **Try again**
   (yellow) and **Use another account** (tonal). It shows no shop data.
 
+### Storely Premium pop-up (added 18 Dec 2026)
+This is a promo sheet in the spirit of Indian telecom and wallet offers (see
+`UI/ref/1000135107.jpeg`), in Storely's own look. It is one component for
+every upgrade entry point. Prototype: side-panel jumps "Premium pop-up",
+"Premium · item limit" and "Premium · staff". More → See Premium, Storely
+Premium, Staff & roles, and S4 → Get Premium open it too.
+
+- **Surface:** a bottom sheet with a 32 dp top radius, up to 92 % of the
+  screen tall, sized to its content.
+  - Fill is a warm radial gradient from cream (`#FFF6D6`) through `#FFE27A`
+    to yellow-500 at the bottom.
+  - A white 48 dp round **×** floats above the sheet's top-right corner.
+    Back, the scrim and × all close it.
+- **Context chip** (only when a limit or feature triggered it): a white pill
+  with an alert icon, for example "100 of 100 items in the cloud" or "Staff &
+  roles".
+- **Headline:** two lines, 27 sp, extra bold. Line 1 is in yellow-800, line 2
+  in ink. White text on yellow fails contrast, so neither line is white.
+  Copy changes with the context:
+
+  | Context | Line 1 | Line 2 |
+  |---|---|---|
+  | general | Grow your shop | with Storely AI + Premium |
+  | Storely AI (any AI feature tapped; no chip) | Speak bills, snap items | with more Storely AI |
+  | items limit | Your shop is growing! | Back up every item |
+  | bills limit | 500 bills done! | Keep every bill safe |
+  | staff | Let your staff | make bills too |
+  | phone | One shop, | many phones |
+  | held records | Don't lose a bill | Back up everything |
+
+- **Art:** a flat illustration of a desktop monitor (on a stand) and a phone showing a bill, drawn
+  with ink lines and yellow fills, plus a green tick and a crown badge. No
+  photos and no people. A round ink **seal** reading "STORELY PREMIUM · NO
+  LIMITS ·" around "∞ CLOUD" overlaps the art and the card corner. It is the
+  stand-in for the reference's "1+1 FREE" badge, and it pops in with a small
+  rotation, skipped under reduced motion.
+- **Price card** (white, 22 dp radius, soft gold shadow):
+  - Left: the big price, for example "₹199", with "per month" under it, and a
+    yellow-300 divider.
+  - Right: three benefits, each a 26 dp ink circle with a yellow icon. They are
+    ordered by context, with the most relevant first. Use these standard
+    words: *Unlimited cloud* (one line for items and bills together),
+    *Staff logins*, *Use on more phones*, and *More AI every day*.
+  - **Storely AI strip** (added 18 Dec 2026, since AI is what Premium mainly
+    sells): a yellow-50 strip with a yellow-100 top border. It starts with the
+    Storely AI wordmark, followed by three white pills with yellow-300 borders
+    and ink icons: *Bill by voice*, *Items from photo*, *Ask your shop*. It
+    has no quota line.
+  - **Benefits** start with *Storely AI*, shown with the logo mark, followed
+    by *Unlimited cloud*, *Staff logins* and *Use on more phones*.
+  - **Storely AI logo** (`UI/claude-designs/storely-ai-logo.svg`):
+    - Mark: a yellow tile (gradient `#FFD84D` to `#F0AE00`, 18/56 corner
+      radius) with a large ink four-point spark and a small white spark,
+      outlined in ink, at the top right.
+    - Wordmark: "Storely" in ink, followed by "AI" in ink on a yellow-500 pill.
+    - Yellow only, never violet. The mark replaces the ✦ icon wherever Storely
+      AI is named: the Home AI banner label, the pop-up art and the pop-up
+      strip.
+  - Ink band at the bottom with two extras: *Web access* and *More
+    businesses*, each on a yellow tile. The band wraps at 200 % text.
+- **Period toggle:** a pill segmented control, *Monthly* / *Yearly* with a
+  green "Save 16%" tag. It sits below the card and updates the price.
+- **CTA:** an ink 58 dp pill reading **Get Premium**, with a yellow crown. Ink
+  rather than yellow, because yellow on a yellow sheet would disappear. It
+  opens the Premium request page for now (no Play billing yet). Every AI
+  feature marked Coming soon or Preview opens this pop-up in the AI context.
+- **Nothing under the CTA** (18 Dec 2026): no fine print and no Maybe later
+  button. The × closes the pop-up.
+- **Prices are samples.** The real ones come from Google Play's product
+  details and are shown in the local format. Never hard-code them.
+- **When it appears by itself** (not from a button), all of these apply:
+  - At most once a week, and never on the first 3 days after sign-up.
+  - Never during billing, payment or a sheet, and never on a bill or receipt.
+  - Only at a meaningful moment: crossing 80 % or 100 % of the item or bill
+    limit, inviting staff, or a second phone being blocked.
+  - Never shown to staff, and never on Premium.
+  - Dismissing it counts as seen. "Not now" on a limit trigger waits until the
+    next limit step.
+- **Accessibility:** focus moves to *Get Premium* when it opens, the toggle is
+  a radiogroup, the illustration is hidden from screen readers, and the
+  headline is the dialog label.
+- **Compact, no scrolling (18 Dec 2026).** The whole pop-up fits on one
+  screen at 100 % text, about 80 % of a 412 × 892 phone. At 200 % text it may
+  scroll. There is no *Maybe later* or *Not now*: the × is the only way to
+  dismiss it. Sizes:
+
+  | Element | Size |
+  |---|---|
+  | Headline | 23 sp |
+  | Art | 220 dp wide, overlapping the card by 16 dp |
+  | Seal | 80 dp |
+  | Price | 34 sp |
+  | Benefits | 13.5 sp, 24 dp icons, 7 dp gap |
+  | AI strip | wordmark and 12 sp pills share one wrapping row |
+  | Ink band | 30 dp tiles |
+  | Period toggle | 40 dp visual, 48 dp hit area |
+  | CTA | 54 dp |
+
+  Spacing between blocks is 12 dp.
+- **Card layout, final (18 Dec 2026), replacing the strip and band above:**
+  - **Benefits** (right of the price, 5 rows, 6 dp gap): Unlimited cloud,
+    Staff logins, Use on more phones, Web access, More businesses. Ordered by
+    context, with the most relevant first.
+  - **Black row = Storely AI.** The ink band now carries only AI, centred: the
+    Storely AI wordmark (white "Storely", ink "AI" on a yellow pill), then
+    three chips. Each chip is a translucent white fill with a yellow-500 45 %
+    border, a yellow icon and white 12 sp text: *Bill by voice*, *Items from
+    photo*, *Ask your shop*.
+  - The yellow-50 AI strip and the "Storely AI" benefit line are removed, so
+    each thing appears once.
+  - Still fits without scrolling at 100 % text (the tallest context is about
+    the same height as before).
+
 ### New Bill (billing mode)
 Party chip (Walk-in by default), search with mic + barcode, frequent items
 grid when the cart is empty or the search is idle, cart lines with steppers,

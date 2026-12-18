@@ -2792,12 +2792,6 @@ abstract class AppLocalizations {
   /// **'Storely Assist. Speak or type a bill. Preview'**
   String get homeAssistLabel;
 
-  /// No description provided for @homeAssistComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Billing by voice is coming soon.'**
-  String get homeAssistComingSoon;
-
   /// No description provided for @homeStorelyAi.
   ///
   /// In en, this message translates to:
@@ -4147,24 +4141,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start my own business instead'**
   String get joinStartOwnBusiness;
-
-  /// No description provided for @teamPremiumTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Team members need Premium'**
-  String get teamPremiumTitle;
-
-  /// No description provided for @teamPremiumBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Staff work in your business from their own phones, so it has to be on Storely Cloud. Premium turns on cloud sync and lets you invite staff.'**
-  String get teamPremiumBody;
-
-  /// No description provided for @teamPremiumAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Request Premium'**
-  String get teamPremiumAction;
 
   /// No description provided for @inviteEmailLabel.
   ///
@@ -6103,6 +6079,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Logged in'**
   String get cloudSignedIn;
+
+  /// No description provided for @promoChipItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} items in the cloud'**
+  String promoChipItems(int used, int limit);
+
+  /// No description provided for @promoChipBills.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} bills in the cloud'**
+  String promoChipBills(int used, int limit);
+
+  /// No description provided for @promoChipStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff & roles'**
+  String get promoChipStaff;
+
+  /// No description provided for @promoChipPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Free plan works on one phone'**
+  String get promoChipPhone;
+
+  /// No description provided for @promoChipHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Some records are only on this phone'**
+  String get promoChipHeld;
+
+  /// No description provided for @promoGeneral1.
+  ///
+  /// In en, this message translates to:
+  /// **'Grow your shop'**
+  String get promoGeneral1;
+
+  /// No description provided for @promoGeneral2.
+  ///
+  /// In en, this message translates to:
+  /// **'with Storely AI + Premium'**
+  String get promoGeneral2;
+
+  /// No description provided for @promoAi1.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak bills, snap items'**
+  String get promoAi1;
+
+  /// No description provided for @promoAi2.
+  ///
+  /// In en, this message translates to:
+  /// **'with more Storely AI'**
+  String get promoAi2;
+
+  /// No description provided for @promoItems1.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop is growing!'**
+  String get promoItems1;
+
+  /// No description provided for @promoItems2.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up every item'**
+  String get promoItems2;
+
+  /// No description provided for @promoBills1.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bills done!'**
+  String promoBills1(int count);
+
+  /// No description provided for @promoBills2.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep every bill safe'**
+  String get promoBills2;
+
+  /// No description provided for @promoStaff1.
+  ///
+  /// In en, this message translates to:
+  /// **'Let your staff'**
+  String get promoStaff1;
+
+  /// No description provided for @promoStaff2.
+  ///
+  /// In en, this message translates to:
+  /// **'make bills too'**
+  String get promoStaff2;
+
+  /// No description provided for @promoPhone1.
+  ///
+  /// In en, this message translates to:
+  /// **'One shop,'**
+  String get promoPhone1;
+
+  /// No description provided for @promoPhone2.
+  ///
+  /// In en, this message translates to:
+  /// **'many phones'**
+  String get promoPhone2;
+
+  /// No description provided for @promoHeld1.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t lose a bill'**
+  String get promoHeld1;
+
+  /// No description provided for @promoHeld2.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up everything'**
+  String get promoHeld2;
+
+  /// No description provided for @promoBenCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited cloud'**
+  String get promoBenCloud;
+
+  /// No description provided for @promoBenStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff logins'**
+  String get promoBenStaff;
+
+  /// No description provided for @promoBenPhones.
+  ///
+  /// In en, this message translates to:
+  /// **'Use on more phones'**
+  String get promoBenPhones;
+
+  /// No description provided for @promoAiVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill by voice'**
+  String get promoAiVoice;
+
+  /// No description provided for @promoAiPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Items from photo'**
+  String get promoAiPhoto;
+
+  /// No description provided for @promoAiAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your shop'**
+  String get promoAiAsk;
+
+  /// No description provided for @promoWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Web access'**
+  String get promoWeb;
+
+  /// No description provided for @promoBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'More businesses'**
+  String get promoBusinesses;
+
+  /// No description provided for @promoPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'per month'**
+  String get promoPerMonth;
+
+  /// No description provided for @promoPerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'per year'**
+  String get promoPerYear;
+
+  /// No description provided for @promoMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get promoMonthly;
+
+  /// No description provided for @promoYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get promoYearly;
+
+  /// No description provided for @promoSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String promoSave(int percent);
+
+  /// No description provided for @promoPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing period'**
+  String get promoPeriod;
+
+  /// No description provided for @promoGet.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Premium'**
+  String get promoGet;
 }
 
 class _AppLocalizationsDelegate

@@ -56,4 +56,3 @@ class _AddOptionDialogState extends State<_AddOptionDialog> {
 
 /// Full-page staging screen for a purchase batch: add/import many products
 /// against one supplier+date, then commit them all on Confirm.
-
