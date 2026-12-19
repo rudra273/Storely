@@ -252,7 +252,9 @@ class DraftHandoff {
           if (cess != null) map['cess_percent_snapshot'] = cess;
           map['quantity'] = asDouble(map['quantity'] ?? map['qty'] ?? 1) ?? 1.0;
           map['discount_mode'] ??= map['discountMode'];
-          final discVal = asDouble(map['discount_value'] ?? map['discountValue']);
+          final discVal = asDouble(
+            map['discount_value'] ?? map['discountValue'],
+          );
           if (discVal != null) map['discount_value'] = discVal;
           map['tax_mode'] ??= map['taxMode'];
           map['created_at'] ??= nowIso;
@@ -2703,7 +2705,9 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
               _canUseOffline(error))) {
         mobileAccess.interrupt();
       }
-      if (error is ApiException && error.code == 'premium_required') {
+      if (error is ApiException &&
+          (error.code == 'premium_required' ||
+              error.code == 'shop_suspended')) {
         final role = await backend.fetchRole(
           await DatabaseHelper.instance.currentShopId(),
         );

@@ -31,6 +31,18 @@ void main() {
 
   tearDown(disposeTestDatabase);
 
+  test('a unit that items still use cannot be deleted', () async {
+    await db.addUnitOption('Crate');
+    final id = await db.insertProduct(
+      Product(name: 'Cola', sellingPrice: 40, quantity: 0, unit: 'Crate'),
+    );
+    await expectLater(db.deleteUnitOption('crate'), throwsStateError);
+    expect(await db.getUnits(), contains('Crate'));
+    await db.deleteProduct(id);
+    await db.deleteUnitOption('crate');
+    expect(await db.getUnits(), isNot(contains('Crate')));
+  });
+
   test(
     'every item setting starts off, with the serial named "Serial no."',
     () async {

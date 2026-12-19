@@ -160,7 +160,7 @@ void main() {
               isA<ApiException>().having(
                 (e) => e.code,
                 'code',
-                'premium_required',
+                paused == 'suspended' ? 'shop_suspended' : 'premium_required',
               ),
             ),
           );

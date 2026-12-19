@@ -354,12 +354,27 @@ mixin DatabaseSettings {
     final db = await database;
     final value = _normaliseName(name);
     if (value == null) return;
-    await db.update(
-      'units',
-      {'deleted_at': _nowIso(), 'updated_at': _nowIso()},
-      where: 'shop_id = ? AND LOWER(name) = LOWER(?)',
-      whereArgs: [await _activeShopId(db), value],
-    );
+    await db.transaction((txn) async {
+      final shopId = await _activeShopId(txn);
+      final used = await txn.rawQuery(
+        '''
+        SELECT 1 FROM products p JOIN units u ON u.id = p.unit_id
+        WHERE p.shop_id = ? AND p.deleted_at IS NULL
+          AND u.shop_id = ? AND LOWER(u.name) = LOWER(?)
+        LIMIT 1
+        ''',
+        [shopId, shopId, value],
+      );
+      if (used.isNotEmpty) {
+        throw StateError('Items still use this unit. Change their unit first.');
+      }
+      await txn.update(
+        'units',
+        {'deleted_at': _nowIso(), 'updated_at': _nowIso()},
+        where: 'shop_id = ? AND LOWER(name) = LOWER(?)',
+        whereArgs: [shopId, value],
+      );
+    });
     notifyDatabaseChanged();
   }
 

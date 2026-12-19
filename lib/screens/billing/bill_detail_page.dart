@@ -514,6 +514,8 @@ class _BillDetailHeader extends StatelessWidget {
               text:
                   '${l10n.bsInvoicePlaceOfSupply} ${bill.placeOfSupplyStateCode}',
             ),
+          if (bill.notes != null)
+            _BillMetaRow(icon: Icons.notes_outlined, text: bill.notes!),
         ],
       ),
     );

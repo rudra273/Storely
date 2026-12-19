@@ -123,6 +123,19 @@ mixin DatabaseParties {
           '"${party.name}" already exists',
         );
       }
+      if (party.id != null) {
+        final current = await txn.query(
+          'parties',
+          columns: ['party_type'],
+          where: 'id = ? AND shop_id = ?',
+          whereArgs: [party.id, shopId],
+          limit: 1,
+        );
+        // Bills and purchases stay linked to the party, so its type is fixed.
+        if (current.isNotEmpty && current.single['party_type'] != party.type) {
+          throw ArgumentError('A party\'s type cannot be changed');
+        }
+      }
       final now = DateTime.now().toUtc();
       final row = party
           .copyWith(
@@ -424,7 +437,8 @@ mixin DatabaseParties {
         DateTime.tryParse(value?.toString() ?? '') ?? party.createdAt;
     return [
       for (final receipt in accounting['receipts'] as List<PurchaseDocument>)
-        if (!receipt.isReversed) ...[
+        // A purchase with no payment terms yet owes nothing, as in the balance.
+        if (!receipt.isReversed && !receipt.isNotRecorded) ...[
           (
             date: day(receipt.date),
             title: 'Purchase',
@@ -437,6 +451,14 @@ mixin DatabaseParties {
               title: 'Payment made',
               ref: receipt.invoiceNumber,
               amount: money(payment['amount']),
+            ),
+          // Only the part taken off what is owed; a refund is money back.
+          for (final entry in receipt.returns)
+            (
+              date: day(entry.returnDate),
+              title: 'Purchase return',
+              ref: entry.returnNumber,
+              amount: money(entry.payableCredit),
             ),
         ],
     ];
