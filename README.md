@@ -1,11 +1,14 @@
 # Storely
 
-Flutter inventory and billing for Android. Free use stores business records in
-SQLite and works without an account or server. Storely API is the only cloud backend.
+Storely is an offline-first Flutter billing app for Android. Each Google
+account has its own local SQLite file. Owners can bill offline after setup.
+Staff and admins need internet and a Premium shop. Free allows one active
+mobile cloud session per account. Each shop can sync 100 items and
+500 bills on Free. The web is read-only on Free.
 
-Premium cloud access and the developer console are being delivered phase by phase;
-see [plan.md](plan.md). Premium requests and verified activation are implemented;
-cloud business access requires an active server subscription. For local API integration:
+See [Mobile access and account storage](docs/mobile-access-architecture.md)
+for authentication, recovery, privacy and the release checklist. Remaining
+work is tracked in [plan.md](plan.md). For local API integration run
 
 ```sh
 flutter run --dart-define=STORELY_API_URL=https://api.example.com

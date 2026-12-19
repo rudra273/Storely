@@ -40,7 +40,7 @@ String rupeesFromPaise(BigInt paise) {
   return '${paise.isNegative ? '-' : ''}₹${groups.reversed.join(',')}.$fraction';
 }
 
-/// "+₹0.40" / "-₹0.40" for small signed adjustments like round-off.
+/// "+₹0.40" / "-₹0.40" for signed rupee amounts (discounts, P&L, cash flow).
 String signedRupees(num value) =>
     '${value < 0 ? '-' : '+'}${rupees(value.abs())}';
 

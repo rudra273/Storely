@@ -119,7 +119,6 @@ List<int> simpleEscPosReceipt(
         : 'Discount';
     kv(label, '-${money(discount.amount)}');
   }
-  if (r.roundOff != null) kv('Round off', money(r.roundOff!));
   bytes.addAll(
     gen.row([
       PosColumn(

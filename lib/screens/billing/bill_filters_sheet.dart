@@ -240,8 +240,13 @@ class _BillFilterSection extends StatelessWidget {
 
 class _BillFilterChips extends StatelessWidget {
   final _BillFilters filters;
+  final bool hideOutstanding;
   final ValueChanged<_BillFilterField> onRemove;
-  const _BillFilterChips({required this.filters, required this.onRemove});
+  const _BillFilterChips({
+    required this.filters,
+    this.hideOutstanding = false,
+    required this.onRemove,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +265,9 @@ class _BillFilterChips extends StatelessWidget {
               ),
               onDeleted: () => onRemove(_BillFilterField.date),
             ),
-          if (filters.status != null)
+          if (filters.status != null &&
+              (!hideOutstanding ||
+                  filters.status != BillStatusFilter.outstanding))
             InputChip(
               label: Text(_billStatusLabel(l10n, filters.status)),
               onDeleted: () => onRemove(_BillFilterField.status),

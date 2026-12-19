@@ -329,8 +329,86 @@ mixin DatabaseReports {
         entry.buckets[bucket] + (row['balance_due'] as num).toDouble(),
       );
     }
-    return byCustomer.values.toList()
+    final openingRows = await db.rawQuery(
+      '''
+      SELECT name, phone, opening_balance, created_at
+      FROM parties
+      WHERE shop_id = ? AND deleted_at IS NULL AND party_type = 'customer'
+        AND ABS(opening_balance) > 0.005
+    ''',
+      [shopId],
+    );
+    for (final row in openingRows) {
+      final opening = (row['opening_balance'] as num).toDouble();
+      final name = (row['name'] as String?)?.trim();
+      final phone = (row['phone'] as String?)?.trim();
+      final key = (phone != null && phone.isNotEmpty)
+          ? phone
+          : (name ?? '').toLowerCase();
+      if (opening > 0) {
+        final created =
+            DateTime.tryParse(row['created_at'] as String? ?? '') ?? today;
+        final age = DateTime(
+          today.year,
+          today.month,
+          today.day,
+        ).difference(DateTime(created.year, created.month, created.day)).inDays;
+        final bucket = age <= 7
+            ? 0
+            : age <= 30
+            ? 1
+            : age <= 60
+            ? 2
+            : 3;
+        final entry = byCustomer.putIfAbsent(
+          key,
+          () => AgeingRow(
+            customerName: name == null || name.isEmpty ? 'Walk-in' : name,
+            customerPhone: phone,
+            buckets: [0, 0, 0, 0],
+          ),
+        );
+        entry.buckets[bucket] = roundMoney(entry.buckets[bucket] + opening);
+      } else {
+        final entry = byCustomer[key];
+        if (entry == null) continue;
+        var credit = -opening;
+        for (var i = 3; i >= 0 && credit > 0.005; i--) {
+          final take = entry.buckets[i] < credit ? entry.buckets[i] : credit;
+          entry.buckets[i] = roundMoney(entry.buckets[i] - take);
+          credit = roundMoney(credit - take);
+        }
+      }
+    }
+    return byCustomer.values.where((r) => r.total > 0.005).toList()
       ..sort((a, b) => b.total.compareTo(a.total));
+  }
+
+  Future<Set<String>> _reversedPurchaseUuids(
+    Database db,
+    String shopId,
+  ) async {
+    final rows = await db.query(
+      'purchase_documents',
+      columns: ['uuid', 'payload'],
+      where: 'shop_id = ?',
+      whereArgs: [shopId],
+    );
+    final reversed = <String>{};
+    for (final row in rows) {
+      final uuid = row['uuid'] as String?;
+      final raw = row['payload'] as String?;
+      if (uuid == null || raw == null) continue;
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map && decoded['reversed_at'] != null) {
+          reversed.add(uuid);
+        }
+      } on FormatException {
+        // Ignore malformed local payload.
+      }
+    }
+    return reversed;
   }
 
   /// Batches expiring within [days] (and expired ones still in stock),
@@ -339,6 +417,7 @@ mixin DatabaseReports {
   Future<List<ExpiringBatch>> expiringStock({int days = 30}) async {
     final db = await database;
     final shopId = await _activeShopId(db);
+    final reversedPurchases = await _reversedPurchaseUuids(db, shopId);
     final cutoff = DateTime.now().add(Duration(days: days));
     final products = await db.rawQuery(
       '''
@@ -360,13 +439,20 @@ mixin DatabaseReports {
       var remaining = (p['qty'] as num).toDouble();
       final purchases = await db.query(
         'stock_movements',
-        columns: ['quantity_delta', 'batch_no', 'expiry_date'],
+        columns: [
+          'quantity_delta',
+          'batch_no',
+          'expiry_date',
+          'source_document_uuid',
+        ],
         where:
             "product_id = ? AND deleted_at IS NULL AND movement_type = 'purchase'",
         whereArgs: [p['id']],
         orderBy: 'created_at DESC, id DESC',
       );
       for (final m in purchases) {
+        final docUuid = m['source_document_uuid'] as String?;
+        if (docUuid != null && reversedPurchases.contains(docUuid)) continue;
         if (remaining <= stockQuantityEpsilon) break;
         final qty = (m['quantity_delta'] as num).toDouble();
         final inStock = qty < remaining ? qty : remaining;
@@ -396,12 +482,13 @@ mixin DatabaseReports {
   }) async {
     final db = await database;
     final shopId = await _activeShopId(db);
+    final reversedPurchases = await _reversedPurchaseUuids(db, shopId);
     final dates = _rangeWhere('m.created_at', from, to);
     final rows = await db.rawQuery(
       '''
       SELECT m.created_at, m.quantity_delta, m.unit_cost, m.batch_no,
-             m.expiry_date, m.source_type, p.name, u.name AS unit,
-             s.name AS supplier
+             m.expiry_date, m.source_type, m.source_document_uuid,
+             p.name, u.name AS unit, s.name AS supplier
       FROM stock_movements m
       JOIN products p ON p.id = m.product_id
       LEFT JOIN units u ON u.id = p.unit_id
@@ -414,7 +501,8 @@ mixin DatabaseReports {
     );
     return [
       for (final r in rows)
-        PurchaseRow(
+        if (!reversedPurchases.contains(r['source_document_uuid']))
+          PurchaseRow(
           date: DateTime.parse(r['created_at'] as String),
           productName: r['name'] as String,
           unit: r['unit'] as String?,

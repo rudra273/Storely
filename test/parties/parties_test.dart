@@ -69,6 +69,17 @@ void main() {
       expect(await db.getParties(type: PartyType.supplier), hasLength(1));
     });
 
+    test('a saved party keeps its type', () async {
+      final asha = await db.saveParty(Party(name: 'Asha'));
+      await expectLater(
+        db.saveParty(asha.copyWith(type: PartyType.supplier)),
+        throwsArgumentError,
+      );
+      await db.saveParty(asha.copyWith(name: 'Asha Devi'));
+      final saved = (await db.getParties()).single;
+      expect((saved.name, saved.type), ('Asha Devi', PartyType.customer));
+    });
+
     test('a bill with a phone links to (or creates) its customer', () async {
       final asha = await db.saveParty(Party(name: 'Asha', phone: '9876543210'));
       await sell('+91 98765 43210', 200);
@@ -229,32 +240,57 @@ void main() {
     }
 
     testWidgets(
-      'lists parties with To Collect and To Pay and filters by type',
+      'Customers and Suppliers tabs, summary, sort, chips and search',
       (tester) async {
         await tester.runAsync(() async {
           await db.saveParty(Party(name: 'Asha', openingBalance: 250));
+          await db.saveParty(Party(name: 'Bharat', openingBalance: 900));
+          await db.saveParty(Party(name: 'Ravi'));
           await db.saveParty(
             Party(type: PartyType.supplier, name: 'Mill', openingBalance: -400),
           );
         });
         await pump(tester, const PartiesScreen());
 
+        // Customers tab first; Mill is a supplier.
         expect(find.text('Asha'), findsOneWidget);
-        expect(find.text('Mill'), findsOneWidget);
+        expect(find.text('Mill'), findsNothing);
         expect(
           find.descendant(
             of: find.byKey(const ValueKey('parties-to-collect')),
-            matching: find.text('₹250.00'),
+            matching: find.text('₹1,150'),
           ),
           findsOneWidget,
         );
-        expect(
-          find.descendant(
-            of: find.byKey(const ValueKey('parties-to-pay')),
-            matching: find.text('₹400.00'),
-          ),
-          findsOneWidget,
+        expect(find.text('from 2 customers'), findsOneWidget);
+        // Biggest amount owed first, settled last.
+        final y = [
+          'Bharat',
+          'Asha',
+          'Ravi',
+        ].map((n) => tester.getTopLeft(find.text(n)).dy).toList();
+        expect(y[0] < y[1] && y[1] < y[2], isTrue);
+        expect(find.text('Settled'), findsWidgets);
+
+        await _tap(
+          tester,
+          find.byKey(const ValueKey('parties-balance-settled')),
         );
+        expect(find.text('Ravi'), findsOneWidget);
+        expect(find.text('Asha'), findsNothing);
+        await _tap(tester, find.byKey(const ValueKey('parties-balance-all')));
+
+        await tester.enterText(
+          find.byKey(const ValueKey('parties-search')),
+          'zz',
+        );
+        await tester.pump();
+        expect(find.text('No party matches “zz”.'), findsOneWidget);
+        await tester.enterText(
+          find.byKey(const ValueKey('parties-search')),
+          '',
+        );
+        await tester.pump();
 
         await _tap(
           tester,
@@ -262,6 +298,14 @@ void main() {
         );
         expect(find.text('Asha'), findsNothing);
         expect(find.text('Mill'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('parties-to-pay')),
+            matching: find.text('₹400'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Add supplier'), findsOneWidget);
       },
     );
 
@@ -269,6 +313,8 @@ void main() {
       tester,
     ) async {
       await pump(tester, const PartiesScreen());
+      // Let the add button finish its entrance before tapping it.
+      await tester.pump(const Duration(milliseconds: 400));
       await _tap(tester, find.byKey(const ValueKey('parties-create')));
       await _tap(tester, find.text('Supplier'));
       await tester.enterText(

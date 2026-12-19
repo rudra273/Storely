@@ -76,6 +76,7 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
           ),
         ],
       ),
+      floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
       floatingActionButton: allowed
           ? FloatingActionButton.extended(
               heroTag: 'new-purchase',
@@ -516,9 +517,10 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                     'charges_amount': charges,
                     'discount_amount': discount,
                     'due_date': dueDate == null ? null : day(dueDate!),
-                    'payment_status': status,
+                    'paid_in_full': status == 'paid',
                     if (status == 'partial')
-                      'paid_amount': paidController.text.trim(),
+                      'paid_now': paidController.text.trim(),
+                    if (status == 'unpaid') 'paid_now': '0',
                     if (status == 'partial' || status == 'paid')
                       'payment_method': method,
                   });
@@ -1091,7 +1093,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                           child: const Padding(
                             padding: EdgeInsets.all(12),
                             child: Text(
-                              'Local-only mode: sign in to cloud sync to record payment terms, return items, or reverse posted purchases.',
+                              'Local-only mode: log in to cloud sync to record payment terms, return items, or reverse posted purchases.',
                             ),
                           ),
                         ),

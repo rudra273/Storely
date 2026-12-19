@@ -19,6 +19,11 @@ export 'widgets/app_screen_header.dart';
 export 'widgets/app_info_action.dart';
 export 'widgets/app_state_views.dart';
 export 'widgets/store_avatar.dart';
+export 'widgets/app_option_sheet.dart';
+export 'widgets/app_search_bar.dart';
+export 'widgets/app_filter_chip.dart';
+export 'widgets/app_extended_fab.dart';
+export 'widgets/storely_ai_logo.dart';
 
 class StorelyTheme {
   /// Filled red button for confirming a delete or discard.

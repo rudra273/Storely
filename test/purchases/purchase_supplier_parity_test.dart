@@ -90,6 +90,66 @@ void main() {
     DatabaseHelper.databaseFileName = 'storely.db';
   });
 
+  test(
+    'the supplier statement takes off returns and ends at what is owed',
+    () async {
+      final shopId = await db.currentShopId();
+      final mill = await db.saveParty(
+        Party(type: PartyType.supplier, name: 'Mill'),
+      );
+      await db.importPurchaseDocument(
+        _sampleReceiptJson(
+          uuid: 'r-1',
+          supplierUuid: mill.uuid,
+          balanceDue: '50.00',
+          returnedTotal: '40.00',
+          payments: [
+            {
+              'uuid': 'pay-1',
+              'payment_date': '2026-04-11',
+              'amount': '20.00',
+              'payment_method': 'cash',
+            },
+          ],
+          // 40 returned: 30 off the balance and 10 refunded in cash.
+          returns: [
+            {
+              'uuid': 'ret-1',
+              'purchase_uuid': 'r-1',
+              'return_number': 'PR-1',
+              'return_date': '2026-04-12',
+              'total': '40.00',
+              'payable_credit': '30.00',
+              'refund_amount': '10.00',
+            },
+          ],
+        ),
+        shopId: shopId,
+      );
+      // No payment terms yet: nothing is owed on it.
+      await db.importPurchaseDocument(
+        _sampleReceiptJson(
+          uuid: 'r-2',
+          supplierUuid: mill.uuid,
+          balanceDue: null,
+          paymentStatus: 'not_recorded',
+        ),
+        shopId: shopId,
+      );
+      final statement = await db.getPartyStatement(mill);
+      expect(
+        [for (final e in statement) (e.title, e.reference, e.amount)],
+        [
+          ('Purchase', 'INV-100', -100),
+          ('Payment made', 'INV-100', 20),
+          ('Purchase return', 'PR-1', 30),
+        ],
+      );
+      expect(statement.last.balanceAfter, -50);
+      expect((await db.supplierAccounting(mill.uuid))['balance'], '50.00');
+    },
+  );
+
   group('PurchaseDocument model & ServerCapabilities', () {
     test(
       'parses reversed_at, returned_total, returns[], and item return quantities',

@@ -19,14 +19,26 @@ class ProductExport {
     'barcode',
     'category',
     'unit',
+    'item_type',
+    'tax_type',
     'hsn_code',
     'gst_percent',
+    'cess_percent',
     'purchase_price',
     'selling_price',
     'mrp_price',
     'quantity',
     'reorder_level',
   ];
+
+  static String _safeText(Object? value) {
+    final text = '${value ?? ''}';
+    if (text.isNotEmpty &&
+        const {'=', '+', '-', '@', '\t', '\r'}.contains(text[0])) {
+      return "'$text";
+    }
+    return text;
+  }
 
   static List<List<Object?>> rows(List<Product> products) => [
     headers,
@@ -37,8 +49,11 @@ class ProductExport {
         p.barcode ?? '',
         p.category ?? '',
         p.unit ?? '',
+        p.itemType,
+        p.taxType,
         p.hsnCode ?? '',
         p.gstPercent ?? '',
+        p.cessPercent == 0 ? '' : _num(p.cessPercent),
         _num(p.purchasePrice),
         _num(p.sellingPrice),
         p.printedMrp == null ? '' : _num(p.printedMrp!),
@@ -48,7 +63,10 @@ class ProductExport {
   ];
 
   static String toCsv(List<Product> products) =>
-      const ListToCsvConverter().convert(rows(products));
+      '\uFEFF${const ListToCsvConverter().convert([
+        for (final row in rows(products))
+          [for (final cell in row) cell is num ? cell : _safeText(cell)],
+      ])}';
 
   static Uint8List toXlsx(List<Product> products) {
     final book = xl.Excel.createExcel();
@@ -60,7 +78,7 @@ class ProductExport {
         for (final cell in row)
           cell is num
               ? xl.DoubleCellValue(cell.toDouble())
-              : xl.TextCellValue('${cell ?? ''}'),
+              : xl.TextCellValue(_safeText(cell)),
       ]);
     }
     return Uint8List.fromList(book.encode()!);

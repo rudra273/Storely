@@ -111,7 +111,7 @@ class ApiCloudBackend implements CloudBackend {
   Future<CloudUser> completeMfa(String code) async {
     final token = _mfaToken;
     if (token == null) {
-      throw StateError('Sign in with your password first.');
+      throw StateError('Log in with your password first.');
     }
     final user = await api.completeMfa(token, code);
     _mfaToken = null;
@@ -168,7 +168,12 @@ class ApiCloudBackend implements CloudBackend {
 
   @override
   Future<void> registerShop(ShopRegistration shop) async {
-    await api.postJson('/v1/shops', shopRegistrationJson(shop));
+    try {
+      await api.postJson('/v1/shops', shopRegistrationJson(shop));
+    } on ApiException catch (error) {
+      if (error.code == 'shop_taken') throw ShopOwnedElsewhere(shop.shopId);
+      rethrow;
+    }
   }
 
   @override
@@ -212,14 +217,6 @@ class ApiCloudBackend implements CloudBackend {
     } on Object {
       return null; // plan details are shown, never needed for sync to work
     }
-  }
-
-  @override
-  Future<String> moveShopToThisDevice(String shopId, String deviceId) async {
-    final data = await api.postJson('/v1/shops/$shopId/devices/move', {
-      'device_id': deviceId,
-    });
-    return data['code']?.toString() ?? '';
   }
 
   @override

@@ -3,6 +3,7 @@ import 'package:printing/printing.dart';
 
 import '../db/database_helper.dart';
 import '../models/product.dart';
+import '../services/cloud_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/pdf_generator.dart';
 
@@ -50,10 +51,11 @@ class _QrSheetScreenState extends State<QrSheetScreen> {
       await db.assignShortCodes(_withoutCode.map((p) => p.id!));
       final fresh = await db.getAllProducts();
       if (!mounted) return;
+      final byId = {for (final f in fresh) f.id: f};
+      final updated = [for (final p in _products) ?byId[p.id]];
       setState(() {
-        _products = [
-          for (final p in _products) fresh.firstWhere((f) => f.id == p.id),
-        ];
+        _products = updated;
+        _copies.removeWhere((id, _) => !byId.containsKey(id));
         _assigning = false;
       });
     } catch (error) {
@@ -92,111 +94,133 @@ class _QrSheetScreenState extends State<QrSheetScreen> {
     final missingCodes = _codeType == PdfGenerator.codeTypeBarcode
         ? _withoutCode.length
         : 0;
+    final canAssignCodes =
+        CloudService.instance.state.value.isAdmin &&
+        (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: navyAppBar(title: 'Item labels'),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              0,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.55,
             ),
-            child: AppCard(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ListTile(
-                    key: const ValueKey('labels-choose-products'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.checklist_rounded),
-                    title: Text(
-                      '$_labelCount labels · ${requests.length} products',
-                    ),
-                    subtitle: Text(
-                      '$pages ${pages == 1 ? 'page' : 'pages'} · tap to '
-                      'choose products and copies',
-                      style: AppText.caption,
-                    ),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: _chooseProducts,
-                  ),
-                  DropdownButtonFormField<LabelLayout>(
-                    initialValue: _layout,
-                    decoration: const InputDecoration(labelText: 'Print on'),
-                    items: [
-                      for (final layout in LabelLayout.values)
-                        DropdownMenuItem(
-                          value: layout,
-                          child: Text(layout.label),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                0,
+              ),
+              child: AppCard(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                // ListTile paints its ripple on the nearest Material.
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ListTile(
+                        key: const ValueKey('labels-choose-products'),
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.checklist_rounded),
+                        title: Text(
+                          '$_labelCount labels · ${requests.length} products',
                         ),
-                    ],
-                    onChanged: (value) =>
-                        setState(() => _layout = value ?? _layout),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  SegmentedButton<String>(
-                    segments: const [
-                      ButtonSegment(
-                        value: PdfGenerator.codeTypeQr,
-                        icon: Icon(Icons.qr_code_2_rounded),
-                        label: Text('QR code'),
-                      ),
-                      ButtonSegment(
-                        value: PdfGenerator.codeTypeBarcode,
-                        icon: Icon(Icons.view_week_outlined),
-                        label: Text('Barcode'),
-                      ),
-                    ],
-                    selected: {_codeType},
-                    onSelectionChanged: (v) =>
-                        setState(() => _codeType = v.first),
-                  ),
-                  if (_layout == LabelLayout.a4Sheet) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _Stepper(
-                            label: 'Columns',
-                            value: _columns,
-                            min: 1,
-                            max: 6,
-                            onChanged: (v) => setState(() => _columns = v),
-                          ),
+                        subtitle: Text(
+                          '$pages ${pages == 1 ? 'page' : 'pages'} · tap to '
+                          'choose products and copies',
+                          style: AppText.caption,
                         ),
-                        Expanded(
-                          child: _Stepper(
-                            label: 'Rows',
-                            value: _rows,
-                            min: 1,
-                            max: 14,
-                            onChanged: (v) => setState(() => _rows = v),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: _chooseProducts,
+                      ),
+                      DropdownButtonFormField<LabelLayout>(
+                        initialValue: _layout,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Print on',
+                        ),
+                        items: [
+                          for (final layout in LabelLayout.values)
+                            DropdownMenuItem(
+                              value: layout,
+                              child: Text(
+                                layout.label,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: (value) =>
+                            setState(() => _layout = value ?? _layout),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      SegmentedButton<String>(
+                        segments: const [
+                          ButtonSegment(
+                            value: PdfGenerator.codeTypeQr,
+                            icon: Icon(Icons.qr_code_2_rounded),
+                            label: Text('QR code'),
                           ),
+                          ButtonSegment(
+                            value: PdfGenerator.codeTypeBarcode,
+                            icon: Icon(Icons.view_week_outlined),
+                            label: Text('Barcode'),
+                          ),
+                        ],
+                        selected: {_codeType},
+                        onSelectionChanged: (v) =>
+                            setState(() => _codeType = v.first),
+                      ),
+                      if (_layout == LabelLayout.a4Sheet) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Wrap(
+                          spacing: AppSpacing.md,
+                          runSpacing: AppSpacing.xs,
+                          alignment: WrapAlignment.spaceBetween,
+                          children: [
+                            _Stepper(
+                              label: 'Columns',
+                              value: _columns,
+                              min: 1,
+                              max: 6,
+                              onChanged: (v) => setState(() => _columns = v),
+                            ),
+                            _Stepper(
+                              label: 'Rows',
+                              value: _rows,
+                              min: 1,
+                              max: 14,
+                              onChanged: (v) => setState(() => _rows = v),
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                  ],
-                  if (missingCodes > 0) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      '$missingCodes products have no barcode or code, so '
-                      'their barcodes would be very long.',
-                      style: AppText.caption.copyWith(color: AppColors.error),
-                    ),
-                    TextButton.icon(
-                      onPressed: _assigning ? null : _assignShortCodes,
-                      icon: const Icon(Icons.auto_fix_high_rounded),
-                      label: Text(
-                        _assigning ? 'Assigning…' : 'Give them short codes',
-                      ),
-                    ),
-                  ],
-                ],
+                      if (missingCodes > 0) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          '$missingCodes products have no barcode or code, so '
+                          'their barcodes would be very long.',
+                          style: AppText.caption.copyWith(
+                            color: AppColors.dangerOf(context),
+                          ),
+                        ),
+                        if (canAssignCodes)
+                          TextButton.icon(
+                            onPressed: _assigning ? null : _assignShortCodes,
+                            icon: const Icon(Icons.auto_fix_high_rounded),
+                            label: Text(
+                              _assigning
+                                  ? 'Assigning…'
+                                  : 'Give them short codes',
+                            ),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -251,8 +275,9 @@ class _Stepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: AppText.caption),
+        Flexible(child: Text(label, style: AppText.caption)),
         IconButton(
           tooltip: 'Fewer $label',
           onPressed: value > min ? () => onChanged(value - 1) : null,

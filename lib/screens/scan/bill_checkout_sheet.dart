@@ -46,17 +46,14 @@ class _BillCheckoutSheet extends StatefulWidget {
     required String discountMode,
     required double discountValue,
     required String taxMode,
-    required String roundOffMode,
-    required double roundOffIncrement,
     String? placeOfSupplyStateCode,
     String? customerGstin,
   })
   totalsFor;
   final String defaultTaxMode;
-  final String defaultRoundOffMode;
-  final double defaultRoundOffIncrement;
   final double maxFixedDiscount;
   final bool canBackdate;
+  final String? invoiceNumber;
   final Bill? initialBill;
   final Future<void> Function() onReview;
   final Future<({int id, BillTotals totals})> Function(_BillDraft) onSave;
@@ -72,10 +69,9 @@ class _BillCheckoutSheet extends StatefulWidget {
     required this.onReview,
     required this.totalsFor,
     required this.defaultTaxMode,
-    required this.defaultRoundOffMode,
-    required this.defaultRoundOffIncrement,
     required this.maxFixedDiscount,
     this.canBackdate = true,
+    this.invoiceNumber,
     this.initialBill,
     this.onAddItems,
   });
@@ -101,17 +97,11 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
   var _discountMode = Bill.discountModePercent;
   var _discountValue = 0.0;
   late String _taxMode;
-  late String _roundOffMode;
-  late double _roundOffIncrement;
   var _billType = Bill.typeB2c;
   DateTime? _billDate;
   String? _paymentStatus = Bill.statusPaid;
   bool _showLines = false;
   bool _showPartyDetails = false;
-  bool _showDiscount = false;
-  bool _showRoundOff = false;
-  bool _showNotes = false;
-  bool _showMore = false;
   bool _showPaymentDetails = false;
   bool _allowUnassignedCredit = false;
 
@@ -137,8 +127,6 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
   void initState() {
     super.initState();
     _taxMode = widget.defaultTaxMode;
-    _roundOffMode = widget.defaultRoundOffMode;
-    _roundOffIncrement = widget.defaultRoundOffIncrement;
     final bill = widget.initialBill;
     if (bill != null) {
       _partyId = bill.customerId;
@@ -173,8 +161,6 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
         );
       }
       _taxMode = bill.taxMode;
-      _roundOffMode = bill.roundOffMode;
-      _roundOffIncrement = bill.roundOffIncrement;
       _billType = bill.billType;
       if (bill.notes != null && bill.notes!.isNotEmpty) {
         _setCheckoutControllerText(_notesController, bill.notes!);
@@ -197,19 +183,6 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
           raw['taxMode'] == Bill.taxModeExclusive) {
         _taxMode = raw['taxMode'] as String;
       }
-      if (const {
-        Bill.roundOffNone,
-        Bill.roundOffNearest,
-        Bill.roundOffUp,
-        Bill.roundOffDown,
-      }.contains(raw['roundOffMode'])) {
-        _roundOffMode = raw['roundOffMode'] as String;
-      }
-      final rawInc = (raw['roundOffIncrement'] as num?)?.toDouble();
-      if (rawInc != null &&
-          Bill.roundOffIncrements.any((inc) => (inc - rawInc).abs() < 1e-6)) {
-        _roundOffIncrement = rawInc;
-      }
       _billType = raw['billType'] == Bill.typeB2b ? Bill.typeB2b : Bill.typeB2c;
       _partyId = (raw['partyId'] as num?)?.toInt();
       _paymentStatus =
@@ -226,9 +199,9 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
           _partyId != null || _customerController.text.trim().isNotEmpty;
       _settlementChosen = raw['settlementChosen'] == true;
       if (bill == null && !_settlementChosen) {
-        // Not picked by hand: walk-in is paid in full, a named customer goes
-        // on credit, following whichever party the bill has now.
-        _paymentStatus = named ? Bill.statusUnpaid : Bill.statusPaid;
+        // Default to paid in full so counter sales are not accidentally saved
+        // on credit; credit/partial stays one tap away in the Payment card.
+        _paymentStatus = Bill.statusPaid;
       } else if (bill == null && _paymentStatus == null && !named) {
         // Cleared because the items changed. Paid in full always matches the
         // new total, so a walk-in bill needs no fresh choice; a customer's
@@ -243,6 +216,60 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
       _allowUnassignedCredit = raw['consent'] == true;
       if (raw['billDate'] is String) {
         final parsed = DateTime.tryParse(raw['billDate'] as String);
+        if (parsed != null && widget.canBackdate) {
+          _billDate = parsed;
+        }
+      }
+    } else if (widget.initialState.isNotEmpty) {
+      // Flat metadata format published by the web client's draft handoff.
+      final flat = widget.initialState;
+      final customer = flat['customer'] is Map
+          ? flat['customer'] as Map
+          : flat;
+      String? str(Object? v) =>
+          v is String ? v : (v is num ? v.toString() : null);
+      void fill(TextEditingController c, Object? v) {
+        final s = str(v);
+        if (s != null && s.isNotEmpty) c.text = s;
+      }
+
+      fill(_customerController, customer['customer_name'] ?? customer['name']);
+      final phone = str(customer['customer_phone'] ?? customer['phone']);
+      if (phone != null && phone.isNotEmpty) {
+        _phoneController.text = _formatCheckoutCustomerPhoneInput(phone);
+      }
+      fill(_gstinController, customer['customer_gstin'] ?? customer['gstin']);
+      fill(_legalNameController, customer['customer_gst_legal_name']);
+      fill(_tradeNameController, customer['customer_gst_trade_name']);
+      fill(
+        _addressController,
+        customer['customer_address'] ?? customer['address'],
+      );
+      fill(
+        _stateCodeController,
+        customer['place_of_supply_state_code'] ?? customer['state'],
+      );
+      final disc = str(flat['discount'] ?? flat['discount_value']);
+      if (disc != null && disc.isNotEmpty && disc != '0') {
+        _discountController.text = disc;
+      }
+      _discountMode =
+          (flat['discountMode'] ?? flat['discount_mode']) ==
+              Bill.discountModeAmount
+          ? Bill.discountModeAmount
+          : Bill.discountModePercent;
+      _discountValue = double.tryParse(_discountController.text) ?? 0;
+      final tm = flat['taxMode'] ?? flat['tax_mode'];
+      if (tm == Bill.taxModeInclusive || tm == Bill.taxModeExclusive) {
+        _taxMode = tm as String;
+      }
+      _billType = (flat['billType'] ?? flat['bill_type']) == Bill.typeB2b
+          ? Bill.typeB2b
+          : Bill.typeB2c;
+      fill(_notesController, flat['notes']);
+      final bd = str(flat['billDate'] ?? flat['bill_date']);
+      if (bd != null && bd.isNotEmpty) {
+        final parsed = DateTime.tryParse(bd);
         if (parsed != null && widget.canBackdate) {
           _billDate = parsed;
         }
@@ -294,8 +321,6 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
     for (final entry in _rawControllers.entries) entry.key: entry.value.text,
     'discountMode': _discountMode,
     'taxMode': _taxMode,
-    'roundOffMode': _roundOffMode,
-    'roundOffIncrement': _roundOffIncrement,
     'billType': _billType,
     'billDate': _billDate?.toIso8601String(),
     'settlement': _paymentStatus,
@@ -467,8 +492,6 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
           discountMode: _discountMode,
           discountValue: effectiveDiscountValue,
           taxMode: _taxMode,
-          roundOffMode: _roundOffMode,
-          roundOffIncrement: _roundOffIncrement,
           paidAmount: paidAmount,
           paymentMethod: normalizedMethod,
           transactionReference:
@@ -562,7 +585,6 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final discountExceedsSubtotal =
         _discountMode == Bill.discountModeAmount &&
         _discountValue > widget.maxFixedDiscount + 1e-6;
@@ -573,8 +595,6 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
       discountMode: _discountMode,
       discountValue: previewDiscountValue,
       taxMode: _taxMode,
-      roundOffMode: _roundOffMode,
-      roundOffIncrement: _roundOffIncrement,
       placeOfSupplyStateCode: _stateCodeController.text,
       customerGstin: _gstinController.text,
     );
@@ -595,22 +615,36 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
         : 0.0;
     final paidAmount = parsedPaid.clamp(0, total).toDouble();
     final l10n = context.l10n;
-    final roundOffRule = switch (_roundOffMode) {
-      Bill.roundOffUp => l10n.bsRoundUp,
-      Bill.roundOffDown => l10n.bsRoundDown,
-      Bill.roundOffNearest => l10n.bsRoundNearest,
-      _ => l10n.bsRoundNone,
-    };
     final itemLines = widget.items;
     final canSave =
         !_saving && !_reviewRequired && !_persisting && _draftError == null;
+    final customerName = _customerController.text.trim();
+    final isNamedCustomer = _partyId != null || customerName.isNotEmpty;
+    final displayCustomer = customerName.isEmpty
+        ? l10n.walkInCash
+        : customerName;
+    final phoneDisplay = _checkoutPhone();
+    final gstinDisplay = _gstinController.text.trim();
+    final partyMeta = [
+      if (phoneDisplay != null) _formatCheckoutCustomerPhoneInput(phoneDisplay),
+      if (gstinDisplay.isNotEmpty) gstinDisplay,
+    ].join(' · ');
+    final invoiceLabel =
+        (widget.invoiceNumber != null && widget.invoiceNumber!.isNotEmpty)
+        ? widget.invoiceNumber!
+        : l10n.bsInvoiceNumber;
+    final paymentHint = switch (_paymentStatus) {
+      Bill.statusPartial => (l10n.billPartCredit, AppColors.warningOf(context)),
+      Bill.statusUnpaid => (l10n.billOnCredit, AppColors.dangerOf(context)),
+      _ => null,
+    };
 
     return PopScope(
       canPop: !_frozen && !_persisting && _draftError == null,
       onPopInvokedWithResult: (_, _) =>
           FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
-        backgroundColor: AppColors.surfaceOf(context),
+        backgroundColor: AppColors.backgroundOf(context),
         appBar: AppBar(
           backgroundColor: AppColors.surfaceOf(context),
           foregroundColor: AppColors.labelOf(context),
@@ -629,7 +663,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
             icon: const Icon(Icons.arrow_back_rounded),
           ),
           title: Text(
-            l10n.createBillInvoice,
+            l10n.billReviewPayment,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -637,9 +671,9 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
         body: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
-            0,
+            AppSpacing.md,
             AppSpacing.lg,
-            AppSpacing.lg,
+            AppSpacing.xl,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -649,617 +683,1067 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        Icon(
-                          _partyId != null ||
-                                  _customerController.text.trim().isNotEmpty
-                              ? Icons.person_outline_rounded
-                              : Icons.storefront_outlined,
-                          color: AppColors.secondaryLabelOf(context),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            _customerController.text.trim().isEmpty
-                                ? l10n.walkInCash
-                                : _customerController.text.trim(),
-                            key: const ValueKey('checkout-party-summary'),
-                            style: AppText.subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (_partyId != null ||
-                            _customerController.text.trim().isNotEmpty)
-                          TextButton(
-                            key: const ValueKey('checkout-edit-party-details'),
-                            onPressed: () => setState(
-                              () => _showPartyDetails = !_showPartyDetails,
+                    // ── Card 1: Invoice # + Date + Customer ──
+                    AppCard(
+                      padding: EdgeInsets.zero,
+                      child: ClipRRect(
+                        borderRadius: AppRadius.lgRadius,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.md,
+                                AppSpacing.xs,
+                                AppSpacing.sm,
+                                AppSpacing.xs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.softFillOf(context),
+                                border: Border(
+                                  bottom: BorderSide(
+                                    color: AppColors.cardBorderOf(context),
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.receipt_long_outlined,
+                                    size: 16,
+                                    color: AppColors.secondaryLabelOf(context),
+                                  ),
+                                  const SizedBox(width: AppSpacing.xs),
+                                  Expanded(
+                                    child: Text(
+                                      invoiceLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppText.footnote.copyWith(
+                                        color: AppColors.secondaryLabelOf(
+                                          context,
+                                        ),
+                                        fontWeight: FontWeight.w600,
+                                        fontFeatures: AppText.tabular,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  _CheckoutDatePill(
+                                    key: const ValueKey('checkout-bill-date'),
+                                    label: _billDateLabel(),
+                                    onTap: widget.canBackdate && !_frozen
+                                        ? _pickBillDate
+                                        : null,
+                                  ),
+                                ],
+                              ),
                             ),
-                            child: Text(l10n.billEditDetails),
-                          ),
-                      ],
-                    ),
-                    Divider(height: 1, color: AppColors.cardBorderOf(context)),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.billCheckoutItems(itemLines.length),
-                            style: AppText.label.copyWith(
-                              color: AppColors.secondaryLabelOf(context),
+                            Padding(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      _CheckoutPartyAvatar(
+                                        name: customerName,
+                                        walkIn: !isNamedCustomer,
+                                      ),
+                                      const SizedBox(width: AppSpacing.md),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Flexible(
+                                                  child: Text(
+                                                    displayCustomer,
+                                                    key: const ValueKey(
+                                                      'checkout-party-summary',
+                                                    ),
+                                                    style: AppText.subtitle
+                                                        .copyWith(
+                                                          color:
+                                                              AppColors.labelOf(
+                                                                context,
+                                                              ),
+                                                        ),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                                if (_billType ==
+                                                    Bill.typeB2b) ...[
+                                                  const SizedBox(
+                                                    width: AppSpacing.xs,
+                                                  ),
+                                                  Container(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 6,
+                                                          vertical: 2,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: AppColors.accentOf(
+                                                        context,
+                                                      ),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            6,
+                                                          ),
+                                                    ),
+                                                    child: Text(
+                                                      'B2B',
+                                                      style: AppText.caption
+                                                          .copyWith(
+                                                            color:
+                                                                AppColors.onAccentOf(
+                                                                  context,
+                                                                ),
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
+                                            ),
+                                            if (partyMeta.isNotEmpty)
+                                              Text(
+                                                partyMeta,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: AppText.footnote.copyWith(
+                                                  color:
+                                                      AppColors.secondaryLabelOf(
+                                                        context,
+                                                      ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                      if (isNamedCustomer) ...[
+                                        const SizedBox(width: AppSpacing.xs),
+                                        OutlinedButton(
+                                          key: const ValueKey(
+                                            'checkout-edit-party-details',
+                                          ),
+                                          onPressed: () => setState(
+                                            () => _showPartyDetails =
+                                                !_showPartyDetails,
+                                          ),
+                                          style: OutlinedButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: AppSpacing.md,
+                                            ),
+                                            minimumSize: const Size(0, 40),
+                                          ),
+                                          child: Text(
+                                            _showPartyDetails
+                                                ? l10n.done
+                                                : l10n.billEdit,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                  if (_showPartyDetails) ...[
+                                    const SizedBox(height: AppSpacing.md),
+                                    Divider(
+                                      height: 1,
+                                      color: AppColors.cardBorderOf(context),
+                                    ),
+                                    const SizedBox(height: AppSpacing.md),
+                                    SegmentedButton<String>(
+                                      segments: const [
+                                        ButtonSegment(
+                                          value: Bill.typeB2c,
+                                          icon: Icon(
+                                            Icons.person_outline_rounded,
+                                          ),
+                                          label: Text('B2C'),
+                                        ),
+                                        ButtonSegment(
+                                          value: Bill.typeB2b,
+                                          icon: Icon(Icons.business_outlined),
+                                          label: Text('B2B'),
+                                        ),
+                                      ],
+                                      selected: {_billType},
+                                      onSelectionChanged: (value) => setState(
+                                        () => _billType = value.first,
+                                      ),
+                                    ),
+                                    if (_billType == Bill.typeB2b) ...[
+                                      const SizedBox(height: 12),
+                                      TextField(
+                                        readOnly: _frozen,
+                                        controller: _gstinController,
+                                        textCapitalization:
+                                            TextCapitalization.characters,
+                                        decoration: InputDecoration(
+                                          labelText: context.l10n.customerGstin,
+                                          prefixIcon: const Icon(
+                                            Icons.badge_outlined,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      TextField(
+                                        readOnly: _frozen,
+                                        controller: _legalNameController,
+                                        textCapitalization:
+                                            TextCapitalization.words,
+                                        decoration: InputDecoration(
+                                          labelText: context.l10n.legalName,
+                                          prefixIcon: const Icon(
+                                            Icons.business_center_outlined,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      TextField(
+                                        readOnly: _frozen,
+                                        controller: _tradeNameController,
+                                        textCapitalization:
+                                            TextCapitalization.words,
+                                        decoration: InputDecoration(
+                                          labelText: context.l10n.tradeNameOpt,
+                                          prefixIcon: const Icon(
+                                            Icons.storefront_outlined,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      TextField(
+                                        readOnly: _frozen,
+                                        controller: _addressController,
+                                        minLines: 2,
+                                        maxLines: 3,
+                                        textCapitalization:
+                                            TextCapitalization.sentences,
+                                        decoration: InputDecoration(
+                                          labelText:
+                                              context.l10n.businessAddress,
+                                          prefixIcon: const Icon(
+                                            Icons.location_on_outlined,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      TextField(
+                                        readOnly: _frozen,
+                                        controller: _stateCodeController,
+                                        keyboardType: TextInputType.number,
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter
+                                              .digitsOnly,
+                                          LengthLimitingTextInputFormatter(2),
+                                        ],
+                                        decoration: InputDecoration(
+                                          labelText:
+                                              context.l10n.placeOfSupplyCode,
+                                          prefixIcon: const Icon(
+                                            Icons.map_outlined,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ),
-                        if (widget.onAddItems case final onAddItems?)
-                          TextButton.icon(
-                            key: const ValueKey('checkout-edit-items'),
-                            onPressed: _frozen || _persisting
-                                ? null
-                                : onAddItems,
-                            icon: const Icon(Icons.add_rounded, size: 18),
-                            label: Text(l10n.addItems),
-                          ),
-                      ],
-                    ),
-                    for (final line
-                        in itemLines.length <= 5 || _showLines
-                            ? itemLines
-                            : itemLines.take(4))
-                      _CheckoutLineRow(line: line),
-                    if (itemLines.length > 5)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(
-                          onPressed: () =>
-                              setState(() => _showLines = !_showLines),
-                          icon: Icon(
-                            _showLines ? Icons.expand_less : Icons.expand_more,
-                          ),
-                          label: Text(
-                            _showLines
-                                ? l10n.billCheckoutItems(itemLines.length)
-                                : '+${itemLines.length - 4} · ${l10n.billCheckoutItems(itemLines.length)}',
-                          ),
+                          ],
                         ),
                       ),
-                    Divider(height: 1, color: AppColors.cardBorderOf(context)),
-                    _BillSummaryRow(
-                      label: l10n.subtotal,
-                      value: rupees(totals.subtotal),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    if (_showPartyDetails) ...[
-                      SegmentedButton<String>(
-                        segments: const [
-                          ButtonSegment(
-                            value: Bill.typeB2c,
-                            icon: Icon(Icons.person_outline_rounded),
-                            label: Text('B2C'),
+                    const SizedBox(height: AppSpacing.md),
+
+                    // ── Card 2: Items, Totals Breakdown & Bill Options ──
+                    AppCard(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n
+                                      .billCheckoutItems(itemLines.length)
+                                      .toUpperCase(),
+                                  style: AppText.caption.copyWith(
+                                    color: AppColors.secondaryLabelOf(context),
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                              if (widget.onAddItems case final onAddItems?)
+                                TextButton.icon(
+                                  key: const ValueKey('checkout-edit-items'),
+                                  onPressed: _frozen || _persisting
+                                      ? null
+                                      : onAddItems,
+                                  icon: const Icon(Icons.add_rounded, size: 18),
+                                  label: Text(l10n.addItems),
+                                  style: TextButton.styleFrom(
+                                    minimumSize: const Size(0, 40),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                ),
+                            ],
                           ),
-                          ButtonSegment(
-                            value: Bill.typeB2b,
-                            icon: Icon(Icons.business_outlined),
-                            label: Text('B2B'),
+                          for (final line
+                              in itemLines.length <= 5 || _showLines
+                                  ? itemLines
+                                  : itemLines.take(4))
+                            _CheckoutLineRow(line: line),
+                          if (itemLines.length > 5)
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton.icon(
+                                onPressed: () =>
+                                    setState(() => _showLines = !_showLines),
+                                icon: Icon(
+                                  _showLines
+                                      ? Icons.expand_less
+                                      : Icons.expand_more,
+                                ),
+                                label: Text(
+                                  _showLines
+                                      ? l10n.billCheckoutItems(itemLines.length)
+                                      : '+${itemLines.length - 4} · ${l10n.billCheckoutItems(itemLines.length)}',
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Divider(
+                            height: 1,
+                            color: AppColors.cardBorderOf(context),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          _BillSummaryRow(
+                            label: l10n.subtotal,
+                            value: rupees(totals.subtotal),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.xs,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            l10n.billFeeDiscount,
+                                            style: AppText.subheadline.copyWith(
+                                              color: AppColors.secondaryLabelOf(
+                                                context,
+                                              ),
+                                            ),
+                                          ),
+                                          if (discount > 0 &&
+                                              !discountExceedsSubtotal)
+                                            Text(
+                                              '- ${rupees(discount)}',
+                                              style: AppText.caption.copyWith(
+                                                color: AppColors.successOf(
+                                                  context,
+                                                ),
+                                                fontWeight: FontWeight.w600,
+                                                fontFeatures: AppText.tabular,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    SizedBox(
+                                      width: 96,
+                                      child: TextField(
+                                        readOnly: _frozen,
+                                        key: const ValueKey(
+                                          'checkout-discount',
+                                        ),
+                                        controller: _discountController,
+                                        textAlign: TextAlign.end,
+                                        style: AppText.subheadline.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          fontFeatures: AppText.tabular,
+                                        ),
+                                        keyboardType:
+                                            const TextInputType.numberWithOptions(
+                                              decimal: true,
+                                            ),
+                                        inputFormatters: [
+                                          TextInputFormatter.withFunction((
+                                            oldValue,
+                                            newValue,
+                                          ) {
+                                            final isValid = RegExp(
+                                              r'^\d*\.?\d{0,2}$',
+                                            ).hasMatch(newValue.text);
+                                            return isValid
+                                                ? newValue
+                                                : oldValue;
+                                          }),
+                                        ],
+                                        decoration: InputDecoration(
+                                          hintText: '0',
+                                          isDense: true,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                horizontal: AppSpacing.sm,
+                                                vertical: 10,
+                                              ),
+                                          prefixText:
+                                              _discountMode ==
+                                                  Bill.discountModeAmount
+                                              ? '₹ '
+                                              : null,
+                                          suffixText:
+                                              _discountMode ==
+                                                  Bill.discountModePercent
+                                              ? '%'
+                                              : null,
+                                          enabledBorder: discountExceedsSubtotal
+                                              ? OutlineInputBorder(
+                                                  borderRadius:
+                                                      AppRadius.smRadius,
+                                                  borderSide: BorderSide(
+                                                    color: AppColors.dangerOf(
+                                                      context,
+                                                    ),
+                                                  ),
+                                                )
+                                              : null,
+                                          focusedBorder: discountExceedsSubtotal
+                                              ? OutlineInputBorder(
+                                                  borderRadius:
+                                                      AppRadius.smRadius,
+                                                  borderSide: BorderSide(
+                                                    color: AppColors.dangerOf(
+                                                      context,
+                                                    ),
+                                                    width: 1.5,
+                                                  ),
+                                                )
+                                              : null,
+                                        ),
+                                        onChanged: (value) {
+                                          setState(() {
+                                            _discountValue =
+                                                double.tryParse(value) ?? 0;
+                                            _allowUnassignedCredit = false;
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppSpacing.xs),
+                                    SegmentedButton<String>(
+                                      key: const ValueKey(
+                                        'checkout-discount-mode',
+                                      ),
+                                      showSelectedIcon: false,
+                                      style: SegmentedButton.styleFrom(
+                                        visualDensity: VisualDensity.compact,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                        ),
+                                        minimumSize: const Size(0, 42),
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.padded,
+                                      ),
+                                      segments: const [
+                                        ButtonSegment(
+                                          value: Bill.discountModePercent,
+                                          label: Text('%'),
+                                        ),
+                                        ButtonSegment(
+                                          value: Bill.discountModeAmount,
+                                          label: Text('₹'),
+                                        ),
+                                      ],
+                                      selected: {_discountMode},
+                                      onSelectionChanged: _frozen
+                                          ? null
+                                          : (value) => setState(() {
+                                              _discountMode = value.first;
+                                              _allowUnassignedCredit = false;
+                                            }),
+                                    ),
+                                  ],
+                                ),
+                                if (discountExceedsSubtotal)
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      top: AppSpacing.xs,
+                                    ),
+                                    child: Text(
+                                      'Cannot exceed subtotal',
+                                      textAlign: TextAlign.end,
+                                      style: AppText.caption.copyWith(
+                                        color: AppColors.dangerOf(context),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (totals.gstAmount > 0)
+                            _BillSummaryRow(
+                              label: l10n.billGstTaxPreview,
+                              value: rupees(totals.gstAmount),
+                            ),
+                          if (totals.cessAmount > 0)
+                            _BillSummaryRow(
+                              valueKey: const ValueKey('checkout-cess'),
+                              label: 'Cess',
+                              value: rupees(totals.cessAmount),
+                            ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Divider(
+                            height: 1,
+                            color: AppColors.cardBorderOf(context),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          // ── Inline Tax mode selector ──
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    l10n.billPriceMode,
+                                    style: AppText.subheadline.copyWith(
+                                      color: AppColors.secondaryLabelOf(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                PopupMenuButton<String>(
+                                  key: const ValueKey('checkout-tax-mode'),
+                                  enabled: !_frozen,
+                                  initialValue: _taxMode,
+                                  position: PopupMenuPosition.under,
+                                  tooltip: l10n.billPriceMode,
+                                  onSelected: (value) => setState(() {
+                                    _taxMode = value;
+                                    _allowUnassignedCredit = false;
+                                  }),
+                                  itemBuilder: (menuContext) => [
+                                    PopupMenuItem<String>(
+                                      key: const ValueKey(
+                                        'checkout-tax-mode-inclusive',
+                                      ),
+                                      value: Bill.taxModeInclusive,
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(l10n.bsTaxInclusive),
+                                          ),
+                                          if (_taxMode == Bill.taxModeInclusive)
+                                            Icon(
+                                              Icons.check_rounded,
+                                              size: 18,
+                                              color: AppColors.labelOf(
+                                                menuContext,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    PopupMenuItem<String>(
+                                      key: const ValueKey(
+                                        'checkout-tax-mode-exclusive',
+                                      ),
+                                      value: Bill.taxModeExclusive,
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(l10n.bsTaxExclusive),
+                                          ),
+                                          if (_taxMode == Bill.taxModeExclusive)
+                                            Icon(
+                                              Icons.check_rounded,
+                                              size: 18,
+                                              color: AppColors.labelOf(
+                                                menuContext,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                  child: Container(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 40,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.sm,
+                                      vertical: AppSpacing.xs,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.softFillOf(context),
+                                      borderRadius: AppRadius.smRadius,
+                                      border: Border.all(
+                                        color: AppColors.cardBorderOf(context),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          _taxMode == Bill.taxModeInclusive
+                                              ? l10n.bsTaxInclusive
+                                              : l10n.bsTaxExclusive,
+                                          style: AppText.footnote.copyWith(
+                                            color: AppColors.labelOf(context),
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Icon(
+                                          Icons.keyboard_arrow_down_rounded,
+                                          size: 18,
+                                          color: AppColors.secondaryLabelOf(
+                                            context,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // ── Invoice options (opens bottom sheet) ──
+                          InkWell(
+                            key: const ValueKey('checkout-invoice-options'),
+                            borderRadius: AppRadius.smRadius,
+                            onTap: _frozen ? null : _openInvoiceOptions,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 48),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.print_outlined,
+                                    size: 18,
+                                    color: AppColors.secondaryLabelOf(context),
+                                  ),
+                                  const SizedBox(width: AppSpacing.xs),
+                                  Text(
+                                    l10n.ioButton,
+                                    style: AppText.subheadline.copyWith(
+                                      color: AppColors.secondaryLabelOf(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Expanded(
+                                    child: Text(
+                                      _invoiceOptions == null
+                                          ? 'Default'
+                                          : invoiceOptionsSummary(
+                                              context,
+                                              _invoiceOptions!,
+                                            ),
+                                      textAlign: TextAlign.end,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppText.footnote.copyWith(
+                                        color: _invoiceOptions == null
+                                            ? AppColors.secondaryLabelOf(
+                                                context,
+                                              )
+                                            : AppColors.labelOf(context),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 20,
+                                    color: AppColors.secondaryLabelOf(context),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ],
-                        selected: {_billType},
-                        onSelectionChanged: (value) =>
-                            setState(() => _billType = value.first),
                       ),
-                      if (_billType == Bill.typeB2b) ...[
-                        const SizedBox(height: 12),
-                        TextField(
-                          readOnly: _frozen,
-                          controller: _gstinController,
-                          textCapitalization: TextCapitalization.characters,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.customerGstin,
-                            prefixIcon: Icon(Icons.badge_outlined),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          readOnly: _frozen,
-                          controller: _legalNameController,
-                          textCapitalization: TextCapitalization.words,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.legalName,
-                            prefixIcon: Icon(Icons.business_center_outlined),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          readOnly: _frozen,
-                          controller: _tradeNameController,
-                          textCapitalization: TextCapitalization.words,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.tradeNameOpt,
-                            prefixIcon: Icon(Icons.storefront_outlined),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          readOnly: _frozen,
-                          controller: _addressController,
-                          minLines: 2,
-                          maxLines: 3,
-                          textCapitalization: TextCapitalization.sentences,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.businessAddress,
-                            prefixIcon: Icon(Icons.location_on_outlined),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          readOnly: _frozen,
-                          controller: _stateCodeController,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(2),
-                          ],
-                          decoration: InputDecoration(
-                            labelText: context.l10n.placeOfSupplyCode,
-                            prefixIcon: Icon(Icons.map_outlined),
-                          ),
-                        ),
-                      ],
-                    ],
-                    if (_showNotes) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      TextField(
-                        readOnly: _frozen,
-                        key: const ValueKey('checkout-notes'),
-                        controller: _notesController,
-                        maxLength: 500,
-                        minLines: 1,
-                        maxLines: 3,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: InputDecoration(
-                          labelText: l10n.billNotesOptional,
-                          prefixIcon: const Icon(Icons.notes_outlined),
-                        ),
-                      ),
-                    ],
-                    if (_showDiscount) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+
+                    // ── Card 3: Payment ──
+                    AppCard(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            child: TextField(
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n.billPaymentSection.toUpperCase(),
+                                  style: AppText.caption.copyWith(
+                                    color: AppColors.secondaryLabelOf(context),
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ),
+                              if (paymentHint case (
+                                final statusLabel,
+                                final statusColor,
+                              ))
+                                Text(
+                                  statusLabel,
+                                  style: AppText.footnote.copyWith(
+                                    color: statusColor,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          SegmentedButton<String>(
+                            segments: [
+                              ButtonSegment(
+                                value: Bill.statusPaid,
+                                label: Text(l10n.paid),
+                              ),
+                              ButtonSegment(
+                                value: Bill.statusPartial,
+                                label: Text(l10n.partial),
+                              ),
+                              ButtonSegment(
+                                value: Bill.statusUnpaid,
+                                label: Text(l10n.unpaid),
+                              ),
+                            ],
+                            emptySelectionAllowed: _paymentStatus == null,
+                            selected: {?_paymentStatus},
+                            style:
+                                _paymentStatus == null && _checkoutError != null
+                                ? SegmentedButton.styleFrom(
+                                    side: BorderSide(
+                                      color: AppColors.dangerOf(context),
+                                    ),
+                                  )
+                                : null,
+                            onSelectionChanged: (value) => setState(() {
+                              _settlementChosen = true;
+                              _paymentStatus = value.firstOrNull;
+                              _checkoutError = null;
+                              _allowUnassignedCredit = false;
+                              if (_paymentStatus == Bill.statusPaid) {
+                                _setCheckoutControllerText(
+                                  _paidAmountController,
+                                  total.toStringAsFixed(2),
+                                );
+                              } else if (_paymentStatus == Bill.statusUnpaid) {
+                                _setCheckoutControllerText(
+                                  _paidAmountController,
+                                  '',
+                                );
+                              }
+                            }),
+                          ),
+                          if (_paymentStatus == Bill.statusPartial) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            TextField(
                               readOnly: _frozen,
-                              key: const ValueKey('checkout-discount'),
-                              controller: _discountController,
+                              key: const ValueKey('checkout-partial-amount'),
+                              controller: _paidAmountController,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
                                   ),
-                              inputFormatters: [
-                                TextInputFormatter.withFunction((
-                                  oldValue,
-                                  newValue,
-                                ) {
-                                  final isValid = RegExp(
-                                    r'^\d*\.?\d{0,2}$',
-                                  ).hasMatch(newValue.text);
-                                  return isValid ? newValue : oldValue;
-                                }),
-                              ],
                               decoration: InputDecoration(
-                                labelText:
-                                    _discountMode == Bill.discountModePercent
-                                    ? context.l10n.discountPercent
-                                    : 'Discount (₹)',
-                                prefixText:
-                                    _discountMode == Bill.discountModeAmount
-                                    ? '₹ '
-                                    : null,
-                                suffixText:
-                                    _discountMode == Bill.discountModePercent
-                                    ? '%'
-                                    : null,
-                                errorText: discountExceedsSubtotal
-                                    ? 'Cannot exceed subtotal'
-                                    : null,
+                                labelText: context.l10n.amountReceived,
+                                prefixText: '₹ ',
                               ),
-                              onChanged: (value) {
-                                setState(() {
-                                  _discountValue = double.tryParse(value) ?? 0;
-                                  _allowUnassignedCredit = false;
-                                });
-                              },
+                              onChanged: (_) => setState(
+                                () => _allowUnassignedCredit = false,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          SegmentedButton<String>(
-                            key: const ValueKey('checkout-discount-mode'),
-                            showSelectedIcon: false,
-                            segments: const [
-                              ButtonSegment(
-                                value: Bill.discountModePercent,
-                                label: Text('%'),
-                              ),
-                              ButtonSegment(
-                                value: Bill.discountModeAmount,
-                                label: Text('₹'),
+                            if (paidAmount > 0) ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              _BillSummaryRow(
+                                label: l10n.balance,
+                                value: rupees(total - paidAmount),
+                                valueColor: AppColors.dangerOf(context),
                               ),
                             ],
-                            selected: {_discountMode},
-                            onSelectionChanged: _frozen
-                                ? null
-                                : (value) => setState(() {
-                                    _discountMode = value.first;
-                                    _allowUnassignedCredit = false;
+                          ],
+                          if (_paymentStatus == Bill.statusUnpaid &&
+                              _hasCustomer) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            Container(
+                              key: const ValueKey('checkout-credit-notice'),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md,
+                                vertical: AppSpacing.sm,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.warningOf(context).withValues(
+                                  alpha: AppColors.isDark(context)
+                                      ? 0.18
+                                      : 0.12,
+                                ),
+                                borderRadius: AppRadius.smRadius,
+                                border: Border.all(
+                                  color: AppColors.warningOf(
+                                    context,
+                                  ).withValues(alpha: 0.4),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.info_outline_rounded,
+                                    size: 18,
+                                    color: AppColors.warningOf(context),
+                                  ),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.billCreditNotice(
+                                        rupees(total),
+                                        displayCustomer,
+                                      ),
+                                      style: AppText.footnote.copyWith(
+                                        color: AppColors.labelOf(context),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          if (_paymentStatus != null &&
+                              _paymentStatus != Bill.statusUnpaid) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            SizedBox(
+                              width: double.infinity,
+                              child: Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final method in checkoutPaymentMethods)
+                                    if (_showPaymentDetails ||
+                                        const {
+                                          'cash',
+                                          'upi',
+                                          'card',
+                                        }.contains(method))
+                                      ChoiceChip(
+                                        key: ValueKey(
+                                          'checkout-method-$method',
+                                        ),
+                                        label: Text(_methodLabel(method)),
+                                        selected: _paymentMethod == method,
+                                        onSelected: _frozen
+                                            ? null
+                                            : (_) => setState(() {
+                                                _paymentMethod = method;
+                                                if (method != 'cash') {
+                                                  _showPaymentDetails = true;
+                                                }
+                                                _allowUnassignedCredit = false;
+                                              }),
+                                      ),
+                                ],
+                              ),
+                            ),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton.icon(
+                                key: const ValueKey('checkout-payment-details'),
+                                onPressed: () => setState(
+                                  () => _showPaymentDetails =
+                                      !_showPaymentDetails,
+                                ),
+                                icon: Icon(
+                                  _showPaymentDetails
+                                      ? Icons.expand_less_rounded
+                                      : Icons.expand_more_rounded,
+                                  size: 18,
+                                ),
+                                label: Text(l10n.billPaymentDetails),
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.xs,
+                                  ),
+                                  minimumSize: const Size(0, 48),
+                                ),
+                              ),
+                            ),
+                            if (_showPaymentDetails &&
+                                _paymentStatus == Bill.statusPaid &&
+                                _paymentMethod == 'cash') ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              TextField(
+                                readOnly: _frozen,
+                                key: const ValueKey('checkout-cash-received'),
+                                controller: _cashReceivedController,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                inputFormatters: [
+                                  TextInputFormatter.withFunction((
+                                    oldValue,
+                                    newValue,
+                                  ) {
+                                    final isValid = RegExp(
+                                      r'^\d*\.?\d{0,2}$',
+                                    ).hasMatch(newValue.text);
+                                    return isValid ? newValue : oldValue;
                                   }),
-                          ),
-                        ],
-                      ),
-                    ],
-                    if (_showMore) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      SizedBox(
-                        width: double.infinity,
-                        child: SegmentedButton<String>(
-                          key: const ValueKey('checkout-tax-mode'),
-                          showSelectedIcon: false,
-                          segments: [
-                            ButtonSegment(
-                              value: Bill.taxModeInclusive,
-                              label: Text(l10n.bsTaxInclusive),
-                            ),
-                            ButtonSegment(
-                              value: Bill.taxModeExclusive,
-                              label: Text(l10n.bsTaxExclusive),
-                            ),
-                          ],
-                          selected: {_taxMode},
-                          onSelectionChanged: _frozen
-                              ? null
-                              : (value) => setState(() {
-                                  _taxMode = value.first;
-                                  _allowUnassignedCredit = false;
-                                }),
-                        ),
-                      ),
-                    ],
-                    if (_showRoundOff) ...[
-                      SizedBox(
-                        width: double.infinity,
-                        child: Wrap(
-                          key: const ValueKey('checkout-round-off-mode'),
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: [
-                            for (final entry in [
-                              (Bill.roundOffNone, l10n.bsRoundNone),
-                              (Bill.roundOffNearest, l10n.bsRoundNearest),
-                              (Bill.roundOffUp, l10n.bsRoundUp),
-                              (Bill.roundOffDown, l10n.bsRoundDown),
-                            ])
-                              ChoiceChip(
-                                key: ValueKey(
-                                  'checkout-round-off-mode-${entry.$1}',
+                                ],
+                                onChanged: (_) => setState(() {}),
+                                decoration: InputDecoration(
+                                  labelText: l10n.billCashReceived,
+                                  hintText: l10n.optional,
+                                  prefixText: '₹ ',
                                 ),
-                                label: Text(entry.$2),
-                                selected: _roundOffMode == entry.$1,
-                                onSelected: _frozen
-                                    ? null
-                                    : (_) => setState(() {
-                                        _roundOffMode = entry.$1;
-                                        _allowUnassignedCredit = false;
-                                      }),
                               ),
-                          ],
-                        ),
-                      ),
-                      if (_roundOffMode != Bill.roundOffNone) ...[
-                        const SizedBox(height: 6),
-                        SizedBox(
-                          width: double.infinity,
-                          child: Wrap(
-                            key: const ValueKey('checkout-round-off-increment'),
-                            spacing: 8,
-                            runSpacing: 6,
-                            children: [
-                              for (final inc in Bill.roundOffIncrements)
-                                ChoiceChip(
-                                  key: ValueKey(
-                                    'checkout-round-off-increment-${inc.toStringAsFixed(2)}',
+                              if (changePaise != null &&
+                                  changePaise > BigInt.zero) ...[
+                                const SizedBox(height: 8),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 10,
                                   ),
-                                  label: Text(
-                                    inc == 0.5
-                                        ? '₹0.50'
-                                        : '₹${inc.toStringAsFixed(0)}',
+                                  decoration: BoxDecoration(
+                                    color: AppColors.softFillOf(context),
+                                    borderRadius: AppRadius.smRadius,
+                                    border: Border.all(
+                                      color: AppColors.cardBorderOf(context),
+                                    ),
                                   ),
-                                  selected:
-                                      (_roundOffIncrement - inc).abs() < 1e-6,
-                                  onSelected: _frozen
-                                      ? null
-                                      : (_) => setState(() {
-                                          _roundOffIncrement = inc;
-                                          _allowUnassignedCredit = false;
-                                        }),
+                                  child: Text(
+                                    'Change to return ${rupeesFromPaise(changePaise)}',
+                                    key: const ValueKey('checkout-change-due'),
+                                    style: AppText.subtitle.copyWith(
+                                      color: AppColors.successOf(context),
+                                      fontFeatures: AppText.tabular,
+                                    ),
+                                  ),
                                 ),
+                              ],
                             ],
-                          ),
-                        ),
-                      ],
-                    ],
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      children: [
-                        _checkoutLink(
-                          'checkout-expand-discount',
-                          l10n.billFeeDiscount,
-                          _showDiscount,
-                          () => setState(() => _showDiscount = !_showDiscount),
-                        ),
-                        _checkoutLink(
-                          'checkout-expand-round-off',
-                          l10n.billShiftedDefaultRoundOff(
-                            _roundOffMode == Bill.roundOffNone
-                                ? roundOffRule
-                                : '$roundOffRule ${rupees(_roundOffIncrement)}',
-                          ),
-                          _showRoundOff,
-                          () => setState(() => _showRoundOff = !_showRoundOff),
-                        ),
-                        _checkoutLink(
-                          'checkout-expand-notes',
-                          l10n.billNotes,
-                          _showNotes,
-                          () => setState(() => _showNotes = !_showNotes),
-                        ),
-                        _checkoutLink(
-                          'checkout-bill-date',
-                          '${l10n.billDateLabel} · ${_billDateLabel()}',
-                          false,
-                          widget.canBackdate ? _pickBillDate : null,
-                        ),
-                        _checkoutLink(
-                          'checkout-expand-more',
-                          '${l10n.billPriceMode}: ${_taxMode == Bill.taxModeInclusive ? l10n.bsTaxInclusive : l10n.bsTaxExclusive}',
-                          _showMore,
-                          () => setState(() => _showMore = !_showMore),
-                        ),
-                        _checkoutLink(
-                          'checkout-invoice-options',
-                          _invoiceOptions == null
-                              ? l10n.ioButton
-                              : invoiceOptionsSummary(
-                                  context,
-                                  _invoiceOptions!,
+                            if (_showPaymentDetails &&
+                                _paymentMethod != 'cash') ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              TextField(
+                                readOnly: _frozen,
+                                key: const ValueKey('checkout-reference'),
+                                controller: _transactionIdController,
+                                maxLength: 100,
+                                onChanged: (_) => setState(
+                                  () => _allowUnassignedCredit = false,
                                 ),
-                          false,
-                          _openInvoiceOptions,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    SegmentedButton<String>(
-                      segments: [
-                        ButtonSegment(
-                          value: Bill.statusPaid,
-                          label: Text(l10n.billPaidInFull),
-                        ),
-                        ButtonSegment(
-                          value: Bill.statusPartial,
-                          label: Text(l10n.partial),
-                        ),
-                        ButtonSegment(
-                          value: Bill.statusUnpaid,
-                          label: Text(l10n.unpaid),
-                        ),
-                      ],
-                      emptySelectionAllowed: _paymentStatus == null,
-                      selected: {?_paymentStatus},
-                      style: _paymentStatus == null && _checkoutError != null
-                          ? SegmentedButton.styleFrom(
-                              side: BorderSide(
-                                color: AppColors.dangerOf(context),
+                                textCapitalization:
+                                    TextCapitalization.characters,
+                                decoration: InputDecoration(
+                                  labelText: l10n.txnIdOptional,
+                                  prefixIcon: const Icon(
+                                    Icons.receipt_long_outlined,
+                                  ),
+                                ),
                               ),
-                            )
-                          : null,
-                      onSelectionChanged: (value) => setState(() {
-                        _settlementChosen = true;
-                        _paymentStatus = value.firstOrNull;
-                        _checkoutError = null;
-                        _allowUnassignedCredit = false;
-                        if (_paymentStatus == Bill.statusPaid) {
-                          _setCheckoutControllerText(
-                            _paidAmountController,
-                            total.toStringAsFixed(2),
-                          );
-                        } else if (_paymentStatus == Bill.statusUnpaid) {
-                          _setCheckoutControllerText(_paidAmountController, '');
-                        }
-                      }),
-                    ),
-                    if (_paymentStatus == Bill.statusPartial) ...[
-                      const SizedBox(height: 12),
-                      TextField(
-                        readOnly: _frozen,
-                        key: const ValueKey('checkout-partial-amount'),
-                        controller: _paidAmountController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: context.l10n.amountReceived,
-                          prefixText: '₹ ',
-                        ),
-                        onChanged: (_) =>
-                            setState(() => _allowUnassignedCredit = false),
-                      ),
-                    ],
-                    if (_paymentStatus != null &&
-                        _paymentStatus != Bill.statusUnpaid) ...[
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final method in checkoutPaymentMethods)
-                              if (_showPaymentDetails ||
-                                  const {
-                                    'cash',
-                                    'upi',
-                                    'card',
-                                  }.contains(method))
-                                ChoiceChip(
-                                  key: ValueKey('checkout-method-$method'),
-                                  label: Text(_methodLabel(method)),
-                                  selected: _paymentMethod == method,
-                                  onSelected: _frozen
-                                      ? null
-                                      : (_) => setState(() {
-                                          _paymentMethod = method;
-                                          if (method != 'cash') {
-                                            _showPaymentDetails = true;
-                                          }
-                                          _allowUnassignedCredit = false;
-                                        }),
+                              const SizedBox(height: 4),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  'Storely records the payment method and reference on the invoice; it does not collect the payment itself.',
+                                  style: AppText.caption,
                                 ),
+                              ),
+                            ],
                           ],
-                        ),
-                      ),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: _checkoutLink(
-                          'checkout-payment-details',
-                          l10n.billPaymentDetails,
-                          _showPaymentDetails,
-                          () => setState(
-                            () => _showPaymentDetails = !_showPaymentDetails,
-                          ),
-                        ),
-                      ),
-                      if (_showPaymentDetails &&
-                          _paymentStatus == Bill.statusPaid &&
-                          _paymentMethod == 'cash') ...[
-                        const SizedBox(height: 12),
-                        TextField(
-                          readOnly: _frozen,
-                          key: const ValueKey('checkout-cash-received'),
-                          controller: _cashReceivedController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          inputFormatters: [
-                            TextInputFormatter.withFunction((
-                              oldValue,
-                              newValue,
-                            ) {
-                              final isValid = RegExp(
-                                r'^\d*\.?\d{0,2}$',
-                              ).hasMatch(newValue.text);
-                              return isValid ? newValue : oldValue;
-                            }),
-                          ],
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            labelText: l10n.billCashReceived,
-                            hintText: l10n.optional,
-                            prefixText: '₹ ',
-                          ),
-                        ),
-                        if (changePaise != null &&
-                            changePaise > BigInt.zero) ...[
-                          const SizedBox(height: 8),
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.softFillOf(context),
-                              borderRadius: AppRadius.smRadius,
-                              border: Border.all(
-                                color: AppColors.cardBorderOf(context),
+                          if ((_paymentStatus == Bill.statusPartial ||
+                                  _paymentStatus == Bill.statusUnpaid) &&
+                              !_hasCustomer)
+                            Material(
+                              type: MaterialType.transparency,
+                              child: CheckboxListTile(
+                                key: const ValueKey(
+                                  'checkout-unassigned-consent',
+                                ),
+                                contentPadding: EdgeInsets.zero,
+                                title: const Text(
+                                  'Keep this balance unassigned',
+                                ),
+                                subtitle: const Text(
+                                  'Pick a saved customer or add a phone number to put this balance on their account. Unassigned balances can be collected from the invoice.',
+                                ),
+                                value: _allowUnassignedCredit,
+                                onChanged: (value) => setState(
+                                  () => _allowUnassignedCredit = value ?? false,
+                                ),
                               ),
                             ),
-                            child: Text(
-                              'Change to return ${rupeesFromPaise(changePaise)}',
-                              key: const ValueKey('checkout-change-due'),
-                              style: AppText.subtitle.copyWith(
-                                color: AppColors.successOf(context),
-                                fontFeatures: AppText.tabular,
-                              ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+
+                    // ── Card 4: Notes (optional, moved below payment) ──
+                    AppCard(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.billNotes.toUpperCase(),
+                            style: AppText.caption.copyWith(
+                              color: AppColors.secondaryLabelOf(context),
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          TextField(
+                            readOnly: _frozen,
+                            key: const ValueKey('checkout-notes'),
+                            controller: _notesController,
+                            maxLength: 500,
+                            minLines: 3,
+                            maxLines: 5,
+                            textAlignVertical: TextAlignVertical.top,
+                            textCapitalization: TextCapitalization.sentences,
+                            decoration: InputDecoration(
+                              hintText: l10n.billNotesOptional,
+                              alignLabelWithHint: true,
                             ),
                           ),
                         ],
-                      ],
-                      if (_showPaymentDetails && _paymentMethod != 'cash') ...[
-                        const SizedBox(height: 12),
-                        TextField(
-                          readOnly: _frozen,
-                          key: const ValueKey('checkout-reference'),
-                          controller: _transactionIdController,
-                          maxLength: 100,
-                          onChanged: (_) =>
-                              setState(() => _allowUnassignedCredit = false),
-                          textCapitalization: TextCapitalization.characters,
-                          decoration: InputDecoration(
-                            labelText: l10n.txnIdOptional,
-                            prefixIcon: const Icon(Icons.receipt_long_outlined),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            'Storely records the payment method and reference on the invoice; it does not collect the payment itself.',
-                            style: AppText.caption,
-                          ),
-                        ),
-                      ],
-                    ],
-                    if (discount > 0)
-                      _BillSummaryRow(
-                        label: l10n.billFeeDiscount,
-                        value: '- ${rupees(discount)}',
                       ),
-                    if (totals.gstAmount > 0)
-                      _BillSummaryRow(
-                        label: l10n.billGstTaxPreview,
-                        value: rupees(totals.gstAmount),
-                      ),
-                    if (totals.cessAmount > 0)
-                      _BillSummaryRow(
-                        valueKey: const ValueKey('checkout-cess'),
-                        label: 'Cess',
-                        value: rupees(totals.cessAmount),
-                      ),
-                    if (totals.roundOffAmount != 0)
-                      _BillSummaryRow(
-                        label: l10n.roundOff,
-                        value: rupees(totals.roundOffAmount),
-                      ),
-                    if (_paymentStatus == Bill.statusPartial && paidAmount > 0)
-                      _BillSummaryRow(
-                        label: l10n.balance,
-                        value: rupees(total - paidAmount),
-                      ),
-                    if ((_paymentStatus == Bill.statusPartial ||
-                            _paymentStatus == Bill.statusUnpaid) &&
-                        !_hasCustomer)
-                      CheckboxListTile(
-                        key: const ValueKey('checkout-unassigned-consent'),
-                        title: const Text('Keep this balance unassigned'),
-                        subtitle: const Text(
-                          'Pick a saved customer or add a phone number to put this balance on their account. Unassigned balances can be collected from the invoice.',
-                        ),
-                        value: _allowUnassignedCredit,
-                        onChanged: (value) => setState(
-                          () => _allowUnassignedCredit = value ?? false,
-                        ),
-                      ),
+                    ),
                   ],
                 ),
               ),
@@ -1322,11 +1806,11 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
+              padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
                 AppSpacing.sm,
                 AppSpacing.lg,
-                AppSpacing.sm + (bottomInset > 0 ? 0 : 0),
+                AppSpacing.sm,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1371,25 +1855,6 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _checkoutLink(
-    String key,
-    String label,
-    bool open,
-    VoidCallback? action,
-  ) {
-    return TextButton.icon(
-      key: ValueKey(key),
-      onPressed: action,
-      icon: Icon(open ? Icons.remove : Icons.add, size: 16),
-      label: Text(label),
-      style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-        minimumSize: const Size(0, 38),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
     );
   }
@@ -1458,6 +1923,103 @@ class _CheckoutLineRow extends StatelessWidget {
           Text(rupees(line.subtotal), style: AppText.body),
         ],
       ),
+    );
+  }
+}
+
+/// Tappable date pill inside the top invoice-meta strip.
+class _CheckoutDatePill extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+
+  const _CheckoutDatePill({super.key, required this.label, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceOf(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.smRadius,
+        side: BorderSide(color: AppColors.cardBorderOf(context)),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.smRadius,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xs,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.calendar_today_outlined,
+                  size: 14,
+                  color: AppColors.secondaryLabelOf(context),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: AppText.footnote.copyWith(
+                    color: AppColors.labelOf(context),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact 40 dp customer badge inside the Review & Payment header card.
+class _CheckoutPartyAvatar extends StatelessWidget {
+  final String name;
+  final bool walkIn;
+
+  const _CheckoutPartyAvatar({required this.name, required this.walkIn});
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmed = name.trim();
+    final parts = trimmed.split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    final initials = parts.isEmpty
+        ? '?'
+        : parts
+              .take(2)
+              .map((p) => String.fromCharCode(p.runes.first).toUpperCase())
+              .join();
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: walkIn
+            ? AppColors.fillOf(context)
+            : AppColors.avatarTintOf(context, trimmed),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: walkIn
+          ? Icon(
+              Icons.storefront_outlined,
+              size: 20,
+              color: AppColors.secondaryLabelOf(context),
+            )
+          : Text(
+              initials,
+              textScaler: TextScaler.noScaling,
+              style: AppText.callout.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.isDark(context)
+                    ? AppColors.labelOf(context)
+                    : AppColors.ink900,
+              ),
+            ),
     );
   }
 }

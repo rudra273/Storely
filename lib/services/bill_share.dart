@@ -165,9 +165,6 @@ class BillShare {
           : 'Discount (${bill.discountPercent.toStringAsFixed(bill.discountPercent == bill.discountPercent.roundToDouble() ? 0 : 2)}%)';
       buffer.writeln('$discLabel: -${rupees(bill.discountAmount)}');
     }
-    if (bill.roundOffAmount.abs() > 0.004) {
-      buffer.writeln('Round off: ${signedRupees(bill.roundOffAmount)}');
-    }
     buffer.writeln('Total: ${rupees(bill.totalAmount)}');
     if (bill.isCancelled) {
       buffer.writeln('Status: Voided');
@@ -249,7 +246,15 @@ class BillShare {
                   ),
                   onTap: () {
                     Navigator.pop(sheetContext);
-                    sharePdf(bill, paperSizeOverride: paper, options: options);
+                    final messenger = ScaffoldMessenger.maybeOf(context);
+                    final failed = context.l10n.actionFailed;
+                    sharePdf(
+                      bill,
+                      paperSizeOverride: paper,
+                      options: options,
+                    ).catchError((Object _) {
+                      messenger?.showSnackBar(SnackBar(content: Text(failed)));
+                    });
                   },
                 ),
                 ListTile(
@@ -258,11 +263,15 @@ class BillShare {
                   subtitle: Text('PNG · ${BillSettings.paperLabel(paper)}'),
                   onTap: () {
                     Navigator.pop(sheetContext);
+                    final messenger = ScaffoldMessenger.maybeOf(context);
+                    final failed = context.l10n.actionFailed;
                     shareImage(
                       bill,
                       paperSizeOverride: paper,
                       options: options,
-                    );
+                    ).catchError((Object _) {
+                      messenger?.showSnackBar(SnackBar(content: Text(failed)));
+                    });
                   },
                 ),
                 ListTile(

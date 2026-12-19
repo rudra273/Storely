@@ -119,10 +119,10 @@ Rate x Qty - Disc. = Taxable on every line.
 `totals[]`: `{kind, label, amount, text, style}`; `style` is `normal`, `muted`, `grand`.
 
 - Non-GST layout: `subtotal`, `discount` (`Discount (5%)` / `Discount (₹20.00 off)`,
-  negative), `round_off`, `grand` (`Grand total`).
+  negative), `grand` (`Grand total`).
 - GST layout: `discount` (muted, `Discount (5%) on ₹1,260.00`), `taxable`
   (`Taxable Amount`), `cgst`, `sgst`, `igst` (when the split is shown), `cess`,
-  `gst_total` (`GST Total`), `round_off`, `grand`.
+  `gst_total` (`GST Total`), `grand`.
 
 `mrp_saving_text` (`You saved ₹35.00 on MRP`), `amount_in_words`
 (`Rupees One Thousand ... and Fifty Paise Only`).
@@ -147,7 +147,7 @@ URL-encoded). `notes`, `terms_text`, `footer_text` (footer switch).
 `title`, `shop_lines` (as stored), `visible_shop_lines` (by switches), `customer_name`,
 `customer_lines`, `tax_mode_text`, `void_reason`, `lines[]` (`name`, `quantity`, `unit`,
 `price`, `amount`, `discount`, `tax_rate`), `tax_lines[]`, `discount`
-(`amount`, `amount_off`, `percent`), `round_off`, `total`, `mrp_saved`,
+(`amount`, `amount_off`, `percent`), `total`, `mrp_saved`,
 `payment_lines[]`, `upi`, `item_count`, `show_shop_name`, `show_number`, `show_date`,
 `show_tax_breakdown`, `subtotal`, `total_discount`, `tax_added` (tax on top of
 exclusive prices), `tax_total`, `tax_summary[]` (by GST rate).

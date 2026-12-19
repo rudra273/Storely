@@ -25,8 +25,9 @@ class LiveSync {
     ApiClient api,
     String shop,
     String user,
-    Future<void> Function(String generation, int revision) notify,
-  ) {
+    Future<void> Function(String generation, int revision) notify, {
+    void Function()? onDisconnected,
+  }) {
     final scope = (api, shop, user);
     if (_scope == scope) return;
     stop();
@@ -57,6 +58,7 @@ class LiveSync {
         unawaited(active?.close());
         if (epoch == _epoch && api.user?.id == user) {
           _socket = null;
+          if (active != null) onDisconnected?.call();
           _retry = Timer(
             Duration(seconds: delay + Random().nextInt(delay)),
             connect,

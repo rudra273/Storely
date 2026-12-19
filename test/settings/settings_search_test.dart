@@ -156,12 +156,14 @@ void main() {
       expect(label('Private Sapphire Shop'), findsNothing);
       await tester.enterText(search, 'threshold');
       await tester.pump();
-      expect(label('Low-stock alert'), findsOneWidget);
+      expect(label('Tax & pricing'), findsOneWidget);
+      expect(label('Low-stock alert'), findsNothing);
       expect(label('Bill Settings'), findsNothing);
       expect(label('Billing'), findsNothing);
-      await tester.tap(label('Low-stock alert'));
-      await waitForWidget(tester, label('Needs Attention'));
-      await tester.tap(label('Cancel'));
+      await tester.tap(label('Tax & pricing'));
+      await waitForWidget(tester, find.byType(ItemSettingsScreen));
+      await waitForWidget(tester, label('Low-stock alert'));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(await tester.runAsync(db.captureSettingsEditBaseline), isNotNull);
       expect(
@@ -175,8 +177,9 @@ void main() {
       await tester.enterText(search, '');
       await tester.pump();
       expect(label('Bill Settings'), findsOneWidget);
-      expect(label('Low-stock alert'), findsOneWidget);
-      expect(label('Storely Premium'), findsOneWidget);
+      expect(label('Low-stock alert'), findsNothing);
+      // No plan from the server: the hero shows the Free plan box.
+      expect(label('Free plan'), findsOneWidget);
       expect(label('Settings'), findsOneWidget);
       await unmount(tester);
     },
@@ -192,14 +195,11 @@ void main() {
       );
       await mount(tester);
       final english = lookupAppLocalizations(const Locale('en'));
-      final account = label(english.storeGroupAccountData);
+      // The account row sits in the one Settings card.
       expect(
-        tester.getTopLeft(account).dy,
+        // The hero shows the email too; .last is the account row.
+        tester.getTopLeft(label('staff@test.invalid').last).dy,
         greaterThan(tester.getTopLeft(label(english.storeGroupSettings)).dy),
-      );
-      expect(
-        tester.getTopLeft(label('staff@test.invalid')).dy,
-        greaterThan(tester.getTopLeft(account).dy),
       );
       expect(label(english.storeSyncNow), findsOneWidget);
       await tester.enterText(search, 'members');
@@ -230,16 +230,16 @@ void main() {
       await mount(tester);
       await tester.enterText(search, 'threshold');
       await tester.pump();
-      expect(label('Low-stock alert'), findsOneWidget);
+      expect(label('Tax & pricing'), findsOneWidget);
       await tester.runAsync(
         () => db.setCloudSyncState('preference_owner', 'different-owner'),
       );
-      await tester.tap(label('Low-stock alert'));
+      await tester.tap(label('Tax & pricing'));
       await waitForWidget(
         tester,
         label('Shop changed. Search settings again.'),
       );
-      expect(label('Needs Attention'), findsNothing);
+      expect(find.byType(ItemSettingsScreen), findsNothing);
       expect(tester.widget<TextField>(search).controller!.text, isEmpty);
       await unmount(tester);
     },
@@ -301,7 +301,8 @@ void main() {
         lessThan(tester.getTopLeft(label(hindi.storeTheme)).dy),
       );
       expect(
-        tester.getTopLeft(label(hindi.language)).dy,
+        // More has its own Language row now; this is the one in the sheet.
+        tester.getTopLeft(label(hindi.language).last).dy,
         lessThan(tester.getTopLeft(security).dy),
       );
       expect(

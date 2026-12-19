@@ -95,6 +95,7 @@ class CategoryPricingSettings {
   };
 
   CategoryPricingSettings copyWith({
+    String? name,
     double? gstPercent,
     bool clearGstPercent = false,
     String? hsnCode,
@@ -110,7 +111,7 @@ class CategoryPricingSettings {
   }) {
     return CategoryPricingSettings(
       id: id,
-      name: name,
+      name: name ?? this.name,
       taxType: clearTaxType ? null : taxType ?? this.taxType,
       cessPercent: clearCessPercent ? null : cessPercent ?? this.cessPercent,
       gstPercent: clearGstPercent ? null : gstPercent ?? this.gstPercent,

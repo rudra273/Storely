@@ -14,7 +14,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'E03.3A emulator: line discount + fixed doc discount + exclusive tax + up ₹5 round-off',
+    'E03.3A emulator: line discount + fixed doc discount + exclusive tax',
     (tester) async {
       final db = DatabaseHelper.instance;
       await db.close();
@@ -86,7 +86,6 @@ void main() {
 
         // 2. Open checkout sheet
         await tap(find.bySemanticsIdentifier(TestKeys.scanBillBtn));
-        await tap(key('checkout-expand-discount'));
         await waitFor(key('checkout-discount-mode'));
 
         // 3. Switch doc discount to fixed ₹10
@@ -100,18 +99,13 @@ void main() {
         await tester.pumpAndSettle();
 
         // 4. Switch doc tax mode to Exclusive
-        await tap(key('checkout-expand-more'));
+        await tap(key('checkout-tax-mode'));
         await tap(find.text('GST exclusive'));
 
-        // 5. Set round-off mode to Up and increment to ₹5
-        await tap(key('checkout-expand-round-off'));
-        await tap(key('checkout-round-off-mode-up'));
-        await tap(key('checkout-round-off-increment-5.00'));
-
-        // 6. Verify preview total is ₹205.00
+        // 5. Verify preview total is ₹200.60
         await waitFor(key('checkout-grand-total'));
         final totalWidget = tester.widget<Text>(key('checkout-grand-total'));
-        expect(totalWidget.data, contains('205'));
+        expect(totalWidget.data, contains('200.60'));
 
         // 7. Save with the default full cash payment.
         await tap(key('checkout-save'));
@@ -129,10 +123,7 @@ void main() {
         expect(saved.cgstAmount, 15.30);
         expect(saved.sgstAmount, 15.30);
         expect(saved.igstAmount, 0.00);
-        expect(saved.roundOffMode, 'up');
-        expect(saved.roundOffIncrement, 5.00);
-        expect(saved.roundOffAmount, 4.40);
-        expect(saved.totalAmount, 205.00);
+        expect(saved.totalAmount, 200.60);
 
         expect(saved.items, hasLength(1));
         expect(saved.items.single.discountMode, 'percent');

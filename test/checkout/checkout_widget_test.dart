@@ -153,7 +153,7 @@ void main() {
       final bills = await tester.runAsync(db.getAllBills);
       expect(bills, hasLength(1));
       expect(bills!.single.paidAmount, 25.01);
-      expect(bills.single.balanceDue, 74.99);
+      expect(bills.single.balanceDue, 75.48);
       await tester.pumpWidget(const SizedBox());
       await settleIo(tester);
     },
@@ -164,9 +164,9 @@ void main() {
       await open(tester);
       final sql = await db.database;
       await tester.runAsync(
-        () => sql.update('bill_settings', {'round_off_total': 0}),
+        () => sql.update('bill_settings', {'default_tax_mode': 'exclusive'}),
       );
-      await tapVisible(tester, find.text('Paid in full'));
+      await tapVisible(tester, find.text('Paid'));
       await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
       await settleIo(tester);
       expect(await tester.runAsync(db.getAllBills), isEmpty);
@@ -318,7 +318,6 @@ void main() {
       await settleIo(tester);
       await pickNewBillParty(tester, 'Asha raw', settleIo);
       await reopenSheet(tester);
-      await tapVisible(tester, billKey('checkout-expand-discount'));
       await tester.enterText(
         find.byKey(const ValueKey('checkout-discount')),
         '12.50',
@@ -376,7 +375,6 @@ void main() {
         tester.widget<Text>(billKey('checkout-party-summary')).data,
         'Asha raw',
       );
-      await tapVisible(tester, billKey('checkout-expand-discount'));
       expect(
         tester
             .widget<TextField>(find.byKey(const ValueKey('checkout-discount')))
@@ -483,7 +481,7 @@ void main() {
       await tapVisible(tester, find.byKey(const ValueKey('checkout-close')));
       final sql = await db.database;
       await tester.runAsync(
-        () => sql.update('bill_settings', {'round_off_total': 0}),
+        () => sql.update('bill_settings', {'default_tax_mode': 'exclusive'}),
       );
       await reopenSheet(tester);
       final choice = tester

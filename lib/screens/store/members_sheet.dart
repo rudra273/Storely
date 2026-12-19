@@ -1,60 +1,5 @@
 part of '../store_screen.dart';
 
-/// Shown instead of the Members sheet before the shop is on the cloud: staff
-/// use the shop from their own phones, which needs Premium (cloud sync).
-/// Pops `true` when the owner wants to request Premium.
-class _TeamNeedsPremiumSheet extends StatelessWidget {
-  const _TeamNeedsPremiumSheet();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xxl,
-          0,
-          AppSpacing.xxl,
-          AppSpacing.xxl,
-        ),
-        child: Column(
-          key: const ValueKey('team-needs-premium'),
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Icon(
-              Icons.group_outlined,
-              size: 40,
-              color: AppColors.tintOf(context),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              l10n.teamPremiumTitle,
-              style: AppText.title2.copyWith(color: AppColors.labelOf(context)),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.teamPremiumBody,
-              style: AppText.body.copyWith(
-                color: AppColors.secondaryLabelOf(context),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            FilledButton.icon(
-              onPressed: () => Navigator.of(context).pop(true),
-              icon: const Icon(Icons.workspace_premium_outlined),
-              label: Text(l10n.teamPremiumAction),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(AppSpacing.buttonHeight),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Owner/admin screen to manage shop members and pending invites.
 class _MembersSheet extends StatefulWidget {
   const _MembersSheet();
@@ -123,12 +68,14 @@ class _MembersSheetState extends State<_MembersSheet> {
     }
   }
 
+  bool get _isOwner => CloudService.instance.state.value.shopRole == 'owner';
+
   Future<void> _invite() async {
     final result = await showModalBottomSheet<({String email, String role})>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const _InviteMemberSheet(),
+      builder: (_) => _InviteMemberSheet(allowAdmin: _isOwner),
     );
     if (result == null) return;
     await _run(
@@ -246,6 +193,7 @@ class _MembersSheetState extends State<_MembersSheet> {
                         members: _members,
                         invites: _invites,
                         busy: _isBusy,
+                        isOwner: _isOwner,
                         onChangeRole: _changeRole,
                         onRemove: _removeMember,
                         onRevoke: _revokeInvite,
@@ -263,6 +211,7 @@ class _MembersList extends StatelessWidget {
   final List<ShopMember> members;
   final List<ShopInvite> invites;
   final bool busy;
+  final bool isOwner;
   final ValueChanged<ShopMember> onChangeRole;
   final ValueChanged<ShopMember> onRemove;
   final ValueChanged<ShopInvite> onRevoke;
@@ -271,6 +220,7 @@ class _MembersList extends StatelessWidget {
     required this.members,
     required this.invites,
     required this.busy,
+    required this.isOwner,
     required this.onChangeRole,
     required this.onRemove,
     required this.onRevoke,
@@ -290,6 +240,7 @@ class _MembersList extends StatelessWidget {
             (m) => _MemberTile(
               member: m,
               busy: busy,
+              canManage: isOwner,
               onChangeRole: () => onChangeRole(m),
               onRemove: () => onRemove(m),
             ),
@@ -312,12 +263,14 @@ class _MembersList extends StatelessWidget {
 class _MemberTile extends StatelessWidget {
   final ShopMember member;
   final bool busy;
+  final bool canManage;
   final VoidCallback onChangeRole;
   final VoidCallback onRemove;
 
   const _MemberTile({
     required this.member,
     required this.busy,
+    required this.canManage,
     required this.onChangeRole,
     required this.onRemove,
   });
@@ -354,7 +307,7 @@ class _MemberTile extends StatelessWidget {
               ],
             ),
           ),
-          if (!member.isOwner)
+          if (canManage && !member.isOwner)
             PopupMenuButton<String>(
               enabled: !busy,
               onSelected: (value) {
@@ -432,7 +385,8 @@ class _InviteTile extends StatelessWidget {
 }
 
 class _InviteMemberSheet extends StatefulWidget {
-  const _InviteMemberSheet();
+  final bool allowAdmin;
+  const _InviteMemberSheet({required this.allowAdmin});
 
   @override
   State<_InviteMemberSheet> createState() => _InviteMemberSheetState();
@@ -503,14 +457,17 @@ class _InviteMemberSheetState extends State<_InviteMemberSheet> {
                 ),
               ),
               const SizedBox(height: 12),
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'staff', label: Text('Staff')),
-                  ButtonSegment(value: 'admin', label: Text('Admin')),
-                ],
-                selected: {_role},
-                onSelectionChanged: (s) => setState(() => _role = s.first),
-              ),
+              if (widget.allowAdmin)
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'staff', label: Text('Staff')),
+                    ButtonSegment(value: 'admin', label: Text('Admin')),
+                  ],
+                  selected: {_role},
+                  onSelectionChanged: (s) => setState(() => _role = s.first),
+                )
+              else
+                const Text('Role: Staff', style: TextStyle(fontSize: 13)),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,

@@ -46,7 +46,7 @@ void main() {
       gstRegistered: true,
       interState: false,
     );
-    final t = BillTotals.fromTaxedItems([item], roundOff: true);
+    final t = BillTotals.fromTaxedItems([item]);
     final id = await db.insertBill(
       Bill(
         customerName: 'Asha',
@@ -55,7 +55,6 @@ void main() {
         taxableAmount: t.taxableAmount,
         cgstAmount: t.cgstAmount,
         sgstAmount: t.sgstAmount,
-        roundOffAmount: t.roundOffAmount,
         totalAmount: t.grandTotal,
         itemCount: 1,
         isPaid: paid,

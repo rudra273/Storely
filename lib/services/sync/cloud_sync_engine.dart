@@ -259,10 +259,14 @@ class CloudSyncEngine {
     // on every sync (the server returns the same letter each time), so a
     // phone the server no longer knows registers again before it uploads
     // held carts, which must name a registered device.
-    final code = await backend.registerDevice(
+    final originalCode = await backend.registerDevice(
       shopId,
       await database.localDeviceId(),
     );
+    final restored = await database.getCloudSyncState('restored_numbering_id');
+    final code = restored == null
+        ? originalCode
+        : await backend.registerDevice(shopId, restored);
     await database.setDeviceCode(shopId, code);
 
     final lastSync = await database.getCloudSyncState(lastSyncKey(shopId));
@@ -573,7 +577,16 @@ class CloudSyncEngine {
     CheckoutScope scope,
   ) async {
     final conflicts = <SyncConflict>[];
+    final waiting = _heldProducts.isEmpty
+        ? const <String>{}
+        : await database.billUuidsUsingProducts(_heldProducts);
+    var blocked = false;
     for (final sale in await database.pendingNativeSales(scope)) {
+      if (blocked || waiting.contains(sale.billUuid)) {
+        blocked = true;
+        _hold('bills', sale.billUuid);
+        continue;
+      }
       String? problem;
       try {
         final unchanged = await database.checkNativeSale(
@@ -618,6 +631,11 @@ class CloudSyncEngine {
           }
         }
       } on SyncRowRejected catch (error) {
+        if (error.isFreeLimit) {
+          blocked = true;
+          _hold('bills', sale.billUuid);
+          continue;
+        }
         problem = error.message;
       } on FormatException catch (error) {
         problem = error.message;
@@ -644,6 +662,10 @@ class CloudSyncEngine {
   ) async {
     final conflicts = <SyncConflict>[];
     for (final cmd in await database.pendingNativeBillingCommands(scope)) {
+      if (_held.contains(cmd.billUuid)) {
+        if (cmd.commandType == 'credit_note') _hold('bills', cmd.targetUuid);
+        continue;
+      }
       String? problem;
       try {
         final request = cmd.decodedRequest;
@@ -699,6 +721,10 @@ class CloudSyncEngine {
           isCurrent: _nativeSaleScopeCurrent,
         );
       } on SyncRowRejected catch (error) {
+        if (error.isFreeLimit && cmd.commandType == 'credit_note') {
+          _hold('bills', cmd.targetUuid);
+          continue;
+        }
         problem = error.message;
       } on FormatException catch (error) {
         problem = error.message;

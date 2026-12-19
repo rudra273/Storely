@@ -276,7 +276,7 @@ class _BillDetailPageState extends State<_BillDetailPage> {
                             value: _BillMenuAction.whatsapp,
                             child: Text(l10n.whatsapp),
                           ),
-                        if (!bill.isCreditNote)
+                        if (cloud.isAdmin && !bill.isCreditNote)
                           PopupMenuItem(
                             value: _BillMenuAction.profit,
                             child: Text(l10n.viewProfit),
@@ -514,6 +514,8 @@ class _BillDetailHeader extends StatelessWidget {
               text:
                   '${l10n.bsInvoicePlaceOfSupply} ${bill.placeOfSupplyStateCode}',
             ),
+          if (bill.notes != null)
+            _BillMetaRow(icon: Icons.notes_outlined, text: bill.notes!),
         ],
       ),
     );
@@ -541,11 +543,6 @@ class _BillDetailTotals extends StatelessWidget {
             _AmountRow(label: l10n.bsGstTotal, value: rupees(gst)),
           if (bill.cessAmount.abs() > 0.005)
             _AmountRow(label: l10n.cessAmount, value: rupees(bill.cessAmount)),
-          if (bill.roundOffAmount.abs() > 0.005)
-            _AmountRow(
-              label: l10n.roundOff,
-              value: signedRupees(bill.roundOffAmount),
-            ),
           const Divider(height: AppSpacing.lg),
           _AmountRow(label: l10n.total, value: rupees(bill.totalAmount)),
           if (!bill.isCreditNote) ...[

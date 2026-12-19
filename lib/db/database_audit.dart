@@ -32,6 +32,7 @@ class AuditEntry {
     AuditAction.deleted =>
       entityType == 'product' ? 'Product deleted' : 'Deleted',
     AuditAction.stockAdjusted => 'Stock adjusted',
+    AuditAction.nativeSaleReconciled => 'Sale matched with the cloud',
     _ => action,
   };
 }
@@ -47,6 +48,9 @@ class AuditAction {
   static const updated = 'updated';
   static const deleted = 'deleted';
   static const stockAdjusted = 'stock_adjusted';
+
+  /// Written by the API when it settles a sale made on a phone.
+  static const nativeSaleReconciled = 'native_sale_reconciled';
 }
 
 Future<void> _createAuditTables(DatabaseExecutor executor) async {

@@ -1,11 +1,10 @@
 part of '../products_screen.dart';
 
-/// Clean scannable item row for the Items catalog: title + optional meta +
-/// compact pricing on the left, one clean stock pill + chevron on the right.
+/// One white card per item (design Items list): a 40 dp initial tile (or a
+/// check circle while selecting), name and details, then price and stock.
 class _ProductRow extends StatelessWidget {
   final Product product;
   final double lowStockThreshold;
-  final bool showPurchasePrice;
   final bool selectionMode;
   final bool isSelected;
   final VoidCallback onTap;
@@ -14,7 +13,6 @@ class _ProductRow extends StatelessWidget {
   const _ProductRow({
     required this.product,
     required this.lowStockThreshold,
-    required this.showPurchasePrice,
     required this.selectionMode,
     required this.isSelected,
     required this.onTap,
@@ -28,6 +26,7 @@ class _ProductRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = AppColors.secondaryLabelOf(context);
+    final ink = AppColors.accentOf(context);
     final details = <String>[
       if (product.category != null) product.category!,
       if (product.barcode != null)
@@ -35,151 +34,102 @@ class _ProductRow extends StatelessWidget {
       else if (product.itemCode != null)
         product.itemCode!,
     ];
-    final withoutTax = product.salesTaxMode == PriceTaxMode.withoutTax;
-    final unitSuffix =
-        product.unit == null || product.unit!.trim().isEmpty
-            ? ''
-            : '/${product.unit!.trim()}';
+    final radius = BorderRadius.circular(16);
+    // At large text the price and stock move under the name.
+    final stacked = MediaQuery.textScalerOf(context).scale(10) > 13.5;
+    final Widget priceText = Text(
+      _money(product.sellingPrice),
+      textAlign: TextAlign.end,
+      style: AppText.headline.copyWith(
+        color: AppColors.labelOf(context),
+        fontWeight: FontWeight.w700,
+        fontFeatures: AppText.tabular,
+      ),
+    );
+    final Widget stockPill = product.isService
+        ? const StatusPill(label: 'Service', variant: PillVariant.neutral)
+        : _StockBadge(product: product, lowStockThreshold: lowStockThreshold);
 
     return Material(
       color: isSelected
           ? AppColors.accentSoftOf(context)
           : AppColors.surfaceOf(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(
+          color: isSelected ? ink : AppColors.cardBorderOf(context),
+          width: isSelected ? 1.5 : 1,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.md,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              if (selectionMode) ...[
-                Icon(
-                  isSelected
-                      ? Icons.check_circle_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  size: 20,
-                  color: isSelected
-                      ? AppColors.accentOf(context)
-                      : AppColors.tertiaryLabelOf(context),
-                ),
-                const SizedBox(width: AppSpacing.md),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            product.name,
-                            style: AppText.headline.copyWith(
-                              color: AppColors.labelOf(context),
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (product.isService) ...[
-                          const SizedBox(width: AppSpacing.sm),
-                          const StatusPill(
-                            label: 'Service',
-                            variant: PillVariant.neutral,
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (details.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
+            child: Row(
+              children: [
+                selectionMode
+                    ? _SelectCircle(selected: isSelected)
+                    : _ItemInitialTile(name: product.name),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       Text(
-                        details.join(' · '),
-                        style: AppText.footnote.copyWith(color: muted),
-                        maxLines: 1,
+                        product.name,
+                        style: AppText.headline.copyWith(
+                          color: AppColors.labelOf(context),
+                        ),
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                    ],
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: AppSpacing.md,
-                      runSpacing: 2,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        _InlinePrice(
-                          label: withoutTax ? 'Sale (+tax)' : 'Sale',
-                          value: '${_money(product.sellingPrice)}$unitSuffix',
-                          emphasised: true,
+                      if (details.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          details.join(' · '),
+                          style: AppText.footnote.copyWith(color: muted),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        if (showPurchasePrice)
-                          _InlinePrice(
-                            label: 'Purchase',
-                            value:
-                                '${_money(product.purchasePrice)}$unitSuffix',
-                          ),
+                      ],
+                      if (stacked) ...[
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [priceText, stockPill],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (!stacked) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width * 0.42,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        priceText,
+                        const SizedBox(height: 4),
+                        stockPill,
                       ],
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              if (!product.isService)
-                _StockBadge(
-                  product: product,
-                  lowStockThreshold: lowStockThreshold,
-                ),
-              if (!selectionMode) ...[
-                const SizedBox(width: AppSpacing.xs),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: AppColors.tertiaryLabelOf(context),
-                ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _InlinePrice extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool emphasised;
-
-  const _InlinePrice({
-    required this.label,
-    required this.value,
-    this.emphasised = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = AppColors.secondaryLabelOf(context);
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: '$label ',
-            style: AppText.footnote.copyWith(color: muted),
-          ),
-          TextSpan(
-            text: value,
-            style: (emphasised ? AppText.callout : AppText.subheadline)
-                .copyWith(
-                  color: emphasised ? AppColors.labelOf(context) : muted,
-                  fontWeight: emphasised ? FontWeight.w600 : FontWeight.w500,
-                  fontFeatures: AppText.tabular,
-                ),
-          ),
-        ],
       ),
     );
   }

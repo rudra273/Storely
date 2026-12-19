@@ -93,7 +93,7 @@ void main() {
         var draft = (await db.loadCheckoutCart(scope))!;
         expect(draft.state['step'], 'checkout');
 
-        expect(find.text('Paid in full'), findsOneWidget);
+        expect(find.text('Paid'), findsOneWidget);
         await tap(key('checkout-payment-details'));
         for (final method in checkoutPaymentMethods) {
           expect(key('checkout-method-$method'), findsOneWidget);

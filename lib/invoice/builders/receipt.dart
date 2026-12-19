@@ -83,7 +83,6 @@ ReceiptView receiptView(
             percent: bill.discountPercent > 0 ? bill.discountPercent : null,
           )
         : null,
-    roundOff: bill.roundOffAmount.abs() > 0.004 ? bill.roundOffAmount : null,
     total: bill.totalAmount,
     mrpSaved: mrpSaved(bill, document),
     paymentLines: !document.showsBalance
@@ -153,12 +152,10 @@ List<String> _customerLines(Bill bill, BillSettings settings) {
 }
 
 /// Tax charged on top of tax-exclusive prices: what the total holds beyond
-/// subtotal - discount + round off.
+/// subtotal - discount.
 double? _taxAdded(Bill bill) {
   final added = roundMoney(
-    bill.totalAmount -
-        bill.roundOffAmount -
-        (bill.subtotalAmount - bill.discountAmount),
+    bill.totalAmount - (bill.subtotalAmount - bill.discountAmount),
   );
   return added.abs() > 0.005 ? added : null;
 }

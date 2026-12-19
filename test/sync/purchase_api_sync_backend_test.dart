@@ -37,7 +37,7 @@ void main() {
         if (request.url.path == '/v1/auth/refresh') {
           return http.Response(
             jsonEncode({
-              'error': {'code': 'invalid_token', 'message': 'Sign in again.'},
+              'error': {'code': 'invalid_token', 'message': 'Log in again.'},
             }),
             401,
           );

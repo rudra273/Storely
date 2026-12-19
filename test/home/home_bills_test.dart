@@ -258,7 +258,7 @@ void main() {
         () => reloading.evaluate().isEmpty,
         reason: 'Expected the bills list to finish loading',
       );
-      expect(find.byIcon(Icons.search), findsOneWidget);
+      expect(find.byKey(const ValueKey('bills-search')), findsOneWidget);
       expect(find.text(newest), findsOneWidget);
 
       final list = find.byType(CustomScrollView);
@@ -285,9 +285,10 @@ void main() {
       }
       expect(nextPageRow, findsWidgets);
 
-      await tester.tap(find.byIcon(Icons.search));
-      await tester.pump();
-      await tester.enterText(find.byType(TextField), 'Old Customer%_');
+      await tester.enterText(
+        find.byKey(const ValueKey('bills-search')),
+        'Old Customer%_',
+      );
       await waitForWidget(tester, find.text('INV-0000'));
       expect(find.text(newest), findsNothing);
     },

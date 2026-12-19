@@ -18,6 +18,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navBills => 'Bills';
 
   @override
+  String get billsTitle => 'Invoices & Bills';
+
+  @override
   String get navParties => 'Parties';
 
   @override
@@ -42,12 +45,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navDraftWaiting => 'A draft bill is waiting';
 
   @override
-  String get quickActions => 'Quick Actions';
-
-  @override
-  String get scanAndBill => 'Scan & Bill';
-
-  @override
   String get addProduct => 'Add Item';
 
   @override
@@ -69,13 +66,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pricing => 'Pricing';
 
   @override
-  String get gstAndRates => 'GST & rates';
-
-  @override
   String get expenses => 'Expenses';
-
-  @override
-  String get rentSalary => 'Rent, salary';
 
   @override
   String get unpaidBills => 'Unpaid Bills';
@@ -87,27 +78,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewAll => 'View All →';
 
   @override
-  String get billsToday => 'Bills Today';
-
-  @override
   String get products => 'Items';
 
   @override
   String get searchItems => 'Search items...';
 
   @override
-  String get searchEverything => 'Search items, bills, customers...';
-
-  @override
   String get notifications => 'Notifications';
-
-  @override
-  String savedCount(int count) {
-    return '$count saved';
-  }
-
-  @override
-  String get searchProducts => 'Search items';
 
   @override
   String get addItems => 'Add items';
@@ -122,16 +99,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discard => 'Discard';
 
   @override
-  String get discardBillQ => 'Discard this bill?';
-
-  @override
   String get undo => 'Undo';
 
   @override
   String get customerName => 'Customer name';
-
-  @override
-  String get phoneOptional => 'Phone number (optional)';
 
   @override
   String get discountPercent => 'Discount percentage';
@@ -153,9 +124,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get balance => 'Balance';
-
-  @override
-  String get roundOff => 'Round off';
 
   @override
   String get subtotal => 'Subtotal';
@@ -251,31 +219,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waitingToSync => 'Saved on this phone · waiting to sync';
 
   @override
-  String get quickAddProduct => 'Add item';
-
-  @override
-  String get productNameReq => 'Item name *';
-
-  @override
-  String get sellingPriceReq => 'Selling price *';
-
-  @override
   String get unit => 'Unit';
 
   @override
-  String get openingStock => 'Opening stock';
-
-  @override
-  String get notTracked => 'Not tracked';
-
-  @override
-  String get costPrice => 'Cost price';
-
-  @override
   String get optional => 'Optional';
-
-  @override
-  String get barcodeOptional => 'Barcode (optional)';
 
   @override
   String get scanBarcode => 'Scan barcode';
@@ -284,16 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackStock => 'Track stock';
 
   @override
-  String get trackStockHint => 'Turn off for services and loose items';
-
-  @override
   String get save => 'Save';
-
-  @override
-  String get saveAndAddAnother => 'Save & add another';
-
-  @override
-  String get fullPurchaseEntry => 'Full purchase entry (supplier, import)';
 
   @override
   String get lowStock => 'Low';
@@ -308,43 +246,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adjustStock => 'Adjust stock';
 
   @override
-  String get stockHistory => 'Stock history';
-
-  @override
   String get delete => 'Delete';
 
   @override
-  String get stockNotTracked => 'Stock not tracked';
-
-  @override
-  String get noProductsYet => 'No items yet';
-
-  @override
-  String get addProductsHint =>
-      'Add items one by one, or enter a purchase to import a list';
-
-  @override
-  String get newPurchaseImport => 'New purchase / import';
-
-  @override
-  String get addProductLower => 'Add item';
-
-  @override
   String get language => 'Language';
-
-  @override
-  String get chooseLanguage => 'Choose language';
-
-  @override
-  String get todaysBookedSales => 'TODAY\'S BOOKED SALES';
-
-  @override
-  String get noBillsToday => 'No bills yet today';
-
-  @override
-  String collectedBills(String amount, int count) {
-    return '$amount collected, $count bills created';
-  }
 
   @override
   String itemCount(int count) {
@@ -359,9 +264,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allBillsPaid => 'All bills are paid!';
-
-  @override
-  String get allStockedUp => 'All stocked up!';
 
   @override
   String get walkIn => 'Walk-in';
@@ -408,9 +310,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noMatchingProducts => 'No matching items';
 
   @override
-  String get pointCamera => 'Point camera at item QR code';
-
-  @override
   String get heldBills => 'Held bills';
 
   @override
@@ -420,25 +319,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get done => 'Done';
 
   @override
-  String get paidFull => 'Paid full';
-
-  @override
   String get searchItemsBtn => 'Search items';
 
   @override
   String heldCount(int count) {
     return 'Held ($count)';
-  }
-
-  @override
-  String itemsInBill(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items in bill',
-      one: '1 item in bill',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -460,19 +345,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeTitle => 'Welcome to Storely';
 
   @override
-  String get welcomeChoice => 'Start a new shop or join an existing cloud shop';
-
-  @override
   String get welcomeCreate => 'Add your shop name to get started';
 
   @override
-  String get welcomeJoin => 'Sign in to join a shop you were added to';
-
-  @override
   String get startFresh => 'Start Fresh';
-
-  @override
-  String get joinExistingShop => 'Join Existing Shop';
 
   @override
   String get shopName => 'Store Name';
@@ -482,9 +358,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueLabel => 'Continue';
-
-  @override
-  String get back => 'Back';
 
   @override
   String get addSampleProducts => 'Add a few sample items';
@@ -780,31 +653,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bsAmountInWords => 'Amount in words';
 
   @override
-  String get bsDefaultTaxMode => 'Default tax mode for new bills';
-
-  @override
   String get bsTaxInclusive => 'GST inclusive';
 
   @override
   String get bsTaxExclusive => 'GST exclusive';
-
-  @override
-  String get bsRoundOff => 'Round off';
-
-  @override
-  String get bsRoundNone => 'None';
-
-  @override
-  String get bsRoundNearest => 'Nearest';
-
-  @override
-  String get bsRoundUp => 'Round up';
-
-  @override
-  String get bsRoundDown => 'Round down';
-
-  @override
-  String get bsRoundOffTo => 'Round to';
 
   @override
   String get bsPayment => 'Payment';
@@ -997,9 +849,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeLoadFailed => 'Could not load Home';
 
   @override
-  String get homeSearchLoadFailed => 'Could not load search';
-
-  @override
   String get billsLoadFailed => 'Could not load bills';
 
   @override
@@ -1156,13 +1005,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeShopProfile => 'Store Profile';
 
   @override
-  String get storeShop => 'Store';
-
-  @override
   String get storeNoShopName => 'No store name';
-
-  @override
-  String get storeEditShop => 'Edit store profile';
 
   @override
   String get storeEditShopRestricted => 'Only admin or owner can edit';
@@ -1184,15 +1027,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeGstUnregistered => 'Not registered';
-
-  @override
-  String get storeGstRegularStatus => 'GST registered';
-
-  @override
-  String get storeGstCompositionStatus => 'Composition scheme';
-
-  @override
-  String get storeGstUnregisteredStatus => 'Not GST registered';
 
   @override
   String get storeGstRegularHint =>
@@ -1220,53 +1054,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeSaveShop => 'Save';
 
   @override
-  String get storeBilling => 'Billing';
-
-  @override
   String get storeTaxPricing => 'Tax & pricing';
-
-  @override
-  String get storeTaxPricingHint => 'GST, tax mode and pricing defaults';
-
-  @override
-  String get storeCatalog => 'Catalog';
 
   @override
   String get storeCategories => 'Categories';
 
   @override
-  String get storeCategoryName => 'Category Name';
-
-  @override
-  String get storeAddCategory => 'Add Category';
-
-  @override
-  String get storeUpdateCategory => 'Update Category';
-
-  @override
-  String get storeNoCategories => 'No categories yet';
-
-  @override
-  String get storeDeleteCategory => 'Delete Category';
-
-  @override
-  String storeDeleteCategoryQuestion(String name) {
-    return 'Remove “$name”? Items in this category will be unassigned.';
-  }
-
-  @override
   String get storePurchases => 'Purchases';
 
   @override
-  String get storePurchasesHint => 'Purchase bills, returns & stock-in';
-
-  @override
   String get storeLowStock => 'Low-stock alert';
-
-  @override
-  String storeLowStockHint(String threshold) {
-    return 'Show stock at $threshold or below';
-  }
 
   @override
   String get storeMinimumStock => 'Minimum Stock';
@@ -1279,19 +1076,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a value from 0 to 999999999 with up to 4 decimal places';
 
   @override
-  String get storeDataSecurity => 'Data & security';
-
-  @override
   String get storeAudit => 'Activity & audit';
 
   @override
-  String get storeAuditHint => 'Bills, product edits, and stock changes';
-
-  @override
   String get storeBackup => 'Backup & restore';
-
-  @override
-  String get storeBackupHint => 'Save all data to one file';
 
   @override
   String get storeAppSettings => 'App Settings';
@@ -1301,11 +1089,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeSecurity => 'Security';
-
-  @override
-  String storeAppSettingsHint(String theme, String lock, String language) {
-    return 'Theme: $theme • Lock: $lock • $language';
-  }
 
   @override
   String get storeTheme => 'Theme';
@@ -1326,16 +1109,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeLanguageAuto => 'Auto';
 
   @override
-  String get storePhoneLanguage => 'Phone language';
-
-  @override
   String get storeLock => 'App Lock';
-
-  @override
-  String get storeLockOn => 'On';
-
-  @override
-  String get storeLockOff => 'Off';
 
   @override
   String get storeLockActiveHint => 'Fingerprint or device lock is required.';
@@ -1364,19 +1138,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeAccount => 'Account';
 
   @override
-  String get storeSignIn => 'Sign In';
+  String get storeSignIn => 'Log In';
 
   @override
-  String get storeSignInHint => 'Sign in to back up and sync your data';
+  String get storeSignInHint => 'Log in to back up and sync your data';
 
   @override
   String get storeCloudSync => 'Cloud Backup & Sync';
 
   @override
   String get storeSyncing => 'Syncing…';
-
-  @override
-  String get storeSyncSignIn => 'Sign in to enable backup & sync';
 
   @override
   String storeSyncLast(String time) {
@@ -1408,19 +1179,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get storeSyncOtherPhone => 'Syncing on another phone';
-
-  @override
-  String get storeSyncFailed => 'Sync failed. Tap for details.';
-
-  @override
   String get storeMembers => 'Team Members';
-
-  @override
-  String get storeMembersHint => 'Invite and manage staff access';
-
-  @override
-  String get storeHelpAbout => 'Help & about';
 
   @override
   String get storeReportProblem => 'Report a problem';
@@ -1434,7 +1193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeReportPrivacy =>
-      'The report has the app version, Android version, record counts, sync status and recent errors. No customer names, numbers or amounts.';
+      'The report has the app version, Android version, record counts, sync status, conflicts and recent error logs. Storely does not intentionally include customer lists or bills, but please review it before sharing because error text may occasionally contain details from a failed record.';
 
   @override
   String get storeShareReport => 'Share report';
@@ -1443,24 +1202,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storePrivacy => 'Privacy policy';
 
   @override
-  String get storePrivacyHint => 'Privacy policy and data usage details';
-
-  @override
   String get storeAbout => 'About';
 
   @override
-  String get storeAboutHint => 'App information and version';
-
-  @override
-  String storeAboutVersion(String version) {
-    return 'App information and version $version';
-  }
-
-  @override
   String get storeSearch => 'Search settings';
-
-  @override
-  String get storeSearchHint => 'Invoice, tax, stock, theme…';
 
   @override
   String get storeClearSearch => 'Clear settings search';
@@ -1597,10 +1342,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSevenDays => '7 days';
 
   @override
-  String get homeMonth => 'Month';
+  String get homeWeek => 'Week';
 
   @override
-  String get homeAllBills => 'All bills';
+  String get homeMonth => 'Month';
 
   @override
   String get homeGrossProfit => 'Gross profit';
@@ -1610,21 +1355,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeOtherPayments => 'Other';
-
-  @override
-  String homeChangeFromYesterday(String amount) {
-    return '$amount vs yesterday';
-  }
-
-  @override
-  String homeChangeFromPreviousWeek(String amount) {
-    return '$amount vs previous 7 days';
-  }
-
-  @override
-  String homeChangeFromPreviousMonth(String amount) {
-    return '$amount vs same days last month';
-  }
 
   @override
   String get homeSales => 'Sales';
@@ -1678,7 +1408,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeShopSettings => 'Shop settings';
 
   @override
-  String get homeQaRecordPayment => 'Record payment';
+  String get homeQaRecordPayment => 'Invoices';
 
   @override
   String get homeQaAddItem => 'Add item';
@@ -1690,7 +1420,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQaDayBook => 'Day book';
 
   @override
-  String get homeQaBarcodeLabels => 'Barcode labels';
+  String get homeQaBarcodeLabels => 'Labels';
 
   @override
   String get homeLatestBills => 'Latest bills';
@@ -1718,9 +1448,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAssistLabel => 'Storely Assist. Speak or type a bill. Preview';
-
-  @override
-  String get homeAssistComingSoon => 'Billing by voice is coming soon.';
 
   @override
   String get homeStorelyAi => 'Storely AI';
@@ -1756,7 +1483,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeShopSettingsHint => 'Name, address, GST';
 
   @override
-  String get homeSyncOff => 'Sign in to back up';
+  String get homeSyncOff => 'Log in to back up';
 
   @override
   String get homeSyncing => 'Syncing…';
@@ -1777,15 +1504,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSyncAllSynced => 'All synced';
-
-  @override
-  String get homeCustomersOwe => 'Customers owe you';
-
-  @override
-  String get homeRunningLow => 'Running low';
-
-  @override
-  String get homeLowStockFilter => 'Low Stock';
 
   @override
   String get homeShareBill => 'Share bill';
@@ -1916,9 +1634,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billEditDetails => 'Edit for this bill';
 
   @override
-  String get billUseExactCode => 'Use exact code';
-
-  @override
   String get billItemInvalid => 'Enter a name and valid positive amount.';
 
   @override
@@ -1935,13 +1650,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billItemCreationError => 'Could not add this item.';
 
   @override
-  String get billDetails => 'Bill details';
-
-  @override
   String get billSearchFailed => 'Could not search. Please try again.';
-
-  @override
-  String get billDefaultGst => 'Default GST rate';
 
   @override
   String get billEdit => 'Edit';
@@ -1949,9 +1658,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get billNoItemAccess =>
       'Only the owner or an admin can add new items.';
-
-  @override
-  String get billPrice => 'Price';
 
   @override
   String get billAddNewParty => 'Add new customer';
@@ -2002,11 +1708,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String billShiftedDefaultRoundOff(String rule) {
-    return 'Round off: $rule';
-  }
-
-  @override
   String get billQuantity => 'Quantity';
 
   @override
@@ -2022,21 +1723,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billPaidInFull => 'Paid in full';
 
   @override
-  String get billNoStock =>
-      'Item saved. Add stock before adding it to this bill.';
-
-  @override
-  String get billItemSaved => 'Item saved';
-
-  @override
   String get billCheckoutInvalidItem =>
       'Enter a valid price, quantity and discount.';
-
-  @override
-  String get billUpcomingNumber => 'Next invoice number';
-
-  @override
-  String get billOutOfStock => 'Out of stock';
 
   @override
   String get billPaymentCash => 'Cash';
@@ -2057,16 +1745,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billCashReceived => 'Cash received';
 
   @override
-  String get billPaymentReference => 'Transaction reference';
-
-  @override
   String get billGstTaxPreview => 'GST';
 
   @override
   String get billPriceMode => 'Tax mode';
 
   @override
-  String get billInvoiceNumberUnavailable => 'Invoice number unavailable';
+  String get billReviewPayment => 'Review & Payment';
+
+  @override
+  String get billPaymentSection => 'Payment';
+
+  @override
+  String get billPartCredit => 'Part credit';
+
+  @override
+  String get billOnCredit => 'On credit';
+
+  @override
+  String billCreditNotice(String amount, String customer) {
+    return 'Full $amount will be added to $customer’s due.';
+  }
 
   @override
   String get billLineTaxDefault => 'Bill default';
@@ -2263,19 +1962,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeGroupSettings => 'Settings';
 
   @override
-  String get storeGroupInventory => 'Inventory';
-
-  @override
-  String get storeGroupAccountData => 'Account & data';
-
-  @override
-  String get storeGroupAppHelp => 'App & help';
-
-  @override
   String get storePremium => 'Storely Premium';
-
-  @override
-  String get storePremiumHint => 'Cloud backup, web app and team access';
 
   @override
   String get storeHelpSupport => 'Help & support';
@@ -2502,7 +2189,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginSubtitle =>
-      'Sign in to start billing. Bills stay on your phone and work offline.';
+      'Log in to start billing. Bills stay on your phone and work offline.';
 
   @override
   String get loginWithGoogle => 'Continue with Google';
@@ -2512,15 +2199,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginNotAvailable =>
-      'Sign-in is not set up in this build of the app.';
+      'Login is not set up in this build of the app.';
 
   @override
   String get loginGoogleUnavailable =>
-      'Google sign-in did not work on this phone. Check Google Play services and try again.';
+      'Google login did not work on this phone. Check Google Play services and try again.';
 
   @override
   String get loginFailed =>
-      'Could not sign in. Check your internet and try again.';
+      'Could not log in. Check your internet and try again.';
 
   @override
   String get joinBusinessTitle => 'Join a business as staff';
@@ -2552,16 +2239,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinStartOwnBusiness => 'Start my own business instead';
-
-  @override
-  String get teamPremiumTitle => 'Team members need Premium';
-
-  @override
-  String get teamPremiumBody =>
-      'Staff work in your business from their own phones, so it has to be on Storely Cloud. Premium turns on cloud sync and lets you invite staff.';
-
-  @override
-  String get teamPremiumAction => 'Request Premium';
 
   @override
   String get inviteEmailLabel => 'Gmail address';
@@ -2596,9 +2273,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bizTitle => 'Businesses';
 
   @override
-  String get bizRowHint => 'Switch, add or join a business';
-
-  @override
   String get bizYours => 'Your businesses';
 
   @override
@@ -2629,9 +2303,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String bizNeedsPremiumBody(int limit) {
     return 'Premium is for your account and covers all your businesses. With Premium you can own up to $limit businesses.';
   }
-
-  @override
-  String get bizRequestPremium => 'Request Premium';
 
   @override
   String get bizLimitTitle => 'Business limit reached';
@@ -2692,13 +2363,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bizMineHint => 'Tap to switch or see all your businesses';
 
   @override
-  String get premiumUpgradeTitle => 'Upgrade to Premium';
-
-  @override
-  String get premiumUpgradeBody =>
-      'One plan for your account and all your businesses.';
-
-  @override
   String premiumBenefitBusinesses(int limit) {
     return 'Multiple businesses, up to $limit';
   }
@@ -2708,7 +2372,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unlimited cloud sync, no 100 item or 500 bill limit';
 
   @override
-  String get premiumBenefitStaff => 'Add staff who sign in on their own phones';
+  String get premiumBenefitStaff => 'Add staff who log in on their own phones';
 
   @override
   String get premiumBenefitPhones => 'Use your business on more phones';
@@ -2727,14 +2391,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumReqAbout =>
-      'Premium is for your account: it covers all your businesses. The free plan syncs up to 100 items and 500 bills per business on one phone. Premium removes the limits, adds more phones, staff and web editing, and lets you own up to 5 businesses.';
+      'Free includes one signed-in phone and 100 items and 500 bills in the cloud per business. Premium removes cloud limits and adds more phones, staff, web editing and up to 5 businesses.';
 
   @override
   String get premiumReqOffline =>
       'Requests need an internet connection and a configured Storely service. You can keep using the app offline.';
 
   @override
-  String get premiumReqSignIn => 'Sign in to request Premium.';
+  String get premiumReqSignIn => 'Log in to request Premium.';
 
   @override
   String get premiumReqBusinessName => 'Business name';
@@ -2819,7 +2483,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String googleLinkBody(String email) {
-    return 'A Storely account already uses $email. To add Google sign-in to it, enter the 6-digit code we emailed to that address.';
+    return 'A Storely account already uses $email. To add Google login to it, enter the 6-digit code we emailed to that address.';
   }
 
   @override
@@ -2857,4 +2521,1081 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apiErrorInvalidCode => 'That code is wrong or has expired.';
+
+  @override
+  String get apiErrorMfaLocked =>
+      'Too many wrong verification codes. Wait a while and try again.';
+
+  @override
+  String get apiErrorJsonTooDeep =>
+      'This data is nested too deeply to accept. Simplify it and try again.';
+
+  @override
+  String get apiErrorBillingCodesExhausted =>
+      'Billing number series is exhausted. Update your invoice numbering settings.';
+
+  @override
+  String get apiErrorValidation =>
+      'Some details are invalid. Check your entries and try again.';
+
+  @override
+  String itemsSearchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Search $count items',
+      one: 'Search 1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsChipLow => 'Low stock';
+
+  @override
+  String get itemsChipCategory => 'Category';
+
+  @override
+  String itemsChipCategories(int count) {
+    return '$count categories';
+  }
+
+  @override
+  String get itemsChipFilter => 'Filter';
+
+  @override
+  String get itemsAddItem => 'Add item';
+
+  @override
+  String get itemsEmptyTitle => 'Add your first items';
+
+  @override
+  String get itemsEmptyMessage =>
+      'Items make billing fast: tap to add, or scan the barcode.';
+
+  @override
+  String get itemsAddFirst => 'Add your first item';
+
+  @override
+  String get itemsMenuTitle => 'Items';
+
+  @override
+  String get itemsExportExcel => 'Export to Excel';
+
+  @override
+  String get itemsExportCsv => 'Export to CSV';
+
+  @override
+  String get itemsExportHint => 'Your full item list';
+
+  @override
+  String get itemsSelect => 'Select items';
+
+  @override
+  String get itemsSelectHint =>
+      'Print labels or delete. Tip: long-press an item.';
+
+  @override
+  String get itemsPrintLabels => 'Print barcode labels';
+
+  @override
+  String get itemsSettings => 'Item settings';
+
+  @override
+  String get itemsHelp => 'Help';
+
+  @override
+  String itemsSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get itemsSelectAll => 'Select all';
+
+  @override
+  String get itemsClearSelection => 'Clear selection';
+
+  @override
+  String get itemsScanBarcode => 'Scan barcode';
+
+  @override
+  String get itemsReset => 'Reset';
+
+  @override
+  String itemsShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count items',
+      one: 'Show 1 item',
+      zero: 'Show no items',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsCategoryTitle => 'Category';
+
+  @override
+  String get itemsSearchCategories => 'Search categories';
+
+  @override
+  String get itemsNoCategories =>
+      'No categories yet. Add one from an item\'s Other tab.';
+
+  @override
+  String get itemsClearCategory => 'Clear category';
+
+  @override
+  String get itemsFilterTitle => 'Filter & sort';
+
+  @override
+  String get itemsSectionType => 'Type';
+
+  @override
+  String get itemsSectionSupplier => 'Supplier';
+
+  @override
+  String get itemsSectionPurchaseDate => 'Purchase date';
+
+  @override
+  String get itemsSectionSort => 'Sort by';
+
+  @override
+  String get itemsTypeAll => 'All';
+
+  @override
+  String get itemsTypeProducts => 'Products';
+
+  @override
+  String get itemsTypeServices => 'Services';
+
+  @override
+  String get itemsSupplierAny => 'Any supplier';
+
+  @override
+  String itemsSupplierCount(int count) {
+    return '$count suppliers';
+  }
+
+  @override
+  String get itemsNoSuppliers => 'No suppliers yet';
+
+  @override
+  String get itemsDateAny => 'Any date';
+
+  @override
+  String get itemsSortLastAdded => 'Last added';
+
+  @override
+  String get itemsSortFirstAdded => 'First added';
+
+  @override
+  String get itemsSortAZ => 'A to Z';
+
+  @override
+  String get itemsSortZA => 'Z to A';
+
+  @override
+  String get partiesTitle => 'Parties';
+
+  @override
+  String get partiesCustomers => 'Customers';
+
+  @override
+  String get partiesSuppliers => 'Suppliers';
+
+  @override
+  String get partiesSearchHint => 'Search name or phone';
+
+  @override
+  String get partiesYouWillCollect => 'You will collect';
+
+  @override
+  String get partiesYouWillPay => 'You will pay';
+
+  @override
+  String partiesFromCustomers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'from $count customers',
+      one: 'from 1 customer',
+      zero: 'Nobody owes you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partiesToSuppliers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'to $count suppliers',
+      one: 'to 1 supplier',
+      zero: 'You owe nobody',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partiesChipAll => 'All';
+
+  @override
+  String get partiesToCollect => 'To collect';
+
+  @override
+  String get partiesToPay => 'To pay';
+
+  @override
+  String get partiesSettled => 'Settled';
+
+  @override
+  String get partiesCategory => 'Category';
+
+  @override
+  String get partiesAllCategories => 'All categories';
+
+  @override
+  String get partiesAddCustomer => 'Add customer';
+
+  @override
+  String get partiesAddSupplier => 'Add supplier';
+
+  @override
+  String get partiesSettings => 'Party settings';
+
+  @override
+  String get partiesEmptyTitle => 'No parties yet';
+
+  @override
+  String get partiesEmptyMessage =>
+      'Add the customers you sell to and the suppliers you buy from.';
+
+  @override
+  String get partiesNoneHere => 'No one here';
+
+  @override
+  String partiesNoMatch(String query) {
+    return 'No party matches “$query”.';
+  }
+
+  @override
+  String get partiesNoneInFilter => 'Nobody is in this filter right now.';
+
+  @override
+  String get moreMyBusiness => 'My business';
+
+  @override
+  String get moreDayBook => 'Day book';
+
+  @override
+  String get moreSeePremium => 'See Premium';
+
+  @override
+  String get moreItemsBackedUp => 'Items backed up';
+
+  @override
+  String get moreBillsBackedUp => 'Bills backed up';
+
+  @override
+  String get moreOfflineNote =>
+      'Owners can bill offline. Records above the cloud limit stay on this phone.';
+
+  @override
+  String get moreFooter => 'Made for Indian shops';
+
+  @override
+  String get moreGstinMissing =>
+      'GSTIN not added · Add it to print tax invoices';
+
+  @override
+  String get moreEditShop => 'Edit shop';
+
+  @override
+  String get morePremiumActive => 'Active';
+
+  @override
+  String get isgLists => 'Lists';
+
+  @override
+  String get isgStock => 'Stock';
+
+  @override
+  String get isgPrices => 'Prices';
+
+  @override
+  String get isgGst => 'GST';
+
+  @override
+  String get isgSerials => 'Serial numbers';
+
+  @override
+  String get isgCategories => 'Categories';
+
+  @override
+  String get isgUnits => 'Units';
+
+  @override
+  String get isgUnitsSub => 'Pieces, kg, box and more';
+
+  @override
+  String get isgLabels => 'Item labels';
+
+  @override
+  String get isgLabelsSub => 'Print barcode labels';
+
+  @override
+  String get isgGodowns => 'Godowns';
+
+  @override
+  String get isgGodownsSub => 'Stock in more than one place';
+
+  @override
+  String get isgWholesale => 'Wholesale price';
+
+  @override
+  String get isgWholesaleSub => 'A separate price for bulk buyers';
+
+  @override
+  String get isgPartyPrice => 'Party-wise price';
+
+  @override
+  String get isgPartyPriceSub => 'Remember a price for each customer';
+
+  @override
+  String get isgPricesAre => 'Item prices are';
+
+  @override
+  String get isgIncluding => 'Including GST';
+
+  @override
+  String get isgPlus => 'Plus GST';
+
+  @override
+  String get isgDefaultRate => 'Default GST rate';
+
+  @override
+  String get isgDefaultRateSub => 'For new items';
+
+  @override
+  String get isgNotRegistered => 'Your shop is not GST registered';
+
+  @override
+  String get isgByCategory => 'GST by category';
+
+  @override
+  String get isgByCategorySub =>
+      'New items take their category\'s rate. Set rates in Categories.';
+
+  @override
+  String get isgTrackSerial => 'Track serial numbers';
+
+  @override
+  String get isgTrackSerialSub => 'Track each unit by its own number';
+
+  @override
+  String get isgSerialName => 'Name';
+
+  @override
+  String get isgSerialNameSub => 'Ex: IMEI, Serial no., Chassis no.';
+
+  @override
+  String get isgShowOnBill => 'Show on bill';
+
+  @override
+  String isgShowOnBillSub(String label) {
+    return 'Print the $label on bills';
+  }
+
+  @override
+  String isgCouldNotLoad(String error) {
+    return 'Could not load item settings: $error';
+  }
+
+  @override
+  String isgCouldNotSave(String error) {
+    return 'Could not save: $error';
+  }
+
+  @override
+  String catCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories',
+      one: '1 category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catNoCategory => 'No category';
+
+  @override
+  String get catAdd => 'Add category';
+
+  @override
+  String get catEdit => 'Edit category';
+
+  @override
+  String get catName => 'Name';
+
+  @override
+  String get catNameRequired => 'Enter a name';
+
+  @override
+  String catDuplicate(String name) {
+    return '\"$name\" already exists';
+  }
+
+  @override
+  String get catGstNew => 'GST for new items';
+
+  @override
+  String get catGstNone => 'None';
+
+  @override
+  String catGstPill(String rate) {
+    return 'GST $rate';
+  }
+
+  @override
+  String catInThis(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items in this category',
+      one: '1 item in this category',
+      zero: 'No items in this category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catDelete => 'Delete category';
+
+  @override
+  String catDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String catDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $count items in it stay. They move to No category.',
+      one: 'The 1 item in it stays. It moves to No category.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catDeleted(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get catEmptyTitle => 'No categories yet';
+
+  @override
+  String get catEmptyBody =>
+      'Group items like Grocery or Dairy to find them faster.';
+
+  @override
+  String get catUpdateTitle => 'Also update existing items?';
+
+  @override
+  String catUpdateBody(int count, String tax, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Set $tax on $count items in $name. Bills already issued keep their GST.',
+      one: 'Set $tax on 1 item in $name. Bills already issued keep their GST.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catNewOnly => 'New items only';
+
+  @override
+  String catUpdateN(int count) {
+    return 'Update $count';
+  }
+
+  @override
+  String catUpdated(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Updated tax on $count items in $name',
+      one: 'Updated tax on 1 item in $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountCheckTitle => 'Checking this phone\'s data';
+
+  @override
+  String get accountCheckBody =>
+      'Connect to the internet once so Storely can check which account this phone\'s shop belongs to.';
+
+  @override
+  String get shopOwnedElsewhereTitle => 'This shop belongs to another account';
+
+  @override
+  String get shopOwnedElsewhereRow => 'Shop belongs to another account';
+
+  @override
+  String get legacyShopTitle => 'Use this phone\'s shop?';
+
+  @override
+  String legacyShopBody(String shop) {
+    return 'This phone has a shop, \"$shop\", that isn\'t in any account yet. Use it for this account?';
+  }
+
+  @override
+  String legacyShopCounts(int items, int bills) {
+    return '$items items · $bills bills';
+  }
+
+  @override
+  String get legacyUseForMe => 'Use for my account';
+
+  @override
+  String get legacyStartFresh => 'Start fresh';
+
+  @override
+  String get accSection => 'Account';
+
+  @override
+  String accSynced(String time) {
+    return 'Synced $time';
+  }
+
+  @override
+  String accPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting to sync',
+      one: '1 change waiting to sync',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accOffline => 'Offline · billing still works';
+
+  @override
+  String get accSignOut => 'Log out';
+
+  @override
+  String get accSignOutSub => 'Your data stays on this phone';
+
+  @override
+  String get accRemove => 'Remove this account\'s data from this phone';
+
+  @override
+  String get accRemoveSub =>
+      'Use before giving this phone to someone else. Your cloud copy stays.';
+
+  @override
+  String accPendingLine(int count, String shop) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes in $shop haven\'t reached the cloud yet.',
+      one: '1 change in $shop hasn\'t reached the cloud yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accHeldLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count items and bills are over the free plan\'s limit, so they\'re on this phone only.',
+      one:
+          '1 item or bill is over the free plan\'s limit, so it\'s on this phone only.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accOfflineLine =>
+      'You\'re offline, so nothing was synced just now.';
+
+  @override
+  String get accS2Title => 'Log out?';
+
+  @override
+  String get accS2Safe =>
+      'They stay on this phone and sync next time you log in with this account.';
+
+  @override
+  String get accS3Title => 'Sync first';
+
+  @override
+  String accS3Pending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes haven\'t reached the cloud.',
+      one: '1 change hasn\'t reached the cloud.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accS3Offline => 'You\'re offline.';
+
+  @override
+  String get accS3Failed => 'The last sync didn\'t finish.';
+
+  @override
+  String get accS3Tail =>
+      'Connect to the internet and sync before removing this account\'s data.';
+
+  @override
+  String get accSyncNow => 'Sync now';
+
+  @override
+  String get accAllSynced => 'All changes synced';
+
+  @override
+  String get accS4Title => 'Some records are only on this phone';
+
+  @override
+  String accS4Body(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count items and bills are past the free plan\'s limit and aren\'t in the cloud. Removing this account\'s data deletes them for good.',
+      one:
+          '1 item or bill is past the free plan\'s limit and isn\'t in the cloud. Removing this account\'s data deletes it for good.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accBackupFile => 'Back up to a file';
+
+  @override
+  String get accGetPremium => 'Get Premium';
+
+  @override
+  String get accBackupSavedTitle => 'Check your backup';
+
+  @override
+  String get accBackupSavedBody =>
+      'Check that the file was saved before removing data. Only this account can restore it.';
+
+  @override
+  String get accRemoveAnyway => 'Remove anyway';
+
+  @override
+  String get accS5Title => 'Remove this account\'s data?';
+
+  @override
+  String accS5Body(String email) {
+    return 'All shops for $email will be removed from this phone. Your cloud copy stays, and logging in again downloads it.';
+  }
+
+  @override
+  String get accRemoveBtn => 'Remove';
+
+  @override
+  String get accRemovedToast => 'Removed from this phone. Cloud copy kept.';
+
+  @override
+  String get accSigningOut => 'Logging out';
+
+  @override
+  String accSignedInAs(String email) {
+    return 'Logged in as $email';
+  }
+
+  @override
+  String accR1Body(String shop, String email) {
+    return '\"$shop\" on this phone is linked to a different Storely account, so it can\'t sync as $email.';
+  }
+
+  @override
+  String get accR1Safe =>
+      'Its data is safe on this phone. Nothing has been deleted.';
+
+  @override
+  String get accR1Paused =>
+      'Sync for this shop is paused until you choose below.';
+
+  @override
+  String get accR1New => 'Start a new shop';
+
+  @override
+  String get accR1Owner => 'Log out so the owner can log in';
+
+  @override
+  String accR1Foot(String email, String shop) {
+    return 'Start a new shop gives $email its own empty shop. \"$shop\" stays on this phone, hidden, and opens again when its owner signs in.';
+  }
+
+  @override
+  String accR1NewDone(String email) {
+    return 'New shop ready for $email';
+  }
+
+  @override
+  String get accLoginTagline => 'Bills, stock and dues for your shop';
+
+  @override
+  String accL1(String email) {
+    return 'Data for $email is saved on this phone. Log in with that account to open it.';
+  }
+
+  @override
+  String get sessionReplaceTitle => 'Continue on this phone?';
+
+  @override
+  String get sessionReplaceAction => 'Continue here';
+
+  @override
+  String get sessionReplaceBody =>
+      'Free accounts can sign in on one phone at a time. Continuing signs out your previous session. Records saved only on that phone will stay there.';
+
+  @override
+  String get sessionEnded =>
+      'Your session ended. Sign in again to open your local records.';
+
+  @override
+  String get shopAccessDenied =>
+      'You no longer have access to this business, or its Premium plan has ended.';
+
+  @override
+  String get returnToOwnedShop => 'Open my business';
+
+  @override
+  String get sessionVerifyTitle => 'Business access';
+
+  @override
+  String get sessionVerifyBody =>
+      'Connect to check your access to this business. Staff and admins need an internet connection.';
+
+  @override
+  String get loginLegalStart => 'By continuing, you agree to our ';
+
+  @override
+  String get loginLegalMiddle => ' and acknowledge our ';
+
+  @override
+  String get loginLegalEnd => '.';
+
+  @override
+  String get termsTitle => 'Terms of Service';
+
+  @override
+  String get privacyTitle => 'Privacy Policy';
+
+  @override
+  String get termsIntro =>
+      'By continuing with Google, you agree to these terms for using Storely to manage your business.';
+
+  @override
+  String get termsAccessTitle => 'Your account';
+
+  @override
+  String get termsAccess =>
+      'Use your own Google account and only access businesses you are authorized to manage. Keep your phone secure and log out before handing it to someone else.';
+
+  @override
+  String get termsPlanTitle => 'Free and Premium';
+
+  @override
+  String get termsPlan =>
+      'Free allows one active mobile login per account. Each Free shop can sync 100 items and 500 bills, including deleted records. Web access is read-only. Premium adds multiple mobile logins, staff access, web editing and higher cloud limits. When Premium ends, Free limits apply again.';
+
+  @override
+  String get termsOfflineTitle => 'Offline use and backups';
+
+  @override
+  String get termsOffline =>
+      'Owners can bill offline after setup. Staff and admins need internet access. Changing phones does not transfer unsynced records. Back up your own records before clearing data, uninstalling or changing phones. Keep backups private.';
+
+  @override
+  String get termsRecordsTitle => 'Business records';
+
+  @override
+  String get termsRecords =>
+      'Only enter information you have permission to use and share. Check invoices, stock, tax settings and reports before relying on them or sharing them with customers.';
+
+  @override
+  String get termsPrivacyTitle => 'Your privacy';
+
+  @override
+  String get termsPrivacy =>
+      'The Privacy Policy explains how Storely uses your data. Sharing account switching analytics is optional. You can use Storely without agreeing to analytics.';
+
+  @override
+  String get termsHelpTitle => 'Contact Storely';
+
+  @override
+  String get termsHelp =>
+      'For questions about these terms or your account, email business@rosmox.com.';
+
+  @override
+  String get analyticsTitle => 'Share account switching data?';
+
+  @override
+  String get analyticsBody =>
+      'If you agree, Storely sends a random installation ID and app version to our server each time you log in. We use this to count logins and see which consenting accounts share this installation.\n\nLinks expire after 180 days without a report. You can decline and still use Storely. To change your choice, open Privacy policy under More.';
+
+  @override
+  String get analyticsAllow => 'I agree';
+
+  @override
+  String get analyticsDecline => 'No thanks';
+
+  @override
+  String get analyticsSetting => 'Account switching analytics';
+
+  @override
+  String get analyticsSettingHint =>
+      'Share data at future logins for this account on this installation.';
+
+  @override
+  String get analyticsError =>
+      'Could not update your data sharing choice. Try again.';
+
+  @override
+  String get privacyCopy => 'Copy privacy policy';
+
+  @override
+  String get privacyCopied => 'Privacy policy copied';
+
+  @override
+  String get accS6Made => 'made on this phone';
+
+  @override
+  String accS6Foot(String shop) {
+    return 'Start fresh keeps \"$shop\" on this phone, hidden, so nothing is deleted.';
+  }
+
+  @override
+  String get accS7Title => 'Connect to the internet once';
+
+  @override
+  String get accS7Body =>
+      'Storely needs to check which account this phone\'s shop belongs to. After that, billing works offline again.';
+
+  @override
+  String get cloudTitle => 'Cloud Sync';
+
+  @override
+  String get cloudUploading => 'Uploading your existing data…';
+
+  @override
+  String get cloudStartingFresh => 'Starting fresh — only new data will sync.';
+
+  @override
+  String get cloudChecking => 'Checking your existing data…';
+
+  @override
+  String get cloudSignedOutStage =>
+      'You are logged out. Log in with Google to sync this shop.';
+
+  @override
+  String get cloudSettingUp =>
+      'Setting up free cloud sync for this shop. It finishes on the next sync with an internet connection.';
+
+  @override
+  String get cloudUploadExisting => 'Upload My Existing Data';
+
+  @override
+  String get cloudStartFreshNew => 'Start Fresh (new data only)';
+
+  @override
+  String get cloudUploadLocal => 'Upload Local Data to Cloud';
+
+  @override
+  String get cloudFull => 'Full';
+
+  @override
+  String get cloudItemsInCloud => 'Items in cloud';
+
+  @override
+  String get cloudBillsInCloud => 'Bills in cloud';
+
+  @override
+  String get cloudOnePhone =>
+      'One signed-in phone at a time. Deleted items and bills count too.';
+
+  @override
+  String cloudNotBackedUp(String what) {
+    return 'Not backed up: $what, kept on this phone only. Billing keeps working; upgrade to back them up.';
+  }
+
+  @override
+  String cloudItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cloudBillsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cloudAnd(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String get cloudUpgrade => 'Upgrade to Premium';
+
+  @override
+  String get cloudFirstSyncPrompt =>
+      'This device already has data. Upload it to the cloud now, or start fresh and sync only data you add from now on.';
+
+  @override
+  String get cloudSignedIn => 'Logged in';
+
+  @override
+  String promoChipItems(int used, int limit) {
+    return '$used of $limit items in the cloud';
+  }
+
+  @override
+  String promoChipBills(int used, int limit) {
+    return '$used of $limit bills in the cloud';
+  }
+
+  @override
+  String get promoChipStaff => 'Staff & roles';
+
+  @override
+  String get promoChipPhone => 'Free plan works on one phone';
+
+  @override
+  String get promoChipHeld => 'Some records are only on this phone';
+
+  @override
+  String get promoGeneral1 => 'Grow your shop';
+
+  @override
+  String get promoGeneral2 => 'with Storely AI + Premium';
+
+  @override
+  String get promoAi1 => 'Speak bills, snap items';
+
+  @override
+  String get promoAi2 => 'with more Storely AI';
+
+  @override
+  String get promoItems1 => 'Your shop is growing!';
+
+  @override
+  String get promoItems2 => 'Back up every item';
+
+  @override
+  String promoBills1(int count) {
+    return '$count bills done!';
+  }
+
+  @override
+  String get promoBills2 => 'Keep every bill safe';
+
+  @override
+  String get promoStaff1 => 'Let your staff';
+
+  @override
+  String get promoStaff2 => 'make bills too';
+
+  @override
+  String get promoPhone1 => 'One shop,';
+
+  @override
+  String get promoPhone2 => 'many phones';
+
+  @override
+  String get promoHeld1 => 'Don’t lose a bill';
+
+  @override
+  String get promoHeld2 => 'Back up everything';
+
+  @override
+  String get promoBenCloud => 'Unlimited cloud';
+
+  @override
+  String get promoBenStaff => 'Staff logins';
+
+  @override
+  String get promoBenPhones => 'Use on more phones';
+
+  @override
+  String get promoAiVoice => 'Bill by voice';
+
+  @override
+  String get promoAiPhoto => 'Items from photo';
+
+  @override
+  String get promoAiAsk => 'Ask your shop';
+
+  @override
+  String get promoWeb => 'Web access';
+
+  @override
+  String get promoBusinesses => 'More businesses';
+
+  @override
+  String get promoPerMonth => 'per month';
+
+  @override
+  String get promoPerYear => 'per year';
+
+  @override
+  String get promoMonthly => 'Monthly';
+
+  @override
+  String get promoYearly => 'Yearly';
+
+  @override
+  String promoSave(int percent) {
+    return 'Save $percent%';
+  }
+
+  @override
+  String get promoPeriod => 'Billing period';
+
+  @override
+  String get promoGet => 'Get Premium';
 }

@@ -40,6 +40,19 @@ class ShopChoiceRequired implements Exception {
   String toString() => 'Choose which business to open in Store, Businesses.';
 }
 
+/// The shop on this phone is registered in the cloud under another account
+/// (`409 shop_taken`), so it can never sync as the signed-in one. Final: the
+/// app stops retrying and lets the person choose what to do.
+class ShopOwnedElsewhere implements Exception {
+  final String shopId;
+
+  const ShopOwnedElsewhere(this.shopId);
+
+  @override
+  String toString() =>
+      'This shop belongs to another Storely account, so it cannot sync here.';
+}
+
 /// The server refused a write. The rows stay queued and are reported as a
 /// sync conflict; they do not block other rows.
 ///

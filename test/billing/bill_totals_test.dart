@@ -18,13 +18,11 @@ BillTotals _totals(
   double discount = 0,
   bool registered = true,
   bool interState = false,
-  bool roundOff = false,
 }) => BillTotals.forCart(
   items,
   discountPercent: discount,
   gstRegistered: registered,
   interState: interState,
-  roundOff: roundOff,
 );
 
 BillItem _line({
@@ -52,7 +50,6 @@ void main() {
         taxMode: Bill.taxModeExclusive,
         gstRegistered: true,
         interState: false,
-        roundOffMode: Bill.roundOffNone,
       );
       final t = result.totals;
       expect(t.taxableAmount, 200);
@@ -74,7 +71,6 @@ void main() {
         taxMode: Bill.taxModeInclusive,
         gstRegistered: true,
         interState: true,
-        roundOffMode: Bill.roundOffNone,
       );
       final t = result.totals;
       expect(t.taxableAmount, 100);
@@ -89,7 +85,6 @@ void main() {
         [_line(price: 99.99, qty: 3, gst: 18, cess: 3)],
         gstRegistered: true,
         interState: false,
-        roundOffMode: Bill.roundOffNone,
       );
       final t = result.totals;
       // 299.97 / 1.21 = 247.909...
@@ -97,11 +92,7 @@ void main() {
       expect(t.cessAmount, 7.44);
       expect(t.gstAmount, 44.62);
       expect(t.grandTotal, 299.97);
-      final saved = BillTotals.fromTaxedItems(
-        result.items,
-        roundOff: false,
-        roundOffMode: Bill.roundOffNone,
-      );
+      final saved = BillTotals.fromTaxedItems(result.items);
       expect(saved.cessAmount, t.cessAmount);
       expect(saved.grandTotal, t.grandTotal);
     });
@@ -111,7 +102,6 @@ void main() {
         [_line(price: 10.01, qty: 3, gst: 0, cess: 12)],
         gstRegistered: true,
         interState: false,
-        roundOffMode: Bill.roundOffNone,
       );
       final t = result.totals;
       expect(t.gstAmount, 0);
@@ -127,7 +117,6 @@ void main() {
         taxMode: Bill.taxModeExclusive,
         gstRegistered: false,
         interState: false,
-        roundOffMode: Bill.roundOffNone,
       ).totals;
       expect(t.cessAmount, 0);
       expect(t.grandTotal, 100);
@@ -143,7 +132,6 @@ void main() {
             taxMode: mode,
             gstRegistered: true,
             interState: false,
-            roundOffMode: Bill.roundOffNone,
           );
           final t = result.totals;
           expect(t.gstAmount, 0);
@@ -213,13 +201,12 @@ void main() {
         [_item(105, -0.125, gst: 5)],
         discount: 12.5,
         interState: true,
-        roundOff: true,
       );
       expect(t.taxableAmount, -10.94);
       expect(t.igstAmount, -0.54);
       expect(t.cgstAmount, 0);
       expect(t.sgstAmount, 0);
-      expect(t.grandTotal, -11);
+      expect(t.grandTotal, -11.48);
     });
 
     test('unregistered shop charges no GST', () {
@@ -227,20 +214,6 @@ void main() {
       expect(t.gstAmount, 0);
       expect(t.taxableAmount, 200);
       expect(t.grandTotal, 200);
-    });
-
-    test('round-off to nearest rupee, both directions', () {
-      final up = _totals([_item(58.6, 1)], roundOff: true);
-      expect(up.roundOffAmount, 0.4);
-      expect(up.grandTotal, 59);
-
-      final down = _totals([_item(58.4, 1)], roundOff: true);
-      expect(down.roundOffAmount, -0.4);
-      expect(down.grandTotal, 58);
-
-      final off = _totals([_item(58.4, 1)]);
-      expect(off.roundOffAmount, 0);
-      expect(off.grandTotal, 58.4);
     });
 
     test('random carts always reconcile to the paisa', () {
@@ -261,7 +234,6 @@ void main() {
           items,
           discount: rng.nextInt(4) * 5.0,
           interState: rng.nextBool(),
-          roundOff: rng.nextBool(),
         );
         final taxPlusTaxable =
             t.taxableAmount + t.cgstAmount + t.sgstAmount + t.igstAmount;
@@ -271,12 +243,7 @@ void main() {
           closeTo(t.netAmount, 1e-6),
           reason: '$run',
         );
-        expect(
-          t.netAmount + t.roundOffAmount,
-          closeTo(t.grandTotal, 1e-6),
-          reason: '$run',
-        );
-        expect(t.roundOffAmount.abs(), lessThanOrEqualTo(0.5));
+        expect(t.netAmount, closeTo(t.grandTotal, 1e-6), reason: '$run');
       }
     });
   });

@@ -74,6 +74,27 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   }
 
   Future<void> _delete(Expense expense) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete expense?'),
+        content: Text(
+          'Remove this ${expense.category} expense of '
+          '${rupees(expense.amount)}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     try {
       await DatabaseHelper.instance.deleteExpense(expense.id!);
       if (!mounted) return;
@@ -106,6 +127,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         return Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           appBar: navyAppBar(title: 'Expenses'),
+          floatingActionButtonAnimator:
+              FloatingActionButtonAnimator.noAnimation,
           floatingActionButton: canManage
               ? FloatingActionButton.extended(
                   key: const ValueKey('add-expense'),
@@ -408,9 +431,10 @@ class _ExpenseSheetState extends State<_ExpenseSheet> {
                 segments: const [
                   ButtonSegment(value: 'cash', label: Text('Cash')),
                   ButtonSegment(value: 'upi', label: Text('UPI')),
+                  ButtonSegment(value: 'card', label: Text('Card')),
                   ButtonSegment(value: 'bank', label: Text('Bank')),
                 ],
-                selected: {_method == 'card' ? 'bank' : _method},
+                selected: {_method},
                 showSelectedIcon: false,
                 onSelectionChanged: (v) => setState(() => _method = v.first),
               ),
@@ -429,6 +453,7 @@ class _ExpenseSheetState extends State<_ExpenseSheet> {
               const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: _notes,
+                maxLength: 300,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(labelText: 'Note (optional)'),
               ),

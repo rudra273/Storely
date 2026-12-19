@@ -40,8 +40,15 @@ class ApiSyncBackend
     final entitlement = await api.getJson('/v1/shops/$shopId/entitlement');
     if (entitlement['cloud_sync'] != true) {
       final status = entitlement['effective_status'];
-      final label =
-          const {'free', 'expired', 'suspended', 'scheduled'}.contains(status)
+      if (status == 'suspended') {
+        throw ApiException(
+          403,
+          'shop_suspended',
+          'This shop is suspended, so cloud sync is paused. Your local records '
+              'are kept. Contact the Storely team.',
+        );
+      }
+      final label = const {'free', 'expired', 'scheduled'}.contains(status)
           ? status.toString()
           : 'unavailable';
       throw ApiException(
@@ -188,7 +195,11 @@ class ApiSyncBackend
       'shop_id': shopId,
       'device_id': deviceId,
     });
-    return data['code']?.toString() ?? '';
+    final code = data['code'];
+    if (code is! String || !RegExp(r'^[A-Z]{0,2}$').hasMatch(code)) {
+      throw const FormatException('Invalid billing registration.');
+    }
+    return code;
   }
 
   @override
@@ -219,7 +230,7 @@ class ApiSyncBackend
     Map<String, dynamic> request,
   ) async {
     final owner = scope.owner;
-    if (owner == null) throw StateError('Sign in as the original sale owner.');
+    if (owner == null) throw StateError('Log in as the original sale owner.');
     try {
       return await api.postJson(
         '/v1/shops/${scope.shopId}/bills/native',
@@ -246,7 +257,7 @@ class ApiSyncBackend
     Map<String, dynamic> request,
   ) async {
     final owner = scope.owner;
-    if (owner == null) throw StateError('Sign in as the original sale owner.');
+    if (owner == null) throw StateError('Log in as the original sale owner.');
     try {
       return await api.postJson(
         '/v1/shops/${scope.shopId}/bills/native/reconcile/inspect',
@@ -275,7 +286,7 @@ class ApiSyncBackend
     required String reason,
   }) async {
     final owner = scope.owner;
-    if (owner == null) throw StateError('Sign in as the original sale owner.');
+    if (owner == null) throw StateError('Log in as the original sale owner.');
     try {
       return await api.postJson(
         '/v1/shops/${scope.shopId}/bills/native/reconcile',
@@ -322,7 +333,7 @@ class ApiSyncBackend
   ) async {
     final owner = scope.owner;
     if (owner == null) {
-      throw StateError('Sign in as the original billing command owner.');
+      throw StateError('Log in as the original billing command owner.');
     }
     try {
       return await api.postJson(

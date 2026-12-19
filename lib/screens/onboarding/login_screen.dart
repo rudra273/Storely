@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../config/cloud_defaults.dart';
 import '../../l10n/l10n.dart';
+import '../../services/api/api_client.dart';
 import '../../services/app_settings_service.dart';
 import '../../services/auth/google_auth.dart';
 import '../../services/cloud_service.dart';
 import '../../theme/app_theme.dart';
+import '../privacy_policy_screen.dart';
+import '../terms_screen.dart';
 import '../shared/api_error_text.dart';
 import '../shared/cloud_account_dialogs.dart';
 import 'google_link_sheet.dart';
@@ -34,6 +37,15 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _busy = false;
   String? _error;
 
+  /// L1: masked emails of accounts whose data is kept on this phone.
+  List<String> _saved = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSaved();
+  }
+
   /// Set after a "Join a business" sign-in that found no invitation: the
   /// signed-in account's email.
   String? _noInviteEmail;
@@ -42,12 +54,43 @@ class _LoginScreenState extends State<LoginScreen> {
   /// phone has none open: the person picks one instead of the app guessing.
   SignInBusinesses? _choices;
 
+  Future<void> _loadSaved() async {
+    try {
+      final saved = await CloudService.instance.savedAccountsHint();
+      if (mounted) setState(() => _saved = saved);
+    } catch (error) {
+      debugPrint('Saved accounts: $error');
+    }
+  }
+
   bool get _available => CloudDefaults.isAvailable && GoogleAuth.isConfigured;
 
-  /// [joining] is true when started from "Join a business": an account with
-  /// no invitation then stops at [_NoInvitation] instead of going in.
+  Future<bool> _confirmReplacement() async {
+    if (!mounted) return false;
+    final strings = context.l10n;
+    return await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            scrollable: true,
+            title: Text(strings.sessionReplaceTitle),
+            content: Text(strings.sessionReplaceBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, false),
+                child: Text(strings.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialog, true),
+                child: Text(strings.sessionReplaceAction),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
   Future<void> _signIn({bool joining = false}) async {
-    if (_busy) return;
+    if (_busy || !_available) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -57,6 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final language = AppSettingsService.instance.language;
     try {
       final cloud = CloudService.instance;
+      cloud.confirmReplacement = _confirmReplacement;
       try {
         if (!await _signInWithGoogle(cloud)) {
           if (mounted) setState(() => _busy = false);
@@ -67,6 +111,20 @@ class _LoginScreenState extends State<LoginScreen> {
         final ok = await showMfaDialog(context, syncAfterAuth: false);
         if (!ok) {
           if (mounted) setState(() => _busy = false);
+          return;
+        }
+      }
+      if (!mounted) return;
+      final api = cloud.accountApi;
+      if (api != null) {
+        final actor = api.user;
+        await cloud.mobileAccess.reportAfterLogin(api, () async {
+          if (!mounted) return null;
+          return showAnalyticsChoice(context);
+        });
+        if (!mounted) return;
+        if (actor == null || cloud.accountApi?.user?.id != actor.id) {
+          setState(() => _busy = false);
           return;
         }
       }
@@ -83,7 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       } else if (found.businesses.isNotEmpty) {
         joinedShop = true;
-        await cloud.syncNow(reason: 'Signed in');
+        await cloud.syncNow(reason: 'Logged in');
       } else if (found.invites.length == 1) {
         // First sign-in of invited staff: join the one business they were
         // invited to.
@@ -91,7 +149,7 @@ class _LoginScreenState extends State<LoginScreen> {
         joinedShop = true;
       } else {
         joinedShop = await cloud.currentUserHasShopMembership();
-        if (joinedShop) await cloud.syncNow(reason: 'Signed in');
+        if (joinedShop) await cloud.syncNow(reason: 'Logged in');
       }
       if (joining && !joinedShop) {
         await _keepLanguage(language);
@@ -119,8 +177,12 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = apiErrorText(l10n, error) ?? l10n.loginFailed;
+        _error = error is ApiException && error.code == 'replacement_cancelled'
+            ? null
+            : apiErrorText(l10n, error) ?? l10n.loginFailed;
       });
+    } finally {
+      CloudService.instance.confirmReplacement = null;
     }
   }
 
@@ -195,7 +257,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  /// Signs out of this account and opens Google's account picker again.
+  /// Return to the welcome screen so the next account can choose how to log in.
   Future<void> _useAnotherAccount() async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -210,7 +272,6 @@ class _LoginScreenState extends State<LoginScreen> {
       _noInviteEmail = null;
       _error = null;
     });
-    await _signIn(joining: true);
   }
 
   /// Opens the business (or accepts the invitation) picked in the list.
@@ -243,7 +304,11 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (_) => _JoinBusinessSheet(canSignIn: _available),
+      builder: (sheet) => _JoinBusinessSheet(
+        actions: _LoginActions(
+          onContinue: _available ? () => Navigator.of(sheet).pop(true) : null,
+        ),
+      ),
     );
     if (signIn == true && mounted) await _signIn(joining: true);
   }
@@ -300,7 +365,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: AppSpacing.xxl),
                   Text(
-                    l10n.welcomeTitle,
+                    'Storely',
                     textAlign: TextAlign.center,
                     style: AppText.display.copyWith(
                       color: AppColors.labelOf(context),
@@ -308,20 +373,24 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    l10n.loginSubtitle,
+                    l10n.accLoginTagline,
                     textAlign: TextAlign.center,
                     style: AppText.body.copyWith(
                       color: AppColors.secondaryLabelOf(context),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xxxl),
-                  KeyedSubtree(
-                    key: const ValueKey('login-google'),
-                    child: GoogleSignInButton(
-                      label: l10n.loginWithGoogle,
-                      busy: _busy,
-                      onPressed: _busy || !_available ? null : _signIn,
-                    ),
+                  if (CloudService.instance.sessionEnded) ...[
+                    Text(l10n.sessionEnded, style: AppText.body),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                  for (final email in _saved) ...[
+                    _SavedAccountHint(text: l10n.accL1(email)),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                  _LoginActions(
+                    busy: _busy,
+                    onContinue: _available ? _signIn : null,
                   ),
                   if (!_available) ...[
                     const SizedBox(height: AppSpacing.md),
@@ -357,6 +426,44 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
+/// L1: a yellow-50 card saying another account's data is kept here (masked
+/// email only; never shop names or money).
+class _SavedAccountHint extends StatelessWidget {
+  final String text;
+
+  const _SavedAccountHint({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('login-saved-account'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.yellow50,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.yellow300),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.verified_user_outlined,
+            size: 20,
+            color: AppColors.ink900,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: AppText.subheadline.copyWith(color: AppColors.ink900),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Notice extends StatelessWidget {
   final String text;
   final bool error;
@@ -377,17 +484,85 @@ class _Notice extends StatelessWidget {
   }
 }
 
+/// Show the same terms on both owner and staff entry points.
+class _LoginActions extends StatelessWidget {
+  const _LoginActions({required this.onContinue, this.busy = false});
+
+  final VoidCallback? onContinue;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final style = AppText.subheadline.copyWith(
+      color: AppColors.secondaryLabelOf(context),
+    );
+    WidgetSpan link(String key, String label, Widget page) => WidgetSpan(
+      alignment: PlaceholderAlignment.baseline,
+      baseline: TextBaseline.alphabetic,
+      child: Semantics(
+        link: true,
+        child: InkWell(
+          key: ValueKey(key),
+          onTap: busy
+              ? null
+              : () => Navigator.of(
+                  context,
+                ).push<void>(MaterialPageRoute(builder: (_) => page)),
+          child: Text(
+            label,
+            style: style.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.labelOf(context),
+              decoration: TextDecoration.underline,
+            ),
+          ),
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GoogleSignInButton(
+          key: const ValueKey('login-google'),
+          label: l10n.loginWithGoogle,
+          busy: busy,
+          onPressed: busy ? null : onContinue,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text.rich(
+          TextSpan(
+            style: style.copyWith(height: 1.65),
+            children: [
+              TextSpan(text: l10n.loginLegalStart),
+              link('login-terms-link', l10n.termsTitle, const TermsScreen()),
+              TextSpan(text: l10n.loginLegalMiddle),
+              link(
+                'login-privacy-link',
+                l10n.privacyTitle,
+                const PrivacyPolicyScreen(),
+              ),
+              TextSpan(text: l10n.loginLegalEnd),
+            ],
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+}
+
 /// How staff join: the owner invites their Gmail, then they sign in.
 class _JoinBusinessSheet extends StatelessWidget {
-  final bool canSignIn;
+  final Widget actions;
 
-  const _JoinBusinessSheet({required this.canSignIn});
+  const _JoinBusinessSheet({required this.actions});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xxl,
           0,
@@ -406,13 +581,8 @@ class _JoinBusinessSheet extends StatelessWidget {
             _Step(number: 1, text: l10n.joinBusinessStep1),
             const SizedBox(height: AppSpacing.md),
             _Step(number: 2, text: l10n.joinBusinessStep2),
-            const SizedBox(height: AppSpacing.xxl),
-            GoogleSignInButton(
-              label: l10n.loginWithGoogle,
-              onPressed: canSignIn
-                  ? () => Navigator.of(context).pop(true)
-                  : null,
-            ),
+            const SizedBox(height: AppSpacing.md),
+            actions,
           ],
         ),
       ),

@@ -46,7 +46,7 @@ class _SalesHero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: AppText.isLarge(context)
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,14 +78,14 @@ class _SalesHero extends StatelessWidget {
             )
           else ...[
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: _HeroTop(
                 period: shownPeriod,
                 values: values,
                 onBills: onBills,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             _HeroPanel(values: values, onUnpaid: onUnpaid),
           ],
         ],
@@ -117,7 +117,7 @@ class _HeroRangeSwitch extends StatelessWidget {
         : const Duration(milliseconds: 150);
     final options = <(HomeDashboardPeriod, String)>[
       (HomeDashboardPeriod.today, l10n.today),
-      (HomeDashboardPeriod.week, l10n.homeSevenDays),
+      (HomeDashboardPeriod.week, l10n.homeWeek),
       (HomeDashboardPeriod.month, l10n.homeMonth),
     ];
     return Stack(
@@ -216,7 +216,7 @@ class _HeroTop extends StatelessWidget {
     };
     final bars = _heroBars(period, values, DateTime.now());
 
-    return Column(
+    final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Counts up from zero when the range changes (as in the design);
@@ -324,13 +324,40 @@ class _HeroTop extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 6),
-        _HeroBars(
-          key: ValueKey(('hero-bars', period)),
-          values: bars.values,
-          now: bars.now,
-        ),
       ],
+    );
+    Widget chart(double height) => _HeroBars(
+      key: ValueKey(('hero-bars', period)),
+      values: bars.values,
+      now: bars.now,
+      height: height,
+    );
+
+    // Compact hero: the bars sit beside the amount (40 %, at most 150 dp,
+    // 52 dp tall, level with the bottom of the text). At large text they
+    // drop under it, full width and 36 dp tall.
+    if (AppText.isLarge(context)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [text, const SizedBox(height: 4), chart(36)],
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(child: text),
+          const SizedBox(width: 12),
+          Padding(
+            // Level with the text, not the 48 dp touch area under it.
+            padding: const EdgeInsets.only(bottom: 10),
+            child: SizedBox(
+              width: math.min(constraints.maxWidth * 0.4, 150),
+              child: chart(52),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -394,8 +421,14 @@ const _heroEase = Cubic(0.2, 0, 0, 1);
 class _HeroBars extends StatelessWidget {
   final List<double> values;
   final int now;
+  final double height;
 
-  const _HeroBars({super.key, required this.values, required this.now});
+  const _HeroBars({
+    super.key,
+    required this.values,
+    required this.now,
+    this.height = 44,
+  });
 
   static const _grow = 500;
   static const _stagger = 25;
@@ -409,7 +442,7 @@ class _HeroBars extends StatelessWidget {
         tween: Tween(begin: 0, end: 1),
         duration: _heroMotion(context, total),
         builder: (context, t, _) => SizedBox(
-          height: 44,
+          height: height,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -474,7 +507,7 @@ class _HeroPanel extends StatelessWidget {
     ];
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
       decoration: BoxDecoration(
         color: AppColors.surfaceOf(context),
         borderRadius: AppRadius.heroInsetRadius,
@@ -771,7 +804,7 @@ class _BillAvatar extends StatelessWidget {
 /// a 56 dp white tile with a hairline border, a two-line label under it).
 /// The row runs to the screen edges so a cut-off item hints at scrolling.
 class _QuickActionsSection extends StatelessWidget {
-  final VoidCallback onRecordPayment;
+  final VoidCallback onInvoices;
   final VoidCallback? onAddProduct;
   final VoidCallback onExpenses;
   final VoidCallback onDayBook;
@@ -779,7 +812,7 @@ class _QuickActionsSection extends StatelessWidget {
   final VoidCallback onQrSheet;
 
   const _QuickActionsSection({
-    required this.onRecordPayment,
+    required this.onInvoices,
     required this.onAddProduct,
     required this.onExpenses,
     required this.onDayBook,
@@ -792,10 +825,10 @@ class _QuickActionsSection extends StatelessWidget {
     final l10n = context.l10n;
     final actions = [
       (
-        'btn_quick_record_payment',
-        Icons.account_balance_wallet_outlined,
+        'btn_quick_invoices',
+        Icons.receipt_long_outlined,
         l10n.homeQaRecordPayment,
-        onRecordPayment,
+        onInvoices,
       ),
       if (onAddProduct case final add?)
         (

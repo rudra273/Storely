@@ -17,11 +17,6 @@ class Bill {
   static const discountModeAmount = 'amount';
   static const taxModeInclusive = 'inclusive';
   static const taxModeExclusive = 'exclusive';
-  static const roundOffNone = 'none';
-  static const roundOffNearest = 'nearest';
-  static const roundOffUp = 'up';
-  static const roundOffDown = 'down';
-  static const roundOffIncrements = <double>[0.50, 1.00, 5.00, 10.00];
 
   final int? id;
   final String uuid;
@@ -53,11 +48,6 @@ class Bill {
   /// Compensation cess on the bill (sum of line cess), added to the total.
   final double cessAmount;
 
-  /// Added to the line total to reach the rounded grand total.
-  final double roundOffAmount;
-  final String roundOffMode;
-  final double roundOffIncrement;
-
   /// [documentInvoice] or [documentCreditNote]. A credit note (sales return)
   /// carries negative quantities and amounts, so sales and GST totals are
   /// net of returns, and points at the invoice it reverses.
@@ -82,7 +72,6 @@ class Bill {
         'sgst_amount': neg(sgstAmount),
         'igst_amount': neg(igstAmount),
         'cess_amount': neg(cessAmount),
-        'round_off_amount': neg(roundOffAmount),
         'total_amount': neg(totalAmount),
         'paid_amount': neg(paidAmount),
         'balance_due': neg(balanceDue),
@@ -146,9 +135,6 @@ class Bill {
     this.sgstAmount = 0,
     this.igstAmount = 0,
     this.cessAmount = 0,
-    this.roundOffAmount = 0,
-    String roundOffMode = roundOffNearest,
-    double roundOffIncrement = 1.0,
     this.documentType = documentInvoice,
     this.originalBillUuid,
     this.originalBillNumber,
@@ -185,8 +171,6 @@ class Bill {
                ? discountPercent
                : 0),
        taxMode = _cleanTaxMode(taxMode),
-       roundOffMode = _cleanRoundOffMode(roundOffMode),
-       roundOffIncrement = _cleanRoundOffIncrement(roundOffIncrement),
        subtotalAmount = subtotalAmount ?? totalAmount + discountAmount,
        taxableAmount = taxableAmount ?? totalAmount,
        paidAmount = paidAmount ?? (isPaid ? totalAmount : 0),
@@ -233,9 +217,6 @@ class Bill {
     'sgst_amount': sgstAmount,
     'igst_amount': igstAmount,
     'cess_amount': cessAmount,
-    'round_off_amount': roundOffAmount,
-    'round_off_mode': roundOffMode,
-    'round_off_increment': roundOffIncrement,
     'document_type': documentType,
     'original_bill_uuid': originalBillUuid,
     'original_bill_number': originalBillNumber,
@@ -301,9 +282,6 @@ class Bill {
       sgstAmount: (map['sgst_amount'] as num?)?.toDouble() ?? 0,
       igstAmount: (map['igst_amount'] as num?)?.toDouble() ?? 0,
       cessAmount: (map['cess_amount'] as num?)?.toDouble() ?? 0,
-      roundOffAmount: (map['round_off_amount'] as num?)?.toDouble() ?? 0,
-      roundOffMode: _cleanRoundOffMode(map['round_off_mode']),
-      roundOffIncrement: _cleanRoundOffIncrement(map['round_off_increment']),
       documentType: map['document_type'] == documentCreditNote
           ? documentCreditNote
           : documentInvoice,
@@ -369,9 +347,6 @@ class Bill {
     double? sgstAmount,
     double? igstAmount,
     double? cessAmount,
-    double? roundOffAmount,
-    String? roundOffMode,
-    double? roundOffIncrement,
     String? documentType,
     String? originalBillUuid,
     String? originalBillNumber,
@@ -426,9 +401,6 @@ class Bill {
       sgstAmount: sgstAmount ?? this.sgstAmount,
       igstAmount: igstAmount ?? this.igstAmount,
       cessAmount: cessAmount ?? this.cessAmount,
-      roundOffAmount: roundOffAmount ?? this.roundOffAmount,
-      roundOffMode: roundOffMode ?? this.roundOffMode,
-      roundOffIncrement: roundOffIncrement ?? this.roundOffIncrement,
       documentType: documentType ?? this.documentType,
       originalBillUuid: originalBillUuid ?? this.originalBillUuid,
       originalBillNumber: originalBillNumber ?? this.originalBillNumber,
@@ -912,7 +884,7 @@ class BillPayment {
 }
 
 double _balanceDue(double total, double paid) {
-  final due = total - paid;
+  final due = roundMoney(total - paid);
   return due <= 0.005 ? 0 : due;
 }
 
@@ -961,26 +933,4 @@ String? _cleanOptionalTaxMode(Object? value) {
     return text;
   }
   return null;
-}
-
-String _cleanRoundOffMode(Object? value) {
-  const allowed = {
-    Bill.roundOffNone,
-    Bill.roundOffNearest,
-    Bill.roundOffUp,
-    Bill.roundOffDown,
-  };
-  final text = value?.toString();
-  return allowed.contains(text) ? text! : Bill.roundOffNearest;
-}
-
-double _cleanRoundOffIncrement(Object? value) {
-  final parsed = value is num
-      ? value.toDouble()
-      : double.tryParse(value?.toString() ?? '');
-  if (parsed == null) return 1.0;
-  for (final allowed in Bill.roundOffIncrements) {
-    if ((parsed - allowed).abs() < 1e-6) return allowed;
-  }
-  return 1.0;
 }

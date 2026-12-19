@@ -1,16 +1,11 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
 
-import '../db/database_helper.dart';
 import '../theme/app_theme.dart';
 
 /// Shown instead of a blank screen when the app cannot start (usually the
-/// local database failing to open or upgrade). Data is never deleted here:
-/// the shopkeeper can retry, copy the error for support, or save a copy of
-/// the database file before anything else is tried.
+/// local database failing to open or upgrade). Before sign-in, ownership
+/// cannot be checked and a raw database could include other people's shops.
 class StartupErrorApp extends StatelessWidget {
   final Object error;
   final StackTrace? stackTrace;
@@ -60,7 +55,7 @@ class _StartupErrorScreenState extends State<StartupErrorScreen> {
 
   String get _details => [
     'Storely could not start.',
-    'Error: ${widget.error}',
+    'Error: ${widget.error.runtimeType}',
     if (widget.stackTrace != null)
       widget.stackTrace.toString().split('\n').take(12).join('\n'),
   ].join('\n');
@@ -77,27 +72,6 @@ class _StartupErrorScreenState extends State<StartupErrorScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('Error details copied')));
-  }
-
-  /// Shares the raw database file so nothing is lost whatever happens next.
-  Future<void> _saveData() async {
-    try {
-      final path = await DatabaseHelper.databasePath();
-      if (!File(path).existsSync()) {
-        throw StateError('No data file found on this phone.');
-      }
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(path)],
-          subject: 'Storely data file (keep safe)',
-        ),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Could not share: $error')));
-    }
   }
 
   @override
@@ -122,9 +96,8 @@ class _StartupErrorScreenState extends State<StartupErrorScreen> {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Your bills and products are still on this phone. Try again. '
-              'If it keeps happening, save a copy of your data and send the '
-              'error details to support.',
+              'Try again. If this continues, copy the error details and contact support. '
+              'Keep the app installed and do not clear its data.',
               textAlign: TextAlign.center,
               style: AppText.caption,
             ),
@@ -135,11 +108,6 @@ class _StartupErrorScreenState extends State<StartupErrorScreen> {
               label: Text(_busy ? 'Starting…' : 'Try again'),
             ),
             const SizedBox(height: AppSpacing.sm),
-            OutlinedButton.icon(
-              onPressed: _saveData,
-              icon: const Icon(Icons.save_alt_rounded),
-              label: const Text('Save a copy of my data'),
-            ),
             TextButton.icon(
               onPressed: _copy,
               icon: const Icon(Icons.copy_rounded),
@@ -148,7 +116,10 @@ class _StartupErrorScreenState extends State<StartupErrorScreen> {
             const SizedBox(height: AppSpacing.md),
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.md),
-              child: SelectableText('${widget.error}', style: AppText.caption),
+              child: SelectableText(
+                '${widget.error.runtimeType}',
+                style: AppText.caption,
+              ),
             ),
           ],
         ),

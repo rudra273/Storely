@@ -2,17 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
+import '../screens/premium/premium_promo_sheet.dart';
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 
 /// How the "Start a bill" sheet opens the bill screen.
 enum BillStartOption { scanBarcode, searchItems }
 
+/// The Start a bill sheet's "Speak a bill" row: opens the Premium pop-up.
+const _speakABill = #speakABill;
+
 /// Main bottom bar: Home · Items · New Bill · Parties · More.
 ///
 /// Inactive tabs are ink-500 line icons; the active tab is an ink line icon
-/// with a light fill on a yellow-100 pill that grows from the centre. New Bill is a yellow
-/// button inside the bar (tap: new bill; long press: "Start a bill" sheet).
+/// with a light fill on a neutral 40 dp squircle matching New Bill's height
+/// and radius. New Bill is the lone yellow tactile button inside the bar
+/// (tap: new bill; long press: "Start a bill" sheet).
 class StorelyNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTabTap;
@@ -31,7 +36,7 @@ class StorelyNavBar extends StatelessWidget {
     this.hasDraft = false,
   });
 
-  static const height = 80.0;
+  static const height = 72.0;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +54,12 @@ class StorelyNavBar extends StatelessWidget {
           child: SizedBox(
             height: height,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.sm,
+                AppSpacing.sm,
+                AppSpacing.sm,
+                0,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -121,14 +131,18 @@ class StorelyNavBar extends StatelessWidget {
 
   Future<void> _showStartSheet(BuildContext context) async {
     HapticFeedback.lightImpact();
-    final option = await showModalBottomSheet<BillStartOption>(
+    final option = await showModalBottomSheet<Object>(
       context: context,
       showDragHandle: true,
       // Grows with large text instead of being capped at 9/16 of the screen.
       isScrollControlled: true,
       builder: (sheetContext) => _StartBillSheet(),
     );
-    if (option != null) onStartBill(option);
+    if (option is BillStartOption) onStartBill(option);
+    if (option == _speakABill && context.mounted) {
+      // Storely AI isn't built yet.
+      await showPremiumPromo(context, promo: PremiumPromoContext.ai);
+    }
   }
 }
 
@@ -156,6 +170,12 @@ class _NavTab extends StatelessWidget {
         ? Duration.zero
         : const Duration(milliseconds: 220);
 
+    // Elevated dark surface (#1B1E24) sits closer to fillDark (#22252C), so
+    // step up to separatorDark (#2A2E36) in dark mode to match light contrast.
+    final squircleColor = AppColors.isDark(context)
+        ? AppColors.separatorOf(context)
+        : AppColors.fillOf(context);
+
     return TestKeys.tag(
       testKey,
       Semantics(
@@ -170,8 +190,8 @@ class _NavTab extends StatelessWidget {
             child: Column(
               children: [
                 SizedBox(
-                  width: 64,
-                  height: 32,
+                  width: 50,
+                  height: 40,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -179,19 +199,26 @@ class _NavTab extends StatelessWidget {
                         tween: Tween(end: isActive ? 1 : 0),
                         duration: duration,
                         curve: Easing.emphasizedDecelerate,
-                        builder: (context, t, _) => Transform(
-                          alignment: Alignment.center,
-                          transform: Matrix4.diagonal3Values(t, 1, 1),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: AppColors.accentSoftOf(
-                                context,
-                              ).withValues(alpha: t.clamp(0, 1).toDouble()),
-                              borderRadius: AppRadius.pillRadius,
+                        builder: (context, t, _) {
+                          final scale = 0.76 + 0.24 * t;
+                          return Transform(
+                            alignment: Alignment.center,
+                            transform: Matrix4.diagonal3Values(
+                              scale,
+                              scale,
+                              1,
                             ),
-                            child: const SizedBox.expand(),
-                          ),
-                        ),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: squircleColor.withValues(
+                                  alpha: t.clamp(0, 1).toDouble(),
+                                ),
+                                borderRadius: AppRadius.lgRadius,
+                              ),
+                              child: const SizedBox.expand(),
+                            ),
+                          );
+                        },
                       ),
                       CustomPaint(
                         size: const Size.square(24),
@@ -204,7 +231,7 @@ class _NavTab extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 _NavLabel(
                   label,
                   style: TextStyle(
@@ -294,71 +321,68 @@ class _NewBillButtonState extends State<_NewBillButton> {
           onLongPressEnd: (_) => _setPressed(false),
           child: ExcludeSemantics(
             child: SizedBox(
-              // Starts 4 dp higher than the tabs, leaving a 4 dp gap under
-              // the bar's top line.
-              height: 72,
-              child: Transform.translate(
-                offset: const Offset(0, -4),
-                child: Column(
-                  children: [
-                    AnimatedScale(
-                      scale: _pressed ? 0.92 : 1,
-                      duration: duration,
-                      curve: Easing.emphasizedDecelerate,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            width: 64,
-                            height: 40,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: AppColors.brandGold,
-                              borderRadius: BorderRadius.circular(14),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: AppColors.brandGoldDeep,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: CustomPaint(
-                              size: const Size.square(24),
-                              painter: _ReceiptPlusPainter(ink),
-                            ),
+              height: 64,
+              child: Column(
+                children: [
+                  AnimatedScale(
+                    scale: _pressed ? 0.92 : 1,
+                    duration: duration,
+                    curve: Easing.emphasizedDecelerate,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: 64,
+                          height: 40,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: AppColors.brandGold,
+                            borderRadius: AppRadius.lgRadius,
+                            boxShadow: const [
+                              BoxShadow(
+                                color: AppColors.brandGoldDeep,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
                           ),
-                          if (draft != null)
-                            Positioned(
-                              top: -6,
-                              right: -6,
-                              child: Container(
-                                width: 12,
-                                height: 12,
-                                decoration: BoxDecoration(
-                                  color: ink,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: AppColors.surfaceElevatedOf(context),
-                                    width: 2,
-                                  ),
+                          child: CustomPaint(
+                            size: const Size.square(24),
+                            painter: _ReceiptPlusPainter(ink),
+                          ),
+                        ),
+                        if (draft != null)
+                          Positioned(
+                            top: -4,
+                            right: -4,
+                            child: Container(
+                              width: 11,
+                              height: 11,
+                              decoration: BoxDecoration(
+                                color: ink,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.surfaceElevatedOf(context),
+                                  width: 2,
                                 ),
                               ),
                             ),
-                        ],
-                      ),
+                          ),
+                      ],
                     ),
-                    // No gap: keeps the label in line with the tab labels.
-                    _NavLabel(
-                      widget.label,
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 16 / 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.labelOf(context),
-                      ),
+                  ),
+                  // 6 dp from the 40 dp button leaves 4 dp clear below the
+                  // 2 dp bottom lip and keeps all five labels level.
+                  const SizedBox(height: 6),
+                  _NavLabel(
+                    widget.label,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 16 / 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.secondaryLabelOf(context),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -430,7 +454,7 @@ class _NavGlyphPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final fill = Paint()
-      ..color = color.withValues(alpha: 0.14)
+      ..color = color.withValues(alpha: 0.12)
       ..style = PaintingStyle.fill;
     const corner = Radius.circular(1);
 
@@ -569,8 +593,9 @@ class _StartBillSheet extends StatelessWidget {
             ),
             CompactListRow(
               key: const ValueKey('start-bill-voice'),
-              leading: tile(Icons.auto_awesome_outlined),
+              leading: const StorelyAiMark(size: 40),
               title: l10n.navSpeakABill,
+              onTap: () => Navigator.pop(context, _speakABill),
               // Very large text: the tag moves under the title so it fits.
               subtitle: large ? l10n.navComingSoon : null,
               trailing: large

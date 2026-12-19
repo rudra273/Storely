@@ -15,18 +15,13 @@ class _ReturnRequest {
 }
 
 /// Pick what the customer is returning from an invoice, see the credit
-/// amount (same GST/round-off maths as billing), and choose to refund it or
+/// amount (same GST maths as billing), and choose to refund it or
 /// adjust it against what they still owe.
 class _ReturnSheet extends StatefulWidget {
   final Bill bill;
   final Map<String, double> returnable;
-  final bool roundOff;
 
-  const _ReturnSheet({
-    required this.bill,
-    required this.returnable,
-    required this.roundOff,
-  });
+  const _ReturnSheet({required this.bill, required this.returnable});
 
   @override
   State<_ReturnSheet> createState() => _ReturnSheetState();
@@ -66,7 +61,7 @@ class _ReturnSheetState extends State<_ReturnSheet> {
     if (lines.isEmpty) return 0;
     return -BillTotals.fromTaxedItems(
       lines,
-      roundOff: widget.roundOff,
+      billTaxMode: widget.bill.taxMode,
     ).grandTotal;
   }
 
@@ -215,15 +210,25 @@ class _ReturnSheetState extends State<_ReturnSheet> {
             ),
             if (_settlement == DatabaseBills.creditNoteSettleRefund) ...[
               const SizedBox(height: AppSpacing.sm),
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'cash', label: Text('Cash')),
-                  ButtonSegment(value: 'online', label: Text('UPI / Online')),
+              DropdownButtonFormField<String>(
+                key: const ValueKey('return-refund-method'),
+                initialValue: _method,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Refund method'),
+                items: [
+                  for (final method in const [
+                    'cash',
+                    'upi',
+                    'card',
+                    'bank',
+                    'online',
+                  ])
+                    DropdownMenuItem(
+                      value: method,
+                      child: Text(_localizedPaymentMethod(context, method)),
+                    ),
                 ],
-                selected: {_method},
-                showSelectedIcon: false,
-                onSelectionChanged: (value) =>
-                    setState(() => _method = value.first),
+                onChanged: (value) => setState(() => _method = value ?? 'cash'),
               ),
             ],
             const SizedBox(height: AppSpacing.sm),

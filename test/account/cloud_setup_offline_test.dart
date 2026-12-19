@@ -31,7 +31,7 @@ void main() {
       );
       expect(google.onPressed, isNull);
       expect(
-        find.text('Sign-in is not set up in this build of the app.'),
+        find.text('Login is not set up in this build of the app.'),
         findsOneWidget,
       );
       // No email or password fields: Android signs in with Google only.

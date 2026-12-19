@@ -352,7 +352,6 @@ void main() {
         tester,
         find.bySemanticsIdentifier(TestKeys.scanBillBtn),
       );
-      await tapVisible(tester, billKey('checkout-expand-discount'));
       await enterField(
         tester,
         find.byKey(const ValueKey('checkout-discount')),
@@ -497,7 +496,6 @@ void main() {
           tester.widget<Text>(billKey('checkout-party-summary')).data,
           'Asha Raw',
         );
-        await tapVisible(tester, billKey('checkout-expand-discount'));
         expect(
           fieldText(tester, find.byKey(const ValueKey('checkout-discount'))),
           '10',

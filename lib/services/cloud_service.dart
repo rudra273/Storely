@@ -4,16 +4,22 @@ import 'sync/live_sync.dart';
 import 'app_log.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'auth/google_auth.dart';
+import 'auth/installation_consent.dart';
+import 'auth/mobile_access.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:http/http.dart' show ClientException;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../config/cloud_defaults.dart';
+import '../db/account_partitions.dart';
 import '../db/database_helper.dart';
 import '../models/bill.dart';
 import 'api/api_client.dart';
@@ -23,7 +29,11 @@ import 'cloud/account_actions.dart';
 import 'cloud/api_cloud_backend.dart';
 import 'cloud/cloud_backend.dart';
 import 'cloud/retired_cloud_settings.dart';
+import 'app_lock_service.dart';
+import 'app_settings_service.dart';
+import 'backup_service.dart';
 import 'portable_preferences_service.dart';
+import 'reminder_service.dart';
 import 'sync/cloud_sync_engine.dart';
 import 'sync/native_sale_sync_backend.dart';
 import 'sync/purchase_sync_backend.dart';
@@ -91,7 +101,7 @@ class BusinessOverview {
   final List<BusinessEntry> businesses;
   final List<BusinessInvite> invites;
 
-  /// Null when the account could not be read (offline, signed out).
+  /// Null when the account could not be read (offline, logged out).
   final AccountPlan? account;
 
   /// True when the cloud lists could not be loaded.
@@ -105,7 +115,7 @@ class BusinessOverview {
   });
 }
 
-/// What signing in found: the account's businesses and open invitations, and
+/// What logging in found: the account's businesses and open invitations, and
 /// whether this phone already has business data of its own.
 class SignInBusinesses {
   final List<CloudBusiness> businesses;
@@ -195,29 +205,57 @@ class DraftHandoff {
   /// tolerating both mobile and web cart item shapes.
   List<BillItem> toBillItems() {
     final nowIso = DateTime.now().toIso8601String();
+    double? asDouble(Object? v) =>
+        v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
     return [
       for (final raw in items)
         () {
           final map = Map<String, dynamic>.from(raw);
           map['product_name'] ??= map['productName'] ?? map['name'] ?? 'Item';
           map['product_uuid'] ??= map['productUuid'];
-          map['selling_price_snapshot'] ??=
-              map['sellingPriceSnapshot'] ??
-              map['selling_price'] ??
-              map['sellingPrice'] ??
-              map['unit_price'] ??
-              map['unitPrice'] ??
-              map['price'] ??
-              0.0;
-          map['gst_percent_snapshot'] ??=
-              map['gstPercentSnapshot'] ??
-              map['gst_percent'] ??
-              map['gstPercent'];
+          map['selling_price_snapshot'] = asDouble(
+            map['selling_price_snapshot'] ??
+                map['sellingPriceSnapshot'] ??
+                map['selling_price'] ??
+                map['sellingPrice'] ??
+                map['unit_price'] ??
+                map['unitPrice'] ??
+                map['price'] ??
+                0.0,
+          );
+          map['gst_percent_snapshot'] = asDouble(
+            map['gst_percent_snapshot'] ??
+                map['gstPercentSnapshot'] ??
+                map['gst_percent'] ??
+                map['gstPercent'],
+          );
           map['hsn_code_snapshot'] ??=
               map['hsnCodeSnapshot'] ?? map['hsn_code'] ?? map['hsnCode'];
-          map['quantity'] ??= map['qty'] ?? 1;
+          final cost = asDouble(
+            map['cost_snapshot'] ?? map['costSnapshot'] ?? map['cost'],
+          );
+          if (cost != null) map['cost_snapshot'] = cost;
+          final mrp = asDouble(
+            map['mrp'] ?? map['mrp_price'] ?? map['mrpPrice'],
+          );
+          if (mrp != null) map['mrp'] = mrp;
+          map['item_type_snapshot'] ??=
+              map['itemTypeSnapshot'] ?? map['item_type'] ?? map['itemType'];
+          map['tax_type_snapshot'] ??=
+              map['taxTypeSnapshot'] ?? map['tax_type'] ?? map['taxType'];
+          final cess = asDouble(
+            map['cess_percent_snapshot'] ??
+                map['cessPercentSnapshot'] ??
+                map['cess_percent'] ??
+                map['cessPercent'],
+          );
+          if (cess != null) map['cess_percent_snapshot'] = cess;
+          map['quantity'] = asDouble(map['quantity'] ?? map['qty'] ?? 1) ?? 1.0;
           map['discount_mode'] ??= map['discountMode'];
-          map['discount_value'] ??= map['discountValue'];
+          final discVal = asDouble(
+            map['discount_value'] ?? map['discountValue'],
+          );
+          if (discVal != null) map['discount_value'] = discVal;
           map['tax_mode'] ??= map['taxMode'];
           map['created_at'] ??= nowIso;
           map.remove('id');
@@ -276,7 +314,7 @@ class CloudState {
   final String? error;
 
   /// The current user's role in the cloud shop: 'owner', 'admin', 'staff',
-  /// or null when not signed in / not yet resolved.
+  /// or null when not logged in / not yet resolved.
   final String? shopRole;
 
   /// The shop's plan and cloud usage after the last sync (null until known).
@@ -289,9 +327,21 @@ class CloudState {
   /// Every queued row waiting on them (bill lines, payments, stock moves too).
   final int heldRecords;
 
-  /// Free plan: another phone holds the shop, so this one does not sync
-  /// until the owner moves the shop here (or upgrades).
-  final bool deviceBlocked;
+  /// The shop open on this phone is registered under another account
+  /// (`409 shop_taken`). Sync stops until the person chooses what to do.
+  final bool shopOwnedElsewhere;
+
+  /// Signed in, but the app could not yet check (no internet) whether the
+  /// data on this phone belongs to this account. Nothing is shown until then.
+  final bool accountCheckPending;
+
+  /// The phone's old data never synced and its owner is unknown: ask the
+  /// signed-in person (S6) whether it is theirs. Nothing opens until then.
+  final LegacyShopSummary? legacyChoice;
+
+  /// The open shop's name as stored on this phone, while
+  /// [shopOwnedElsewhere] (R1). Never the owner: the server names none.
+  final String? ownedElsewhereShopName;
 
   const CloudState({
     this.config,
@@ -308,8 +358,15 @@ class CloudState {
     this.heldProducts = 0,
     this.heldBills = 0,
     this.heldRecords = 0,
-    this.deviceBlocked = false,
+    this.shopOwnedElsewhere = false,
+    this.accountCheckPending = false,
+    this.legacyChoice,
+    this.ownedElsewhereShopName,
   });
+
+  /// The app stays closed while the phone's data owner is being settled
+  /// (S6 or S7).
+  bool get holdsApp => accountCheckPending || legacyChoice != null;
 
   bool get isConfigured => config != null;
 
@@ -318,7 +375,7 @@ class CloudState {
   bool get isSignedIn => user != null;
   bool get isSyncing => phase == CloudSyncPhase.syncing;
 
-  /// True when the user is signed in but not yet attached to any cloud shop —
+  /// True when the user is logged in but not yet attached to any cloud shop —
   /// the app should prompt them to register a shop.
   bool get needsShopRegistration =>
       isSignedIn && membership == CloudMembership.needsRegistration;
@@ -369,7 +426,11 @@ class CloudState {
     int? heldProducts,
     int? heldBills,
     int? heldRecords,
-    bool? deviceBlocked,
+    bool? shopOwnedElsewhere,
+    bool? accountCheckPending,
+    LegacyShopSummary? legacyChoice,
+    bool clearLegacyChoice = false,
+    String? ownedElsewhereShopName,
   }) {
     return CloudState(
       config: clearConfig ? null : config ?? this.config,
@@ -389,13 +450,208 @@ class CloudState {
       heldProducts: heldProducts ?? this.heldProducts,
       heldBills: heldBills ?? this.heldBills,
       heldRecords: heldRecords ?? this.heldRecords,
-      deviceBlocked: deviceBlocked ?? this.deviceBlocked,
+      shopOwnedElsewhere: shopOwnedElsewhere ?? this.shopOwnedElsewhere,
+      accountCheckPending: accountCheckPending ?? this.accountCheckPending,
+      legacyChoice: clearLegacyChoice
+          ? null
+          : legacyChoice ?? this.legacyChoice,
+      ownedElsewhereShopName: (shopOwnedElsewhere ?? this.shopOwnedElsewhere)
+          ? ownedElsewhereShopName ?? this.ownedElsewhereShopName
+          : null,
     );
   }
 }
 
+/// Records on this phone not in the cloud yet (see
+/// [CloudService.localAccountDataSummary]).
+class LocalAccountData {
+  final String email;
+
+  /// Businesses on this phone for this account, id → name.
+  final Map<String, String> shopNames;
+
+  /// Records not in the cloud yet, per business id.
+  final Map<String, int> unsynced;
+
+  /// Free plan, the open business: items and bills over the limit, which
+  /// cannot reach the cloud without Premium.
+  final int heldProducts;
+  final int heldBills;
+  final bool online;
+
+  /// The sync just before this summary finished without an error.
+  final bool synced;
+
+  /// The open business's name, for the summary box.
+  final String activeShopName;
+
+  /// A backup file of this account's data was shared this session (S4
+  /// unlocks "Remove anyway").
+  final bool backupSavedThisSession;
+
+  const LocalAccountData({
+    required this.email,
+    required this.shopNames,
+    required this.unsynced,
+    required this.heldProducts,
+    required this.heldBills,
+    required this.online,
+    required this.synced,
+    required this.activeShopName,
+    required this.backupSavedThisSession,
+  });
+
+  int get unsyncedTotal => unsynced.values.fold(0, (a, b) => a + b);
+  bool get hasHeldBack => heldProducts + heldBills > 0;
+}
+
+/// S6: the phone's never-synced shop, for "Use this phone's shop?".
+class LegacyShopSummary {
+  final String shopName;
+  final int items;
+  final int bills;
+
+  const LegacyShopSummary({
+    required this.shopName,
+    required this.items,
+    required this.bills,
+  });
+}
+
+enum RemoveLocalDataResult {
+  removed,
+  signedOut,
+  offline,
+  syncFailed,
+  unsynced,
+  heldBack,
+  lockRefused,
+
+  /// [CloudService.removeLocalAccountData] with `allowHeldLoss` but no
+  /// backup file saved this session (S4: back up first).
+  backupNeeded,
+}
+
 class CloudService with WidgetsBindingObserver implements AccountActions {
   CloudService._();
+
+  final mobileAccess = MobileAccess();
+  Future<bool> Function()? confirmReplacement;
+  bool sessionEnded = false;
+  Timer? _staffCheck;
+
+  void openWorkspace() {
+    final shop = _stateShopId;
+    if (shop == null || accountApi == null || state.value.holdsApp) return;
+    mobileAccess.enter(shop);
+    if (mobileAccess.owner && state.value.shopRole != 'owner') {
+      state.value = state.value.copyWith(shopRole: 'owner');
+    }
+    if (!mobileAccess.owner) {
+      unawaited(ReminderService.instance.cancelAll());
+    } else {
+      unawaited(ReminderService.instance.refresh());
+    }
+    _staffCheck?.cancel();
+    _staffCheck = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (_foreground && mobileAccess.active && !mobileAccess.owner) {
+        unawaited(verifyAccess());
+      }
+    });
+    unawaited(verifyAccess());
+  }
+
+  Future<void> verifyAccess({bool cover = false}) async {
+    final api = accountApi;
+    final shop = _stateShopId;
+    final actor = api?.user;
+    if (api == null || actor == null || shop == null || !mobileAccess.active) {
+      return;
+    }
+    if (cover) mobileAccess.interrupt();
+    final wasBlocked = mobileAccess.status.value != AccessCheck.open;
+    await mobileAccess.check(
+      api,
+      shop,
+      granted: (role) {
+        if (_stateShopId != shop || actor.id != _partitionUser) return;
+        state.value = state.value.copyWith(
+          membership: CloudMembership.member,
+          shopRole: role,
+        );
+      },
+      removed: () async {
+        _live.stop();
+        await _inPartitionQueue(() async {
+          await _quietSync();
+          if (_stateShopId != shop ||
+              !identical(api.user, actor) ||
+              mobileAccess.status.value != AccessCheck.denied ||
+              _switching) {
+            return;
+          }
+          await ReminderService.instance.cancelAll();
+          await _clearSharedTempFiles();
+          if (_stateShopId == shop &&
+              identical(api.user, actor) &&
+              !_switching &&
+              mobileAccess.status.value == AccessCheck.denied) {
+            await DatabaseHelper.instance.discardStaffCache(shop);
+            shopGeneration.value++;
+          }
+        });
+      },
+    );
+    if (wasBlocked &&
+        _syncInFlight == null &&
+        mobileAccess.covers(shop) &&
+        identical(actor, api.user)) {
+      unawaited(syncNow(reason: 'Access verified'));
+    }
+  }
+
+  Future<void> _authorizeCheckout(String shop) async {
+    final actor = accountApi?.user;
+    if (actor == null ||
+        actor.id != _partitionUser ||
+        shop != _stateShopId ||
+        _switching) {
+      throw StateError('Open the business again before billing.');
+    }
+    if (!mobileAccess.owns(shop)) await verifyAccess();
+    if ((!mobileAccess.owns(shop) && !mobileAccess.justConfirmed) ||
+        !mobileAccess.covers(shop) ||
+        !identical(accountApi?.user, actor) ||
+        _switching ||
+        shop != _stateShopId) {
+      throw StateError('Connect and check access before billing.');
+    }
+  }
+
+  Future<void> returnToOwnedBusiness() async {
+    final shops = await DatabaseHelper.instance.localShops();
+    final mine = shops.where((s) => mobileAccess.owns(s.id)).firstOrNull;
+    try {
+      if (mine != null) {
+        await switchBusiness(mine.id);
+      } else if (mobileAccess.owned.isNotEmpty) {
+        await switchBusiness(mobileAccess.owned.first);
+      }
+    } on Object catch (error, stack) {
+      AppLog.error('Open owned business', error, stack);
+      if (mobileAccess.active) openWorkspace();
+    }
+  }
+
+  Future<void> _rememberBusinesses(List<CloudBusiness> shops) async {
+    final actor = accountApi?.user;
+    if (actor == null) return;
+    for (final b in shops) {
+      if (b.isOwner == (b.role == 'owner')) {
+        await mobileAccess.remember(actor.id, b.shopId, b.role);
+      }
+    }
+  }
 
   static final instance = CloudService._();
 
@@ -414,6 +670,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   /// The business [state]'s role and plan belong to.
   String? _stateShopId;
   bool _switching = false;
+  bool _downloadingBusiness = false;
   Map<String, dynamic>? _accessCache;
   final _connectivity = Connectivity();
   CloudBackend? _backend;
@@ -431,7 +688,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   /// can be reset from the app (the Storely API), not by emailed link.
   bool get supportsEmailCodes => _backend?.supportsEmailCodes ?? false;
 
-  /// The signed-in account's Storely API client (null when signed out). For
+  /// The signed-in account's Storely API client (null when logged out). For
   /// account requests outside sync, such as Premium requests.
   ApiClient? get accountApi {
     final backend = _backend;
@@ -440,18 +697,33 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   }
 
   Future<void> initialize() async {
+    if (AccountPartitions.enabled) {
+      DatabaseHelper.instance.authorizeCheckout = _authorizeCheckout;
+    }
+    BackupService.allowedShops = () {
+      if (!mobileAccess.owner ||
+          accountApi?.user?.id != _partitionUser ||
+          _switching ||
+          !mobileAccess.owns(_stateShopId)) {
+        throw const BackupException('Only a business owner can make a backup.');
+      }
+      return mobileAccess.owned;
+    };
     PortablePreferencesService.install(
       authUser: () => _backend?.currentUser?.id,
     );
     await PortablePreferencesService.ready();
+    bool canManage() =>
+        state.value.isAdmin &&
+        (!mobileAccess.active || mobileAccess.status.value == AccessCheck.open);
     DatabaseHelper.instance.assertAdminMutation = () async {
-      if (!state.value.isAdmin) {
+      if (!canManage()) {
         throw StateError(
           'Only a shop owner/admin can change catalog or store settings.',
         );
       }
     };
-    DatabaseHelper.instance.isAdminMutationAllowed = () => state.value.isAdmin;
+    DatabaseHelper.instance.isAdminMutationAllowed = canManage;
     DatabaseHelper.instance.auditActor = () => state.value.user?.email;
     if (!_rememberingAccess) {
       _rememberingAccess = true;
@@ -479,19 +751,28 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     _connectivitySubscription ??= _connectivity.onConnectivityChanged.listen((
       results,
     ) {
-      if (!results.contains(ConnectivityResult.none)) {
-        syncNow(reason: 'Back online');
+      if (results.contains(ConnectivityResult.none)) {
+        mobileAccess.interrupt();
+      } else {
+        if (state.value.accountCheckPending) {
+          unawaited(retryAccountCheck());
+        } else {
+          unawaited(verifyAccess());
+          syncNow(reason: 'Back online');
+        }
       }
     });
 
     WidgetsBinding.instance.addObserver(this);
     _autoSyncTimer ??= Timer.periodic(const Duration(minutes: 3), (_) {
       if (state.value.isConfigured && state.value.isSignedIn) {
+        unawaited(verifyAccess());
         syncNow(reason: 'Auto sync');
       }
     });
 
     DatabaseHelper.instance.onDatabaseChanged = () {
+      BackupService.invalidateShare();
       if (!state.value.isConfigured || !state.value.isSignedIn) return;
       SyncStatus.instance.refresh();
       _debounceTimer?.cancel();
@@ -504,9 +785,13 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
-    if (!_foreground) _live.stop();
+    if (!_foreground) {
+      _live.stop();
+      mobileAccess.interrupt();
+    }
     if (state == AppLifecycleState.resumed) {
       if (this.state.value.isConfigured && this.state.value.isSignedIn) {
+        unawaited(verifyAccess(cover: true));
         syncNow(reason: 'App resumed');
       }
     }
@@ -582,7 +867,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     bool syncAfterAuth = true,
   }) async {
     final user = await _requireBackend().signIn(email, password);
-    await _signedIn(user, 'Signed in', syncAfterAuth);
+    await _signedIn(user, 'Logged in', syncAfterAuth);
   }
 
   /// Shows Google's account picker and signs in to Storely with that account.
@@ -602,7 +887,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       (nonce) => GoogleAuth.idToken(nonce: nonce),
       emailCode: emailCode,
     );
-    await _signedIn(user, 'Signed in', syncAfterAuth);
+    await _signedIn(user, 'Logged in', syncAfterAuth);
   }
 
   /// Emails the code that links Google to an existing account (see
@@ -610,11 +895,11 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   Future<void> sendGoogleLinkCode(String email) =>
       _requireBackend().sendSignInCode(email);
 
-  /// Second step of signing in, after [CloudMfaRequired].
+  /// Second step of logging in, after [CloudMfaRequired].
   @override
   Future<void> completeMfa(String code, {bool syncAfterAuth = true}) async {
     final user = await _requireBackend().completeMfa(code);
-    await _signedIn(user, 'Signed in', syncAfterAuth);
+    await _signedIn(user, 'Logged in', syncAfterAuth);
   }
 
   Future<SignUpOutcome> signUp(
@@ -675,6 +960,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     String message,
     bool syncAfterAuth,
   ) async {
+    await _enterPartitionFor(user);
     await _updatePreferenceAuth(user.id);
     state.value = state.value.copyWith(
       user: user,
@@ -689,8 +975,20 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     if (backend.currentUser == null) return false;
     final member = await backend.hasShopMembership(checkInvites: checkInvites);
     if (!member && backend.currentUser != null) {
+      final db = DatabaseHelper.instance;
+      final id = await db.currentShopId();
+      if (mobileAccess.delegated(id) ||
+          await db.getCloudSyncState(lastSyncKey(id)) != null) {
+        return false;
+      }
       // Confirmed by the server: no cloud shop yet, so the shop on this phone
       // is theirs to set up (see [CloudState.isAdmin]).
+      if (await db.getCloudSyncState('device_code:$id') == null &&
+          (await db.localShops()).any((s) => s.id == id && s.ready) &&
+          await db.getCloudSyncState('restored_numbering_id') == null &&
+          !await db.hasLocalBusinessDataForCloud()) {
+        await mobileAccess.remember(backend.currentUser!.id, id, 'owner');
+      }
       state.value = state.value.copyWith(
         membership: CloudMembership.needsRegistration,
         clearShopRole: true,
@@ -776,7 +1074,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   Future<void> registerShop() async {
     final backend = _requireBackend();
     if (backend.currentUser == null) {
-      throw StateError('Sign in before registering a shop.');
+      throw StateError('Log in before registering a shop.');
     }
     await _registerLocalShop(backend);
     state.value = state.value.copyWith(
@@ -788,32 +1086,14 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     await syncNow(reason: 'Shop registered');
   }
 
-  /// Free plan: makes this phone the shop's one phone. The other phone stops
-  /// syncing; its records already in the cloud stay.
-  Future<void> moveShopToThisPhone() async {
-    final backend = _requireBackend();
-    if (backend.currentUser == null) {
-      throw StateError('Sign in to move the shop to this phone.');
-    }
-    final database = DatabaseHelper.instance;
-    final shopId = await database.currentShopId();
-    final code = await backend.moveShopToThisDevice(
-      shopId,
-      await database.localDeviceId(),
-    );
-    await database.setDeviceCode(shopId, code);
-    state.value = state.value.copyWith(
-      deviceBlocked: false,
-      message: 'This phone now syncs the shop',
-      clearError: true,
-    );
-    await syncNow(reason: 'Moved to this phone');
-  }
-
   /// Registers this phone's shop in the cloud with the signed-in user as owner.
   Future<void> _registerLocalShop(CloudBackend backend) async {
     final profile = await DatabaseHelper.instance.getShopProfile();
     final shopId = await DatabaseHelper.instance.currentShopId();
+    final actor = backend.currentUser?.id;
+    if (mobileAccess.delegated(shopId)) {
+      throw StateError('This business belongs to another owner.');
+    }
     await backend.registerShop(
       ShopRegistration(
         shopId: shopId,
@@ -827,6 +1107,10 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         updatedAt: profile?.updatedAt,
       ),
     );
+    // An idempotent registration may also mean already_member.
+    if (actor != null && await backend.fetchRole(shopId) == 'owner') {
+      await mobileAccess.remember(actor, shopId, 'owner');
+    }
   }
 
   /// Lets an existing owner/admin member re-offer the first-sync data choice.
@@ -855,6 +1139,514 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
           : 'Starting fresh',
       firstSyncMode: mode,
     );
+  }
+
+  // ── Accounts on this phone (one database each) ─────────────────────────
+  //
+  // Every account that signs in here gets its own local database file, so
+  // one account never sees another's shops (docs/account-switching-plan.md).
+  // While nobody is signed in an empty "lobby" file is open.
+
+  /// The account whose database is open; sync runs only for that account.
+  String? _partitionUser;
+  Future<void> _partitionQueue = Future<void>.value();
+
+  Future<T> _inPartitionQueue<T>(Future<T> Function() action) {
+    final next = _partitionQueue.then((_) => action());
+    _partitionQueue = next.then<void>((_) {}, onError: (Object _) {});
+    return next;
+  }
+
+  /// Opens [user]'s own database, binding or setting aside the phone's
+  /// pre-partition database the first time. With no internet, when the old
+  /// database's owner cannot be checked, [CloudState.accountCheckPending] is
+  /// set and nothing opens until [retryAccountCheck].
+  Future<void> _enterPartitionFor(CloudUser user) {
+    if (!AccountPartitions.enabled) return Future<void>.value();
+    return _inPartitionQueue(() async {
+      await mobileAccess.load(user.id);
+      final own = AccountPartitions.fileFor(user.id);
+      if (_partitionUser == user.id && DatabaseHelper.databaseFileName == own) {
+        return;
+      }
+      await _quietSync();
+      final ready = await _resolvePartition(user, own);
+      if (!ready) {
+        _partitionUser = null;
+        final ask = _legacyQuestion;
+        state.value = state.value.copyWith(
+          accountCheckPending: ask == null,
+          legacyChoice: ask,
+          clearLegacyChoice: ask == null,
+          clearShopRole: true,
+          clearPlan: true,
+        );
+        return;
+      }
+      final registry = await AccountPartitions.load();
+      registry.accounts[user.id] = PartitionAccount(
+        file: own,
+        email: user.email,
+      );
+      registry.active = user.id;
+      await AccountPartitions.save(registry);
+      if (DatabaseHelper.databaseFileName != own) {
+        await DatabaseHelper.instance.reopenAs(own);
+      }
+      await _partitionOpened(user.id);
+      state.value = state.value.copyWith(
+        accountCheckPending: false,
+        clearLegacyChoice: true,
+      );
+      AppLog.info('Account data opened on this phone');
+    });
+  }
+
+  /// S6: the person said whether the phone's never-synced shop is theirs.
+  /// [useForMyAccount] true binds it to them (it uploads on the next sync);
+  /// false sets it aside, hidden, and opens a new empty shop.
+  Future<void> resolveLegacyChoice({required bool useForMyAccount}) async {
+    _legacyAnswer = useForMyAccount;
+    await retryAccountCheck();
+  }
+
+  /// Retries the ownership check after [CloudState.accountCheckPending].
+  Future<void> retryAccountCheck() async {
+    final user = _backend?.currentUser;
+    if (user == null) return;
+    await _enterPartitionFor(user);
+    if (!state.value.holdsApp) {
+      unawaited(syncNow(reason: 'Logged in'));
+    }
+  }
+
+  Future<void> restoreAccountBackup(List<int> bytes) async {
+    if (AccountPartitions.enabled && !mobileAccess.owner) {
+      throw const BackupException(
+        'Only a business owner can restore a backup.',
+      );
+    }
+    final user = _backend?.currentUser?.id;
+    await _inPartitionQueue(() async {
+      if (_switching) throw StateError('A business switch is in progress.');
+      _switching = true;
+      try {
+        await _quietSync();
+        if (AccountPartitions.enabled &&
+            (user == null ||
+                user != _partitionUser ||
+                user != _backend?.currentUser?.id ||
+                DatabaseHelper.databaseFileName !=
+                    AccountPartitions.fileFor(user))) {
+          throw const BackupException('Log in to the original account first.');
+        }
+        if (AccountPartitions.enabled &&
+            (!mobileAccess.owner ||
+                !mobileAccess.covers(
+                  await DatabaseHelper.instance.currentShopId(),
+                ))) {
+          throw const BackupException(
+            'Open your own business before restoring.',
+          );
+        }
+        await BackupService.restore(
+          bytes,
+          owners: AccountPartitions.enabled ? mobileAccess.owned : null,
+        );
+        _resetShopState(await DatabaseHelper.instance.currentShopId());
+        await _restoreAccess(user);
+        final backend = _backend;
+        if (backend is ApiCloudBackend) backend.api.forgetDeviceId();
+      } finally {
+        _switching = false;
+      }
+    });
+    openWorkspace();
+    unawaited(syncNow(reason: 'Restored account backup'));
+  }
+
+  /// Stops sync work before the database file changes.
+  Future<void> _quietSync() async {
+    _live.stop();
+    _debounceTimer?.cancel();
+    final inFlight = _syncInFlight;
+    if (inFlight != null) {
+      try {
+        await inFlight;
+      } on Object {
+        /* The sync reported its own failure. */
+      }
+    }
+  }
+
+  /// Makes [own] ready for [user]: already there, the phone's old database
+  /// when it is theirs, an orphan database they are a member of, or a new
+  /// empty file. False when the old database's owner cannot be checked yet.
+  Future<bool> _resolvePartition(CloudUser user, String own) async {
+    final registry = await AccountPartitions.load();
+    if (await AccountPartitions.exists(own)) {
+      return true;
+    }
+    List<String>? cloudShops;
+    final owned = <String>{};
+    try {
+      final businesses = await _requireBackend().listBusinesses();
+      cloudShops = [for (final business in businesses) business.shopId];
+      owned.addAll(businesses.where((b) => b.isOwner).map((b) => b.shopId));
+    } on Object {
+      cloudShops = null; // Offline: decided from what this phone remembers.
+    }
+    const legacy = AccountPartitions.legacyFile;
+    if (await AccountPartitions.exists(legacy)) {
+      final theirs = await _legacyBelongsTo(user, cloudShops, owned);
+      if (theirs == null) return false;
+      if (theirs) {
+        await DatabaseHelper.instance.reopenAs(
+          own,
+          whileClosed: () => AccountPartitions.rename(legacy, own),
+        );
+        await DatabaseHelper.instance.clearOwnedElsewhereMarks();
+        AppLog.info('Phone data bound to the signed-in account');
+        return true;
+      }
+      // Another account's shop: kept, hidden, until its owner signs in.
+      final database = DatabaseHelper.instance;
+      final shopIds = {
+        for (final shop in await database.localShops()) shop.id,
+        ...await database.syncedShopIds(),
+      }.toList();
+      final orphan =
+          'storely-orphan-${DateTime.now().millisecondsSinceEpoch}.db';
+      await database.reopenAs(
+        own,
+        whileClosed: () => AccountPartitions.rename(legacy, orphan),
+      );
+      registry.orphans.add(OrphanPartition(file: orphan, shopIds: shopIds));
+      await AccountPartitions.save(registry);
+      AppLog.info('Phone data belongs to another account; set aside');
+    }
+    if (cloudShops != null && !await AccountPartitions.exists(own)) {
+      for (final orphan in List.of(registry.orphans)) {
+        if (orphan.shopIds.isEmpty ||
+            !orphan.shopIds.every(cloudShops.contains)) {
+          continue;
+        }
+        if (!await AccountPartitions.exists(orphan.file)) continue;
+        final pinned = await AccountPartitions.recordedOwner(orphan.file);
+        if (pinned == null
+            ? !orphan.shopIds.every(owned.contains)
+            : pinned != user.id) {
+          continue;
+        }
+        await DatabaseHelper.instance.reopenAs(
+          own,
+          whileClosed: () => AccountPartitions.rename(orphan.file, own),
+        );
+        await DatabaseHelper.instance.clearOwnedElsewhereMarks();
+        registry.orphans.removeWhere((o) => o.file == orphan.file);
+        await AccountPartitions.save(registry);
+        AppLog.info('Set-aside shop data claimed by its owner');
+        return true;
+      }
+    }
+    return true;
+  }
+
+  /// Whether the phone's pre-partition database belongs to [user]. Null when
+  /// that cannot be known yet (offline, and nothing remembered).
+  Future<bool?> _legacyBelongsTo(
+    CloudUser user,
+    List<String>? cloudShops,
+    Set<String> owned,
+  ) async {
+    final database = DatabaseHelper.instance;
+    if (DatabaseHelper.databaseFileName != AccountPartitions.legacyFile) {
+      await database.reopenAs(AccountPartitions.legacyFile);
+    }
+    final owner = await database.getCloudSyncState('preference_owner');
+    if (owner != null && owner.isNotEmpty && owner != user.id) return false;
+    final active = await database.currentShopId();
+    final synced = await database.syncedShopIds();
+    final hasData = await database.hasLocalBusinessDataForCloud();
+    final raw = (await SharedPreferences.getInstance()).getString(_accessKey);
+    Map<String, dynamic>? remembered;
+    try {
+      remembered = raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
+    } on Object {
+      remembered = null;
+    }
+    if (cloudShops != null) {
+      if (owner == null && synced.isNotEmpty && !synced.every(owned.contains)) {
+        return false;
+      }
+      if (owner == null &&
+          cloudShops.contains(active) &&
+          !owned.contains(active)) {
+        return false;
+      }
+      if (synced.every(cloudShops.contains) &&
+          (cloudShops.contains(active) || synced.isNotEmpty)) {
+        return true;
+      }
+      // Synced before, but not to this account: someone else's shop.
+      if (synced.isNotEmpty) return false;
+      if (!hasData) return true;
+      return _askAboutLegacy(user, remembered?['user']);
+    }
+    final entry = (remembered?['shops'] as Map?)?[active];
+    if (remembered?['user'] == user.id &&
+        entry is Map &&
+        entry['membership'] == CloudMembership.member.name) {
+      return true;
+    }
+    if (synced.isEmpty && !hasData) return true;
+    if (synced.isEmpty) return _askAboutLegacy(user, remembered?['user']);
+    return null;
+  }
+
+  /// The question S6 asks, when [_legacyBelongsTo] needs the person.
+  LegacyShopSummary? _legacyQuestion;
+
+  /// The person's answer to S6, used once.
+  bool? _legacyAnswer;
+
+  /// Never-synced data: the last account known on this phone keeps it
+  /// silently; otherwise the person answers S6 (null until they have).
+  Future<bool?> _askAboutLegacy(CloudUser user, Object? lastUser) async {
+    _legacyQuestion = null;
+    if (lastUser == user.id) return true;
+    final answer = _legacyAnswer;
+    if (answer != null) {
+      _legacyAnswer = null;
+      return answer;
+    }
+    final counts = await DatabaseHelper.instance.activeShopCounts();
+    _legacyQuestion = LegacyShopSummary(
+      shopName: await _openShopName(),
+      items: counts.products,
+      bills: counts.bills,
+    );
+    return null;
+  }
+
+  /// The open shop's name as stored on this phone.
+  Future<String> _openShopName() async {
+    final database = DatabaseHelper.instance;
+    final active = await database.currentShopId();
+    for (final shop in await database.localShops()) {
+      if (shop.id == active) return shop.name;
+    }
+    return 'My Shop';
+  }
+
+  /// After a database file opened for [userId]: forget everything about the
+  /// previous one and reload.
+  Future<void> _partitionOpened(String? userId) async {
+    _partitionUser = userId;
+    BackupService.invalidateShare();
+    if (userId != null &&
+        DatabaseHelper.databaseFileName == AccountPartitions.fileFor(userId)) {
+      // Even before first sync, exports must be scoped to the signed-in account.
+      await DatabaseHelper.instance.setCloudSyncState(
+        'account_file',
+        DatabaseHelper.databaseFileName,
+      );
+    }
+    final backend = _backend;
+    if (backend is ApiCloudBackend) backend.api.forgetDeviceId();
+    final shopId = await DatabaseHelper.instance.currentShopId();
+    _resetShopState(shopId);
+    state.value = state.value.copyWith(
+      membership: CloudMembership.unknown,
+      clearMessage: true,
+    );
+    await _restoreAccess(userId);
+    await _afterShopChanged();
+    if (userId == null) {
+      await ReminderService.instance.cancelAll();
+    } else {
+      unawaited(ReminderService.instance.refresh());
+    }
+  }
+
+  Future<void> _discardInactiveStaffCache() async {
+    final db = DatabaseHelper.instance;
+    for (final id in mobileAccess.delegatedShops) {
+      try {
+        if (await db.hasLocalShop(id)) await db.discardStaffCache(id);
+      } on Object catch (error, stack) {
+        AppLog.error('Remove staff cache', error, stack);
+      }
+    }
+  }
+
+  /// Closes the signed-out account's database: the empty lobby opens, and
+  /// scheduled reminders and shared temporary files go.
+  Future<void> _leavePartition() {
+    if (!AccountPartitions.enabled) return Future<void>.value();
+    return _inPartitionQueue(() async {
+      if (_partitionUser == null &&
+          DatabaseHelper.databaseFileName == AccountPartitions.lobbyFile) {
+        return;
+      }
+      await _quietSync();
+      if (_partitionUser != null) {
+        await _discardInactiveStaffCache();
+      }
+      final registry = await AccountPartitions.load();
+      registry.active = null;
+      await AccountPartitions.save(registry);
+      await DatabaseHelper.instance.reopenAs(AccountPartitions.lobbyFile);
+      await _partitionOpened(null);
+      state.value = state.value.copyWith(accountCheckPending: false);
+      await _clearSharedTempFiles();
+    });
+  }
+
+  /// Bill PDFs, images and exports shared from the app.
+  Future<void> _clearSharedTempFiles() async {
+    try {
+      final dir = await getTemporaryDirectory();
+      await for (final entry in dir.list()) {
+        if (entry is File) await entry.delete();
+      }
+    } on Object catch (error, stack) {
+      AppLog.error('Clear shared files', error, stack);
+    }
+  }
+
+  /// What would be left behind by signing out, switching account or removing
+  /// this account's data: records not in the cloud yet, per business. Syncs
+  /// first when online, so the numbers are current.
+  Future<LocalAccountData> localAccountDataSummary({
+    bool syncFirst = true,
+  }) async {
+    final online = await _online();
+    final signedIn = _backend?.currentUser != null;
+    if (syncFirst && online && signedIn) {
+      await syncNow(reason: 'Checking unsynced records');
+    }
+    final database = DatabaseHelper.instance;
+    final names = {
+      for (final shop in await database.localShops())
+        if (!mobileAccess.active ||
+            mobileAccess.owns(shop.id) ||
+            shop.id == _stateShopId)
+          shop.id: shop.name,
+    };
+    final current = state.value;
+    return LocalAccountData(
+      email: current.user?.email ?? '',
+      shopNames: names,
+      unsynced: await database.unsyncedCountsByShop(),
+      heldProducts: current.heldProducts,
+      heldBills: current.heldBills,
+      online: online,
+      synced: !current.isSyncing && current.error == null,
+      activeShopName: await _openShopName(),
+      backupSavedThisSession: BackupService.savedThisSession,
+    );
+  }
+
+  /// Asks for the phone's lock when App Lock is on. True when it is off.
+  Future<bool> _confirmDeviceLock(String reason) async {
+    if (!AppSettingsService.instance.appLockEnabled) return true;
+    final result = await AppLockService.instance.authenticate(reason: reason);
+    return result.success;
+  }
+
+  /// Deletes this account's data from this phone, then signs out. The cloud
+  /// copy stays. Refused unless online and every record reached the cloud;
+  /// [allowHeldLoss] lets free-plan held-back records go (the caller has
+  /// saved a backup file or the person confirmed). Asks for the phone's lock
+  /// when App Lock is on.
+  Future<RemoveLocalDataResult> removeLocalAccountData({
+    bool allowHeldLoss = false,
+  }) async {
+    final user = _backend?.currentUser;
+    if (user == null) return RemoveLocalDataResult.signedOut;
+    if (!await _online()) return RemoveLocalDataResult.offline;
+    final summary = await localAccountDataSummary();
+    if (!summary.synced) return RemoveLocalDataResult.syncFailed;
+    if (summary.unsyncedTotal > state.value.heldRecords ||
+        summary.unsynced.keys.any((shop) => shop != _stateShopId)) {
+      return RemoveLocalDataResult.unsynced;
+    }
+    if (summary.unsyncedTotal > 0 && !(allowHeldLoss && summary.hasHeldBack)) {
+      return summary.hasHeldBack
+          ? RemoveLocalDataResult.heldBack
+          : RemoveLocalDataResult.unsynced;
+    }
+    if (summary.unsyncedTotal > 0 && !summary.backupSavedThisSession) {
+      return RemoveLocalDataResult.backupNeeded;
+    }
+    if (!await _confirmDeviceLock('Remove this account\'s data')) {
+      return RemoveLocalDataResult.lockRefused;
+    }
+    await signOut();
+    final file = AccountPartitions.fileFor(user.id);
+    await _inPartitionQueue(() async {
+      if (DatabaseHelper.databaseFileName == file) {
+        await DatabaseHelper.instance.reopenAs(AccountPartitions.lobbyFile);
+      }
+      await InstallationConsent(user.id).clear();
+      await BackupService.removeAccountRecovery(file);
+      await AccountPartitions.deleteFile(file);
+      final registry = await AccountPartitions.load();
+      registry.accounts.remove(user.id);
+      if (registry.active == user.id) registry.active = null;
+      await AccountPartitions.save(registry);
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_accessKey);
+      if (raw != null && raw.contains('"user":"${user.id}"')) {
+        await prefs.remove(_accessKey);
+        _accessCache = null;
+      }
+    });
+    AppLog.info('Account data removed from this phone');
+    return RemoveLocalDataResult.removed;
+  }
+
+  /// After [CloudState.shopOwnedElsewhere]: sets this data aside for its
+  /// owner (hidden; it opens when they sign in here) and starts this account
+  /// on a new, empty shop.
+  Future<void> startNewShopForThisAccount() async {
+    final user = _backend?.currentUser;
+    if (user == null) throw StateError('Log in first.');
+    if (!AccountPartitions.enabled) {
+      throw StateError('Not available in this build.');
+    }
+    await _inPartitionQueue(() async {
+      await _quietSync();
+      final database = DatabaseHelper.instance;
+      final shopIds = {
+        for (final shop in await database.localShops()) shop.id,
+        ...await database.syncedShopIds(),
+      }.toList();
+      final own = AccountPartitions.fileFor(user.id);
+      final orphan =
+          'storely-orphan-${DateTime.now().millisecondsSinceEpoch}.db';
+      await database.reopenAs(
+        own,
+        whileClosed: () => AccountPartitions.rename(own, orphan),
+      );
+      final registry = await AccountPartitions.load();
+      registry.orphans.add(OrphanPartition(file: orphan, shopIds: shopIds));
+      await AccountPartitions.save(registry);
+      await _partitionOpened(user.id);
+    });
+    await syncNow(reason: 'New shop');
+  }
+
+  /// Masked emails of accounts whose data is saved on this phone, for the
+  /// login screen ("Data for a•••@gmail.com is saved on this phone").
+  Future<List<String>> savedAccountsHint() async {
+    final registry = await AccountPartitions.load();
+    return [
+      for (final account in registry.accounts.values)
+        if (account.email.isNotEmpty)
+          AccountPartitions.maskEmail(account.email),
+    ];
   }
 
   // ── Businesses (Premium: several per account) ─────────────────────────
@@ -910,6 +1702,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     // On this phone but not (or not yet known to be) in the account.
     for (final shop in localById.values) {
       if (cloud != null && shop.id != active) continue;
+      if (mobileAccess.active && !mobileAccess.owns(shop.id)) continue;
       entries.add(
         BusinessEntry(
           shopId: shop.id,
@@ -943,6 +1736,21 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     final database = DatabaseHelper.instance;
     final previous = await database.currentShopId();
     if (previous == shopId) return;
+    final actor = accountApi?.user;
+    if (actor != null && !mobileAccess.owns(shopId)) {
+      final shops = await _requireBackend().listBusinesses();
+      if (!identical(actor, accountApi?.user)) {
+        throw StateError('The account changed.');
+      }
+      await _rememberBusinesses(shops);
+      final target = shops.where((s) => s.shopId == shopId).firstOrNull;
+      if (target == null || (!target.isOwner && target.premium != true)) {
+        throw StateError('This business is unavailable.');
+      }
+      role = target.role;
+    } else if (actor != null) {
+      role = 'owner';
+    }
     final signedIn = _backend?.currentUser != null;
     final online = await _online();
     final local = {for (final s in await database.localShops()) s.id: s};
@@ -956,7 +1764,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     }
     if (_switching) throw StateError('A business switch is already running.');
     // Upload the current business first, so nothing waits behind the switch.
-    if (signedIn && online) {
+    if (signedIn && online && mobileAccess.status.value == AccessCheck.open) {
       onProgress?.call('Syncing the current business…');
       await syncNow(reason: 'Before switching business');
     }
@@ -972,19 +1780,28 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
           fromCloud: true,
         );
       }
+      if (actor != null && !identical(actor, accountApi?.user)) {
+        throw StateError('The account changed.');
+      }
+      if (mobileAccess.active) mobileAccess.suspend();
       await database.switchShop(shopId);
       _resetShopState(shopId, role: role);
+    } catch (_) {
+      if (mobileAccess.active) openWorkspace();
+      rethrow;
     } finally {
       _switching = false;
     }
     if (needsDownload) {
       onProgress?.call('Downloading ${name ?? 'the business'}…');
-      await syncNow(reason: 'Downloading business');
+      _downloadingBusiness = true;
+      try {
+        await syncNow(reason: 'Downloading business');
+      } finally {
+        _downloadingBusiness = false;
+      }
       if (await database.getCloudSyncState(lastSyncKey(shopId)) == null) {
-        final reason =
-            state.value.error ??
-            (state.value.deviceBlocked ? state.value.message : null) ??
-            'Could not download the business.';
+        final reason = state.value.error ?? 'Could not download the business.';
         _live.stop();
         _switching = true;
         try {
@@ -1017,7 +1834,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       heldProducts: 0,
       heldBills: 0,
       heldRecords: 0,
-      deviceBlocked: false,
+      shopOwnedElsewhere: false,
       clearError: true,
     );
   }
@@ -1044,6 +1861,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     await _updatePreferenceAuth(_backend?.currentUser?.id);
     await SyncStatus.instance.refresh();
     shopGeneration.value++;
+    if (mobileAccess.active && _partitionUser != null) openWorkspace();
   }
 
   /// Creates another business in the account (Premium owners, up to the
@@ -1055,7 +1873,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   }) async {
     final backend = _requireBackend();
     if (backend.currentUser == null) {
-      throw StateError('Sign in to add a business.');
+      throw StateError('Log in to add a business.');
     }
     if (!await _online()) {
       throw StateError('Connect to the internet to add a business.');
@@ -1087,6 +1905,8 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       }
       rethrow;
     }
+    final actor = backend.currentUser?.id;
+    if (actor != null) await mobileAccess.remember(actor, shopId, 'owner');
     await DatabaseHelper.instance.addLocalShop(shopId: shopId, name: trimmed);
     // Made on this phone, so it opens without a download; its first sync
     // uploads it.
@@ -1123,7 +1943,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   }) async {
     final backend = _requireBackend();
     if (backend.currentUser == null) {
-      throw StateError('Sign in to join a business.');
+      throw StateError('Log in to join a business.');
     }
     onProgress?.call('Joining…');
     final status = await backend.acceptInvite(invite.shopId);
@@ -1138,12 +1958,13 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     );
   }
 
-  /// Right after sign-in: the account's businesses and invitations, so the
+  /// Right after login: the account's businesses and invitations, so the
   /// sign-in screen can ask which business to open instead of guessing.
   Future<SignInBusinesses> businessesForSignIn() async {
     final backend = _requireBackend();
     final database = DatabaseHelper.instance;
     final businesses = await backend.listBusinesses();
+    await _rememberBusinesses(businesses);
     final invites = businesses.isEmpty
         ? await backend.listMyInvites()
         : const <BusinessInvite>[];
@@ -1164,7 +1985,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     final inFlight = _syncInFlight;
     if (inFlight != null) await inFlight;
     if (await database.currentShopId() == business.shopId) {
-      await syncNow(reason: 'Signed in');
+      await syncNow(reason: 'Logged in');
       return;
     }
     if (await database.hasLocalBusinessDataForCloud()) {
@@ -1184,13 +2005,13 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       _switching = false;
     }
     await _afterShopChanged();
-    await syncNow(reason: 'Signed in');
+    await syncNow(reason: 'Logged in');
     final error = state.value.error;
     if (error != null) throw StateError(error);
   }
 
-  /// Accepts [invite] at sign-in, for a person who belongs to no business
-  /// yet (the first-sign-in join flow), and syncs it down.
+  /// Accepts [invite] at login, for a person who belongs to no business
+  /// yet (the first-login join flow), and syncs it down.
   Future<void> joinAtSignIn(BusinessInvite invite) async {
     final backend = _requireBackend();
     final status = await backend.acceptInvite(invite.shopId);
@@ -1213,7 +2034,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   /// are linked on their first sync. Owner/admin only.
   Future<void> inviteMember(String email, String role) async {
     final backend = _requireBackend();
-    if (backend.currentUser == null) throw StateError('Sign in first.');
+    if (backend.currentUser == null) throw StateError('Log in first.');
     final normalizedEmail = email.trim().toLowerCase();
     if (normalizedEmail.isEmpty || !normalizedEmail.contains('@')) {
       throw ArgumentError('Enter a valid email address.');
@@ -1261,6 +2082,9 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   }
 
   @visibleForTesting
+  Future<void> settleSyncForTesting() => _quietSync();
+
+  @visibleForTesting
   void setBackendForTesting(CloudBackend? backend) {
     _backend = backend;
   }
@@ -1271,7 +2095,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       throw StateError('Cross-device handoff requires Storely Cloud.');
     }
     if (backend.currentUser == null) {
-      throw StateError('Sign in to a cloud shop first.');
+      throw StateError('Log in to a cloud shop first.');
     }
     return backend;
   }
@@ -1380,11 +2204,28 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     }
   }
 
-  Future<void> signOut() async {
+  /// Ends this phone's session: revoked on the server, the refresh token
+  /// deleted from Keystore, Google's account choice forgotten. This account's
+  /// data stays on the phone, closed, and opens again when it signs in.
+  /// Scheduled reminders and shared temporary files are removed.
+  ///
+  /// [confirmLock]: ask for the phone's lock first when App Lock is on (the
+  /// sign-out sheet passes it while records are waiting to sync). Returns
+  /// false when that was refused; nothing is logged out then.
+  bool _loggingOut = false;
+
+  Future<bool> signOut({bool confirmLock = false}) async {
+    if (confirmLock && !await _confirmDeviceLock('Log out')) return false;
     _live.stop();
     final backend = _backend;
     if (backend != null) {
-      await backend.signOut();
+      _loggingOut = true;
+      try {
+        await backend.signOut();
+        sessionEnded = false;
+      } finally {
+        _loggingOut = false;
+      }
     }
     await GoogleAuth.signOut();
     final prefs = await SharedPreferences.getInstance();
@@ -1393,9 +2234,24 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     state.value = state.value.copyWith(
       clearUser: true,
       clearShopRole: true,
-      message: 'Signed out',
+      clearPlan: true,
+      membership: CloudMembership.unknown,
+      firstSyncChoicePending: false,
+      heldProducts: 0,
+      heldBills: 0,
+      heldRecords: 0,
+      shopOwnedElsewhere: false,
+      accountCheckPending: false,
+      clearLegacyChoice: true,
+      message: 'Logged out',
       clearError: true,
     );
+    await _leavePartition();
+    if (backend is ApiCloudBackend && backend.currentUser == null) {
+      mobileAccess.clear();
+    }
+    await SyncStatus.instance.refresh();
+    return true;
   }
 
   /// Permanently deletes the signed-in account on the server, with the cloud
@@ -1408,6 +2264,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     required Future<String?> Function() askCode,
   }) async {
     final backend = _requireBackend();
+    final deletingUser = backend.currentUser?.id;
     String? password;
     String? googleIdToken;
     if (await backend.accountHasPassword()) {
@@ -1437,6 +2294,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       }
     }
     await signOut();
+    if (deletingUser != null) await InstallationConsent(deletingUser).clear();
     return true;
   }
 
@@ -1448,7 +2306,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       try {
         await _sync(reason: reason, firstSyncMode: firstSyncMode);
       } finally {
-        SyncStatus.instance.refresh();
+        await SyncStatus.instance.refresh();
       }
     }, explicit: firstSyncMode != null);
   }
@@ -1456,7 +2314,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   PurchaseOperationsBackend _requirePurchaseOperationsBackend() {
     final backend = _requireBackend();
     if (backend.currentUser == null) {
-      throw StateError('Sign in to manage cloud purchases.');
+      throw StateError('Log in to manage cloud purchases.');
     }
     final syncBackend = backend.sync;
     if (syncBackend is! PurchaseOperationsBackend) {
@@ -1559,7 +2417,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     final backend = _requireBackend();
     final user = backend.currentUser;
     if (user == null) {
-      throw StateError('Sign in to review this reserved sale.');
+      throw StateError('Log in to review this reserved sale.');
     }
     final syncBackend = backend.sync;
     if (syncBackend is! NativeSaleSyncBackend) {
@@ -1570,7 +2428,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     final scope = await DatabaseHelper.instance.captureCheckoutScope();
     if (scope.owner != user.id) {
       throw StateError(
-        'Sign in as the original sale owner to reconcile this invoice.',
+        'Log in as the original sale owner to reconcile this invoice.',
       );
     }
     final engine = CloudSyncEngine(
@@ -1599,7 +2457,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     final backend = _requireBackend();
     final user = backend.currentUser;
     if (user == null) {
-      throw StateError('Sign in to reconcile this reserved sale.');
+      throw StateError('Log in to reconcile this reserved sale.');
     }
     final syncBackend = backend.sync;
     if (syncBackend is! NativeSaleSyncBackend) {
@@ -1610,7 +2468,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     final scope = await DatabaseHelper.instance.captureCheckoutScope();
     if (scope.owner != user.id) {
       throw StateError(
-        'Sign in as the original sale owner to reconcile this invoice.',
+        'Log in as the original sale owner to reconcile this invoice.',
       );
     }
     final engine = CloudSyncEngine(
@@ -1638,6 +2496,27 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       return;
     }
     final preferenceUser = backend.currentUser!.id;
+    if (mobileAccess.active &&
+        mobileAccess.status.value != AccessCheck.open &&
+        !_downloadingBusiness) {
+      return;
+    }
+    // Never sync another account's local data (see [_enterPartitionFor]).
+    if (AccountPartitions.enabled && _partitionUser != preferenceUser) return;
+    if (await DatabaseHelper.instance.getCloudSyncState(
+          ownedElsewhereKey(await DatabaseHelper.instance.currentShopId()),
+        ) !=
+        null) {
+      state.value = state.value.copyWith(
+        phase: CloudSyncPhase.idle,
+        shopOwnedElsewhere: true,
+        ownedElsewhereShopName: await _openShopName(),
+        clearShopRole: true,
+        clearPlan: true,
+        clearError: true,
+      );
+      return;
+    }
     final connected = await _connectivity.checkConnectivity();
     if (connected.contains(ConnectivityResult.none)) return;
 
@@ -1680,6 +2559,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       if (result.needsRegistration) {
         // The account has no cloud shop yet: this phone's shop becomes it, on
         // the free plan. Nothing in the cloud to merge, so its data uploads.
+        // Throws [ShopOwnedElsewhere] when the id is another account's.
         await _registerLocalShop(backend);
         state.value = state.value.copyWith(
           membership: CloudMembership.member,
@@ -1718,6 +2598,15 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       _stateShopId = shopId;
       final role = await backend.fetchRole(shopId);
       final plan = await backend.fetchPlan(shopId);
+      if (role != null && backend.currentUser?.id == preferenceUser) {
+        await mobileAccess.remember(preferenceUser, shopId, role);
+      }
+      if (mobileAccess.active &&
+          !_downloadingBusiness &&
+          _partitionUser == preferenceUser &&
+          !mobileAccess.selected(shopId)) {
+        openWorkspace();
+      }
       final feedKey = CloudSyncEngine.feedKey(shopId);
       if (backend is ApiCloudBackend &&
           plan?.premium == true &&
@@ -1726,25 +2615,34 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
           !_switching &&
           _backend == backend &&
           backend.currentUser?.id == preferenceUser) {
-        _live.watch(backend.api, shopId, preferenceUser, (
-          generation,
-          revision,
-        ) async {
-          final raw = await DatabaseHelper.instance.getCloudSyncState(feedKey);
-          if (raw == null ||
-              !_foreground ||
-              _switching ||
-              _stateShopId != shopId ||
-              _backend != backend ||
-              backend.currentUser?.id != preferenceUser) {
-            return;
-          }
-          final cursor = jsonDecode(raw) as Map;
-          if (cursor['generation'] != generation ||
-              cursor['after'] != revision) {
-            await syncNow(reason: 'Cloud data changed');
-          }
-        });
+        _live.watch(
+          backend.api,
+          shopId,
+          preferenceUser,
+          (generation, revision) async {
+            final raw = await DatabaseHelper.instance.getCloudSyncState(
+              feedKey,
+            );
+            if (raw == null ||
+                !_foreground ||
+                _switching ||
+                _stateShopId != shopId ||
+                _backend != backend ||
+                backend.currentUser?.id != preferenceUser) {
+              return;
+            }
+            final cursor = jsonDecode(raw) as Map;
+            if (cursor['generation'] != generation ||
+                cursor['after'] != revision) {
+              await syncNow(reason: 'Cloud data changed');
+            }
+          },
+          onDisconnected: () {
+            if (_foreground && _stateShopId == shopId && !mobileAccess.owner) {
+              unawaited(verifyAccess(cover: true));
+            }
+          },
+        );
       } else {
         _live.stop();
       }
@@ -1762,7 +2660,6 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         heldProducts: heldProducts,
         heldBills: heldBills,
         heldRecords: heldRecords,
-        deviceBlocked: false,
         message: result.conflicts.isNotEmpty
             ? 'Synced. ${result.conflicts.length} change(s) could not sync'
             : heldProducts + heldBills > 0
@@ -1771,6 +2668,24 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         clearError: true,
       );
     } catch (error, stack) {
+      if (error is ShopOwnedElsewhere) {
+        // Final, not a fault: remembered for this shop, so the timers, resume
+        // and local edits stop asking the server again.
+        await DatabaseHelper.instance.setCloudSyncState(
+          ownedElsewhereKey(error.shopId),
+          DateTime.now().toUtc().toIso8601String(),
+        );
+        state.value = state.value.copyWith(
+          phase: CloudSyncPhase.idle,
+          shopOwnedElsewhere: true,
+          ownedElsewhereShopName: await _openShopName(),
+          clearShopRole: true,
+          clearPlan: true,
+          message: error.toString(),
+          clearError: true,
+        );
+        return;
+      }
       if (error is ShopChoiceRequired) {
         // Several businesses and none open here: the person picks one in
         // Store, Businesses (or the sign-in picker). Nothing is guessed.
@@ -1781,21 +2696,18 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         );
         return;
       }
-      if (error is ApiException && error.code == 'free_device_limit') {
-        // Not a fault: the free plan's one phone is another one.
-        state.value = state.value.copyWith(
-          phase: CloudSyncPhase.idle,
-          membership: CloudMembership.member,
-          deviceBlocked: true,
-          message: error.message,
-          clearError: true,
-        );
-        return;
+      // Cover delegated work on loss of connectivity or permission. The
+      // next live access check can reopen it. Owners keep local access.
+      if (mobileAccess.active &&
+          !mobileAccess.owner &&
+          (error is ApiException &&
+                  (error.status == 403 || error.status == 404) ||
+              _canUseOffline(error))) {
+        mobileAccess.interrupt();
       }
-      // Entitlement expiry pauses transport, not the owner's offline business.
-      // Resolve the current role through the unpaid control endpoint, including
-      // a fresh sign-in whose local role has not been populated yet.
-      if (error is ApiException && error.code == 'premium_required') {
+      if (error is ApiException &&
+          (error.code == 'premium_required' ||
+              error.code == 'shop_suspended')) {
         final role = await backend.fetchRole(
           await DatabaseHelper.instance.currentShopId(),
         );
@@ -1849,6 +2761,9 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         tokens: SecureTokenStore(),
         userAgent: agent,
         deviceId: DatabaseHelper.instance.localDeviceId,
+        confirmReplacement: () async =>
+            await confirmReplacement?.call() ?? false,
+        onVerified: mobileAccess.verified,
       ),
       preferredShopId: DatabaseHelper.instance.currentShopId,
     );
@@ -1863,36 +2778,86 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     _backend ??= await _createBackend(config, mode);
     final backend = _backend!;
     if (backend is ApiCloudBackend) await _restoreApiSession(backend);
+    final restored = backend.currentUser;
+    if (restored != null) {
+      await _enterPartitionFor(restored);
+    } else if (AccountPartitions.enabled &&
+        DatabaseHelper.databaseFileName != AccountPartitions.legacyFile) {
+      await _leavePartition();
+    }
     await _updatePreferenceAuth(backend.currentUser?.id);
     state.value = state.value.copyWith(
       user: backend.currentUser,
       clearUser: backend.currentUser == null,
     );
     await _restoreAccess(backend.currentUser?.id);
+
     _userSubscription ??= backend.userChanges.listen((user) async {
-      if (user == null) _live.stop();
+      if (user == null) {
+        _live.stop();
+        if (backend is ApiCloudBackend) {
+          _staffCheck?.cancel();
+          mobileAccess.suspend();
+          sessionEnded = !_loggingOut;
+        }
+      } else {
+        sessionEnded = false;
+      }
+      if (user != null) await _enterPartitionFor(user);
       await _updatePreferenceAuth(user?.id);
       if (_backend != backend || backend.currentUser?.id != user?.id) return;
       state.value = user == null
           ? state.value.copyWith(clearUser: true)
           : state.value.copyWith(user: user);
       if (backend is ApiCloudBackend) unawaited(_rememberApiUser(user));
-      if (user != null) syncNow(reason: 'Auth restored');
+      if (user == null) {
+        await _leavePartition();
+        if (backend.currentUser == null) mobileAccess.clear();
+      } else {
+        syncNow(reason: 'Auth restored');
+      }
     });
+    if (restored != null) {
+      await _rememberApiUser(restored);
+      openWorkspace();
+    }
   }
 
+  static bool _canUseOffline(Object error) =>
+      error is IOException ||
+      error is TimeoutException ||
+      error is ClientException ||
+      (error is ApiException && (error.status >= 500 || error.status == 429));
+
   /// Picks up the session a previous launch left behind. With no network the
-  /// last known person is shown as signed in (their token is exchanged on the
+  /// last known person is shown as logged in (their token is exchanged on the
   /// first request that has signal); if the server says the session is over,
-  /// they are signed out.
+  /// they are logged out.
   Future<void> _restoreApiSession(ApiCloudBackend backend) async {
     final api = backend.api;
     if (api.user != null || !await api.hasStoredSession()) return;
+    final previous = await _readApiUser();
+    if (previous != null &&
+        await mobileAccess.matches(previous.id) &&
+        (await AccountPartitions.load()).active == previous.id) {
+      api.adoptUser(previous);
+      return;
+    }
     try {
-      await api.restoreSession();
-    } on Object {
+      final user = await api.restoreSession();
+      if (user == null) {
+        sessionEnded = true;
+        mobileAccess.clear();
+        await _rememberApiUser(null);
+      }
+    } on Object catch (error) {
+      if (!_canUseOffline(error)) rethrow;
       final cached = await _readApiUser();
-      if (cached != null) api.adoptUser(cached);
+      if (cached != null &&
+          await api.hasStoredSession() &&
+          (await AccountPartitions.load()).active == cached.id) {
+        if (await mobileAccess.matches(cached.id)) api.adoptUser(cached);
+      }
     }
   }
 

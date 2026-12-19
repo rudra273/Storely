@@ -63,7 +63,7 @@ class ApiUser {
   );
 }
 
-/// Outcome of the password step of signing in: either a session, or the
+/// Outcome of the password step of logging in: either a session, or the
 /// server wants a second-factor code (use [mfaToken] with [ApiClient.completeMfa]).
 class LoginResult {
   final ApiUser? user;
@@ -92,14 +92,18 @@ class ApiClient {
     this.timeout = const Duration(seconds: 30),
     DateTime Function()? now,
     Future<String> Function()? deviceId,
+    this.confirmReplacement,
+    this.onVerified,
   }) : baseUrl = _requireHttps(baseUrl),
        _http = httpClient,
        _tokens = tokens,
        _now = now ?? DateTime.now,
        _deviceId = deviceId;
 
-  /// This install's id, sent on signed-in requests: the free plan allows one
-  /// phone per shop, and the server tells them apart by it.
+  final Future<bool> Function()? confirmReplacement;
+  final Future<void> Function(Map<String, dynamic>)? onVerified;
+
+  /// Billing origin for compatibility with older servers. Never an access grant.
   static const deviceHeader = 'x-storely-device';
   final Future<String> Function()? _deviceId;
   String? _cachedDeviceId;
@@ -162,17 +166,45 @@ class ApiClient {
 
   // ── sign-in and account ──
 
+  Future<Map<String, dynamic>> _loginRequest(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    try {
+      return await postJson(path, body, auth: false);
+    } on ApiException catch (error) {
+      final token = error.details['replacement_token'];
+      if (error.status != 409 ||
+          error.code != 'mobile_session_active' ||
+          token is! String ||
+          token.isEmpty ||
+          confirmReplacement == null) {
+        rethrow;
+      }
+      if (!await confirmReplacement!()) {
+        throw const ApiException(
+          409,
+          'replacement_cancelled',
+          'Sign-in cancelled.',
+        );
+      }
+      return postJson('/v1/auth/replace-mobile', {
+        'replacement_token': token,
+      }, auth: false);
+    }
+  }
+
   Future<LoginResult> login(
     String email,
     String password, {
     String deviceLabel = 'Android',
   }) async {
-    final data = await postJson('/v1/auth/login', {
+    final data = await _loginRequest('/v1/auth/login', {
       'email': email.trim(),
       'password': password,
       'client': 'mobile',
       'device_label': deviceLabel,
-    }, auth: false);
+    });
     if (data['mfa_required'] == true) {
       return LoginResult.needsMfa(data['mfa_token'].toString());
     }
@@ -189,7 +221,7 @@ class ApiClient {
       throw const ApiException(
         502,
         'invalid_nonce',
-        'The server did not return a sign-in nonce.',
+        'The server did not return a login nonce.',
       );
     }
     return nonce;
@@ -207,13 +239,13 @@ class ApiClient {
     String? emailCode,
     String deviceLabel = 'Android',
   }) async {
-    final data = await postJson('/v1/auth/google', {
+    final data = await _loginRequest('/v1/auth/google', {
       'id_token': idToken,
       'nonce': nonce,
       'email_code': ?emailCode?.trim(),
       'client': 'mobile',
       'device_label': deviceLabel,
-    }, auth: false);
+    });
     if (data['mfa_required'] == true) {
       return LoginResult.needsMfa(data['mfa_token'].toString());
     }
@@ -221,10 +253,10 @@ class ApiClient {
   }
 
   Future<ApiUser> completeMfa(String mfaToken, String code) async {
-    final data = await postJson('/v1/auth/mfa/verify', {
+    final data = await _loginRequest('/v1/auth/mfa/verify', {
       'mfa_token': mfaToken,
       'code': code.trim(),
-    }, auth: false);
+    });
     return _acceptSession(data);
   }
 
@@ -273,7 +305,7 @@ class ApiClient {
         'refresh_token': ?refresh,
       }, auth: _accessToken != null);
     } on Object {
-      // Offline or already ended: signing out locally still has to work.
+      // Offline or already ended: logging out locally still has to work.
     } finally {
       await _forgetSession();
     }
@@ -285,15 +317,35 @@ class ApiClient {
       (data['expires_in'] as num?)?.toInt(),
     );
     final refresh = data['refresh_token'] as String?;
-    if (refresh != null) await _tokens.writeRefreshToken(refresh);
-    await _loadUser();
-    return _user!;
+    try {
+      await _tokens.clear();
+      if (refresh != null) await _tokens.writeRefreshToken(refresh);
+      await _loadUser();
+      return _user!;
+    } on Object {
+      // A partial login must never unlock a different cached identity.
+      await _forgetSession();
+      rethrow;
+    }
   }
 
   Future<void> _loadUser() async {
     final me = await getJson('/v1/me');
+    await onVerified?.call(me);
     _user = ApiUser.fromJson(me);
     _userChanges.add(_user);
+  }
+
+  Future<void> verifyMobileSession() async {
+    final actor = _user;
+    if (actor == null) return;
+    final me = await getJson('/v1/me/mobile-access', expectedUserId: actor.id);
+    if (!identical(actor, _user)) return;
+    if (me['id'] != actor.id) {
+      await _forgetSession();
+      throw StateError('Session account mismatch.');
+    }
+    await onVerified?.call(me);
   }
 
   void _setAccess(String token, int? expiresInSeconds) {
@@ -303,7 +355,7 @@ class ApiClient {
         : _now().add(Duration(seconds: expiresInSeconds));
   }
 
-  /// False for accounts that only sign in with Google (no password).
+  /// False for accounts that only log in with Google (no password).
   Future<bool> accountHasPassword() async =>
       (await getJson('/v1/me'))['has_password'] != false;
 
@@ -323,7 +375,12 @@ class ApiClient {
     });
   }
 
+  /// The device id belongs to the open local database: forget the cached one
+  /// when that changes (another account's data on this phone).
+  void forgetDeviceId() => _cachedDeviceId = null;
+
   Future<void> _forgetSession() async {
+    _cachedDeviceId = null;
     _accessToken = null;
     _accessExpiresAt = null;
     await _tokens.clear();
@@ -349,7 +406,7 @@ class ApiClient {
   Future<void> _doRefresh() async {
     final refresh = await _tokens.readRefreshToken();
     if (refresh == null) {
-      throw const ApiException(401, 'invalid_token', 'Sign in again.');
+      throw const ApiException(401, 'invalid_token', 'Log in again.');
     }
     try {
       final data = await _request('POST', '/v1/auth/refresh', {
@@ -471,7 +528,15 @@ class ApiClient {
     // The server rejected the token (e.g. clock drift): refresh once and retry.
     checkActor();
     await _refreshOnce();
-    return send();
+    final retriedToken = _accessToken;
+    try {
+      return await send();
+    } on ApiException catch (error) {
+      if (error.isUnauthorized && retriedToken == _accessToken) {
+        await _forgetSession();
+      }
+      rethrow;
+    }
   }
 
   Future<Map<String, dynamic>> _request(
@@ -573,6 +638,10 @@ class ApiClient {
       }
     } on FormatException {
       // Not JSON (e.g. a proxy error page): keep the generic message.
+    }
+    final headerRequestId = response.headers['x-request-id']?.trim();
+    if (headerRequestId != null && headerRequestId.isNotEmpty) {
+      details.putIfAbsent('request_id', () => headerRequestId);
     }
     final wait = int.tryParse(response.headers['retry-after']?.trim() ?? '');
     return ApiException(

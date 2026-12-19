@@ -109,6 +109,7 @@ class _PartyItemPricesScreenState extends State<PartyItemPricesScreen> {
     return Scaffold(
       backgroundColor: AppColors.surfaceOf(context),
       appBar: AppBar(title: Text('Prices for ${widget.party.name}')),
+      floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
       floatingActionButton: _canEdit
           ? FloatingActionButton.extended(
               key: const ValueKey('party-item-price-add'),

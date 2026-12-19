@@ -14,251 +14,182 @@ part of '../parties_screen.dart';
   return (label: 'Settled', color: AppColors.secondaryLabelOf(context));
 }
 
-/// Equal-height KPI summary tiles for receivables and payables.
-class _PartyTotals extends StatelessWidget {
-  final List<PartySummary> parties;
+/// Customers / Suppliers toggle with counts: a white track with a hairline;
+/// the open side is ink with white text. Each side is at least 48 dp tall.
+class _PartySegment extends StatelessWidget {
+  final String type;
+  final int customers;
+  final int suppliers;
+  final ValueChanged<String> onChanged;
 
-  const _PartyTotals({required this.parties});
-
-  @override
-  Widget build(BuildContext context) {
-    var toCollect = 0.0;
-    var toPay = 0.0;
-    for (final summary in parties) {
-      toCollect += summary.toCollect;
-      toPay += summary.toPay;
-    }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
-        AppSpacing.sm,
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: _TotalTile(
-                key: const ValueKey('parties-to-collect'),
-                label: 'To Collect',
-                amount: toCollect,
-                color: AppColors.successOf(context),
-                icon: Icons.south_west_rounded,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _TotalTile(
-                key: const ValueKey('parties-to-pay'),
-                label: 'To Pay',
-                amount: toPay,
-                color: AppColors.dangerOf(context),
-                icon: Icons.north_east_rounded,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TotalTile extends StatelessWidget {
-  final String label;
-  final double amount;
-  final Color color;
-  final IconData icon;
-
-  const _TotalTile({
-    super.key,
-    required this.label,
-    required this.amount,
-    required this.color,
-    required this.icon,
+  const _PartySegment({
+    required this.type,
+    required this.customers,
+    required this.suppliers,
+    required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 15, color: color),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.subheadline.copyWith(
-                    color: AppColors.secondaryLabelOf(context),
-                    fontWeight: FontWeight.w500,
+    final l10n = context.l10n;
+    Widget side(String value, String label, int count) {
+      final on = type == value;
+      final fg = on
+          ? AppColors.onAccentOf(context)
+          : AppColors.labelOf(context);
+      // The whole half is the 48 dp touch area; the pill inside is 40 dp.
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: InkWell(
+            key: ValueKey('parties-filter-$value'),
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => onChanged(value),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: on ? AppColors.accentOf(context) : null,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: label),
+                        TextSpan(
+                          text: '  $count',
+                          style: TextStyle(
+                            color: fg.withValues(alpha: on ? 0.75 : 0.55),
+                            fontWeight: FontWeight.w500,
+                            fontFeatures: AppText.tabular,
+                          ),
+                        ),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                    style: AppText.subheadline.copyWith(
+                      color: fg,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            rupees(amount),
-            style: AppText.title2.copyWith(
-              color: color,
-              fontFeatures: AppText.tabular,
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Compact filter chips matching the Items filter bar (radius 8, deep slate
-/// ink when active, crisp white bordered at rest).
-class _PartyTypeFilter extends StatelessWidget {
-  final String? value;
-  final ValueChanged<String?> onChanged;
-
-  /// The shop's party categories; none hides the category filter.
-  final List<String> categories;
-  final String? category;
-  final ValueChanged<String?> onCategoryChanged;
-
-  const _PartyTypeFilter({
-    required this.value,
-    required this.onChanged,
-    required this.categories,
-    required this.category,
-    required this.onCategoryChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    const options = <(String?, String)>[
-      (null, 'All'),
-      (PartyType.customer, 'Customers'),
-      (PartyType.supplier, 'Suppliers'),
-    ];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xs,
-        AppSpacing.lg,
-        10,
-      ),
-      child: Row(
-        children: [
-          for (final option in options) ...[
-            _PartyFilterChip(
-              key: ValueKey('parties-filter-${option.$1 ?? 'all'}'),
-              label: option.$2,
-              active: value == option.$1,
-              onTap: () => onChanged(option.$1),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-          ],
-          if (categories.isNotEmpty)
-            // A null value would read as a dismissed menu, so "all" is ''.
-            PopupMenuButton<String>(
-              key: const ValueKey('parties-filter-category'),
-              tooltip: 'Filter by category',
-              onSelected: (name) =>
-                  onCategoryChanged(name.isEmpty ? null : name),
-              itemBuilder: (_) => [
-                const PopupMenuItem(value: '', child: Text('All categories')),
-                for (final name in categories)
-                  PopupMenuItem(value: name, child: Text(name)),
-              ],
-              child: _PartyFilterChip(
-                label: category ?? 'Category',
-                icon: Icons.sell_outlined,
-                trailingIcon: Icons.keyboard_arrow_down_rounded,
-                active: category != null,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PartyFilterChip extends StatelessWidget {
-  final String label;
-  final IconData? icon;
-  final IconData? trailingIcon;
-  final bool active;
-  final VoidCallback? onTap;
-
-  const _PartyFilterChip({
-    super.key,
-    required this.label,
-    required this.active,
-    this.icon,
-    this.trailingIcon,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = active
-        ? AppColors.onAccentOf(context)
-        : AppColors.labelOf(context);
-    final iconColor = active
-        ? AppColors.onAccentOf(context)
-        : AppColors.secondaryLabelOf(context);
-    final content = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 15, color: iconColor),
-            const SizedBox(width: 5),
-          ],
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppText.subheadline.copyWith(
-              color: fg,
-              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-            ),
-          ),
-          if (trailingIcon != null) ...[
-            const SizedBox(width: 3),
-            Icon(trailingIcon, size: 16, color: iconColor),
-          ],
-        ],
-      ),
-    );
-
-    return Material(
-      color: active ? AppColors.accentOf(context) : AppColors.surfaceOf(context),
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.smRadius,
-        side: BorderSide(
-          color: active
-              ? AppColors.accentOf(context)
-              : AppColors.cardBorderOf(context),
         ),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceOf(context),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.cardBorderOf(context)),
       ),
-      child: onTap != null
-          ? InkWell(
-              borderRadius: AppRadius.smRadius,
-              onTap: onTap,
-              child: content,
-            )
-          : content,
+      child: Row(
+        children: [
+          side(PartyType.customer, l10n.partiesCustomers, customers),
+          side(PartyType.supplier, l10n.partiesSuppliers, suppliers),
+        ],
+      ),
     );
   }
 }
 
-/// One party in the list: avatar, name + meta on left, signed balance on right.
+/// Tinted money summary for the open tab (design §7.3): "You will collect"
+/// in coral for customers, "You will pay" in blue for suppliers.
+class _PartySummaryCard extends StatelessWidget {
+  final bool customers;
+  final double amount;
+  final int count;
+
+  const _PartySummaryCard({
+    super.key,
+    required this.customers,
+    required this.amount,
+    required this.count,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tone = customers
+        ? AppColors.dangerOf(context)
+        : AppColors.infoOf(context);
+    final muted = AppColors.secondaryLabelOf(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: customers
+            ? AppColors.dangerSoftOf(context)
+            : AppColors.infoSoftOf(context),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceOf(context),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(
+              customers ? Icons.south_west_rounded : Icons.north_east_rounded,
+              color: tone,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  customers
+                      ? l10n.partiesYouWillCollect
+                      : l10n.partiesYouWillPay,
+                  style: AppText.footnote.copyWith(color: muted),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _wholeRupees(amount),
+                  style: AppText.title2.copyWith(
+                    color: tone,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: AppText.tabular,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  customers
+                      ? l10n.partiesFromCustomers(count)
+                      : l10n.partiesToSuppliers(count),
+                  style: AppText.footnote.copyWith(color: muted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One party in the list (design §7.4): a plain row on the canvas. Round
+/// tinted initials, name and phone, then the amount in ink and one coloured
+/// word: To collect, To pay or Settled. No age.
 class _PartyRow extends StatelessWidget {
   final PartySummary summary;
   final VoidCallback onTap;
@@ -267,40 +198,51 @@ class _PartyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final party = summary.party;
-    final tone = _balanceTone(context, summary.balance);
-    final muted = AppColors.secondaryLabelOf(context);
+    final balance = summary.balance;
+    final (word, wordColor) = balance > 0.005
+        ? (l10n.partiesToCollect, AppColors.dangerOf(context))
+        : balance < -0.005
+        ? (l10n.partiesToPay, AppColors.infoOf(context))
+        : (l10n.partiesSettled, AppColors.successOf(context));
+    final settled = balance.abs() <= 0.005;
     final large = AppText.isLarge(context);
-    final balance = Column(
+    final phone = _displayPhone(party.phone);
+    final amount = Column(
       crossAxisAlignment: large
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          rupees(summary.balance.abs()),
+          _wholeRupees(settled ? 0 : balance.abs()),
           style: AppText.headline.copyWith(
-            color: tone.color,
+            color: AppColors.labelOf(context),
+            fontWeight: FontWeight.w700,
             fontFeatures: AppText.tabular,
           ),
         ),
         const SizedBox(height: 1),
-        Text(tone.label, style: AppText.footnote.copyWith(color: muted)),
+        Text(
+          word,
+          style: AppText.footnote.copyWith(
+            color: wordColor,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ],
     );
-    return Material(
-      color: AppColors.surfaceOf(context),
-      child: InkWell(
-        key: ValueKey('party-row-${party.uuid}'),
-        onTap: onTap,
+    return InkWell(
+      key: ValueKey('party-row-${party.uuid}'),
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 72),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: 11,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           child: Row(
             children: [
-              _PartyAvatar(party: party),
+              _PartyInitials(name: party.name),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -315,27 +257,60 @@ class _PartyRow extends StatelessWidget {
                         color: AppColors.labelOf(context),
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      [
-                        PartyType.label(party.type),
-                        ?party.category,
-                        ?_displayPhone(party.phone),
-                      ].join(' · '),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.subheadline.copyWith(color: muted),
-                    ),
+                    if (phone != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        phone,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.subheadline.copyWith(
+                          color: AppColors.secondaryLabelOf(context),
+                          fontFeatures: AppText.tabular,
+                        ),
+                      ),
+                    ],
                     if (large) ...[
                       const SizedBox(height: AppSpacing.xs),
-                      balance,
+                      amount,
                     ],
                   ],
                 ),
               ),
-              if (!large) ...[const SizedBox(width: AppSpacing.md), balance],
+              if (!large) ...[const SizedBox(width: AppSpacing.md), amount],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 40 dp round avatar: up to two initials on a tint taken from the name.
+class _PartyInitials extends StatelessWidget {
+  final String name;
+
+  const _PartyInitials({required this.name});
+
+  @override
+  Widget build(BuildContext context) {
+    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    final initials = words.isEmpty
+        ? '?'
+        : words.take(2).map((w) => w.characters.first.toUpperCase()).join();
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppColors.avatarTintOf(context, name.trim()),
+      ),
+      child: Text(
+        initials,
+        textScaler: TextScaler.noScaling,
+        style: AppText.subheadline.copyWith(
+          color: AppColors.labelOf(context),
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -359,10 +334,7 @@ class _PartyAvatar extends StatelessWidget {
       width: 38,
       height: 38,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: AppRadius.mdRadius,
-      ),
+      decoration: BoxDecoration(color: bg, borderRadius: AppRadius.mdRadius),
       child: Text(
         party.name.isEmpty ? '?' : party.name.characters.first.toUpperCase(),
         style: AppText.headline.copyWith(color: fg),
@@ -379,4 +351,10 @@ String? _displayPhone(String? phone) {
     return '+91\u00A0${phone.substring(2, 7)}\u00A0${phone.substring(7)}';
   }
   return phone.replaceAll(' ', '\u00A0');
+}
+
+/// ₹ with Indian grouping; paise only when the amount has them.
+String _wholeRupees(double value) {
+  final whole = (value - value.roundToDouble()).abs() < 0.005;
+  return rupees(value, decimals: whole ? 0 : 2);
 }

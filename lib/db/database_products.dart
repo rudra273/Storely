@@ -1033,10 +1033,129 @@ mixin DatabaseProducts {
     await _updateNameOption(db, 'categories', oldName, newName);
   }
 
-  Future<void> deleteCategoryOption(String name) async {
+  /// Deletes a category; its items stay and move to no category. Returns
+  /// what [restoreCategory] needs to undo it, or null if there was none.
+  Future<CategoryDeletion?> deleteCategoryOption(String name) async {
     await _requireAdminMutation();
     final db = await database;
-    await _softDeleteNameOption(db, 'categories', name);
+    final value = _normaliseName(name);
+    if (value == null) return null;
+    final deletion = await db.transaction((txn) async {
+      final shopId = await _activeShopId(txn);
+      final rows = await txn.query(
+        'categories',
+        columns: ['id', 'name'],
+        where: 'shop_id = ? AND deleted_at IS NULL AND LOWER(name) = LOWER(?)',
+        whereArgs: [shopId, value],
+      );
+      if (rows.isEmpty) return null;
+      final now = _nowIso();
+      final itemIds = <int>[];
+      for (final row in rows) {
+        final id = row['id'] as int;
+        final items = await txn.query(
+          'products',
+          columns: ['id'],
+          where: 'shop_id = ? AND category_id = ? AND deleted_at IS NULL',
+          whereArgs: [shopId, id],
+        );
+        itemIds.addAll([for (final item in items) item['id'] as int]);
+        // Items keep everything else; only the link goes, and updated_at
+        // moves so the change syncs.
+        await txn.update(
+          'products',
+          {'category_id': null, 'updated_at': now},
+          where: 'shop_id = ? AND category_id = ? AND deleted_at IS NULL',
+          whereArgs: [shopId, id],
+        );
+        await txn.update(
+          'categories',
+          {'deleted_at': now, 'updated_at': now},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+      }
+      return CategoryDeletion(
+        categoryId: rows.first['id'] as int,
+        name: rows.first['name'] as String,
+        itemIds: itemIds,
+      );
+    });
+    notifyDatabaseChanged();
+    return deletion;
+  }
+
+  /// Undoes [deleteCategoryOption]: brings the category back (or joins a
+  /// live one of the same name added since) and puts back the items that
+  /// still have no category.
+  Future<void> restoreCategory(CategoryDeletion deletion) async {
+    await _requireAdminMutation();
+    final db = await database;
+    await db.transaction((txn) async {
+      final shopId = await _activeShopId(txn);
+      final now = _nowIso();
+      final live = await txn.query(
+        'categories',
+        columns: ['id'],
+        where: 'shop_id = ? AND deleted_at IS NULL AND LOWER(name) = LOWER(?)',
+        whereArgs: [shopId, deletion.name],
+        limit: 1,
+      );
+      final int target;
+      if (live.isNotEmpty) {
+        target = live.single['id'] as int;
+      } else {
+        await txn.update(
+          'categories',
+          {'deleted_at': null, 'updated_at': now},
+          where: 'id = ? AND shop_id = ?',
+          whereArgs: [deletion.categoryId, shopId],
+        );
+        target = deletion.categoryId;
+      }
+      for (final id in deletion.itemIds) {
+        await txn.update(
+          'products',
+          {'category_id': target, 'updated_at': now},
+          where:
+              'id = ? AND shop_id = ? AND category_id IS NULL AND '
+              'deleted_at IS NULL',
+          whereArgs: [id, shopId],
+        );
+      }
+    });
+    notifyDatabaseChanged();
+  }
+
+  /// Live item count per category name, plus `''` for items with no
+  /// category (or one that no longer exists).
+  Future<Map<String, int>> getCategoryItemCounts() async {
+    final db = await database;
+    final shopId = await _activeShopId(db);
+    final rows = await db.rawQuery(
+      '''
+      SELECT c.name AS name, COUNT(p.id) AS items
+      FROM categories c
+      LEFT JOIN products p ON p.category_id = c.id
+        AND p.shop_id = c.shop_id AND p.deleted_at IS NULL
+      WHERE c.shop_id = ? AND c.deleted_at IS NULL
+      GROUP BY c.id
+      ''',
+      [shopId],
+    );
+    final none = await db.rawQuery(
+      '''
+      SELECT COUNT(*) AS items FROM products p
+      LEFT JOIN categories c ON c.id = p.category_id
+        AND c.shop_id = p.shop_id AND c.deleted_at IS NULL
+      WHERE p.shop_id = ? AND p.deleted_at IS NULL AND c.id IS NULL
+      ''',
+      [shopId],
+    );
+    return {
+      for (final row in rows) row['name'] as String: row['items'] as int,
+      '': none.single['items'] as int,
+    };
   }
 
   /// Adds a supplier party by name (or finds the existing one).
@@ -1291,6 +1410,8 @@ mixin DatabaseProducts {
             supplierId: merged.supplierId,
             importBatchKey: batchKey,
             importRowNumber: rowNumber + 1,
+            batchNo: p.purchaseBatchNo,
+            expiryDate: p.purchaseExpiry,
             createdAt: date,
           );
           await _syncProductQuantityCache(txn, existingId);
@@ -1313,6 +1434,8 @@ mixin DatabaseProducts {
             supplierId: writeProduct.supplierId,
             importBatchKey: batchKey,
             importRowNumber: rowNumber + 1,
+            batchNo: writeProduct.purchaseBatchNo,
+            expiryDate: writeProduct.purchaseExpiry,
             createdAt: date,
           );
           await _syncProductQuantityCache(txn, id);
@@ -1386,7 +1509,7 @@ mixin DatabaseProducts {
     if (code != null) {
       final rows = await _queryProducts(
         executor,
-        where: 'p.product_code = ?',
+        where: 'LOWER(p.product_code) = LOWER(?)',
         whereArgs: [code],
         limit: 1,
       );
@@ -1397,7 +1520,7 @@ mixin DatabaseProducts {
     if (barcode != null) {
       final rows = await _queryProducts(
         executor,
-        where: 'p.barcode = ?',
+        where: 'LOWER(p.barcode) = LOWER(?)',
         whereArgs: [barcode],
         limit: 1,
       );
@@ -1880,6 +2003,16 @@ Future<void> _updateNameOption(
       await _ensureNameRecord(txn, table, newValue);
       return;
     }
+    final clash = await txn.query(
+      table,
+      columns: ['id'],
+      where:
+          'shop_id = ? AND deleted_at IS NULL AND LOWER(name) = LOWER(?) '
+          'AND id <> ?',
+      whereArgs: [await _activeShopId(txn), newValue, existing.single['id']],
+      limit: 1,
+    );
+    if (clash.isNotEmpty) throw DuplicateNameException(newValue);
     await txn.update(
       table,
       {'name': newValue, 'updated_at': _nowIso()},
@@ -1889,18 +2022,26 @@ Future<void> _updateNameOption(
   });
 }
 
-Future<void> _softDeleteNameOption(
-  Database db,
-  String table,
-  String name,
-) async {
-  final value = _normaliseName(name);
-  if (value == null) return;
-  final now = _nowIso();
-  await db.update(
-    table,
-    {'deleted_at': now, 'updated_at': now},
-    where: 'shop_id = ? AND deleted_at IS NULL AND LOWER(name) = LOWER(?)',
-    whereArgs: [await _activeShopId(db), value],
-  );
+/// What [DatabaseHelper.deleteCategoryOption] removed, so Undo can put it
+/// back.
+class CategoryDeletion {
+  final int categoryId;
+  final String name;
+  final List<int> itemIds;
+
+  const CategoryDeletion({
+    required this.categoryId,
+    required this.name,
+    required this.itemIds,
+  });
+}
+
+/// A rename would give two live records the same name (case ignored).
+class DuplicateNameException implements Exception {
+  final String name;
+
+  const DuplicateNameException(this.name);
+
+  @override
+  String toString() => '"$name" already exists';
 }

@@ -105,7 +105,7 @@ void main() {
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
         );
-        await tapVisible(tester, find.text('Paid in full'));
+        await tapVisible(tester, find.text('Paid'));
         await tapVisible(
           tester,
           find.byKey(const ValueKey('checkout-method-upi')),
@@ -153,7 +153,7 @@ void main() {
         tester,
         find.bySemanticsIdentifier(TestKeys.scanBillBtn),
       );
-      await tapVisible(tester, find.text('Paid in full'));
+      await tapVisible(tester, find.text('Paid'));
       await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
       await waitForCompletion(tester);
 
@@ -215,7 +215,7 @@ void main() {
         tester,
         find.bySemanticsIdentifier(TestKeys.scanBillBtn),
       );
-      await tapVisible(tester, find.text('Paid in full'));
+      await tapVisible(tester, find.text('Paid'));
       await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
       await waitForCompletion(tester);
 
@@ -236,7 +236,7 @@ void main() {
         tester,
         find.bySemanticsIdentifier(TestKeys.scanBillBtn),
       );
-      await tapVisible(tester, find.text('Paid in full'));
+      await tapVisible(tester, find.text('Paid'));
       await tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
       await waitForCompletion(tester);
 
@@ -255,7 +255,7 @@ void main() {
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
         );
-        await tapVisible(tester, find.text('Paid in full'));
+        await tapVisible(tester, find.text('Paid'));
         await tapVisible(tester, billKey('checkout-payment-details'));
         await enterField(
           tester,
@@ -282,7 +282,7 @@ void main() {
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
         );
-        await tapVisible(tester, find.text('Paid in full'));
+        await tapVisible(tester, find.text('Paid'));
 
         await tapVisible(tester, billKey('checkout-payment-details'));
         for (final method in checkoutPaymentMethods) {
@@ -409,7 +409,7 @@ void main() {
         var cart = await loadActiveCart(tester);
         expect(cart.state['step'], 'checkout');
 
-        await tapVisible(tester, find.text('Paid in full'));
+        await tapVisible(tester, find.text('Paid'));
         await tapVisible(tester, billKey('checkout-payment-details'));
         await enterField(
           tester,
@@ -644,7 +644,7 @@ void main() {
           tester,
           find.bySemanticsIdentifier(TestKeys.scanBillBtn),
         );
-        await tapVisible(tester, find.text('Paid in full'));
+        await tapVisible(tester, find.text('Paid'));
         await tapVisible(
           tester,
           find.byKey(const ValueKey('checkout-method-upi')),
@@ -691,7 +691,6 @@ void main() {
           tester.widget<Text>(billKey('checkout-party-summary')).data,
           'Walk-in / Cash',
         );
-        await tapVisible(tester, billKey('checkout-expand-discount'));
         expect(
           tester
               .widget<TextField>(

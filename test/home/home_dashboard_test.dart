@@ -7,6 +7,7 @@ import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/models/home_dashboard_period.dart';
+import 'package:storely/screens/bills_screen.dart';
 import 'package:storely/screens/home_screen.dart';
 import 'package:storely/services/home_section_prefs.dart';
 import 'package:storely/theme/app_theme.dart';
@@ -185,12 +186,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Your businesses'), findsNothing);
 
-      // Storely AI banner: hides on ×, Undo brings it back; Assist is a
-      // preview that only says it is coming soon.
+      // Storely AI banner: hides on ×, Undo brings it back. Storely AI
+      // isn't built: Assist opens the Premium pop-up (AI context).
       expect(find.text('Bill by voice'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('home-assist-bar')));
-      await tester.pump();
-      expect(find.text('Billing by voice is coming soon.'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('premium-promo')), findsOneWidget);
+      expect(find.text('Speak bills, snap items'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('promo-close')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('premium-promo')), findsNothing);
       await tester.ensureVisible(
         find.byKey(const ValueKey('home-ai-banner-dismiss')),
       );
@@ -208,7 +213,7 @@ void main() {
       ).removeCurrentSnackBar();
       await tester.pump();
 
-      await tester.tap(find.text('7 days'));
+      await tester.tap(find.text('Week'));
       await waitForWidget(tester, find.text('150%'));
       expect(find.text('vs previous 7 days'), findsOneWidget);
       final storage = await tester.runAsync(SharedPreferences.getInstance);
@@ -217,12 +222,36 @@ void main() {
       expect(prefs.period, HomeDashboardPeriod.week);
 
       await tester.tap(find.byKey(const ValueKey('home-not-yet-paid')));
+      final unpaidPill = find.byKey(const ValueKey('bills-filter-unpaid'));
+      await waitForWidget(tester, unpaidPill);
       await waitForWidget(
         tester,
-        find.widgetWithText(InputChip, 'Unpaid Bills'),
+        find.descendant(
+          of: find.byType(BillsScreen),
+          matching: find.textContaining('Old customer'),
+        ),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('Old customer'), findsOneWidget);
+      expect(find.text('Invoices & Bills'), findsOneWidget);
+      expect(tester.widget<AppFilterChip>(unpaidPill).selected, isTrue);
+      expect(find.widgetWithText(InputChip, 'Unpaid Bills'), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      // Quick actions show Invoices (opening all bills) and Labels.
+      expect(find.text('Invoices'), findsOneWidget);
+      expect(find.text('Labels'), findsOneWidget);
+      expect(find.text('Record payment'), findsNothing);
+      await tester.tap(find.text('Invoices'));
+      await waitForWidget(
+        tester,
+        find.descendant(
+          of: find.byType(BillsScreen),
+          matching: find.textContaining('Old customer'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<AppFilterChip>(unpaidPill).selected, isFalse);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
@@ -245,4 +274,29 @@ void main() {
       await settleIo(tester);
     },
   );
+
+  for (final locale in const [Locale('en'), Locale('hi')]) {
+    testWidgets('Empty Home fits at 360dp without overflow ($locale)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: StorelyTheme.light(),
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: HomeScreen(onNavigate: (_) {}, onAddProduct: () {}),
+        ),
+      );
+      await settleIo(tester);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox());
+      await settleIo(tester);
+    });
+  }
 }

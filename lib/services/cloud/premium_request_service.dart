@@ -99,7 +99,7 @@ class PremiumRequestService {
   ApiClient _signedIn() {
     final client = api();
     if (client?.user == null) {
-      throw StateError('Sign in to request Premium.');
+      throw StateError('Log in to request Premium.');
     }
     return client!;
   }

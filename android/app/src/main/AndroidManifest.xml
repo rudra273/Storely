@@ -56,6 +56,9 @@
         android:required="false"/>
 
     <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:label="Storely"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"

@@ -282,14 +282,12 @@ void main() {
         await settleIo(tester);
 
         // Enter bill notes
-        await _tapVisible(tester, billKey('checkout-expand-notes'));
-        await tester.enterText(
-          find.byKey(const ValueKey('checkout-notes')),
-          'Backdated counter sale',
-        );
+        final notesField = find.byKey(const ValueKey('checkout-notes'));
+        await tester.ensureVisible(notesField);
+        await tester.enterText(notesField, 'Backdated counter sale');
         await tester.pump();
 
-        await _tapVisible(tester, find.text('Paid in full'));
+        await _tapVisible(tester, find.text('Paid'));
         await settleIo(tester);
         await _tapVisible(tester, find.byKey(const ValueKey('checkout-save')));
         await settleIo(tester);

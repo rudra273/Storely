@@ -38,7 +38,7 @@ void main() {
       gstRegistered: registered,
       interState: false,
     );
-    final t = BillTotals.fromTaxedItems([item], roundOff: false);
+    final t = BillTotals.fromTaxedItems([item]);
     return db.insertBill(
       Bill(
         customerName: 'Customer',

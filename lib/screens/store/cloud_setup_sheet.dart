@@ -63,8 +63,13 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
     }
   }
 
-  Future<void> _signOut() =>
-      _run(CloudService.instance.signOut, successMessage: 'Signed out');
+  /// Sign out goes through More's flow (S2 and the progress sheet); this
+  /// sheet closes first so it is not left over the login screen.
+  void _signOut() {
+    final below = Navigator.of(context).overlay?.context;
+    Navigator.of(context).pop();
+    if (below != null && below.mounted) startSignOut(below);
+  }
 
   /// Asks, confirms it is them (Google or password), then deletes the account.
   /// Signing out returns the app to the login screen.
@@ -119,47 +124,19 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
   Future<void> _chooseFirstSync(FirstSyncMode mode) => _run(
     () => CloudService.instance.chooseFirstSync(mode),
     successMessage: mode == FirstSyncMode.uploadExisting
-        ? 'Uploading your existing data…'
-        : 'Starting fresh — only new data will sync.',
+        ? context.l10n.cloudUploading
+        : context.l10n.cloudStartingFresh,
   );
 
   Future<void> _resyncExistingData() => _run(
     CloudService.instance.resyncExistingData,
-    successMessage: 'Checking your existing data…',
+    successMessage: context.l10n.cloudChecking,
   );
 
-  Future<void> _moveShopHere() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Move shop to this phone?'),
-        content: const Text(
-          'The free plan syncs on one phone. The other phone stops syncing; '
-          'everything it already backed up stays in the cloud and comes to '
-          'this phone.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Move here'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    await _run(
-      CloudService.instance.moveShopToThisPhone,
-      successMessage: 'This phone now syncs the shop',
-    );
-  }
-
   void _openUpgrade() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const PremiumRequestScreen()),
+    showPremiumPromo(
+      context,
+      promo: PremiumPromoContext.forCloud(CloudService.instance.state.value),
     );
   }
 
@@ -202,9 +179,9 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    const Text(
-                      'Cloud Sync',
-                      style: TextStyle(
+                    Text(
+                      context.l10n.cloudTitle,
+                      style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
                       ),
@@ -219,7 +196,7 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
                         child: OutlinedButton.icon(
                           onPressed: _isBusy ? null : _signOut,
                           icon: const Icon(Icons.logout_rounded),
-                          label: const Text('Sign Out'),
+                          label: Text(context.l10n.accSignOut),
                         ),
                       ),
                       TextButton.icon(
@@ -262,6 +239,53 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
         child: _CloudStatusMessage(text: _sheetMessage!),
       );
     }
+    if (state.shopOwnedElsewhere) {
+      // R1-row: instead of the endless "Sync failed".
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Material(
+          color: AppColors.dangerSoftOf(context),
+          borderRadius: BorderRadius.circular(14),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: const ValueKey('cloud-owned-elsewhere'),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ShopOwnedElsewhereScreen(),
+              ),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.dangerOf(context),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        context.l10n.shopOwnedElsewhereRow,
+                        style: AppText.subheadline.copyWith(
+                          color: AppColors.dangerOf(context),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.dangerOf(context),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     if (state.error != null) {
       return Padding(
         padding: const EdgeInsets.only(top: 12),
@@ -274,17 +298,12 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
   List<Widget> _buildStage(_CloudStage stage, CloudState state) {
     switch (stage) {
       case _CloudStage.signedOut:
-        return const [
-          Text('You are signed out. Sign in with Google to sync this shop.'),
-        ];
+        return [Text(context.l10n.cloudSignedOutStage)];
       case _CloudStage.needsRegistration:
         return [
           _CloudAccountCard(state: state, compact: true),
           const SizedBox(height: 12),
-          const Text(
-            'Setting up free cloud sync for this shop. It finishes on the next '
-            'sync with an internet connection.',
-          ),
+          Text(context.l10n.cloudSettingUp),
         ];
       case _CloudStage.firstSyncChoice:
         return [
@@ -299,7 +318,7 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
                   ? null
                   : () => _chooseFirstSync(FirstSyncMode.uploadExisting),
               icon: const Icon(Icons.cloud_upload_outlined),
-              label: const Text('Upload My Existing Data'),
+              label: Text(context.l10n.cloudUploadExisting),
             ),
           ),
           const SizedBox(height: 8),
@@ -310,7 +329,7 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
                   ? null
                   : () => _chooseFirstSync(FirstSyncMode.startFresh),
               icon: const Icon(Icons.fiber_new_outlined),
-              label: const Text('Start Fresh (new data only)'),
+              label: Text(context.l10n.cloudStartFreshNew),
             ),
           ),
         ];
@@ -320,14 +339,7 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
         final plan = state.plan;
         return [
           _CloudAccountCard(state: state, compact: false),
-          if (state.deviceBlocked) ...[
-            const SizedBox(height: AppSpacing.md),
-            _OtherPhoneCard(
-              busy: _isBusy,
-              onMove: state.shopRole == 'owner' ? _moveShopHere : null,
-              onUpgrade: _openUpgrade,
-            ),
-          ] else if (plan != null && plan.isFree) ...[
+          if (plan != null && plan.isFree) ...[
             const SizedBox(height: AppSpacing.md),
             _FreePlanCard(state: state, onUpgrade: _openUpgrade),
           ],
@@ -348,7 +360,7 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
               child: OutlinedButton.icon(
                 onPressed: _isBusy ? null : _resyncExistingData,
                 icon: const Icon(Icons.cloud_upload_outlined),
-                label: const Text('Upload Local Data to Cloud'),
+                label: Text(context.l10n.cloudUploadLocal),
               ),
             ),
           ],
@@ -368,9 +380,8 @@ class _FreePlanCard extends StatelessWidget {
     final plan = state.plan!;
     final held = [
       if (state.heldProducts > 0)
-        '${state.heldProducts} item${state.heldProducts == 1 ? '' : 's'}',
-      if (state.heldBills > 0)
-        '${state.heldBills} bill${state.heldBills == 1 ? '' : 's'}',
+        context.l10n.cloudItemsCount(state.heldProducts),
+      if (state.heldBills > 0) context.l10n.cloudBillsCount(state.heldBills),
     ];
     return AppCard(
       key: const ValueKey('free-plan-card'),
@@ -380,29 +391,37 @@ class _FreePlanCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text('Free plan', style: AppText.headline)),
+              Expanded(
+                child: Text(context.l10n.bizPlanFree, style: AppText.headline),
+              ),
               if (state.hasHeldBack)
-                const StatusPill(label: 'Full', variant: PillVariant.warning),
+                StatusPill(
+                  label: context.l10n.cloudFull,
+                  variant: PillVariant.warning,
+                ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
           _UsageLine(
-            label: 'Items in cloud',
+            label: context.l10n.cloudItemsInCloud,
             used: plan.productsUsed,
             limit: plan.productLimit,
           ),
           const SizedBox(height: AppSpacing.sm),
           _UsageLine(
-            label: 'Bills in cloud',
+            label: context.l10n.cloudBillsInCloud,
             used: plan.billsUsed,
             limit: plan.billLimit,
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             held.isEmpty
-                ? 'One phone. Deleted items and bills count too.'
-                : 'Not backed up: ${held.join(' and ')}, kept on this phone '
-                      'only. Billing keeps working; upgrade to back them up.',
+                ? context.l10n.cloudOnePhone
+                : context.l10n.cloudNotBackedUp(
+                    held.length == 2
+                        ? context.l10n.cloudAnd(held[0], held[1])
+                        : held.single,
+                  ),
             style: AppText.footnote.copyWith(
               color: AppColors.secondaryLabelOf(context),
             ),
@@ -414,7 +433,7 @@ class _FreePlanCard extends StatelessWidget {
               key: const ValueKey('free-plan-upgrade'),
               onPressed: onUpgrade,
               icon: const Icon(Icons.workspace_premium_outlined),
-              label: const Text('Upgrade to Premium'),
+              label: Text(context.l10n.cloudUpgrade),
             ),
           ),
         ],
@@ -468,66 +487,6 @@ class _UsageLine extends StatelessWidget {
   }
 }
 
-/// Free plan: the shop syncs on another phone, so this one does not.
-class _OtherPhoneCard extends StatelessWidget {
-  final bool busy;
-  final VoidCallback? onMove;
-  final VoidCallback onUpgrade;
-
-  const _OtherPhoneCard({
-    required this.busy,
-    required this.onMove,
-    required this.onUpgrade,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      key: const ValueKey('other-phone-card'),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Syncing on another phone', style: AppText.headline),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            onMove == null
-                ? 'The free plan syncs on one phone. Ask the shop owner to '
-                      'upgrade to Premium to use more phones.'
-                : 'The free plan syncs on one phone. Billing here keeps working '
-                      'offline but is not backed up. Move the shop here, or '
-                      'upgrade to use both phones.',
-            style: AppText.footnote.copyWith(
-              color: AppColors.secondaryLabelOf(context),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (onMove != null) ...[
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                key: const ValueKey('move-shop-here'),
-                onPressed: busy ? null : onMove,
-                icon: const Icon(Icons.phone_android_rounded),
-                label: const Text('Move Shop to This Phone'),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: busy ? null : onUpgrade,
-              icon: const Icon(Icons.workspace_premium_outlined),
-              label: const Text('Upgrade to Premium'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _FirstSyncChoicePrompt extends StatelessWidget {
   const _FirstSyncChoicePrompt();
 
@@ -552,8 +511,7 @@ class _FirstSyncChoicePrompt extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'This device already has data. Upload it to the cloud now, or '
-              'start fresh and sync only data you add from now on.',
+              context.l10n.cloudFirstSyncPrompt,
               style: TextStyle(
                 fontSize: 12,
                 height: 1.4,
@@ -579,7 +537,7 @@ class _CloudAccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final email = state.user?.email ?? 'Signed in';
+    final email = state.user?.email ?? context.l10n.cloudSignedIn;
     final role = state.shopRole;
     final lastSync = state.lastSyncedAt;
     return AppCard(
@@ -709,7 +667,7 @@ class _SecretDialogState extends State<_SecretDialog> {
         obscureText: widget.password,
         keyboardType: widget.password
             ? TextInputType.visiblePassword
-            : TextInputType.number,
+            : TextInputType.text,
         onSubmitted: (_) => _submit(),
       ),
       actions: [

@@ -35,7 +35,6 @@ Bill _sampleBill({
     cgstAmount: 18.0,
     sgstAmount: 18.0,
     igstAmount: 0.0,
-    roundOffAmount: 0.0,
     totalAmount: 236.0,
     paidAmount: 100.0,
     paymentMethod: 'upi',

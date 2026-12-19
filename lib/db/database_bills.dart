@@ -63,6 +63,7 @@ mixin DatabaseBills {
     required List<BillItem> items,
     CheckoutCart? expectedCart,
   }) async {
+    await DatabaseHelper.instance.authorizeCheckout?.call(expectedShopId);
     if (attemptId.isEmpty || bill.uuid.isEmpty) {
       throw ArgumentError('Missing checkout identity');
     }
@@ -296,6 +297,9 @@ mixin DatabaseBills {
 
   Future<int> insertBill(Bill bill, List<BillItem> items) async {
     final db = await database;
+    await DatabaseHelper.instance.authorizeCheckout?.call(
+      await _activeShopId(db),
+    );
     return db.transaction((txn) => _insertBillTxn(txn, bill, items));
   }
 
@@ -1014,7 +1018,6 @@ mixin DatabaseBills {
     }
     final when = createdAt ?? DateTime.now();
     final db = await database;
-    final settings = await getBillSettings();
     return db.transaction((txn) async {
       final rows = await txn.query(
         'bills',
@@ -1088,9 +1091,6 @@ mixin DatabaseBills {
 
       final totals = BillTotals.fromTaxedItems(
         lines,
-        roundOff: settings.roundOffTotal,
-        roundOffMode: original.roundOffMode,
-        roundOffIncrement: original.roundOffIncrement,
         billTaxMode: original.taxMode,
       );
       final refund = -totals.grandTotal; // positive amount owed back
@@ -1127,9 +1127,6 @@ mixin DatabaseBills {
           sgstAmount: totals.sgstAmount,
           igstAmount: totals.igstAmount,
           cessAmount: totals.cessAmount,
-          roundOffAmount: totals.roundOffAmount,
-          roundOffMode: original.roundOffMode,
-          roundOffIncrement: original.roundOffIncrement,
           totalAmount: totals.grandTotal,
           itemCount: lines.length,
           isPaid: false,
@@ -1497,6 +1494,7 @@ mixin DatabaseBills {
         );
       }
       final reservedPaymentUuids = <String>[];
+      String? originalBillUuid;
       // Cancelling a credit note also undoes its adjustment on the invoice.
       final creditNoteNumber = await txn.query(
         'bills',
@@ -1508,6 +1506,7 @@ mixin DatabaseBills {
       if (creditNoteNumber.isNotEmpty) {
         final originalUuid =
             creditNoteNumber.single['original_bill_uuid'] as String?;
+        originalBillUuid = originalUuid;
         final adjPayments = await txn.query(
           'bill_payments',
           columns: ['uuid'],
@@ -1635,7 +1634,7 @@ mixin DatabaseBills {
             'reason': _normaliseName(reason),
           },
           reservedUuids: {
-            'bills': [billUuid],
+            'bills': [billUuid, ?originalBillUuid],
             'bill_items': reservedItemUuids,
             'bill_payments': reservedPaymentUuids,
             'stock_movements': reservedVoidMovementUuids,
@@ -1677,11 +1676,27 @@ mixin DatabaseBills {
       final balance = (bill['balance_due'] as num?)?.toDouble() ?? total;
       final now = _nowIso();
       if (!isPaid) {
-        final reversed = roundMoney(total - balance);
+        // Preserve credit-note adjustment offsets so the credit note stays balanced.
+        final removable = await txn.query(
+          'bill_payments',
+          columns: ['amount'],
+          where:
+              "bill_uuid = ? AND deleted_at IS NULL "
+              "AND COALESCE(payment_method, '') <> 'credit_note'",
+          whereArgs: [billUuid],
+        );
+        final reversed = roundMoney(
+          removable.fold<double>(
+            0,
+            (sum, row) => sum + ((row['amount'] as num?)?.toDouble() ?? 0),
+          ),
+        );
         await txn.update(
           'bill_payments',
           {'deleted_at': now, 'updated_at': now},
-          where: 'bill_uuid = ? AND deleted_at IS NULL',
+          where:
+              "bill_uuid = ? AND deleted_at IS NULL "
+              "AND COALESCE(payment_method, '') <> 'credit_note'",
           whereArgs: [billUuid],
         );
         if (reversed > 0.005) {
@@ -2231,13 +2246,17 @@ mixin DatabaseBills {
       ''',
       [billUuid],
     );
-    final paid = (paymentRows.single['paid'] as num?)?.toDouble() ?? 0;
+    final paid = roundMoney(
+      (paymentRows.single['paid'] as num?)?.toDouble() ?? 0,
+    );
     // Credit notes are negative (money owed back); compare magnitudes and
     // keep the sign, so an unrefunded credit note is never 'unpaid' dues.
     final sign = total < 0 ? -1.0 : 1.0;
     final totalAbs = total * sign;
     final paidAbs = paid * sign;
-    final dueAbs = (totalAbs - paidAbs) <= 0.005 ? 0.0 : totalAbs - paidAbs;
+    final dueAbs = (totalAbs - paidAbs) <= 0.005
+        ? 0.0
+        : roundMoney(totalAbs - paidAbs);
     final due = dueAbs * sign;
     final status = paidAbs <= 0.005
         ? Bill.statusUnpaid

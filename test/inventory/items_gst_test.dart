@@ -11,6 +11,7 @@ import 'package:storely/models/bill.dart';
 import 'package:storely/models/bill_settings.dart';
 import 'package:storely/models/bill_totals.dart';
 import 'package:storely/models/item_settings.dart';
+import 'package:storely/models/party.dart';
 import 'package:storely/models/pricing.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/products_screen.dart';
@@ -78,7 +79,6 @@ void main() {
           [item],
           gstRegistered: false,
           interState: false,
-          roundOffMode: Bill.roundOffNone,
         );
         await db.insertBill(
           Bill(totalAmount: calc.totals.grandTotal, itemCount: 1),
@@ -622,21 +622,19 @@ void main() {
   }
 
   group('items list redesign', () {
-    testWidgets('empty list has one Create button and opens Bulk Actions', (
+    testWidgets('empty list offers Add your first item and no FAB', (
       tester,
     ) async {
       await pumpItems(tester);
-      expect(find.text('No items yet'), findsOneWidget);
-      expect(find.text('Create New Item'), findsOneWidget);
-      expect(find.text('Add item'), findsNothing);
-
-      await tapVisible(tester, find.byKey(const ValueKey('items-bulk-action')));
-      expect(find.text('Bulk Actions'), findsOneWidget);
-      await tapVisible(tester, find.byKey(const ValueKey('bulk-row-gst')));
-      expect(find.text(BulkActionsScreen.comingSoonMessage), findsOneWidget);
+      expect(find.text('Add your first items'), findsOneWidget);
+      expect(find.byKey(const ValueKey('items-add-item')), findsNothing);
+      await tapVisible(tester, find.text('Add your first item'));
+      await waitForWidget(tester, find.byKey(const ValueKey('quick-add-name')));
     });
 
-    testWidgets('Low Stock pill filters the flat list', (tester) async {
+    testWidgets('Low stock shows out of stock first; ⋮ starts selection', (
+      tester,
+    ) async {
       await tester.runAsync(() async {
         await db.insertProduct(
           Product(name: 'Plenty Pens', sellingPrice: 10, quantity: 50),
@@ -644,17 +642,91 @@ void main() {
         await db.insertProduct(
           Product(name: 'Last Notebook', sellingPrice: 40, quantity: 1),
         );
+        await db.insertProduct(
+          Product(name: 'Empty Eraser', sellingPrice: 5, quantity: 0),
+        );
       });
       await pumpItems(tester);
-      expect(find.text('Plenty Pens'), findsOneWidget);
-      expect(find.text('Last Notebook'), findsOneWidget);
+      expect(find.byKey(const ValueKey('items-add-item')), findsOneWidget);
 
       await tapVisible(
         tester,
         find.byKey(const ValueKey('items-filter-low-stock')),
       );
       expect(find.text('Plenty Pens'), findsNothing);
-      expect(find.text('Last Notebook'), findsOneWidget);
+      final eraser = tester.getTopLeft(find.text('Empty Eraser')).dy;
+      final notebook = tester.getTopLeft(find.text('Last Notebook')).dy;
+      expect(eraser, lessThan(notebook));
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('items-filter-low-stock')),
+      );
+      expect(find.text('Plenty Pens'), findsOneWidget);
+
+      await tapVisible(tester, find.byKey(const ValueKey('items-more-menu')));
+      await tapVisible(tester, find.byKey(const ValueKey('items-menu-select')));
+      expect(find.text('Select items'), findsOneWidget);
+      expect(find.byKey(const ValueKey('items-add-item')), findsNothing);
+      await tapVisible(tester, find.text('Plenty Pens'));
+      expect(find.text('1 selected'), findsOneWidget);
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('items-selection-close')),
+      );
+      expect(find.text('1 selected'), findsNothing);
+      expect(find.byKey(const ValueKey('items-add-item')), findsOneWidget);
+    });
+
+    testWidgets('Category sheet picks several and × clears them', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        await db.addCategoryOption('Dairy');
+        await db.addCategoryOption('Snacks');
+        await db.addCategoryOption('Soap');
+        await db.insertProduct(
+          Product(
+            name: 'Milk',
+            sellingPrice: 30,
+            quantity: 9,
+            category: 'Dairy',
+          ),
+        );
+        await db.insertProduct(
+          Product(
+            name: 'Chips',
+            sellingPrice: 20,
+            quantity: 9,
+            category: 'Snacks',
+          ),
+        );
+        await db.insertProduct(
+          Product(name: 'Lux', sellingPrice: 40, quantity: 9, category: 'Soap'),
+        );
+      });
+      await pumpItems(tester);
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('items-filter-category')),
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('items-category-Dairy')),
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('items-category-Snacks')),
+      );
+      expect(find.text('Show 2 items'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const ValueKey('items-sheet-show')));
+      expect(find.text('2 categories'), findsOneWidget);
+      expect(find.text('Lux'), findsNothing);
+      expect(find.text('Milk'), findsOneWidget);
+
+      await tapVisible(tester, find.byTooltip('Clear category'));
+      expect(find.text('Lux'), findsOneWidget);
+      expect(find.text('2 categories'), findsNothing);
     });
   });
 
@@ -884,75 +956,126 @@ void main() {
       await settleIo(tester);
     });
 
-    testWidgets('payment starts paid for walk-in and unpaid for a customer', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(1000, 1800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final productId = (await tester.runAsync(
-        () => db.insertProduct(
-          Product(name: 'Tea Pack', sellingPrice: 110, quantity: 5),
-        ),
-      ))!;
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const ScanScreen(initialMode: BillingEntryMode.manual),
-        ),
-      );
-      await settleIo(tester);
+    testWidgets(
+      'empty bill Total field lifts above the soft keyboard without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: ScanScreen(initialMode: BillingEntryMode.manual),
+          ),
+        );
+        await settleIo(tester);
 
-      Set<String> settlement() => tester
-          .widgetList<SegmentedButton<String>>(
-            find.byType(SegmentedButton<String>),
-          )
-          .firstWhere(
-            (widget) => widget.segments.any(
-              (segment) => segment.value == Bill.statusPaid,
-            ),
-          )
-          .selected;
+        final amount = find.byKey(const ValueKey('checkout-amount-field'));
+        final billBtn = find.byKey(const ValueKey('checkout-amount-bill'));
+        expect(amount, findsOneWidget);
+        final restBottom = tester.getBottomLeft(amount).dy;
 
-      await tapVisible(
-        tester,
-        find.byKey(const ValueKey('checkout-add-items')),
-      );
-      await tapVisible(
-        tester,
-        find.byKey(ValueKey('checkout-product-add-$productId')),
-      );
-      await tapVisible(
-        tester,
-        find.byKey(const ValueKey('checkout-picker-done')),
-      );
-      await tapVisible(
-        tester,
-        find.bySemanticsIdentifier(TestKeys.scanBillBtn),
-      );
-      expect(settlement(), {Bill.statusPaid});
-      await tapVisible(tester, find.byKey(const ValueKey('checkout-close')));
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+        await tester.pumpAndSettle();
 
-      await tapVisible(tester, find.byKey(const ValueKey('bill-party-bar')));
-      await tapVisible(tester, find.byKey(const ValueKey('party-add-new')));
-      await enterField(
-        tester,
-        find.byKey(const ValueKey('party-new-name')),
-        'Credit Kirana',
-      );
-      await tapVisible(tester, find.byKey(const ValueKey('party-new-save')));
-      await tapVisible(
-        tester,
-        find.bySemanticsIdentifier(TestKeys.scanBillBtn),
-      );
-      expect(settlement(), {Bill.statusUnpaid});
-      await tapVisible(tester, find.byKey(const ValueKey('checkout-close')));
+        expect(tester.takeException(), isNull);
+        expect(tester.getBottomLeft(amount).dy, lessThanOrEqualTo(340));
+        expect(tester.getBottomLeft(billBtn).dy, lessThanOrEqualTo(340));
+        expect(tester.getBottomLeft(amount).dy, lessThan(restBottom));
 
-      await tester.pumpWidget(const SizedBox());
-      await settleIo(tester);
-    });
+        await tester.pumpWidget(const SizedBox());
+        await settleIo(tester);
+      },
+    );
+
+    testWidgets(
+      'checkout shows Review & Payment with top date/customer, Paid default and credit notice',
+      (tester) async {
+        tester.view.physicalSize = const Size(1000, 1800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final productId = (await tester.runAsync(() async {
+          await db.saveParty(
+            Party(name: 'Credit Kirana', type: PartyType.customer),
+          );
+          return db.insertProduct(
+            Product(name: 'Tea Pack', sellingPrice: 110, quantity: 5),
+          );
+        }))!;
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const ScanScreen(initialMode: BillingEntryMode.manual),
+          ),
+        );
+        await settleIo(tester);
+
+        Set<String> settlement() => tester
+            .widgetList<SegmentedButton<String>>(
+              find.byType(SegmentedButton<String>),
+            )
+            .firstWhere(
+              (widget) => widget.segments.any(
+                (segment) => segment.value == Bill.statusPaid,
+              ),
+            )
+            .selected;
+
+        await tapVisible(
+          tester,
+          find.byKey(const ValueKey('checkout-add-items')),
+        );
+        await tapVisible(
+          tester,
+          find.byKey(ValueKey('checkout-product-add-$productId')),
+        );
+        await tapVisible(
+          tester,
+          find.byKey(const ValueKey('checkout-picker-done')),
+        );
+        await tapVisible(
+          tester,
+          find.bySemanticsIdentifier(TestKeys.scanBillBtn),
+        );
+        expect(find.text('Review & Payment'), findsOneWidget);
+        expect(settlement(), {Bill.statusPaid});
+        // Date pill sits at the top above the customer row.
+        expect(
+          tester.getTopLeft(find.byKey(const ValueKey('checkout-bill-date'))).dy,
+          lessThan(
+            tester
+                .getTopLeft(find.byKey(const ValueKey('checkout-party-summary')))
+                .dy,
+          ),
+        );
+        await tapVisible(tester, find.byKey(const ValueKey('checkout-close')));
+
+        await tapVisible(tester, find.byKey(const ValueKey('bill-party-bar')));
+        await tapVisible(tester, find.text('Credit Kirana'));
+        await tapVisible(
+          tester,
+          find.bySemanticsIdentifier(TestKeys.scanBillBtn),
+        );
+        expect(settlement(), {Bill.statusPaid});
+        expect(
+          find.byKey(const ValueKey('checkout-credit-notice')),
+          findsNothing,
+        );
+        await tapVisible(tester, find.text('Unpaid'));
+        expect(settlement(), {Bill.statusUnpaid});
+        expect(
+          find.byKey(const ValueKey('checkout-credit-notice')),
+          findsOneWidget,
+        );
+        await tapVisible(tester, find.byKey(const ValueKey('checkout-close')));
+
+        await tester.pumpWidget(const SizedBox());
+        await settleIo(tester);
+      },
+    );
 
     testWidgets('defaults to Walk-in / Cash above item entry', (tester) async {
       tester.view.physicalSize = const Size(1000, 1800);

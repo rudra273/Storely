@@ -20,6 +20,7 @@ import 'expenses_screen.dart';
 import 'reports_screens.dart' show DayBookScreen;
 import 'store/store_profile_screen.dart';
 import 'store_screen.dart' show openBusinesses;
+import 'premium/premium_promo_sheet.dart';
 import '../services/sync_status.dart';
 import 'onboarding/language_screen.dart';
 import 'shared/sync_status_widgets.dart';
@@ -355,10 +356,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             _FirstBillGuide(onCreateBill: widget.onCreateBill!),
                           ],
                           const SizedBox(height: AppSpacing.md),
-                          _AssistBar(onTap: _showAssistComingSoon),
+                          _AssistBar(onTap: _showAiPromo),
                           const SizedBox(height: AppSpacing.lg),
                           _QuickActionsSection(
-                            onRecordPayment: _openUnpaidBills,
+                            onInvoices: _openBills,
                             onAddProduct: showItemSetup
                                 ? null
                                 : widget.onAddProduct,
@@ -370,7 +371,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           if (!HomeSectionPrefs.instance.aiBannerHidden) ...[
                             const SizedBox(height: AppSpacing.xl),
                             _AiBanner(
-                              onTap: _showAssistComingSoon,
+                              onTap: _showAiPromo,
                               onDismiss: _hideAiBanner,
                             ),
                           ],
@@ -401,13 +402,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Voice billing is a preview: say so instead of opening anything.
-  void _showAssistComingSoon() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(context.l10n.homeAssistComingSoon)),
-      );
+  /// Storely AI isn't built yet: its entry points open the Premium pop-up
+  /// in the AI context.
+  void _showAiPromo() {
+    showPremiumPromo(context, promo: PremiumPromoContext.ai);
   }
 
   void _hideAiBanner() {
@@ -432,7 +430,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final name = (_shopName?.trim().isNotEmpty ?? false)
         ? _shopName!.trim()
         : context.l10n.homeBusinessNamePlaceholder;
-    final choice = await _showHomeSheet<_BusinessChoice>(
+    final choice = await showAppOptionSheet<_BusinessChoice>(
       context,
       title: context.l10n.homeYourBusinesses,
       builder: (_) => _BusinessesSheet(shopName: name, logo: _shopLogo),
@@ -472,18 +470,26 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openUnpaidBills() => _openBills(unpaidOnly: true);
 
   Future<void> _openQrSheet() async {
-    final products = await DatabaseHelper.instance.getAllProducts();
-    if (!mounted) return;
-    if (products.isEmpty) {
+    try {
+      final products = await DatabaseHelper.instance.getAllProducts();
+      if (!mounted) return;
+      if (products.isEmpty) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.addProductsFirst)));
+        return;
+      }
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => QrSheetScreen(products: products)),
+      );
+    } catch (error) {
+      debugPrint('Home failed to open labels: $error');
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.addProductsFirst)));
-      return;
+      ).showSnackBar(SnackBar(content: Text(context.l10n.genericLoadFailed)));
     }
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => QrSheetScreen(products: products)),
-    );
   }
 
   void _openReports() {
@@ -638,10 +644,12 @@ class _EmptyState extends StatelessWidget {
         children: [
           Icon(icon, size: 20, color: AppColors.secondaryLabelOf(context)),
           const SizedBox(width: AppSpacing.sm),
-          Text(
-            message,
-            style: AppText.caption.copyWith(
-              color: AppColors.secondaryLabelOf(context),
+          Flexible(
+            child: Text(
+              message,
+              style: AppText.caption.copyWith(
+                color: AppColors.secondaryLabelOf(context),
+              ),
             ),
           ),
         ],

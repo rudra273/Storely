@@ -185,14 +185,26 @@ mixin DatabaseGodowns {
     }
     final db = await database;
     await db.transaction((txn) async {
+      final shopId = await _activeShopId(txn);
       final rows = await txn.query(
         'products',
-        columns: ['uuid', 'purchase_price'],
-        where: 'id = ? AND deleted_at IS NULL',
-        whereArgs: [productId],
+        columns: ['uuid', 'purchase_price', 'item_type', 'track_stock'],
+        where: 'id = ? AND shop_id = ? AND deleted_at IS NULL',
+        whereArgs: [productId, shopId],
         limit: 1,
       );
       if (rows.isEmpty) throw StateError('Item no longer exists.');
+      if (rows.single['item_type'] == ItemType.service ||
+          rows.single['track_stock'] == 0) {
+        throw StateError('This item does not track stock.');
+      }
+      final live = await txn.query(
+        'godowns',
+        columns: ['uuid'],
+        where: 'shop_id = ? AND uuid IN (?, ?) AND deleted_at IS NULL',
+        whereArgs: [shopId, fromGodownUuid, toGodownUuid],
+      );
+      if (live.length != 2) throw StateError('This godown no longer exists.');
       final productUuid = rows.single['uuid'] as String;
       final unitCost = (rows.single['purchase_price'] as num?)?.toDouble();
       final transferUuid = _newUuid();

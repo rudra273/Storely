@@ -1,13 +1,26 @@
-# Android release build
+# Android builds (debug & release)
 
-Use the script; it runs the checks below and the right `flutter build` flags.
+Use the build scripts; they read `dart_define.json` (git-ignored; copy from
+`dart_define.example.json`) or environment variables and pass the right
+`flutter` flags automatically.
 
 ```bash
+scripts/build-debug.sh            # debug APK (build/app/outputs/flutter-apk/)
+scripts/build-debug.sh run        # flutter run on a connected phone/emulator
+scripts/build-debug.sh local      # flutter run against local Docker API stack
+
 scripts/build-release.sh          # app bundle for Play (build/app/outputs/bundle/release/)
-scripts/build-release.sh apk      # APK for a test phone
+scripts/build-release.sh apk      # signed release APK for a test phone
 ```
 
-## What it needs
+You can also pass `dart_define.json` directly to Flutter:
+
+```bash
+flutter run --dart-define-from-file=dart_define.json
+flutter build apk --debug --dart-define-from-file=dart_define.json
+```
+
+## What release builds need
 
 - `android/key.properties` with the upload key (`storeFile`, `storePassword`,
   `keyAlias`, `keyPassword`). Git-ignored. Without it the Gradle release build

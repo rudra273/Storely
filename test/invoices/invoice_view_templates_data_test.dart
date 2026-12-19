@@ -205,14 +205,11 @@ void main() {
   });
 
   group('receipt facts for the newer styles', () {
-    test('subtotal - discount + tax added + round off = total', () {
+    test('subtotal - discount + tax added = total', () {
       for (final c in cases.values) {
         final r = _view(c, settings: BillSettings()).receipt;
         expect(
-          (r.subtotal ?? 0) -
-              (r.totalDiscount ?? 0) +
-              (r.taxAdded ?? 0) +
-              (r.roundOff ?? 0),
+          (r.subtotal ?? 0) - (r.totalDiscount ?? 0) + (r.taxAdded ?? 0),
           closeTo(r.total, 0.005),
           reason: c.name,
         );

@@ -37,8 +37,10 @@ class Gstr1Export {
   static double _r(double v) => roundMoney(v);
 
   String _pos(Bill b) {
-    final code =
-        b.placeOfSupplyStateCode ?? gstStateCode(b.customerGstin) ?? _shopState;
+    final explicit = b.placeOfSupplyStateCode?.trim();
+    final code = (explicit != null && explicit.isNotEmpty)
+        ? explicit
+        : (gstStateCode(b.customerGstin) ?? _shopState);
     final name = gstStateNames[code];
     return name == null ? code : '$code-$name';
   }
@@ -311,6 +313,15 @@ class Gstr1Export {
     'docs': docs(),
   };
 
+  static String _safeText(Object? value) {
+    final text = '${value ?? ''}';
+    if (text.isNotEmpty &&
+        const {'=', '+', '-', '@', '\t', '\r'}.contains(text[0])) {
+      return "'$text";
+    }
+    return text;
+  }
+
   Uint8List toXlsx() {
     final book = xl.Excel.createExcel();
     final defaultSheet = book.getDefaultSheet();
@@ -321,7 +332,7 @@ class Gstr1Export {
           for (final cell in row)
             cell is num
                 ? xl.DoubleCellValue(cell.toDouble())
-                : xl.TextCellValue('${cell ?? ''}'),
+                : xl.TextCellValue(_safeText(cell)),
         ]);
       }
     }
@@ -332,7 +343,11 @@ class Gstr1Export {
   Future<void> share(DateTime month) async {
     final dir = await getTemporaryDirectory();
     final label = DateFormat('MMM-yyyy').format(month);
-    final file = File('${dir.path}/GSTR1_${shop.gstin ?? 'shop'}_$label.xlsx');
+    final safeGstin = (shop.gstin ?? 'shop').replaceAll(
+      RegExp(r'[^A-Za-z0-9_-]'),
+      '_',
+    );
+    final file = File('${dir.path}/GSTR1_${safeGstin}_$label.xlsx');
     await file.writeAsBytes(toXlsx());
     await SharePlus.instance.share(
       ShareParams(

@@ -1,7 +1,7 @@
 /// Pure Dart exact rational decimal arithmetic backed by [BigInt].
 ///
-/// Eliminates IEEE-754 binary floating-point drift in billing, GST, discount,
-/// and round-off calculations so mobile matches Python's `decimal.Decimal`
+/// Eliminates IEEE-754 binary floating-point drift in billing, GST, and
+/// discount calculations so mobile matches Python's `decimal.Decimal`
 /// to the exact paisa.
 class ExactDecimal implements Comparable<ExactDecimal> {
   final BigInt numerator;
@@ -184,48 +184,6 @@ class ExactDecimal implements Comparable<ExactDecimal> {
 
   /// Rounds to 2 decimal places (paise) using ROUND_HALF_UP.
   ExactDecimal roundMoney() => roundHalfAway(scale: 2);
-
-  /// Rounds to the nearest multiple of [increment] (half away from zero).
-  ExactDecimal roundNearestToMultiple(ExactDecimal increment) {
-    if (!increment.isPositive) {
-      throw ArgumentError.value(increment, 'increment', 'Must be positive');
-    }
-    if (isZero) return zero;
-    final q = (this / increment).roundHalfAwayInt();
-    return ExactDecimal.fromBigInt(q) * increment;
-  }
-
-  /// Rounds magnitude away from zero to a multiple of [increment]
-  /// (exact multiples unchanged), preserving sign.
-  ExactDecimal roundUpToMultiple(ExactDecimal increment) {
-    if (!increment.isPositive) {
-      throw ArgumentError.value(increment, 'increment', 'Must be positive');
-    }
-    if (isZero) return zero;
-    final ratio = this / increment;
-    final absN = ratio.numerator.abs();
-    var q = absN ~/ ratio.denominator;
-    final r = absN % ratio.denominator;
-    if (r > BigInt.zero) {
-      q += BigInt.one;
-    }
-    final signedQ = ratio.isNegative ? -q : q;
-    return ExactDecimal.fromBigInt(signedQ) * increment;
-  }
-
-  /// Rounds magnitude toward zero to a multiple of [increment]
-  /// (exact multiples unchanged), preserving sign.
-  ExactDecimal roundDownToMultiple(ExactDecimal increment) {
-    if (!increment.isPositive) {
-      throw ArgumentError.value(increment, 'increment', 'Must be positive');
-    }
-    if (isZero) return zero;
-    final ratio = this / increment;
-    final absN = ratio.numerator.abs();
-    final q = absN ~/ ratio.denominator;
-    final signedQ = ratio.isNegative ? -q : q;
-    return ExactDecimal.fromBigInt(signedQ) * increment;
-  }
 
   /// Exact integer paise (rounded half away from zero to 2 decimal places).
   BigInt toPaise() {

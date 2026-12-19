@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -44,6 +45,7 @@ part 'database_checkout_drafts.dart';
 part 'database_native_sales.dart';
 part 'database_native_billing_commands.dart';
 part 'database_sync.dart';
+part 'shop_cache.dart';
 part 'database_kpi.dart';
 part 'database_expenses.dart';
 part 'database_reports.dart';
@@ -89,19 +91,26 @@ class DatabaseHelper
   static Database? _database;
   static Future<Database>? _openingDatabase;
 
-  /// Database file name. Tests switch it to simulate several devices.
-  @visibleForTesting
+  /// Database file name: the signed-in account's own file
+  /// (lib/db/account_partitions.dart). Tests switch it to simulate several
+  /// devices. Change it at run time only through [reopenAs].
   static String databaseFileName = 'storely.db';
 
   DatabaseHelper._init();
 
-  /// Full path of the database file (for backups and the startup error
-  /// screen's "save a copy").
+  /// Full path of the database file for authenticated backup and restore.
   static Future<String> databasePath() async =>
       join(await getDatabasesPath(), databaseFileName);
 
+  /// Set while [reopenAs] swaps the file: every caller waits, so nothing
+  /// opens the old file again halfway through.
+  static Completer<void>? _reopening;
+
   @override
   Future<Database> get database async {
+    while (_reopening != null) {
+      await _reopening!.future;
+    }
     if (_database != null) return _database!;
     if (_openingDatabase != null) return _openingDatabase!;
     final opening = _initDB(databaseFileName);
@@ -124,8 +133,47 @@ class DatabaseHelper
     _database = null;
   }
 
+  /// Closes the open file, runs [whileClosed] (for example renaming files),
+  /// then opens [file]. Used when another account's data opens on this phone
+  /// (lib/db/account_partitions.dart).
+  Future<void> reopenAs(
+    String file, {
+    Future<void> Function()? whileClosed,
+  }) async {
+    while (_reopening != null) {
+      await _reopening!.future;
+    }
+    final gate = Completer<void>();
+    _reopening = gate;
+    try {
+      await close();
+      await whileClosed?.call();
+      databaseFileName = file;
+    } finally {
+      _reopening = null;
+      gate.complete();
+    }
+    await database;
+  }
+
+  /// Businesses on this phone that finished at least one cloud sync.
+  Future<Set<String>> syncedShopIds() async {
+    final db = await database;
+    final prefix = lastSyncKey('');
+    return {
+      for (final row in await db.query(
+        'cloud_sync_state',
+        columns: ['key'],
+        where: 'key LIKE ?',
+        whereArgs: ['$prefix%'],
+      ))
+        (row['key'] as String).substring(prefix.length),
+    };
+  }
+
   VoidCallback? onDatabaseChanged;
   Future<void> Function()? assertAdminMutation;
+  Future<void> Function(String shop)? authorizeCheckout;
 
   /// Read-only check used to skip (rather than throw on) admin-only work that
   /// runs implicitly on screen load — e.g. recomputing display prices. Returns

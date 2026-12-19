@@ -99,7 +99,6 @@ class SimpleThermalTemplate extends ThermalTemplate {
           for (final line in r.taxLines) row(line.label, rupees(line.amount)),
           if (discount != null)
             row(_discountLabel(discount), '-${rupees(discount.amount)}'),
-          if (r.roundOff != null) row('Round off', signedRupees(r.roundOff!)),
           pw.SizedBox(height: 2),
           pw.Row(
             children: [

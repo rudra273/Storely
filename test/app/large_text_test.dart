@@ -67,6 +67,8 @@ void main() {
     'Items': () => const ProductsScreen(),
     'Parties': () => const PartiesScreen(),
     'Store': () => const StoreScreen(),
+    'Item settings': () => const ItemSettingsScreen(),
+    'Categories': () => const CategoriesScreen(),
     'Bottom bar (Home, draft)': () => Scaffold(
       bottomNavigationBar: StorelyNavBar(
         currentIndex: 0,
@@ -84,15 +86,14 @@ void main() {
         onStartBill: (_) {},
       ),
     ),
-    'My business and Premium': () => Scaffold(
+    // As on Store Profile, the only place that shows it now.
+    'My business card': () => Scaffold(
       body: ListView(
         children: [
           MyBusinessSection(
             name: 'Shree Ganesh General and Kirana Store',
             onOpen: () {},
-            onAdd: () {},
           ),
-          PremiumUpgradeCard(onUpgrade: () {}),
         ],
       ),
     ),
@@ -183,7 +184,7 @@ void main() {
         phoneHasData: false,
       ),
       busy: true,
-      error: 'Could not sign in. Check your internet and try again.',
+      error: 'Could not log in. Check your internet and try again.',
       onOpen: (_) {},
       onJoin: (_) {},
     ),

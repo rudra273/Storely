@@ -470,6 +470,24 @@ class _PricingSummary extends StatelessWidget {
           valueColor: profit < 0 ? AppColors.error : null,
         ),
     ];
+    final rows = <Widget>[];
+    for (var i = 0; i < cells.length; i += 2) {
+      if (i > 0) rows.add(const SizedBox(height: AppSpacing.lg));
+      rows.add(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: cells[i]),
+            const SizedBox(width: AppSpacing.lg),
+            Expanded(
+              child: i + 1 < cells.length
+                  ? cells[i + 1]
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -477,14 +495,9 @@ class _PricingSummary extends StatelessWidget {
         AppSpacing.lg,
         0,
       ),
-      child: GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: AppSpacing.lg,
-        crossAxisSpacing: AppSpacing.lg,
-        childAspectRatio: 2.6,
-        children: cells,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: rows,
       ),
     );
   }

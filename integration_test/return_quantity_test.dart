@@ -22,7 +22,7 @@ void main() {
     final path = await DatabaseHelper.databasePath();
     await deleteDatabase(path);
     try {
-      await db.saveBillSettings(BillSettings(roundOffTotal: false));
+      await db.saveBillSettings(BillSettings());
       final invoice = await db.insertBill(
         Bill(
           customerName: 'Fractional Buyer',
