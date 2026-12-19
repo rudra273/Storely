@@ -127,8 +127,7 @@ class NativeSaleLocalDiff {
     const cancellationFields = {
       'lifecycle_status',
       'cancelled_at',
-      'cancelled_by',
-      'cancellation_reason',
+      'cancel_reason',
       'deleted_at',
     };
     const paymentFields = {

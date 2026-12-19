@@ -276,7 +276,7 @@ class _BillDetailPageState extends State<_BillDetailPage> {
                             value: _BillMenuAction.whatsapp,
                             child: Text(l10n.whatsapp),
                           ),
-                        if (!bill.isCreditNote)
+                        if (cloud.isAdmin && !bill.isCreditNote)
                           PopupMenuItem(
                             value: _BillMenuAction.profit,
                             child: Text(l10n.viewProfit),

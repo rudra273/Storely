@@ -1494,6 +1494,7 @@ mixin DatabaseBills {
         );
       }
       final reservedPaymentUuids = <String>[];
+      String? originalBillUuid;
       // Cancelling a credit note also undoes its adjustment on the invoice.
       final creditNoteNumber = await txn.query(
         'bills',
@@ -1505,6 +1506,7 @@ mixin DatabaseBills {
       if (creditNoteNumber.isNotEmpty) {
         final originalUuid =
             creditNoteNumber.single['original_bill_uuid'] as String?;
+        originalBillUuid = originalUuid;
         final adjPayments = await txn.query(
           'bill_payments',
           columns: ['uuid'],
@@ -1632,7 +1634,7 @@ mixin DatabaseBills {
             'reason': _normaliseName(reason),
           },
           reservedUuids: {
-            'bills': [billUuid],
+            'bills': [billUuid, ?originalBillUuid],
             'bill_items': reservedItemUuids,
             'bill_payments': reservedPaymentUuids,
             'stock_movements': reservedVoidMovementUuids,
@@ -1674,11 +1676,27 @@ mixin DatabaseBills {
       final balance = (bill['balance_due'] as num?)?.toDouble() ?? total;
       final now = _nowIso();
       if (!isPaid) {
-        final reversed = roundMoney(total - balance);
+        // Preserve credit-note adjustment offsets so the credit note stays balanced.
+        final removable = await txn.query(
+          'bill_payments',
+          columns: ['amount'],
+          where:
+              "bill_uuid = ? AND deleted_at IS NULL "
+              "AND COALESCE(payment_method, '') <> 'credit_note'",
+          whereArgs: [billUuid],
+        );
+        final reversed = roundMoney(
+          removable.fold<double>(
+            0,
+            (sum, row) => sum + ((row['amount'] as num?)?.toDouble() ?? 0),
+          ),
+        );
         await txn.update(
           'bill_payments',
           {'deleted_at': now, 'updated_at': now},
-          where: 'bill_uuid = ? AND deleted_at IS NULL',
+          where:
+              "bill_uuid = ? AND deleted_at IS NULL "
+              "AND COALESCE(payment_method, '') <> 'credit_note'",
           whereArgs: [billUuid],
         );
         if (reversed > 0.005) {

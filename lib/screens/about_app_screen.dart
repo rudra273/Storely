@@ -93,7 +93,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                 Text('How Data Works', style: AppText.subtitle),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'Storely works offline by default and stores business data on your device. Storely Cloud connects through the Storely API. Request Premium from Cloud Backup & Sync for cloud and web access.',
+                  'Owners can work offline after initial setup and store business data on their device. Staff and admins need an internet connection. Signed-in Free shops sync up to 100 items and 500 bills per business (including deleted records) through Storely Cloud. Request Premium for higher cloud limits, multiple phones, staff access, and web editing.',
                   style: AppText.body.copyWith(height: 1.5),
                 ),
               ],
@@ -125,7 +125,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                 Text('Support', style: AppText.subtitle),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'For privacy questions, setup help, or production support, contact rosmoxx@gmail.com.',
+                  'For privacy questions, setup help, or production support, contact business@rosmox.com.',
                   style: AppText.body.copyWith(height: 1.5),
                 ),
               ],

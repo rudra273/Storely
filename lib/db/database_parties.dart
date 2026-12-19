@@ -153,12 +153,20 @@ mixin DatabaseParties {
     await _requireAdminMutation();
     final db = await database;
     final now = _nowIso();
-    await db.update(
-      'parties',
-      {'deleted_at': now, 'updated_at': now},
-      where: 'id = ? AND deleted_at IS NULL',
-      whereArgs: [id],
-    );
+    await db.transaction((txn) async {
+      await txn.update(
+        'parties',
+        {'deleted_at': now, 'updated_at': now},
+        where: 'id = ? AND deleted_at IS NULL',
+        whereArgs: [id],
+      );
+      await txn.update(
+        'party_item_prices',
+        {'deleted_at': now, 'updated_at': now},
+        where: 'party_id = ? AND deleted_at IS NULL',
+        whereArgs: [id],
+      );
+    });
     notifyDatabaseChanged();
   }
 

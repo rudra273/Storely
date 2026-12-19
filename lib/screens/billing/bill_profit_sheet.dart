@@ -32,14 +32,25 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
   Future<void> _saveCommission() async {
     final billId = widget.bill.id;
     if (billId == null) return;
-    await DatabaseHelper.instance.updateBillProfitCommissionPercent(
-      billId,
-      _commissionPercent,
-    );
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Commission saved for this bill')),
-    );
+    try {
+      await DatabaseHelper.instance.updateBillProfitCommissionPercent(
+        billId,
+        _commissionPercent,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Commission saved for this bill')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error.toString().replaceFirst('Bad state: ', ''),
+          ),
+        ),
+      );
+    }
   }
 
   @override

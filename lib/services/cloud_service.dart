@@ -205,29 +205,55 @@ class DraftHandoff {
   /// tolerating both mobile and web cart item shapes.
   List<BillItem> toBillItems() {
     final nowIso = DateTime.now().toIso8601String();
+    double? asDouble(Object? v) =>
+        v is num ? v.toDouble() : (v is String ? double.tryParse(v) : null);
     return [
       for (final raw in items)
         () {
           final map = Map<String, dynamic>.from(raw);
           map['product_name'] ??= map['productName'] ?? map['name'] ?? 'Item';
           map['product_uuid'] ??= map['productUuid'];
-          map['selling_price_snapshot'] ??=
-              map['sellingPriceSnapshot'] ??
-              map['selling_price'] ??
-              map['sellingPrice'] ??
-              map['unit_price'] ??
-              map['unitPrice'] ??
-              map['price'] ??
-              0.0;
-          map['gst_percent_snapshot'] ??=
-              map['gstPercentSnapshot'] ??
-              map['gst_percent'] ??
-              map['gstPercent'];
+          map['selling_price_snapshot'] = asDouble(
+            map['selling_price_snapshot'] ??
+                map['sellingPriceSnapshot'] ??
+                map['selling_price'] ??
+                map['sellingPrice'] ??
+                map['unit_price'] ??
+                map['unitPrice'] ??
+                map['price'] ??
+                0.0,
+          );
+          map['gst_percent_snapshot'] = asDouble(
+            map['gst_percent_snapshot'] ??
+                map['gstPercentSnapshot'] ??
+                map['gst_percent'] ??
+                map['gstPercent'],
+          );
           map['hsn_code_snapshot'] ??=
               map['hsnCodeSnapshot'] ?? map['hsn_code'] ?? map['hsnCode'];
-          map['quantity'] ??= map['qty'] ?? 1;
+          final cost = asDouble(
+            map['cost_snapshot'] ?? map['costSnapshot'] ?? map['cost'],
+          );
+          if (cost != null) map['cost_snapshot'] = cost;
+          final mrp = asDouble(
+            map['mrp'] ?? map['mrp_price'] ?? map['mrpPrice'],
+          );
+          if (mrp != null) map['mrp'] = mrp;
+          map['item_type_snapshot'] ??=
+              map['itemTypeSnapshot'] ?? map['item_type'] ?? map['itemType'];
+          map['tax_type_snapshot'] ??=
+              map['taxTypeSnapshot'] ?? map['tax_type'] ?? map['taxType'];
+          final cess = asDouble(
+            map['cess_percent_snapshot'] ??
+                map['cessPercentSnapshot'] ??
+                map['cess_percent'] ??
+                map['cessPercent'],
+          );
+          if (cess != null) map['cess_percent_snapshot'] = cess;
+          map['quantity'] = asDouble(map['quantity'] ?? map['qty'] ?? 1) ?? 1.0;
           map['discount_mode'] ??= map['discountMode'];
-          map['discount_value'] ??= map['discountValue'];
+          final discVal = asDouble(map['discount_value'] ?? map['discountValue']);
+          if (discVal != null) map['discount_value'] = discVal;
           map['tax_mode'] ??= map['taxMode'];
           map['created_at'] ??= nowIso;
           map.remove('id');

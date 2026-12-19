@@ -62,7 +62,10 @@ class _ReturnSheetState extends State<_ReturnSheet> {
           BillItem.fromMap({...item.toMap(0), 'quantity': -_qty[item.uuid]!}),
     ];
     if (lines.isEmpty) return 0;
-    return -BillTotals.fromTaxedItems(lines).grandTotal;
+    return -BillTotals.fromTaxedItems(
+      lines,
+      billTaxMode: widget.bill.taxMode,
+    ).grandTotal;
   }
 
   void _step(BillItem item, double delta) {

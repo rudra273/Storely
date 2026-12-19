@@ -220,6 +220,60 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
           _billDate = parsed;
         }
       }
+    } else if (widget.initialState.isNotEmpty) {
+      // Flat metadata format published by the web client's draft handoff.
+      final flat = widget.initialState;
+      final customer = flat['customer'] is Map
+          ? flat['customer'] as Map
+          : flat;
+      String? str(Object? v) =>
+          v is String ? v : (v is num ? v.toString() : null);
+      void fill(TextEditingController c, Object? v) {
+        final s = str(v);
+        if (s != null && s.isNotEmpty) c.text = s;
+      }
+
+      fill(_customerController, customer['customer_name'] ?? customer['name']);
+      final phone = str(customer['customer_phone'] ?? customer['phone']);
+      if (phone != null && phone.isNotEmpty) {
+        _phoneController.text = _formatCheckoutCustomerPhoneInput(phone);
+      }
+      fill(_gstinController, customer['customer_gstin'] ?? customer['gstin']);
+      fill(_legalNameController, customer['customer_gst_legal_name']);
+      fill(_tradeNameController, customer['customer_gst_trade_name']);
+      fill(
+        _addressController,
+        customer['customer_address'] ?? customer['address'],
+      );
+      fill(
+        _stateCodeController,
+        customer['place_of_supply_state_code'] ?? customer['state'],
+      );
+      final disc = str(flat['discount'] ?? flat['discount_value']);
+      if (disc != null && disc.isNotEmpty && disc != '0') {
+        _discountController.text = disc;
+      }
+      _discountMode =
+          (flat['discountMode'] ?? flat['discount_mode']) ==
+              Bill.discountModeAmount
+          ? Bill.discountModeAmount
+          : Bill.discountModePercent;
+      _discountValue = double.tryParse(_discountController.text) ?? 0;
+      final tm = flat['taxMode'] ?? flat['tax_mode'];
+      if (tm == Bill.taxModeInclusive || tm == Bill.taxModeExclusive) {
+        _taxMode = tm as String;
+      }
+      _billType = (flat['billType'] ?? flat['bill_type']) == Bill.typeB2b
+          ? Bill.typeB2b
+          : Bill.typeB2c;
+      fill(_notesController, flat['notes']);
+      final bd = str(flat['billDate'] ?? flat['bill_date']);
+      if (bd != null && bd.isNotEmpty) {
+        final parsed = DateTime.tryParse(bd);
+        if (parsed != null && widget.canBackdate) {
+          _billDate = parsed;
+        }
+      }
     }
     final pending = widget.initialState['pending'];
     if (pending is Map) {

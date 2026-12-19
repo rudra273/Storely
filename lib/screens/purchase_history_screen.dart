@@ -517,9 +517,10 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                     'charges_amount': charges,
                     'discount_amount': discount,
                     'due_date': dueDate == null ? null : day(dueDate!),
-                    'payment_status': status,
+                    'paid_in_full': status == 'paid',
                     if (status == 'partial')
-                      'paid_amount': paidController.text.trim(),
+                      'paid_now': paidController.text.trim(),
+                    if (status == 'unpaid') 'paid_now': '0',
                     if (status == 'partial' || status == 'paid')
                       'payment_method': method,
                   });

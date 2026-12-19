@@ -253,6 +253,9 @@ Map<String, dynamic> _request(dynamic decoded) {
       },
       'tax_mode': ?lineTaxMode,
     });
+    final lineDiscountAmount = row['discount_amount'] != null
+        ? _amount(row['discount_amount'])
+        : BigInt.zero;
     lines.add({
       'line_uuid': identity(row['uuid']),
       if (movement != null) 'movement_uuid': identity(movement['uuid']),
@@ -262,6 +265,10 @@ Map<String, dynamic> _request(dynamic decoded) {
       'subtotal': _money(lineSubtotal),
       'taxable_amount': _money(lineTaxable),
       'tax_amount': _money(lineTax),
+      'discount_mode': lineDiscountMode,
+      'discount_value': decimalTextFromScaled(lineDiscountValue, scale: 2),
+      'discount_amount': _money(lineDiscountAmount),
+      'tax_mode': ?lineTaxMode,
       if (lineCess != BigInt.zero) 'cess_amount': _money(lineCess),
       'total_amount': _money(lineTotal),
       'snapshot': _lineSnapshot(row),

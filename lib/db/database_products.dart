@@ -1410,6 +1410,8 @@ mixin DatabaseProducts {
             supplierId: merged.supplierId,
             importBatchKey: batchKey,
             importRowNumber: rowNumber + 1,
+            batchNo: p.purchaseBatchNo,
+            expiryDate: p.purchaseExpiry,
             createdAt: date,
           );
           await _syncProductQuantityCache(txn, existingId);
@@ -1432,6 +1434,8 @@ mixin DatabaseProducts {
             supplierId: writeProduct.supplierId,
             importBatchKey: batchKey,
             importRowNumber: rowNumber + 1,
+            batchNo: writeProduct.purchaseBatchNo,
+            expiryDate: writeProduct.purchaseExpiry,
             createdAt: date,
           );
           await _syncProductQuantityCache(txn, id);
@@ -1505,7 +1509,7 @@ mixin DatabaseProducts {
     if (code != null) {
       final rows = await _queryProducts(
         executor,
-        where: 'p.product_code = ?',
+        where: 'LOWER(p.product_code) = LOWER(?)',
         whereArgs: [code],
         limit: 1,
       );
@@ -1516,7 +1520,7 @@ mixin DatabaseProducts {
     if (barcode != null) {
       final rows = await _queryProducts(
         executor,
-        where: 'p.barcode = ?',
+        where: 'LOWER(p.barcode) = LOWER(?)',
         whereArgs: [barcode],
         limit: 1,
       );

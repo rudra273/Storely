@@ -531,12 +531,55 @@ class _ScanScreenState extends State<ScanScreen> {
         for (final item in items)
           {
             ...item.toMap(0),
+            // Normalized aliases so web can read Android draft handoffs directly.
+            'name': item.productName,
+            'selling_price': item.sellingPriceSnapshot,
+            if (item.gstPercentSnapshot != null)
+              'gst_percent': item.gstPercentSnapshot,
+            if (item.hsnCodeSnapshot != null)
+              'hsn_code': item.hsnCodeSnapshot,
+            'cost': item.costSnapshot,
+            'mrp_price': item.mrp,
+            'item_type': item.itemTypeSnapshot,
+            'tax_type': item.taxTypeSnapshot,
+            if (item.cessPercentSnapshot > 0)
+              'cess_percent': item.cessPercentSnapshot,
             if (item.draftQuantityInput != null)
               'draft_quantity_input': item.draftQuantityInput,
           },
       ];
       final metadata = Map<String, dynamic>.from(_checkoutState)
         ..remove('pending');
+      final raw = metadata['raw'];
+      if (raw is Map) {
+        metadata.putIfAbsent('customer', () => {
+          'customer_name': raw['name'] ?? '',
+          'customer_phone': raw['phone'] ?? '',
+          'customer_gstin': raw['gstin'] ?? '',
+          'customer_gst_legal_name': raw['legal'] ?? '',
+          'customer_gst_trade_name': raw['trade'] ?? '',
+          'customer_address': raw['address'] ?? '',
+          'place_of_supply_state_code': raw['state'] ?? '',
+        });
+        if (raw['billType'] != null) {
+          metadata.putIfAbsent('billType', () => raw['billType']);
+        }
+        if (raw['discount'] != null) {
+          metadata.putIfAbsent('discount', () => raw['discount']);
+        }
+        if (raw['discountMode'] != null) {
+          metadata.putIfAbsent('discountMode', () => raw['discountMode']);
+        }
+        if (raw['taxMode'] != null) {
+          metadata.putIfAbsent('taxMode', () => raw['taxMode']);
+        }
+        if (raw['billDate'] != null) {
+          metadata.putIfAbsent('billDate', () => raw['billDate']);
+        }
+        if (raw['notes'] != null) {
+          metadata.putIfAbsent('notes', () => raw['notes']);
+        }
+      }
       await CloudService.instance.publishDraftHandoff(
         items: serializedItems,
         label: label,

@@ -1189,7 +1189,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storeReportPrivacy =>
-      'रिपोर्ट में ऐप और Android का संस्करण, रिकॉर्ड की संख्या, सिंक की स्थिति और हाल की गड़बड़ियाँ शामिल हैं। ग्राहकों के नाम, फ़ोन नंबर और रकम शामिल नहीं हैं।';
+      'रिपोर्ट में ऐप और Android का संस्करण, रिकॉर्ड की संख्या, सिंक की स्थिति, कॉन्फ़्लिक्ट और हाल के एरर लॉग होते हैं। Storely जानबूझकर ग्राहक सूची या बिल नहीं जोड़ता, लेकिन शेयर करने से पहले रिपोर्ट देख लें क्योंकि किसी एरर के टेक्स्ट में कभी-कभी फ़ेल हुए रिकॉर्ड की जानकारी आ सकती है।';
 
   @override
   String get storeShareReport => 'रिपोर्ट साझा करें';
@@ -2515,6 +2515,22 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह कोड गलत है या उसकी समय-सीमा खत्म हो गई है।';
 
   @override
+  String get apiErrorMfaLocked =>
+      'बहुत बार गलत वेरिफ़िकेशन कोड डाला गया। थोड़ी देर बाद फिर कोशिश करें।';
+
+  @override
+  String get apiErrorJsonTooDeep =>
+      'यह डेटा बहुत ज़्यादा गहरा है। इसे सरल बनाकर फिर कोशिश करें।';
+
+  @override
+  String get apiErrorBillingCodesExhausted =>
+      'बिल नंबर सीरीज़ समाप्त हो गई है। इनवॉइस नंबरिंग सेटिंग्स अपडेट करें।';
+
+  @override
+  String get apiErrorValidation =>
+      'कुछ विवरण अमान्य हैं। अपनी प्रविष्टियाँ जाँचकर फिर कोशिश करें।';
+
+  @override
   String itemsSearchCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3332,7 +3348,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get termsHelp =>
-      'इन शर्तों या अपने खाते के बारे में सवालों के लिए rosmoxx@gmail.com पर ईमेल करें।';
+      'इन शर्तों या अपने खाते के बारे में सवालों के लिए business@rosmox.com पर ईमेल करें।';
 
   @override
   String get analyticsTitle => 'खाते बदलने की जानकारी साझा करें?';

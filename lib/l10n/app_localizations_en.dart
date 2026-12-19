@@ -1193,7 +1193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeReportPrivacy =>
-      'The report has the app version, Android version, record counts, sync status and recent errors. No customer names, numbers or amounts.';
+      'The report has the app version, Android version, record counts, sync status, conflicts and recent error logs. Storely does not intentionally include customer lists or bills, but please review it before sharing because error text may occasionally contain details from a failed record.';
 
   @override
   String get storeShareReport => 'Share report';
@@ -2523,6 +2523,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apiErrorInvalidCode => 'That code is wrong or has expired.';
 
   @override
+  String get apiErrorMfaLocked =>
+      'Too many wrong verification codes. Wait a while and try again.';
+
+  @override
+  String get apiErrorJsonTooDeep =>
+      'This data is nested too deeply to accept. Simplify it and try again.';
+
+  @override
+  String get apiErrorBillingCodesExhausted =>
+      'Billing number series is exhausted. Update your invoice numbering settings.';
+
+  @override
+  String get apiErrorValidation =>
+      'Some details are invalid. Check your entries and try again.';
+
+  @override
   String itemsSearchCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3342,7 +3358,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsHelp =>
-      'For questions about these terms or your account, email rosmoxx@gmail.com.';
+      'For questions about these terms or your account, email business@rosmox.com.';
 
   @override
   String get analyticsTitle => 'Share account switching data?';

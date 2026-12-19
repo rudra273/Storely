@@ -2309,7 +2309,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeReportPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'The report has the app version, Android version, record counts, sync status and recent errors. No customer names, numbers or amounts.'**
+  /// **'The report has the app version, Android version, record counts, sync status, conflicts and recent error logs. Storely does not intentionally include customer lists or bills, but please review it before sharing because error text may occasionally contain details from a failed record.'**
   String get storeReportPrivacy;
 
   /// No description provided for @storeShareReport.
@@ -4634,6 +4634,30 @@ abstract class AppLocalizations {
   /// **'That code is wrong or has expired.'**
   String get apiErrorInvalidCode;
 
+  /// No description provided for @apiErrorMfaLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong verification codes. Wait a while and try again.'**
+  String get apiErrorMfaLocked;
+
+  /// No description provided for @apiErrorJsonTooDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'This data is nested too deeply to accept. Simplify it and try again.'**
+  String get apiErrorJsonTooDeep;
+
+  /// No description provided for @apiErrorBillingCodesExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing number series is exhausted. Update your invoice numbering settings.'**
+  String get apiErrorBillingCodesExhausted;
+
+  /// No description provided for @apiErrorValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details are invalid. Check your entries and try again.'**
+  String get apiErrorValidation;
+
   /// No description provided for @itemsSearchCount.
   ///
   /// In en, this message translates to:
@@ -5879,7 +5903,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsHelp.
   ///
   /// In en, this message translates to:
-  /// **'For questions about these terms or your account, email rosmoxx@gmail.com.'**
+  /// **'For questions about these terms or your account, email business@rosmox.com.'**
   String get termsHelp;
 
   /// No description provided for @analyticsTitle.

@@ -503,7 +503,7 @@
   "storeReportProblem": "Report a problem",
   "storeReportProblemHint": "Send app details and recent errors to support",
   "storeReportNote": "What happened? (optional)",
-  "storeReportPrivacy": "The report has the app version, Android version, record counts, sync status and recent errors. No customer names, numbers or amounts.",
+  "storeReportPrivacy": "The report has the app version, Android version, record counts, sync status, conflicts and recent error logs. Storely does not intentionally include customer lists or bills, but please review it before sharing because error text may occasionally contain details from a failed record.",
   "storeShareReport": "Share report",
   "storePrivacy": "Privacy policy",
   "storeAbout": "About",
@@ -1129,6 +1129,10 @@
   "apiErrorTooLarge": "This is too large to send. Make it smaller and try again.",
   "apiErrorRateLimited": "Too many attempts. Wait a few minutes and try again.",
   "apiErrorInvalidCode": "That code is wrong or has expired.",
+  "apiErrorMfaLocked": "Too many wrong verification codes. Wait a while and try again.",
+  "apiErrorJsonTooDeep": "This data is nested too deeply to accept. Simplify it and try again.",
+  "apiErrorBillingCodesExhausted": "Billing number series is exhausted. Update your invoice numbering settings.",
+  "apiErrorValidation": "Some details are invalid. Check your entries and try again.",
   "itemsSearchCount": "{count, plural, =1{Search 1 item} other{Search {count} items}}",
   "@itemsSearchCount": {
     "placeholders": {
@@ -1609,7 +1613,7 @@
   "termsPrivacyTitle": "Your privacy",
   "termsPrivacy": "The Privacy Policy explains how Storely uses your data. Sharing account switching analytics is optional. You can use Storely without agreeing to analytics.",
   "termsHelpTitle": "Contact Storely",
-  "termsHelp": "For questions about these terms or your account, email rosmoxx@gmail.com.",
+  "termsHelp": "For questions about these terms or your account, email business@rosmox.com.",
   "analyticsTitle": "Share account switching data?",
   "analyticsBody": "If you agree, Storely sends a random installation ID and app version to our server each time you log in. We use this to count logins and see which consenting accounts share this installation.\n\nLinks expire after 180 days without a report. You can decline and still use Storely. To change your choice, open Privacy policy under More.",
   "analyticsAllow": "I agree",

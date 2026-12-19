@@ -639,6 +639,10 @@ class ApiClient {
     } on FormatException {
       // Not JSON (e.g. a proxy error page): keep the generic message.
     }
+    final headerRequestId = response.headers['x-request-id']?.trim();
+    if (headerRequestId != null && headerRequestId.isNotEmpty) {
+      details.putIfAbsent('request_id', () => headerRequestId);
+    }
     final wait = int.tryParse(response.headers['retry-after']?.trim() ?? '');
     return ApiException(
       response.statusCode,
