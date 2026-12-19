@@ -174,6 +174,8 @@ class _BillDetailPageState extends State<_BillDetailPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
+        // An action keeps a snackbar up until tapped; let it time out.
+        persist: false,
         action: onRetry == null
             ? null
             : SnackBarAction(label: context.l10n.retry, onPressed: onRetry),
@@ -242,7 +244,7 @@ class _BillDetailPageState extends State<_BillDetailPage> {
       canPop: !_busy,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_billDisplayId(bill)),
+          title: Text(billDisplayId(bill)),
           actions: [
             if (!_loading && !_loadFailed)
               ValueListenableBuilder<CloudState>(
@@ -271,7 +273,7 @@ class _BillDetailPageState extends State<_BillDetailPage> {
                             child: Text(l10n.returnItems),
                           ),
                         ],
-                        if (!bill.isCreditNote && bill.customerPhone != null)
+                        if (!bill.isCreditNote)
                           PopupMenuItem(
                             value: _BillMenuAction.whatsapp,
                             child: Text(l10n.whatsapp),
@@ -461,7 +463,7 @@ class _BillDetailHeader extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  _isWalkIn(bill.customerName)
+                  isWalkInName(bill.customerName)
                       ? l10n.walkIn
                       : bill.customerName,
                   style: AppText.title,

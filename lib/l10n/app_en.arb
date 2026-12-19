@@ -543,7 +543,7 @@
   "billsHelpCorrection": "For mistakes, cancel the old bill with a reason and duplicate it as a new bill.",
   "billsHelpPayment": "Unpaid and partial bills can be updated with Record Payment.",
   "billsHelpPdf": "Share PDF creates a printable invoice from the saved bill data.",
-  "billsHelpWhatsApp": "WhatsApp sharing uses the customer phone saved on the bill.",
+  "billsHelpWhatsApp": "WhatsApp sends the bill as a PDF. Choose the chat in WhatsApp.",
   "booked": "Booked",
   "collected": "Collected",
   "homeSevenDays": "7 days",
@@ -635,7 +635,6 @@
   "shareInvoice": "Share invoice",
   "shareAsPdf": "Share as PDF",
   "shareAsImage": "Share as image (WhatsApp-ready)",
-  "shareWhatsAppSummary": "Send WhatsApp text summary",
   "sharePaperFormat": "Paper: {paper}",
   "@sharePaperFormat": {
     "placeholders": {
@@ -675,6 +674,10 @@
       }
     }
   },
+  "billEnterAmount": "Total amount",
+  "billAmountNeeded": "Enter the total amount, or add an item",
+  "billAmountTooLarge": "This amount is too large",
+  "billAddItemOptional": "Add item (optional)",
   "searchBillItemHint": "Search items by name, code or barcode",
   "searchOrAddParty": "Search or add party",
   "walkInCash": "Walk-in / Cash",
@@ -1752,5 +1755,20 @@
     }
   },
   "promoPeriod": "Billing period",
-  "promoGet": "Get Premium"
+  "promoGet": "Get Premium",
+  "bsShowStorelyMark": "Show “by Storely”",
+  "bsShowStorelyMarkHint": "A small Storely logo at the bottom of invoices. Premium shops can turn it off.",
+  "billBalanceDue": "Balance due",
+  "billYourDefault": "Your default",
+  "billPreviousDesign": "Previous design",
+  "billNextDesign": "Next design",
+  "billIsCancelled": "Bill cancelled",
+  "billEditChoose": "What do you want to change?",
+  "billEditCustomer": "Customer details and notes",
+  "billEditCustomerHint": "The bill number stays the same.",
+  "billEditItems": "Items and prices",
+  "billEditItemsHint": "This bill is cancelled and its items open in a new bill with a new number.",
+  "billEditItemsConfirm": "Cancel and edit",
+  "billPrintReceipt": "Receipt printer",
+  "billPreviewFailed": "Preview unavailable. The bill is saved, and you can still print or share it."
 }

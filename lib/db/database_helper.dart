@@ -181,6 +181,10 @@ class DatabaseHelper
   /// true (local-only / no cloud guard installed).
   bool Function()? isAdminMutationAllowed;
 
+  /// Whether the open shop is on Premium; null while the phone does not know
+  /// yet (e.g. offline since the app opened). Set by the cloud service.
+  bool? Function()? isPremiumShop;
+
   /// Who is making changes, for the audit log (e.g. the cloud user's email).
   /// Null means this phone's owner without a cloud account.
   String? Function()? auditActor;

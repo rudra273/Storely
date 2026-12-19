@@ -306,6 +306,17 @@ void main() {
       });
     },
   );
+  test('the bill note is uploaded, and left out when there is none', () {
+    final raw = capture();
+    expect(nativeSaleRequest(jsonEncode(raw))!.containsKey('notes'), isFalse);
+    (raw['invoice'] as Map)['notes'] = 'Deliver after 6 pm';
+    expect(nativeSaleRequest(jsonEncode(raw))!['notes'], 'Deliver after 6 pm');
+    (raw['invoice'] as Map)['notes'] = '😀' * 500;
+    expect(nativeSaleRequest(jsonEncode(raw))!['notes'], '😀' * 500);
+    (raw['invoice'] as Map)['notes'] = 'x' * 501;
+    expect(nativeSaleRequest(jsonEncode(raw)), isNull);
+  });
+
   test('historical text length counts Unicode scalars without rewriting', () {
     final raw = capture();
     raw['items'].single['unit_name'] = '箱' * 30;

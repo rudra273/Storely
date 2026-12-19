@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/models/bill_settings.dart';
 import 'package:storely/models/shop_profile.dart';
-import 'package:storely/services/bill_share.dart';
 import 'package:storely/services/thermal/receipt_builder.dart';
 import 'package:storely/utils/bill_pdf_generator.dart';
 
@@ -187,30 +186,6 @@ void main() {
           ),
           isTrue,
         );
-      },
-    );
-
-    test(
-      'BillShare.buildWhatsAppMessage formats line discounts, fixed doc discount, notes, and VOID',
-      () {
-        final msg = BillShare.buildWhatsAppMessage(
-          _sampleBill(),
-          _sampleShop(),
-        );
-        expect(msg, contains('Disc: ₹24.00'));
-        expect(msg, contains('Discount (₹10.00 off): -₹10.00'));
-        expect(msg, contains('Notes: Deliver before 6 PM'));
-
-        final voidMsg = BillShare.buildWhatsAppMessage(
-          _sampleBill(
-            lifecycleStatus: Bill.lifecycleCancelled,
-            cancelReason: 'Duplicate',
-          ),
-          _sampleShop(),
-        );
-        expect(voidMsg, contains('VOID INV/2627/0101 (Duplicate)'));
-        expect(voidMsg, contains('Status: Voided'));
-        expect(voidMsg, isNot(contains('Balance:')));
       },
     );
   });

@@ -68,6 +68,11 @@ class ThermalQr extends ThermalLine {
   const ThermalQr(this.data);
 }
 
+/// The logo and "by Storely" (text mode prints the words only).
+class ThermalStorelyMark extends ThermalLine {
+  const ThermalStorelyMark();
+}
+
 class ThermalGap extends ThermalLine {
   const ThermalGap();
 }
@@ -176,5 +181,6 @@ class ThermalKit {
       ThermalText(view.termsText!, align: ThermalAlign.center),
     if (view.footerText != null)
       ThermalText(view.footerText!, align: ThermalAlign.center, bold: true),
+    if (view.storelyMark) const ThermalStorelyMark(),
   ];
 }

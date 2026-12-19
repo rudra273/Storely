@@ -417,9 +417,13 @@ class _PickerFooter extends StatelessWidget {
   final VoidCallback? onDone;
   final String? billLabel;
   final VoidCallback? onBill;
+  final Key? billKey;
+  final Key summaryKey;
 
   const _PickerFooter({
     required this.summary,
+    this.summaryKey = const ValueKey('checkout-picker-summary'),
+    this.billKey,
     this.onDone,
     this.billLabel,
     this.onBill,
@@ -446,7 +450,7 @@ class _PickerFooter extends StatelessWidget {
               Expanded(
                 child: Text(
                   summary,
-                  key: const ValueKey('checkout-picker-summary'),
+                  key: summaryKey,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.subtitle,
@@ -462,6 +466,7 @@ class _PickerFooter extends StatelessWidget {
                 TestKeys.tag(
                   TestKeys.scanBillBtn,
                   FilledButton(
+                    key: billKey,
                     onPressed: onBill,
                     child: Text(billLabel ?? context.l10n.bill),
                   ),
@@ -591,7 +596,7 @@ class _BillLineRow extends StatelessWidget {
   }
 }
 
-/// Search box on the bill page. It opens the full-screen item list with the
+/// "Add item" box on the bill page. It opens the full-screen item list with the
 /// keyboard up; the scanner icon opens it with the camera.
 class _BillSearchField extends StatelessWidget {
   final VoidCallback onSearch;
@@ -616,15 +621,9 @@ class _BillSearchField extends StatelessWidget {
           padding: const EdgeInsetsDirectional.only(start: AppSpacing.md),
           child: Row(
             children: [
-              Icon(
-                Icons.search_rounded,
-                size: 20,
-                color: AppColors.secondaryLabelOf(context),
-              ),
-              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  l10n.searchBillItemHint,
+                  l10n.billAddItemOptional,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.body.copyWith(
@@ -655,84 +654,108 @@ class _BillSearchField extends StatelessWidget {
   }
 }
 
-/// Bottom bar of an empty bill: type the bill total straight in.
-class _AmountBar extends StatelessWidget {
+/// Amount box on an empty bill: type the bill total straight in. The bill
+/// page's Bill button calls [_AmountFieldState.submit].
+class _AmountField extends StatefulWidget {
   final TextEditingController controller;
-  final String billLabel;
   final VoidCallback onBill;
 
-  const _AmountBar({
+  const _AmountField({
+    super.key,
     required this.controller,
-    required this.billLabel,
     required this.onBill,
   });
+
+  /// The largest total a typed bill can have.
+  static const maxAmount = 999999999;
+
+  @override
+  State<_AmountField> createState() => _AmountFieldState();
+}
+
+class _AmountFieldState extends State<_AmountField> {
+  final _focus = FocusNode();
+  String? _error;
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// Bills the typed amount. Without one, says what is missing and opens the
+  /// keypad on the field.
+  void submit() {
+    final amount = double.tryParse(widget.controller.text) ?? 0;
+    if (amount > 0 && amount <= _AmountField.maxAmount) {
+      widget.onBill();
+      return;
+    }
+    final l10n = context.l10n;
+    setState(
+      () =>
+          _error = amount > 0 ? l10n.billAmountTooLarge : l10n.billAmountNeeded,
+    );
+    if (_focus.hasFocus) {
+      // Focused with the keypad closed (back button): focusing again would
+      // not reopen it.
+      unawaited(SystemChannels.textInput.invokeMethod('TextInput.show'));
+    } else {
+      _focus.requestFocus();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceElevatedOf(context),
-        border: Border(
-          top: BorderSide(color: AppColors.separatorOf(context), width: 0.75),
-        ),
+    return TextField(
+      key: const ValueKey('checkout-amount-field'),
+      controller: widget.controller,
+      focusNode: _focus,
+      // Keeps the message under the field in view above the keypad.
+      scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 72),
+      onChanged: (_) {
+        if (_error != null) setState(() => _error = null);
+      },
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textInputAction: TextInputAction.done,
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+      ],
+      // Done on an empty field only closes the keypad.
+      onSubmitted: (text) {
+        if (text.isNotEmpty) submit();
+      },
+      style: AppText.headline.copyWith(
+        color: AppColors.labelOf(context),
+        fontFeatures: AppText.tabular,
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            10,
-            AppSpacing.lg,
-            10,
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: AppColors.surfaceOf(context),
+        hintText: l10n.billEnterAmount,
+        hintStyle: AppText.body.copyWith(
+          color: AppColors.secondaryLabelOf(context),
+        ),
+        // Always shown (prefixText hides until focus), in line with "Add item".
+        prefixIcon: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: AppSpacing.md,
+            end: AppSpacing.xs,
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const ValueKey('checkout-amount-field'),
-                  controller: controller,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  textInputAction: TextInputAction.done,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(
-                      RegExp(r'^\d*\.?\d{0,2}'),
-                    ),
-                  ],
-                  onSubmitted: (_) => onBill(),
-                  style: AppText.headline.copyWith(
-                    color: AppColors.labelOf(context),
-                    fontFeatures: AppText.tabular,
-                  ),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: l10n.total,
-                    prefixText: '₹ ',
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: controller,
-                builder: (context, value, _) => TestKeys.tag(
-                  TestKeys.scanBillBtn,
-                  FilledButton(
-                    key: const ValueKey('checkout-amount-bill'),
-                    onPressed: (double.tryParse(value.text) ?? 0) > 0
-                        ? onBill
-                        : null,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(84, 46),
-                    ),
-                    child: Text(billLabel),
-                  ),
-                  button: true,
-                ),
-              ),
-            ],
+          child: Text(
+            '₹',
+            style: AppText.headline.copyWith(
+              color: AppColors.secondaryLabelOf(context),
+            ),
           ),
+        ),
+        prefixIconConstraints: const BoxConstraints(),
+        errorText: _error,
+        errorMaxLines: 3,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: AppRadius.mdRadius,
+          borderSide: BorderSide(color: AppColors.cardBorderOf(context)),
         ),
       ),
     );

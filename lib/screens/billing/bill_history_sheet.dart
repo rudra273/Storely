@@ -30,7 +30,7 @@ class _BillHistorySheet extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
             Text('History', style: AppText.title),
-            Text(_billDisplayId(bill), style: AppText.caption),
+            Text(billDisplayId(bill), style: AppText.caption),
             const SizedBox(height: AppSpacing.md),
             if (!entries.any((e) => e.action == AuditAction.created))
               _HistoryRow(

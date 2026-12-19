@@ -6,6 +6,7 @@ import 'package:printing/printing.dart';
 import '../../../invoice/invoice_paper.dart';
 import '../../../invoice/invoice_preview.dart';
 import '../../../invoice/sample_invoice.dart';
+import '../../../invoice/zoomable_invoice.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/bill_settings.dart';
 import '../../../models/shop_profile.dart';
@@ -136,8 +137,8 @@ class _FullScreenInvoicePreviewState extends State<FullScreenInvoicePreview> {
               onPageChanged: (page) => setState(() => _page = page),
               itemBuilder: (context, index) => index >= count
                   ? const Center(child: CircularProgressIndicator())
-                  : _ZoomablePage(
-                      image: _images[index],
+                  : ZoomableInvoice(
+                      pages: [_images[index]],
                       onZoomChanged: (zoomed) {
                         if (zoomed != _zoomed) {
                           setState(() => _zoomed = zoomed);
@@ -145,62 +146,6 @@ class _FullScreenInvoicePreviewState extends State<FullScreenInvoicePreview> {
                       },
                     ),
             ),
-    );
-  }
-}
-
-class _ZoomablePage extends StatefulWidget {
-  final ui.Image image;
-  final ValueChanged<bool> onZoomChanged;
-
-  const _ZoomablePage({required this.image, required this.onZoomChanged});
-
-  @override
-  State<_ZoomablePage> createState() => _ZoomablePageState();
-}
-
-class _ZoomablePageState extends State<_ZoomablePage> {
-  final _transform = TransformationController();
-  bool _zoomed = false;
-
-  @override
-  void dispose() {
-    _transform.dispose();
-    super.dispose();
-  }
-
-  void _onInteractionEnd(ScaleEndDetails _) {
-    final zoomed = _transform.value.getMaxScaleOnAxis() > 1.01;
-    if (zoomed == _zoomed) return;
-    setState(() => _zoomed = zoomed);
-    widget.onZoomChanged(zoomed);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final image = widget.image;
-    return InteractiveViewer(
-      transformationController: _transform,
-      minScale: 1,
-      maxScale: 5,
-      panEnabled: _zoomed,
-      onInteractionEnd: _onInteractionEnd,
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              border: Border.all(color: AppColors.separator),
-            ),
-            child: AspectRatio(
-              aspectRatio: image.width / image.height,
-              child: RawImage(image: image, fit: BoxFit.contain),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
