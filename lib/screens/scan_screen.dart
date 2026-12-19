@@ -10,6 +10,8 @@ import '../utils/test_keys.dart';
 import '../db/database_helper.dart';
 import '../services/app_settings_service.dart';
 import '../services/app_log.dart';
+import '../services/ai/assist.dart';
+import 'assist_sheet.dart';
 import '../services/bill_share.dart';
 import '../services/cloud_service.dart';
 import '../services/thermal/thermal_printer_service.dart';
@@ -38,6 +40,7 @@ part 'scan/bill_checkout_sheet.dart';
 part 'scan/quantity_input.dart';
 part 'scan/party_bar.dart';
 part 'scan/item_picker.dart';
+part 'scan/assist_billing.dart';
 
 enum BillingEntryMode { scan, manual }
 
@@ -66,6 +69,8 @@ class _ScanScreenState extends State<ScanScreen> {
   // product held under the camera is added once, not once per cooldown.
   static const _sameCodeHoldWindow = Duration(milliseconds: 1500);
 
+  AssistSession? _assistSession;
+  void _refreshAssistCart() => setState(() {});
   final _productSearchCtrl = TextEditingController();
 
   /// The bill total typed on an empty bill (an amount-only sale).
@@ -161,6 +166,9 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   void _onCloudStateChanged() {
+    if (_assistSession?.actor != CloudService.instance.accountApi?.user?.id) {
+      _assistSession = null;
+    }
     final enabled = CloudService.instance.state.value.canUseDraftHandoff;
     final handoffChanged = enabled != _canUseCloudHandoff;
     final canAddCustomLines = _canAddCustomLines;
@@ -378,6 +386,7 @@ class _ScanScreenState extends State<ScanScreen> {
         expectedScope: await _checkoutScope,
         expectedCart: _checkoutCart,
       );
+      if (_checkoutCart == null) _assistSession = null;
       if (_checkoutCart == null && _checkoutState.isNotEmpty) {
         // Emptying the cart drops its durable checkout row; keep the chosen
         // party for the next item instead of silently reverting to walk-in.
@@ -547,6 +556,7 @@ class _ScanScreenState extends State<ScanScreen> {
         expectedScope: await _checkoutScope,
         expectedCart: _checkoutCart,
       );
+      _assistSession = null;
       _checkoutCart = null;
       _checkoutState = const {};
       _pendingParty = null;
@@ -579,6 +589,7 @@ class _ScanScreenState extends State<ScanScreen> {
           _checkoutCart!,
           parkLabel,
         );
+        _assistSession = null;
         _checkoutCart = null;
         _checkoutState = const {};
         _pendingParty = null;
@@ -650,6 +661,7 @@ class _ScanScreenState extends State<ScanScreen> {
         throw StateError('The current cart is no longer available.');
       }
       await DatabaseHelper.instance.parkCheckoutCart(cart, label);
+      _assistSession = null;
       _checkoutCart = null;
       _checkoutState = const {};
       _pendingParty = null;
@@ -1630,6 +1642,7 @@ class _ScanScreenState extends State<ScanScreen> {
       final itemCount = _itemCount;
       // The bill is saved: empty the cart and consume duplicate lineage now so
       // no path back to this screen (or New Bill) can carry it forward.
+      _assistSession = null;
       _checkoutCart = null;
       _checkoutState = const {};
       _pendingParty = null;
@@ -1943,6 +1956,7 @@ class _ScanScreenState extends State<ScanScreen> {
               expectedScope: await _checkoutScope,
               expectedCart: _checkoutCart,
             );
+            _assistSession = null;
             _checkoutCart = null;
             _checkoutState = const {};
             _pendingParty = null;
@@ -2003,6 +2017,12 @@ class _ScanScreenState extends State<ScanScreen> {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
+          if (CloudService.instance.accountApi != null && !_pickerOpen)
+            IconButton(
+              onPressed: _openAssist,
+              tooltip: context.l10n.assistBilling,
+              icon: const Icon(Icons.auto_awesome_outlined),
+            ),
           AppInfoAction(
             title: 'Billing Help',
             intro:

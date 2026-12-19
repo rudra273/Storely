@@ -186,14 +186,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Your businesses'), findsNothing);
 
-      // Storely AI banner: hides on ×, Undo brings it back. Storely AI
-      // isn't built: Assist opens the Premium pop-up (AI context).
-      expect(find.text('Bill by voice'), findsOneWidget);
+      // Signed-out users see a sign-in hint and can still dismiss the banner.
+      expect(find.text('Ask about Storely'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('home-assist-bar')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('premium-promo')), findsOneWidget);
-      expect(find.text('Speak bills, snap items'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('promo-close')));
+      expect(find.text('Sign in to use Storely Assist.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('premium-promo')), findsNothing);
+      ScaffoldMessenger.of(
+        tester.element(find.byType(HomeScreen)),
+      ).removeCurrentSnackBar();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('premium-promo')), findsNothing);
       await tester.ensureVisible(
@@ -201,13 +202,13 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('home-ai-banner-dismiss')));
       await tester.pump();
-      expect(find.text('Bill by voice'), findsNothing);
+      expect(find.text('Ask about Storely'), findsNothing);
       expect(prefs.aiBannerHidden, isTrue);
       await tester.pump(const Duration(milliseconds: 600));
       await tester.tap(find.text('Undo'));
       await tester.pump();
       expect(prefs.aiBannerHidden, isFalse);
-      expect(find.text('Bill by voice'), findsOneWidget);
+      expect(find.text('Ask about Storely'), findsOneWidget);
       ScaffoldMessenger.of(
         tester.element(find.byType(HomeScreen)),
       ).removeCurrentSnackBar();

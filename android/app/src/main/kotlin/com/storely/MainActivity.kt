@@ -9,10 +9,18 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
+    private var voice: AssistAudioChannel? = null
+    private val micPermission = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted -> voice?.permissionResult(granted) }
+
     private var usbPrinter: UsbPrinterChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        voice = AssistAudioChannel(this, flutterEngine.dartExecutor.binaryMessenger) {
+            micPermission.launch(android.Manifest.permission.RECORD_AUDIO)
+        }
         usbPrinter = UsbPrinterChannel(
             applicationContext,
             flutterEngine.dartExecutor.binaryMessenger,
@@ -40,7 +48,14 @@ class MainActivity : FlutterFragmentActivity() {
             }
     }
 
+    override fun onPause() {
+        voice?.interrupt()
+        super.onPause()
+    }
+
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        voice?.dispose()
+        voice = null
         usbPrinter?.dispose()
         usbPrinter = null
         super.cleanUpFlutterEngine(flutterEngine)

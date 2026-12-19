@@ -27,6 +27,10 @@
         android:usesPermissionFlags="neverForLocation"
         tools:replace="android:usesPermissionFlags"/>
 
+    <!-- Optional live Assist, requested only after an explicit tap. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+
     <!-- Camera — required by mobile_scanner for QR / barcode scanning -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <!-- Store reminders: re-set daily reminders after the phone restarts. -->
