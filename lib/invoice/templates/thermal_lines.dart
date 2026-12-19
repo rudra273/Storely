@@ -138,12 +138,11 @@ class ThermalKit {
       ),
   ];
 
-  /// Subtotal, total discount, tax added, round off.
+  /// Subtotal, total discount, tax added.
   List<ThermalLine> beforeTotal() => [
     if (r.subtotal != null) pair('Subtotal', money(r.subtotal!)),
     if (r.totalDiscount != null) pair('Discount', money(-r.totalDiscount!)),
     if (r.taxAdded != null) pair('GST', money(r.taxAdded!)),
-    if (r.roundOff != null) pair('Round off', money(r.roundOff!)),
   ];
 
   ThermalRow total() => pair('TOTAL', money(r.total), bold: true, large: true);

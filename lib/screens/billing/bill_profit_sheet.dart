@@ -45,7 +45,7 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
   @override
   Widget build(BuildContext context) {
     final bill = widget.bill;
-    // Sales after discount - GST - cost = profit (round-off excluded).
+    // Sales after discount - GST - cost = profit.
     final revenue = bill.items.fold(0.0, (sum, item) => sum + item.lineAmount);
     final cost = bill.items.fold(0.0, (sum, item) => sum + item.totalCost);
     final profit = bill.items.fold(0.0, (sum, item) => sum + item.lineProfit);

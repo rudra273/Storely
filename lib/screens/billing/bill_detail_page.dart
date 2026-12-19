@@ -541,11 +541,6 @@ class _BillDetailTotals extends StatelessWidget {
             _AmountRow(label: l10n.bsGstTotal, value: rupees(gst)),
           if (bill.cessAmount.abs() > 0.005)
             _AmountRow(label: l10n.cessAmount, value: rupees(bill.cessAmount)),
-          if (bill.roundOffAmount.abs() > 0.005)
-            _AmountRow(
-              label: l10n.roundOff,
-              value: signedRupees(bill.roundOffAmount),
-            ),
           const Divider(height: AppSpacing.lg),
           _AmountRow(label: l10n.total, value: rupees(bill.totalAmount)),
           if (!bill.isCreditNote) ...[

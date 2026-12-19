@@ -3,7 +3,7 @@ import '../models/shop_profile.dart';
 
 /// A realistic sample bill for the invoice preview in Bill Settings: a B2B
 /// intra-state GST sale of three hardware lines with a 10% bill discount,
-/// round off and a part payment, so every switch has something to show.
+/// a part payment, so every switch has something to show.
 class SampleInvoice {
   const SampleInvoice._();
 
@@ -81,8 +81,7 @@ class SampleInvoice {
       taxableAmount: 171,
       cgstAmount: 15.39,
       sgstAmount: 15.39,
-      roundOffAmount: 0.22,
-      totalAmount: 202,
+      totalAmount: 201.78,
       itemCount: 3,
       isPaid: false,
       paidAmount: 100,

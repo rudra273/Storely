@@ -114,7 +114,6 @@ void main() {
         ],
         gstRegistered: true,
         interState: false,
-        roundOffMode: Bill.roundOffNone,
       );
       final t = taxed.totals;
       final capture = {
@@ -130,7 +129,6 @@ void main() {
                 cgstAmount: t.cgstAmount,
                 sgstAmount: t.sgstAmount,
                 cessAmount: t.cessAmount,
-                roundOffMode: Bill.roundOffNone,
                 totalAmount: t.grandTotal,
                 paidAmount: t.grandTotal,
                 balanceDue: 0,

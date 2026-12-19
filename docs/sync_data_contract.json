@@ -451,23 +451,8 @@
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },
-        "round_off_total": {
-          "wire": "round_off_total",
-          "kind": "mirrored",
-          "restore": "Preserve the stored business value."
-        },
         "default_tax_mode": {
           "wire": "default_tax_mode",
-          "kind": "mirrored",
-          "restore": "Preserve the stored business value."
-        },
-        "round_off_mode": {
-          "wire": "round_off_mode",
-          "kind": "mirrored",
-          "restore": "Preserve the stored business value."
-        },
-        "round_off_increment": {
-          "wire": "round_off_increment",
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },
@@ -1363,21 +1348,6 @@
         },
         "cess_amount": {
           "wire": "cess_amount",
-          "kind": "mirrored",
-          "restore": "Preserve the stored business value."
-        },
-        "round_off_amount": {
-          "wire": "round_off_amount",
-          "kind": "mirrored",
-          "restore": "Preserve the stored business value."
-        },
-        "round_off_mode": {
-          "wire": "round_off_mode",
-          "kind": "mirrored",
-          "restore": "Preserve the stored business value."
-        },
-        "round_off_increment": {
-          "wire": "round_off_increment",
           "kind": "mirrored",
           "restore": "Preserve the stored business value."
         },

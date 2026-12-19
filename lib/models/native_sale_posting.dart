@@ -166,21 +166,6 @@ Map<String, dynamic> _request(dynamic decoded) {
   if (billTaxMode != 'inclusive' && billTaxMode != 'exclusive') {
     _unsupported();
   }
-  final roundOffMode = invoice['round_off_mode'] ?? 'nearest';
-  if (!{'none', 'nearest', 'up', 'down'}.contains(roundOffMode)) {
-    _unsupported();
-  }
-  final roundOffIncrement = invoice['round_off_increment'] == null
-      ? BigInt.from(100)
-      : _scaled(invoice['round_off_increment'], 2, max: BigInt.from(1000));
-  if (!{
-    BigInt.from(50),
-    BigInt.from(100),
-    BigInt.from(500),
-    BigInt.from(1000),
-  }.contains(roundOffIncrement)) {
-    _unsupported();
-  }
   var subtotal = BigInt.zero;
   var taxable = BigInt.zero;
   var tax = BigInt.zero;
@@ -296,24 +281,7 @@ Map<String, dynamic> _request(dynamic decoded) {
     ])
       field: _amount(invoice[field]),
     'subtotal': _amount(invoice['subtotal_amount']),
-    'round_off_amount': _scaled(
-      invoice['round_off_amount'],
-      2,
-      max: BigInt.from(1000),
-      signed: true,
-    ),
   };
-  final roundOffAmount = header['round_off_amount']!;
-  if (roundOffMode == 'none' && roundOffAmount != BigInt.zero) {
-    _unsupported();
-  }
-  if (roundOffAmount.abs() > roundOffIncrement) {
-    _unsupported();
-  }
-  if (roundOffMode == 'nearest' &&
-      roundOffAmount.abs() * BigInt.two > roundOffIncrement) {
-    _unsupported();
-  }
   final discount = _scaled(
     invoice['discount_percent'],
     2,
@@ -337,7 +305,7 @@ Map<String, dynamic> _request(dynamic decoded) {
       subtotal - header['discount_amount']! != net - exclusiveGst ||
       taxable + tax + cess != net ||
       _amount(invoice['cess_amount'] ?? 0) != cess ||
-      net + header['round_off_amount']! != header['total_amount'] ||
+      net != header['total_amount'] ||
       header['paid_amount']! + header['balance_due']! !=
           header['total_amount']) {
     _unsupported();
@@ -389,8 +357,6 @@ Map<String, dynamic> _request(dynamic decoded) {
     'discount_mode': billDiscountMode,
     'discount_value': decimalTextFromScaled(discountValue, scale: 2),
     'tax_mode': billTaxMode,
-    'round_off_mode': roundOffMode,
-    'round_off_increment': _money(roundOffIncrement),
     'bill_type': billType,
     'customer_name': _optional(invoice['customer_name'], 120),
     'customer_phone': phone,

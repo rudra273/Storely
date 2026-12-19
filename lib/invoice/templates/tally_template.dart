@@ -159,7 +159,7 @@ class TallyTemplate extends PageTemplate {
     final view = kit.view;
     final table = view.taxTable;
     // GST: taxable amounts per line, taxes added below. Else the standard
-    // columns, with discount and round off below.
+    // columns, with discount below.
     final keep = <int>[
       if (table != null)
         for (final (i, c) in table.columns.indexed)
@@ -180,13 +180,12 @@ class TallyTemplate extends PageTemplate {
           t.kind == InvoiceTotalKind.igst,
     );
     final added = table == null
-        ? {InvoiceTotalKind.discount, InvoiceTotalKind.roundOff}
+        ? {InvoiceTotalKind.discount}
         : {
             InvoiceTotalKind.cgst,
             InvoiceTotalKind.sgst,
             InvoiceTotalKind.igst,
             InvoiceTotalKind.cess,
-            InvoiceTotalKind.roundOff,
             if (!hasSplit) InvoiceTotalKind.gstTotal,
           };
     final grand = view.grandTotal;

@@ -165,9 +165,6 @@ class BillShare {
           : 'Discount (${bill.discountPercent.toStringAsFixed(bill.discountPercent == bill.discountPercent.roundToDouble() ? 0 : 2)}%)';
       buffer.writeln('$discLabel: -${rupees(bill.discountAmount)}');
     }
-    if (bill.roundOffAmount.abs() > 0.004) {
-      buffer.writeln('Round off: ${signedRupees(bill.roundOffAmount)}');
-    }
     buffer.writeln('Total: ${rupees(bill.totalAmount)}');
     if (bill.isCancelled) {
       buffer.writeln('Status: Voided');

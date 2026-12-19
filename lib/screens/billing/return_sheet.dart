@@ -15,17 +15,15 @@ class _ReturnRequest {
 }
 
 /// Pick what the customer is returning from an invoice, see the credit
-/// amount (same GST/round-off maths as billing), and choose to refund it or
+/// amount (same GST maths as billing), and choose to refund it or
 /// adjust it against what they still owe.
 class _ReturnSheet extends StatefulWidget {
   final Bill bill;
   final Map<String, double> returnable;
-  final bool roundOff;
 
   const _ReturnSheet({
     required this.bill,
     required this.returnable,
-    required this.roundOff,
   });
 
   @override
@@ -64,10 +62,7 @@ class _ReturnSheetState extends State<_ReturnSheet> {
           BillItem.fromMap({...item.toMap(0), 'quantity': -_qty[item.uuid]!}),
     ];
     if (lines.isEmpty) return 0;
-    return -BillTotals.fromTaxedItems(
-      lines,
-      roundOff: widget.roundOff,
-    ).grandTotal;
+    return -BillTotals.fromTaxedItems(lines).grandTotal;
   }
 
   void _step(BillItem item, double delta) {

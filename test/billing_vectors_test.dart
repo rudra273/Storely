@@ -67,7 +67,6 @@ List<Map<String, dynamic>> _totalsVectors() {
     final discount = n == 90 ? 12.5 : discounts[rng.nextInt(discounts.length)];
     final registered = n == 90 || rng.nextBool() || n % 3 == 0;
     final inter = n == 90 || rng.nextBool();
-    final roundOff = n == 90 || rng.nextBool();
     final items = [
       for (final l in lines)
         BillItem(
@@ -86,7 +85,7 @@ List<Map<String, dynamic>> _totalsVectors() {
           interState: inter,
         ),
     ];
-    final t = BillTotals.fromTaxedItems(taxed, roundOff: roundOff);
+    final t = BillTotals.fromTaxedItems(taxed);
     out.add({
       'items': [
         for (final l in lines)
@@ -95,7 +94,6 @@ List<Map<String, dynamic>> _totalsVectors() {
       'discount_percent': discount,
       'gst_registered': registered,
       'inter_state': inter,
-      'round_off': roundOff,
       'taxed_items': taxed.map(_item).toList(),
       'totals': {
         'subtotal': t.subtotal,
@@ -105,7 +103,6 @@ List<Map<String, dynamic>> _totalsVectors() {
         'sgst_amount': t.sgstAmount,
         'igst_amount': t.igstAmount,
         'net_amount': t.netAmount,
-        'round_off_amount': t.roundOffAmount,
         'grand_total': t.grandTotal,
       },
     });

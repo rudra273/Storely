@@ -6,7 +6,7 @@ import '../invoice_view.dart';
 /// Total lines under the item table.
 ///
 /// GST layout: item lines are already after discount and include tax, so the
-/// totals read taxable + tax (+ round off) = grand total, matching the lines;
+/// totals read taxable + tax = grand total, matching the lines;
 /// the discount is shown for information only. Non-GST layout: item lines are
 /// before discount, so subtotal - discount = total.
 List<InvoiceTotalLine> totalLines(
@@ -36,9 +36,6 @@ List<InvoiceTotalLine> totalLines(
           InvoiceTotalStyle.grand,
         )
       : null;
-  final roundOff = bill.roundOffAmount != 0
-      ? line(InvoiceTotalKind.roundOff, 'Round off', bill.roundOffAmount)
-      : null;
 
   if (!showGst) {
     return [
@@ -46,7 +43,6 @@ List<InvoiceTotalLine> totalLines(
         line(InvoiceTotalKind.subtotal, 'Subtotal', bill.subtotalAmount),
       if (settings.showDiscount && bill.discountAmount > 0)
         line(InvoiceTotalKind.discount, discountLabel, -bill.discountAmount),
-      ?roundOff,
       ?grand,
     ];
   }
@@ -72,7 +68,6 @@ List<InvoiceTotalLine> totalLines(
       line(InvoiceTotalKind.cess, 'Cess', bill.cessAmount),
     if (settings.showGstTotal && gstTotal > 0)
       line(InvoiceTotalKind.gstTotal, 'GST Total', gstTotal),
-    ?roundOff,
     ?grand,
   ];
 }

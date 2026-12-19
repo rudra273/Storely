@@ -126,9 +126,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get balance => 'बाकी';
 
   @override
-  String get roundOff => 'राउंड ऑफ';
-
-  @override
   String get subtotal => 'उप-योग';
 
   @override
@@ -661,24 +658,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get bsTaxExclusive => 'GST अलग';
-
-  @override
-  String get bsRoundOff => 'राउंड ऑफ़';
-
-  @override
-  String get bsRoundNone => 'नहीं';
-
-  @override
-  String get bsRoundNearest => 'नज़दीकी';
-
-  @override
-  String get bsRoundUp => 'ऊपर';
-
-  @override
-  String get bsRoundDown => 'नीचे';
-
-  @override
-  String get bsRoundOffTo => 'किस तक राउंड करें';
 
   @override
   String get bsPayment => 'भुगतान';
@@ -1726,11 +1705,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String billShiftedDefaultRoundOff(String rule) {
-    return 'राउंड ऑफ़: $rule';
-  }
-
-  @override
   String get billQuantity => 'मात्रा';
 
   @override
@@ -1771,6 +1745,23 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get billPriceMode => 'टैक्स का तरीका';
+
+  @override
+  String get billReviewPayment => 'जाँच और भुगतान';
+
+  @override
+  String get billPaymentSection => 'भुगतान';
+
+  @override
+  String get billPartCredit => 'आंशिक बकाया';
+
+  @override
+  String get billOnCredit => 'उधार';
+
+  @override
+  String billCreditNotice(String amount, String customer) {
+    return '$amount की पूरी राशि $customer के बकाया में जुड़ेगी।';
+  }
 
   @override
   String get billLineTaxDefault => 'बिल की दर';

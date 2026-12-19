@@ -1301,15 +1301,12 @@ class _ScanScreenState extends State<ScanScreen> {
       cartItems,
       gstRegistered: false,
       interState: false,
-      roundOffMode: Bill.roundOffNone,
     ).totals.netAmount;
 
     BillTotals totalsFor({
       required String discountMode,
       required double discountValue,
       required String taxMode,
-      required String roundOffMode,
-      required double roundOffIncrement,
       String? placeOfSupplyStateCode,
       String? customerGstin,
     }) {
@@ -1330,8 +1327,6 @@ class _ScanScreenState extends State<ScanScreen> {
         taxMode: taxMode,
         gstRegistered: gstRegistered,
         interState: interState,
-        roundOffMode: roundOffMode,
-        roundOffIncrement: roundOffIncrement,
       );
     }
 
@@ -1356,12 +1351,6 @@ class _ScanScreenState extends State<ScanScreen> {
       }, frozenItems);
       frozenTotals = BillTotals.fromTaxedItems(
         frozenItems,
-        roundOff: saved['round_off'] as bool? ?? true,
-        roundOffMode:
-            saved['round_off_mode'] as String? ?? frozenBill.roundOffMode,
-        roundOffIncrement:
-            (saved['round_off_increment'] as num?)?.toDouble() ??
-            frozenBill.roundOffIncrement,
         billTaxMode: saved['tax_mode'] as String? ?? frozenBill.taxMode,
       );
       if (attemptId.isEmpty ||
@@ -1398,8 +1387,6 @@ class _ScanScreenState extends State<ScanScreen> {
           final discountMode = draft.discountMode;
           final discountValue = draft.discountValue;
           final taxMode = draft.taxMode;
-          final roundOffMode = draft.roundOffMode;
-          final roundOffIncrement = draft.roundOffIncrement;
           final paidAmount = draft.paidAmount;
           final paymentMethod = draft.paymentMethod;
           final transactionReference = draft.transactionReference;
@@ -1420,8 +1407,6 @@ class _ScanScreenState extends State<ScanScreen> {
             taxMode: taxMode,
             gstRegistered: gstRegistered,
             interState: interState,
-            roundOffMode: roundOffMode,
-            roundOffIncrement: roundOffIncrement,
           );
           final itemCopies = calculated.items;
           final totals = calculated.totals;
@@ -1455,9 +1440,6 @@ class _ScanScreenState extends State<ScanScreen> {
             sgstAmount: totals.sgstAmount,
             igstAmount: totals.igstAmount,
             cessAmount: totals.cessAmount,
-            roundOffAmount: totals.roundOffAmount,
-            roundOffMode: roundOffMode,
-            roundOffIncrement: roundOffIncrement,
             totalAmount: total,
             itemCount: _itemCount,
             isPaid: received >= total - 0.005,
@@ -1475,8 +1457,6 @@ class _ScanScreenState extends State<ScanScreen> {
             discountMode: discountMode,
             discountValue: discountValue,
             taxMode: taxMode,
-            roundOffMode: roundOffMode,
-            roundOffIncrement: roundOffIncrement,
             placeOfSupplyStateCode: placeOfSupplyStateCode,
             customerGstin: customerGstin,
           );
@@ -1504,9 +1484,6 @@ class _ScanScreenState extends State<ScanScreen> {
               'bill': frozenBill!.toMap(),
               'reference': frozenBill!.transactionReference,
               'items': frozenItems!.map((item) => item.toMap(0)).toList(),
-              'round_off': frozenBill!.roundOffMode != Bill.roundOffNone,
-              'round_off_mode': frozenBill!.roundOffMode,
-              'round_off_increment': frozenBill!.roundOffIncrement,
               'tax_mode': frozenBill!.taxMode,
               'draft': draft.toMap(),
             },
@@ -1601,12 +1578,11 @@ class _ScanScreenState extends State<ScanScreen> {
                 },
                 totalsFor: totalsFor,
                 defaultTaxMode: settings.defaultTaxMode,
-                defaultRoundOffMode: settings.roundOffMode,
-                defaultRoundOffIncrement: settings.roundOffIncrement,
                 maxFixedDiscount: maxFixedDiscount,
                 canBackdate:
                     DatabaseHelper.instance.isAdminMutationAllowed == null ||
                     DatabaseHelper.instance.isAdminMutationAllowed!(),
+                invoiceNumber: _invoiceNumber,
                 initialBill: _effectiveDuplicateFromBill,
               ),
             ),
@@ -2094,7 +2070,6 @@ class _ScanScreenState extends State<ScanScreen> {
             ),
           ),
           Expanded(child: _buildBillItemsPanel()),
-          // ── Bottom Total + Complete Button ──
           // Kept inside body so Scaffold resizes above the soft keyboard when
           // typing into _AmountBar.
           if (_items.isEmpty && _canAddCustomLines)
@@ -2102,9 +2077,14 @@ class _ScanScreenState extends State<ScanScreen> {
               controller: _amountCtrl,
               billLabel: context.l10n.bill,
               onBill: _billTypedAmount,
-            )
-          else if (_items.isNotEmpty)
-            _PickerFooter(
+            ),
+        ],
+      ),
+      // Kept in bottomNavigationBar when items exist so SnackBars float above
+      // the Bill button instead of covering it.
+      bottomNavigationBar: _items.isEmpty
+          ? null
+          : _PickerFooter(
               summary:
                   '${context.l10n.billFooterItemCount(_items.length)} · ${rupees(_subtotal)}',
               billLabel: _checkoutState['pending'] != null
@@ -2112,8 +2092,6 @@ class _ScanScreenState extends State<ScanScreen> {
                   : context.l10n.bill,
               onBill: _openBillSheet,
             ),
-        ],
-      ),
     );
   }
 
@@ -2584,7 +2562,6 @@ class _LineControlsSheetState extends State<_LineControlsSheet> {
             taxMode: widget.billTaxMode,
             gstRegistered: widget.gstRegistered,
             interState: widget.interState,
-            roundOffMode: Bill.roundOffNone,
           );
     final rates = {...billEntryGstRates, ?_gstRate}.toList()..sort();
 

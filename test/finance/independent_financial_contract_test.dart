@@ -22,7 +22,6 @@ void main() {
     'sgst_amount',
     'igst_amount',
     'net_amount',
-    'round_off_amount',
     'grand_total',
   };
 
@@ -66,7 +65,6 @@ void main() {
         discountPercent: double.parse(input['discount_percent'] as String),
         gstRegistered: input['gst_registered'] as bool,
         interState: input['inter_state'] as bool,
-        roundOff: input['round_off'] as bool,
       );
       expect(
         {
@@ -77,7 +75,6 @@ void main() {
           'sgst_amount': money(totals.sgstAmount),
           'igst_amount': money(totals.igstAmount),
           'net_amount': money(totals.netAmount),
-          'round_off_amount': money(totals.roundOffAmount),
           'grand_total': money(totals.grandTotal),
         },
         row['expected'],

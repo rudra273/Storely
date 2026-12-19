@@ -332,12 +332,6 @@ abstract class AppLocalizations {
   /// **'Balance'**
   String get balance;
 
-  /// No description provided for @roundOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Round off'**
-  String get roundOff;
-
   /// No description provided for @subtotal.
   ///
   /// In en, this message translates to:
@@ -1363,42 +1357,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'GST exclusive'**
   String get bsTaxExclusive;
-
-  /// No description provided for @bsRoundOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Round off'**
-  String get bsRoundOff;
-
-  /// No description provided for @bsRoundNone.
-  ///
-  /// In en, this message translates to:
-  /// **'None'**
-  String get bsRoundNone;
-
-  /// No description provided for @bsRoundNearest.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearest'**
-  String get bsRoundNearest;
-
-  /// No description provided for @bsRoundUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Round up'**
-  String get bsRoundUp;
-
-  /// No description provided for @bsRoundDown.
-  ///
-  /// In en, this message translates to:
-  /// **'Round down'**
-  String get bsRoundDown;
-
-  /// No description provided for @bsRoundOffTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Round to'**
-  String get bsRoundOffTo;
 
   /// No description provided for @bsPayment.
   ///
@@ -3248,12 +3206,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 item} other{{count} items}}'**
   String billFooterItemCount(int count);
 
-  /// No description provided for @billShiftedDefaultRoundOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Round off: {rule}'**
-  String billShiftedDefaultRoundOff(String rule);
-
   /// No description provided for @billQuantity.
   ///
   /// In en, this message translates to:
@@ -3337,6 +3289,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tax mode'**
   String get billPriceMode;
+
+  /// No description provided for @billReviewPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & Payment'**
+  String get billReviewPayment;
+
+  /// No description provided for @billPaymentSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get billPaymentSection;
+
+  /// No description provided for @billPartCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Part credit'**
+  String get billPartCredit;
+
+  /// No description provided for @billOnCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'On credit'**
+  String get billOnCredit;
+
+  /// No description provided for @billCreditNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Full {amount} will be added to {customer}’s due.'**
+  String billCreditNotice(String amount, String customer);
 
   /// No description provided for @billLineTaxDefault.
   ///

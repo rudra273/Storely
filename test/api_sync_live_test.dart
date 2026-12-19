@@ -526,7 +526,7 @@ void main() {
           gstRegistered: true,
           interState: inter,
         );
-        final t = BillTotals.fromTaxedItems([item], roundOff: true);
+        final t = BillTotals.fromTaxedItems([item]);
         final id = await db.insertBill(
           Bill(
             customerName: customer,
@@ -541,7 +541,6 @@ void main() {
             cgstAmount: t.cgstAmount,
             sgstAmount: t.sgstAmount,
             igstAmount: t.igstAmount,
-            roundOffAmount: t.roundOffAmount,
             totalAmount: t.grandTotal,
             itemCount: 1,
             isPaid: paid,
@@ -1078,7 +1077,6 @@ void main() {
       required String? state,
     }) async {
       final shop = await db.getShopProfile();
-      final settings = await db.getBillSettings();
       final inter = state != null && state != shop!.gstin!.substring(0, 2);
       final products = await db.getAllProducts();
       final items = <BillItem>[];
@@ -1097,10 +1095,7 @@ void main() {
           ),
         );
       }
-      final t = BillTotals.fromTaxedItems(
-        items,
-        roundOff: settings.roundOffTotal,
-      );
+      final t = BillTotals.fromTaxedItems(items);
       final id = await db.insertBill(
         Bill(
           customerName: 'Parity',
@@ -1113,7 +1108,6 @@ void main() {
           cgstAmount: t.cgstAmount,
           sgstAmount: t.sgstAmount,
           igstAmount: t.igstAmount,
-          roundOffAmount: t.roundOffAmount,
           totalAmount: t.grandTotal,
           itemCount: (rice + oil).round(),
           isPaid: false,
@@ -1188,7 +1182,6 @@ void main() {
             'cgst_amount': bill.cgstAmount,
             'sgst_amount': bill.sgstAmount,
             'igst_amount': bill.igstAmount,
-            'round_off_amount': bill.roundOffAmount,
             'total_amount': bill.totalAmount,
           },
           'items': [

@@ -39,7 +39,6 @@
   "items": "Items",
   "received": "Received",
   "balance": "Balance",
-  "roundOff": "Round off",
   "subtotal": "Subtotal",
   "txnIdOptional": "Transaction ID (optional)",
   "billCreated": "Bill Created!",
@@ -249,12 +248,6 @@
   "bsAmountInWords": "Amount in words",
   "bsTaxInclusive": "GST inclusive",
   "bsTaxExclusive": "GST exclusive",
-  "bsRoundOff": "Round off",
-  "bsRoundNone": "None",
-  "bsRoundNearest": "Nearest",
-  "bsRoundUp": "Round up",
-  "bsRoundDown": "Round down",
-  "bsRoundOffTo": "Round to",
   "bsPayment": "Payment",
   "bsPaymentDetails": "Payment details",
   "bsPaymentDetailsHint": "Paid, balance and payment mode",
@@ -722,7 +715,6 @@
   "billAddItemQuery": "Add “{query}” as new item",
   "billCheckoutItems": "Items ({count})",
   "billFooterItemCount": "{count, plural, one{1 item} other{{count} items}}",
-  "billShiftedDefaultRoundOff": "Round off: {rule}",
   "billQuantity": "Quantity",
   "billUnit": "Unit",
   "billGstRate": "GST rate",
@@ -737,6 +729,21 @@
   "billCashReceived": "Cash received",
   "billGstTaxPreview": "GST",
   "billPriceMode": "Tax mode",
+  "billReviewPayment": "Review & Payment",
+  "billPaymentSection": "Payment",
+  "billPartCredit": "Part credit",
+  "billOnCredit": "On credit",
+  "billCreditNotice": "Full {amount} will be added to {customer}’s due.",
+  "@billCreditNotice": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "customer": {
+        "type": "String"
+      }
+    }
+  },
   "@billAddItemQuery": {
     "placeholders": {
       "query": {
@@ -755,13 +762,6 @@
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "@billShiftedDefaultRoundOff": {
-    "placeholders": {
-      "rule": {
-        "type": "String"
       }
     }
   },

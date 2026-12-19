@@ -126,9 +126,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get balance => 'Balance';
 
   @override
-  String get roundOff => 'Round off';
-
-  @override
   String get subtotal => 'Subtotal';
 
   @override
@@ -660,24 +657,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bsTaxExclusive => 'GST exclusive';
-
-  @override
-  String get bsRoundOff => 'Round off';
-
-  @override
-  String get bsRoundNone => 'None';
-
-  @override
-  String get bsRoundNearest => 'Nearest';
-
-  @override
-  String get bsRoundUp => 'Round up';
-
-  @override
-  String get bsRoundDown => 'Round down';
-
-  @override
-  String get bsRoundOffTo => 'Round to';
 
   @override
   String get bsPayment => 'Payment';
@@ -1729,11 +1708,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String billShiftedDefaultRoundOff(String rule) {
-    return 'Round off: $rule';
-  }
-
-  @override
   String get billQuantity => 'Quantity';
 
   @override
@@ -1775,6 +1749,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billPriceMode => 'Tax mode';
+
+  @override
+  String get billReviewPayment => 'Review & Payment';
+
+  @override
+  String get billPaymentSection => 'Payment';
+
+  @override
+  String get billPartCredit => 'Part credit';
+
+  @override
+  String get billOnCredit => 'On credit';
+
+  @override
+  String billCreditNotice(String amount, String customer) {
+    return 'Full $amount will be added to $customer’s due.';
+  }
 
   @override
   String get billLineTaxDefault => 'Bill default';

@@ -51,7 +51,7 @@ void main() {
       gstRegistered: true,
       interState: false,
     );
-    final t = BillTotals.fromTaxedItems([item], roundOff: true);
+    final t = BillTotals.fromTaxedItems([item]);
     final id = await db.insertBill(
       Bill(
         customerName: 'Asha',
@@ -60,7 +60,6 @@ void main() {
         taxableAmount: t.taxableAmount,
         cgstAmount: t.cgstAmount,
         sgstAmount: t.sgstAmount,
-        roundOffAmount: t.roundOffAmount,
         totalAmount: t.grandTotal,
         itemCount: 1,
         isPaid: paid,
@@ -76,8 +75,8 @@ void main() {
 
   Future<void> scenario() async {
     final productId = await product();
-    final paid = await sell(productId); // taxable 450, cost 300, total 473
-    await sell(productId, paid: false); // 473 owed
+    final paid = await sell(productId); // taxable 450, cost 300, total 472.50
+    await sell(productId, paid: false); // 472.50 owed
     await db.createCreditNote(
       billId: paid.id!,
       quantities: {paid.items.single.uuid: 1},
@@ -100,9 +99,9 @@ void main() {
     await scenario();
     final book = await db.dayBook(today());
     expect(book.bills, hasLength(3));
-    expect(book.paymentsByMethod['cash'], closeTo(473 - 158, 0.01));
+    expect(book.paymentsByMethod['cash'], closeTo(472.5 - 157.5, 0.01));
     expect(book.totalExpenses, 700);
-    // Cash in 473, refund 158, tea 200 (rent was UPI).
+    // Cash in 472.50, refund 157.50, tea 200 (rent was UPI).
     expect(book.netCash, closeTo(115, 0.01));
   });
 
@@ -129,9 +128,9 @@ void main() {
     final ageing = await db.receivablesAgeing();
     expect(ageing, hasLength(1));
     expect(ageing.single.customerName, 'Asha');
-    expect(ageing.single.buckets[0], closeTo(473, 0.01));
-    expect(ageing.single.buckets[2], closeTo(473, 0.01));
-    expect(ageing.single.total, closeTo(946, 0.01));
+    expect(ageing.single.buckets[0], closeTo(472.5, 0.01));
+    expect(ageing.single.buckets[2], closeTo(472.5, 0.01));
+    expect(ageing.single.total, closeTo(945, 0.01));
 
     final stock = await db.stockValuation();
     expect(stock.single.quantity, 4);

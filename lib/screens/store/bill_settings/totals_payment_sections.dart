@@ -6,7 +6,7 @@ import '../../../theme/app_theme.dart';
 import 'bill_settings_form.dart';
 import 'settings_rows.dart';
 
-/// Total lines, tax display, default tax mode and round off.
+/// Total lines and tax display.
 class TotalsTaxSection extends StatelessWidget {
   final BillSettings settings;
   final ValueChanged<BillSettings> onChanged;
@@ -16,8 +16,6 @@ class TotalsTaxSection extends StatelessWidget {
     required this.settings,
     required this.onChanged,
   });
-
-  static String _incrementKey(double value) => value.toStringAsFixed(2);
 
   @override
   Widget build(BuildContext context) {
@@ -78,35 +76,6 @@ class TotalsTaxSection extends StatelessWidget {
           s.showAmountInWords,
           (v) => s.copyWith(showAmountInWords: v),
         ),
-        BillSettingsChoices<String>(
-          key: const ValueKey('settings-round-off-mode'),
-          keyPrefix: 'settings-round-off-mode',
-          label: l10n.bsRoundOff,
-          options: [
-            (BillSettings.roundOffNone, l10n.bsRoundNone),
-            (BillSettings.roundOffNearest, l10n.bsRoundNearest),
-            (BillSettings.roundOffUp, l10n.bsRoundUp),
-            (BillSettings.roundOffDown, l10n.bsRoundDown),
-          ],
-          selected: s.roundOffMode,
-          onSelected: (v) => onChanged(s.copyWith(roundOffMode: v)),
-        ),
-        if (s.roundOffMode != BillSettings.roundOffNone)
-          BillSettingsChoices<String>(
-            key: const ValueKey('settings-round-off-increment'),
-            keyPrefix: 'settings-round-off-increment',
-            label: l10n.bsRoundOffTo,
-            options: [
-              for (final inc in BillSettings.roundOffIncrements)
-                (
-                  _incrementKey(inc),
-                  inc == 0.5 ? '₹0.50' : '₹${inc.toStringAsFixed(0)}',
-                ),
-            ],
-            selected: _incrementKey(s.roundOffIncrement),
-            onSelected: (v) =>
-                onChanged(s.copyWith(roundOffIncrement: double.parse(v))),
-          ),
       ],
     );
   }

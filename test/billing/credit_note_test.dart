@@ -51,7 +51,7 @@ void main() {
       gstRegistered: true,
       interState: false,
     );
-    final t = BillTotals.fromTaxedItems([item], roundOff: true);
+    final t = BillTotals.fromTaxedItems([item]);
     final id = await db.insertBill(
       Bill(
         customerName: 'Asha',
@@ -60,7 +60,6 @@ void main() {
         taxableAmount: t.taxableAmount,
         cgstAmount: t.cgstAmount,
         sgstAmount: t.sgstAmount,
-        roundOffAmount: t.roundOffAmount,
         totalAmount: t.grandTotal,
         itemCount: 1,
         isPaid: paid,
@@ -73,7 +72,7 @@ void main() {
 
   test('a refund credit note returns stock and nets sales and GST', () async {
     final productId = await product();
-    final bill = await sell(productId); // 472.50 -> 473 after round-off
+    final bill = await sell(productId); // 472.50
     final line = bill.items.single;
 
     final cnId = await db.createCreditNote(
@@ -90,7 +89,7 @@ void main() {
     expect(cn.originalBillNumber, bill.billNumber);
     expect(cn.items.single.quantity, -1);
     expect(cn.items.single.originalItemUuid, line.uuid);
-    expect(cn.totalAmount, -158); // 157.50 rounded
+    expect(cn.totalAmount, -157.5);
     expect(cn.taxableAmount, -150);
     expect(cn.cgstAmount + cn.sgstAmount, closeTo(-7.5, 1e-9));
     expect(cn.paymentStatus, Bill.statusPaid);
@@ -98,8 +97,8 @@ void main() {
 
     expect((await db.getProductById(productId))!.quantity, 8);
     expect((await db.returnableQuantities(bill.id!))[line.uuid], 2);
-    expect(await db.kpiTotalRevenue(), 473 - 158);
-    expect(await db.kpiCollected(), 473 - 158);
+    expect(await db.kpiTotalRevenue(), 472.5 - 157.5);
+    expect(await db.kpiCollected(), 472.5 - 157.5);
     expect(await db.kpiGstCollected(), closeTo(22.5 - 7.5, 0.011));
     expect(await db.kpiGrossProfit(), 100); // 2 units x 50
     expect(
@@ -154,18 +153,18 @@ void main() {
   );
 
   test('adjusting against dues reduces what the customer owes', () async {
-    final bill = await sell(await product(), paid: false); // owes 473
+    final bill = await sell(await product(), paid: false); // owes 472.50
     final cnId = await db.createCreditNote(
       billId: bill.id!,
       quantities: {bill.items.single.uuid: 1},
       settlement: DatabaseBills.creditNoteSettleAdjust,
     );
     final original = (await db.getBillById(bill.id!))!;
-    expect(original.balanceDue, 473 - 158);
+    expect(original.balanceDue, 472.5 - 157.5);
     expect(original.paymentStatus, Bill.statusPartial);
     expect((await db.getBillById(cnId))!.paymentStatus, Bill.statusPaid);
     expect(await db.kpiCollected(), 0, reason: 'no cash moved');
-    expect((await db.kpiUnpaidBillsValue())['total'], 473 - 158);
+    expect((await db.kpiUnpaidBillsValue())['total'], 472.5 - 157.5);
   });
 
   test('adjustment larger than the dues is refused', () async {
@@ -197,7 +196,7 @@ void main() {
 
     await db.cancelBill(cnId, reason: 'Issued by mistake');
     expect((await db.getProductById(productId))!.quantity, 7);
-    expect((await db.getBillById(bill.id!))!.balanceDue, 473);
+    expect((await db.getBillById(bill.id!))!.balanceDue, 472.5);
     expect(
       (await db.returnableQuantities(bill.id!))[bill.items.single.uuid],
       3,

@@ -342,8 +342,6 @@ class _BillsScreenState extends State<BillsScreen> {
     final db = DatabaseHelper.instance;
     final returnable = await db.returnableQuantities(bill.id!);
     if (!mounted) return false;
-    final settings = await db.getBillSettings();
-    if (!mounted) return false;
     final request = await showModalBottomSheet<_ReturnRequest>(
       context: context,
       isScrollControlled: true,
@@ -352,7 +350,6 @@ class _BillsScreenState extends State<BillsScreen> {
       builder: (_) => _ReturnSheet(
         bill: bill,
         returnable: returnable,
-        roundOff: settings.roundOffTotal,
       ),
     );
     if (!mounted || request == null) return false;

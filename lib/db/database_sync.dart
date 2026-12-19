@@ -1035,9 +1035,19 @@ mixin DatabaseSync {
             row['unit_id'] as int?,
           );
         break;
+      case 'bill_settings':
+        // Strip retired columns that may remain in pre-upgrade SQLite files.
+        map
+          ..remove('round_off_total')
+          ..remove('round_off_mode')
+          ..remove('round_off_increment');
+        break;
       case 'bills':
         map
           ..remove('customer_id')
+          ..remove('round_off_amount')
+          ..remove('round_off_mode')
+          ..remove('round_off_increment')
           ..['customer_uuid'] =
               await _uuidForId(
                 executor,
