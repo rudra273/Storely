@@ -5,6 +5,7 @@ import 'invoice_template.dart';
 import 'page_blocks.dart';
 import 'page_kit.dart';
 import 'page_table.dart';
+import 'storely_mark.dart';
 
 /// A light, contemporary invoice: a theme-colour header band with the logo
 /// on the left, a large total card, and an open table with zebra rows.
@@ -40,7 +41,8 @@ class ModernTemplate extends PageTemplate {
     final table = view.taxTable;
     return pw.MultiPage(
       pageFormat: spec.format,
-      margin: pw.EdgeInsets.all(spec.margin),
+      margin: pageMargins(view, spec.margin),
+      footer: pageFooter(view, spec),
       build: (_) => [
         kit.copyLabel(),
         _band(kit),

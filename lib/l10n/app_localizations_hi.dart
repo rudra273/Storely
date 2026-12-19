@@ -1326,7 +1326,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get billsHelpWhatsApp =>
-      'WhatsApp पर साझा करने के लिए बिल में दर्ज ग्राहक का फ़ोन नंबर इस्तेमाल होता है।';
+      'WhatsApp पर बिल PDF के रूप में जाता है। चैट WhatsApp में चुनें।';
 
   @override
   String get booked => 'बिल की बिक्री';
@@ -1520,9 +1520,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get shareAsImage => 'इमेज साझा करें (WhatsApp के लिए)';
 
   @override
-  String get shareWhatsAppSummary => 'WhatsApp पर बिल का सारांश भेजें';
-
-  @override
   String sharePaperFormat(String paper) {
     return 'पेपर का आकार: $paper';
   }
@@ -1569,6 +1566,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String billFiltersCount(int count) {
     return 'फ़िल्टर · $count चालू';
   }
+
+  @override
+  String get billEnterAmount => 'कुल राशि';
+
+  @override
+  String get billAmountNeeded => 'कुल राशि डालें या सामान जोड़ें';
+
+  @override
+  String get billAmountTooLarge => 'यह राशि बहुत बड़ी है';
+
+  @override
+  String get billAddItemOptional => 'सामान जोड़ें (वैकल्पिक)';
 
   @override
   String get searchBillItemHint => 'नाम, कोड या बारकोड से सामान खोजें';
@@ -3588,4 +3597,52 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get promoGet => 'Premium लें';
+
+  @override
+  String get bsShowStorelyMark => '“by Storely” दिखाएं';
+
+  @override
+  String get bsShowStorelyMarkHint =>
+      'बिल के नीचे छोटा Storely लोगो। Premium दुकानें इसे बंद कर सकती हैं।';
+
+  @override
+  String get billBalanceDue => 'बाकी रकम';
+
+  @override
+  String get billYourDefault => 'आपका डिफ़ॉल्ट';
+
+  @override
+  String get billPreviousDesign => 'पिछला डिज़ाइन';
+
+  @override
+  String get billNextDesign => 'अगला डिज़ाइन';
+
+  @override
+  String get billIsCancelled => 'बिल रद्द हुआ';
+
+  @override
+  String get billEditChoose => 'क्या बदलना है?';
+
+  @override
+  String get billEditCustomer => 'ग्राहक की जानकारी और नोट्स';
+
+  @override
+  String get billEditCustomerHint => 'बिल नंबर वही रहेगा।';
+
+  @override
+  String get billEditItems => 'आइटम और दाम';
+
+  @override
+  String get billEditItemsHint =>
+      'यह बिल रद्द होगा और इसके आइटम नए नंबर वाले नए बिल में खुलेंगे।';
+
+  @override
+  String get billEditItemsConfirm => 'रद्द करके बदलें';
+
+  @override
+  String get billPrintReceipt => 'रसीद प्रिंटर';
+
+  @override
+  String get billPreviewFailed =>
+      'प्रीव्यू नहीं दिख सका। बिल सेव है, आप उसे प्रिंट या शेयर कर सकते हैं।';
 }

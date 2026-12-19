@@ -82,6 +82,9 @@ class InvoiceView {
   /// The label of the copy being drawn (see [forCopy]); null = none.
   final String? copyLabel;
 
+  /// Print the small "by Storely" mark at the foot.
+  final bool storelyMark;
+
   const InvoiceView({
     required this.document,
     required this.paper,
@@ -114,6 +117,7 @@ class InvoiceView {
     this.taxTable,
     this.copies = const [null],
     this.copyLabel,
+    this.storelyMark = true,
   });
 
   /// Builds the view. A credit note (stored negative) is printed positive.
@@ -176,6 +180,7 @@ class InvoiceView {
     taxTable: taxTable,
     copies: copies,
     copyLabel: label,
+    storelyMark: storelyMark,
   );
 
   /// The header row (logo and/or title) is drawn.

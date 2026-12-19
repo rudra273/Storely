@@ -5,6 +5,7 @@ import 'invoice_template.dart';
 import 'page_blocks.dart';
 import 'page_kit.dart';
 import 'page_table.dart';
+import 'storely_mark.dart';
 
 /// A dense layout for long item lists: small type, tight rows, the header
 /// and parties on a few lines, so most bills fit on one page.
@@ -42,7 +43,8 @@ class CompactTemplate extends PageTemplate {
     final table = view.taxTable;
     return pw.MultiPage(
       pageFormat: spec.format,
-      margin: pw.EdgeInsets.all(spec.margin * 0.8),
+      margin: pageMargins(view, spec.margin * 0.8),
+      footer: pageFooter(view, spec),
       build: (_) => [
         kit.copyLabel(),
         _header(kit),

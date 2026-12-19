@@ -6,6 +6,7 @@ import 'page_boxes.dart';
 import 'page_blocks.dart';
 import 'page_kit.dart';
 import 'page_table.dart';
+import 'storely_mark.dart';
 
 /// A ruled grid like a Tally-printed invoice: every block in bordered
 /// cells, item rows without rules between them, taxes added under the
@@ -51,7 +52,8 @@ class TallyTemplate extends PageTemplate {
     );
     return pw.MultiPage(
       pageFormat: spec.format,
-      margin: pw.EdgeInsets.all(spec.margin),
+      margin: pageMargins(view, spec.margin),
+      footer: pageFooter(view, spec),
       build: (_) => [
         kit.copyLabel(),
         if (view.showTitle)

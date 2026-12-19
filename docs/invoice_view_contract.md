@@ -175,3 +175,11 @@ the phone draws them. Stored ids are only checked to be well-formed (`^[a-z0-9_-
 so a template id from a newer app version still syncs; unknown ids print with `classic`
 (pages) / `simple` (receipts). The REST settings API and the `template=` parameter accept
 only the known ids above.
+
+## "by Storely"
+
+Both sides draw the small logo and "by Storely" at the foot of every page and receipt
+(`lib/invoice/templates/storely_mark.dart`, `app/domains/billing/storely_mark.py`; keep the
+drawings the same). It is not part of the shared vectors. A Premium shop can turn it off in Bill
+Settings: the phone saves `app_settings` key `invoice_storely_mark` = `0`, and the choice counts
+only while the shop is on Premium.

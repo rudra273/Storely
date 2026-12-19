@@ -98,7 +98,7 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              Text('${_billDisplayId(bill)} Profit', style: AppText.title),
+              Text('${billDisplayId(bill)} Profit', style: AppText.title),
               const SizedBox(height: AppSpacing.lg),
               AppCard(
                 color: AppColors.backgroundOf(context),

@@ -957,7 +957,7 @@ void main() {
     });
 
     testWidgets(
-      'empty bill Total field lifts above the soft keyboard without overflow',
+      'empty bill amount and Bill button stay above the soft keyboard',
       (tester) async {
         tester.view.physicalSize = const Size(360, 640);
         tester.view.devicePixelRatio = 1;
@@ -974,7 +974,7 @@ void main() {
         final amount = find.byKey(const ValueKey('checkout-amount-field'));
         final billBtn = find.byKey(const ValueKey('checkout-amount-bill'));
         expect(amount, findsOneWidget);
-        final restBottom = tester.getBottomLeft(amount).dy;
+        final restBottom = tester.getBottomLeft(billBtn).dy;
 
         tester.view.viewInsets = const FakeViewPadding(bottom: 300);
         await tester.pumpAndSettle();
@@ -982,7 +982,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(tester.getBottomLeft(amount).dy, lessThanOrEqualTo(340));
         expect(tester.getBottomLeft(billBtn).dy, lessThanOrEqualTo(340));
-        expect(tester.getBottomLeft(amount).dy, lessThan(restBottom));
+        expect(tester.getBottomLeft(billBtn).dy, lessThan(restBottom));
 
         await tester.pumpWidget(const SizedBox());
         await settleIo(tester);
@@ -1044,10 +1044,14 @@ void main() {
         expect(settlement(), {Bill.statusPaid});
         // Date pill sits at the top above the customer row.
         expect(
-          tester.getTopLeft(find.byKey(const ValueKey('checkout-bill-date'))).dy,
+          tester
+              .getTopLeft(find.byKey(const ValueKey('checkout-bill-date')))
+              .dy,
           lessThan(
             tester
-                .getTopLeft(find.byKey(const ValueKey('checkout-party-summary')))
+                .getTopLeft(
+                  find.byKey(const ValueKey('checkout-party-summary')),
+                )
                 .dy,
           ),
         );

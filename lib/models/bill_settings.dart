@@ -101,6 +101,11 @@ class BillSettings {
   /// Label copies Original / Duplicate / Triplicate.
   final bool copyLabels;
 
+  /// Print "by Storely" at the foot of invoices. Only Premium shops can turn
+  /// it off. Kept in app_settings, not a bill_settings column, so it is not in
+  /// [toMap].
+  final bool showStorelyMark;
+
   static const defaultInvoiceTemplate = 'classic';
   static const defaultThermalTemplate = 'simple';
   static const minPrintCopies = 1;
@@ -168,6 +173,7 @@ class BillSettings {
     String? themeColor,
     int printCopies = minPrintCopies,
     this.copyLabels = true,
+    this.showStorelyMark = true,
     DateTime? createdAt,
     DateTime? updatedAt,
     this.deletedAt,
@@ -434,6 +440,7 @@ class BillSettings {
     bool clearThemeColor = false,
     int? printCopies,
     bool? copyLabels,
+    bool? showStorelyMark,
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? deletedAt,
@@ -505,6 +512,7 @@ class BillSettings {
       themeColor: clearThemeColor ? null : themeColor ?? this.themeColor,
       printCopies: printCopies ?? this.printCopies,
       copyLabels: copyLabels ?? this.copyLabels,
+      showStorelyMark: showStorelyMark ?? this.showStorelyMark,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,

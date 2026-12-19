@@ -64,7 +64,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   void _snack(String message, {SnackBarAction? action}) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message), action: action));
+      ..showSnackBar(
+        // An action keeps a snackbar up until tapped; let it time out.
+        SnackBar(content: Text(message), persist: false, action: action),
+      );
   }
 
   /// True when [name] is taken by another category (case ignored).

@@ -64,6 +64,42 @@ class InvoicePreview extends StatefulWidget {
     ),
   );
 
+  /// Every page of [bill]'s invoice as images [widthPixels] wide, on the paper
+  /// [settings] choose. The caller disposes them. Throws when the platform
+  /// cannot draw PDFs.
+  static Future<List<ui.Image>> rasterPages({
+    required Bill bill,
+    required ShopProfile? shop,
+    required BillSettings settings,
+    double widthPixels = 1000,
+  }) async {
+    final info = await Printing.info();
+    if (!info.canRaster) throw StateError('PDF raster is not available');
+    final paper = InvoicePaper.parse(settings.paperSize);
+    final bytes = await renderInBackground(
+      bill: bill,
+      shop: shop,
+      settings: settings,
+      paper: paper,
+      fonts: await storelyPdfFonts(),
+    );
+    final images = <ui.Image>[];
+    try {
+      await for (final raster in Printing.raster(
+        bytes,
+        dpi: widthPixels / _InvoicePreviewState._widthInches(paper),
+      )) {
+        images.add(await raster.toImage());
+      }
+    } catch (_) {
+      for (final image in images) {
+        image.dispose();
+      }
+      rethrow;
+    }
+    return images;
+  }
+
   @override
   State<InvoicePreview> createState() => _InvoicePreviewState();
 }
@@ -161,15 +197,14 @@ class _InvoicePreviewState extends State<InvoicePreview> {
     }
   }
 
-  static double _dpi(InvoicePaper paper) {
-    final widthInches = switch (paper) {
-      InvoicePaper.a4 => 8.27,
-      InvoicePaper.a5 => 5.83,
-      InvoicePaper.mm80 => 72 / 25.4,
-      InvoicePaper.mm58 => 48 / 25.4,
-    };
-    return _targetPixels / widthInches;
-  }
+  static double _widthInches(InvoicePaper paper) => switch (paper) {
+    InvoicePaper.a4 => 8.27,
+    InvoicePaper.a5 => 5.83,
+    InvoicePaper.mm80 => 72 / 25.4,
+    InvoicePaper.mm58 => 48 / 25.4,
+  };
+
+  static double _dpi(InvoicePaper paper) => _targetPixels / _widthInches(paper);
 
   @override
   Widget build(BuildContext context) {

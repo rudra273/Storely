@@ -102,7 +102,10 @@ class _BillSettingsScreenState extends State<BillSettingsScreen> {
   bool get _isDirty {
     if (_isLoading) return false;
     final settings = _form.applyText(_settings);
-    if (!mapEquals(settings.toMap(), _savedSettings.toMap())) return true;
+    if (!mapEquals(settings.toMap(), _savedSettings.toMap()) ||
+        settings.showStorelyMark != _savedSettings.showStorelyMark) {
+      return true;
+    }
     final saved = _savedSeries;
     final name = _form.seriesName.text.trim();
     return (name.isEmpty ? 'Default' : name) != saved.name ||

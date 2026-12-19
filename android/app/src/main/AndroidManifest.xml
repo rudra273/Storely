@@ -100,6 +100,16 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
+        <!-- Lends one bill PDF at a time to WhatsApp (WhatsAppShareChannel). -->
+        <provider
+            android:name=".BillFileProvider"
+            android:authorities="${applicationId}.bills"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/bill_file_paths"/>
+        </provider>
     </application>
 
     <!-- Required to query activities that can process text, see:
@@ -108,6 +118,9 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- WhatsAppShareChannel: is either WhatsApp installed? -->
+        <package android:name="com.whatsapp"/>
+        <package android:name="com.whatsapp.w4b"/>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

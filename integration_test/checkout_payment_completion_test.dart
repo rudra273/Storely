@@ -219,10 +219,12 @@ void main() {
         expect(partialBill.paidAmount, 50);
         expect(partialBill.balanceDue, 68);
 
-        await tap(key('checkout-completion-view'));
-        await waitFor(find.text('Record payment'));
-        expect(find.text('Share bill'), findsOneWidget);
-        expect(find.text('₹68.00'), findsOneWidget);
+        // The same bill in another design.
+        final design = key('bill-ready-design-name');
+        final own = tester.widget<Text>(design).data;
+        await tap(key('bill-ready-next'));
+        expect(tester.widget<Text>(design).data, isNot(own));
+        await tap(key('checkout-completion-done'));
         expect(tester.takeException(), isNull);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());

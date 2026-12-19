@@ -350,6 +350,12 @@ Map<String, dynamic> _request(dynamic decoded) {
     if (method == 'cash' && reference != null) _unsupported();
   }
   if (paid > BigInt.from(99999999900)) _unsupported();
+  // The server counts characters as code points, like runes.
+  final notes = invoice['notes'];
+  if (notes != null &&
+      (notes is! String || notes.isEmpty || notes.runes.length > 500)) {
+    _unsupported();
+  }
   final billType = invoice['bill_type'];
   if (billType != 'b2c' && billType != 'b2b') _unsupported();
   final gstin = _optional(invoice['customer_gstin'], 15);
@@ -400,5 +406,7 @@ Map<String, dynamic> _request(dynamic decoded) {
         ? 'unpaid'
         : 'partial',
     'allow_unassigned_credit': false,
+    // Left out when empty, so the server sees the same request as before.
+    'notes': ?notes,
   };
 }

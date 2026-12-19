@@ -10,6 +10,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
     private var usbPrinter: UsbPrinterChannel? = null
+    private var whatsAppShare: WhatsAppShareChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -17,6 +18,7 @@ class MainActivity : FlutterFragmentActivity() {
             applicationContext,
             flutterEngine.dartExecutor.binaryMessenger,
         )
+        whatsAppShare = WhatsAppShareChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "storely/window")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -43,6 +45,8 @@ class MainActivity : FlutterFragmentActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         usbPrinter?.dispose()
         usbPrinter = null
+        whatsAppShare?.dispose()
+        whatsAppShare = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

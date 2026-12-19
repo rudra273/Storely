@@ -2549,7 +2549,7 @@ abstract class AppLocalizations {
   /// No description provided for @billsHelpWhatsApp.
   ///
   /// In en, this message translates to:
-  /// **'WhatsApp sharing uses the customer phone saved on the bill.'**
+  /// **'WhatsApp sends the bill as a PDF. Choose the chat in WhatsApp.'**
   String get billsHelpWhatsApp;
 
   /// No description provided for @booked.
@@ -2888,12 +2888,6 @@ abstract class AppLocalizations {
   /// **'Share as image (WhatsApp-ready)'**
   String get shareAsImage;
 
-  /// No description provided for @shareWhatsAppSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Send WhatsApp text summary'**
-  String get shareWhatsAppSummary;
-
   /// No description provided for @sharePaperFormat.
   ///
   /// In en, this message translates to:
@@ -2965,6 +2959,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filters · {count} active'**
   String billFiltersCount(int count);
+
+  /// No description provided for @billEnterAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount'**
+  String get billEnterAmount;
+
+  /// No description provided for @billAmountNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the total amount, or add an item'**
+  String get billAmountNeeded;
+
+  /// No description provided for @billAmountTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This amount is too large'**
+  String get billAmountTooLarge;
+
+  /// No description provided for @billAddItemOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item (optional)'**
+  String get billAddItemOptional;
 
   /// No description provided for @searchBillItemHint.
   ///
@@ -6307,6 +6325,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get Premium'**
   String get promoGet;
+
+  /// No description provided for @bsShowStorelyMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Show “by Storely”'**
+  String get bsShowStorelyMark;
+
+  /// No description provided for @bsShowStorelyMarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A small Storely logo at the bottom of invoices. Premium shops can turn it off.'**
+  String get bsShowStorelyMarkHint;
+
+  /// No description provided for @billBalanceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due'**
+  String get billBalanceDue;
+
+  /// No description provided for @billYourDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Your default'**
+  String get billYourDefault;
+
+  /// No description provided for @billPreviousDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous design'**
+  String get billPreviousDesign;
+
+  /// No description provided for @billNextDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Next design'**
+  String get billNextDesign;
+
+  /// No description provided for @billIsCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill cancelled'**
+  String get billIsCancelled;
+
+  /// No description provided for @billEditChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to change?'**
+  String get billEditChoose;
+
+  /// No description provided for @billEditCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer details and notes'**
+  String get billEditCustomer;
+
+  /// No description provided for @billEditCustomerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill number stays the same.'**
+  String get billEditCustomerHint;
+
+  /// No description provided for @billEditItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items and prices'**
+  String get billEditItems;
+
+  /// No description provided for @billEditItemsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill is cancelled and its items open in a new bill with a new number.'**
+  String get billEditItemsHint;
+
+  /// No description provided for @billEditItemsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel and edit'**
+  String get billEditItemsConfirm;
+
+  /// No description provided for @billPrintReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt printer'**
+  String get billPrintReceipt;
+
+  /// No description provided for @billPreviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview unavailable. The bill is saved, and you can still print or share it.'**
+  String get billPreviewFailed;
 }
 
 class _AppLocalizationsDelegate

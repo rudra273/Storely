@@ -724,6 +724,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       }
     };
     DatabaseHelper.instance.isAdminMutationAllowed = canManage;
+    DatabaseHelper.instance.isPremiumShop = () => state.value.plan?.premium;
     DatabaseHelper.instance.auditActor = () => state.value.user?.email;
     if (!_rememberingAccess) {
       _rememberingAccess = true;
