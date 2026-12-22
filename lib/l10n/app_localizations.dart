@@ -2726,40 +2726,34 @@ abstract class AppLocalizations {
   /// **'Walk-in customer'**
   String get homeWalkInCustomer;
 
-  /// No description provided for @homeAssistSayABill.
-  ///
-  /// In en, this message translates to:
-  /// **'Say a bill'**
-  String get homeAssistSayABill;
-
   /// No description provided for @homeAssistAsk.
   ///
   /// In en, this message translates to:
-  /// **'Ask'**
+  /// **'Quick bill'**
   String get homeAssistAsk;
 
   /// No description provided for @homeAssistExample1.
   ///
   /// In en, this message translates to:
-  /// **'“Do kilo chini, ek Amul butter”'**
+  /// **'“Ramesh ke liye 2 aloo”'**
   String get homeAssistExample1;
 
   /// No description provided for @homeAssistExample2.
   ///
   /// In en, this message translates to:
-  /// **'“3 Maggi and 2 Parle-G for Ramesh”'**
+  /// **'“Add 1 kg rice”'**
   String get homeAssistExample2;
 
   /// No description provided for @homeAssistExample3.
   ///
   /// In en, this message translates to:
-  /// **'“How much did I sell this week?”'**
+  /// **'“दो पैकेट दूध”'**
   String get homeAssistExample3;
 
   /// No description provided for @homeAssistLabel.
   ///
   /// In en, this message translates to:
-  /// **'Storely Assist. Speak or type a bill. Preview'**
+  /// **'Start a bill by voice'**
   String get homeAssistLabel;
 
   /// No description provided for @homeStorelyAi.
@@ -2780,10 +2774,22 @@ abstract class AppLocalizations {
   /// **'Preview'**
   String get homePreview;
 
-  /// No description provided for @homeAiBannerLabel.
+  /// No description provided for @homeAssistPreviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely Assist. Speak or type a bill. Preview'**
+  String get homeAssistPreviewLabel;
+
+  /// No description provided for @homeAiBannerPreviewLabel.
   ///
   /// In en, this message translates to:
   /// **'Storely AI: Bill by voice. Preview'**
+  String get homeAiBannerPreviewLabel;
+
+  /// No description provided for @homeAiBannerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a bill by voice'**
   String get homeAiBannerLabel;
 
   /// No description provided for @homeHideBanner.
@@ -6415,6 +6421,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preview unavailable. The bill is saved, and you can still print or share it.'**
   String get billPreviewFailed;
+
+  /// No description provided for @assistBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Add items with Assist'**
+  String get assistBilling;
+
+  /// No description provided for @assistHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about Storely'**
+  String get assistHelp;
+
+  /// No description provided for @assistManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Assist unavailable. Continue manually.'**
+  String get assistManual;
+
+  /// No description provided for @assistPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add 2 packs milk and 1 kg rice'**
+  String get assistPrompt;
+
+  /// No description provided for @assistAllowance.
+  ///
+  /// In en, this message translates to:
+  /// **'Trials left today'**
+  String get assistAllowance;
+
+  /// No description provided for @assistReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews at midnight IST'**
+  String get assistReset;
+
+  /// No description provided for @assistMiss.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching item and unit'**
+  String get assistMiss;
+
+  /// No description provided for @assistApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Add selected items'**
+  String get assistApply;
+
+  /// No description provided for @assistSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get assistSkip;
+
+  /// No description provided for @assistSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get assistSend;
+
+  /// No description provided for @assistPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Items saved. Acknowledgement pending. Check the bill before retrying.'**
+  String get assistPending;
+
+  /// No description provided for @assistStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient stock'**
+  String get assistStock;
+
+  /// No description provided for @assistHelpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For item entry, open Assist in Create Bill.'**
+  String get assistHelpHint;
+
+  /// No description provided for @assistSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use Storely Assist.'**
+  String get assistSignIn;
+
+  /// No description provided for @assistDisclosure.
+  ///
+  /// In en, this message translates to:
+  /// **'When you tap Send, Storely sends your text to Google Gemini. Leave out personal details, passwords and payment information.'**
+  String get assistDisclosure;
+
+  /// No description provided for @assistUnsupportedBill.
+  ///
+  /// In en, this message translates to:
+  /// **'No items added. Try a customer name, item and quantity.'**
+  String get assistUnsupportedBill;
+
+  /// No description provided for @assistUnsupportedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Try asking about a Storely feature without including personal details.'**
+  String get assistUnsupportedHelp;
+
+  /// No description provided for @assistUnavailableBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Assist is unavailable. Your bill is unchanged. Continue manually.'**
+  String get assistUnavailableBill;
+
+  /// No description provided for @assistLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily limit reached. Try again after midnight IST.'**
+  String get assistLimit;
+
+  /// No description provided for @assistVoiceNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice sends audio to Google Gemini. Avoid private details. Exact matches go into your draft automatically. You choose when items are similar. Listening resumes until you stop.'**
+  String get assistVoiceNotice;
+
+  /// No description provided for @assistVoiceDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access to speak a bill.'**
+  String get assistVoiceDenied;
+
+  /// No description provided for @assistVoiceStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice stopped. Check the draft before trying again.'**
+  String get assistVoiceStopped;
+
+  /// No description provided for @assistVoiceWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait…'**
+  String get assistVoiceWaiting;
+
+  /// No description provided for @assistVoiceListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening in English, Hindi or Hinglish…'**
+  String get assistVoiceListening;
+
+  /// No description provided for @assistVoiceWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening ends in a few seconds'**
+  String get assistVoiceWarning;
+
+  /// No description provided for @assistVoiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start voice billing'**
+  String get assistVoiceStart;
+
+  /// No description provided for @assistVoiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop voice'**
+  String get assistVoiceStop;
+
+  /// No description provided for @assistVoiceInterrupt.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip reply'**
+  String get assistVoiceInterrupt;
+
+  /// No description provided for @assistVoiceMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle spoken replies'**
+  String get assistVoiceMute;
+
+  /// No description provided for @assistVoiceReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Assist is replying'**
+  String get assistVoiceReply;
+
+  /// No description provided for @assistChooseCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the customer on the bill, then try again.'**
+  String get assistChooseCustomer;
+
+  /// No description provided for @assistMicSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching your items'**
+  String get assistMicSearching;
+
+  /// No description provided for @assistMicChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an item'**
+  String get assistMicChoose;
+
+  /// No description provided for @assistVoiceAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to this draft'**
+  String get assistVoiceAdded;
+
+  /// No description provided for @assistWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which one?'**
+  String get assistWhich;
+
+  /// No description provided for @assistNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your items by this name'**
+  String get assistNoMatch;
+
+  /// No description provided for @assistPickSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your items'**
+  String get assistPickSearch;
+
+  /// No description provided for @assistPickEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No similar item. Try another name, or skip.'**
+  String get assistPickEmpty;
+
+  /// No description provided for @assistPickStep.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total}'**
+  String assistPickStep(int n, int total);
+
+  /// No description provided for @assistPickStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} in stock'**
+  String assistPickStock(String quantity);
+
+  /// No description provided for @assistPickUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold in {unit}, not {said}'**
+  String assistPickUnit(String unit, String said);
+
+  /// No description provided for @assistListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get assistListen;
+
+  /// No description provided for @assistListenStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reading'**
+  String get assistListenStop;
+
+  /// No description provided for @assistSpeakerOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken replies are on'**
+  String get assistSpeakerOn;
+
+  /// No description provided for @assistSpeakerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken replies are off'**
+  String get assistSpeakerOff;
+
+  /// No description provided for @assistSpeakerTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on spoken replies'**
+  String get assistSpeakerTurnOn;
+
+  /// No description provided for @assistSpeakerTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off spoken replies'**
+  String get assistSpeakerTurnOff;
+
+  /// No description provided for @assistSpeakerSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken replies are on. Turn up the media volume to hear them.'**
+  String get assistSpeakerSilent;
+
+  /// No description provided for @assistSpeakerMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no voice for this language. Add one in your phone’s text-to-speech settings.'**
+  String get assistSpeakerMissing;
+
+  /// No description provided for @assistNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn’t hear you. Tap the mic and speak close to the phone.'**
+  String get assistNoSpeech;
+
+  /// No description provided for @assistNotCaught.
+  ///
+  /// In en, this message translates to:
+  /// **'I didn’t catch an item. Tap the mic and say the item name.'**
+  String get assistNotCaught;
+
+  /// No description provided for @assistVoiceEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice switched off after a while. Tap the mic to continue.'**
+  String get assistVoiceEnded;
+
+  /// No description provided for @assistVoiceBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice is busy right now. Try again in a minute.'**
+  String get assistVoiceBusy;
+
+  /// No description provided for @assistSayAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} added'**
+  String assistSayAdded(String items);
+
+  /// No description provided for @assistSayWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which {said}?'**
+  String assistSayWhich(String said);
+
+  /// No description provided for @assistSayMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{said} not found. Please choose an item.'**
+  String assistSayMissing(String said);
 }
 
 class _AppLocalizationsDelegate

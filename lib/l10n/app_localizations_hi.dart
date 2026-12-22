@@ -1428,23 +1428,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeWalkInCustomer => 'सामान्य ग्राहक';
 
   @override
-  String get homeAssistSayABill => 'बोलकर बिल बनाएं';
+  String get homeAssistAsk => 'झटपट बिल';
 
   @override
-  String get homeAssistAsk => 'पूछें';
+  String get homeAssistExample1 => '“रमेश के लिए दो आलू”';
 
   @override
-  String get homeAssistExample1 => '“दो किलो चीनी, एक अमूल मक्खन”';
+  String get homeAssistExample2 => '“एक किलो चावल”';
 
   @override
-  String get homeAssistExample2 => '“रमेश के लिए 3 मैगी और 2 पारले-जी”';
+  String get homeAssistExample3 => '“दो पैकेट दूध”';
 
   @override
-  String get homeAssistExample3 => '“इस हफ़्ते कितना बेचा?”';
-
-  @override
-  String get homeAssistLabel =>
-      'Storely असिस्ट। बोलकर या लिखकर बिल बनाएं। प्रीव्यू';
+  String get homeAssistLabel => 'बोलकर बिल बनाएं';
 
   @override
   String get homeStorelyAi => 'Storely AI';
@@ -1456,7 +1452,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homePreview => 'प्रीव्यू';
 
   @override
-  String get homeAiBannerLabel => 'Storely AI: बोलकर बिल। प्रीव्यू';
+  String get homeAssistPreviewLabel =>
+      'Storely असिस्ट। बोलकर या लिखकर बिल बनाएं। प्रीव्यू';
+
+  @override
+  String get homeAiBannerPreviewLabel => 'Storely AI: बोलकर बिल। प्रीव्यू';
+
+  @override
+  String get homeAiBannerLabel => 'बोलकर बिल बनाएं';
 
   @override
   String get homeHideBanner => 'छिपाएं';
@@ -3645,4 +3648,200 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get billPreviewFailed =>
       'प्रीव्यू नहीं दिख सका। बिल सेव है, आप उसे प्रिंट या शेयर कर सकते हैं।';
+
+  @override
+  String get assistBilling => 'असिस्ट से आइटम जोड़ें';
+
+  @override
+  String get assistHelp => 'Storely के बारे में पूछें';
+
+  @override
+  String get assistManual =>
+      'असिस्ट उपलब्ध नहीं है। मैन्युअल रूप से जारी रखें।';
+
+  @override
+  String get assistPrompt => 'डेढ़ किलो चावल';
+
+  @override
+  String get assistAllowance => 'आज के बचे ट्रायल';
+
+  @override
+  String get assistReset => 'भारतीय समयानुसार आधी रात को रीसेट होगा';
+
+  @override
+  String get assistMiss => 'आइटम और इकाई का मिलान नहीं हुआ';
+
+  @override
+  String get assistApply => 'चुने हुए आइटम जोड़ें';
+
+  @override
+  String get assistSkip => 'छोड़ें';
+
+  @override
+  String get assistSend => 'भेजें';
+
+  @override
+  String get assistPending =>
+      'आइटम सहेजे गए। पुष्टि बाकी है। दोबारा प्रयास करने से पहले बिल जाँचें।';
+
+  @override
+  String get assistStock => 'स्टॉक कम है';
+
+  @override
+  String get assistHelpHint => 'आइटम जोड़ने के लिए बिल बनाते समय असिस्ट खोलें।';
+
+  @override
+  String get assistSignIn => 'Storely असिस्ट के लिए साइन इन करें।';
+
+  @override
+  String get assistDisclosure =>
+      'भेजें दबाने पर Storely आपका लिखा हुआ टेक्स्ट Google Gemini को भेजता है। निजी जानकारी, पासवर्ड और भुगतान की जानकारी शामिल न करें।';
+
+  @override
+  String get assistUnsupportedBill =>
+      'आइटम नहीं जुड़े। ग्राहक का नाम, आइटम और मात्रा बोलें।';
+
+  @override
+  String get assistUnsupportedHelp =>
+      'निजी जानकारी दिए बिना Storely के किसी फ़ीचर के बारे में पूछें।';
+
+  @override
+  String get assistUnavailableBill =>
+      'असिस्ट उपलब्ध नहीं है। आपका बिल नहीं बदला है। मैन्युअल रूप से जारी रखें।';
+
+  @override
+  String get assistLimit =>
+      'आज की सीमा पूरी हो गई है। भारतीय समयानुसार आधी रात के बाद दोबारा कोशिश करें।';
+
+  @override
+  String get assistVoiceNotice =>
+      'आवाज़ Google Gemini को भेजी जाती है। निजी जानकारी न दें। सही मिलान होने पर आइटम अपने आप ड्राफ़्ट में जुड़ते हैं। रोकने तक हर जवाब के बाद माइक फिर चालू होता है।';
+
+  @override
+  String get assistVoiceDenied =>
+      'बोलकर बिल बनाने के लिए माइक्रोफ़ोन की अनुमति दें।';
+
+  @override
+  String get assistVoiceStopped =>
+      'आवाज़ बंद हो गई। फिर से कोशिश करने से पहले ड्राफ़्ट जाँचें।';
+
+  @override
+  String get assistVoiceWaiting => 'कृपया प्रतीक्षा करें…';
+
+  @override
+  String get assistVoiceListening => 'हिन्दी, अंग्रेज़ी या हिंग्लिश में बोलें…';
+
+  @override
+  String get assistVoiceWarning => 'कुछ ही सेकंड में माइक बंद होगा';
+
+  @override
+  String get assistVoiceStart => 'बोलकर बिल बनाएँ';
+
+  @override
+  String get assistVoiceStop => 'माइक बंद करें';
+
+  @override
+  String get assistVoiceInterrupt => 'जवाब छोड़ें';
+
+  @override
+  String get assistVoiceMute => 'बोले गए जवाब चालू या बंद करें';
+
+  @override
+  String get assistVoiceReply => 'असिस्ट जवाब दे रहा है';
+
+  @override
+  String get assistChooseCustomer => 'बिल में ग्राहक चुनें, फिर दोबारा बोलें।';
+
+  @override
+  String get assistMicSearching => 'आपके आइटम खोजे जा रहे हैं';
+
+  @override
+  String get assistMicChoose => 'एक आइटम चुनें';
+
+  @override
+  String get assistVoiceAdded => 'इस ड्राफ़्ट में जोड़े गए आइटम';
+
+  @override
+  String get assistWhich => 'कौन सा?';
+
+  @override
+  String get assistNoMatch => 'इस नाम का आइटम नहीं मिला';
+
+  @override
+  String get assistPickSearch => 'अपने आइटम खोजें';
+
+  @override
+  String get assistPickEmpty =>
+      'मिलता-जुलता आइटम नहीं है। दूसरा नाम लिखें या छोड़ दें।';
+
+  @override
+  String assistPickStep(int n, int total) {
+    return '$total में से $n';
+  }
+
+  @override
+  String assistPickStock(String quantity) {
+    return '$quantity स्टॉक में';
+  }
+
+  @override
+  String assistPickUnit(String unit, String said) {
+    return '$unit में बिकता है, $said में नहीं';
+  }
+
+  @override
+  String get assistListen => 'सुनें';
+
+  @override
+  String get assistListenStop => 'पढ़ना बंद करें';
+
+  @override
+  String get assistSpeakerOn => 'बोलकर जवाब चालू हैं';
+
+  @override
+  String get assistSpeakerOff => 'बोलकर जवाब बंद हैं';
+
+  @override
+  String get assistSpeakerTurnOn => 'बोलकर जवाब चालू करें';
+
+  @override
+  String get assistSpeakerTurnOff => 'बोलकर जवाब बंद करें';
+
+  @override
+  String get assistSpeakerSilent =>
+      'बोलकर जवाब चालू हैं। सुनने के लिए मीडिया वॉल्यूम बढ़ाएँ।';
+
+  @override
+  String get assistSpeakerMissing =>
+      'इस फ़ोन में इस भाषा की आवाज़ नहीं है। फ़ोन की टेक्स्ट-टू-स्पीच सेटिंग में जोड़ें।';
+
+  @override
+  String get assistNoSpeech =>
+      'आवाज़ सुनाई नहीं दी। माइक दबाकर फ़ोन के पास बोलें।';
+
+  @override
+  String get assistNotCaught =>
+      'आइटम समझ नहीं आया। माइक दबाकर आइटम का नाम बोलें।';
+
+  @override
+  String get assistVoiceEnded =>
+      'कुछ देर बाद माइक बंद हो गया। जारी रखने के लिए माइक दबाएँ।';
+
+  @override
+  String get assistVoiceBusy => 'वॉइस अभी व्यस्त है। एक मिनट बाद कोशिश करें।';
+
+  @override
+  String assistSayAdded(String items) {
+    return '$items जोड़ दिया';
+  }
+
+  @override
+  String assistSayWhich(String said) {
+    return 'कौन सा $said?';
+  }
+
+  @override
+  String assistSayMissing(String said) {
+    return '$said नहीं मिला। आइटम चुनें।';
+  }
 }

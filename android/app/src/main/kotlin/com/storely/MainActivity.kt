@@ -9,11 +9,23 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
+    private val photos = AiPhotos(this)
+    private var voice: AssistAudioChannel? = null
+    private var speech: AssistSpeechChannel? = null
+    private val micPermission = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted -> voice?.permissionResult(granted) }
+
     private var usbPrinter: UsbPrinterChannel? = null
     private var whatsAppShare: WhatsAppShareChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        photos.bind(flutterEngine.dartExecutor.binaryMessenger)
+        voice = AssistAudioChannel(this, flutterEngine.dartExecutor.binaryMessenger) {
+            micPermission.launch(android.Manifest.permission.RECORD_AUDIO)
+        }
+        speech = AssistSpeechChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         usbPrinter = UsbPrinterChannel(
             applicationContext,
             flutterEngine.dartExecutor.binaryMessenger,
@@ -42,7 +54,18 @@ class MainActivity : FlutterFragmentActivity() {
             }
     }
 
+    override fun onPause() {
+        voice?.interrupt()
+        speech?.stop()
+        super.onPause()
+    }
+
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        photos.dispose()
+        voice?.dispose()
+        voice = null
+        speech?.dispose()
+        speech = null
         usbPrinter?.dispose()
         usbPrinter = null
         whatsAppShare?.dispose()

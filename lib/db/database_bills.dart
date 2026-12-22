@@ -809,7 +809,17 @@ mixin DatabaseBills {
     List<BillItem> items, {
     CheckoutScope? expectedScope,
     CheckoutCart? expectedCart,
+    List<String> assistOps = const [],
+    Map<String, dynamic>? assistParty,
   }) async {
+    if (assistOps.isNotEmpty &&
+        (expectedScope == null ||
+            items.isEmpty ||
+            assistOps.toSet().length != assistOps.length)) {
+      throw ArgumentError(
+        'Assist needs unique edits and a scoped nonempty cart.',
+      );
+    }
     final db = await database;
     final shopId = expectedScope?.shopId ?? await _activeShopId(db);
     final device =
@@ -931,6 +941,37 @@ mixin DatabaseBills {
             expectedScope.owner ?? 'local',
           ],
         );
+        if (assistOps.isNotEmpty) {
+          // Commit the replay guard in the same transaction as the cart.
+          // Any duplicate rolls back the entire proposal, including new lines.
+          final current = await _checkoutCart(
+            txn,
+            updated.single,
+            expectedScope,
+          );
+          final ops = (current.state['assist_ops'] as List? ?? [])
+              .cast<String>();
+          if (current.state['pending'] != null ||
+              current.state['reviewed_items'] != null ||
+              current.state['reviewed_context'] != null ||
+              assistOps.any(ops.contains)) {
+            throw StateError('This proposal cannot edit the current draft.');
+          }
+          await txn.insert('checkout_draft_state', {
+            'cart_uuid': current.cart.uuid,
+            'shop_id': expectedScope.shopId,
+            'owner': expectedScope.owner,
+            'device_id': expectedScope.deviceId,
+            'revision': current.revision == 0 ? 1 : current.revision,
+            'payload': jsonEncode({
+              ...current.state,
+              'version': 1,
+              if (assistParty != null)
+                'raw': {...?current.state['raw'] as Map?, ...assistParty},
+              'assist_ops': [...ops, ...assistOps],
+            }),
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
+        }
         return _checkoutCart(txn, updated.single, expectedScope);
       }
       return null;

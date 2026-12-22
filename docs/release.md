@@ -31,6 +31,17 @@ flutter build apk --debug --dart-define-from-file=dart_define.json
   non-https address stops at start-up instead of running. `STORELY_DEV_CA_B64` must
   not be set (it is for debug builds against the local stack only).
 
+## Storely AI
+
+A release leaves Storely AI out: no AI buttons, no voice, and no microphone
+permission. Debug builds include it. To ship it, set `STORELY_AI=true` in the
+environment or `dart_define.json`; the script prints which one it built. Before that:
+
+- the production database has migration `0002`, the server has its Gemini key, and AI
+  is switched on in the admin page;
+- the privacy policy and the Play data safety form cover the microphone, and text,
+  voice and photos sent to Google Gemini.
+
 ## Obfuscation and crash symbols
 
 Release Dart code is built with `--obfuscate --split-debug-info=symbols/<version>`.

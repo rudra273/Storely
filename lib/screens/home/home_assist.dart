@@ -39,9 +39,7 @@ class _SparkPainter extends CustomPainter {
   bool shouldRepaint(_SparkPainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// Storely Assist bar: an ink pill with the spark, a hint that changes
-/// every few seconds and a yellow mic. Voice billing is not built yet, so a
-/// tap says it is coming soon.
+/// Start a voice bill from Home.
 class _AssistBar extends StatefulWidget {
   final VoidCallback onTap;
 
@@ -73,15 +71,17 @@ class _AssistBarState extends State<_AssistBar> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final (verb, example) = switch (_hint) {
-      0 => (l10n.homeAssistSayABill, l10n.homeAssistExample1),
-      1 => (l10n.homeAssistSayABill, l10n.homeAssistExample2),
+      0 => (l10n.homeAssistAsk, l10n.homeAssistExample1),
+      1 => (l10n.homeAssistAsk, l10n.homeAssistExample2),
       _ => (l10n.homeAssistAsk, l10n.homeAssistExample3),
     };
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Semantics(
       button: true,
-      label: l10n.homeAssistLabel,
+      label: storelyAiEnabled
+          ? l10n.homeAssistLabel
+          : l10n.homeAssistPreviewLabel,
       child: Material(
         color: AppColors.ink900,
         shape: const StadiumBorder(),
@@ -150,7 +150,7 @@ class _AssistBarState extends State<_AssistBar> {
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        Icons.mic_none_rounded,
+                        Icons.mic_rounded,
                         size: 20,
                         color: AppColors.ink900,
                       ),
@@ -166,7 +166,7 @@ class _AssistBarState extends State<_AssistBar> {
   }
 }
 
-/// Storely AI banner ("Bill by voice"): lavender gradient, violet label,
+/// Storely AI banner: lavender gradient, violet label,
 /// receipt-and-sparkles picture and a dismiss ×. Violet is used only here.
 class _AiBanner extends StatelessWidget {
   final VoidCallback onTap;
@@ -205,7 +205,9 @@ class _AiBanner extends StatelessWidget {
                       Expanded(
                         child: Semantics(
                           button: true,
-                          label: l10n.homeAiBannerLabel,
+                          label: storelyAiEnabled
+                              ? l10n.homeAiBannerLabel
+                              : l10n.homeAiBannerPreviewLabel,
                           child: ExcludeSemantics(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -228,7 +230,9 @@ class _AiBanner extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  l10n.homeBillByVoice,
+                                  storelyAiEnabled
+                                      ? l10n.assistVoiceStart
+                                      : l10n.homeBillByVoice,
                                   style: AppText.title2.copyWith(
                                     color: AppColors.ink900,
                                   ),
@@ -239,7 +243,9 @@ class _AiBanner extends StatelessWidget {
                                   children: [
                                     Flexible(
                                       child: Text(
-                                        l10n.homePreview,
+                                        storelyAiEnabled
+                                            ? l10n.homeAssistExample1
+                                            : l10n.homePreview,
                                         style: AppText.callout.copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: violet,
@@ -266,7 +272,7 @@ class _AiBanner extends StatelessWidget {
                           child: ExcludeSemantics(
                             child: CustomPaint(
                               size: Size(132, 104),
-                              painter: _VoiceBillPainter(),
+                              painter: _AssistReceiptPainter(),
                             ),
                           ),
                         ),
@@ -298,8 +304,8 @@ class _AiBanner extends StatelessWidget {
 }
 
 /// Flat receipt-and-sparkles picture from the design (132 × 104).
-class _VoiceBillPainter extends CustomPainter {
-  const _VoiceBillPainter();
+class _AssistReceiptPainter extends CustomPainter {
+  const _AssistReceiptPainter();
 
   void _rotated(Canvas canvas, double degrees, Offset pivot, VoidCallback f) {
     canvas.save();
@@ -375,5 +381,5 @@ class _VoiceBillPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_VoiceBillPainter oldDelegate) => false;
+  bool shouldRepaint(_AssistReceiptPainter oldDelegate) => false;
 }

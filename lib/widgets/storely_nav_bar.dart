@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../config/features.dart';
 import '../l10n/l10n.dart';
 import '../screens/premium/premium_promo_sheet.dart';
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 
 /// How the "Start a bill" sheet opens the bill screen.
-enum BillStartOption { scanBarcode, searchItems }
+enum BillStartOption { scanBarcode, searchItems, voice }
 
-/// The Start a bill sheet's "Speak a bill" row: opens the Premium pop-up.
+/// "Speak a bill" in a build without Storely AI: opens the Premium pop-up.
 const _speakABill = #speakABill;
 
 /// Main bottom bar: Home · Items · New Bill · Parties · More.
@@ -140,7 +141,6 @@ class StorelyNavBar extends StatelessWidget {
     );
     if (option is BillStartOption) onStartBill(option);
     if (option == _speakABill && context.mounted) {
-      // Storely AI isn't built yet.
       await showPremiumPromo(context, promo: PremiumPromoContext.ai);
     }
   }
@@ -203,11 +203,7 @@ class _NavTab extends StatelessWidget {
                           final scale = 0.76 + 0.24 * t;
                           return Transform(
                             alignment: Alignment.center,
-                            transform: Matrix4.diagonal3Values(
-                              scale,
-                              scale,
-                              1,
-                            ),
+                            transform: Matrix4.diagonal3Values(scale, scale, 1),
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 color: squircleColor.withValues(
@@ -595,10 +591,13 @@ class _StartBillSheet extends StatelessWidget {
               key: const ValueKey('start-bill-voice'),
               leading: const StorelyAiMark(size: 40),
               title: l10n.navSpeakABill,
-              onTap: () => Navigator.pop(context, _speakABill),
+              onTap: () => Navigator.pop(
+                context,
+                storelyAiEnabled ? BillStartOption.voice : _speakABill,
+              ),
               // Very large text: the tag moves under the title so it fits.
-              subtitle: large ? l10n.navComingSoon : null,
-              trailing: large
+              subtitle: large && !storelyAiEnabled ? l10n.navComingSoon : null,
+              trailing: large || storelyAiEnabled
                   ? null
                   : StatusPill(
                       label: l10n.navComingSoon,

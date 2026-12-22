@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
+import '../config/features.dart';
 import '../db/database_helper.dart';
 import '../models/bill.dart';
 import '../models/home_dashboard_period.dart';
@@ -20,6 +21,7 @@ import 'expenses_screen.dart';
 import 'reports_screens.dart' show DayBookScreen;
 import 'store/store_profile_screen.dart';
 import 'store_screen.dart' show openBusinesses;
+import 'ai/storely_ai.dart';
 import 'premium/premium_promo_sheet.dart';
 import '../services/sync_status.dart';
 import 'onboarding/language_screen.dart';
@@ -42,6 +44,7 @@ class HomeScreen extends StatefulWidget {
 
   /// Opens a new bill; when set, Home guides a new shop to its first bill.
   final VoidCallback? onCreateBill;
+  final VoidCallback? onVoiceBill;
 
   const HomeScreen({
     super.key,
@@ -49,6 +52,7 @@ class HomeScreen extends StatefulWidget {
     required this.onNavigate,
     required this.onAddProduct,
     this.onCreateBill,
+    this.onVoiceBill,
   });
 
   @override
@@ -303,6 +307,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     label: context.l10n.notifications,
                     button: true,
                   ),
+                  if (storelyAiEnabled)
+                    IconButton(
+                      key: const ValueKey('home-ai-chat'),
+                      tooltip: context.l10n.homeStorelyAi,
+                      onPressed: _openAssistHelp,
+                      icon: const StorelyAiMark(size: 28),
+                    ),
                   _HomeMenuButton(
                     onSyncStatus: () => showSyncStatusSheet(context),
                     onLanguage: _openLanguage,
@@ -356,7 +367,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             _FirstBillGuide(onCreateBill: widget.onCreateBill!),
                           ],
                           const SizedBox(height: AppSpacing.md),
-                          _AssistBar(onTap: _showAiPromo),
+                          _AssistBar(
+                            onTap: storelyAiEnabled ? _quickBill : _showAiPromo,
+                          ),
                           const SizedBox(height: AppSpacing.lg),
                           _QuickActionsSection(
                             onInvoices: _openBills,
@@ -371,7 +384,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           if (!HomeSectionPrefs.instance.aiBannerHidden) ...[
                             const SizedBox(height: AppSpacing.xl),
                             _AiBanner(
-                              onTap: _showAiPromo,
+                              onTap: storelyAiEnabled
+                                  ? () => openStorelyAi(
+                                      context,
+                                      start: AiStart.voice,
+                                    )
+                                  : _showAiPromo,
                               onDismiss: _hideAiBanner,
                             ),
                           ],
@@ -402,10 +420,30 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Storely AI isn't built yet: its entry points open the Premium pop-up
-  /// in the AI context.
+  /// Without Storely AI in this build, its entry points open the Premium
+  /// pop-up in the AI context.
   void _showAiPromo() {
     showPremiumPromo(context, promo: PremiumPromoContext.ai);
+  }
+
+  void _quickBill() {
+    if (CloudService.instance.accountApi?.user == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.assistSignIn)));
+      return;
+    }
+    widget.onVoiceBill?.call();
+  }
+
+  void _openAssistHelp() {
+    if (CloudService.instance.accountApi == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.l10n.assistSignIn)));
+      return;
+    }
+    openStorelyAi(context);
   }
 
   void _hideAiBanner() {

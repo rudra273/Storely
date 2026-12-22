@@ -1,6 +1,6 @@
 # Storely Assist | Cross-repository implementation plan
 
-**17 December 2026 · Planning only · Proposed contract v1**
+**17 December 2026 · Implementation in progress · Contract v1**
 
 Start here before assigning work. This document coordinates three independent repositories. It defines the intended behavior and proposed interfaces. No AI endpoint, schema, permission change or rollout in this plan has shipped. Existing billing, security, sync and entitlement rules still apply.
 
@@ -12,6 +12,18 @@ Start here before assigning work. This document coordinates three independent re
 | Web agent | [storelyweb plan](../../storelyweb/docs/AI_IMPLEMENTATION.md) | Merchant Assist, live browser checkout and the separate developer AI console |
 
 Keep siblings named `Storely`, `storelyapi` and `storelyweb` for cross-links. The implementation plans live in each repo's `docs/`. Use one integration lead and three repo agents. The lead coordinates, without acting as a fourth writer in the feature code.
+
+## Implementation checkpoint on the isolated ai branches
+
+The testable increment includes G0–G2 work and G3 voice billing. All three AI worktrees are siblings under the same parent. Use the existing `ai` branch in each checkout. Keep the original development folders and their running services separate. The rest of this document describes the target architecture.
+
+- **Provider boundary.** Gemini handles typed help and typed or spoken bill additions through the [API contract](../../storelyapi/docs/API_CONTRACT.md). Configure `STORELY_GEMINI_API_KEY` only in the API checkout. A developer must enable the policy with fresh MFA in `/platform/ai`. Test with synthetic data only. Without credentials or an enabled policy, manual checkout remains available.
+- **Voice pilot.** Enable the [voice protocol](../../storelyapi/docs/API_CONTRACT.md#live-voice-billing) in the isolated API and use Assist from checkout. The Android and browser clients detect a pause and apply clear additions to the open draft, then resume listening after the reply. Use the stop control before leaving checkout. Physical microphones and deployed proxy upgrades still need verification.
+- **Trial flow.** The developer can choose one or two trials and a turn limit. Opening a bill is free. A proposal reserves a slot. Acknowledging at least one applied addition consumes it. Unmatched proposals with no applied edits release it. The same bill can continue once the daily allowance is spent. A help response uses a separate trial. Test both on separate synthetic accounts or configure two trials.
+- **Billing example.** Seed a milk product sold by pack and rice sold by kg. Use “add 2 packs milk and 1 kg rice” in checkout. Review the draft and select unresolved products. For a separate addition use “डेढ़ किलो चावल” with an appropriate catalog entry. Each request is independent. Gemini receives no catalog or previous turn. Checkout remains responsible for posting.
+- **Evidence.** [API integration tests](../../storelyapi/tests/test_ai_e2e.py) exercise real authentication and PostgreSQL, including concurrent phone/web use, denial after plan changes, replay and stop. Compare the [source fixture](../../storelyapi/tests/fixtures/ai/v1/F01.json) with [Android](../test/fixtures/ai/v1/F01.json) and [web](../../storelyweb/src/assist/F01.json). It covers the initial proposal and acknowledgement only. The remaining F01–F09 acceptance criteria below remain release gates.
+- **Database rehearsal.** The SQL baseline includes `08_ai.sql`. A previously stamped 0001 database needs the new file applied explicitly by the owner in a transaction after backup and rehearsal. Fresh install and repeated application were checked on a disposable PostgreSQL instance. No shared environment was upgraded.
+- **Before a real pilot.** Complete recovery across process restarts, session reconciliation on policy changes, retention, provider adapters, spend accounting, policy audit and rollback, authorization and fault tests. Qualify real model routes before exposing any merchant content. Voice is separately gated. Analytics and photo intake remain planned. Verify the whole checkout flow on a device and browser against the same test API before calling G2 complete.
 
 ## 1. Product boundary
 
@@ -34,15 +46,9 @@ For Free web, propose only a narrowly validated read-only question POST. It can 
 
 ### Providers and allowance
 
-| Task | Initial synthetic development | Production candidate |
-|---|---|---|
-| Voice bill | Gemini Live 1 direct | Storely voice gateway to Google direct for both plans |
-| Chat and typed edits | Gemini 4 Hydrogen direct | GPT-6 Luna via OpenRouter |
-| Analysis and scan extraction | Hydrogen direct | Luna on Free if quality permits, Hydrogen on Premium via OpenRouter |
-| Ambiguous match | Gemini Decision 2 direct for tests | Local choices first. Optional Premium Decision 2 via OpenRouter |
-| Semantic retrieval | Gemini Embedding 2 direct on mock descriptions | Local lexical search first. Optional Premium Embedding 2 via OpenRouter on approved stable descriptions |
+The [API model routing table](../../storelyapi/docs/API_CONTRACT.md#model-routing) specifies defaults and failure handling. The platform developer can change each task in **AI management → Model routing**. Review the preview before publishing. Model selection is shared by Android and web. Help and simple bills begin with Gemini 3.5 Flash-Lite. Complex bills begin with Helium. Analysis, scans and embedding search can be configured ahead of release and stay inactive until their handlers ship.
 
-These are initial configurable routes. Confirm account capabilities, retention, rate limits, regional availability and measured cost before use. Direct Google Gemini API keys managed in AI Studio and OpenRouter keys remain separate backend secrets. Use isolated unpaid Google development credentials only for synthetic fixtures. Production uses approved commercial routes even for Storely Free. Singapore is the intended API and database deployment region, with no assumption about provider data residency.
+Confirm account capabilities, retention, rate limits, regional availability and measured cost before use. Direct Google Gemini API keys managed in AI Studio and OpenRouter keys remain separate backend secrets. Use isolated unpaid Google development credentials only for synthetic fixtures. Production uses approved commercial routes even for Storely Free. Singapore is the intended API and database deployment region, with no assumption about provider data residency.
 
 **Free allowance.** Launch with one successful AI task per owner per calendar day, adjustable to two in the console. Reset at midnight Asia/Kolkata using server time, with no carryover. Share across features, shops, devices and eligible web reads. A bill session includes clarifications, corrections and input switches on one draft. A question includes its clarifications. One submitted scan batch of 1–5 photos counts once. Internal model calls, retries and local manual actions consume no extra trials. Bound duration, turns, pages, tokens, concurrent sessions and spend separately. Premium has independent configurable budgets. Do not hardcode illustrative workbook volumes as entitlements.
 
@@ -114,7 +120,7 @@ Use `/v1/platform/ai` outside shop routes. GET `/overview`, `/providers`, `/poli
 | Gate | API agent | Android agent | Web agent | Evidence to advance |
 |---|---|---|---|---|
 | G0 · Review | A0 define schemas, event fixtures, privacy and role matrix | D0 map local state, sample catalogs, permission tests | W0 map developer gate, browser policy and checkout locks | Three owners agree on sample journeys, request shapes and unknown-state behavior. No provider calls. |
-| G1 · Foundations | A1 authorization, metering and fake provider. A2 minimum administration | D1 build resolver and cart editor tests against fixtures | W1 merchant shell, W2 developer screens against fixtures | Generated contracts match. Denial, double-reservation, stop switch and stale-policy tests pass. |
+| G1 · Foundations | A1 authorization, metering and Gemini text provider. A2 minimum administration | D1 build resolver and cart editor tests against fixtures | W1 merchant shell, W2 developer screens against fixtures | Generated contracts match. Denial, double-reservation, stop switch and stale-policy tests pass. |
 | G2 · First vertical slice | A3 typed billing, lookups, acknowledgements | D2 typed edits, persisted draft and checkout | W3 server preview, review, retry and locks | Same fixture produces the same bill on each supported channel. Only a user action can save. |
 | G3 · Independent capabilities | A4 voice, A5 reports and A6 scans behind separate flags | D3 voice, D4 questions, D5 intake | W4 browser voice, W5 questions, W6 intake | Release each feature independently after its own gates. Scanning awaits receipt identity and duplicate safeguards. |
 | G4 · Pilot | A7 provider qualification, recovery, budget and enforcement | D6 device evidence, accessibility and sync | W7 merchant and platform browser evidence | Staging with synthetic data first. Then opted-in adult owners on approved routes. Expand to staff only after field isolation tests. |
@@ -123,7 +129,7 @@ Within one repo, the named repo agent owns shared files. Independent modules can
 
 ### Contract handoff and merge order
 
-1. Start from each repo's current `dev` after checking local changes and instructions. Preserve in-progress work. Scope implementation branches and commits to one repo. Agree on G0 before any implementation. No deployment or real shop fixtures are implied by this plan.
+1. Work in the three existing isolated `ai` checkouts after checking branch and local changes. Preserve in-progress work. Scope implementation branches and commits to one repo. Agree on G0 before any implementation. No deployment or real shop fixtures are implied by this plan.
 2. API owns the contract PR and a proposed `tests/fixtures/ai/v1/` set with manifest, machine-readable event schema, input events, expected states, errors and redacted results. Include non-HTTP message types explicitly in the schema export. No live vendor credentials in fixtures. Both clients can start local UI, resolver, reducer and fixture tests while HTTP handlers are pending.
 3. **One integration writer.** API's `make openapi` writes into the sibling web checkout. At a coordinated handoff the web agent runs it from the API directory against the agreed local build, inspects the diff, then runs `make api-types` and `make api-types-check` in web. Only web commits its generated files. API agent supplies the API revision and fixture manifest. Android consumes versioned test copies and verifies digest/contract parity. Do not hand-edit generated web types. Verify sibling paths for worktrees first.
 4. Merge backward-compatible API and schema with flags off, then web developer controls, then merchant web and Android clients independently. Old servers or clients must still bill manually. One coordinator schedules shared Docker resets, integration fixtures, schema exports and device tests. Repo agents can run isolated unit suites simultaneously.

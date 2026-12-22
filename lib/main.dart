@@ -316,6 +316,7 @@ class _AppShellState extends State<AppShell> {
   void _openScanner() => _openBill(const ScanScreen(focusSearchOnOpen: true));
 
   void _startBill(BillStartOption option) => _openBill(switch (option) {
+    BillStartOption.voice => const ScanScreen(startVoice: true),
     BillStartOption.scanBarcode => const ScanScreen(
       initialMode: BillingEntryMode.scan,
     ),
@@ -366,6 +367,7 @@ class _AppShellState extends State<AppShell> {
         onNavigate: _switchTab,
         onAddProduct: _openProductPurchaseFlow,
         onCreateBill: _openScanner,
+        onVoiceBill: () => _startBill(BillStartOption.voice),
       ),
       ProductsScreen(
         refreshToken: _productsRefreshToken,

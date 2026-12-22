@@ -1432,22 +1432,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeWalkInCustomer => 'Walk-in customer';
 
   @override
-  String get homeAssistSayABill => 'Say a bill';
+  String get homeAssistAsk => 'Quick bill';
 
   @override
-  String get homeAssistAsk => 'Ask';
+  String get homeAssistExample1 => '“Ramesh ke liye 2 aloo”';
 
   @override
-  String get homeAssistExample1 => '“Do kilo chini, ek Amul butter”';
+  String get homeAssistExample2 => '“Add 1 kg rice”';
 
   @override
-  String get homeAssistExample2 => '“3 Maggi and 2 Parle-G for Ramesh”';
+  String get homeAssistExample3 => '“दो पैकेट दूध”';
 
   @override
-  String get homeAssistExample3 => '“How much did I sell this week?”';
-
-  @override
-  String get homeAssistLabel => 'Storely Assist. Speak or type a bill. Preview';
+  String get homeAssistLabel => 'Start a bill by voice';
 
   @override
   String get homeStorelyAi => 'Storely AI';
@@ -1459,7 +1456,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePreview => 'Preview';
 
   @override
-  String get homeAiBannerLabel => 'Storely AI: Bill by voice. Preview';
+  String get homeAssistPreviewLabel =>
+      'Storely Assist. Speak or type a bill. Preview';
+
+  @override
+  String get homeAiBannerPreviewLabel => 'Storely AI: Bill by voice. Preview';
+
+  @override
+  String get homeAiBannerLabel => 'Start a bill by voice';
 
   @override
   String get homeHideBanner => 'Hide';
@@ -3655,4 +3659,199 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get billPreviewFailed =>
       'Preview unavailable. The bill is saved, and you can still print or share it.';
+
+  @override
+  String get assistBilling => 'Add items with Assist';
+
+  @override
+  String get assistHelp => 'Ask about Storely';
+
+  @override
+  String get assistManual => 'Assist unavailable. Continue manually.';
+
+  @override
+  String get assistPrompt => 'Add 2 packs milk and 1 kg rice';
+
+  @override
+  String get assistAllowance => 'Trials left today';
+
+  @override
+  String get assistReset => 'Renews at midnight IST';
+
+  @override
+  String get assistMiss => 'No matching item and unit';
+
+  @override
+  String get assistApply => 'Add selected items';
+
+  @override
+  String get assistSkip => 'Skip';
+
+  @override
+  String get assistSend => 'Send';
+
+  @override
+  String get assistPending =>
+      'Items saved. Acknowledgement pending. Check the bill before retrying.';
+
+  @override
+  String get assistStock => 'Insufficient stock';
+
+  @override
+  String get assistHelpHint => 'For item entry, open Assist in Create Bill.';
+
+  @override
+  String get assistSignIn => 'Sign in to use Storely Assist.';
+
+  @override
+  String get assistDisclosure =>
+      'When you tap Send, Storely sends your text to Google Gemini. Leave out personal details, passwords and payment information.';
+
+  @override
+  String get assistUnsupportedBill =>
+      'No items added. Try a customer name, item and quantity.';
+
+  @override
+  String get assistUnsupportedHelp =>
+      'Try asking about a Storely feature without including personal details.';
+
+  @override
+  String get assistUnavailableBill =>
+      'Assist is unavailable. Your bill is unchanged. Continue manually.';
+
+  @override
+  String get assistLimit =>
+      'Daily limit reached. Try again after midnight IST.';
+
+  @override
+  String get assistVoiceNotice =>
+      'Voice sends audio to Google Gemini. Avoid private details. Exact matches go into your draft automatically. You choose when items are similar. Listening resumes until you stop.';
+
+  @override
+  String get assistVoiceDenied => 'Allow microphone access to speak a bill.';
+
+  @override
+  String get assistVoiceStopped =>
+      'Voice stopped. Check the draft before trying again.';
+
+  @override
+  String get assistVoiceWaiting => 'Please wait…';
+
+  @override
+  String get assistVoiceListening => 'Listening in English, Hindi or Hinglish…';
+
+  @override
+  String get assistVoiceWarning => 'Listening ends in a few seconds';
+
+  @override
+  String get assistVoiceStart => 'Start voice billing';
+
+  @override
+  String get assistVoiceStop => 'Stop voice';
+
+  @override
+  String get assistVoiceInterrupt => 'Skip reply';
+
+  @override
+  String get assistVoiceMute => 'Toggle spoken replies';
+
+  @override
+  String get assistVoiceReply => 'Assist is replying';
+
+  @override
+  String get assistChooseCustomer =>
+      'Choose the customer on the bill, then try again.';
+
+  @override
+  String get assistMicSearching => 'Searching your items';
+
+  @override
+  String get assistMicChoose => 'Choose an item';
+
+  @override
+  String get assistVoiceAdded => 'Added to this draft';
+
+  @override
+  String get assistWhich => 'Which one?';
+
+  @override
+  String get assistNoMatch => 'Not in your items by this name';
+
+  @override
+  String get assistPickSearch => 'Search your items';
+
+  @override
+  String get assistPickEmpty => 'No similar item. Try another name, or skip.';
+
+  @override
+  String assistPickStep(int n, int total) {
+    return '$n of $total';
+  }
+
+  @override
+  String assistPickStock(String quantity) {
+    return '$quantity in stock';
+  }
+
+  @override
+  String assistPickUnit(String unit, String said) {
+    return 'Sold in $unit, not $said';
+  }
+
+  @override
+  String get assistListen => 'Listen';
+
+  @override
+  String get assistListenStop => 'Stop reading';
+
+  @override
+  String get assistSpeakerOn => 'Spoken replies are on';
+
+  @override
+  String get assistSpeakerOff => 'Spoken replies are off';
+
+  @override
+  String get assistSpeakerTurnOn => 'Turn on spoken replies';
+
+  @override
+  String get assistSpeakerTurnOff => 'Turn off spoken replies';
+
+  @override
+  String get assistSpeakerSilent =>
+      'Spoken replies are on. Turn up the media volume to hear them.';
+
+  @override
+  String get assistSpeakerMissing =>
+      'This phone has no voice for this language. Add one in your phone’s text-to-speech settings.';
+
+  @override
+  String get assistNoSpeech =>
+      'I couldn’t hear you. Tap the mic and speak close to the phone.';
+
+  @override
+  String get assistNotCaught =>
+      'I didn’t catch an item. Tap the mic and say the item name.';
+
+  @override
+  String get assistVoiceEnded =>
+      'Voice switched off after a while. Tap the mic to continue.';
+
+  @override
+  String get assistVoiceBusy =>
+      'Voice is busy right now. Try again in a minute.';
+
+  @override
+  String assistSayAdded(String items) {
+    return '$items added';
+  }
+
+  @override
+  String assistSayWhich(String said) {
+    return 'Which $said?';
+  }
+
+  @override
+  String assistSayMissing(String said) {
+    return '$said not found. Please choose an item.';
+  }
 }

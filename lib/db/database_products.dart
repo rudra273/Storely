@@ -43,7 +43,7 @@ mixin DatabaseProducts {
   /// before anything is typed.
   Future<List<Product>> listCheckoutProducts(
     CheckoutScope scope, {
-    int limit = 500,
+    int? limit = 500,
   }) async {
     final db = await database;
     return db.transaction((txn) async {

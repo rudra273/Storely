@@ -1,0 +1,6 @@
+<!-- Added to a release only when it is built with STORELY_AI=true. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Optional live Assist, requested only after an explicit tap. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+</manifest>

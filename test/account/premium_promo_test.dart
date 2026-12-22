@@ -309,9 +309,10 @@ void main() {
     );
   });
 
-  testWidgets('Speak a bill in the Start a bill sheet opens the AI pop-up', (
+  testWidgets('Speak a bill in the Start a bill sheet starts voice billing', (
     tester,
   ) async {
+    BillStartOption? choice;
     await tester.pumpWidget(
       MaterialApp(
         theme: StorelyTheme.light(),
@@ -322,7 +323,7 @@ void main() {
             currentIndex: 0,
             onTabTap: (_) {},
             onNewBill: () {},
-            onStartBill: (_) {},
+            onStartBill: (value) => choice = value,
           ),
         ),
       ),
@@ -331,10 +332,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('start-bill-voice')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('premium-promo')), findsOneWidget);
-    // No "coming soon" chip: Storely AI launches later.
-    expect(find.byKey(const ValueKey('promo-chip')), findsNothing);
-    expect(find.text(en.promoAi1), findsOneWidget);
+    expect(choice, BillStartOption.voice);
+    expect(find.byKey(const ValueKey('premium-promo')), findsNothing);
   });
 
   // 200 % text on a 390 dp phone, as test/app/large_text_test.dart.

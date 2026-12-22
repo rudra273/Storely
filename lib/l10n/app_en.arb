@@ -594,16 +594,17 @@
   "homeLatestBills": "Latest bills",
   "homeNoBillsYet": "No bills yet. Your newest bills show here.",
   "homeWalkInCustomer": "Walk-in customer",
-  "homeAssistSayABill": "Say a bill",
-  "homeAssistAsk": "Ask",
-  "homeAssistExample1": "“Do kilo chini, ek Amul butter”",
-  "homeAssistExample2": "“3 Maggi and 2 Parle-G for Ramesh”",
-  "homeAssistExample3": "“How much did I sell this week?”",
-  "homeAssistLabel": "Storely Assist. Speak or type a bill. Preview",
+  "homeAssistAsk": "Quick bill",
+  "homeAssistExample1": "“Ramesh ke liye 2 aloo”",
+  "homeAssistExample2": "“Add 1 kg rice”",
+  "homeAssistExample3": "“दो पैकेट दूध”",
+  "homeAssistLabel": "Start a bill by voice",
   "homeStorelyAi": "Storely AI",
   "homeBillByVoice": "Bill by voice",
   "homePreview": "Preview",
-  "homeAiBannerLabel": "Storely AI: Bill by voice. Preview",
+  "homeAssistPreviewLabel": "Storely Assist. Speak or type a bill. Preview",
+  "homeAiBannerPreviewLabel": "Storely AI: Bill by voice. Preview",
+  "homeAiBannerLabel": "Start a bill by voice",
   "homeHideBanner": "Hide",
   "homeAiBannerHidden": "Banner hidden.",
   "homeYourBusinesses": "Your businesses",
@@ -1770,5 +1771,109 @@
   "billEditItemsHint": "This bill is cancelled and its items open in a new bill with a new number.",
   "billEditItemsConfirm": "Cancel and edit",
   "billPrintReceipt": "Receipt printer",
-  "billPreviewFailed": "Preview unavailable. The bill is saved, and you can still print or share it."
+  "billPreviewFailed": "Preview unavailable. The bill is saved, and you can still print or share it.",
+  "assistBilling": "Add items with Assist",
+  "assistHelp": "Ask about Storely",
+  "assistManual": "Assist unavailable. Continue manually.",
+  "assistPrompt": "Add 2 packs milk and 1 kg rice",
+  "assistAllowance": "Trials left today",
+  "assistReset": "Renews at midnight IST",
+  "assistMiss": "No matching item and unit",
+  "assistApply": "Add selected items",
+  "assistSkip": "Skip",
+  "assistSend": "Send",
+  "assistPending": "Items saved. Acknowledgement pending. Check the bill before retrying.",
+  "assistStock": "Insufficient stock",
+  "assistHelpHint": "For item entry, open Assist in Create Bill.",
+  "assistSignIn": "Sign in to use Storely Assist.",
+  "assistDisclosure": "When you tap Send, Storely sends your text to Google Gemini. Leave out personal details, passwords and payment information.",
+  "assistUnsupportedBill": "No items added. Try a customer name, item and quantity.",
+  "assistUnsupportedHelp": "Try asking about a Storely feature without including personal details.",
+  "assistUnavailableBill": "Assist is unavailable. Your bill is unchanged. Continue manually.",
+  "assistLimit": "Daily limit reached. Try again after midnight IST.",
+  "assistVoiceNotice": "Voice sends audio to Google Gemini. Avoid private details. Exact matches go into your draft automatically. You choose when items are similar. Listening resumes until you stop.",
+  "assistVoiceDenied": "Allow microphone access to speak a bill.",
+  "assistVoiceStopped": "Voice stopped. Check the draft before trying again.",
+  "assistVoiceWaiting": "Please wait…",
+  "assistVoiceListening": "Listening in English, Hindi or Hinglish…",
+  "assistVoiceWarning": "Listening ends in a few seconds",
+  "assistVoiceStart": "Start voice billing",
+  "assistVoiceStop": "Stop voice",
+  "assistVoiceInterrupt": "Skip reply",
+  "assistVoiceMute": "Toggle spoken replies",
+  "assistVoiceReply": "Assist is replying",
+  "assistChooseCustomer": "Choose the customer on the bill, then try again.",
+  "assistMicSearching": "Searching your items",
+  "assistMicChoose": "Choose an item",
+  "assistVoiceAdded": "Added to this draft",
+  "assistWhich": "Which one?",
+  "assistNoMatch": "Not in your items by this name",
+  "assistPickSearch": "Search your items",
+  "assistPickEmpty": "No similar item. Try another name, or skip.",
+  "assistPickStep": "{n} of {total}",
+  "@assistPickStep": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "assistPickStock": "{quantity} in stock",
+  "@assistPickStock": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "assistPickUnit": "Sold in {unit}, not {said}",
+  "@assistPickUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "said": {
+        "type": "String"
+      }
+    }
+  },
+  "assistListen": "Listen",
+  "assistListenStop": "Stop reading",
+  "assistSpeakerOn": "Spoken replies are on",
+  "assistSpeakerOff": "Spoken replies are off",
+  "assistSpeakerTurnOn": "Turn on spoken replies",
+  "assistSpeakerTurnOff": "Turn off spoken replies",
+  "assistSpeakerSilent": "Spoken replies are on. Turn up the media volume to hear them.",
+  "assistSpeakerMissing": "This phone has no voice for this language. Add one in your phone’s text-to-speech settings.",
+  "assistNoSpeech": "I couldn’t hear you. Tap the mic and speak close to the phone.",
+  "assistNotCaught": "I didn’t catch an item. Tap the mic and say the item name.",
+  "assistVoiceEnded": "Voice switched off after a while. Tap the mic to continue.",
+  "assistVoiceBusy": "Voice is busy right now. Try again in a minute.",
+  "assistSayAdded": "{items} added",
+  "@assistSayAdded": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "assistSayWhich": "Which {said}?",
+  "@assistSayWhich": {
+    "placeholders": {
+      "said": {
+        "type": "String"
+      }
+    }
+  },
+  "assistSayMissing": "{said} not found. Please choose an item.",
+  "@assistSayMissing": {
+    "placeholders": {
+      "said": {
+        "type": "String"
+      }
+    }
+  }
 }
