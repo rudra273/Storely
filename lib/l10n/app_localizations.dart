@@ -2762,6 +2762,30 @@ abstract class AppLocalizations {
   /// **'Storely AI'**
   String get homeStorelyAi;
 
+  /// No description provided for @homeBillByVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill by voice'**
+  String get homeBillByVoice;
+
+  /// No description provided for @homePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get homePreview;
+
+  /// No description provided for @homeAssistPreviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely Assist. Speak or type a bill. Preview'**
+  String get homeAssistPreviewLabel;
+
+  /// No description provided for @homeAiBannerPreviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely AI: Bill by voice. Preview'**
+  String get homeAiBannerPreviewLabel;
+
   /// No description provided for @homeAiBannerLabel.
   ///
   /// In en, this message translates to:

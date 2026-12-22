@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../config/features.dart';
 import '../db/database_helper.dart';
 import '../l10n/l10n.dart';
 import '../services/kpi_prefs.dart';
@@ -119,14 +120,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
       body: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(
-            child: ListTile(
-              leading: const StorelyAiMark(),
-              title: const Text('Explain my week'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => openStorelyAi(context, start: AiStart.week),
+          if (storelyAiEnabled)
+            SliverToBoxAdapter(
+              child: ListTile(
+                leading: const StorelyAiMark(),
+                title: const Text('Explain my week'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openStorelyAi(context, start: AiStart.week),
+              ),
             ),
-          ),
           const SliverToBoxAdapter(child: ReportShortcuts()),
           SliverToBoxAdapter(
             child: _PeriodFilter(selected: _period, onSelect: _setPeriod),

@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../config/features.dart';
 import '../l10n/l10n.dart';
+import '../screens/premium/premium_promo_sheet.dart';
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 
 /// How the "Start a bill" sheet opens the bill screen.
 enum BillStartOption { scanBarcode, searchItems, voice }
+
+/// "Speak a bill" in a build without Storely AI: opens the Premium pop-up.
+const _speakABill = #speakABill;
 
 /// Main bottom bar: Home · Items · New Bill · Parties · More.
 ///
@@ -135,6 +140,9 @@ class StorelyNavBar extends StatelessWidget {
       builder: (sheetContext) => _StartBillSheet(),
     );
     if (option is BillStartOption) onStartBill(option);
+    if (option == _speakABill && context.mounted) {
+      await showPremiumPromo(context, promo: PremiumPromoContext.ai);
+    }
   }
 }
 
@@ -532,7 +540,7 @@ class _StartBillSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-
+    final large = AppText.isLarge(context);
     Widget tile(IconData icon) => Container(
       width: 40,
       height: 40,
@@ -583,7 +591,18 @@ class _StartBillSheet extends StatelessWidget {
               key: const ValueKey('start-bill-voice'),
               leading: const StorelyAiMark(size: 40),
               title: l10n.navSpeakABill,
-              onTap: () => Navigator.pop(context, BillStartOption.voice),
+              onTap: () => Navigator.pop(
+                context,
+                storelyAiEnabled ? BillStartOption.voice : _speakABill,
+              ),
+              // Very large text: the tag moves under the title so it fits.
+              subtitle: large && !storelyAiEnabled ? l10n.navComingSoon : null,
+              trailing: large || storelyAiEnabled
+                  ? null
+                  : StatusPill(
+                      label: l10n.navComingSoon,
+                      variant: PillVariant.info,
+                    ),
             ),
           ],
         ),

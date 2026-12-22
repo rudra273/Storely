@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
+import '../config/features.dart';
 import '../db/database_helper.dart';
 import '../models/bill.dart';
 import '../models/home_dashboard_period.dart';
@@ -21,6 +22,7 @@ import 'reports_screens.dart' show DayBookScreen;
 import 'store/store_profile_screen.dart';
 import 'store_screen.dart' show openBusinesses;
 import 'ai/storely_ai.dart';
+import 'premium/premium_promo_sheet.dart';
 import '../services/sync_status.dart';
 import 'onboarding/language_screen.dart';
 import 'shared/sync_status_widgets.dart';
@@ -305,12 +307,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     label: context.l10n.notifications,
                     button: true,
                   ),
-                  IconButton(
-                    key: const ValueKey('home-ai-chat'),
-                    tooltip: context.l10n.homeStorelyAi,
-                    onPressed: _openAssistHelp,
-                    icon: const StorelyAiMark(size: 28),
-                  ),
+                  if (storelyAiEnabled)
+                    IconButton(
+                      key: const ValueKey('home-ai-chat'),
+                      tooltip: context.l10n.homeStorelyAi,
+                      onPressed: _openAssistHelp,
+                      icon: const StorelyAiMark(size: 28),
+                    ),
                   _HomeMenuButton(
                     onSyncStatus: () => showSyncStatusSheet(context),
                     onLanguage: _openLanguage,
@@ -364,7 +367,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             _FirstBillGuide(onCreateBill: widget.onCreateBill!),
                           ],
                           const SizedBox(height: AppSpacing.md),
-                          _AssistBar(onTap: _quickBill),
+                          _AssistBar(
+                            onTap: storelyAiEnabled ? _quickBill : _showAiPromo,
+                          ),
                           const SizedBox(height: AppSpacing.lg),
                           _QuickActionsSection(
                             onInvoices: _openBills,
@@ -379,8 +384,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           if (!HomeSectionPrefs.instance.aiBannerHidden) ...[
                             const SizedBox(height: AppSpacing.xl),
                             _AiBanner(
-                              onTap: () =>
-                                  openStorelyAi(context, start: AiStart.voice),
+                              onTap: storelyAiEnabled
+                                  ? () => openStorelyAi(
+                                      context,
+                                      start: AiStart.voice,
+                                    )
+                                  : _showAiPromo,
                               onDismiss: _hideAiBanner,
                             ),
                           ],
@@ -409,6 +418,12 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
+  }
+
+  /// Without Storely AI in this build, its entry points open the Premium
+  /// pop-up in the AI context.
+  void _showAiPromo() {
+    showPremiumPromo(context, promo: PremiumPromoContext.ai);
   }
 
   void _quickBill() {

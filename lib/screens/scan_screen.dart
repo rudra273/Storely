@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
+import '../config/features.dart';
 import '../db/database_helper.dart';
 import '../services/app_settings_service.dart';
 import '../services/app_log.dart';
@@ -2035,9 +2036,10 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   bool get _showBillMic =>
-      _voiceControl != null ||
-      (CloudService.instance.accountApi?.user != null &&
-          _checkoutState['pending'] == null);
+      storelyAiEnabled &&
+      (_voiceControl != null ||
+          (CloudService.instance.accountApi?.user != null &&
+              _checkoutState['pending'] == null));
 
   /// The voice controls float over the item list, never over the Bill button.
   Widget _withMic(Widget panel) => Stack(

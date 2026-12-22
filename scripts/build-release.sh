@@ -40,6 +40,7 @@ define() {
 api_url="$(define STORELY_API_URL)"
 google_id="$(define STORELY_GOOGLE_SERVER_CLIENT_ID)"
 dev_ca="$(define STORELY_DEV_CA_B64)"
+ai="$(define STORELY_AI)"
 
 # Everything to the API is encrypted in transit: refuse anything but https.
 [[ "$api_url" =~ ^https://[^/:@[:space:]]+ ]] ||
@@ -48,6 +49,13 @@ dev_ca="$(define STORELY_DEV_CA_B64)"
 # The local development CA is for debug builds only.
 [ -z "$dev_ca" ] || fail "STORELY_DEV_CA_B64 must not be set for a release build."
 
+# Storely AI and its microphone permission stay out unless asked for by name.
+case "${ai:=false}" in
+  true | false) ;;
+  *) fail "STORELY_AI must be true or false." ;;
+esac
+echo "Storely AI in this release: $ai"
+
 version="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | tr -d '[:space:]')"
 [ -n "$version" ] || fail "could not read the version from pubspec.yaml."
 symbols="symbols/$version"
@@ -55,6 +63,7 @@ mkdir -p "$symbols"
 
 flutter build "$target" --release \
   --obfuscate --split-debug-info="$symbols" \
+  --dart-define=STORELY_AI="$ai" \
   --dart-define=STORELY_API_URL="$api_url" \
   --dart-define=STORELY_GOOGLE_SERVER_CLIENT_ID="$google_id"
 

@@ -143,7 +143,7 @@ void main() {
       expect(r['net_sales']['amount'], book.sales.toStringAsFixed(2));
       expect(r['net_sales']['amount'], '787.50');
       expect(r['net_sales']['display'], '₹787.50');
-      expect(r['credit_notes']['amount'], '158.00');
+      expect(r['credit_notes']['amount'], '157.50');
       expect(r['bills'], 2);
       expect(r['average_bill']['amount'], '472.50');
       expect(r['collected']['amount'], book.collected.toStringAsFixed(2));

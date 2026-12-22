@@ -1446,6 +1446,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeStorelyAi => 'Storely AI';
 
   @override
+  String get homeBillByVoice => 'बोलकर बिल';
+
+  @override
+  String get homePreview => 'प्रीव्यू';
+
+  @override
+  String get homeAssistPreviewLabel =>
+      'Storely असिस्ट। बोलकर या लिखकर बिल बनाएं। प्रीव्यू';
+
+  @override
+  String get homeAiBannerPreviewLabel => 'Storely AI: बोलकर बिल। प्रीव्यू';
+
+  @override
   String get homeAiBannerLabel => 'बोलकर बिल बनाएं';
 
   @override

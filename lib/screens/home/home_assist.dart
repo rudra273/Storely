@@ -79,7 +79,9 @@ class _AssistBarState extends State<_AssistBar> {
 
     return Semantics(
       button: true,
-      label: l10n.homeAssistLabel,
+      label: storelyAiEnabled
+          ? l10n.homeAssistLabel
+          : l10n.homeAssistPreviewLabel,
       child: Material(
         color: AppColors.ink900,
         shape: const StadiumBorder(),
@@ -203,7 +205,9 @@ class _AiBanner extends StatelessWidget {
                       Expanded(
                         child: Semantics(
                           button: true,
-                          label: l10n.homeAiBannerLabel,
+                          label: storelyAiEnabled
+                              ? l10n.homeAiBannerLabel
+                              : l10n.homeAiBannerPreviewLabel,
                           child: ExcludeSemantics(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,7 +230,9 @@ class _AiBanner extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  l10n.assistVoiceStart,
+                                  storelyAiEnabled
+                                      ? l10n.assistVoiceStart
+                                      : l10n.homeBillByVoice,
                                   style: AppText.title2.copyWith(
                                     color: AppColors.ink900,
                                   ),
@@ -237,7 +243,9 @@ class _AiBanner extends StatelessWidget {
                                   children: [
                                     Flexible(
                                       child: Text(
-                                        l10n.homeAssistExample1,
+                                        storelyAiEnabled
+                                            ? l10n.homeAssistExample1
+                                            : l10n.homePreview,
                                         style: AppText.callout.copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: violet,

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:sqflite/sqflite.dart' show DatabaseException;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'premium_request_screen.dart';
+import '../config/features.dart';
 import '../db/database_helper.dart';
 import '../theme/app_theme.dart';
 import '../models/bill_settings.dart';
@@ -624,28 +625,29 @@ class _StoreScreenState extends State<StoreScreen> {
           ),
         ],
       ),
-      _SettingsGroup(
-        title: 'Storely Assist',
-        entries: [
-          _SettingsSearchEntry(
-            targets: const [],
-            child: _SettingsRow(
-              title: 'Ask about your shop',
-              icon: Icons.auto_awesome_outlined,
-              onTap: () => openStorelyAi(context),
-            ),
-          ),
-          if (canMutate)
+      if (storelyAiEnabled)
+        _SettingsGroup(
+          title: 'Storely Assist',
+          entries: [
             _SettingsSearchEntry(
               targets: const [],
               child: _SettingsRow(
-                title: 'Bill from a paper slip',
-                icon: Icons.document_scanner_outlined,
-                onTap: () => openStorelyAi(context, start: AiStart.photo),
+                title: 'Ask about your shop',
+                icon: Icons.auto_awesome_outlined,
+                onTap: () => openStorelyAi(context),
               ),
             ),
-        ],
-      ),
+            if (canMutate)
+              _SettingsSearchEntry(
+                targets: const [],
+                child: _SettingsRow(
+                  title: 'Bill from a paper slip',
+                  icon: Icons.document_scanner_outlined,
+                  onTap: () => openStorelyAi(context, start: AiStart.photo),
+                ),
+              ),
+          ],
+        ),
       _SettingsGroup(
         title: l10n.storeGroupSettings,
         entries: [

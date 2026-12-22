@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -21,7 +22,14 @@ val signingKeyPassword = keystoreProperties.getProperty("keyPassword")
 val hasReleaseSigning = !signingStoreFilePath.isNullOrBlank() &&
     !signingKeyAlias.isNullOrBlank()
 
+// Same switch as lib/config/features.dart, read from Flutter's own dart-defines.
+val storelyAi = (project.findProperty("dart-defines") as String?).orEmpty()
+    .split(",").filter { it.isNotBlank() }
+    .any { String(Base64.getDecoder().decode(it)) == "STORELY_AI=true" }
+
 android {
+    if (storelyAi) sourceSets.getByName("release").manifest.srcFile("src/ai/AndroidManifest.xml")
+
     namespace = "com.storely"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
