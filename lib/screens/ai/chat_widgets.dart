@@ -371,7 +371,7 @@ extension _ChatUi on _Chat {
                       ),
                     ),
                   ),
-                  const AiSpeakerButton(),
+                  const SizedBox(width: 8),
                   ValueListenableBuilder(
                     valueListenable: input,
                     builder: (_, value, child) => value.text.trim().isEmpty
@@ -657,6 +657,11 @@ extension _ChatUi on _Chat {
                   },
                   icon: const Icon(Icons.copy_rounded, size: 19),
                 ),
+                AiListenButton(
+                  id: '${m['id']}',
+                  text: answer,
+                  language: language,
+                ),
                 PopupMenuButton<String>(
                   tooltip: 'Feedback',
                   onSelected: (s) {
@@ -683,6 +688,7 @@ extension _ChatUi on _Chat {
 
   Future<void> go(Widget page) async {
     if (busy) return;
+    unawaited(speaker.stop());
     await Navigator.push(
       context,
       MaterialPageRoute<void>(builder: (_) => page),

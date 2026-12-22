@@ -6668,6 +6668,18 @@ abstract class AppLocalizations {
   /// **'Sold in {unit}, not {said}'**
   String assistPickUnit(String unit, String said);
 
+  /// No description provided for @assistListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get assistListen;
+
+  /// No description provided for @assistListenStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reading'**
+  String get assistListenStop;
+
   /// No description provided for @assistSpeakerOn.
   ///
   /// In en, this message translates to:

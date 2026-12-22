@@ -1112,6 +1112,8 @@
   "assistPickStep": "{total} में से {n}",
   "assistPickStock": "{quantity} स्टॉक में",
   "assistPickUnit": "{unit} में बिकता है, {said} में नहीं",
+  "assistListen": "सुनें",
+  "assistListenStop": "पढ़ना बंद करें",
   "assistSpeakerOn": "बोलकर जवाब चालू हैं",
   "assistSpeakerOff": "बोलकर जवाब बंद हैं",
   "assistSpeakerTurnOn": "बोलकर जवाब चालू करें",

@@ -366,7 +366,9 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
     var bill = BillItems.match(ops, matcher);
     if (bill.ask.isNotEmpty && mounted) {
       if (tail != null) update(() => tail = MicMood.choosing);
-      bill = bill.pick(await chooseItems(context, matcher, bill.ask));
+      bill = bill.pick(
+        await chooseItems(context, matcher, bill.ask, speak: false),
+      );
       if (tail != null && mounted) update(() => tail = MicMood.searching);
       await check();
     }
@@ -388,13 +390,12 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
           : skipped.isEmpty
           ? 'Review this draft. I never save a bill on my own.'
           : 'Review this draft. Skipped: ${skipped.map((o) => o.mention).join(', ')}.',
-      if (bill.lines.isNotEmpty) 'say': spokenItems(bill.lines),
     };
   }
 
   /// Lets the merchant pick the unclear items of a chat draft. What they pick
   /// can be opened in New Bill; skipped items can still be chosen later.
-  Future<void> choose(String id, {bool speak = true}) async {
+  Future<void> choose(String id) async {
     final bill = choices[id];
     if (bill == null || busy) return;
     try {
@@ -407,7 +408,7 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
         context,
         matcher,
         bill.ask,
-        speak: speak,
+        speak: false,
       );
       if (picked.isEmpty) return;
       await check();
@@ -477,13 +478,12 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
       }
       thread.history = result.history;
       finish(m, {'answer': result.answer, 'cards': result.cards});
-      unawaited(speaker.say(result.answer, language: language));
       final unclear = result.bills.keys.where(choices.containsKey).firstOrNull;
       if (unclear != null &&
           mounted &&
           ModalRoute.of(context)?.isCurrent == true &&
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
-        await choose(unclear, speak: false);
+        await choose(unclear);
       }
     } catch (e) {
       // A history the server refuses would fail every later turn.
@@ -544,12 +544,8 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
           try {
             final result = await preview(m, s, ops);
             await check();
-            final say = result.remove('say') as String?;
             finish(m, result);
-            rest(say == null ? null : MicMood.adding);
-            if (say != null && mounted) {
-              unawaited(speaker.say(context.l10n.assistSayAdded(say)));
-            }
+            rest(drafts.containsKey(m['id']) ? MicMood.adding : null);
           } catch (e) {
             if (mounted) finish(m, problem(e));
             rest(null);

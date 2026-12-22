@@ -3799,6 +3799,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get assistListen => 'Listen';
+
+  @override
+  String get assistListenStop => 'Stop reading';
+
+  @override
   String get assistSpeakerOn => 'Spoken replies are on';
 
   @override

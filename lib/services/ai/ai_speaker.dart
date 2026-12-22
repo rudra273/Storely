@@ -2,15 +2,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Reads Storely AI replies aloud with the phone's own voice, only while the
-/// merchant has switched it on. The choice stays on this phone. No text leaves
-/// it and no AI limit is used.
+/// Reads Storely AI lines aloud with the phone's own voice: in New Bill while
+/// the merchant has switched it on, in chat only when they tap Listen. The
+/// choice stays on this phone. No text leaves it and no AI limit is used.
 class AiSpeaker extends ValueNotifier<bool> {
   AiSpeaker._() : super(false);
   static final instance = AiSpeaker._();
   static const channel = MethodChannel('storely/assist/speech');
   static const _key = 'storely_ai_speaker';
   bool _loaded = false;
+
+  /// The chat reply being read after a tap on Listen.
+  final reading = ValueNotifier<String?>(null);
 
   Future<void> load() async {
     if (_loaded) return;
@@ -31,6 +34,22 @@ class AiSpeaker extends ValueNotifier<bool> {
   /// voice for the language. Speech never fails a bill or an answer.
   Future<bool> say(String text, {String language = 'en'}) async {
     if (!value) return true;
+    return _speak(text, language);
+  }
+
+  /// Reads one chat reply because the merchant asked for it, whatever the
+  /// New Bill switch says. Completes like [say].
+  Future<bool> read(String id, String text, {String language = 'en'}) async {
+    reading.value = id;
+    try {
+      return await _speak(text, language);
+    } finally {
+      // Another reply may have started meanwhile.
+      if (reading.value == id) reading.value = null;
+    }
+  }
+
+  Future<bool> _speak(String text, String language) async {
     final hindi =
         language == 'hi' ||
         language == 'hinglish' ||
@@ -56,6 +75,7 @@ class AiSpeaker extends ValueNotifier<bool> {
   }
 
   Future<void> stop() async {
+    reading.value = null;
     try {
       await channel.invokeMethod<void>('stop');
     } catch (_) {

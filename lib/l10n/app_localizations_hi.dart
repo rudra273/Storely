@@ -3790,6 +3790,12 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get assistListen => 'सुनें';
+
+  @override
+  String get assistListenStop => 'पढ़ना बंद करें';
+
+  @override
   String get assistSpeakerOn => 'बोलकर जवाब चालू हैं';
 
   @override

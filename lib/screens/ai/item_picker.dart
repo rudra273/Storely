@@ -206,7 +206,7 @@ class _ItemPickerState extends State<ItemPicker> {
   }
 }
 
-/// Switches spoken replies on or off, next to the mic.
+/// Switches spoken replies in New Bill on or off, next to the mic.
 class AiSpeakerButton extends StatefulWidget {
   /// On a page with content behind it.
   final bool filled;
@@ -263,5 +263,46 @@ class _AiSpeakerButtonState extends State<AiSpeakerButton> {
             : AppColors.tertiaryLabelOf(context),
       ),
     ),
+  );
+}
+
+/// Reads one chat reply aloud, or stops it.
+class AiListenButton extends StatelessWidget {
+  final String id, text, language;
+  const AiListenButton({
+    super.key,
+    required this.id,
+    required this.text,
+    required this.language,
+  });
+
+  Future<void> _tap(BuildContext context, bool reading) async {
+    final speaker = AiSpeaker.instance;
+    if (reading) return speaker.stop();
+    final missing = context.l10n.assistSpeakerMissing;
+    final messenger = ScaffoldMessenger.of(context);
+    if (await speaker.read(id, text, language: language)) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(missing)));
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: AiSpeaker.instance.reading,
+    builder: (context, current, _) {
+      final reading = current == id;
+      return IconButton(
+        key: ValueKey('ai-listen-$id'),
+        tooltip: reading
+            ? context.l10n.assistListenStop
+            : context.l10n.assistListen,
+        onPressed: () => _tap(context, reading),
+        icon: Icon(
+          reading ? Icons.stop_circle_outlined : Icons.volume_up_outlined,
+          size: 21,
+        ),
+      );
+    },
   );
 }

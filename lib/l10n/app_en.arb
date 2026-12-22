@@ -1840,6 +1840,8 @@
       }
     }
   },
+  "assistListen": "Listen",
+  "assistListenStop": "Stop reading",
   "assistSpeakerOn": "Spoken replies are on",
   "assistSpeakerOff": "Spoken replies are off",
   "assistSpeakerTurnOn": "Turn on spoken replies",

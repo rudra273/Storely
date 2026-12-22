@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -150,6 +152,39 @@ void main() {
     expect(spoken.last.arguments['language'], 'hi');
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('storely_ai_speaker'), isTrue);
+  });
+
+  testWidgets('a chat reply is read only when Listen is tapped', (
+    tester,
+  ) async {
+    final done = Completer<bool>();
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      AiSpeaker.channel,
+      (call) async {
+        spoken.add(call);
+        return call.method == 'speak' ? await done.future : null;
+      },
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(
+          body: AiListenButton(id: 'm1', text: 'Sales are ₹60', language: 'en'),
+        ),
+      ),
+    );
+    expect(spoken, isEmpty);
+    // The New Bill switch is off; Listen still works.
+    expect(AiSpeaker.instance.value, isFalse);
+    await tester.tap(find.byTooltip('Listen'));
+    await tester.pump();
+    expect(spoken.single.arguments['text'], 'Sales are ₹60');
+    await tester.tap(find.byTooltip('Stop reading'));
+    await tester.pump();
+    expect(spoken.last.method, 'stop');
+    expect(find.byTooltip('Listen'), findsOneWidget);
+    done.complete(true);
   });
 
   for (final locale in ['en', 'hi']) {

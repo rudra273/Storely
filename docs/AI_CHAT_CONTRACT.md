@@ -175,7 +175,9 @@ Rules for results:
 - `turn.start` carries `reply: false` from the phone: the server returns the items and
   asks Gemini for no speech, so the provider reports no token count for that turn. The
   web app omits it and still plays the provider's reply.
-- The speaker button beside the mic is off by default and remembered on the phone.
+- Chat never speaks on its own. Each reply has a **Listen** button that reads it, and
+  stops it on a second tap.
+- The speaker button beside the New Bill mic is off by default and remembered on the phone.
   Lines are read by Android text-to-speech. Nothing is sent and no limit is used.
   When the media volume is zero, the phone's volume slider opens; the app never changes
   the volume.
