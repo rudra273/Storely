@@ -601,13 +601,13 @@
   "homeLatestBills": "Latest bills",
   "homeNoBillsYet": "No bills yet. Your newest bills show here.",
   "homeWalkInCustomer": "Walk-in customer",
-  "homeAssistAsk": "Ask",
-  "homeAssistExample1": "“How do I add an item?”",
-  "homeAssistExample2": "“How do I make a bill?”",
-  "homeAssistExample3": "“Where are my reports?”",
-  "homeAssistLabel": "Ask Storely Assist a question",
+  "homeAssistAsk": "Quick bill",
+  "homeAssistExample1": "“Ramesh ke liye 2 aloo”",
+  "homeAssistExample2": "“Add 1 kg rice”",
+  "homeAssistExample3": "“दो पैकेट दूध”",
+  "homeAssistLabel": "Start a bill by voice",
   "homeStorelyAi": "Storely AI",
-  "homeAiBannerLabel": "Ask about Storely",
+  "homeAiBannerLabel": "Start a bill by voice",
   "homeHideBanner": "Hide",
   "homeAiBannerHidden": "Banner hidden.",
   "homeYourBusinesses": "Your businesses",
@@ -1761,12 +1761,12 @@
   "assistHelpHint": "For item entry, open Assist in Create Bill.",
   "assistSignIn": "Sign in to use Storely Assist.",
   "assistDisclosure": "When you tap Send, Storely sends your text to Google Gemini. Leave out personal details, passwords and payment information.",
-  "assistUnsupportedBill": "No items added. Enter item names, quantities and units only. You can also add items manually.",
+  "assistUnsupportedBill": "No items added. Try a customer name, item and quantity.",
   "assistUnsupportedHelp": "Try asking about a Storely feature without including personal details.",
   "assistUnavailableBill": "Assist is unavailable. Your bill is unchanged. Continue manually.",
   "assistLimit": "Daily limit reached. Try again after midnight IST.",
-  "assistVoiceNotice": "Voice sends audio to Google Gemini. Avoid private details. Exact matches go into your draft automatically. Listening resumes after each reply until you stop.",
-  "assistVoiceDenied": "Microphone access is needed for voice. You can type instead.",
+  "assistVoiceNotice": "Voice sends audio to Google Gemini. Avoid private details. Exact matches go into your draft automatically. You choose when items are similar. Listening resumes until you stop.",
+  "assistVoiceDenied": "Allow microphone access to speak a bill.",
   "assistVoiceStopped": "Voice stopped. Check the draft before trying again.",
   "assistVoiceWaiting": "Please wait…",
   "assistVoiceListening": "Listening in English, Hindi or Hinglish…",
@@ -1776,5 +1776,76 @@
   "assistVoiceInterrupt": "Skip reply",
   "assistVoiceMute": "Toggle spoken replies",
   "assistVoiceReply": "Assist is replying",
-  "assistVoiceAdded": "Added to this draft"
+  "assistChooseCustomer": "Choose the customer on the bill, then try again.",
+  "assistMicSearching": "Searching your items",
+  "assistMicChoose": "Choose an item",
+  "assistVoiceAdded": "Added to this draft",
+  "assistWhich": "Which one?",
+  "assistNoMatch": "Not in your items by this name",
+  "assistPickSearch": "Search your items",
+  "assistPickEmpty": "No similar item. Try another name, or skip.",
+  "assistPickStep": "{n} of {total}",
+  "@assistPickStep": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "assistPickStock": "{quantity} in stock",
+  "@assistPickStock": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "assistPickUnit": "Sold in {unit}, not {said}",
+  "@assistPickUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "said": {
+        "type": "String"
+      }
+    }
+  },
+  "assistSpeakerOn": "Spoken replies are on",
+  "assistSpeakerOff": "Spoken replies are off",
+  "assistSpeakerTurnOn": "Turn on spoken replies",
+  "assistSpeakerTurnOff": "Turn off spoken replies",
+  "assistSpeakerSilent": "Spoken replies are on. Turn up the media volume to hear them.",
+  "assistSpeakerMissing": "This phone has no voice for this language. Add one in your phone’s text-to-speech settings.",
+  "assistNoSpeech": "I couldn’t hear you. Tap the mic and speak close to the phone.",
+  "assistNotCaught": "I didn’t catch an item. Tap the mic and say the item name.",
+  "assistVoiceEnded": "Voice switched off after a while. Tap the mic to continue.",
+  "assistVoiceBusy": "Voice is busy right now. Try again in a minute.",
+  "assistSayAdded": "{items} added",
+  "@assistSayAdded": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "assistSayWhich": "Which {said}?",
+  "@assistSayWhich": {
+    "placeholders": {
+      "said": {
+        "type": "String"
+      }
+    }
+  },
+  "assistSayMissing": "{said} not found. Please choose an item.",
+  "@assistSayMissing": {
+    "placeholders": {
+      "said": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -2,8 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:collection';
 import 'dart:io';
-import 'dart:typed_data' show Endian;
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../api/api_client.dart';
@@ -32,11 +33,22 @@ Uri liveUri(Uri origin, String shop) {
   );
 }
 
-/// Conservative endpointing in 16 kHz PCM. Quiet rooms time out without
-/// submitting a blank request. The manual end button works in busy shops.
+/// Decides when speech starts and ends in 16 kHz PCM.
+///
+/// The limit follows the room: the quiet fifth of the last two seconds is the
+/// background, so a soft voice is heard in a quiet shop and a fan or street noise
+/// does not hold the turn open. Silence times out without sending a request.
 class SpeechWindow {
+  /// One loud knock is not speech; about 120 ms in a row is.
+  static const _onset = 3840;
+  static const _end = 38400, _silence = 320000;
+
+  /// Frames heard before the first decision, and kept to know the room.
+  static const _settle = 6, _memory = 50;
   int bytes = 0;
   int quiet = 0;
+  int _run = 0;
+  final _levels = Queue<double>();
   bool heard = false;
   bool get warning => bytes >= 25 * 32000;
   bool add(Uint8List pcm) {
@@ -50,14 +62,33 @@ class SpeechWindow {
       final v = samples.getInt16(i, Endian.little);
       energy += v * v;
     }
-    if (energy > 450 * 450 * pcm.length ~/ 2) {
-      heard = true;
-      quiet = 0;
+    final level = math.sqrt(energy / (pcm.length ~/ 2));
+    // Microphones start with a moment of digital silence. It is not the room.
+    if (level >= 3 || _levels.isNotEmpty || bytes > 15 * 1280) {
+      _levels.addLast(level);
+    }
+    if (_levels.length > _memory) _levels.removeFirst();
+    final room = _levels.isEmpty
+        ? 0.0
+        : (_levels.toList()..sort())[_levels.length ~/ 5];
+    final limit = heard ? math.max(110, room * 1.5) : math.max(130, room * 1.9);
+    if (level > limit && (heard || _levels.length > _settle)) {
+      _run += pcm.length;
+      if (heard || _run >= _onset) {
+        heard = true;
+        quiet = 0;
+      }
     } else {
+      _run = 0;
       quiet += pcm.length;
     }
-    return bytes >= 29 * 32000 || quiet >= (heard ? 38400 : 320000);
+    return bytes >= 29 * 32000 || quiet >= (heard ? _end : _silence);
   }
+}
+
+/// Nobody was heard before listening timed out.
+class NoSpeechHeard implements Exception {
+  const NoSpeechHeard();
 }
 
 class VoicePermissionDenied implements Exception {}
@@ -79,6 +110,9 @@ class AssistVoice {
     this.failed, {
     this.connect = _connect,
   });
+
+  /// Loudness from 0 to 1, for the microphone animation.
+  final level = ValueNotifier<double>(0);
   final Future<WebSocket> Function(AssistClient) connect;
 
   static Future<WebSocket> _connect(AssistClient client) async {
@@ -99,11 +133,13 @@ class AssistVoice {
   Timer? _timer;
   VoiceStage stage = VoiceStage.connecting;
   String transcript = '';
-  bool muted = false;
+  bool get heard => _speech.heard;
   bool get stopped => stage == VoiceStage.stopped;
   SpeechWindow _speech = SpeechWindow();
-  // Keep the last 300 ms locally so silence never reserves a trial, while the
-  // beginning of a quiet word survives the onset threshold.
+  // Wait locally so silence never reserves a trial. The last second goes along
+  // once speech starts, so the first word is whole. The rest is for a merchant
+  // who taps finish because the shop is too loud to tell speech apart.
+  static const _preRollBytes = 32000, _heldBytes = 8 * 32000;
   final _preRoll = Queue<Uint8List>();
   int _buffered = 0;
   void _clearBuffer() {
@@ -111,49 +147,68 @@ class AssistVoice {
     _buffered = 0;
   }
 
+  void _trim(int most) {
+    while (_buffered > most) {
+      final first = _preRoll.removeFirst();
+      final excess = _buffered - most;
+      if (first.length > excess) {
+        _preRoll.addFirst(Uint8List.sublistView(first, excess));
+        _buffered = most;
+      } else {
+        _buffered -= first.length;
+      }
+    }
+  }
+
+  void _begin() {
+    _socket!.add(jsonEncode(session.beginVoiceTurn()));
+    for (final prior in _preRoll) {
+      _socket!.add(prior);
+    }
+    _clearBuffer();
+  }
+
   void _capture(Uint8List frame) {
     final warned = warning;
     final active = _speech.heard;
     final done = _speech.add(frame);
+    final data = ByteData.sublistView(frame);
+    var peak = 0;
+    for (var i = 0; i + 1 < frame.length; i += 8) {
+      final v = data.getInt16(i, Endian.little).abs();
+      if (v > peak) peak = v;
+    }
+    level.value = (peak / 9000).clamp(0.0, 1.0);
     if (_speech.heard) {
       if (!active) {
-        _socket!.add(jsonEncode(session.beginVoiceTurn()));
-        for (final prior in _preRoll) {
-          _socket!.add(prior);
-        }
-        _clearBuffer();
+        _trim(_preRollBytes);
+        _begin();
       }
       _socket!.add(frame);
     } else {
       _preRoll.addLast(frame);
       _buffered += frame.length;
-      while (_buffered > 9600) {
-        final first = _preRoll.removeFirst();
-        final excess = _buffered - 9600;
-        if (first.length > excess) {
-          _preRoll.addFirst(Uint8List.sublistView(first, excess));
-          _buffered = 9600;
-        } else {
-          _buffered -= first.length;
-        }
-      }
+      _trim(_heldBytes);
     }
     if (warning != warned) changed();
     if (done) {
       if (_speech.heard) {
         finish();
+      } else if (_turns == 0) {
+        _fail(const NoSpeechHeard());
       } else {
+        // The merchant has finished adding items.
         stop();
         changed();
       }
     }
   }
 
+  int _turns = 0;
+
   bool get warning => _speech.warning;
-  int _replyBytes = 0;
   bool _result = false;
   bool _native = false;
-  bool _cancelled = false;
   void _limit(int seconds) {
     _timer?.cancel();
     _timer = Timer(
@@ -179,6 +234,7 @@ class AssistVoice {
   void stop() {
     if (stopped) return;
     stage = VoiceStage.stopped;
+    level.value = 0;
     _clearBuffer();
     _timer?.cancel();
     unawaited(_socket?.close());
@@ -221,20 +277,6 @@ class AssistVoice {
       );
       await for (final message in socket) {
         if (stopped) return;
-        if (message is List<int>) {
-          _replyBytes += message.length;
-          if (stage != VoiceStage.replying ||
-              _replyBytes > 480000 ||
-              message.length > 8192 ||
-              message.isEmpty ||
-              message.length.isOdd) {
-            throw const FormatException('Unexpected reply');
-          }
-          if (!muted && !_cancelled) {
-            await _audio('play', Uint8List.fromList(message));
-          }
-          continue;
-        }
         if (message is! String || message.length > 64000) {
           throw const FormatException('Invalid voice frame');
         }
@@ -264,6 +306,9 @@ class AssistVoice {
             await check();
             if (stopped) return;
             final operations = session.parseTurn(frame);
+            _turns++;
+            // Choosing between similar items takes as long as it takes.
+            _timer?.cancel();
             if (!await resolve(operations) || stopped) {
               stop();
               changed();
@@ -276,20 +321,18 @@ class AssistVoice {
             if (!_result || stage != VoiceStage.replying) {
               throw const FormatException();
             }
-            while (!stopped &&
-                !muted &&
-                !_cancelled &&
-                await audio.invokeMethod<bool>('drained') != true) {
-              await Future<void>.delayed(const Duration(milliseconds: 50));
-            }
-            if (stopped) return;
             await _audio('stop');
             if (stopped) return;
             await _listen();
           case 'task.error':
             final code = frame['code'] as String;
             throw ApiException(
-              code == 'ai_invalid_task' ? 422 : 503,
+              switch (code) {
+                'ai_invalid_task' => 422,
+                'ai_voice_ended' => 408,
+                'ai_daily_limit' || 'ai_capacity' || 'ai_throttled' => 429,
+                _ => 503,
+              },
               code,
               'Voice unavailable',
             );
@@ -308,9 +351,7 @@ class AssistVoice {
   Future<void> _listen() async {
     await check();
     if (stopped) return;
-    _replyBytes = 0;
     _result = false;
-    _cancelled = false;
     _speech = SpeechWindow();
     transcript = '';
     _native = true;
@@ -335,26 +376,17 @@ class AssistVoice {
   }
 
   void finish() {
-    if (stage != VoiceStage.listening || !_speech.heard) return;
+    if (stage != VoiceStage.listening) return;
+    if (!_speech.heard) {
+      // Less than a second cannot hold an item.
+      if (_buffered < _preRollBytes) return;
+      _speech.heard = true;
+      _begin();
+    }
     stage = VoiceStage.processing;
     _limit(35);
     unawaited(_audio('pauseMic'));
     _socket!.add(jsonEncode({'type': 'turn.end'}));
-    changed();
-  }
-
-  void interrupt() {
-    if (stage != VoiceStage.replying) return;
-    _cancelled = true;
-    unawaited(_audio('flush'));
-    changed();
-  }
-
-  void toggleMute() {
-    muted = !muted;
-    if (muted) {
-      interrupt();
-    }
     changed();
   }
 }

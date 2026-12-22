@@ -1,15 +1,56 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
+import 'package:storely/l10n/app_localizations.dart';
+import 'package:storely/services/ai/assist_voice.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/l10n/app_localizations_en.dart';
 import 'package:storely/l10n/app_localizations_hi.dart';
+import 'package:storely/screens/ai/living_mic.dart';
 import 'package:storely/screens/assist_sheet.dart';
+import 'package:storely/screens/ai/storely_ai.dart';
 import 'package:storely/services/api/api_client.dart';
 import 'package:storely/services/ai/assist.dart';
+import 'package:storely/services/ai/item_match.dart';
 
 void main() {
+  test(
+    'A paper bill flags unclear lines and keeps the original for review',
+    () {
+      const text = 'Rice 2 45\nMilk 1 30\nTotal 120';
+      final proposal = paperBillPreview(text);
+      expect(proposal['rows'][2]['warn'], true);
+      expect(proposal['ocr'], text);
+      expect(proposal['total'], '₹120.00');
+    },
+  );
+  testWidgets('Voice billing has one inline microphone and no sheet', (
+    tester,
+  ) async {
+    var stopped = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: LivingMic(
+            mood: micMood(VoiceStage.listening),
+            size: 56,
+            onTap: () => stopped = true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 450));
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byIcon(Icons.mic_rounded), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('voice-bill-mic')));
+    expect(stopped, isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   test(
     'Disclose Gemini and localize rejection without exposing raw errors',
     () {
@@ -111,8 +152,9 @@ void main() {
       revision: turn['base_revision'],
       after: 0,
     );
-    expect(ops.first.candidates(catalog).single.id, 504);
-    expect(ops.last.candidates(catalog), hasLength(2));
+    final matcher = ItemMatcher(catalog);
+    expect(matcher.find(ops.first).options.first.id, 504);
+    expect(matcher.find(ops.last).sure, isNull);
     final receipt = AssistAdd.ack(turn['turn_id'], '8', {
       ops.first.id: 'applied',
       ops.last.id: 'needs_choice',
@@ -134,21 +176,25 @@ void main() {
   );
 
   test(
-    'Bilingual matches beyond the default picker include unavailable items without changing units',
+    'Bilingual matches beyond the default picker include unavailable items and list other units last',
     () {
+      final matcher = ItemMatcher(catalog);
       for (final word in ['rice', 'Rice', 'rcie', 'chawal', 'चावल']) {
-        final choices = AssistAdd('id', word, 'kg', 1.5).candidates(catalog);
-        expect(choices.map((p) => p.id), unorderedEquals([501, 502]));
+        final match = matcher.find(AssistAdd('id', word, 'kg', 1.5));
+        final ids = [for (final p in match.options) p.id];
+        expect(ids.take(2), unorderedEquals([501, 502]));
+        expect(ids.last, 503);
+        expect(match.sure, isNull);
       }
       for (final word in ['milk', '000124', 'doodh']) {
         expect(
-          AssistAdd('id', word, 'pack', 2).candidates(catalog).single.id,
+          matcher.find(AssistAdd('id', word, 'pack', 2)).options.first.id,
           504,
         );
       }
       expect(
-        const AssistAdd('id', 'Rice', 'litre', 1).candidates(catalog),
-        isEmpty,
+        matcher.find(const AssistAdd('id', 'Rice', 'litre', 1)).sure,
+        isNull,
       );
     },
   );
@@ -187,6 +233,38 @@ void main() {
         revision: '7',
         after: 0,
       );
+  test('A named bill uses the catalog unit and Hindi product aliases', () {
+    final row = {
+      ...operation,
+      'unit': 'catalog',
+      'mention': 'aalo',
+      'quantity': '2',
+    };
+    final named = parse(
+      overrides: {
+        'payload': {
+          'customer_name': 'Ramesh',
+          'operations': [row],
+        },
+      },
+    ).single;
+    final potato = Product(id: 123, name: 'आलू', unit: 'kg', quantity: 5);
+    expect(named.customerName, 'Ramesh');
+    expect(ItemMatcher([potato]).find(named).sure, potato);
+    expect(named.exact(potato), isTrue);
+    expect(parse().single.customerName, isNull);
+    expect(
+      () => parse(
+        overrides: {
+          'payload': {
+            'customer_name': '123',
+            'operations': [row],
+          },
+        },
+      ),
+      throwsFormatException,
+    );
+  });
   test('Only complete, ordered, scoped additions are accepted', () {
     expect(parse().single.quantity, 1.5);
     for (final change in [

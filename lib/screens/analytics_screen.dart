@@ -5,6 +5,7 @@ import '../services/kpi_prefs.dart';
 import '../theme/app_theme.dart';
 import 'kpi_widgets.dart';
 import 'reports_screens.dart';
+import 'ai/storely_ai.dart';
 
 const _donutColors = [
   AppColors.ink900,
@@ -118,6 +119,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
       body: CustomScrollView(
         slivers: [
+          SliverToBoxAdapter(
+            child: ListTile(
+              leading: const StorelyAiMark(),
+              title: const Text('Explain my week'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => openStorelyAi(context, start: AiStart.week),
+            ),
+          ),
           const SliverToBoxAdapter(child: ReportShortcuts()),
           SliverToBoxAdapter(
             child: _PeriodFilter(selected: _period, onSelect: _setPeriod),

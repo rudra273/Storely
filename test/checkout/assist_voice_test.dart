@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data' show Endian;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,8 +89,26 @@ void main() {
     );
   });
   test('endpoint bounds and quiet stop', () {
-    final window = SpeechWindow();
+    final hum = Uint8List(1280)..fillRange(0, 1280, 0);
+    for (var i = 0; i < 1280; i += 2) {
+      hum[i] = 20;
+    }
+    SpeechWindow ready() {
+      final w = SpeechWindow();
+      for (var i = 0; i < 8; i++) {
+        w.add(hum);
+      }
+      return w;
+    }
+
+    final window = ready();
+    // One knock is not speech.
     expect(window.add(pcm), isFalse);
+    expect(window.heard, isFalse);
+    window
+      ..add(pcm)
+      ..add(pcm);
+    expect(window.heard, isTrue);
     for (int i = 0; i < 29; i++) {
       expect(window.add(Uint8List(1280)), isFalse);
     }
@@ -101,12 +120,48 @@ void main() {
     expect(quiet.add(Uint8List(1280)), isTrue);
     expect(quiet.heard, isFalse);
     expect(() => quiet.add(Uint8List(3)), throwsFormatException);
-    final long = SpeechWindow();
-    for (int i = 0; i < 724; i++) {
-      expect(long.add(pcm), isFalse);
+    final long = ready();
+    // Talking has gaps between words.
+    for (int i = 0; i < 716; i++) {
+      expect(long.add(i % 4 == 3 ? hum : pcm), isFalse);
     }
     expect(long.warning, isTrue);
     expect(long.add(pcm), isTrue);
+  });
+  test('the limit follows the room', () {
+    Uint8List tone(int level) {
+      final data = ByteData(1280);
+      for (var i = 0; i < 640; i++) {
+        data.setInt16(i * 2, i.isEven ? level : -level, Endian.little);
+      }
+      return data.buffer.asUint8List();
+    }
+
+    // A soft voice in a quiet shop. The old fixed limit of 450 missed it.
+    final soft = SpeechWindow();
+    for (var i = 0; i < 10; i++) {
+      soft.add(tone(40));
+    }
+    for (var i = 0; i < 5; i++) {
+      soft.add(tone(300));
+    }
+    expect(soft.heard, isTrue);
+
+    // A steady fan at 700 neither starts a turn nor keeps one open.
+    final fan = SpeechWindow();
+    for (var i = 0; i < 100; i++) {
+      fan.add(tone(700));
+    }
+    expect(fan.heard, isFalse);
+    for (var i = 0; i < 20; i++) {
+      fan.add(tone(4000));
+    }
+    expect(fan.heard, isTrue);
+    var frames = 0;
+    while (!fan.add(tone(700))) {
+      frames++;
+    }
+    expect(frames, lessThan(31));
   });
   test('only a whole normalized name and matching unit are exact', () {
     const add = AssistAdd('op', 'चावल', 'kg', 1);
@@ -126,6 +181,72 @@ void main() {
     );
   });
   tearDown(() => messenger.setMockMethodCallHandler(audio, null));
+  test('silence says nobody was heard, and costs no turn', () async {
+    messenger.setMockMethodCallHandler(
+      audio,
+      (call) async => call.method == 'permission' ? true : null,
+    );
+    final wire = _Socket();
+    final errors = <Object>[];
+    final voice = AssistVoice(
+      _Client(),
+      AssistSession(null, '0', 'actor', 'shop', 'phone'),
+      () async {},
+      (_) async => false,
+      () {},
+      errors.add,
+      connect: (_) async => wire,
+    );
+    final done = voice.run('en');
+    wire.incoming.add('{"type":"session.ready"}');
+    await Future<void>.delayed(const Duration(milliseconds: 15));
+    for (var i = 0; i < 250; i++) {
+      await messenger.handlePlatformMessage(
+        audio.name,
+        const StandardMethodCodec().encodeMethodCall(
+          MethodCall('pcm', Uint8List(1280)),
+        ),
+        (_) {},
+      );
+    }
+    await done;
+    expect(errors.single, isA<NoSpeechHeard>());
+    expect(wire.outgoing.single['type'], 'auth');
+  });
+  test('finish sends what was recorded when the shop is too loud', () async {
+    messenger.setMockMethodCallHandler(
+      audio,
+      (call) async => call.method == 'permission' ? true : null,
+    );
+    final wire = _Socket();
+    final voice = AssistVoice(
+      _Client(),
+      AssistSession(null, '0', 'actor', 'shop', 'phone'),
+      () async {},
+      (_) async => false,
+      () {},
+      (_) {},
+      connect: (_) async => wire,
+    );
+    final done = voice.run('en');
+    wire.incoming.add('{"type":"session.ready"}');
+    await Future<void>.delayed(const Duration(milliseconds: 15));
+    for (var i = 0; i < 50; i++) {
+      await messenger.handlePlatformMessage(
+        audio.name,
+        const StandardMethodCodec().encodeMethodCall(MethodCall('pcm', pcm)),
+        (_) {},
+      );
+    }
+    expect(voice.heard, isFalse);
+    voice.finish();
+    expect(voice.stage, VoiceStage.processing);
+    expect(wire.outgoing[1]['type'], 'turn.start');
+    expect(wire.outgoing.whereType<Uint8List>(), hasLength(50));
+    expect(wire.outgoing.last, {'type': 'turn.end'});
+    voice.stop();
+    await done;
+  });
   test('permission denial does not open a socket or start capture', () async {
     messenger.setMockMethodCallHandler(audio, (call) async => false);
     final errors = <Object>[];
@@ -190,7 +311,7 @@ void main() {
       messenger.setMockMethodCallHandler(audio, (call) async {
         native.add(call.method);
         return switch (call.method) {
-          'permission' || 'drained' => true,
+          'permission' => true,
           _ => null,
         };
       });
@@ -229,19 +350,23 @@ void main() {
         const StandardMethodCodec().encodeMethodCall(MethodCall('pcm', chunk)),
         (_) {},
       );
-      for (var i = 0; i < 12; i++) {
-        await sendPcm(Uint8List(1280));
-      }
+      await sendPcm(Uint8List(1280));
       voice.finish();
       expect(wire.outgoing, hasLength(1));
-      await sendPcm(pcm);
+      for (var i = 0; i < 40; i++) {
+        await sendPcm(Uint8List(1280));
+      }
+      for (var i = 0; i < 3; i++) {
+        await sendPcm(pcm);
+      }
       final bytes = wire.outgoing.whereType<Uint8List>().fold<int>(
         0,
         (sum, frame) => sum + frame.length,
       );
-      expect(bytes, 9600 + pcm.length);
+      expect(bytes, 32000 + pcm.length);
       final start = wire.outgoing[1];
       expect(start['type'], 'turn.start');
+      expect(start['reply'], isFalse);
       wire.incoming.add('{"type":"input.partial","text":"चावल"}');
       await spin();
       expect(edits, 0);
@@ -282,21 +407,13 @@ void main() {
           ],
         }),
       );
-      wire.incoming.add(pcm);
       wire.incoming.add('{"type":"turn.complete"}');
       await spin();
       expect(errors, isEmpty);
       expect(edits, 1);
       expect(
         native,
-        containsAllInOrder([
-          'start',
-          'pauseMic',
-          'play',
-          'drained',
-          'stop',
-          'start',
-        ]),
+        containsAllInOrder(['start', 'pauseMic', 'stop', 'start']),
       );
       expect(voice.stage, VoiceStage.listening);
       expect(wire.outgoing.last, {'type': 'turn.end'});

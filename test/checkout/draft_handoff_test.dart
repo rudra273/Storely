@@ -1,4 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:storely/screens/ai/storely_ai.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +15,7 @@ import 'package:storely/models/bill.dart';
 import 'package:storely/models/bill_settings.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/scan_screen.dart';
+import 'package:storely/services/ai/assist.dart';
 import 'package:storely/services/api/api_client.dart';
 import 'package:storely/services/api/token_store.dart';
 import 'package:storely/services/cloud/api_cloud_backend.dart';
@@ -40,7 +45,7 @@ const _me = {'id': 'u1', 'email': 'owner@shop.test', 'email_verified': true};
 class _HandoffServerHarness {
   final calls = <String>[];
   final bodies = <String, Object?>{};
-  final routes = <String, http.Response Function(http.Request)>{};
+  final routes = <String, FutureOr<http.Response> Function(http.Request)>{};
   late final ApiClient api;
   late final ApiCloudBackend backend;
 
@@ -253,6 +258,272 @@ void main() {
       );
     });
   });
+
+  group('Storely AI page', () {
+    for (final mode in ['online', 'offline', 'limit', 'large']) {
+      testWidgets('full screen and $mode state', (tester) async {
+        FlutterSecureStorage.setMockInitialValues({});
+        final harness = _HandoffServerHarness();
+        addTearDown(harness.dispose);
+        harness.routes['POST /v1/auth/login'] = (_) => _json({
+          ..._tokens,
+          'access_token':
+              'test.${base64Url.encode(utf8.encode(jsonEncode({'sub': _me['id']})))}.test',
+        });
+        await tester.runAsync(harness.signIn);
+        final shop = await tester.runAsync(db.currentShopId);
+        harness.routes['GET /v1/shops/$shop/ai/access'] = (_) {
+          if (mode == 'offline') throw const SocketException('offline');
+          return _json({
+            'modes': ['text', 'voice'],
+            'features': ['help', 'bill', 'chat'],
+            'remaining': mode == 'limit' ? 0 : null,
+            'questions_left': mode == 'limit' ? 0 : 12,
+            'voice_left': 3,
+            'reset_at': '2030-01-01T00:00:00Z',
+            'contract_version': 1,
+          });
+        };
+        // One pipeline for typed text and suggestions: the model asks for a
+        // tool, the phone runs it, the model answers with its card.
+        final messages = <String>[];
+        Completer<void>? writing;
+        var broken = false;
+        var capacity = false;
+        harness.routes['POST /v1/shops/$shop/ai/chat'] = (request) async {
+          if (mode == 'limit') {
+            return _failure(429, 'ai_daily_limit', 'used');
+          }
+          if (capacity) return _failure(429, 'ai_capacity', 'full');
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          final echo = {
+            'conversation_id': body['conversation_id'],
+            'turn_id': body['turn_id'],
+            'step': body['step'],
+          };
+          if (body['step'] == 0) {
+            messages.add(body['message'] as String);
+            final week = body['message'] == 'Explain my week';
+            return _json({
+              ...echo,
+              'status': 'tool_calls',
+              'tool_calls': [
+                week
+                    ? {
+                        'call_id': 'w',
+                        'name': 'sales_summary',
+                        'arguments': {
+                          'from': DateTime.now()
+                              .subtract(const Duration(days: 6))
+                              .toIso8601String()
+                              .substring(0, 10),
+                          'to': DateTime.now().toIso8601String().substring(
+                            0,
+                            10,
+                          ),
+                        },
+                      }
+                    : {'call_id': 's', 'name': 'low_stock', 'arguments': {}},
+              ],
+              'history': [
+                {'type': 'user_input', 'content': body['message']},
+              ],
+            });
+          }
+          final result = (body['tool_results'] as List).single as Map;
+          expect(result['is_error'], isFalse);
+          await writing?.future;
+          if (broken) return _failure(503, 'ai_unavailable', 'down');
+          return _json({
+            ...echo,
+            'status': 'answer',
+            'answer': 'Here is what I found.',
+            'cards': [result['call_id']],
+            'history': body['history'],
+          });
+        };
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: MediaQuery(
+              data: MediaQueryData(
+                size: const Size(390, 844),
+                textScaler: TextScaler.linear(mode == 'large' ? 2 : 1),
+              ),
+              child: const StorelyAiPage(),
+            ),
+          ),
+        );
+        await settleIo(tester, rounds: 20);
+        expect(find.text('Namaste! How can I help today?'), findsOneWidget);
+        expect(find.byType(BottomSheet), findsNothing);
+        await tester.enterText(find.byType(TextField), 'Explain my week');
+        await tester.pump();
+        await tester.tap(find.byTooltip('Send'));
+        await settleIo(tester, rounds: 25);
+        expect(
+          find.text(switch (mode) {
+            'limit' => 'See Premium',
+            'offline' => 'Try again',
+            _ => 'Open Reports',
+          }),
+          findsWidgets,
+        );
+        if (mode == 'limit') {
+          expect(find.text('Today’s AI questions are used'), findsOneWidget);
+          expect(
+            find.text('0 free questions left today · Premium'),
+            findsOneWidget,
+          );
+        }
+        if (mode == 'online') {
+          expect(messages, ['Explain my week']);
+          capacity = true;
+          await tester.tap(find.byTooltip('New chat'));
+          await settleIo(tester);
+          await tester.tap(find.text('Which items are running low?').first);
+          await settleIo(tester, rounds: 25);
+          expect(find.textContaining('limit for all shops'), findsOneWidget);
+          expect(find.text('See Premium'), findsNothing);
+          capacity = false;
+          messages.clear();
+          messages.add('Explain my week');
+          await tester.tap(find.byTooltip('New chat'));
+          await settleIo(tester);
+          writing = Completer();
+          await tester.tap(find.text('Which items are running low?').first);
+          await settleIo(tester, rounds: 25);
+          expect(messages, ['Explain my week', 'Which items are running low?']);
+          // The phone's figures show while the model is still writing.
+          expect(find.textContaining('Low stock ·'), findsOneWidget);
+          expect(find.text('Writing the answer…'), findsOneWidget);
+          expect(find.text('See in Items'), findsNothing);
+          writing.complete();
+          await settleIo(tester, rounds: 25);
+          expect(find.textContaining('Low stock ·'), findsOneWidget);
+          expect(find.text('Writing the answer…'), findsNothing);
+          expect(find.text('See in Items'), findsOneWidget);
+          // If the answer fails, the figures stay beside the error.
+          broken = true;
+          await tester.tap(find.byTooltip('New chat'));
+          await settleIo(tester);
+          await tester.tap(find.text('Which items are running low?').first);
+          await settleIo(tester, rounds: 25);
+          expect(find.textContaining('Low stock ·'), findsOneWidget);
+          expect(find.text('Try again'), findsOneWidget);
+        }
+        await tester.tap(find.byTooltip('Conversations'));
+        await settleIo(tester);
+        expect(find.text('Search conversations'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        await settleIo(tester);
+      });
+    }
+  });
+
+  testWidgets('A chat bill draft opens in checkout with no AI session', (
+    tester,
+  ) async {
+    final harness = _HandoffServerHarness();
+    addTearDown(harness.dispose);
+    await tester.runAsync(harness.signIn);
+    final (scope, sugar) = (await tester.runAsync(() async {
+      final id = await db.insertProduct(
+        Product(name: 'Sugar', sellingPrice: 45, quantity: 9, unit: 'kg'),
+      );
+      return (await db.captureCheckoutScope(), await db.getProductById(id));
+    }))!;
+    final cart = await tester.runAsync(() => db.loadCheckoutCart(scope));
+    final session = AssistSession(
+      cart?.cart.uuid,
+      (cart?.revision ?? 0).toString(),
+      CloudService.instance.accountApi!.user!.id,
+      scope.shopId,
+      scope.deviceId,
+    );
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ScanScreen(
+          aiDraft: (
+            session: session,
+            lines: {const AssistAdd('op-1', 'chini', 'kg', 2): sugar!},
+          ),
+        ),
+      ),
+    );
+    await settleIo(tester, rounds: 25);
+    final saved = await tester.runAsync(() => db.loadCheckoutCart(scope));
+    expect(saved!.cart.items.single.productName, 'Sugar');
+    expect(saved.cart.items.single.quantity, 2);
+    expect(harness.calls.where((c) => c.contains('/ai/')), isEmpty);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(
+      await tester.runAsync(
+        () => db.getBillsBetween('2000-01-01', '2100-01-01'),
+      ),
+      isEmpty,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await settleIo(tester);
+  });
+
+  for (final populated in [false, true]) {
+    testWidgets('Voice floats below Add Item (populated: $populated)', (
+      tester,
+    ) async {
+      final harness = _HandoffServerHarness();
+      addTearDown(harness.dispose);
+      await tester.runAsync(harness.signIn);
+      await _openScanScreen(
+        tester,
+        duplicateFromBill: populated
+            ? Bill(
+                uuid: 'orig-voice',
+                totalAmount: 100,
+                itemCount: 1,
+                items: [
+                  BillItem(
+                    productName: 'Milk',
+                    quantity: 1,
+                    sellingPriceSnapshot: 100,
+                  ),
+                ],
+              )
+            : null,
+      );
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pump();
+      final mic = find.byKey(const ValueKey('checkout-start-voice'));
+      final search = find.byKey(const ValueKey('checkout-add-items'));
+      expect(mic.hitTestable(), findsOneWidget);
+      expect(search.hitTestable(), findsOneWidget);
+      expect(
+        tester.getTopLeft(mic).dy,
+        greaterThan(tester.getBottomLeft(search).dy),
+      );
+      expect(tester.getCenter(mic).dx, greaterThan(300));
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.mic_rounded),
+        ),
+        findsNothing,
+      );
+      await tester.pumpWidget(const SizedBox());
+      await settleIo(tester);
+    });
+  }
 
   group('ScanScreen & _HeldBillsSheet draft handoff UI', () {
     testWidgets('local-only mode hides cloud handoff UI completely', (

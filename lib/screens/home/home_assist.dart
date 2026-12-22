@@ -39,7 +39,7 @@ class _SparkPainter extends CustomPainter {
   bool shouldRepaint(_SparkPainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// Storely Assist offers text help on the home screen.
+/// Start a voice bill from Home.
 class _AssistBar extends StatefulWidget {
   final VoidCallback onTap;
 
@@ -148,7 +148,7 @@ class _AssistBarState extends State<_AssistBar> {
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        Icons.chat_bubble_outline_rounded,
+                        Icons.mic_rounded,
                         size: 20,
                         color: AppColors.ink900,
                       ),
@@ -226,7 +226,7 @@ class _AiBanner extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  l10n.assistHelp,
+                                  l10n.assistVoiceStart,
                                   style: AppText.title2.copyWith(
                                     color: AppColors.ink900,
                                   ),
@@ -237,7 +237,7 @@ class _AiBanner extends StatelessWidget {
                                   children: [
                                     Flexible(
                                       child: Text(
-                                        l10n.homeAssistAsk,
+                                        l10n.homeAssistExample1,
                                         style: AppText.callout.copyWith(
                                           fontWeight: FontWeight.w600,
                                           color: violet,

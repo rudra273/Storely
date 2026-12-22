@@ -20,7 +20,7 @@ import 'expenses_screen.dart';
 import 'reports_screens.dart' show DayBookScreen;
 import 'store/store_profile_screen.dart';
 import 'store_screen.dart' show openBusinesses;
-import 'assist_sheet.dart';
+import 'ai/storely_ai.dart';
 import '../services/sync_status.dart';
 import 'onboarding/language_screen.dart';
 import 'shared/sync_status_widgets.dart';
@@ -42,6 +42,7 @@ class HomeScreen extends StatefulWidget {
 
   /// Opens a new bill; when set, Home guides a new shop to its first bill.
   final VoidCallback? onCreateBill;
+  final VoidCallback? onVoiceBill;
 
   const HomeScreen({
     super.key,
@@ -49,6 +50,7 @@ class HomeScreen extends StatefulWidget {
     required this.onNavigate,
     required this.onAddProduct,
     this.onCreateBill,
+    this.onVoiceBill,
   });
 
   @override
@@ -303,6 +305,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     label: context.l10n.notifications,
                     button: true,
                   ),
+                  IconButton(
+                    key: const ValueKey('home-ai-chat'),
+                    tooltip: context.l10n.homeStorelyAi,
+                    onPressed: _openAssistHelp,
+                    icon: const StorelyAiMark(size: 28),
+                  ),
                   _HomeMenuButton(
                     onSyncStatus: () => showSyncStatusSheet(context),
                     onLanguage: _openLanguage,
@@ -356,7 +364,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             _FirstBillGuide(onCreateBill: widget.onCreateBill!),
                           ],
                           const SizedBox(height: AppSpacing.md),
-                          _AssistBar(onTap: _openAssistHelp),
+                          _AssistBar(onTap: _quickBill),
                           const SizedBox(height: AppSpacing.lg),
                           _QuickActionsSection(
                             onInvoices: _openBills,
@@ -371,7 +379,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           if (!HomeSectionPrefs.instance.aiBannerHidden) ...[
                             const SizedBox(height: AppSpacing.xl),
                             _AiBanner(
-                              onTap: _openAssistHelp,
+                              onTap: () =>
+                                  openStorelyAi(context, start: AiStart.voice),
                               onDismiss: _hideAiBanner,
                             ),
                           ],
@@ -402,7 +411,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Keep help behind the signed-in account and shop access check.
+  void _quickBill() {
+    if (CloudService.instance.accountApi?.user == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.assistSignIn)));
+      return;
+    }
+    widget.onVoiceBill?.call();
+  }
+
   void _openAssistHelp() {
     if (CloudService.instance.accountApi == null) {
       ScaffoldMessenger.of(context)
@@ -410,7 +428,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ..showSnackBar(SnackBar(content: Text(context.l10n.assistSignIn)));
       return;
     }
-    unawaited(showAssist(context));
+    openStorelyAi(context);
   }
 
   void _hideAiBanner() {

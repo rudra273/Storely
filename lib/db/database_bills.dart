@@ -810,6 +810,7 @@ mixin DatabaseBills {
     CheckoutScope? expectedScope,
     CheckoutCart? expectedCart,
     List<String> assistOps = const [],
+    Map<String, dynamic>? assistParty,
   }) async {
     if (assistOps.isNotEmpty &&
         (expectedScope == null ||
@@ -965,6 +966,8 @@ mixin DatabaseBills {
             'payload': jsonEncode({
               ...current.state,
               'version': 1,
+              if (assistParty != null)
+                'raw': {...?current.state['raw'] as Map?, ...assistParty},
               'assist_ops': [...ops, ...assistOps],
             }),
           }, conflictAlgorithm: ConflictAlgorithm.replace);

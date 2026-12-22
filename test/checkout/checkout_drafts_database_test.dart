@@ -47,6 +47,7 @@ void main() {
       expectedScope: scope,
       expectedCart: cart,
       assistOps: ['op1'],
+      assistParty: {'name': 'Ramesh'},
     ))!;
     await db.close();
     final reopened = (await db.loadCheckoutCart(scope))!;
@@ -57,12 +58,14 @@ void main() {
         expectedScope: scope,
         expectedCart: reopened,
         assistOps: ['op1', 'op2'],
+        assistParty: {'name': 'Different'},
       ),
       throwsStateError,
     );
     final untouched = (await db.loadCheckoutCart(scope))!;
     expect(untouched.revision, accepted.revision);
     expect(untouched.cart.items.length, 2);
+    expect(untouched.state['raw']['name'], 'Ramesh');
     expect(untouched.state['assist_ops'], ['op1']);
   });
   test(

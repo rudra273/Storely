@@ -68,6 +68,10 @@
         android:icon="@mipmap/ic_launcher"
         android:networkSecurityConfig="@xml/network_security_config"
         android:usesCleartextTraffic="false">
+        <provider android:name=".AiPhotoProvider" android:authorities="${applicationId}.ai.photos"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/ai_photos"/>
+        </provider>
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -115,6 +119,10 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Text-to-speech engines — reads Storely AI lines aloud when switched on -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
         <!-- url_launcher — needed for opening external links (bill sharing, etc.) -->
         <intent>

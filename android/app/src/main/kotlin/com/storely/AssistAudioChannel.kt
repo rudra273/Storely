@@ -9,15 +9,11 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioRecord
-import android.media.AudioTrack
 import android.media.MediaRecorder
-import android.media.audiofx.AcousticEchoCanceler
 import android.os.Handler
 import android.os.Looper
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
-import java.util.concurrent.ArrayBlockingQueue
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 /** One foreground conversation, PCM S16LE mono. Never write audio to storage. */
@@ -31,7 +27,11 @@ internal class AssistAudioChannel(
     private val main = Handler(Looper.getMainLooper())
     private val manager = activity.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val focus = AudioManager.OnAudioFocusChangeListener {
-        if (it != AudioManager.AUDIOFOCUS_GAIN) main.post { interrupt() }
+        // A notification sound only asks others to be quieter. Calls and other apps
+        // that take the audio over still end listening.
+        if (it == AudioManager.AUDIOFOCUS_LOSS || it == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+            main.post { interrupt() }
+        }
     }
     private var pending: MethodChannel.Result? = null
     @Volatile private var active: Stream? = null
@@ -51,13 +51,7 @@ internal class AssistAudioChannel(
                     }
                     "start" -> start()
                     "pauseMic" -> active?.pauseMic()
-                    "drained" -> {
-                        result.success(active?.drained() ?: true)
-                        return@setMethodCallHandler
-                    }
                     "stop" -> stop()
-                    "flush" -> active?.flush()
-                    "play" -> active?.enqueue(call.arguments as ByteArray)
                     else -> {
                         result.notImplemented()
                         return@setMethodCallHandler
@@ -110,101 +104,75 @@ internal class AssistAudioChannel(
     }
 
     private inner class Stream {
-        private val queue = ArrayBlockingQueue<Pair<Int, ByteArray>>(64)
-        private val outstanding = AtomicBoolean()
-        @Volatile private var generation = 0
         private var mic: AudioRecord? = null
-        private var track: AudioTrack? = null
-        private var echo: AcousticEchoCanceler? = null
-        private var writer: Thread? = null
         @Volatile private var listening = false
-        private var frames = 0
+
+        // Frames wait here while the screen is busy, so no words are lost.
+        private val waiting = ArrayDeque<ByteArray>()
+        private var delivering = false
 
         private val devices = object: AudioDeviceCallback() {
-            // The first added callback enumerates the current routes.
-            private var initial = true
-            override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) {
-                if (!initial && active === this@Stream) interrupt()
-                initial = false
-            }
+            // Android moves the recording to a connected headset by itself. Only
+            // losing the microphone in use ends listening.
             override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) {
-                if (active === this@Stream) interrupt()
+                val used = route ?: return
+                if (active === this@Stream && removed.any { it.id == used }) interrupt()
             }
         }
+        private var route: Int? = null
 
         @android.annotation.SuppressLint("MissingPermission")
         fun begin() {
             val pcm = AudioFormat.ENCODING_PCM_16BIT
             val input = AudioFormat.CHANNEL_IN_MONO
-            val output = AudioFormat.CHANNEL_OUT_MONO
-            val recorder = AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION,
-                16000, input, pcm, maxOf(6400, AudioRecord.getMinBufferSize(16000, input, pcm)))
+            val recorder = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION,
+                16000, input, pcm, maxOf(32000, AudioRecord.getMinBufferSize(16000, input, pcm)))
             mic = recorder
             check(recorder.state == AudioRecord.STATE_INITIALIZED)
-            if (AcousticEchoCanceler.isAvailable()) {
-                echo = AcousticEchoCanceler.create(recorder.audioSessionId)
-                echo?.enabled = true
-            }
-            val player = AudioTrack(AudioManager.STREAM_MUSIC, 24000, output, pcm,
-                maxOf(9600, AudioTrack.getMinBufferSize(24000, output, pcm)), AudioTrack.MODE_STREAM)
-            track = player
-            check(player.state == AudioTrack.STATE_INITIALIZED)
             manager.registerAudioDeviceCallback(devices, main)
-            player.play()
             recorder.startRecording()
             check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING)
             listening = true
             thread(name = "assist-input") {
-                runStream {
+                try {
                     val buffer = ByteArray(1280) // 40 ms
                     while (active === this && listening) {
                         val size = recorder.read(buffer, 0, buffer.size)
                         if (!listening) break
                         check(size > 0 && size % 2 == 0)
-                        if (!outstanding.compareAndSet(false, true)) continue
                         val frame = buffer.copyOf(size)
                         main.post {
                             if (active === this) {
-                                channel.invokeMethod("pcm", frame, object : MethodChannel.Result {
-                                    override fun success(value: Any?) = outstanding.set(false)
-                                    override fun error(code: String, message: String?, details: Any?) = fail()
-                                    override fun notImplemented() = fail()
-                                })
+                                route = recorder.routedDevice?.id ?: route
+                                waiting.addLast(frame)
+                                // Ten seconds behind means the app is stuck.
+                                if (waiting.size > 250) fail() else deliver()
                             }
                         }
                     }
-                }
-            }
-            writer = thread(name = "assist-output") {
-                runStream {
-                    while (active === this) {
-                        val (epoch, frame) = queue.take()
-                        var offset = 0
-                        while (active === this && epoch == generation && offset < frame.size) {
-                            val sent = synchronized(queue) {
-                                if (epoch != generation || active !== this) 0
-                                else player.write(frame, offset, frame.size - offset, AudioTrack.WRITE_NON_BLOCKING)
-                            }
-                            check(sent >= 0)
-                            if (sent == 0) Thread.sleep(8) else offset += sent
-                        }
-                    }
+                } catch (_: Exception) {
+                    fail()
                 }
             }
         }
 
-        private fun runStream(block: () -> Unit) {
-            try { block() } catch (_: Exception) { fail() }
+        /** Main thread only: one frame at a time, in order. */
+        private fun deliver() {
+            if (delivering || active !== this) return
+            val frame = waiting.removeFirstOrNull() ?: return
+            delivering = true
+            channel.invokeMethod("pcm", frame, object : MethodChannel.Result {
+                override fun success(value: Any?) {
+                    delivering = false
+                    deliver()
+                }
+                override fun error(code: String, message: String?, details: Any?) = fail()
+                override fun notImplemented() = fail()
+            })
         }
 
         private fun fail() {
             main.post { if (active === this) interrupt() }
-        }
-
-        fun enqueue(bytes: ByteArray) {
-            require(bytes.isNotEmpty() && bytes.size <= 48000 && bytes.size % 2 == 0)
-            check(queue.offer(generation to bytes))
-            frames += bytes.size / 2
         }
 
         fun pauseMic() {
@@ -213,27 +181,11 @@ internal class AssistAudioChannel(
             mic?.stop()
         }
 
-        fun drained() = (track?.playbackHeadPosition ?: 0) >= frames
-
-        fun flush() = synchronized(queue) {
-            frames = 0
-            generation++
-            queue.clear()
-            track?.pause()
-            track?.flush()
-            track?.play()
-        }
-
         fun end() {
             manager.unregisterAudioDeviceCallback(devices)
-            writer?.interrupt()
+            waiting.clear()
             runCatching { pauseMic() }
-            echo?.release()
             mic?.release()
-            synchronized(queue) {
-                queue.clear()
-                track?.release()
-            }
         }
     }
 }

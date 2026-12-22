@@ -1,12 +1,15 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import '../services/ai/assist_voice.dart';
 import 'package:uuid/uuid.dart';
 import '../db/database_helper.dart';
 import '../l10n/l10n.dart';
 import '../models/product.dart';
+import '../services/ai/ai_speaker.dart';
+import 'ai/living_mic.dart';
 import '../services/ai/assist.dart';
+import '../services/ai/item_match.dart';
+import 'ai/item_picker.dart';
 import '../services/api/api_client.dart';
 
 import '../services/cloud_service.dart';
@@ -17,10 +20,27 @@ String assistFailure(AppLocalizations l, Object failure, {required bool bill}) {
     if (failure.status == 422 && failure.code == 'ai_invalid_task') {
       return bill ? l.assistUnsupportedBill : l.assistUnsupportedHelp;
     }
-    if (failure.code == 'ai_daily_limit') return l.assistLimit;
+    if (failure.code == 'ai_daily_limit' || failure.code == 'ai_capacity') {
+      return l.assistLimit;
+    }
   }
   return bill ? l.assistUnavailableBill : l.assistManual;
 }
+
+class ChooseCustomer implements Exception {
+  const ChooseCustomer();
+}
+
+/// Why listening ended, and what to do next.
+String voiceFailure(AppLocalizations l, Object failure) => switch (failure) {
+  VoicePermissionDenied() => l.assistVoiceDenied,
+  NoSpeechHeard() => l.assistNoSpeech,
+  ApiException(code: 'ai_invalid_task') => l.assistNotCaught,
+  ApiException(code: 'ai_voice_ended') => l.assistVoiceEnded,
+  ApiException(code: 'ai_daily_limit' || 'ai_capacity') => l.assistLimit,
+  ApiException(code: 'ai_throttled' || 'ai_unavailable') => l.assistVoiceBusy,
+  _ => l.assistVoiceStopped,
+};
 
 typedef AssistApply =
     Future<(String, String)> Function(Map<AssistAdd, Product>);
@@ -36,23 +56,55 @@ Future<void> showAssist(
   useSafeArea: true,
   isDismissible: false,
   enableDrag: false,
-  builder: (_) => _AssistSheet(session, scope, apply),
+  builder: (_) => AssistPanel(session: session, scope: scope, apply: apply),
 );
 
-class _AssistSheet extends StatefulWidget {
+class AssistPanel extends StatefulWidget {
   final AssistSession? session;
   final CheckoutScope? scope;
   final AssistApply? apply;
-  const _AssistSheet(this.session, this.scope, this.apply);
+  final VoidCallback? onDismiss;
+  const AssistPanel({
+    super.key,
+    this.session,
+    this.scope,
+    this.apply,
+    this.onDismiss,
+  });
   @override
-  State<_AssistSheet> createState() => _AssistSheetState();
+  State<AssistPanel> createState() => _AssistPanelState();
 }
 
-class _AssistSheetState extends State<_AssistSheet>
-    with WidgetsBindingObserver {
+class _AssistPanelState extends State<AssistPanel> with WidgetsBindingObserver {
   AssistVoice? _voice;
   bool get live => _voice != null && !_voice!.stopped;
-  final _added = <String>[];
+  bool get inline => widget.onDismiss != null;
+
+  /// The item popup is open. It covers this page without leaving it.
+  bool choosing = false;
+
+  /// The last turn put items in the bill; nothing was understood.
+  bool _added = false, _missed = false;
+  Timer? _leave;
+  void _dismiss() {
+    if (!mounted) return;
+    if (inline) {
+      widget.onDismiss!();
+    } else {
+      Navigator.pop(context);
+    }
+  }
+
+  void _finishInline([String? message]) {
+    if (!mounted || !inline) return;
+    if (message != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+    _dismiss();
+  }
+
   Timer? _guard;
 
   @override
@@ -64,6 +116,8 @@ class _AssistSheetState extends State<_AssistSheet>
       return;
     }
     _stopVoice();
+    unawaited(AiSpeaker.instance.stop());
+    if (!choosing && !committing) _finishInline();
   }
 
   void _stopVoice() {
@@ -82,7 +136,7 @@ class _AssistSheetState extends State<_AssistSheet>
         access?.voice != true) {
       return;
     }
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     final l = context.l10n;
     final session = widget.session!;
     late AssistVoice voice;
@@ -91,73 +145,37 @@ class _AssistSheetState extends State<_AssistSheet>
       session,
       _check,
       (operations) async {
-        final products = await DatabaseHelper.instance.listCheckoutProducts(
-          widget.scope!,
-          limit: null,
-        );
-        await _check();
-        if (!mounted || voice.stopped || _voice != voice) return false;
-        final candidates = {
-          for (final op in operations) op: op.candidates(products),
-        };
-        final exact = <AssistAdd, Product>{};
-        for (final row in candidates.entries) {
-          if (row.value.length == 1 && row.key.exact(row.value.single)) {
-            exact[row.key] = row.value.single;
-          }
-        }
-        if (exact.length != operations.length) {
-          setState(() {
-            options.addAll(candidates);
-            selected.addAll(exact);
-          });
-          return false;
-        }
-        setState(() => committing = true);
         try {
-          late final (String, String) committed;
-          try {
-            committed = await widget.apply!(exact);
-          } catch (_) {
-            session.settle(session.localCart, session.revision, {
-              for (final op in operations) op.id: 'stale',
-            });
-            await session.flush(client);
-            rethrow;
-          }
-          final (cart, rev) = committed;
-          session.settle(cart, rev, {
-            for (final op in operations) op.id: 'applied',
-          });
-          if (mounted) {
-            setState(() {
-              for (final row in exact.entries) {
-                _added.add(
-                  '${row.value.name} · ${row.key.quantity} ${row.key.unit}',
-                );
-              }
-            });
-          }
-          await session.flush(client);
-          return true;
+          return await _resolve(voice, operations) && !voice.stopped;
         } finally {
-          if (mounted) setState(() => committing = false);
+          // Stopped while choosing or saving: close only after the items are in.
+          if (voice.stopped) _finishInline();
         }
       },
       () {
-        if (mounted && _voice == voice) setState(() {});
+        if (!mounted || _voice != voice) return;
+        if (voice.stopped && !choosing && !committing) {
+          _finishInline();
+        } else {
+          setState(() {});
+        }
       },
       (failure) {
         if (!mounted || _voice != voice) return;
         setState(() {
-          error = failure is VoicePermissionDenied
-              ? l.assistVoiceDenied
+          error = failure is ChooseCustomer
+              ? l.assistChooseCustomer
               : session.pendingAck != null
               ? l.assistPending
-              : failure is ApiException && failure.code == 'ai_invalid_task'
-              ? l.assistUnsupportedBill
-              : l.assistVoiceStopped;
+              : voiceFailure(l, failure);
+          _missed = inline && !choosing && !committing;
         });
+        if (!_missed) return _finishInline(error);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(error!)));
+        // The message is up at once. The mic shakes, then steps aside.
+        _leave = Timer(LivingMic.hold, _dismiss);
       },
     );
     setState(() {
@@ -171,15 +189,85 @@ class _AssistSheetState extends State<_AssistSheet>
         return;
       }
       try {
-        if (ModalRoute.of(context)?.isCurrent != true) {
+        if (!choosing && ModalRoute.of(context)?.isCurrent != true) {
           throw StateError('Route changed');
         }
         await _check();
       } catch (_) {
-        if (mounted && voice == _voice) _stopVoice();
+        if (mounted && voice == _voice) {
+          _stopVoice();
+          _finishInline();
+        }
       }
     });
     unawaited(voice.run(Localizations.localeOf(context).languageCode));
+  }
+
+  /// Adds the sure items, asks about the rest, and answers the server for all
+  /// of them. Skipped items leave the bill alone.
+  Future<bool> _resolve(AssistVoice voice, List<AssistAdd> operations) async {
+    _added = false;
+    final session = widget.session!;
+    final l = context.l10n;
+    final products = await DatabaseHelper.instance.listCheckoutProducts(
+      widget.scope!,
+      limit: null,
+    );
+    await _check();
+    if (!mounted || voice.stopped || _voice != voice) return false;
+    final matcher = ItemMatcher(products);
+    final picked = <AssistAdd, Product>{
+      for (final op in operations) op: ?matcher.find(op).sure,
+    };
+    final ask = [
+      for (final op in operations)
+        if (!picked.containsKey(op)) op,
+    ];
+    if (ask.isNotEmpty) {
+      setState(() => choosing = true);
+      try {
+        picked.addAll(await chooseItems(context, matcher, ask));
+      } finally {
+        if (mounted) {
+          setState(() => choosing = false);
+        } else {
+          choosing = false;
+        }
+      }
+      await _check();
+      if (!mounted || _voice != voice) return false;
+    }
+    final lines = {for (final op in operations) op: ?picked[op]};
+    setState(() => committing = true);
+    try {
+      var cart = session.localCart, revision = session.revision;
+      if (lines.isNotEmpty) {
+        try {
+          final (id, rev) = await widget.apply!(lines);
+          cart = id;
+          revision = rev;
+          if (mounted) setState(() => _added = true);
+        } catch (_) {
+          session.settle(session.localCart, session.revision, {
+            for (final op in operations) op.id: 'stale',
+          });
+          await session.flush(client);
+          rethrow;
+        }
+      }
+      session.settle(cart, revision, {
+        for (final op in operations)
+          op.id: lines.containsKey(op) ? 'applied' : 'needs_choice',
+      });
+      await session.flush(client);
+    } finally {
+      if (mounted) setState(() => committing = false);
+    }
+    // Listening starts again after this, so the mic never hears the reply.
+    if (lines.isNotEmpty && !voice.stopped) {
+      await AiSpeaker.instance.say(l.assistSayAdded(spokenItems(lines)));
+    }
+    return true;
   }
 
   final input = TextEditingController();
@@ -203,8 +291,10 @@ class _AssistSheetState extends State<_AssistSheet>
 
   @override
   void dispose() {
+    _leave?.cancel();
     _guard?.cancel();
     _voice?.stop();
+    unawaited(AiSpeaker.instance.stop());
     WidgetsBinding.instance.removeObserver(this);
     input.dispose();
     super.dispose();
@@ -213,6 +303,7 @@ class _AssistSheetState extends State<_AssistSheet>
   Future<void> _check() async {
     final scope = await DatabaseHelper.instance.captureCheckoutScope();
     if (!mounted ||
+        (inline && !choosing && ModalRoute.of(context)?.isCurrent != true) ||
         CloudService.instance.accountApi?.user?.id != client.actor ||
         scope.shopId != client.shop ||
         (widget.scope != null &&
@@ -236,7 +327,22 @@ class _AssistSheetState extends State<_AssistSheet>
     } catch (_) {
       access = null;
     }
-    if (mounted) setState(() => busy = false);
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (inline) {
+      if (!allowed || access?.voice != true) {
+        _finishInline(
+          access?.remaining == 0
+              ? context.l10n.assistLimit
+              : context.l10n.assistManual,
+        );
+      } else if (ModalRoute.of(context)?.isCurrent == true &&
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        _startVoice();
+      } else {
+        _finishInline();
+      }
+    }
   }
 
   Future<void> _send() async {
@@ -244,7 +350,7 @@ class _AssistSheetState extends State<_AssistSheet>
     if (busy || prompt.isEmpty || !allowed) return;
     final locale = Localizations.localeOf(context).languageCode;
     final l = context.l10n;
-    FocusScope.of(context).unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       busy = true;
       answer = null;
@@ -273,10 +379,11 @@ class _AssistSheetState extends State<_AssistSheet>
           limit: null,
         );
         await _check();
+        final matcher = ItemMatcher(products);
         for (final op in proposals) {
-          final candidates = op.candidates(products);
-          options[op] = candidates;
-          if (candidates.length == 1) selected[op] = candidates.single;
+          final match = matcher.find(op);
+          options[op] = match.options;
+          if (match.sure case final product?) selected[op] = product;
         }
       }
     } catch (failure) {
@@ -289,8 +396,13 @@ class _AssistSheetState extends State<_AssistSheet>
   }
 
   Future<void> _close() async {
+    if (committing) return;
     _stopVoice();
-    if (committing || (bill && busy)) return;
+    if (inline && busy) {
+      _dismiss();
+      return;
+    }
+    if (bill && busy) return;
     if (options.isNotEmpty) {
       final session = widget.session!;
       setState(() => committing = true);
@@ -305,7 +417,7 @@ class _AssistSheetState extends State<_AssistSheet>
         // Keep the receipt and event ID until the same cart is opened again.
       }
     }
-    if (mounted) Navigator.pop(context);
+    _dismiss();
   }
 
   Future<void> _apply() async {
@@ -336,11 +448,15 @@ class _AssistSheetState extends State<_AssistSheet>
               : 'needs_choice',
       });
       await session.flush(client);
-      if (mounted) Navigator.pop(context);
-    } catch (_) {
+      _dismiss();
+    } catch (failure) {
       if (mounted) {
         setState(() {
-          error = saved ? l.assistPending : l.assistManual;
+          error = failure is ChooseCustomer
+              ? l.assistChooseCustomer
+              : saved
+              ? l.assistPending
+              : l.assistManual;
           busy = false;
           committing = false;
           if (session.pendingAck != null) {
@@ -352,9 +468,67 @@ class _AssistSheetState extends State<_AssistSheet>
     }
   }
 
+  List<Widget> _choices(AppLocalizations l) => [
+    for (final entry in options.entries) ...[
+      Text(
+        '${entry.key.mention} · ${entry.key.quantity} ${entry.key.unit == 'catalog' ? '' : entry.key.unit}',
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+      if (entry.value.isEmpty) Text(l.assistMiss),
+      for (final product in entry.value.take(12))
+        CheckboxListTile(
+          value: selected[entry.key] == product,
+          title: Text(product.name),
+          subtitle: Text(
+            product.trackStock &&
+                    exceedsStock(entry.key.quantity, product.quantity)
+                ? l.assistStock
+                : product.unit ?? '',
+          ),
+          onChanged: busy
+              ? null
+              : (yes) => setState(() {
+                  if (yes == true) {
+                    selected[entry.key] = product;
+                  } else {
+                    selected.remove(entry.key);
+                  }
+                }),
+        ),
+    ],
+    if (options.isNotEmpty)
+      FilledButton(
+        onPressed: busy ? null : _apply,
+        child: Text(selected.isEmpty ? l.assistSkip : l.assistApply),
+      ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    if (inline) {
+      final stage = _voice?.stage ?? VoiceStage.connecting;
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: LivingMic(
+          mood: _missed
+              ? MicMood.missed
+              : choosing
+              ? MicMood.choosing
+              : _added && stage != VoiceStage.listening
+              ? MicMood.adding
+              : micMood(stage),
+          level: _voice?.level,
+          size: 56,
+          spread: .8,
+          tooltip: l.assistVoiceStop,
+          // Once something was said, a tap means "done", not "forget it".
+          onTap: () => live && stage == VoiceStage.listening && _voice!.heard
+              ? _voice!.finish()
+              : _close(),
+        ),
+      );
+    }
     return PopScope(
       canPop: !committing && !(bill && busy) && options.isEmpty,
       onPopInvokedWithResult: (didPop, _) {
@@ -390,67 +564,6 @@ class _AssistSheetState extends State<_AssistSheet>
                     (!busy && !allowed && access?.remaining != 0))
                   Text(error ?? l.assistManual),
                 if (answer != null) SelectableText(answer!),
-                if (_added.isNotEmpty) ...[
-                  Text(
-                    l.assistVoiceAdded,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  for (final line in _added.reversed.take(4)) Text(line),
-                ],
-                if (bill &&
-                    Platform.isAndroid &&
-                    access?.voice == true &&
-                    allowed &&
-                    options.isEmpty) ...[
-                  if (live) ...[
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(switch (_voice!.stage) {
-                        VoiceStage.listening =>
-                          _voice!.warning
-                              ? l.assistVoiceWarning
-                              : l.assistVoiceListening,
-                        VoiceStage.replying => l.assistVoiceReply,
-                        _ => l.assistVoiceWaiting,
-                      }, style: Theme.of(context).textTheme.titleMedium),
-                    ),
-                    if (_voice!.transcript.isNotEmpty) Text(_voice!.transcript),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        if (_voice!.stage == VoiceStage.listening)
-                          FilledButton(
-                            onPressed: _voice!.finish,
-                            child: Text(l.assistSend),
-                          ),
-                        if (_voice!.stage == VoiceStage.replying)
-                          FilledButton(
-                            onPressed: _voice!.interrupt,
-                            child: Text(l.assistVoiceInterrupt),
-                          ),
-                        IconButton(
-                          onPressed: _voice!.toggleMute,
-                          tooltip: l.assistVoiceMute,
-                          icon: Icon(
-                            _voice!.muted ? Icons.volume_off : Icons.volume_up,
-                          ),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: _stopVoice,
-                          icon: const Icon(Icons.stop),
-                          label: Text(l.assistVoiceStop),
-                        ),
-                      ],
-                    ),
-                  ] else ...[
-                    Text(l.assistVoiceNotice),
-                    OutlinedButton.icon(
-                      onPressed: busy || committing ? null : _startVoice,
-                      icon: const Icon(Icons.mic_none),
-                      label: Text(l.assistVoiceStart),
-                    ),
-                  ],
-                ],
                 if (allowed && options.isEmpty && !live && !committing) ...[
                   TextField(
                     controller: input,
@@ -472,43 +585,7 @@ class _AssistSheetState extends State<_AssistSheet>
                     child: Text(l.assistSend),
                   ),
                 ],
-                for (final entry in options.entries) ...[
-                  Text(
-                    '${entry.key.mention} · ${entry.key.quantity} ${entry.key.unit}',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  if (entry.value.isEmpty) Text(l.assistMiss),
-                  for (final product in entry.value.take(12))
-                    CheckboxListTile(
-                      value: selected[entry.key] == product,
-                      title: Text(product.name),
-                      subtitle: Text(
-                        product.trackStock &&
-                                exceedsStock(
-                                  entry.key.quantity,
-                                  product.quantity,
-                                )
-                            ? l.assistStock
-                            : product.unit ?? '',
-                      ),
-                      onChanged: busy
-                          ? null
-                          : (yes) => setState(() {
-                              if (yes == true) {
-                                selected[entry.key] = product;
-                              } else {
-                                selected.remove(entry.key);
-                              }
-                            }),
-                    ),
-                ],
-                if (options.isNotEmpty)
-                  FilledButton(
-                    onPressed: busy ? null : _apply,
-                    child: Text(
-                      selected.isEmpty ? l.assistSkip : l.assistApply,
-                    ),
-                  ),
+                ..._choices(l),
               ],
             ),
           ),
