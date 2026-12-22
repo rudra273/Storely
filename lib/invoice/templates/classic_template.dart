@@ -5,6 +5,7 @@ import '../invoice_view.dart';
 import 'classic_sections.dart';
 import 'classic_tables.dart';
 import 'invoice_template.dart';
+import 'storely_mark.dart';
 
 /// Storely's original invoice: header with logo and title, seller and buyer
 /// boxes, a details strip, a bordered item table, totals, HSN summary,
@@ -30,7 +31,8 @@ class ClassicTemplate extends PageTemplate {
     final compact = spec.compact;
     return pw.MultiPage(
       pageFormat: spec.format,
-      margin: pw.EdgeInsets.all(spec.margin),
+      margin: pageMargins(view, spec.margin),
+      footer: pageFooter(view, spec),
       build: (context) => [
         if (view.copyLabel != null)
           pw.Align(

@@ -6,6 +6,7 @@ import 'page_boxes.dart';
 import 'page_blocks.dart';
 import 'page_kit.dart';
 import 'page_table.dart';
+import 'storely_mark.dart';
 
 /// A full GST tax invoice: boxed header with logo and seller, invoice
 /// details, buyer and ship-to blocks, the tax table (HSN, qty, unit, rate,
@@ -42,7 +43,8 @@ class AdvancedGstTemplate extends PageTemplate {
     final gap = pw.SizedBox(height: kit.size(8));
     return pw.MultiPage(
       pageFormat: spec.format,
-      margin: pw.EdgeInsets.all(spec.margin),
+      margin: pageMargins(view, spec.margin),
+      footer: pageFooter(view, spec),
       build: (_) => [
         kit.copyLabel(),
         _titleBand(kit),

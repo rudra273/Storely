@@ -4,6 +4,9 @@ mixin DatabaseSettings {
   static const _shopNameKey = 'shop_name';
   static const _lowStockThresholdKey = 'low_stock_threshold';
   static const _gstRegisteredKey = 'gst_registered';
+
+  /// '0' hides "by Storely" on invoices; storelyapi reads the same key.
+  static const _storelyMarkKey = 'invoice_storely_mark';
   static const _gstSchemeKey = 'gst_scheme';
   static const _showPurchasePriceGloballyKey = 'show_purchase_price_globally';
   static const _defaultGstPercentKey = 'default_gst_percent';
@@ -354,12 +357,27 @@ mixin DatabaseSettings {
     final db = await database;
     final value = _normaliseName(name);
     if (value == null) return;
-    await db.update(
-      'units',
-      {'deleted_at': _nowIso(), 'updated_at': _nowIso()},
-      where: 'shop_id = ? AND LOWER(name) = LOWER(?)',
-      whereArgs: [await _activeShopId(db), value],
-    );
+    await db.transaction((txn) async {
+      final shopId = await _activeShopId(txn);
+      final used = await txn.rawQuery(
+        '''
+        SELECT 1 FROM products p JOIN units u ON u.id = p.unit_id
+        WHERE p.shop_id = ? AND p.deleted_at IS NULL
+          AND u.shop_id = ? AND LOWER(u.name) = LOWER(?)
+        LIMIT 1
+        ''',
+        [shopId, shopId, value],
+      );
+      if (used.isNotEmpty) {
+        throw StateError('Items still use this unit. Change their unit first.');
+      }
+      await txn.update(
+        'units',
+        {'deleted_at': _nowIso(), 'updated_at': _nowIso()},
+        where: 'shop_id = ? AND LOWER(name) = LOWER(?)',
+        whereArgs: [shopId, value],
+      );
+    });
     notifyDatabaseChanged();
   }
 
@@ -436,10 +454,26 @@ mixin DatabaseSettings {
       whereArgs: [shopId],
       limit: 1,
     );
-    if (rows.isNotEmpty) return BillSettings.fromMap(rows.single);
+    final showMark = await _showsStorelyMark(db);
+    if (rows.isNotEmpty) {
+      return BillSettings.fromMap(
+        rows.single,
+      ).copyWith(showStorelyMark: showMark);
+    }
     final now = DateTime.now().toUtc();
-    return BillSettings(shopId: shopId, createdAt: now, updatedAt: now);
+    return BillSettings(
+      shopId: shopId,
+      showStorelyMark: showMark,
+      createdAt: now,
+      updatedAt: now,
+    );
   }
+
+  /// Only Premium shops can hide "by Storely". A saved choice counts until
+  /// the phone knows the shop is not on Premium.
+  Future<bool> _showsStorelyMark(DatabaseExecutor executor) async =>
+      DatabaseHelper.instance.isPremiumShop?.call() == false ||
+      await _getSetting(executor, _storelyMarkKey) != '0';
 
   Future<void> saveBillSettings(
     BillSettings settings, {
@@ -458,6 +492,15 @@ mixin DatabaseSettings {
     DatabaseExecutor txn,
     BillSettings settings,
   ) async {
+    // Written only when changed, so saving other settings after Premium ends
+    // keeps the choice for when it returns.
+    if (settings.showStorelyMark != await _showsStorelyMark(txn)) {
+      await _saveSetting(
+        txn,
+        _storelyMarkKey,
+        settings.showStorelyMark ? '1' : '0',
+      );
+    }
     final shopId = await _activeShopId(txn);
     final now = _nowIso();
     final existing = await txn.query(

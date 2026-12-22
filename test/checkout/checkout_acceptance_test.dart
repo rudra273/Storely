@@ -107,7 +107,7 @@ void main() {
     'stale reviewed context rejects before effects and retains draft',
     () async {
       final sql = await helper.database;
-      await sql.update('bill_settings', {'round_off_total': 0});
+      await sql.update('bill_settings', {'default_tax_mode': 'exclusive'});
       await expectLater(save(), throwsA(isA<CheckoutReviewChanged>()));
       expect(await helper.getAllBills(), isEmpty);
       expect(await helper.loadCartDraft(), hasLength(1));

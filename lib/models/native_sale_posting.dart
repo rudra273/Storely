@@ -166,21 +166,6 @@ Map<String, dynamic> _request(dynamic decoded) {
   if (billTaxMode != 'inclusive' && billTaxMode != 'exclusive') {
     _unsupported();
   }
-  final roundOffMode = invoice['round_off_mode'] ?? 'nearest';
-  if (!{'none', 'nearest', 'up', 'down'}.contains(roundOffMode)) {
-    _unsupported();
-  }
-  final roundOffIncrement = invoice['round_off_increment'] == null
-      ? BigInt.from(100)
-      : _scaled(invoice['round_off_increment'], 2, max: BigInt.from(1000));
-  if (!{
-    BigInt.from(50),
-    BigInt.from(100),
-    BigInt.from(500),
-    BigInt.from(1000),
-  }.contains(roundOffIncrement)) {
-    _unsupported();
-  }
   var subtotal = BigInt.zero;
   var taxable = BigInt.zero;
   var tax = BigInt.zero;
@@ -268,6 +253,9 @@ Map<String, dynamic> _request(dynamic decoded) {
       },
       'tax_mode': ?lineTaxMode,
     });
+    final lineDiscountAmount = row['discount_amount'] != null
+        ? _amount(row['discount_amount'])
+        : BigInt.zero;
     lines.add({
       'line_uuid': identity(row['uuid']),
       if (movement != null) 'movement_uuid': identity(movement['uuid']),
@@ -277,6 +265,10 @@ Map<String, dynamic> _request(dynamic decoded) {
       'subtotal': _money(lineSubtotal),
       'taxable_amount': _money(lineTaxable),
       'tax_amount': _money(lineTax),
+      'discount_mode': lineDiscountMode,
+      'discount_value': decimalTextFromScaled(lineDiscountValue, scale: 2),
+      'discount_amount': _money(lineDiscountAmount),
+      'tax_mode': ?lineTaxMode,
       if (lineCess != BigInt.zero) 'cess_amount': _money(lineCess),
       'total_amount': _money(lineTotal),
       'snapshot': _lineSnapshot(row),
@@ -296,24 +288,7 @@ Map<String, dynamic> _request(dynamic decoded) {
     ])
       field: _amount(invoice[field]),
     'subtotal': _amount(invoice['subtotal_amount']),
-    'round_off_amount': _scaled(
-      invoice['round_off_amount'],
-      2,
-      max: BigInt.from(1000),
-      signed: true,
-    ),
   };
-  final roundOffAmount = header['round_off_amount']!;
-  if (roundOffMode == 'none' && roundOffAmount != BigInt.zero) {
-    _unsupported();
-  }
-  if (roundOffAmount.abs() > roundOffIncrement) {
-    _unsupported();
-  }
-  if (roundOffMode == 'nearest' &&
-      roundOffAmount.abs() * BigInt.two > roundOffIncrement) {
-    _unsupported();
-  }
   final discount = _scaled(
     invoice['discount_percent'],
     2,
@@ -337,7 +312,7 @@ Map<String, dynamic> _request(dynamic decoded) {
       subtotal - header['discount_amount']! != net - exclusiveGst ||
       taxable + tax + cess != net ||
       _amount(invoice['cess_amount'] ?? 0) != cess ||
-      net + header['round_off_amount']! != header['total_amount'] ||
+      net != header['total_amount'] ||
       header['paid_amount']! + header['balance_due']! !=
           header['total_amount']) {
     _unsupported();
@@ -375,6 +350,12 @@ Map<String, dynamic> _request(dynamic decoded) {
     if (method == 'cash' && reference != null) _unsupported();
   }
   if (paid > BigInt.from(99999999900)) _unsupported();
+  // The server counts characters as code points, like runes.
+  final notes = invoice['notes'];
+  if (notes != null &&
+      (notes is! String || notes.isEmpty || notes.runes.length > 500)) {
+    _unsupported();
+  }
   final billType = invoice['bill_type'];
   if (billType != 'b2c' && billType != 'b2b') _unsupported();
   final gstin = _optional(invoice['customer_gstin'], 15);
@@ -389,8 +370,6 @@ Map<String, dynamic> _request(dynamic decoded) {
     'discount_mode': billDiscountMode,
     'discount_value': decimalTextFromScaled(discountValue, scale: 2),
     'tax_mode': billTaxMode,
-    'round_off_mode': roundOffMode,
-    'round_off_increment': _money(roundOffIncrement),
     'bill_type': billType,
     'customer_name': _optional(invoice['customer_name'], 120),
     'customer_phone': phone,
@@ -427,5 +406,7 @@ Map<String, dynamic> _request(dynamic decoded) {
         ? 'unpaid'
         : 'partial',
     'allow_unassigned_credit': false,
+    // Left out when empty, so the server sees the same request as before.
+    'notes': ?notes,
   };
 }

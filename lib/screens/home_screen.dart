@@ -439,6 +439,8 @@ class _HomeScreenState extends State<HomeScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text(context.l10n.homeAiBannerHidden),
+          // An action keeps a snackbar up until tapped; let it time out.
+          persist: false,
           action: SnackBarAction(
             label: context.l10n.undo,
             onPressed: () => unawaited(prefs.setAiBannerHidden(false)),

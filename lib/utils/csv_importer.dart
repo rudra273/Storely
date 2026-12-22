@@ -151,7 +151,9 @@ class CsvImporter {
         'Old .xls files are not supported. Save it as .xlsx or CSV and try again.',
       );
     } else {
-      final content = utf8.decode(bytes, allowMalformed: true);
+      final content = utf8
+          .decode(bytes, allowMalformed: true)
+          .replaceFirst('\uFEFF', '');
       rows = _readCsv(content);
     }
 

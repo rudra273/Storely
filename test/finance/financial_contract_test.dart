@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/models/bill_totals.dart';
 
-/// Verifies all 12 v1 + 14 v2 independent financial contract oracle cases
+/// Verifies all 10 v1 + 9 v2 independent financial contract oracle cases
 /// with 0.00 tolerance (exact paisa parity with Python Decimal).
 void main() {
   const moneyFields = {
@@ -16,7 +16,6 @@ void main() {
     'sgst_amount',
     'igst_amount',
     'net_amount',
-    'round_off_amount',
     'grand_total',
   };
 
@@ -33,11 +32,10 @@ void main() {
     'sgst_amount': money(t.sgstAmount),
     'igst_amount': money(t.igstAmount),
     'net_amount': money(t.netAmount),
-    'round_off_amount': money(t.roundOffAmount),
     'grand_total': money(t.grandTotal),
   };
 
-  group('financial_contract_v1 (12 oracle cases)', () {
+  group('financial_contract_v1 (10 oracle cases)', () {
     final fixture =
         jsonDecode(
               File(
@@ -49,7 +47,7 @@ void main() {
 
     test('fixture v1 metadata and completeness', () {
       expect(fixture['fixture_version'], 1);
-      expect(cases.length, 12);
+      expect(cases.length, 10);
       for (final row in cases) {
         final expected = row['expected'] as Map<String, dynamic>;
         expect(expected.keys.toSet(), moneyFields, reason: row['id'] as String);
@@ -76,7 +74,6 @@ void main() {
           discountPercent: double.parse(input['discount_percent'] as String),
           gstRegistered: input['gst_registered'] as bool,
           interState: input['inter_state'] as bool,
-          roundOff: input['round_off'] as bool,
         );
         expect(
           asMap(totals),
@@ -87,7 +84,7 @@ void main() {
     }
   });
 
-  group('financial_contract_v2 (14 oracle cases)', () {
+  group('financial_contract_v2 (9 oracle cases)', () {
     final fixture =
         jsonDecode(
               File(
@@ -99,8 +96,8 @@ void main() {
 
     test('fixture v2 metadata and completeness', () {
       expect(fixture['fixture_version'], 2);
-      expect(cases.length, 14);
-      expect(cases.map((r) => r['id']).toSet().length, 14);
+      expect(cases.length, 9);
+      expect(cases.map((r) => r['id']).toSet().length, 9);
       for (final row in cases) {
         final expected = row['expected'] as Map<String, dynamic>;
         expect(expected.keys.toSet(), moneyFields, reason: row['id'] as String);
@@ -142,11 +139,6 @@ void main() {
           taxMode: input['tax_mode'] as String? ?? Bill.taxModeInclusive,
           gstRegistered: input['gst_registered'] as bool,
           interState: input['inter_state'] as bool,
-          roundOffMode:
-              input['round_off_mode'] as String? ?? Bill.roundOffNearest,
-          roundOffIncrement: double.parse(
-            (input['round_off_increment'] as String?) ?? '1.00',
-          ),
         );
         expect(
           asMap(calculated.totals),

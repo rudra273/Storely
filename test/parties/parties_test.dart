@@ -69,6 +69,17 @@ void main() {
       expect(await db.getParties(type: PartyType.supplier), hasLength(1));
     });
 
+    test('a saved party keeps its type', () async {
+      final asha = await db.saveParty(Party(name: 'Asha'));
+      await expectLater(
+        db.saveParty(asha.copyWith(type: PartyType.supplier)),
+        throwsArgumentError,
+      );
+      await db.saveParty(asha.copyWith(name: 'Asha Devi'));
+      final saved = (await db.getParties()).single;
+      expect((saved.name, saved.type), ('Asha Devi', PartyType.customer));
+    });
+
     test('a bill with a phone links to (or creates) its customer', () async {
       final asha = await db.saveParty(Party(name: 'Asha', phone: '9876543210'));
       await sell('+91 98765 43210', 200);

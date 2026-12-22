@@ -31,7 +31,8 @@ void main() {
         final bytes = await BillPdfGenerator.generate(
           bill: c.bill,
           shop: c.shop,
-          settings: c.settings,
+          // Newer than the baseline; see storely_mark_test.dart.
+          settings: c.settings.copyWith(showStorelyMark: false),
           paperSizeOverride: paper,
         );
         actual['${c.name}/$paper'] = pdfFingerprint(bytes);
@@ -40,7 +41,8 @@ void main() {
         final bytes = ReceiptBuilder.build(
           bill: c.bill,
           shop: c.shop,
-          settings: c.settings,
+          // Newer than the baseline; see storely_mark_test.dart.
+          settings: c.settings.copyWith(showStorelyMark: false),
           paper: paper,
           profile: profile,
         );

@@ -13,9 +13,7 @@ import '../services/app_log.dart';
 import '../services/ai/assist.dart';
 import 'ai/item_picker.dart' show AiSpeakerButton;
 import 'assist_sheet.dart';
-import '../services/bill_share.dart';
 import '../services/cloud_service.dart';
-import '../services/thermal/thermal_printer_service.dart';
 import '../models/bill.dart';
 import '../models/checkout_settlement.dart';
 import '../models/invoice_options.dart';
@@ -30,7 +28,7 @@ import '../models/sale_quantity.dart';
 import '../utils/money.dart';
 import '../utils/checkout_code.dart';
 
-import 'shared/bill_quick_sheet.dart' show showBillQuickSheet;
+import 'billing/bill_ready_page.dart';
 import 'billing/invoice_options_sheet.dart';
 
 part 'scan/manual_product_widgets.dart';
@@ -86,6 +84,7 @@ class _ScanScreenState extends State<ScanScreen> {
 
   /// The bill total typed on an empty bill (an amount-only sale).
   final _amountCtrl = TextEditingController();
+  final _amountFieldKey = GlobalKey<_AmountFieldState>();
   final List<BillItem> _items = [];
   late final Future<CheckoutScope> _checkoutScope;
   CheckoutCart? _checkoutCart;
@@ -229,6 +228,9 @@ class _ScanScreenState extends State<ScanScreen> {
   Timer? _draftTimer;
   Timer? _scanCooldownTimer;
   bool _draftReady = false;
+
+  /// A saved bill is being loaded; it may fill the page in a moment.
+  bool _restoringDraft = false;
   String _savedDraft = HeldBill.encodeItems(const []);
   int _heldCount = 0;
 
@@ -446,6 +448,7 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   Future<void> _restoreDraft() async {
+    _restoringDraft = true;
     try {
       final cart = await DatabaseHelper.instance.loadCheckoutCart(
         await _checkoutScope,
@@ -512,6 +515,9 @@ class _ScanScreenState extends State<ScanScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Could not restore checkout: $error')),
       );
+    } finally {
+      // Nothing in the cart changed, so skip the auto-save in [setState].
+      if (mounted) super.setState(() => _restoringDraft = false);
     }
   }
 
@@ -567,12 +573,57 @@ class _ScanScreenState extends State<ScanScreen> {
         for (final item in items)
           {
             ...item.toMap(0),
+            // Normalized aliases so web can read Android draft handoffs directly.
+            'name': item.productName,
+            'selling_price': item.sellingPriceSnapshot,
+            if (item.gstPercentSnapshot != null)
+              'gst_percent': item.gstPercentSnapshot,
+            if (item.hsnCodeSnapshot != null) 'hsn_code': item.hsnCodeSnapshot,
+            'cost': item.costSnapshot,
+            'mrp_price': item.mrp,
+            'item_type': item.itemTypeSnapshot,
+            'tax_type': item.taxTypeSnapshot,
+            if (item.cessPercentSnapshot > 0)
+              'cess_percent': item.cessPercentSnapshot,
             if (item.draftQuantityInput != null)
               'draft_quantity_input': item.draftQuantityInput,
           },
       ];
       final metadata = Map<String, dynamic>.from(_checkoutState)
         ..remove('pending');
+      final raw = metadata['raw'];
+      if (raw is Map) {
+        metadata.putIfAbsent(
+          'customer',
+          () => {
+            'customer_name': raw['name'] ?? '',
+            'customer_phone': raw['phone'] ?? '',
+            'customer_gstin': raw['gstin'] ?? '',
+            'customer_gst_legal_name': raw['legal'] ?? '',
+            'customer_gst_trade_name': raw['trade'] ?? '',
+            'customer_address': raw['address'] ?? '',
+            'place_of_supply_state_code': raw['state'] ?? '',
+          },
+        );
+        if (raw['billType'] != null) {
+          metadata.putIfAbsent('billType', () => raw['billType']);
+        }
+        if (raw['discount'] != null) {
+          metadata.putIfAbsent('discount', () => raw['discount']);
+        }
+        if (raw['discountMode'] != null) {
+          metadata.putIfAbsent('discountMode', () => raw['discountMode']);
+        }
+        if (raw['taxMode'] != null) {
+          metadata.putIfAbsent('taxMode', () => raw['taxMode']);
+        }
+        if (raw['billDate'] != null) {
+          metadata.putIfAbsent('billDate', () => raw['billDate']);
+        }
+        if (raw['notes'] != null) {
+          metadata.putIfAbsent('notes', () => raw['notes']);
+        }
+      }
       await CloudService.instance.publishDraftHandoff(
         items: serializedItems,
         label: label,
@@ -1343,15 +1394,12 @@ class _ScanScreenState extends State<ScanScreen> {
       cartItems,
       gstRegistered: false,
       interState: false,
-      roundOffMode: Bill.roundOffNone,
     ).totals.netAmount;
 
     BillTotals totalsFor({
       required String discountMode,
       required double discountValue,
       required String taxMode,
-      required String roundOffMode,
-      required double roundOffIncrement,
       String? placeOfSupplyStateCode,
       String? customerGstin,
     }) {
@@ -1372,8 +1420,6 @@ class _ScanScreenState extends State<ScanScreen> {
         taxMode: taxMode,
         gstRegistered: gstRegistered,
         interState: interState,
-        roundOffMode: roundOffMode,
-        roundOffIncrement: roundOffIncrement,
       );
     }
 
@@ -1398,12 +1444,6 @@ class _ScanScreenState extends State<ScanScreen> {
       }, frozenItems);
       frozenTotals = BillTotals.fromTaxedItems(
         frozenItems,
-        roundOff: saved['round_off'] as bool? ?? true,
-        roundOffMode:
-            saved['round_off_mode'] as String? ?? frozenBill.roundOffMode,
-        roundOffIncrement:
-            (saved['round_off_increment'] as num?)?.toDouble() ??
-            frozenBill.roundOffIncrement,
         billTaxMode: saved['tax_mode'] as String? ?? frozenBill.taxMode,
       );
       if (attemptId.isEmpty ||
@@ -1440,8 +1480,6 @@ class _ScanScreenState extends State<ScanScreen> {
           final discountMode = draft.discountMode;
           final discountValue = draft.discountValue;
           final taxMode = draft.taxMode;
-          final roundOffMode = draft.roundOffMode;
-          final roundOffIncrement = draft.roundOffIncrement;
           final paidAmount = draft.paidAmount;
           final paymentMethod = draft.paymentMethod;
           final transactionReference = draft.transactionReference;
@@ -1462,8 +1500,6 @@ class _ScanScreenState extends State<ScanScreen> {
             taxMode: taxMode,
             gstRegistered: gstRegistered,
             interState: interState,
-            roundOffMode: roundOffMode,
-            roundOffIncrement: roundOffIncrement,
           );
           final itemCopies = calculated.items;
           final totals = calculated.totals;
@@ -1497,9 +1533,6 @@ class _ScanScreenState extends State<ScanScreen> {
             sgstAmount: totals.sgstAmount,
             igstAmount: totals.igstAmount,
             cessAmount: totals.cessAmount,
-            roundOffAmount: totals.roundOffAmount,
-            roundOffMode: roundOffMode,
-            roundOffIncrement: roundOffIncrement,
             totalAmount: total,
             itemCount: _itemCount,
             isPaid: received >= total - 0.005,
@@ -1517,8 +1550,6 @@ class _ScanScreenState extends State<ScanScreen> {
             discountMode: discountMode,
             discountValue: discountValue,
             taxMode: taxMode,
-            roundOffMode: roundOffMode,
-            roundOffIncrement: roundOffIncrement,
             placeOfSupplyStateCode: placeOfSupplyStateCode,
             customerGstin: customerGstin,
           );
@@ -1546,9 +1577,6 @@ class _ScanScreenState extends State<ScanScreen> {
               'bill': frozenBill!.toMap(),
               'reference': frozenBill!.transactionReference,
               'items': frozenItems!.map((item) => item.toMap(0)).toList(),
-              'round_off': frozenBill!.roundOffMode != Bill.roundOffNone,
-              'round_off_mode': frozenBill!.roundOffMode,
-              'round_off_increment': frozenBill!.roundOffIncrement,
               'tax_mode': frozenBill!.taxMode,
               'draft': draft.toMap(),
             },
@@ -1643,12 +1671,11 @@ class _ScanScreenState extends State<ScanScreen> {
                 },
                 totalsFor: totalsFor,
                 defaultTaxMode: settings.defaultTaxMode,
-                defaultRoundOffMode: settings.roundOffMode,
-                defaultRoundOffIncrement: settings.roundOffIncrement,
                 maxFixedDiscount: maxFixedDiscount,
                 canBackdate:
                     DatabaseHelper.instance.isAdminMutationAllowed == null ||
                     DatabaseHelper.instance.isAdminMutationAllowed!(),
+                invoiceNumber: _invoiceNumber,
                 initialBill: _effectiveDuplicateFromBill,
               ),
             ),
@@ -1666,10 +1693,7 @@ class _ScanScreenState extends State<ScanScreen> {
         return;
       }
       if (!mounted) return;
-      final draft = completed.draft;
       final saved = completed;
-      final totalAmount = saved.totals.grandTotal;
-      final itemCount = _itemCount;
       // The bill is saved: empty the cart and consume duplicate lineage now so
       // no path back to this screen (or New Bill) can carry it forward.
       _assistSession = null;
@@ -1686,20 +1710,25 @@ class _ScanScreenState extends State<ScanScreen> {
         _showCheckoutSnackBar(context.l10n.billSaveAnotherSuccess);
         return;
       }
-      final startNewBill = await _showBillCreatedDialog(
+      final next = await _showBillReady(
         billId: saved.id,
-        customerName: draft.customerName.trim().isEmpty
-            ? 'Walk-in Customer'
-            : draft.customerName.trim(),
-        totalAmount: totalAmount,
-        paidAmount: draft.paidAmount,
         expectedBillUuid: frozenBill!.uuid,
         expectedScope: await _checkoutScope,
-        itemCount: itemCount,
         invoiceOptions: saved.invoiceOptions,
       );
       if (!mounted) return;
-      if (startNewBill) {
+      if (next case BillReadyEditItems(:final cancelledBill)) {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => ScanScreen(
+              initialMode: BillingEntryMode.manual,
+              duplicateFromBill: cancelledBill,
+            ),
+          ),
+        );
+        if (!mounted) return;
+      }
+      if (next is BillReadyNewBill) {
         _duplicateConsumed = true;
         _applyProductSearch();
       } else if (Navigator.canPop(context)) {
@@ -1716,15 +1745,11 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  /// Returns true when the user wants to start another bill right away.
-  Future<bool> _showBillCreatedDialog({
+  /// Shows the saved invoice full screen and returns what to do next.
+  Future<BillReadyResult> _showBillReady({
     required int billId,
-    required String customerName,
-    required double totalAmount,
-    required double paidAmount,
     required String expectedBillUuid,
     required CheckoutScope expectedScope,
-    required int itemCount,
     InvoiceOptions? invoiceOptions,
   }) async {
     Future<void> assertCompletionOwnership() async {
@@ -1739,55 +1764,29 @@ class _ScanScreenState extends State<ScanScreen> {
     }
 
     await assertCompletionOwnership();
-    final bill = await DatabaseHelper.instance.getBillById(billId);
+    final db = DatabaseHelper.instance;
+    final bill = await db.getBillById(billId);
+    final shop = await db.getShopProfile();
+    final settings = await db.getBillSettings();
     await assertCompletionOwnership();
-    if (bill != null &&
-        (bill.uuid != expectedBillUuid ||
-            bill.shopId != expectedScope.shopId)) {
+    if (bill == null ||
+        bill.uuid != expectedBillUuid ||
+        bill.shopId != expectedScope.shopId) {
       throw StateError(
         'The saved invoice identity changed. Reopen it from the original shop history.',
       );
     }
-    final billLabel = bill?.billNumber.isNotEmpty == true
-        ? bill!.billNumber
-        : 'Bill #$billId';
-    final effectiveTotal = bill?.totalAmount ?? totalAmount;
-    final effectivePaid = bill?.paidAmount ?? paidAmount;
-    final status =
-        bill?.paymentStatus ??
-        (effectivePaid <= 0.005
-            ? Bill.statusUnpaid
-            : effectivePaid + 0.005 >= effectiveTotal
-            ? Bill.statusPaid
-            : Bill.statusPartial);
-    final statusLabel = switch (status) {
-      Bill.statusPaid => 'Paid',
-      Bill.statusPartial => 'Partial',
-      _ => 'Unpaid',
-    };
-    final methodSuffix = effectivePaid > 0.005 && bill != null
-        ? ' · ${paymentMethodLabel(bill.paymentMethod)}'
-        : '';
-    if (!mounted) return false;
-    final action = await showDialog<_BillCreatedAction>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => _BillCreatedDialog(
-        bill: bill,
-        totalAmount: effectiveTotal,
-        paidAmount: effectivePaid,
-        invoiceOptions: invoiceOptions,
-        summary:
-            '$customerName\n$billLabel • $itemCount item${itemCount != 1 ? 's' : ''} • $statusLabel$methodSuffix',
-      ),
-    );
-    if (action == _BillCreatedAction.viewInvoice && bill != null && mounted) {
-      await assertCompletionOwnership();
-      if (!mounted) return false;
-      await showBillQuickSheet(context, bill);
-      return false;
-    }
-    return action == _BillCreatedAction.newBill;
+    if (!mounted) return const BillReadyDone();
+    return await Navigator.of(context).push<BillReadyResult>(
+          MaterialPageRoute(
+            builder: (_) => BillReadyPage(
+              bill: bill,
+              shop: shop,
+              settings: invoiceOptions?.applyTo(settings) ?? settings,
+            ),
+          ),
+        ) ??
+        const BillReadyDone();
   }
 
   void _updateQty(int index, int delta) {
@@ -2040,6 +2039,47 @@ class _ScanScreenState extends State<ScanScreen> {
       (CloudService.instance.accountApi?.user != null &&
           _checkoutState['pending'] == null);
 
+  /// The voice controls float over the item list, never over the Bill button.
+  Widget _withMic(Widget panel) => Stack(
+    children: [
+      Positioned.fill(child: panel),
+      if (_showBillMic)
+        PositionedDirectional(
+          bottom: 0,
+          start: AppSpacing.lg,
+          end: AppSpacing.lg,
+          child: SafeArea(
+            top: false,
+            bottom: _items.isEmpty && !_canAddCustomLines,
+            child: Align(
+              alignment: AlignmentDirectional.bottomEnd,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AiSpeakerButton(filled: true),
+                  const SizedBox(width: AppSpacing.sm),
+                  _voiceControl ??
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: FloatingActionButton(
+                          key: const ValueKey('checkout-start-voice'),
+                          heroTag: null,
+                          shape: const CircleBorder(),
+                          backgroundColor: AppColors.aiViolet,
+                          foregroundColor: Colors.white,
+                          tooltip: context.l10n.assistVoiceStart,
+                          onPressed: _openAssist,
+                          child: const Icon(Icons.mic_rounded, size: 28),
+                        ),
+                      ),
+                ],
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
+
   Widget _buildBillPage() {
     return Scaffold(
       backgroundColor: AppColors.backgroundOf(context),
@@ -2122,83 +2162,78 @@ class _ScanScreenState extends State<ScanScreen> {
             ),
         ],
       ),
-      body: Column(
-        children: [
-          _buildInvoiceSummary(),
-          _PartyBar(
-            name: _partyFields['name']?.toString() ?? '',
-            phone: _partyFields['phone']?.toString() ?? '',
-            onTap: _pickParty,
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              10,
-              AppSpacing.lg,
-              AppSpacing.md,
-            ),
-            child: _BillSearchField(
-              onSearch: () => _openPicker(scan: false),
-              onScan: () => _openPicker(scan: true),
-            ),
-          ),
-          Expanded(
-            child: Stack(
-              children: [
-                Positioned.fill(child: _buildBillItemsPanel()),
-                if (_showBillMic)
-                  PositionedDirectional(
-                    bottom: 0,
-                    start: AppSpacing.lg,
-                    end: AppSpacing.lg,
-                    child: SafeArea(
-                      top: false,
-                      bottom: _items.isEmpty && !_canAddCustomLines,
-                      child: Align(
-                        alignment: AlignmentDirectional.bottomEnd,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const AiSpeakerButton(filled: true),
-                            const SizedBox(width: AppSpacing.sm),
-                            _voiceControl ??
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 12,
-                                  ),
-                                  child: FloatingActionButton(
-                                    key: const ValueKey('checkout-start-voice'),
-                                    heroTag: null,
-                                    shape: const CircleBorder(),
-                                    backgroundColor: AppColors.aiViolet,
-                                    foregroundColor: Colors.white,
-                                    tooltip: context.l10n.assistVoiceStart,
-                                    onPressed: _openAssist,
-                                    child: const Icon(
-                                      Icons.mic_rounded,
-                                      size: 28,
-                                    ),
-                                  ),
-                                ),
-                          ],
+      body: _items.isEmpty
+          ? LayoutBuilder(
+              builder: (context, constraints) => Column(
+                children: [
+                  // Scrolls, so the fields still fit with the keypad open.
+                  Expanded(
+                    child: CustomScrollView(
+                      slivers: [
+                        SliverToBoxAdapter(child: _buildBillHeader()),
+                        if (_canAddCustomLines)
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              0,
+                              AppSpacing.lg,
+                              AppSpacing.md,
+                            ),
+                            sliver: SliverToBoxAdapter(
+                              child: _AmountField(
+                                key: _amountFieldKey,
+                                controller: _amountCtrl,
+                                onBill: _billTypedAmount,
+                              ),
+                            ),
+                          ),
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: _withMic(_buildBillItemsPanel()),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Kept inside body so it stays above the keypad; constrained
+                  // so tight landscape viewports with the keypad open never
+                  // overflow.
+                  if (_canAddCustomLines)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: constraints.maxHeight,
+                      ),
+                      child: SingleChildScrollView(
+                        child: ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _amountCtrl,
+                          builder: (context, value, _) => _PickerFooter(
+                            summary: rupees(double.tryParse(value.text) ?? 0),
+                            billLabel: context.l10n.bill,
+                            billKey: const ValueKey('checkout-amount-bill'),
+                            summaryKey: const ValueKey(
+                              'checkout-amount-summary',
+                            ),
+                            // Off while a saved bill may still be loading.
+                            onBill: _restoringDraft
+                                ? null
+                                : () => _amountFieldKey.currentState?.submit(),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                ],
+              ),
+            )
+          : Column(
+              children: [
+                _buildBillHeader(),
+                Expanded(child: _withMic(_buildBillItemsPanel())),
               ],
             ),
-          ),
-          // ── Bottom Total + Complete Button ──
-          // Kept inside body so Scaffold resizes above the soft keyboard when
-          // typing into _AmountBar.
-          if (_items.isEmpty && _canAddCustomLines)
-            _AmountBar(
-              controller: _amountCtrl,
-              billLabel: context.l10n.bill,
-              onBill: _billTypedAmount,
-            )
-          else if (_items.isNotEmpty)
-            _PickerFooter(
+      // Kept in bottomNavigationBar when items exist so SnackBars float above
+      // the Bill button instead of covering it.
+      bottomNavigationBar: _items.isEmpty
+          ? null
+          : _PickerFooter(
               summary:
                   '${context.l10n.billFooterItemCount(_items.length)} · ${rupees(_subtotal)}',
               billLabel: _checkoutState['pending'] != null
@@ -2206,8 +2241,6 @@ class _ScanScreenState extends State<ScanScreen> {
                   : context.l10n.bill,
               onBill: _openBillSheet,
             ),
-        ],
-      ),
     );
   }
 
@@ -2375,7 +2408,7 @@ class _ScanScreenState extends State<ScanScreen> {
     if (amount == null ||
         !amount.isFinite ||
         amount <= 0 ||
-        amount > 999999999 ||
+        amount > _AmountField.maxAmount ||
         !_canAddCustomLines ||
         _items.isNotEmpty ||
         _pendingCheckoutBlocksEdit()) {
@@ -2429,6 +2462,30 @@ class _ScanScreenState extends State<ScanScreen> {
         ),
       );
   }
+
+  /// Invoice number, party and the "Add item" box.
+  Widget _buildBillHeader() => Column(
+    children: [
+      _buildInvoiceSummary(),
+      _PartyBar(
+        name: _partyFields['name']?.toString() ?? '',
+        phone: _partyFields['phone']?.toString() ?? '',
+        onTap: _pickParty,
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          10,
+          AppSpacing.lg,
+          AppSpacing.md,
+        ),
+        child: _BillSearchField(
+          onSearch: () => _openPicker(scan: false),
+          onScan: () => _openPicker(scan: true),
+        ),
+      ),
+    ],
+  );
 
   Widget _buildBillItemsPanel() {
     final l10n = context.l10n;
@@ -2681,7 +2738,6 @@ class _LineControlsSheetState extends State<_LineControlsSheet> {
             taxMode: widget.billTaxMode,
             gstRegistered: widget.gstRegistered,
             interState: widget.interState,
-            roundOffMode: Bill.roundOffNone,
           );
     final rates = {...billEntryGstRates, ?_gstRate}.toList()..sort();
 

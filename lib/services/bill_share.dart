@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter/services.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -10,11 +10,8 @@ import '../invoice/templates/invoice_template.dart';
 import '../l10n/l10n.dart';
 import '../models/bill.dart';
 import '../models/bill_settings.dart';
-import '../models/checkout_settlement.dart';
 import '../models/invoice_options.dart';
-import '../models/shop_profile.dart';
 import '../utils/bill_pdf_generator.dart';
-import '../utils/money.dart';
 
 /// Sharing a bill as a PDF, WhatsApp-ready PNG image, or formatted text
 /// through the system share sheet, using the shop's current invoice settings.
@@ -117,81 +114,30 @@ class BillShare {
     );
   }
 
-  /// Plain-text WhatsApp summary aligned with Web `shareMessage` + E03.3 controls.
-  static String buildWhatsAppMessage(Bill bill, ShopProfile? shop) {
-    final displayId =
-        bill.billNumber.isNotEmpty && !bill.billNumber.startsWith('SHOP-LOCAL-')
-        ? bill.billNumber
-        : 'Bill #${bill.id ?? ''}';
-    final buffer = StringBuffer()..writeln(shop?.name ?? 'Storely');
-    if (bill.isCancelled) {
-      final reason = (bill.cancelReason ?? '').trim();
-      buffer.writeln(
-        reason.isEmpty ? 'VOID $displayId' : 'VOID $displayId ($reason)',
-      );
-    } else {
-      buffer.writeln(displayId);
-    }
-    buffer
-      ..writeln('Customer: ${bill.customerName}')
-      ..writeln(
-        'Date: ${DateFormat('dd MMM yyyy, hh:mm a').format(bill.createdAt)}',
-      );
-    if (shop?.gstin != null && shop!.gstin!.trim().isNotEmpty) {
-      buffer.writeln('GSTIN: ${shop.gstin}');
-    }
-    if ((shop?.fullAddress ?? '').trim().isNotEmpty) {
-      buffer.writeln(shop!.fullAddress);
-    }
-    buffer
-      ..writeln('')
-      ..writeln('Items:');
-    for (final item in bill.items) {
-      final discNote = item.discountAmount > 0.005
-          ? ' (Disc: ${rupees(item.discountAmount)})'
-          : '';
-      buffer.writeln(
-        '- ${item.productName} ${item.quantityLabel} x ${item.priceLabel}: '
-        '${rupees(item.subtotal)}$discNote',
-      );
-    }
-    buffer
-      ..writeln('')
-      ..writeln('Subtotal: ${rupees(bill.subtotalAmount)}');
-    if (bill.discountAmount > 0.005) {
-      final discLabel =
-          bill.discountMode == Bill.discountModeAmount && bill.discountValue > 0
-          ? 'Discount (${rupees(bill.discountValue)} off)'
-          : 'Discount (${bill.discountPercent.toStringAsFixed(bill.discountPercent == bill.discountPercent.roundToDouble() ? 0 : 2)}%)';
-      buffer.writeln('$discLabel: -${rupees(bill.discountAmount)}');
-    }
-    if (bill.roundOffAmount.abs() > 0.004) {
-      buffer.writeln('Round off: ${signedRupees(bill.roundOffAmount)}');
-    }
-    buffer.writeln('Total: ${rupees(bill.totalAmount)}');
-    if (bill.isCancelled) {
-      buffer.writeln('Status: Voided');
-    } else {
-      buffer
-        ..writeln('Paid: ${rupees(bill.paidAmount)}')
-        ..writeln('Balance: ${rupees(bill.balanceDue)}');
-      if (bill.paidAmount > 0.005) {
-        buffer.writeln('Payment: ${paymentMethodLabel(bill.paymentMethod)}');
-      }
-    }
-    final notes = (bill.notes ?? '').trim();
-    if (notes.isNotEmpty) {
-      buffer.writeln('Notes: $notes');
-    }
-    return buffer.toString();
-  }
+  static const _whatsApp = MethodChannel('storely/whatsapp');
 
-  /// Unified share chooser (PDF / Image / WhatsApp text) with optional paper
+  /// Opens WhatsApp with the bill's PDF attached; the person picks the chat.
+  /// False when WhatsApp is not on this phone.
+  static Future<bool> sharePdfOnWhatsApp(
+    Bill bill, {
+    String? paperSizeOverride,
+    InvoiceOptions? options,
+  }) async =>
+      await _whatsApp.invokeMethod<bool>('sharePdf', {
+        'bytes': await pdfBytes(
+          bill,
+          paperSizeOverride: paperSizeOverride,
+          options: options,
+        ),
+        'filename': BillPdfGenerator.filename(bill),
+      }) ??
+      false;
+
+  /// Unified share chooser (PDF / Image / WhatsApp) with optional paper
   /// override. [options] are checkout's one-off choices for this bill.
   static Future<void> showShareSheet(
     BuildContext context,
     Bill bill, {
-    VoidCallback? onWhatsApp,
     InvoiceOptions? options,
   }) async {
     final settings = await DatabaseHelper.instance.getBillSettings();
@@ -298,15 +244,25 @@ class BillShare {
                     });
                   },
                 ),
-                if (onWhatsApp != null)
-                  ListTile(
-                    leading: const Icon(Icons.chat_outlined),
-                    title: Text(sheetContext.l10n.shareWhatsAppSummary),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      onWhatsApp();
-                    },
-                  ),
+                ListTile(
+                  key: const ValueKey('bill-share-whatsapp'),
+                  leading: const Icon(Icons.chat_outlined),
+                  title: Text(sheetContext.l10n.whatsapp),
+                  subtitle: Text('PDF · ${BillSettings.paperLabel(paper)}'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    final messenger = ScaffoldMessenger.maybeOf(context);
+                    final failed = context.l10n.whatsappOpenFailed;
+                    sharePdfOnWhatsApp(
+                      bill,
+                      paperSizeOverride: paper,
+                      options: options,
+                    ).catchError((Object _) => false).then((opened) {
+                      if (opened) return;
+                      messenger?.showSnackBar(SnackBar(content: Text(failed)));
+                    });
+                  },
+                ),
               ],
             ),
           ),

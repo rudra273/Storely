@@ -121,18 +121,15 @@ void main() {
       expect(_meta(view, InvoiceFieldKind.taxMode), 'Prices excl. GST');
     });
 
-    test('totals show IGST, cess and round off', () {
+    test('totals show IGST and cess', () {
       expect(_labels(view), [
         'Discount (₹100.00 off) on ₹2,000.00',
         'Taxable Amount',
         'IGST',
         'Cess',
         'GST Total',
-        'Round off',
         'Grand total',
       ]);
-      final roundOff = view.totals.firstWhere((t) => t.label == 'Round off');
-      expect(roundOff.amount, -0.4);
     });
 
     test('HSN summary uses IGST and cess columns', () {
@@ -177,7 +174,6 @@ void main() {
       expect(_labels(view), [
         'Subtotal',
         'Discount (₹20.00 off)',
-        'Round off',
         'Grand total',
       ]);
       expect(view.hsnSummary, isNull);
@@ -309,12 +305,12 @@ void main() {
     final subtotal = bill.items.fold<double>(0, (s, i) => s + i.subtotal);
     expect(subtotal, closeTo(bill.subtotalAmount, 0.001));
     expect(taxable, closeTo(bill.taxableAmount, 0.001));
-    expect(lines + bill.roundOffAmount, closeTo(bill.totalAmount, 0.001));
+    expect(lines, closeTo(bill.totalAmount, 0.001));
     expect(
-      bill.subtotalAmount - bill.discountAmount + bill.roundOffAmount,
+      bill.subtotalAmount - bill.discountAmount,
       closeTo(bill.totalAmount, 0.001),
     );
-    expect(bill.balanceDue, closeTo(102, 0.001));
+    expect(bill.balanceDue, closeTo(101.78, 0.001));
     final view = InvoiceView.build(bill: bill, shop: SampleInvoice.shop());
     expect(_meta(view, InvoiceFieldKind.supplyType), 'Intra-state');
     expect(view.buyer!.lines.first, 'Sharma Enterprises Pvt Ltd');

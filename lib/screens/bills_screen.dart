@@ -3,7 +3,6 @@ import 'dart:async';
 import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
 import '../db/database_helper.dart';
@@ -17,6 +16,7 @@ import '../services/bill_share.dart';
 import '../services/home_search.dart';
 import '../services/thermal/thermal_printer_service.dart';
 import 'scan_screen.dart';
+import 'shared/bill_actions.dart';
 import 'shared/record_payment_dialog.dart';
 import 'store/bill_settings_screen.dart';
 import '../utils/money.dart';
@@ -277,8 +277,8 @@ class _BillsScreenState extends State<BillsScreen> {
           initial: entry,
           scope: scope,
           onChanged: () => changed = true,
-          onCancel: _cancelBill,
-          onEdit: _editBillDetails,
+          onCancel: (bill) => cancelBillWithReason(context, bill),
+          onEdit: (bill) => editBillDetails(context, bill),
           onReturn: _returnItems,
           onRecordPayment: _recordPayment,
           onStatusChanged: (bill, paid, method, reference) => _updateBillStatus(
@@ -287,33 +287,12 @@ class _BillsScreenState extends State<BillsScreen> {
             paymentMethod: method,
             paymentReference: reference,
           ),
-          onSendWhatsApp: _sendBillOnWhatsApp,
+          onSendWhatsApp: (bill) => sendBillOnWhatsApp(context, bill),
           onShare: _shareBillPdf,
         ),
       ),
     );
     if (mounted && changed) await _loadBills();
-  }
-
-  Future<bool> _cancelBill(Bill bill) async {
-    if (bill.id == null) return false;
-    final reason = await showDialog<String>(
-      context: context,
-      builder: (_) => _CancelBillDialog(billLabel: _billDisplayId(bill)),
-    );
-    if (!mounted || reason == null) return false;
-    try {
-      await DatabaseHelper.instance.cancelBill(
-        bill.id!,
-        reason: reason.trim().isEmpty
-            ? context.l10n.correctionRequired
-            : reason,
-      );
-      return true;
-    } catch (e) {
-      _showActionError(e);
-      return false;
-    }
   }
 
   Future<bool> _updateBillStatus(
@@ -342,18 +321,12 @@ class _BillsScreenState extends State<BillsScreen> {
     final db = DatabaseHelper.instance;
     final returnable = await db.returnableQuantities(bill.id!);
     if (!mounted) return false;
-    final settings = await db.getBillSettings();
-    if (!mounted) return false;
     final request = await showModalBottomSheet<_ReturnRequest>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: AppColors.surfaceElevatedOf(context),
-      builder: (_) => _ReturnSheet(
-        bill: bill,
-        returnable: returnable,
-        roundOff: settings.roundOffTotal,
-      ),
+      builder: (_) => _ReturnSheet(bill: bill, returnable: returnable),
     );
     if (!mounted || request == null) return false;
     try {
@@ -372,6 +345,8 @@ class _BillsScreenState extends State<BillsScreen> {
         ..showSnackBar(
           SnackBar(
             content: Text(context.l10n.creditNoteIssued(creditNote.billNumber)),
+            // An action keeps a snackbar up until tapped; let it time out.
+            persist: false,
             action: SnackBarAction(
               label: context.l10n.share,
               onPressed: () => BillShare.sharePdf(creditNote),
@@ -386,16 +361,7 @@ class _BillsScreenState extends State<BillsScreen> {
   }
 
   void _showActionError(Object error) {
-    debugPrint('Bill action failed: $error');
-    if (!mounted) return;
-    final message = switch (error) {
-      ArgumentError(:final message) => '$message',
-      StateError(:final message) => message,
-      _ => context.l10n.actionFailed,
-    };
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    if (mounted) showBillActionError(context, error);
   }
 
   Future<bool> _recordPayment(Bill bill) async {
@@ -462,77 +428,8 @@ class _BillsScreenState extends State<BillsScreen> {
     }
   }
 
-  Future<bool> _editBillDetails(Bill bill) async {
-    if (bill.id == null) return false;
-    final isB2b = bill.billType == Bill.typeB2b;
-    try {
-      final changes = await showModalBottomSheet<_BillBuyerDetails>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (_) => _EditBuyerDetailsSheet(bill: bill),
-      );
-      if (!mounted || changes == null) return false;
-      await DatabaseHelper.instance.updateBillCustomerDetails(
-        bill.id!,
-        customerName: changes.customerName,
-        customerPhone: changes.customerPhone,
-        customerGstin: changes.customerGstin,
-        customerGstLegalName: changes.customerGstLegalName,
-        customerGstTradeName: changes.customerGstTradeName,
-        customerAddressSnapshot: changes.customerAddressSnapshot,
-        placeOfSupplyStateCode: changes.placeOfSupplyStateCode,
-        notes: changes.notes,
-        isB2b: isB2b,
-      );
-      if (!mounted) return true;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.buyerDetailsUpdated),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return true;
-    } catch (e) {
-      if (!mounted) return false;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(friendlyError(e))));
-      return false;
-    }
-  }
-
-  Future<void> _sendBillOnWhatsApp(Bill bill) async {
-    final phone = _whatsAppPhone(bill.customerPhone);
-    if (phone == null) return;
-    final shop = await DatabaseHelper.instance.getShopProfile();
-    if (!mounted) return;
-    final uri = Uri.https('wa.me', '/$phone', {
-      'text': BillShare.buildWhatsAppMessage(bill, shop),
-    });
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched && mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.whatsappOpenFailed)));
-    }
-  }
-
   Future<void> _shareBillPdf(BuildContext detailContext, Bill bill) =>
-      BillShare.showShareSheet(
-        detailContext,
-        bill,
-        onWhatsApp: _whatsAppPhone(bill.customerPhone) != null
-            ? () => _sendBillOnWhatsApp(bill)
-            : null,
-      );
-
-  String? _whatsAppPhone(String? value) {
-    final phone = value?.replaceAll(RegExp(r'[^0-9]'), '');
-    if (phone == null || phone.isEmpty || phone == '91') return null;
-    if (phone.length == 10) return '91$phone';
-    return phone;
-  }
+      BillShare.showShareSheet(detailContext, bill);
 
   Future<void> _showBillsHelp() {
     return showAppInfoDialog(

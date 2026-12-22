@@ -38,6 +38,15 @@ String fieldText(WidgetTester tester, Finder finder) => tester
     .controller
     .text;
 
+/// The Bill button of an empty bill is off until a saved bill has loaded.
+Future<void> waitForAmountBill(WidgetTester tester) => waitForIo(
+  tester,
+  () => tester
+      .widget<FilledButton>(find.byKey(const ValueKey('checkout-amount-bill')))
+      .enabled,
+  reason: 'Expected Bill to be ready',
+);
+
 void main() {
   final db = DatabaseHelper.instance;
 
@@ -352,7 +361,6 @@ void main() {
         tester,
         find.bySemanticsIdentifier(TestKeys.scanBillBtn),
       );
-      await tapVisible(tester, billKey('checkout-expand-discount'));
       await enterField(
         tester,
         find.byKey(const ValueKey('checkout-discount')),
@@ -497,7 +505,6 @@ void main() {
           tester.widget<Text>(billKey('checkout-party-summary')).data,
           'Asha Raw',
         );
-        await tapVisible(tester, billKey('checkout-expand-discount'));
         expect(
           fieldText(tester, find.byKey(const ValueKey('checkout-discount'))),
           '10',
@@ -625,6 +632,116 @@ void main() {
         await unmountScanScreen(tester);
       },
     );
+
+    testWidgets(
+      'the bill page offers Add item with a scan button, no search icon',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const ScanScreen(initialMode: BillingEntryMode.manual),
+          ),
+        );
+        await settleIo(tester);
+        final field = find.byKey(const ValueKey('checkout-add-items')).first;
+        Finder inField(Finder matching) =>
+            find.descendant(of: field, matching: matching);
+        expect(inField(find.text('Add item (optional)')), findsOneWidget);
+        expect(inField(find.byIcon(Icons.search_rounded)), findsNothing);
+        expect(
+          inField(find.byIcon(Icons.qr_code_scanner_rounded)),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('Bill on an empty bill asks for the total or an item', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ScanScreen(initialMode: BillingEntryMode.manual),
+        ),
+      );
+      await settleIo(tester);
+      final amount = find.byKey(const ValueKey('checkout-amount-field'));
+      final bill = find.byKey(const ValueKey('checkout-amount-bill'));
+      const needed = 'Enter the total amount, or add an item';
+      await waitForAmountBill(tester);
+      expect(find.text(needed), findsNothing);
+      expect(find.text('Total amount'), findsOneWidget);
+      final addItem = find.byKey(const ValueKey('checkout-add-items'));
+      expect(
+        tester.getTopLeft(amount).dy - tester.getBottomLeft(addItem).dy,
+        inInclusiveRange(0, 24),
+      );
+
+      await tester.tap(bill);
+      await settleIo(tester);
+      expect(find.text(needed), findsOneWidget);
+      expect(tester.widget<TextField>(amount).focusNode!.hasFocus, isTrue);
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      // Back closes the keypad but keeps focus: Bill opens it again.
+      tester.testTextInput.hide();
+      await tester.tap(bill);
+      await settleIo(tester);
+      expect(tester.testTextInput.isVisible, isTrue);
+
+      await tester.enterText(amount, '5');
+      await settleIo(tester);
+      expect(find.text(needed), findsNothing);
+
+      await tester.enterText(amount, '99999999999');
+      await tester.tap(bill);
+      await settleIo(tester);
+      expect(find.text('This amount is too large'), findsOneWidget);
+
+      await tester.enterText(amount, '250');
+      await tester.tap(bill);
+      await settleIo(tester);
+      expect(find.text('Review & Payment'), findsOneWidget);
+    });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('the empty bill hint fits at 200% text ($locale)', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const ScanScreen(initialMode: BillingEntryMode.manual),
+          ),
+        );
+        await settleIo(tester);
+        await waitForAmountBill(tester);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 250);
+        final bill = find.byKey(const ValueKey('checkout-amount-bill'));
+        await tester.tap(bill);
+        await settleIo(tester);
+        expect(tester.takeException(), isNull);
+        expect(tester.getBottomLeft(bill).dy, lessThanOrEqualTo(390));
+        expect(
+          tester
+              .widget<TextField>(
+                find.byKey(const ValueKey('checkout-amount-field')),
+              )
+              .decoration!
+              .errorText,
+          isNotNull,
+        );
+      });
+    }
 
     testWidgets('pending checkout save blocks scan and code entry', (
       tester,

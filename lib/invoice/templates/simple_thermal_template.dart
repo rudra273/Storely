@@ -6,6 +6,7 @@ import '../../utils/money.dart';
 import '../invoice_view.dart';
 import 'invoice_template.dart';
 import 'simple_thermal_escpos.dart';
+import 'storely_mark.dart';
 
 /// Storely's original receipt: shop header, item name then 'qty x rate' and
 /// amount, tax lines, total, payment and UPI QR, notes and footer.
@@ -99,7 +100,6 @@ class SimpleThermalTemplate extends ThermalTemplate {
           for (final line in r.taxLines) row(line.label, rupees(line.amount)),
           if (discount != null)
             row(_discountLabel(discount), '-${rupees(discount.amount)}'),
-          if (r.roundOff != null) row('Round off', signedRupees(r.roundOff!)),
           pw.SizedBox(height: 2),
           pw.Row(
             children: [
@@ -145,6 +145,11 @@ class SimpleThermalTemplate extends ThermalTemplate {
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 4),
               child: centered(view.footerText!),
+            ),
+          if (view.storelyMark)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(top: 4),
+              child: storelyMark(spec.fontSize * 1.1, color: PdfColors.black),
             ),
         ],
       ),

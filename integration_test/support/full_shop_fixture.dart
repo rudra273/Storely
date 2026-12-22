@@ -50,7 +50,6 @@ Future<void> populateFullShop() async {
       upiId: 'fixture@bank',
       bankDetails: 'Fixture account',
       termsText: 'Fixture terms',
-      roundOffTotal: false,
     ),
   );
   await db.saveParty(
@@ -94,7 +93,7 @@ Future<void> populateFullShop() async {
       gstRegistered: true,
       interState: false,
     );
-    final totals = BillTotals.fromTaxedItems([taxed], roundOff: false);
+    final totals = BillTotals.fromTaxedItems([taxed]);
     return db.insertBill(
       Bill(
         customerName: name,

@@ -71,7 +71,7 @@ List<_Case> _cases() {
     from(
       'igst_b2b',
       'IGST inter-state B2B, legal/trade names, cess, exclusive tax, '
-          'amount discount, negative round off',
+          'amount discount',
       base['igst_b2b']!,
     ),
     from(
@@ -81,7 +81,7 @@ List<_Case> _cases() {
     ),
     from(
       'non_gst',
-      'non-GST bill, unregistered shop, fractional qty, round off',
+      'non-GST bill, unregistered shop, fractional qty',
       base['non_gst']!,
     ),
     from(
@@ -381,7 +381,6 @@ Map<String, dynamic> _json(InvoiceView v) {
               'amount_off': _optAmount(r.discount!.amountOff),
               'percent': _optAmount(r.discount!.percent),
             },
-      'round_off': _optAmount(r.roundOff),
       'total': _amount(r.total),
       'mrp_saved': _optAmount(r.mrpSaved),
       'payment_lines': [

@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../services/thermal/receipt_builder.dart';
 import 'invoice_template.dart';
+import 'storely_mark.dart';
 import 'thermal_lines.dart';
 
 /// Draws [lines] as a receipt-width PDF page.
@@ -56,6 +57,10 @@ pw.Page thermalPdfPage(
     ),
     ThermalRule() => pw.Divider(height: 6, thickness: 0.6),
     ThermalGap() => pw.SizedBox(height: base * 0.5),
+    ThermalStorelyMark() => pw.Padding(
+      padding: const pw.EdgeInsets.only(top: 4),
+      child: storelyMark(base * 1.1, color: PdfColors.black),
+    ),
     ThermalLogo() =>
       logoImage == null
           ? pw.SizedBox()
@@ -141,6 +146,13 @@ List<int> thermalEscPos(
         bytes.addAll(gen.hr());
       case ThermalGap():
         bytes.addAll(gen.feed(1));
+      case ThermalStorelyMark():
+        bytes.addAll(
+          gen.text(
+            storelyMarkText,
+            styles: const PosStyles(align: PosAlign.center),
+          ),
+        );
       case ThermalLogo():
         final image = _logoRaster(logo, spec.paper);
         if (image != null) bytes.addAll(gen.imageRaster(image));

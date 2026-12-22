@@ -79,7 +79,7 @@ void main() {
       gstRegistered: true,
       interState: false,
     );
-    final t = BillTotals.fromTaxedItems([item], roundOff: true);
+    final t = BillTotals.fromTaxedItems([item]);
     final id = await db.insertBill(
       Bill(
         customerId: customer?.id,
@@ -88,7 +88,6 @@ void main() {
         taxableAmount: t.taxableAmount,
         cgstAmount: t.cgstAmount,
         sgstAmount: t.sgstAmount,
-        roundOffAmount: t.roundOffAmount,
         totalAmount: t.grandTotal,
         itemCount: 1,
         isPaid: paid,
@@ -142,13 +141,13 @@ void main() {
       })).result;
       expect(r['from'], today());
       expect(r['net_sales']['amount'], book.sales.toStringAsFixed(2));
-      expect(r['net_sales']['amount'], '788.00');
-      expect(r['net_sales']['display'], '₹788.00');
+      expect(r['net_sales']['amount'], '787.50');
+      expect(r['net_sales']['display'], '₹787.50');
       expect(r['credit_notes']['amount'], '158.00');
       expect(r['bills'], 2);
-      expect(r['average_bill']['amount'], '473.00');
+      expect(r['average_bill']['amount'], '472.50');
       expect(r['collected']['amount'], book.collected.toStringAsFixed(2));
-      expect(r['still_due']['amount'], '473.00');
+      expect(r['still_due']['amount'], '472.50');
     },
   );
 
@@ -188,7 +187,7 @@ void main() {
     await scenario();
     final dues = (await call('customer_dues', {})).result;
     expect(dues['count'], 1);
-    expect(dues['total_to_collect']['amount'], '473.00');
+    expect(dues['total_to_collect']['amount'], '472.50');
     expect(dues['customers'].single['name'], 'Asha');
 
     final activity = (await call('customer_activity', {
@@ -197,7 +196,7 @@ void main() {
       'to': today(),
     })).result;
     final asha = activity['customers'].single;
-    expect(asha['to_collect']['amount'], '473.00');
+    expect(asha['to_collect']['amount'], '472.50');
     expect(asha['in_period']['bills'], 1);
 
     final unpaid = (await call('list_bills', {

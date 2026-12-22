@@ -45,7 +45,7 @@ class _BillRowContent extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        _billDisplayId(bill),
+                        billDisplayId(bill),
                         style: AppText.subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -60,7 +60,7 @@ class _BillRowContent extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (!_isWalkIn(bill.customerName)) ...[
+                if (!isWalkInName(bill.customerName)) ...[
                   const SizedBox(height: 2),
                   Text(
                     bill.customerName,
@@ -129,11 +129,6 @@ class _BillRowContent extends StatelessWidget {
     );
   }
 }
-
-bool _isWalkIn(String name) => switch (name.trim().toLowerCase()) {
-  '' || 'walk-in' || 'walk-in customer' => true,
-  _ => false,
-};
 
 class _BillStatus extends StatelessWidget {
   final Bill bill;

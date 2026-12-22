@@ -3,6 +3,7 @@ import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 import '../../services/thermal/receipt_builder.dart';
 import '../invoice_view.dart';
 import 'invoice_template.dart';
+import 'storely_mark.dart';
 
 /// The Simple receipt as ESC/POS text-mode bytes.
 ///
@@ -119,7 +120,6 @@ List<int> simpleEscPosReceipt(
         : 'Discount';
     kv(label, '-${money(discount.amount)}');
   }
-  if (r.roundOff != null) kv('Round off', money(r.roundOff!));
   bytes.addAll(
     gen.row([
       PosColumn(
@@ -170,6 +170,7 @@ List<int> simpleEscPosReceipt(
   for (final line in footer) {
     centered(_latin(line));
   }
+  if (view.storelyMark) centered(storelyMarkText);
   bytes.addAll(gen.feed(3));
   bytes.addAll(gen.cut());
   return bytes;

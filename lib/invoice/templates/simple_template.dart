@@ -5,6 +5,7 @@ import 'invoice_template.dart';
 import 'page_blocks.dart';
 import 'page_kit.dart';
 import 'page_table.dart';
+import 'storely_mark.dart';
 
 /// A minimal invoice: no boxes or fills, thin rules and generous white
 /// space. The theme colour draws the title and one rule under the header.
@@ -41,7 +42,8 @@ class SimpleTemplate extends PageTemplate {
     final table = view.taxTable;
     return pw.MultiPage(
       pageFormat: spec.format,
-      margin: pw.EdgeInsets.all(spec.margin * 1.25),
+      margin: pageMargins(view, spec.margin * 1.25),
+      footer: pageFooter(view, spec),
       build: (_) => [
         kit.copyLabel(),
         _header(kit),

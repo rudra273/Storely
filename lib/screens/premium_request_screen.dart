@@ -95,7 +95,10 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
 
   /// Approval grants Premium at once: reload the plan so the app shows it.
   Future<void> _afterStatus() async {
-    final on = _premiumOn || (_latest?.premiumOn ?? false);
+    final plan = widget.requests == null
+        ? CloudService.instance.state.value.plan
+        : null;
+    final on = _premiumOn || (plan != null ? plan.premium : (_latest?.premiumOn ?? false));
     if (!on || _planRefreshed) return;
     _planRefreshed = true;
     try {
@@ -188,11 +191,17 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
     final l10n = context.l10n;
     final signedIn = _available && _requests.isSignedIn;
     final latest = _latest;
-    final premiumOn = _premiumOn || (latest?.premiumOn ?? false);
+    final plan = widget.requests == null
+        ? CloudService.instance.state.value.plan
+        : null;
+    // Prefer live account plan so expired/suspended owners can request renewal
+    // even if their previous request is still marked approved/activated.
+    final premiumOn =
+        _premiumOn || (plan != null ? plan.premium : (latest?.premiumOn ?? false));
     final canRequest =
         signedIn &&
         !premiumOn &&
-        (latest == null || latest.status == 'rejected');
+        (latest == null || latest.status == 'rejected' || latest.premiumOn);
     final secondary = AppText.subheadline.copyWith(
       color: AppColors.secondaryLabelOf(context),
     );
@@ -215,7 +224,7 @@ class _PremiumRequestScreenState extends State<PremiumRequestScreen> {
                     _PremiumOnCard(
                       status: latest?.premiumOn == true ? latest : null,
                     )
-                  else if (latest != null)
+                  else if (latest != null && !latest.premiumOn)
                     _StatusCard(
                       request: latest,
                       busy: _busy,

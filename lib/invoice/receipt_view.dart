@@ -24,7 +24,6 @@ class ReceiptView {
   /// Taxable + CGST/SGST/IGST/Cess for a GST bill, else Subtotal.
   final List<ReceiptAmount> taxLines;
   final ReceiptDiscount? discount;
-  final double? roundOff;
   final double total;
   final double? mrpSaved;
 
@@ -59,7 +58,7 @@ class ReceiptView {
   final double? totalDiscount;
 
   /// Tax added on top of the prices (tax-exclusive lines), so that
-  /// subtotal - discount + taxAdded + round off = total; null when none.
+  /// subtotal - discount + taxAdded = total; null when none.
   final double? taxAdded;
 
   /// GST + cess on the whole bill.
@@ -78,7 +77,6 @@ class ReceiptView {
     required this.lines,
     required this.taxLines,
     required this.discount,
-    required this.roundOff,
     required this.total,
     required this.mrpSaved,
     required this.paymentLines,

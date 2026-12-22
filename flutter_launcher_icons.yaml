@@ -5,11 +5,12 @@ flutter_launcher_icons:
   image_path_ios: "assets/icon/apple/storefront.png"
   image_path_ios_dark_transparent: "assets/icon/apple/storefront-dark.png"
   image_path_ios_tinted_grayscale: "assets/icon/apple/storefront-tinted.png"
+  desaturate_tinted_to_grayscale_ios: true
   web:
     generate: true
     image_path: "assets/icon/android/storely.png"
     background_color: "#FFFFFF"
-    theme_color: "#E6A821"
+    theme_color: "#FFC21A"
   windows:
     generate: true
     image_path: "assets/icon/android/storely.png"

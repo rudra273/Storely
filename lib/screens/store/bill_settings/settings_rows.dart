@@ -154,7 +154,7 @@ class BillSettingsAssetRow extends StatelessWidget {
   }
 }
 
-/// A labelled row of choice chips (round-off, copies...).
+/// A labelled row of choice chips (copies, paper size...).
 class BillSettingsChoices<T> extends StatelessWidget {
   final String label;
   final List<(T, String)> options;

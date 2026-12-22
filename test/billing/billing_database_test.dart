@@ -197,21 +197,19 @@ void main() {
       expect(numbers, containsAll(['INV-0002', 'INV-0003', 'INV-0004']));
     });
 
-    test('round-off amount is stored and loaded with the bill', () async {
+    test('fractional total amount is stored and loaded with the bill', () async {
       await db.insertBill(
         Bill(
           customerName: 'Customer',
           subtotalAmount: 58.6,
-          roundOffAmount: 0.4,
-          totalAmount: 59,
+          totalAmount: 58.6,
           itemCount: 1,
         ),
         [BillItem(productName: 'Item', mrp: 58.6)],
       );
       final bill = (await db.getAllBills()).single;
-      expect(bill.roundOffAmount, 0.4);
-      expect(bill.totalAmount, 59);
-      expect(bill.paidAmount, 59);
+      expect(bill.totalAmount, 58.6);
+      expect(bill.paidAmount, 58.6);
       expect(bill.balanceDue, 0);
     });
 

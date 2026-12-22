@@ -174,6 +174,8 @@ class _BillDetailPageState extends State<_BillDetailPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
+        // An action keeps a snackbar up until tapped; let it time out.
+        persist: false,
         action: onRetry == null
             ? null
             : SnackBarAction(label: context.l10n.retry, onPressed: onRetry),
@@ -242,7 +244,7 @@ class _BillDetailPageState extends State<_BillDetailPage> {
       canPop: !_busy,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_billDisplayId(bill)),
+          title: Text(billDisplayId(bill)),
           actions: [
             if (!_loading && !_loadFailed)
               ValueListenableBuilder<CloudState>(
@@ -271,12 +273,12 @@ class _BillDetailPageState extends State<_BillDetailPage> {
                             child: Text(l10n.returnItems),
                           ),
                         ],
-                        if (!bill.isCreditNote && bill.customerPhone != null)
+                        if (!bill.isCreditNote)
                           PopupMenuItem(
                             value: _BillMenuAction.whatsapp,
                             child: Text(l10n.whatsapp),
                           ),
-                        if (!bill.isCreditNote)
+                        if (cloud.isAdmin && !bill.isCreditNote)
                           PopupMenuItem(
                             value: _BillMenuAction.profit,
                             child: Text(l10n.viewProfit),
@@ -461,7 +463,7 @@ class _BillDetailHeader extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  _isWalkIn(bill.customerName)
+                  isWalkInName(bill.customerName)
                       ? l10n.walkIn
                       : bill.customerName,
                   style: AppText.title,
@@ -514,6 +516,8 @@ class _BillDetailHeader extends StatelessWidget {
               text:
                   '${l10n.bsInvoicePlaceOfSupply} ${bill.placeOfSupplyStateCode}',
             ),
+          if (bill.notes != null)
+            _BillMetaRow(icon: Icons.notes_outlined, text: bill.notes!),
         ],
       ),
     );
@@ -541,11 +545,6 @@ class _BillDetailTotals extends StatelessWidget {
             _AmountRow(label: l10n.bsGstTotal, value: rupees(gst)),
           if (bill.cessAmount.abs() > 0.005)
             _AmountRow(label: l10n.cessAmount, value: rupees(bill.cessAmount)),
-          if (bill.roundOffAmount.abs() > 0.005)
-            _AmountRow(
-              label: l10n.roundOff,
-              value: signedRupees(bill.roundOffAmount),
-            ),
           const Divider(height: AppSpacing.lg),
           _AmountRow(label: l10n.total, value: rupees(bill.totalAmount)),
           if (!bill.isCreditNote) ...[

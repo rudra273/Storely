@@ -68,12 +68,14 @@ class _MembersSheetState extends State<_MembersSheet> {
     }
   }
 
+  bool get _isOwner => CloudService.instance.state.value.shopRole == 'owner';
+
   Future<void> _invite() async {
     final result = await showModalBottomSheet<({String email, String role})>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const _InviteMemberSheet(),
+      builder: (_) => _InviteMemberSheet(allowAdmin: _isOwner),
     );
     if (result == null) return;
     await _run(
@@ -191,6 +193,7 @@ class _MembersSheetState extends State<_MembersSheet> {
                         members: _members,
                         invites: _invites,
                         busy: _isBusy,
+                        isOwner: _isOwner,
                         onChangeRole: _changeRole,
                         onRemove: _removeMember,
                         onRevoke: _revokeInvite,
@@ -208,6 +211,7 @@ class _MembersList extends StatelessWidget {
   final List<ShopMember> members;
   final List<ShopInvite> invites;
   final bool busy;
+  final bool isOwner;
   final ValueChanged<ShopMember> onChangeRole;
   final ValueChanged<ShopMember> onRemove;
   final ValueChanged<ShopInvite> onRevoke;
@@ -216,6 +220,7 @@ class _MembersList extends StatelessWidget {
     required this.members,
     required this.invites,
     required this.busy,
+    required this.isOwner,
     required this.onChangeRole,
     required this.onRemove,
     required this.onRevoke,
@@ -235,6 +240,7 @@ class _MembersList extends StatelessWidget {
             (m) => _MemberTile(
               member: m,
               busy: busy,
+              canManage: isOwner,
               onChangeRole: () => onChangeRole(m),
               onRemove: () => onRemove(m),
             ),
@@ -257,12 +263,14 @@ class _MembersList extends StatelessWidget {
 class _MemberTile extends StatelessWidget {
   final ShopMember member;
   final bool busy;
+  final bool canManage;
   final VoidCallback onChangeRole;
   final VoidCallback onRemove;
 
   const _MemberTile({
     required this.member,
     required this.busy,
+    required this.canManage,
     required this.onChangeRole,
     required this.onRemove,
   });
@@ -299,7 +307,7 @@ class _MemberTile extends StatelessWidget {
               ],
             ),
           ),
-          if (!member.isOwner)
+          if (canManage && !member.isOwner)
             PopupMenuButton<String>(
               enabled: !busy,
               onSelected: (value) {
@@ -377,7 +385,8 @@ class _InviteTile extends StatelessWidget {
 }
 
 class _InviteMemberSheet extends StatefulWidget {
-  const _InviteMemberSheet();
+  final bool allowAdmin;
+  const _InviteMemberSheet({required this.allowAdmin});
 
   @override
   State<_InviteMemberSheet> createState() => _InviteMemberSheetState();
@@ -448,14 +457,17 @@ class _InviteMemberSheetState extends State<_InviteMemberSheet> {
                 ),
               ),
               const SizedBox(height: 12),
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'staff', label: Text('Staff')),
-                  ButtonSegment(value: 'admin', label: Text('Admin')),
-                ],
-                selected: {_role},
-                onSelectionChanged: (s) => setState(() => _role = s.first),
-              ),
+              if (widget.allowAdmin)
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'staff', label: Text('Staff')),
+                    ButtonSegment(value: 'admin', label: Text('Admin')),
+                  ],
+                  selected: {_role},
+                  onSelectionChanged: (s) => setState(() => _role = s.first),
+                )
+              else
+                const Text('Role: Staff', style: TextStyle(fontSize: 13)),
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,

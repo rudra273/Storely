@@ -89,6 +89,7 @@ InvoiceView buildInvoiceView({
     consignee: consigneeParty(bill, settings),
     taxTable: taxTable(bill, settings, billHasGst: hasGst),
     copies: invoiceCopies(settings, copies: copies),
+    storelyMark: settings.showStorelyMark,
   );
 }
 

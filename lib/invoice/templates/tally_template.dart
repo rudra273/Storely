@@ -6,6 +6,7 @@ import 'page_boxes.dart';
 import 'page_blocks.dart';
 import 'page_kit.dart';
 import 'page_table.dart';
+import 'storely_mark.dart';
 
 /// A ruled grid like a Tally-printed invoice: every block in bordered
 /// cells, item rows without rules between them, taxes added under the
@@ -51,7 +52,8 @@ class TallyTemplate extends PageTemplate {
     );
     return pw.MultiPage(
       pageFormat: spec.format,
-      margin: pw.EdgeInsets.all(spec.margin),
+      margin: pageMargins(view, spec.margin),
+      footer: pageFooter(view, spec),
       build: (_) => [
         kit.copyLabel(),
         if (view.showTitle)
@@ -159,7 +161,7 @@ class TallyTemplate extends PageTemplate {
     final view = kit.view;
     final table = view.taxTable;
     // GST: taxable amounts per line, taxes added below. Else the standard
-    // columns, with discount and round off below.
+    // columns, with discount below.
     final keep = <int>[
       if (table != null)
         for (final (i, c) in table.columns.indexed)
@@ -180,13 +182,12 @@ class TallyTemplate extends PageTemplate {
           t.kind == InvoiceTotalKind.igst,
     );
     final added = table == null
-        ? {InvoiceTotalKind.discount, InvoiceTotalKind.roundOff}
+        ? {InvoiceTotalKind.discount}
         : {
             InvoiceTotalKind.cgst,
             InvoiceTotalKind.sgst,
             InvoiceTotalKind.igst,
             InvoiceTotalKind.cess,
-            InvoiceTotalKind.roundOff,
             if (!hasSplit) InvoiceTotalKind.gstTotal,
           };
     final grand = view.grandTotal;

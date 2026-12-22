@@ -332,12 +332,6 @@ abstract class AppLocalizations {
   /// **'Balance'**
   String get balance;
 
-  /// No description provided for @roundOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Round off'**
-  String get roundOff;
-
   /// No description provided for @subtotal.
   ///
   /// In en, this message translates to:
@@ -1364,42 +1358,6 @@ abstract class AppLocalizations {
   /// **'GST exclusive'**
   String get bsTaxExclusive;
 
-  /// No description provided for @bsRoundOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Round off'**
-  String get bsRoundOff;
-
-  /// No description provided for @bsRoundNone.
-  ///
-  /// In en, this message translates to:
-  /// **'None'**
-  String get bsRoundNone;
-
-  /// No description provided for @bsRoundNearest.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearest'**
-  String get bsRoundNearest;
-
-  /// No description provided for @bsRoundUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Round up'**
-  String get bsRoundUp;
-
-  /// No description provided for @bsRoundDown.
-  ///
-  /// In en, this message translates to:
-  /// **'Round down'**
-  String get bsRoundDown;
-
-  /// No description provided for @bsRoundOffTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Round to'**
-  String get bsRoundOffTo;
-
   /// No description provided for @bsPayment.
   ///
   /// In en, this message translates to:
@@ -2351,7 +2309,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeReportPrivacy.
   ///
   /// In en, this message translates to:
-  /// **'The report has the app version, Android version, record counts, sync status and recent errors. No customer names, numbers or amounts.'**
+  /// **'The report has the app version, Android version, record counts, sync status, conflicts and recent error logs. Storely does not intentionally include customer lists or bills, but please review it before sharing because error text may occasionally contain details from a failed record.'**
   String get storeReportPrivacy;
 
   /// No description provided for @storeShareReport.
@@ -2591,7 +2549,7 @@ abstract class AppLocalizations {
   /// No description provided for @billsHelpWhatsApp.
   ///
   /// In en, this message translates to:
-  /// **'WhatsApp sharing uses the customer phone saved on the bill.'**
+  /// **'WhatsApp sends the bill as a PDF. Choose the chat in WhatsApp.'**
   String get billsHelpWhatsApp;
 
   /// No description provided for @booked.
@@ -2912,12 +2870,6 @@ abstract class AppLocalizations {
   /// **'Share as image (WhatsApp-ready)'**
   String get shareAsImage;
 
-  /// No description provided for @shareWhatsAppSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Send WhatsApp text summary'**
-  String get shareWhatsAppSummary;
-
   /// No description provided for @sharePaperFormat.
   ///
   /// In en, this message translates to:
@@ -2989,6 +2941,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filters · {count} active'**
   String billFiltersCount(int count);
+
+  /// No description provided for @billEnterAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount'**
+  String get billEnterAmount;
+
+  /// No description provided for @billAmountNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the total amount, or add an item'**
+  String get billAmountNeeded;
+
+  /// No description provided for @billAmountTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This amount is too large'**
+  String get billAmountTooLarge;
+
+  /// No description provided for @billAddItemOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item (optional)'**
+  String get billAddItemOptional;
 
   /// No description provided for @searchBillItemHint.
   ///
@@ -3230,12 +3206,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{1 item} other{{count} items}}'**
   String billFooterItemCount(int count);
 
-  /// No description provided for @billShiftedDefaultRoundOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Round off: {rule}'**
-  String billShiftedDefaultRoundOff(String rule);
-
   /// No description provided for @billQuantity.
   ///
   /// In en, this message translates to:
@@ -3319,6 +3289,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tax mode'**
   String get billPriceMode;
+
+  /// No description provided for @billReviewPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Review & Payment'**
+  String get billReviewPayment;
+
+  /// No description provided for @billPaymentSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get billPaymentSection;
+
+  /// No description provided for @billPartCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Part credit'**
+  String get billPartCredit;
+
+  /// No description provided for @billOnCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'On credit'**
+  String get billOnCredit;
+
+  /// No description provided for @billCreditNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Full {amount} will be added to {customer}’s due.'**
+  String billCreditNotice(String amount, String customer);
 
   /// No description provided for @billLineTaxDefault.
   ///
@@ -4634,6 +4634,30 @@ abstract class AppLocalizations {
   /// **'That code is wrong or has expired.'**
   String get apiErrorInvalidCode;
 
+  /// No description provided for @apiErrorMfaLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong verification codes. Wait a while and try again.'**
+  String get apiErrorMfaLocked;
+
+  /// No description provided for @apiErrorJsonTooDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'This data is nested too deeply to accept. Simplify it and try again.'**
+  String get apiErrorJsonTooDeep;
+
+  /// No description provided for @apiErrorBillingCodesExhausted.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing number series is exhausted. Update your invoice numbering settings.'**
+  String get apiErrorBillingCodesExhausted;
+
+  /// No description provided for @apiErrorValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details are invalid. Check your entries and try again.'**
+  String get apiErrorValidation;
+
   /// No description provided for @itemsSearchCount.
   ///
   /// In en, this message translates to:
@@ -5879,7 +5903,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsHelp.
   ///
   /// In en, this message translates to:
-  /// **'For questions about these terms or your account, email rosmoxx@gmail.com.'**
+  /// **'For questions about these terms or your account, email business@rosmox.com.'**
   String get termsHelp;
 
   /// No description provided for @analyticsTitle.
@@ -6283,6 +6307,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get Premium'**
   String get promoGet;
+
+  /// No description provided for @bsShowStorelyMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Show “by Storely”'**
+  String get bsShowStorelyMark;
+
+  /// No description provided for @bsShowStorelyMarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A small Storely logo at the bottom of invoices. Premium shops can turn it off.'**
+  String get bsShowStorelyMarkHint;
+
+  /// No description provided for @billBalanceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due'**
+  String get billBalanceDue;
+
+  /// No description provided for @billYourDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Your default'**
+  String get billYourDefault;
+
+  /// No description provided for @billPreviousDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous design'**
+  String get billPreviousDesign;
+
+  /// No description provided for @billNextDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Next design'**
+  String get billNextDesign;
+
+  /// No description provided for @billIsCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill cancelled'**
+  String get billIsCancelled;
+
+  /// No description provided for @billEditChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to change?'**
+  String get billEditChoose;
+
+  /// No description provided for @billEditCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer details and notes'**
+  String get billEditCustomer;
+
+  /// No description provided for @billEditCustomerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill number stays the same.'**
+  String get billEditCustomerHint;
+
+  /// No description provided for @billEditItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items and prices'**
+  String get billEditItems;
+
+  /// No description provided for @billEditItemsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill is cancelled and its items open in a new bill with a new number.'**
+  String get billEditItemsHint;
+
+  /// No description provided for @billEditItemsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel and edit'**
+  String get billEditItemsConfirm;
+
+  /// No description provided for @billPrintReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt printer'**
+  String get billPrintReceipt;
+
+  /// No description provided for @billPreviewFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview unavailable. The bill is saved, and you can still print or share it.'**
+  String get billPreviewFailed;
 
   /// No description provided for @assistBilling.
   ///

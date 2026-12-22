@@ -20,8 +20,9 @@ Decisions already made, still in force:
   phones and web editing. When it ends, every business follows the free rules.
 - Two-factor is only for developer accounts, to open the developer console.
   Shop owners and staff never see it (decided 15 Dec 2026).
-- No schema migrations until the first public test release. Until then, edit
-  the `0001_initial` SQL files and `CREATE TABLE`.
+- Production rules from release 1.0.0 (closed testing, Dec 2026): every schema change
+  is a migration. The `0001_initial` files are frozen, and no database with
+  users' data is wiped. Details are in `CLAUDE.md`.
 
 Reference docs, kept on purpose:
 
@@ -45,9 +46,6 @@ Reference docs, kept on purpose:
 
 ## 1. Loose ends from recent work
 
-- **Merge and deploy:** storelyapi and storelyweb `dev` → `main` (Premium
-  benefits card, developer-only two-factor). The phone branch
-  `package-com-storely` needs a PR into `main`.
 - **e2e `web-requests.cjs`** approves two requests for the same owner. That now
   returns 409 `already_premium`, so fix the script. The e2e scripts were not
   run after the multi-business change.
@@ -80,8 +78,6 @@ Full detail is in `docs/security-hardening-plan.md` and storelyapi
 - **Before deploying to main:**
   - Render: set `STORELY_GOOGLE_ANDROID_CLIENT_IDS` (the API refuses to start
     without it while Google sign-in is on) and `STORELY_HEALTH_TOKEN`.
-  - storely-prod: apply the new baseline parts of `01_auth.sql` (the
-    `app.google_nonces` table and the `storely_app` timeouts).
   - `migrate-production` is now started by hand on `main`.
   - Phones on older builds send no Google nonce. Set
     `STORELY_GOOGLE_NONCE_REQUIRED=false` until the new app is out.

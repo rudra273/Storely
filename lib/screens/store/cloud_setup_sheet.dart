@@ -667,7 +667,7 @@ class _SecretDialogState extends State<_SecretDialog> {
         obscureText: widget.password,
         keyboardType: widget.password
             ? TextInputType.visiblePassword
-            : TextInputType.number,
+            : TextInputType.text,
         onSubmitted: (_) => _submit(),
       ),
       actions: [

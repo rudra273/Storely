@@ -68,6 +68,11 @@ class ThermalQr extends ThermalLine {
   const ThermalQr(this.data);
 }
 
+/// The logo and "by Storely" (text mode prints the words only).
+class ThermalStorelyMark extends ThermalLine {
+  const ThermalStorelyMark();
+}
+
 class ThermalGap extends ThermalLine {
   const ThermalGap();
 }
@@ -138,12 +143,11 @@ class ThermalKit {
       ),
   ];
 
-  /// Subtotal, total discount, tax added, round off.
+  /// Subtotal, total discount, tax added.
   List<ThermalLine> beforeTotal() => [
     if (r.subtotal != null) pair('Subtotal', money(r.subtotal!)),
     if (r.totalDiscount != null) pair('Discount', money(-r.totalDiscount!)),
     if (r.taxAdded != null) pair('GST', money(r.taxAdded!)),
-    if (r.roundOff != null) pair('Round off', money(r.roundOff!)),
   ];
 
   ThermalRow total() => pair('TOTAL', money(r.total), bold: true, large: true);
@@ -177,5 +181,6 @@ class ThermalKit {
       ThermalText(view.termsText!, align: ThermalAlign.center),
     if (view.footerText != null)
       ThermalText(view.footerText!, align: ThermalAlign.center, bold: true),
+    if (view.storelyMark) const ThermalStorelyMark(),
   ];
 }

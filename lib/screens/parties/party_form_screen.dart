@@ -105,7 +105,7 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
   void _setType(String type) => setState(() {
     _type = type;
     // A new supplier usually starts with money owed to them.
-    if (_editing == null) _openingToCollect = type == PartyType.customer;
+    _openingToCollect = type == PartyType.customer;
   });
 
   Future<void> _save() async {
@@ -223,7 +223,10 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
                   ),
               ],
               selected: {_type},
-              onSelectionChanged: (value) => _setType(value.single),
+              // Fixed once saved: bills and purchases are linked to it.
+              onSelectionChanged: _editing == null
+                  ? (value) => _setType(value.single)
+                  : null,
             ),
             gap,
             TextFormField(

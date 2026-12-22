@@ -65,7 +65,7 @@ class InvoiceColumn {
 enum InvoiceTotalStyle { normal, muted, grand }
 
 /// What a total line is, so a template can pick lines (Tally adds only the
-/// taxes and round off under its taxable item amounts).
+/// taxes under its taxable item amounts).
 enum InvoiceTotalKind {
   subtotal,
   discount,
@@ -75,7 +75,6 @@ enum InvoiceTotalKind {
   igst,
   cess,
   gstTotal,
-  roundOff,
   grand,
 }
 

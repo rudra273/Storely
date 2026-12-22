@@ -126,9 +126,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get balance => 'Balance';
 
   @override
-  String get roundOff => 'Round off';
-
-  @override
   String get subtotal => 'Subtotal';
 
   @override
@@ -660,24 +657,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bsTaxExclusive => 'GST exclusive';
-
-  @override
-  String get bsRoundOff => 'Round off';
-
-  @override
-  String get bsRoundNone => 'None';
-
-  @override
-  String get bsRoundNearest => 'Nearest';
-
-  @override
-  String get bsRoundUp => 'Round up';
-
-  @override
-  String get bsRoundDown => 'Round down';
-
-  @override
-  String get bsRoundOffTo => 'Round to';
 
   @override
   String get bsPayment => 'Payment';
@@ -1214,7 +1193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeReportPrivacy =>
-      'The report has the app version, Android version, record counts, sync status and recent errors. No customer names, numbers or amounts.';
+      'The report has the app version, Android version, record counts, sync status, conflicts and recent error logs. Storely does not intentionally include customer lists or bills, but please review it before sharing because error text may occasionally contain details from a failed record.';
 
   @override
   String get storeShareReport => 'Share report';
@@ -1351,7 +1330,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billsHelpWhatsApp =>
-      'WhatsApp sharing uses the customer phone saved on the bill.';
+      'WhatsApp sends the bill as a PDF. Choose the chat in WhatsApp.';
 
   @override
   String get booked => 'Booked';
@@ -1535,9 +1514,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareAsImage => 'Share as image (WhatsApp-ready)';
 
   @override
-  String get shareWhatsAppSummary => 'Send WhatsApp text summary';
-
-  @override
   String sharePaperFormat(String paper) {
     return 'Paper: $paper';
   }
@@ -1584,6 +1560,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String billFiltersCount(int count) {
     return 'Filters · $count active';
   }
+
+  @override
+  String get billEnterAmount => 'Total amount';
+
+  @override
+  String get billAmountNeeded => 'Enter the total amount, or add an item';
+
+  @override
+  String get billAmountTooLarge => 'This amount is too large';
+
+  @override
+  String get billAddItemOptional => 'Add item (optional)';
 
   @override
   String get searchBillItemHint => 'Search items by name, code or barcode';
@@ -1720,11 +1708,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String billShiftedDefaultRoundOff(String rule) {
-    return 'Round off: $rule';
-  }
-
-  @override
   String get billQuantity => 'Quantity';
 
   @override
@@ -1766,6 +1749,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billPriceMode => 'Tax mode';
+
+  @override
+  String get billReviewPayment => 'Review & Payment';
+
+  @override
+  String get billPaymentSection => 'Payment';
+
+  @override
+  String get billPartCredit => 'Part credit';
+
+  @override
+  String get billOnCredit => 'On credit';
+
+  @override
+  String billCreditNotice(String amount, String customer) {
+    return 'Full $amount will be added to $customer’s due.';
+  }
 
   @override
   String get billLineTaxDefault => 'Bill default';
@@ -2521,6 +2521,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apiErrorInvalidCode => 'That code is wrong or has expired.';
+
+  @override
+  String get apiErrorMfaLocked =>
+      'Too many wrong verification codes. Wait a while and try again.';
+
+  @override
+  String get apiErrorJsonTooDeep =>
+      'This data is nested too deeply to accept. Simplify it and try again.';
+
+  @override
+  String get apiErrorBillingCodesExhausted =>
+      'Billing number series is exhausted. Update your invoice numbering settings.';
+
+  @override
+  String get apiErrorValidation =>
+      'Some details are invalid. Check your entries and try again.';
 
   @override
   String itemsSearchCount(int count) {
@@ -3342,7 +3358,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsHelp =>
-      'For questions about these terms or your account, email rosmoxx@gmail.com.';
+      'For questions about these terms or your account, email business@rosmox.com.';
 
   @override
   String get analyticsTitle => 'Share account switching data?';
@@ -3582,6 +3598,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get promoGet => 'Get Premium';
+
+  @override
+  String get bsShowStorelyMark => 'Show “by Storely”';
+
+  @override
+  String get bsShowStorelyMarkHint =>
+      'A small Storely logo at the bottom of invoices. Premium shops can turn it off.';
+
+  @override
+  String get billBalanceDue => 'Balance due';
+
+  @override
+  String get billYourDefault => 'Your default';
+
+  @override
+  String get billPreviousDesign => 'Previous design';
+
+  @override
+  String get billNextDesign => 'Next design';
+
+  @override
+  String get billIsCancelled => 'Bill cancelled';
+
+  @override
+  String get billEditChoose => 'What do you want to change?';
+
+  @override
+  String get billEditCustomer => 'Customer details and notes';
+
+  @override
+  String get billEditCustomerHint => 'The bill number stays the same.';
+
+  @override
+  String get billEditItems => 'Items and prices';
+
+  @override
+  String get billEditItemsHint =>
+      'This bill is cancelled and its items open in a new bill with a new number.';
+
+  @override
+  String get billEditItemsConfirm => 'Cancel and edit';
+
+  @override
+  String get billPrintReceipt => 'Receipt printer';
+
+  @override
+  String get billPreviewFailed =>
+      'Preview unavailable. The bill is saved, and you can still print or share it.';
 
   @override
   String get assistBilling => 'Add items with Assist';

@@ -414,12 +414,13 @@ class GstReferenceStore {
       return null;
     }
     final served = response.headers['etag'];
+    final normalizedServed = served?.replaceFirst(RegExp(r'^W/'), '');
     final body = response.bodyBytes;
-    // The ETag is the SHA-256 of the exact bytes: a cut-off or altered body
-    // never replaces a good copy.
+    // The ETag is the SHA-256 of the exact bytes (allowing weak proxy ETags):
+    // a cut-off or altered body never replaces a good copy.
     if (response.statusCode != 200 ||
-        served == null ||
-        served != '"${sha256.convert(body)}"') {
+        normalizedServed == null ||
+        normalizedServed != '"${sha256.convert(body)}"') {
       throw const GstReferenceException(GstReferenceProblem.unavailable);
     }
     final GstReference ref;
@@ -431,7 +432,7 @@ class GstReferenceStore {
     final temp = File('${data.path}.tmp');
     await temp.writeAsBytes(body, flush: true);
     await temp.rename(data.path);
-    await tag.writeAsString(served, flush: true);
+    await tag.writeAsString(normalizedServed, flush: true);
     _memory = ref;
     return ref;
   }

@@ -126,9 +126,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get balance => 'बाकी';
 
   @override
-  String get roundOff => 'राउंड ऑफ';
-
-  @override
   String get subtotal => 'उप-योग';
 
   @override
@@ -663,24 +660,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get bsTaxExclusive => 'GST अलग';
 
   @override
-  String get bsRoundOff => 'राउंड ऑफ़';
-
-  @override
-  String get bsRoundNone => 'नहीं';
-
-  @override
-  String get bsRoundNearest => 'नज़दीकी';
-
-  @override
-  String get bsRoundUp => 'ऊपर';
-
-  @override
-  String get bsRoundDown => 'नीचे';
-
-  @override
-  String get bsRoundOffTo => 'किस तक राउंड करें';
-
-  @override
   String get bsPayment => 'भुगतान';
 
   @override
@@ -1210,7 +1189,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storeReportPrivacy =>
-      'रिपोर्ट में ऐप और Android का संस्करण, रिकॉर्ड की संख्या, सिंक की स्थिति और हाल की गड़बड़ियाँ शामिल हैं। ग्राहकों के नाम, फ़ोन नंबर और रकम शामिल नहीं हैं।';
+      'रिपोर्ट में ऐप और Android का संस्करण, रिकॉर्ड की संख्या, सिंक की स्थिति, कॉन्फ़्लिक्ट और हाल के एरर लॉग होते हैं। Storely जानबूझकर ग्राहक सूची या बिल नहीं जोड़ता, लेकिन शेयर करने से पहले रिपोर्ट देख लें क्योंकि किसी एरर के टेक्स्ट में कभी-कभी फ़ेल हुए रिकॉर्ड की जानकारी आ सकती है।';
 
   @override
   String get storeShareReport => 'रिपोर्ट साझा करें';
@@ -1347,7 +1326,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get billsHelpWhatsApp =>
-      'WhatsApp पर साझा करने के लिए बिल में दर्ज ग्राहक का फ़ोन नंबर इस्तेमाल होता है।';
+      'WhatsApp पर बिल PDF के रूप में जाता है। चैट WhatsApp में चुनें।';
 
   @override
   String get booked => 'बिल की बिक्री';
@@ -1531,9 +1510,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get shareAsImage => 'इमेज साझा करें (WhatsApp के लिए)';
 
   @override
-  String get shareWhatsAppSummary => 'WhatsApp पर बिल का सारांश भेजें';
-
-  @override
   String sharePaperFormat(String paper) {
     return 'पेपर का आकार: $paper';
   }
@@ -1580,6 +1556,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String billFiltersCount(int count) {
     return 'फ़िल्टर · $count चालू';
   }
+
+  @override
+  String get billEnterAmount => 'कुल राशि';
+
+  @override
+  String get billAmountNeeded => 'कुल राशि डालें या सामान जोड़ें';
+
+  @override
+  String get billAmountTooLarge => 'यह राशि बहुत बड़ी है';
+
+  @override
+  String get billAddItemOptional => 'सामान जोड़ें (वैकल्पिक)';
 
   @override
   String get searchBillItemHint => 'नाम, कोड या बारकोड से सामान खोजें';
@@ -1716,11 +1704,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String billShiftedDefaultRoundOff(String rule) {
-    return 'राउंड ऑफ़: $rule';
-  }
-
-  @override
   String get billQuantity => 'मात्रा';
 
   @override
@@ -1761,6 +1744,23 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get billPriceMode => 'टैक्स का तरीका';
+
+  @override
+  String get billReviewPayment => 'जाँच और भुगतान';
+
+  @override
+  String get billPaymentSection => 'भुगतान';
+
+  @override
+  String get billPartCredit => 'आंशिक बकाया';
+
+  @override
+  String get billOnCredit => 'उधार';
+
+  @override
+  String billCreditNotice(String amount, String customer) {
+    return '$amount की पूरी राशि $customer के बकाया में जुड़ेगी।';
+  }
 
   @override
   String get billLineTaxDefault => 'बिल की दर';
@@ -2512,6 +2512,22 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get apiErrorInvalidCode =>
       'यह कोड गलत है या उसकी समय-सीमा खत्म हो गई है।';
+
+  @override
+  String get apiErrorMfaLocked =>
+      'बहुत बार गलत वेरिफ़िकेशन कोड डाला गया। थोड़ी देर बाद फिर कोशिश करें।';
+
+  @override
+  String get apiErrorJsonTooDeep =>
+      'यह डेटा बहुत ज़्यादा गहरा है। इसे सरल बनाकर फिर कोशिश करें।';
+
+  @override
+  String get apiErrorBillingCodesExhausted =>
+      'बिल नंबर सीरीज़ समाप्त हो गई है। इनवॉइस नंबरिंग सेटिंग्स अपडेट करें।';
+
+  @override
+  String get apiErrorValidation =>
+      'कुछ विवरण अमान्य हैं। अपनी प्रविष्टियाँ जाँचकर फिर कोशिश करें।';
 
   @override
   String itemsSearchCount(int count) {
@@ -3331,7 +3347,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get termsHelp =>
-      'इन शर्तों या अपने खाते के बारे में सवालों के लिए rosmoxx@gmail.com पर ईमेल करें।';
+      'इन शर्तों या अपने खाते के बारे में सवालों के लिए business@rosmox.com पर ईमेल करें।';
 
   @override
   String get analyticsTitle => 'खाते बदलने की जानकारी साझा करें?';
@@ -3571,6 +3587,54 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get promoGet => 'Premium लें';
+
+  @override
+  String get bsShowStorelyMark => '“by Storely” दिखाएं';
+
+  @override
+  String get bsShowStorelyMarkHint =>
+      'बिल के नीचे छोटा Storely लोगो। Premium दुकानें इसे बंद कर सकती हैं।';
+
+  @override
+  String get billBalanceDue => 'बाकी रकम';
+
+  @override
+  String get billYourDefault => 'आपका डिफ़ॉल्ट';
+
+  @override
+  String get billPreviousDesign => 'पिछला डिज़ाइन';
+
+  @override
+  String get billNextDesign => 'अगला डिज़ाइन';
+
+  @override
+  String get billIsCancelled => 'बिल रद्द हुआ';
+
+  @override
+  String get billEditChoose => 'क्या बदलना है?';
+
+  @override
+  String get billEditCustomer => 'ग्राहक की जानकारी और नोट्स';
+
+  @override
+  String get billEditCustomerHint => 'बिल नंबर वही रहेगा।';
+
+  @override
+  String get billEditItems => 'आइटम और दाम';
+
+  @override
+  String get billEditItemsHint =>
+      'यह बिल रद्द होगा और इसके आइटम नए नंबर वाले नए बिल में खुलेंगे।';
+
+  @override
+  String get billEditItemsConfirm => 'रद्द करके बदलें';
+
+  @override
+  String get billPrintReceipt => 'रसीद प्रिंटर';
+
+  @override
+  String get billPreviewFailed =>
+      'प्रीव्यू नहीं दिख सका। बिल सेव है, आप उसे प्रिंट या शेयर कर सकते हैं।';
 
   @override
   String get assistBilling => 'असिस्ट से आइटम जोड़ें';

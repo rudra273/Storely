@@ -164,7 +164,11 @@ void main() {
           backend.resolveMembershipShopId(),
           throwsA(
             isA<ApiException>()
-                .having((e) => e.code, 'code', 'premium_required')
+                .having(
+                  (e) => e.code,
+                  'code',
+                  status == 'suspended' ? 'shop_suspended' : 'premium_required',
+                )
                 .having((e) => e.message, 'message', contains(status)),
           ),
         );

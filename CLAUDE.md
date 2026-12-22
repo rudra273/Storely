@@ -47,13 +47,10 @@ before touching anything cloud-related.
   and access decisions. Preserve local files on logout.
 - The web app is cloud-only and talks only to `storelyapi`, never to Supabase.
 - Android uses only the Storely API. No alternate backend SDK, keys or setup UI.
-- Until the first public test release there are no schema migrations: API schema
-  changes are edited straight into storelyapi's `0001_initial` baseline files, and
-  new SQLite columns go straight into `CREATE TABLE` in `lib/db/database_schema.dart`
-  (no new revisions, no backfills). After that release, additive migrations again.
-  So phones already installed (dev/test devices, Play users) keep opening, also
-  add the new columns to the app-start column check in `_ensureSchema` (e.g.
-  `_ensureStoreProfileColumns`, built on `_ensureColumns`): add-if-missing only.
+- Storely is in production (first Play release: 1.0.0, closed testing). Every schema
+  change ships as a migration; released schema is never edited in place.
+  storelyapi's `0001_initial` files are frozen: add a new Alembic revision. For
+  SQLite, see Migrations below. Never wipe a database that holds users' data.
 - Security first: everything is encrypted in transit, and every phase passes the
   security gate in plan.md section 6. Develop locally in Docker.
 - The verify-before-you-build rule below applies in all three projects.
@@ -128,15 +125,19 @@ do not introduce a state-management package or rearchitect unless I ask.
 - This is a billing app: never let `double` money arithmetic drift — round at
   display and compare with a small epsilon (the bill model already does this in
   `_balanceDue` / `_paymentStatus`); follow that pattern.
-- Treat the SQLite schema with care: before the first public test release,
-  change it in place (see Migrations below); after that, every change needs a
-  proper migration path so existing users' local data never breaks.
-- **Migrations:** until the first public test release, edit schema changes
-  straight into storelyapi's `0001_initial` baseline files (cloud PostgreSQL) and
-  into `CREATE TABLE` in `lib/db/database_schema.dart` (SQLite): no new revisions
-  and no backfills. After that release, additive migrations again (Alembic for
-  PostgreSQL, the existing additive pattern for SQLite), and never drop populated
-  tables/columns without a data-preserving migration plan.
+- Treat the SQLite schema with care: every change needs a migration path, so
+  existing users' local data never breaks.
+- **Migrations:** every schema change is an additive migration.
+  - **Cloud PostgreSQL:** a new Alembic revision in storelyapi
+    (`migrations/versions/0002_….py` onward). Never edit `0001_initial` or any
+    other released revision.
+  - **SQLite** (`lib/db/database_schema.dart`): raise `version` in `_initDB`, add
+    the column or table to `_createCleanSchema` for fresh installs, and add an
+    add-if-missing step (`_ensureV32Columns` onward, built on `_ensureColumns`) to
+    `_upgradeDB` and `_ensureSchema` for existing phones. Data changes go in
+    `_runOneShotMigrations` with their own marker. Test opening a database from
+    the previous version.
+  - Never drop or rename populated tables or columns without a data-preserving plan.
 - Before release work, verify on a real/older Android device, bump the version
   appropriately, and keep the build reproducible (`scripts/build-release.sh`: upload key,
   https API, obfuscated; see docs/release.md).

@@ -84,7 +84,6 @@ void main() {
         final openCheckout = find.bySemanticsIdentifier(TestKeys.scanBillBtn);
         await addBillCustomer(tester, 'Product entry customer');
         await tap(openCheckout);
-        await tap(key('checkout-expand-discount'));
         await enter(key('checkout-discount'), '10');
         await tap(find.text('Partial'));
         await enter(key('checkout-partial-amount'), '50.001');
@@ -148,7 +147,6 @@ void main() {
           find.text('Product entry customer').hitTestable(),
           findsOneWidget,
         );
-        await tap(key('checkout-expand-discount'));
         expect(input(key('checkout-discount')), '10');
         expect(key('checkout-partial-amount'), findsNothing);
         final settlement = tester.widget<SegmentedButton<String>>(

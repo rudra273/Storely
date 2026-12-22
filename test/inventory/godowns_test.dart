@@ -126,6 +126,38 @@ void main() {
     expect((await db.getGodowns()).map((g) => g.name), ['Main godown']);
   });
 
+  test(
+    'only stock-tracked items move, and only between live godowns',
+    () async {
+      final back = await db.addGodown('Back store');
+      final main = (await db.getGodowns()).firstWhere((g) => g.isDefault);
+      final service = await db.insertProduct(
+        Product(
+          name: 'Repair',
+          sellingPrice: 50,
+          quantity: 0,
+          itemType: ItemType.service,
+        ),
+      );
+      final untracked = await db.insertProduct(
+        Product(name: 'Bag', sellingPrice: 5, quantity: 3, trackStock: false),
+      );
+      final rice = await db.insertProduct(
+        Product(name: 'Rice', sellingPrice: 60, quantity: 10),
+      );
+      Future<void> move(int id, String to) => db.transferStock(
+        id,
+        fromGodownUuid: main.uuid,
+        toGodownUuid: to,
+        quantity: 1,
+      );
+      await expectLater(move(service, back.uuid), throwsStateError);
+      await expectLater(move(untracked, back.uuid), throwsStateError);
+      await expectLater(move(rice, 'no-such-godown'), throwsStateError);
+      expect(await stockByName(rice), {'Main godown': 10, 'Back store': 0});
+    },
+  );
+
   test('godown names are unique per shop', () async {
     await db.addGodown('Back store');
     await expectLater(db.addGodown('back store'), throwsStateError);

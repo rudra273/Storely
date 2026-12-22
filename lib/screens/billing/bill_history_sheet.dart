@@ -30,14 +30,15 @@ class _BillHistorySheet extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
             Text('History', style: AppText.title),
-            Text(_billDisplayId(bill), style: AppText.caption),
+            Text(billDisplayId(bill), style: AppText.caption),
             const SizedBox(height: AppSpacing.md),
-            _HistoryRow(
-              icon: Icons.receipt_long_outlined,
-              title: bill.isCreditNote ? 'Credit note created' : 'Bill created',
-              details: rupees(bill.totalAmount),
-              when: format.format(bill.createdAt),
-            ),
+            if (!entries.any((e) => e.action == AuditAction.created))
+              _HistoryRow(
+                icon: Icons.receipt_long_outlined,
+                title: bill.isCreditNote ? 'Credit note created' : 'Bill created',
+                details: rupees(bill.totalAmount),
+                when: format.format(bill.createdAt),
+              ),
             for (final e in entries)
               _HistoryRow(
                 icon: switch (e.action) {

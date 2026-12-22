@@ -23,8 +23,6 @@ class _BillDraft {
   final String discountMode;
   final double discountValue;
   final String taxMode;
-  final String roundOffMode;
-  final double roundOffIncrement;
   final double paidAmount;
   final String paymentMethod;
   final String? transactionReference;
@@ -45,8 +43,6 @@ class _BillDraft {
     'discountMode': discountMode,
     'discountValue': discountValue,
     'taxMode': taxMode,
-    'roundOffMode': roundOffMode,
-    'roundOffIncrement': roundOffIncrement,
     'paidAmount': paidAmount,
     'paymentMethod': paymentMethod,
     'transactionReference': transactionReference,
@@ -76,16 +72,6 @@ class _BillDraft {
       taxMode: map['taxMode'] == Bill.taxModeExclusive
           ? Bill.taxModeExclusive
           : Bill.taxModeInclusive,
-      roundOffMode:
-          const {
-            Bill.roundOffNone,
-            Bill.roundOffNearest,
-            Bill.roundOffUp,
-            Bill.roundOffDown,
-          }.contains(map['roundOffMode'])
-          ? map['roundOffMode'] as String
-          : Bill.roundOffNearest,
-      roundOffIncrement: (map['roundOffIncrement'] as num?)?.toDouble() ?? 1.0,
       paidAmount: (map['paidAmount'] as num).toDouble(),
       paymentMethod: map['paymentMethod'] as String,
       transactionReference: map['transactionReference'] as String?,
@@ -110,8 +96,6 @@ class _BillDraft {
     this.discountMode = Bill.discountModePercent,
     this.discountValue = 0,
     this.taxMode = Bill.taxModeInclusive,
-    this.roundOffMode = Bill.roundOffNearest,
-    this.roundOffIncrement = 1.0,
     required this.paidAmount,
     required this.paymentMethod,
     this.transactionReference,

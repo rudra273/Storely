@@ -8,7 +8,7 @@ double roundMoney(double value) {
   return ExactDecimal.fromNum(value).toMoneyDouble();
 }
 
-/// GST + discount + round-off math for one bill, shared by the checkout
+/// GST + discount math for one bill, shared by the checkout
 /// preview and the saved bill so the two can never disagree.
 ///
 /// All intermediate arithmetic runs in exact [ExactDecimal] rationals backed by
@@ -25,9 +25,8 @@ class BillTotals {
   /// Compensation cess across all lines (never part of [gstAmount]).
   final double cessAmount;
 
-  /// Sum of line amounts after discount, including tax, before round-off.
+  /// Sum of line amounts after discount, including tax.
   final double netAmount;
-  final double roundOffAmount;
   final double grandTotal;
 
   const BillTotals({
@@ -39,7 +38,6 @@ class BillTotals {
     required this.igstAmount,
     this.cessAmount = 0,
     required this.netAmount,
-    required this.roundOffAmount,
     required this.grandTotal,
   });
 
@@ -53,9 +51,6 @@ class BillTotals {
   /// [calculate]).
   factory BillTotals.fromTaxedItems(
     List<BillItem> taxedItems, {
-    required bool roundOff,
-    String? roundOffMode,
-    double roundOffIncrement = 1.0,
     String billTaxMode = Bill.taxModeInclusive,
   }) {
     var subtotal = ExactDecimal.zero;
@@ -90,11 +85,6 @@ class BillTotals {
     subtotal = subtotal.roundMoney();
     net = net.roundMoney();
     final discountAmount = (subtotal - afterDocBase).roundMoney();
-    final effectiveMode =
-        roundOffMode ?? (roundOff ? Bill.roundOffNearest : Bill.roundOffNone);
-    final inc = ExactDecimal.fromNum(roundOffIncrement);
-    final target = _applyRoundOff(net, mode: effectiveMode, increment: inc);
-    final roundOffAmount = (target - net).roundMoney();
     return BillTotals(
       subtotal: subtotal.toMoneyDouble(),
       discountAmount: discountAmount.toMoneyDouble(),
@@ -104,14 +94,13 @@ class BillTotals {
       igstAmount: igst.toMoneyDouble(),
       cessAmount: cess.roundMoney().toMoneyDouble(),
       netAmount: net.toMoneyDouble(),
-      roundOffAmount: roundOffAmount.toMoneyDouble(),
-      grandTotal: (net + roundOffAmount).toMoneyDouble(),
+      grandTotal: net.toMoneyDouble(),
     );
   }
 
   /// Full exact calculation of both taxed [BillItem] snapshots and [BillTotals]
-  /// for a cart with per-line discounts, document percent/amount discount,
-  /// inclusive/exclusive/mixed tax modes, and configurable round-off.
+  /// for a cart with per-line discounts, document percent/amount discount, and
+  /// inclusive/exclusive/mixed tax modes.
   static ({List<BillItem> items, BillTotals totals}) calculate(
     List<BillItem> items, {
     double discountPercent = 0,
@@ -120,9 +109,6 @@ class BillTotals {
     String taxMode = Bill.taxModeInclusive,
     required bool gstRegistered,
     required bool interState,
-    bool roundOff = false,
-    String? roundOffMode,
-    double roundOffIncrement = 1.0,
   }) {
     final effectiveDocMode = discountMode == Bill.discountModeAmount
         ? Bill.discountModeAmount
@@ -133,9 +119,6 @@ class BillTotals {
     final effectiveBillTaxMode = taxMode == Bill.taxModeExclusive
         ? Bill.taxModeExclusive
         : Bill.taxModeInclusive;
-    final effectiveRoundOffMode =
-        roundOffMode ?? (roundOff ? Bill.roundOffNearest : Bill.roundOffNone);
-    final inc = ExactDecimal.fromNum(roundOffIncrement);
 
     // Stage 1: Per-line pre-document-discount stage.
     final lineSubtotals = <ExactDecimal>[];
@@ -370,7 +353,7 @@ class BillTotals {
       );
     }
 
-    // Stage 4: Invoice totals & round-off stage.
+    // Stage 4: Invoice totals stage.
     subtotal = subtotal.roundMoney();
     totalAfterDocBase = totalAfterDocBase.roundMoney();
     final discountAmount = (subtotal - totalAfterDocBase).roundMoney();
@@ -379,14 +362,6 @@ class BillTotals {
     final cgstAmount = (intraGst / ExactDecimal.fromInt(2)).roundMoney();
     final sgstAmount = (intraGst - cgstAmount).roundMoney();
     igstAmount = igstAmount.roundMoney();
-
-    final target = _applyRoundOff(
-      netAmount,
-      mode: effectiveRoundOffMode,
-      increment: inc,
-    );
-    final roundOffAmount = (target - netAmount).roundMoney();
-    final grandTotal = (netAmount + roundOffAmount).roundMoney();
 
     return (
       items: taxedItems,
@@ -399,8 +374,7 @@ class BillTotals {
         igstAmount: igstAmount.toMoneyDouble(),
         cessAmount: cessAmount.roundMoney().toMoneyDouble(),
         netAmount: netAmount.toMoneyDouble(),
-        roundOffAmount: roundOffAmount.toMoneyDouble(),
-        grandTotal: grandTotal.toMoneyDouble(),
+        grandTotal: netAmount.toMoneyDouble(),
       ),
     );
   }
@@ -414,9 +388,6 @@ class BillTotals {
     String taxMode = Bill.taxModeInclusive,
     required bool gstRegistered,
     required bool interState,
-    bool roundOff = false,
-    String? roundOffMode,
-    double roundOffIncrement = 1.0,
   }) {
     return calculate(
       items,
@@ -426,9 +397,6 @@ class BillTotals {
       taxMode: taxMode,
       gstRegistered: gstRegistered,
       interState: interState,
-      roundOff: roundOff,
-      roundOffMode: roundOffMode,
-      roundOffIncrement: roundOffIncrement,
     ).totals;
   }
 
@@ -447,20 +415,6 @@ class BillTotals {
       taxMode: taxMode,
       gstRegistered: gstRegistered,
       interState: interState,
-      roundOffMode: Bill.roundOffNone,
     ).items.single;
-  }
-
-  static ExactDecimal _applyRoundOff(
-    ExactDecimal netAmount, {
-    required String mode,
-    required ExactDecimal increment,
-  }) {
-    return switch (mode) {
-      Bill.roundOffNone => netAmount,
-      Bill.roundOffUp => netAmount.roundUpToMultiple(increment),
-      Bill.roundOffDown => netAmount.roundDownToMultiple(increment),
-      _ => netAmount.roundNearestToMultiple(increment),
-    };
   }
 }

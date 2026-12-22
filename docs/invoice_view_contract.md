@@ -119,10 +119,10 @@ Rate x Qty - Disc. = Taxable on every line.
 `totals[]`: `{kind, label, amount, text, style}`; `style` is `normal`, `muted`, `grand`.
 
 - Non-GST layout: `subtotal`, `discount` (`Discount (5%)` / `Discount (₹20.00 off)`,
-  negative), `round_off`, `grand` (`Grand total`).
+  negative), `grand` (`Grand total`).
 - GST layout: `discount` (muted, `Discount (5%) on ₹1,260.00`), `taxable`
   (`Taxable Amount`), `cgst`, `sgst`, `igst` (when the split is shown), `cess`,
-  `gst_total` (`GST Total`), `round_off`, `grand`.
+  `gst_total` (`GST Total`), `grand`.
 
 `mrp_saving_text` (`You saved ₹35.00 on MRP`), `amount_in_words`
 (`Rupees One Thousand ... and Fifty Paise Only`).
@@ -147,7 +147,7 @@ URL-encoded). `notes`, `terms_text`, `footer_text` (footer switch).
 `title`, `shop_lines` (as stored), `visible_shop_lines` (by switches), `customer_name`,
 `customer_lines`, `tax_mode_text`, `void_reason`, `lines[]` (`name`, `quantity`, `unit`,
 `price`, `amount`, `discount`, `tax_rate`), `tax_lines[]`, `discount`
-(`amount`, `amount_off`, `percent`), `round_off`, `total`, `mrp_saved`,
+(`amount`, `amount_off`, `percent`), `total`, `mrp_saved`,
 `payment_lines[]`, `upi`, `item_count`, `show_shop_name`, `show_number`, `show_date`,
 `show_tax_breakdown`, `subtotal`, `total_discount`, `tax_added` (tax on top of
 exclusive prices), `tax_total`, `tax_summary[]` (by GST rate).
@@ -175,3 +175,11 @@ the phone draws them. Stored ids are only checked to be well-formed (`^[a-z0-9_-
 so a template id from a newer app version still syncs; unknown ids print with `classic`
 (pages) / `simple` (receipts). The REST settings API and the `template=` parameter accept
 only the known ids above.
+
+## "by Storely"
+
+Both sides draw the small logo and "by Storely" at the foot of every page and receipt
+(`lib/invoice/templates/storely_mark.dart`, `app/domains/billing/storely_mark.py`; keep the
+drawings the same). It is not part of the shared vectors. A Premium shop can turn it off in Bill
+Settings: the phone saves `app_settings` key `invoice_storely_mark` = `0`, and the choice counts
+only while the shop is on Premium.

@@ -114,7 +114,6 @@ void main() {
         ],
         gstRegistered: true,
         interState: false,
-        roundOffMode: Bill.roundOffNone,
       );
       final t = taxed.totals;
       final capture = {
@@ -130,7 +129,6 @@ void main() {
                 cgstAmount: t.cgstAmount,
                 sgstAmount: t.sgstAmount,
                 cessAmount: t.cessAmount,
-                roundOffMode: Bill.roundOffNone,
                 totalAmount: t.grandTotal,
                 paidAmount: t.grandTotal,
                 balanceDue: 0,
@@ -201,6 +199,9 @@ void main() {
           'subtotal': '118.00',
           'taxable_amount': '100.00',
           'tax_amount': '18.00',
+          'discount_mode': 'percent',
+          'discount_value': '0',
+          'discount_amount': '0.00',
           'total_amount': '118.00',
           'snapshot': {
             'hsn_code_snapshot': null,
@@ -305,6 +306,17 @@ void main() {
       });
     },
   );
+  test('the bill note is uploaded, and left out when there is none', () {
+    final raw = capture();
+    expect(nativeSaleRequest(jsonEncode(raw))!.containsKey('notes'), isFalse);
+    (raw['invoice'] as Map)['notes'] = 'Deliver after 6 pm';
+    expect(nativeSaleRequest(jsonEncode(raw))!['notes'], 'Deliver after 6 pm');
+    (raw['invoice'] as Map)['notes'] = '😀' * 500;
+    expect(nativeSaleRequest(jsonEncode(raw))!['notes'], '😀' * 500);
+    (raw['invoice'] as Map)['notes'] = 'x' * 501;
+    expect(nativeSaleRequest(jsonEncode(raw)), isNull);
+  });
+
   test('historical text length counts Unicode scalars without rewriting', () {
     final raw = capture();
     raw['items'].single['unit_name'] = '箱' * 30;

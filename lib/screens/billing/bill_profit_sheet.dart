@@ -32,20 +32,31 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
   Future<void> _saveCommission() async {
     final billId = widget.bill.id;
     if (billId == null) return;
-    await DatabaseHelper.instance.updateBillProfitCommissionPercent(
-      billId,
-      _commissionPercent,
-    );
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Commission saved for this bill')),
-    );
+    try {
+      await DatabaseHelper.instance.updateBillProfitCommissionPercent(
+        billId,
+        _commissionPercent,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Commission saved for this bill')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error.toString().replaceFirst('Bad state: ', ''),
+          ),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final bill = widget.bill;
-    // Sales after discount - GST - cost = profit (round-off excluded).
+    // Sales after discount - GST - cost = profit.
     final revenue = bill.items.fold(0.0, (sum, item) => sum + item.lineAmount);
     final cost = bill.items.fold(0.0, (sum, item) => sum + item.totalCost);
     final profit = bill.items.fold(0.0, (sum, item) => sum + item.lineProfit);
@@ -87,7 +98,7 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              Text('${_billDisplayId(bill)} Profit', style: AppText.title),
+              Text('${billDisplayId(bill)} Profit', style: AppText.title),
               const SizedBox(height: AppSpacing.lg),
               AppCard(
                 color: AppColors.backgroundOf(context),
