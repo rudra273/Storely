@@ -424,6 +424,101 @@ void main() {
         await settleIo(tester);
       });
     }
+
+    testWidgets('Stop ends a question and the next one still works', (
+      tester,
+    ) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final harness = _HandoffServerHarness();
+      addTearDown(harness.dispose);
+      harness.routes['POST /v1/auth/login'] = (_) => _json({
+        ..._tokens,
+        'access_token':
+            'test.${base64Url.encode(utf8.encode(jsonEncode({'sub': _me['id']})))}.test',
+      });
+      await tester.runAsync(harness.signIn);
+      final shop = await tester.runAsync(db.currentShopId);
+      harness.routes['GET /v1/shops/$shop/ai/access'] = (_) => _json({
+        'modes': ['text'],
+        'features': ['help', 'bill', 'chat'],
+        'questions_left': 12,
+        'reset_at': '2030-01-01T00:00:00Z',
+        'contract_version': 1,
+      });
+      // Like the server, answers one question of a conversation at a time.
+      final sent = <String>[];
+      final slow = Completer<void>();
+      var open = 0;
+      harness.routes['POST /v1/shops/$shop/ai/chat'] = (request) async {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        sent.add('${body['message']} ${body['step']}');
+        if (open > 0) return _failure(429, 'ai_throttled', 'busy');
+        open++;
+        final first = body['message'] == 'First question';
+        if (first) await slow.future;
+        open--;
+        return _json({
+          'conversation_id': body['conversation_id'],
+          'turn_id': body['turn_id'],
+          'step': body['step'],
+          'status': first ? 'tool_calls' : 'answer',
+          if (first)
+            'tool_calls': [
+              {'call_id': 's', 'name': 'low_stock', 'arguments': {}},
+            ]
+          else
+            'answer': 'Second answer.',
+          'history': [
+            {'type': 'user_input', 'content': body['message']},
+          ],
+        });
+      };
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: StorelyAiPage(),
+        ),
+      );
+      await settleIo(tester, rounds: 20);
+      Future<void> send(String text) async {
+        await tester.enterText(find.byType(TextField), text);
+        await tester.pump();
+        await tester.tap(find.byTooltip('Send'));
+        await settleIo(tester, rounds: 15);
+      }
+
+      expect(find.byTooltip('Stop'), findsNothing);
+      await send('First question');
+      expect(sent, ['First question 0']);
+      expect(tester.getSize(find.byTooltip('Stop')), const Size(48, 48));
+      await tester.tap(find.byTooltip('Stop'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('First question'), findsWidgets);
+      expect(find.text('You stopped this answer.'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Thinking…'), findsNothing);
+      expect(find.byTooltip('Stop'), findsNothing);
+
+      // The server still holds the stopped question, so the next one waits.
+      await send('Second question');
+      expect(sent, ['First question 0']);
+      expect(find.byTooltip('Stop'), findsOneWidget);
+      slow.complete();
+      await settleIo(tester, rounds: 25);
+      // The stopped question asked for a tool. Nothing more was sent for it.
+      expect(sent, ['First question 0', 'Second question 0']);
+      expect(find.text('Second answer.'), findsOneWidget);
+      expect(find.text('You stopped this answer.'), findsOneWidget);
+      expect(find.byTooltip('Stop'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await settleIo(tester);
+    });
   });
 
   testWidgets('A chat bill draft opens in checkout with no AI session', (

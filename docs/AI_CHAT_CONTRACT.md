@@ -94,8 +94,10 @@ different body). A 403 never falls back to another model.
 The server is the source of truth for declarations and filters them by role
 before every call. Android implements every tool and also refuses any tool the
 local role may not use. All dates are `YYYY-MM-DD` in Asia/Kolkata; the system
-instruction gives the model today's date and weekday. Ranges are inclusive and
-at most 366 days. `limit` defaults to 10, max 50.
+instruction gives the model today's date and weekday. "This week" is the last 7
+days including today, the same as Week on Home; "last week" is the 7 days before
+that. "Since Monday" or a calendar week is used exactly when the user asks for
+it, and answers state their dates. Ranges are inclusive and at most 366 days. `limit` defaults to 10, max 50.
 
 | Tool | Arguments | Result (for the model) | Roles |
 |---|---|---|---|

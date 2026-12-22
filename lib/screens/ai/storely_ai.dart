@@ -73,6 +73,11 @@ const _sales = 'Aaj kitni sale hui?',
 const _yellow = AppColors.yellow500, _ink = AppColors.ink900;
 const _storage = FlutterSecureStorage();
 
+/// The merchant tapped Stop while a question was being answered.
+class _Stopped implements Exception {
+  const _Stopped();
+}
+
 class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
   final db = DatabaseHelper.instance;
   final input = TextEditingController();
@@ -94,6 +99,13 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
   AssistVoice? voice;
   bool loading = true, working = false, failed = false;
   bool get busy => working || voice != null;
+
+  /// Set while a typed question is answered. Completing it stops the question.
+  Completer<void>? asking;
+
+  /// Ends when the last question has left the server, also after Stop. The
+  /// server refuses a second question in a conversation until then.
+  Future<void> running = Future.value();
   Future<void> writes = Future.value();
   bool get admin => CloudService.instance.state.value.isAdmin;
   @override
@@ -220,6 +232,12 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
     }
   }
 
+  /// Ends the wait for a typed question. Its late answer is ignored.
+  void stop() {
+    final halt = asking;
+    if (halt != null && !halt.isCompleted) halt.complete();
+  }
+
   /// Shows how the voice turn ended, then gives the text field back.
   void rest(MicMood? mood) {
     if (!mounted || tail == null) return;
@@ -284,6 +302,7 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
         ..remove('early')
         ..addAll(result);
       working = false;
+      asking = null;
     });
     save();
     bottom();
@@ -444,18 +463,33 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
     FocusManager.instance.primaryFocus?.unfocus();
     input.clear();
     final thread = chat;
+    final halt = asking = Completer<void>();
     final m = begin(q, 'chat');
-    try {
+    // Nothing more is read, sent or shown for this question once it is stopped.
+    Future<void> live() async {
+      if (halt.isCompleted) throw const _Stopped();
+      await check();
+      if (halt.isCompleted) throw const _Stopped();
+    }
+
+    final previous = running;
+    Future<ChatTurnResult> answer() async {
+      await previous;
+      await live();
       await permit('chat', precheck: false);
-      final result = await runChatTurn(
+      await live();
+      return runChatTurn(
         client: client,
-        tools: AssistTools(db, scope, admin: admin, check: check),
+        tools: AssistTools(db, scope, admin: admin, check: live),
         conversationId: thread.id,
         locale: language,
         message: q,
         history: thread.history,
-        onStep: (label) => update(() => step = label),
+        onStep: (label) {
+          if (!halt.isCompleted) update(() => step = label);
+        },
         onCards: (cards) {
+          if (halt.isCompleted) return;
           update(() {
             m['early'] = cards;
             step = 'Writing the answer…';
@@ -463,11 +497,20 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
           bottom();
         },
       );
-      await check();
+    }
+
+    final turn = answer();
+    running = turn.then<void>((_) {}, onError: (Object _) {});
+    try {
+      final result = await Future.any([
+        turn,
+        halt.future.then<ChatTurnResult>((_) => throw const _Stopped()),
+      ]);
+      await live();
       if (result.allowance case final a?) update(() => access = a);
       if (result.bills.isNotEmpty) {
         final s = await session();
-        await check();
+        await live();
         for (final e in result.bills.entries) {
           final bill = e.value;
           if (bill.ask.isNotEmpty) choices[e.key] = bill;
@@ -496,7 +539,14 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
           if (!c.containsKey('draft')) c,
       ];
       if (mounted) {
-        finish(m, {...problem(e), if (read.isNotEmpty) 'cards': read});
+        finish(m, {
+          if (e is _Stopped) ...{
+            'kind': 'stopped',
+            'answer': 'You stopped this answer.',
+          } else
+            ...problem(e),
+          if (read.isNotEmpty) 'cards': read,
+        });
       }
     }
   }

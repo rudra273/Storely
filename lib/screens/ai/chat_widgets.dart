@@ -374,7 +374,9 @@ extension _ChatUi on _Chat {
                   const SizedBox(width: 8),
                   ValueListenableBuilder(
                     valueListenable: input,
-                    builder: (_, value, child) => value.text.trim().isEmpty
+                    builder: (_, value, child) => asking != null
+                        ? _circle(Icons.stop_rounded, 'Stop', stop, ink: true)
+                        : value.text.trim().isEmpty
                         ? _circle(
                             Icons.mic_rounded,
                             'Speak a bill with Gemini',
@@ -583,7 +585,7 @@ extension _ChatUi on _Chat {
             Wrap(
               spacing: 8,
               children: [
-                if (kind == 'error')
+                if (kind == 'error' || kind == 'stopped')
                   OutlinedButton(
                     onPressed: busy ? null : () => retry(m),
                     child: const Text('Try again'),
