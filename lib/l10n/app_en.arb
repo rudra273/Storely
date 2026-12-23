@@ -1772,37 +1772,13 @@
   "billEditItemsConfirm": "Cancel and edit",
   "billPrintReceipt": "Receipt printer",
   "billPreviewFailed": "Preview unavailable. The bill is saved, and you can still print or share it.",
-  "assistBilling": "Add items with Assist",
-  "assistHelp": "Ask about Storely",
   "assistManual": "Assist unavailable. Continue manually.",
-  "assistPrompt": "Add 2 packs milk and 1 kg rice",
-  "assistAllowance": "Trials left today",
-  "assistReset": "Renews at midnight IST",
-  "assistMiss": "No matching item and unit",
-  "assistApply": "Add selected items",
   "assistSkip": "Skip",
-  "assistSend": "Send",
-  "assistPending": "Items saved. Acknowledgement pending. Check the bill before retrying.",
-  "assistStock": "Insufficient stock",
-  "assistHelpHint": "For item entry, open Assist in Create Bill.",
   "assistSignIn": "Sign in to use Storely Assist.",
-  "assistDisclosure": "When you tap Send, Storely sends your text to Google Gemini. Leave out personal details, passwords and payment information.",
-  "assistUnsupportedBill": "No items added. Try a customer name, item and quantity.",
-  "assistUnsupportedHelp": "Try asking about a Storely feature without including personal details.",
-  "assistUnavailableBill": "Assist is unavailable. Your bill is unchanged. Continue manually.",
-  "assistLimit": "Daily limit reached. Try again after midnight IST.",
-  "assistVoiceNotice": "Voice sends audio to Google Gemini. Avoid private details. Exact matches go into your draft automatically. You choose when items are similar. Listening resumes until you stop.",
   "assistVoiceDenied": "Allow microphone access to speak a bill.",
-  "assistVoiceStopped": "Voice stopped. Check the draft before trying again.",
   "assistVoiceWaiting": "Please wait…",
   "assistVoiceListening": "Listening in English, Hindi or Hinglish…",
-  "assistVoiceWarning": "Listening ends in a few seconds",
   "assistVoiceStart": "Start voice billing",
-  "assistVoiceStop": "Stop voice",
-  "assistVoiceInterrupt": "Skip reply",
-  "assistVoiceMute": "Toggle spoken replies",
-  "assistVoiceReply": "Assist is replying",
-  "assistChooseCustomer": "Choose the customer on the bill, then try again.",
   "assistMicSearching": "Searching your items",
   "assistMicChoose": "Choose an item",
   "assistVoiceAdded": "Added to this draft",
@@ -1842,36 +1818,90 @@
   },
   "assistListen": "Listen",
   "assistListenStop": "Stop reading",
-  "assistSpeakerOn": "Spoken replies are on",
-  "assistSpeakerOff": "Spoken replies are off",
-  "assistSpeakerTurnOn": "Turn on spoken replies",
-  "assistSpeakerTurnOff": "Turn off spoken replies",
-  "assistSpeakerSilent": "Spoken replies are on. Turn up the media volume to hear them.",
   "assistSpeakerMissing": "This phone has no voice for this language. Add one in your phone’s text-to-speech settings.",
-  "assistNoSpeech": "I couldn’t hear you. Tap the mic and speak close to the phone.",
   "assistNotCaught": "I didn’t catch an item. Tap the mic and say the item name.",
-  "assistVoiceEnded": "Voice switched off after a while. Tap the mic to continue.",
-  "assistVoiceBusy": "Voice is busy right now. Try again in a minute.",
-  "assistSayAdded": "{items} added",
-  "@assistSayAdded": {
+  "aiNoticeTitle": "Before you use Storely AI",
+  "aiNoticeProviders": "Storely AI uses models from Google and OpenAI. Either company may process what you send, whichever plan you have.",
+  "aiNoticeAnalyst": "Storely Analyst sends your question and only the shop results needed to answer it. These can include customer names, sales and balances.",
+  "aiNoticeBiller": "Storely Biller sends sound from the microphone while it is on, and the names and quantities of the items you added by voice. It never sends prices or totals.",
+  "aiNoticeSpeech": "The mic in chat uses your phone’s Android speech service, which may process the sound online. You see the text before you send it.",
+  "aiNoticeControl": "Storely AI never saves a bill. Leave out passwords and payment details.",
+  "aiNoticeAgree": "Agree and continue",
+  "aiNoticeLater": "Not now",
+  "aiMicSpeak": "Speak your question",
+  "aiMicFinish": "Finish speaking",
+  "aiMicListening": "Listening…",
+  "aiMicDenied": "Allow microphone access to speak a question.",
+  "aiMicNoSpeech": "I couldn’t hear you. Tap the mic and speak close to the phone.",
+  "aiMicOffline": "Speech recognition needs internet on this phone. You can still type.",
+  "aiMicLanguage": "This phone can’t recognise this language. Add it in your phone’s speech settings, or type.",
+  "aiMicUnavailable": "Speech recognition stopped. Try again, or type your question.",
+  "billerStart": "Start voice billing",
+  "billerStop": "Turn off the mic",
+  "billerReconnecting": "Reconnecting…",
+  "billerOffline": "Voice disconnected. Your items are safe. Tap the mic to continue.",
+  "billerEndedSilence": "The mic turned off because nobody was speaking.",
+  "billerEndedLimit": "Today’s voice time is used. It renews at midnight IST. Your items are still on the bill.",
+  "billerEndedAccess": "Voice billing is no longer available for your account.",
+  "billerEndedReplaced": "Voice billing started on another device, so the mic turned off here.",
+  "billerCapacity": "Voice billing has reached today’s limit for all shops. Add items by hand.",
+  "billerBusy": "Voice billing is busy. Try again in a minute.",
+  "billerFailed": "Voice billing stopped. Check the bill, then tap the mic to continue.",
+  "billerUnavailable": "Voice billing is unavailable. Add items by hand.",
+  "billerLocked": "You changed this item by hand. Fix it by touch.",
+  "billerUnknown": "Couldn’t find the item to change. Fix it by touch.",
+  "billerChoose": "Choose item",
+  "billerNotFound": "Not found. Tap to search.",
+  "billerRemove": "Remove",
+  "billerReview": "Review items",
+  "billerCheckBill": "Check the bill for typed amounts before using voice.",
+  "billerWarning": "Voice time ends in {seconds} seconds",
+  "@billerWarning": {
     "placeholders": {
-      "items": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "billerChanged": "{name}: {quantity}",
+  "@billerChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quantity": {
         "type": "String"
       }
     }
   },
-  "assistSayWhich": "Which {said}?",
-  "@assistSayWhich": {
+  "billerRemoved": "{name} removed",
+  "@billerRemoved": {
     "placeholders": {
-      "said": {
+      "name": {
         "type": "String"
       }
     }
   },
-  "assistSayMissing": "{said} not found. Please choose an item.",
-  "@assistSayMissing": {
+  "billerUnclearCount": "{count, plural, =1{1 item needs a choice} other{{count} items need a choice}}",
+  "@billerUnclearCount": {
     "placeholders": {
-      "said": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billerReminder": "{count, plural, =1{1 spoken item is not on the bill yet. Choose or remove it first.} other{{count} spoken items are not on the bill yet. Choose or remove them first.}}",
+  "@billerReminder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billerChooseCustomer": "You said “{name}”. Choose the customer on the bill.",
+  "@billerChooseCustomer": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }

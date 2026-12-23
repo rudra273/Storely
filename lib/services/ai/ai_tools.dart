@@ -1,3 +1,6 @@
+import 'dart:async' show TimeoutException;
+import 'dart:convert';
+import 'dart:io' show SocketException;
 import 'dart:math' as math;
 
 import 'package:http/http.dart' show ClientException;
@@ -9,10 +12,9 @@ import '../../db/database_helper.dart';
 import '../../models/bill_totals.dart' show roundMoney;
 import '../../models/party.dart';
 import '../../models/product.dart';
-import '../../models/sale_quantity.dart';
 import '../../utils/money.dart';
 import '../api/api_client.dart' show ApiException;
-import 'assist.dart';
+import 'ai_messages.dart';
 import 'item_match.dart';
 
 /// What one tool call produced: the result for the model, an optional card for
@@ -25,7 +27,7 @@ class ToolOutcome {
   const ToolOutcome(this.result, {this.card, this.bill});
 
   /// Every item is matched, so the merchant may open the draft in checkout.
-  Map<AssistAdd, Product>? get draft =>
+  Map<SpokenItem, Product>? get draft =>
       bill == null || bill!.ask.isNotEmpty ? null : bill!.lines;
 }
 
@@ -33,14 +35,14 @@ String _qty(num v) => NumberFormat('0.###', 'en_IN').format(v);
 
 /// The items of one proposed bill and what they matched so far.
 class BillItems {
-  final List<AssistAdd> ops;
-  final Map<AssistAdd, Product> lines;
+  final List<SpokenItem> ops;
+  final Map<SpokenItem, Product> lines;
 
   /// Items with something similar in the catalog. The rest were not found.
-  final Set<AssistAdd> similar;
+  final Set<SpokenItem> similar;
   const BillItems(this.ops, this.lines, this.similar);
 
-  factory BillItems.match(List<AssistAdd> ops, ItemMatcher matcher) {
+  factory BillItems.match(List<SpokenItem> ops, ItemMatcher matcher) {
     final found = {for (final op in ops) op: matcher.find(op)};
     return BillItems(
       ops,
@@ -53,12 +55,12 @@ class BillItems {
   }
 
   /// Items the merchant still has to choose.
-  List<AssistAdd> get ask => [
+  List<SpokenItem> get ask => [
     for (final op in ops)
       if (!lines.containsKey(op)) op,
   ];
 
-  BillItems pick(Map<AssistAdd, Product> chosen) => BillItems(ops, {
+  BillItems pick(Map<SpokenItem, Product> chosen) => BillItems(ops, {
     for (final op in ops) op: ?(chosen[op] ?? lines[op]),
   }, similar);
 
@@ -74,7 +76,7 @@ class BillItems {
     if (ask.isEmpty) 'total': rupees(total),
   };
 
-  Json _row(AssistAdd op, Product? p) => {
+  Json _row(SpokenItem op, Product? p) => {
     'name': p?.name ?? op.mention,
     'detail':
         '${_qty(op.quantity)} ${p?.unit ?? (op.unit == 'catalog' ? '' : op.unit)} · “${op.mention}”'
@@ -88,17 +90,130 @@ class BillItems {
   };
 }
 
-class _Invalid implements Exception {
+/// An input that is not in the tool's definition. The reason goes to the model.
+class AiInputError implements Exception {
   final String reason;
-  const _Invalid(this.reason);
+  const AiInputError(this.reason);
 }
 
-/// Read-only shop tools for Storely AI chat (docs/AI_CHAT_CONTRACT.md §4).
+/// The inputs each tool accepts (tools.json). Anything else is refused.
+const _inputs = <String, Set<String>>{
+  'low_stock': {'limit'},
+  'search_products': {'query', 'names', 'limit'},
+  'sales_summary': {'from', 'to'},
+  'sales_by_day': {'from', 'to'},
+  'top_items': {'from', 'to', 'by', 'order', 'limit'},
+  'customer_dues': {'name', 'limit'},
+  'supplier_dues': {'name', 'limit'},
+  'customer_activity': {'name', 'from', 'to'},
+  'list_bills': {'from', 'to', 'customer', 'status', 'limit'},
+  'purchases_summary': {'from', 'to', 'supplier'},
+  'profit_summary': {'from', 'to'},
+  'inventory_overview': {},
+  'propose_bill': {'customer_name', 'items'},
+  'correct_bill_item': {'ref', 'action', 'quantity'},
+};
+
+void _only(Map<dynamic, dynamic> a, Set<String> allowed) {
+  for (final key in a.keys) {
+    if (!allowed.contains(key)) throw AiInputError('Unknown input: $key');
+  }
+}
+
+String _words(Object? raw, String key, int most) {
+  if (raw is! String || raw.trim().isEmpty || raw.runes.length > most) {
+    throw AiInputError('$key must be text of 1 to $most characters');
+  }
+  return raw.trim();
+}
+
+/// Reads the items of `propose_bill`, for the Analyst and the Biller.
+List<SpokenItem> readSpokenItems(Json a) {
+  _only(a, _inputs['propose_bill']!);
+  final customer = a.containsKey('customer_name')
+      ? _words(a['customer_name'], 'customer_name', 80)
+      : null;
+  final raw = a['items'];
+  if (raw is! List || raw.isEmpty || raw.length > 10) {
+    throw const AiInputError('items must list 1 to 10 items');
+  }
+  return [
+    for (final item in raw)
+      if (item is Map)
+        _spokenItem(item, customer)
+      else
+        throw const AiInputError('each item must be an object'),
+  ];
+}
+
+SpokenItem _spokenItem(Map<dynamic, dynamic> item, String? customer) {
+  _only(item, const {'mention', 'quantity', 'unit', 'names'});
+  final mention = _words(item['mention'], 'mention', 100);
+  final quantity = readAiQuantity(item['quantity']);
+  if (quantity == null) {
+    throw const AiInputError('quantity must be a positive decimal string');
+  }
+  final unit = item['unit'];
+  if (unit is! String || !{'kg', 'pack', 'pc', 'catalog'}.contains(unit)) {
+    throw const AiInputError('unit must be kg, pack, pc or catalog');
+  }
+  return SpokenItem(
+    const Uuid().v4(),
+    mention,
+    unit,
+    quantity,
+    customerName: customer,
+    names: _names(item['names']),
+  );
+}
+
+List<String> _names(Object? raw) {
+  if (raw == null) return const [];
+  if (raw is! List || raw.length > 4) {
+    throw const AiInputError('names must list at most 4 names');
+  }
+  return [for (final n in raw) _words(n, 'names', 60)];
+}
+
+/// One `correct_bill_item` call. A null [quantity] removes the item.
+class BillCorrection {
+  final String ref;
+  final double? quantity;
+  const BillCorrection._(this.ref, this.quantity);
+
+  static final _ref = RegExp(r'^v[1-9][0-9]{0,3}$');
+
+  factory BillCorrection.read(Json a) {
+    _only(a, _inputs['correct_bill_item']!);
+    final ref = a['ref'];
+    if (ref is! String || !_ref.hasMatch(ref)) {
+      throw const AiInputError('ref must name a voice item, like v1');
+    }
+    switch (a['action']) {
+      case 'set_quantity':
+        final quantity = readAiQuantity(a['quantity']);
+        if (quantity == null) {
+          throw const AiInputError(
+            'quantity must be a positive decimal string',
+          );
+        }
+        return BillCorrection._(ref, quantity);
+      case 'remove' when !a.containsKey('quantity'):
+        return BillCorrection._(ref, null);
+      default:
+        throw const AiInputError('action must be set_quantity or remove');
+    }
+  }
+}
+
+/// The one tool runner of Storely AI on this phone (contract v3, tools.json).
 ///
-/// Every tool runs against this phone's SQLite for the captured [scope] only.
-/// Nothing here writes: no bills, stock, parties or payments. The local role
-/// is enforced again here even though the server already filters tools.
-class AssistTools {
+/// The 13 Analyst tools run against this phone's SQLite for the captured
+/// [scope] only and write nothing: no bills, stock, parties or payments. The
+/// Biller's two tools change the open bill through [BillerEngine], which reads
+/// its inputs and matches items with the same code. The role is checked again
+/// here even though the server already filters tools.
+class AiTools {
   final DatabaseHelper db;
   final CheckoutScope scope;
   final bool admin;
@@ -107,10 +222,14 @@ class AssistTools {
   /// Throws when the account, shop or role changed since [scope] was captured.
   final Future<void> Function() check;
 
-  AssistTools(
+  /// Wait before a lost reply is asked for again; longer each time.
+  final Duration resendAfter;
+
+  AiTools(
     this.db,
     this.scope, {
     required this.admin,
+    this.resendAfter = const Duration(milliseconds: 500),
     DateTime Function()? now,
     Future<void> Function()? check,
   }) : now = now ?? DateTime.now,
@@ -118,20 +237,14 @@ class AssistTools {
 
   static Future<void> _noCheck() async {}
 
-  static const staffTools = {'low_stock', 'search_products', 'propose_bill'};
-  static const ownerTools = {
-    ...staffTools,
-    'sales_summary',
-    'sales_by_day',
-    'top_items',
-    'customer_dues',
-    'supplier_dues',
-    'customer_activity',
-    'list_bills',
-    'purchases_summary',
-    'profit_summary',
-    'inventory_overview',
-  };
+  /// The tools of [agent] that this role may use. Staff never see sales,
+  /// balances or profit.
+  static Set<String> offered(String agent, {required bool admin}) =>
+      switch (agent) {
+        'biller' => billerTools,
+        _ when admin => analystTools,
+        _ => const {'low_stock', 'search_products', 'propose_bill'},
+      };
 
   /// Progress text while a tool runs.
   static String label(String tool) => switch (tool) {
@@ -152,25 +265,26 @@ class AssistTools {
     ToolOutcome error(String reason) => ToolOutcome(
       ToolResult(call.callId, call.name, {'error': reason}, isError: true),
     );
-    if (!ownerTools.contains(call.name)) return error('Unknown tool');
-    if (!admin && !staffTools.contains(call.name)) {
+    if (!analystTools.contains(call.name)) return error('Unknown tool');
+    if (!offered('analyst', admin: admin).contains(call.name)) {
       return error('Not allowed for this staff role');
     }
     try {
       await check();
       final a = call.arguments;
+      _only(a, _inputs[call.name]!);
       final (result, card, bill) = switch (call.name) {
         'low_stock' => await _lowStock(_limit(a)),
         'search_products' => await _searchProducts(
           _text(a, 'query', required: true)!,
-          AssistAdd.readNames(a['names']),
+          _names(a['names']),
           _limit(a),
         ),
         'sales_summary' => await _salesSummary(_range(a)),
         'sales_by_day' => await _salesByDay(_range(a)),
         'top_items' => await _topItems(
           _range(a),
-          _choice(a, 'by', {'quantity', 'revenue'}, 'quantity'),
+          _choice(a, 'by', {'quantity', 'revenue'}, 'revenue'),
           _choice(a, 'order', {'top', 'bottom'}, 'top'),
           _limit(a),
         ),
@@ -201,19 +315,24 @@ class AssistTools {
         'profit_summary' => await _profit(_range(a)),
         'inventory_overview' => await _inventory(),
         'propose_bill' => await _proposeBill(a),
-        _ => throw const _Invalid('Unknown tool'),
+        _ => throw const AiInputError('Unknown tool'),
       };
       await check();
       return ToolOutcome(
-        ToolResult(call.callId, call.name, {
-          ...result,
-          'source': 'phone',
-          'as_of': now().toIso8601String(),
-        }),
+        ToolResult(
+          call.callId,
+          call.name,
+          _fit({
+            ...result,
+            'source': 'phone',
+            'coverage': 'device',
+            'as_of': _indiaTime(now()),
+          }),
+        ),
         card: card,
         bill: bill,
       );
-    } on _Invalid catch (e) {
+    } on AiInputError catch (e) {
       return error(e.reason);
     }
   }
@@ -222,60 +341,66 @@ class AssistTools {
 
   static final _date = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
-  int _limit(Json a) {
-    final raw = a['limit'];
-    if (raw == null) return 10;
-    final value = raw is num
-        ? raw
-        : raw is String
-        ? num.tryParse(raw)
-        : null;
-    if (value == null || value != value.roundToDouble()) {
-      throw const _Invalid('limit must be a whole number');
+  /// Results are at most 16 KB. The counts and totals cover every match, so
+  /// only the last rows of a long list are left out.
+  static Json _fit(Json result) {
+    int size() => utf8.encode(jsonEncode(result)).length;
+    if (size() <= ChatTurn.maxResultBytes) return result;
+    final key = result.keys.firstWhere(
+      (k) => result[k] is List && (result[k] as List).length > 5,
+      orElse: () => throw const AiInputError('The result is too long'),
+    );
+    final rows = [...result[key] as List];
+    result[key] = rows;
+    while (rows.length > 1 && size() > ChatTurn.maxResultBytes) {
+      rows.removeLast();
     }
-    if (value < 1 || value > 50) {
-      throw const _Invalid('limit must be 1 to 50');
-    }
-    return value.toInt();
+    return result;
   }
 
-  String? _text(Json a, String key, {bool required = false}) {
-    final raw = a[key];
-    if (raw == null || (raw is String && raw.trim().isEmpty)) {
-      if (required) throw _Invalid('$key is required');
-      return null;
-    }
-    if (raw is! String || raw.trim().length > 100) {
-      throw _Invalid('$key must be text up to 100 characters');
-    }
-    return raw.trim();
+  static String _indiaTime(DateTime t) {
+    final india = t.toUtc().add(const Duration(hours: 5, minutes: 30));
+    return '${DateFormat("yyyy-MM-dd'T'HH:mm:ss").format(india)}+05:30';
   }
+
+  int _limit(Json a) {
+    final raw = a.containsKey('limit') ? a['limit'] : 10;
+    if (raw is! int || raw < 1 || raw > 50) {
+      throw const AiInputError('limit must be a whole number from 1 to 50');
+    }
+    return raw;
+  }
+
+  String? _text(Json a, String key, {bool required = false}) =>
+      required || a.containsKey(key) ? _words(a[key], key, 80) : null;
 
   String _choice(Json a, String key, Set<String> allowed, String fallback) {
-    final raw = a[key] ?? fallback;
+    final raw = a.containsKey(key) ? a[key] : fallback;
     if (raw is! String || !allowed.contains(raw)) {
-      throw _Invalid('$key must be one of ${allowed.join(', ')}');
+      throw AiInputError('$key must be one of ${allowed.join(', ')}');
     }
     return raw;
   }
 
   DateTime _day(Object? raw, String key) {
     if (raw is! String || !_date.hasMatch(raw)) {
-      throw _Invalid('$key must be a date YYYY-MM-DD');
+      throw AiInputError('$key must be a date YYYY-MM-DD');
     }
     final parsed = DateTime.tryParse(raw);
     if (parsed == null || _fmt(parsed) != raw) {
-      throw _Invalid('$key is not a real date');
+      throw AiInputError('$key is not a real date');
     }
     return parsed;
   }
 
   ({String from, String to})? _range(Json a, {bool optional = false}) {
-    if (optional && a['from'] == null && a['to'] == null) return null;
+    if (optional && !a.containsKey('from') && !a.containsKey('to')) return null;
     final from = _day(a['from'], 'from'), to = _day(a['to'], 'to');
-    if (to.isBefore(from)) throw const _Invalid('from must not be after to');
+    if (to.isBefore(from)) {
+      throw const AiInputError('from must not be after to');
+    }
     if (_days(from, to) > 366) {
-      throw const _Invalid('date range must be at most 366 days');
+      throw const AiInputError('date range must be at most 366 days');
     }
     return (from: _fmt(from), to: _fmt(to));
   }
@@ -368,7 +493,7 @@ class AssistTools {
     final products = await db.listCheckoutProducts(scope, limit: null);
     final lower = query.toLowerCase();
     final fuzzy = ItemMatcher(products)
-        .find(AssistAdd('q', query, 'catalog', 1, names: names), limit: limit)
+        .find(SpokenItem('q', query, 'catalog', 1, names: names), limit: limit)
         .options;
     final found = <Product>{
       ...fuzzy,
@@ -1062,7 +1187,7 @@ class AssistTools {
       shopId: scope.shopId,
       threshold: threshold,
     );
-    final dead = await db.kpiDeadStock();
+    final dead = await db.kpiDeadStock(now: now().toLocal());
     return (
       {
         'items': items,
@@ -1093,57 +1218,11 @@ class AssistTools {
     );
   }
 
-  static final _customer = RegExp(
-    r"^[\p{L}][\p{L}\p{M} .’'-]*$",
-    unicode: true,
-  );
-  static final _quantity = RegExp(r'^[0-9]{1,6}(\.[0-9]{1,3})?$');
-
   /// Matches items against this phone's catalog exactly like voice billing.
   /// Never saves a bill or touches stock; the merchant opens the draft.
   Future<(Json, Json?, BillItems?)> _proposeBill(Json a) async {
-    final customer = _text(a, 'customer_name');
-    if (customer != null &&
-        (customer.runes.length > 80 || !_customer.hasMatch(customer))) {
-      throw const _Invalid('customer_name must be a plain name');
-    }
-    final raw = a['items'];
-    if (raw is! List || raw.isEmpty || raw.length > 10) {
-      throw const _Invalid('items must list 1 to 10 items');
-    }
-    final ops = <AssistAdd>[];
-    for (final item in raw) {
-      if (item is! Map) throw const _Invalid('each item must be an object');
-      final mention = item['mention'];
-      final unit = item['unit'] ?? 'catalog';
-      final q = item['quantity'] is num
-          ? _qty(item['quantity'] as num)
-          : item['quantity'];
-      final quantity = q is String && _quantity.hasMatch(q)
-          ? saleQuantityValue(q)
-          : null;
-      if (mention is! String ||
-          mention.trim().isEmpty ||
-          mention.trim().length > 100) {
-        throw const _Invalid('each item needs a mention');
-      }
-      if (quantity == null || quantity <= 0) {
-        throw const _Invalid('quantity must be a positive decimal string');
-      }
-      if (unit is! String || !{'kg', 'pack', 'pc', 'catalog'}.contains(unit)) {
-        throw const _Invalid('unit must be kg, pack, pc or catalog');
-      }
-      ops.add(
-        AssistAdd(
-          const Uuid().v4(),
-          mention.trim(),
-          unit,
-          quantity,
-          customerName: customer,
-          names: AssistAdd.readNames(item['names']),
-        ),
-      );
-    }
+    final ops = readSpokenItems(a);
+    final customer = ops.first.customerName;
     final matcher = ItemMatcher(
       await db.listCheckoutProducts(scope, limit: null),
     );
@@ -1203,53 +1282,58 @@ typedef ChatTurnResult = ({
   List<Json> cards,
   Map<String, BillItems> bills,
   List<Json> history,
-  AssistAccess? allowance,
+  AiAccess access,
 });
 
-/// Sends one step. The server keeps a step idempotent, so the identical request
-/// is resent once when the connection drops (a pooled connection can close as
-/// it is reused) and once when the provider is busy, instead of losing the turn.
+/// Sends one step. A reply can be lost, so the identical request is sent again,
+/// at most 3 times (contract §5.4). It never counts as another question. Only
+/// the newest reply is used.
 Future<ChatReply> _sendStep(
-  AssistClient client,
-  AssistTools tools,
+  AiClient client,
+  AiTools tools,
   ChatTurn request,
 ) async {
-  var dropped = false, busy = false;
-  while (true) {
-    Duration wait;
+  for (var resent = 0; ; resent++) {
+    final Duration wait;
     try {
       return await client.chat(request);
-    } on ClientException {
-      if (dropped) rethrow;
-      dropped = true;
-      wait = const Duration(milliseconds: 500);
     } on ApiException catch (e) {
       final advised = e.retryAfter;
-      if (busy ||
+      if (resent >= 3 ||
           advised == null ||
           advised > const Duration(seconds: 5) ||
           !{'ai_throttled', 'ai_unavailable'}.contains(e.code)) {
         rethrow;
       }
-      busy = true;
       wait = advised;
+    } on Exception catch (e) {
+      if (resent >= 3 ||
+          !(e is ClientException ||
+              e is TimeoutException ||
+              e is SocketException)) {
+        rethrow;
+      }
+      wait = tools.resendAfter * (resent + 1);
     }
     await Future<void>.delayed(wait);
     await tools.check();
   }
 }
 
-/// Runs one user turn of Storely AI chat (contract §2): step 0 sends
-/// [message]; while the model asks for tools, run them here (in parallel)
-/// and send the results; stop at the answer. Cards come back in the order
-/// the answer lists them. A card with a proposed bill carries a `draft`
-/// id that keys [ChatTurnResult.bills]. Nothing is written to the shop.
+/// Room left in the history for the calls and results of a new question.
+const _oldItems = 40, _oldBytes = 64 * 1024;
+
+/// Answers one Analyst question (contract §5.1): step 0 sends [question];
+/// while the model asks for tools, run them here (in parallel) and send the
+/// results; stop at the answer. Cards come back in the order the answer lists
+/// them. A card with a proposed bill carries a `draft` id that keys
+/// [ChatTurnResult.bills]. Nothing is written to the shop.
 Future<ChatTurnResult> runChatTurn({
-  required AssistClient client,
-  required AssistTools tools,
+  required AiClient client,
+  required AiTools tools,
   required String conversationId,
   required String locale,
-  required String message,
+  required String question,
   required List<Json> history,
   String? turnId,
   void Function(String label)? onStep,
@@ -1258,23 +1342,31 @@ Future<ChatTurnResult> runChatTurn({
   final turn = turnId ?? const Uuid().v4();
   final cards = <String, Json>{};
   final bills = <String, BillItems>{};
-  var steps = boundChatHistory(history);
+  var items = boundChatHistory(
+    history,
+    maxItems: _oldItems,
+    maxBytes: _oldBytes,
+  );
   var results = <ToolResult>[];
-  AssistAccess? allowance;
+  String? state;
   for (var n = 0; ; n++) {
-    final request = ChatTurn(
-      conversationId: conversationId,
-      turnId: turn,
-      step: n,
-      locale: locale,
-      history: steps,
-      message: n == 0 ? message : null,
-      toolResults: results,
+    final reply = await _sendStep(
+      client,
+      tools,
+      ChatTurn(
+        conversationId: conversationId,
+        turnId: turn,
+        step: n,
+        locale: locale,
+        history: items,
+        question: n == 0 ? question : null,
+        toolResults: results,
+        providerState: state,
+      ),
     );
-    final reply = await _sendStep(client, tools, request);
     await tools.check();
-    steps = reply.history;
-    allowance = reply.allowance ?? allowance;
+    items = [...items, ...reply.append];
+    state = reply.providerState;
     if (reply.done) {
       final shown = [for (final id in reply.cards) ?cards[id]];
       return (
@@ -1284,14 +1376,14 @@ Future<ChatTurnResult> runChatTurn({
           for (final c in shown)
             if (c['draft'] case final String id) id: bills[id]!,
         },
-        history: boundChatHistory(steps),
-        allowance: allowance,
+        history: boundChatHistory(items),
+        access: reply.access,
       );
     }
     if (n + 1 >= ChatTurn.maxSteps) {
       throw const FormatException('Too many steps');
     }
-    onStep?.call(AssistTools.label(reply.toolCalls.first.name));
+    onStep?.call(AiTools.label(reply.toolCalls.first.name));
     final outcomes = await Future.wait(reply.toolCalls.map(tools.run));
     results = [for (final o in outcomes) o.result];
     for (final o in outcomes) {

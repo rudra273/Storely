@@ -5,20 +5,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
-import '../../services/ai/assist_voice.dart';
 import '../../theme/app_colors.dart';
 
 /// What the microphone shows. There are no words on screen; screen readers
 /// still hear each step.
 enum MicMood { waiting, listening, searching, adding, choosing, missed }
 
-MicMood micMood(VoiceStage stage) => switch (stage) {
-  VoiceStage.listening => MicMood.listening,
-  VoiceStage.processing => MicMood.searching,
-  _ => MicMood.waiting,
-};
-
-/// One microphone for chat and New Bill: rings follow the voice, items circle
+/// The microphone of New Bill: rings follow the voice, items circle
 /// while searching, drop in when added, fan out to choose, and it turns grey
 /// and shakes when nothing was understood.
 class LivingMic extends StatefulWidget {

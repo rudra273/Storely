@@ -385,10 +385,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(height: AppSpacing.xl),
                             _AiBanner(
                               onTap: storelyAiEnabled
-                                  ? () => openStorelyAi(
-                                      context,
-                                      start: AiStart.voice,
-                                    )
+                                  ? _quickBill
                                   : _showAiPromo,
                               onDismiss: _hideAiBanner,
                             ),

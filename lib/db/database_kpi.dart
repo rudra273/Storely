@@ -505,9 +505,12 @@ mixin DatabaseKpi {
     return sold / avg;
   }
 
-  Future<List<Map<String, dynamic>>> kpiDeadStock({int days = 30}) async {
+  Future<List<Map<String, dynamic>>> kpiDeadStock({
+    int days = 30,
+    DateTime? now,
+  }) async {
     final db = await database;
-    final cutoff = DateTime.now()
+    final cutoff = (now ?? DateTime.now())
         .subtract(Duration(days: days))
         .toIso8601String()
         .substring(0, 10);

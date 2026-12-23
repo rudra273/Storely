@@ -357,6 +357,7 @@ class DatabaseHelper
         'party_item_prices',
         'parties',
         'godowns',
+        'biller_drafts',
       ]) {
         await txn.delete(table, where: 'shop_id = ?', whereArgs: [current]);
       }

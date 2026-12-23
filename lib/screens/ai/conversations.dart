@@ -7,7 +7,7 @@ class _Thread {
   String title = '';
   List<Json> messages = [];
 
-  /// Model memory (contract §2): steps returned by the server, resent as is.
+  /// Model memory in the neutral form of contract v3, sent back unchanged.
   List<Json> history = [];
   _Thread() : id = const Uuid().v4();
   _Thread.read(Json j)
@@ -15,13 +15,20 @@ class _Thread {
       date = DateTime.parse(j['date']),
       title = j['title'],
       messages = List<Json>.from(j['messages']),
-      history = List<Json>.from(j['history'] as List? ?? const []);
+      history = switch (j) {
+        {'memory': final List<dynamic> memory}
+            when memory.every(isHistoryItem) =>
+          memory.cast<Json>(),
+        // Saved by contract v2. The messages above are kept either way.
+        {'history': final List<dynamic> old} => convertV2History(old),
+        _ => [],
+      };
   Json json({bool memory = true}) => {
     'id': id,
     'title': title,
     'date': date.toIso8601String(),
     'messages': messages,
-    if (memory && history.isNotEmpty) 'history': history,
+    if (memory && history.isNotEmpty) 'memory': history,
   };
   String get day {
     final now = DateTime.now();

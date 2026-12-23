@@ -58,8 +58,9 @@ extension _ChatUi on _Chat {
             const ListTile(
               leading: Icon(Icons.shield_outlined),
               title: Text('What Storely AI can see'),
-              subtitle: Text(
-                'Storely AI looks up this shop’s data on your phone and sends only the results your question needs, with your question, to Google Gemini through Storely. It never saves or changes anything. Photos are read on this device.',
+              subtitle: Padding(
+                padding: EdgeInsets.only(top: AppSpacing.sm),
+                child: AiNoticeText(),
               ),
             ),
             if (access?.questionsLeft case final left?)
@@ -269,7 +270,8 @@ extension _ChatUi on _Chat {
   }
 
   Widget composer() {
-    final v = voice;
+    final speaking = dictation;
+    final l = context.l10n;
     final last = chat.messages.lastOrNull;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -281,37 +283,7 @@ extension _ChatUi on _Chat {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (v != null || tail != null)
-              Row(
-                children: [
-                  _during(
-                    v != null,
-                    IconButton(
-                      tooltip: 'Cancel',
-                      onPressed: cancel,
-                      icon: const Icon(Icons.close),
-                    ),
-                  ),
-                  Expanded(
-                    child: SizedBox(
-                      height: 156,
-                      child: Center(
-                        child: LivingMic(
-                          mood: v == null ? tail! : micMood(v.stage),
-                          level: v?.level,
-                          onTap: v?.finish,
-                          tooltip: 'Finish',
-                        ),
-                      ),
-                    ),
-                  ),
-                  _during(
-                    v != null,
-                    _circle(Icons.arrow_upward, 'Finish', v?.finish, ink: true),
-                  ),
-                ],
-              )
-            else ...[
+            ...[
               if (last != null &&
                   !working &&
                   last['answer'] != null &&
@@ -352,11 +324,14 @@ extension _ChatUi on _Chat {
                       minLines: 1,
                       maxLines: 5,
                       maxLength: 1000,
-                      enabled: !busy,
+                      enabled: !busy || speaking != null,
+                      readOnly: speaking != null,
                       textInputAction: TextInputAction.send,
                       onSubmitted: ask,
                       decoration: InputDecoration(
-                        hintText: 'Ask anything',
+                        hintText: speaking != null
+                            ? l.aiMicListening
+                            : 'Ask anything',
                         counterText: '',
                         fillColor: AppColors.backgroundOf(context),
                         filled: true,
@@ -376,24 +351,32 @@ extension _ChatUi on _Chat {
                     valueListenable: input,
                     builder: (_, value, child) => asking != null
                         ? _circle(Icons.stop_rounded, 'Stop', stop, ink: true)
-                        : value.text.trim().isEmpty
+                        : speaking != null
+                        ? _circle(
+                            Icons.check_rounded,
+                            l.aiMicFinish,
+                            speaking.finish,
+                          )
+                        : hears && value.text.trim().isEmpty
                         ? _circle(
                             Icons.mic_rounded,
-                            'Speak a bill with Gemini',
-                            busy ? null : listen,
+                            l.aiMicSpeak,
+                            busy ? null : dictate,
                           )
                         : _circle(
                             Icons.arrow_upward,
                             'Send',
-                            busy ? null : () => ask(value.text),
+                            busy || value.text.trim().isEmpty
+                                ? null
+                                : () => ask(value.text),
                             ink: true,
                           ),
                   ),
                 ],
               ),
-              if (access case AssistAccess(
+              if (access case AiAccess(
                 premium: false,
-                questionsLeft: final left?,
+                questionsLeft: final left,
               ))
                 TextButton(
                   onPressed: premium,
@@ -407,15 +390,6 @@ extension _ChatUi on _Chat {
       ),
     );
   }
-
-  /// Keeps the mic centred when its buttons have nothing left to do.
-  Widget _during(bool on, Widget button) => Visibility(
-    visible: on,
-    maintainSize: true,
-    maintainAnimation: true,
-    maintainState: true,
-    child: button,
-  );
 
   Widget _circle(
     IconData icon,
@@ -550,7 +524,7 @@ extension _ChatUi on _Chat {
                     limit
                         ? switch (m['limit']) {
                             'chat' =>
-                              'Free includes one AI chat or voice bill a day. You can continue today’s chat until midnight IST.',
+                              'Free includes a few new AI chats a day. You can continue today’s chats until midnight IST.',
                             _ =>
                               'They reset at midnight IST. Billing, items and reports keep working.',
                           }
@@ -698,15 +672,13 @@ extension _ChatUi on _Chat {
   }
 
   void retry(Json m) {
-    // A misheard word is not a question. Listen again instead of sending it.
-    if (m['voice_failed'] == true) {
-      unawaited(listen());
+    // Voice bills now start in New Bill. Older chats may still hold one.
+    if (m['voice_failed'] == true || m['q'] == 'Voice bill') {
+      unawaited(go(const ScanScreen()));
       return;
     }
     if (m['q'] == 'Photo of a paper bill') {
       attach();
-    } else if (m['q'] == 'Voice bill') {
-      listen();
     } else {
       ask(m['q']);
     }

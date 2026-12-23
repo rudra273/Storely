@@ -6422,53 +6422,11 @@ abstract class AppLocalizations {
   /// **'Preview unavailable. The bill is saved, and you can still print or share it.'**
   String get billPreviewFailed;
 
-  /// No description provided for @assistBilling.
-  ///
-  /// In en, this message translates to:
-  /// **'Add items with Assist'**
-  String get assistBilling;
-
-  /// No description provided for @assistHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask about Storely'**
-  String get assistHelp;
-
   /// No description provided for @assistManual.
   ///
   /// In en, this message translates to:
   /// **'Assist unavailable. Continue manually.'**
   String get assistManual;
-
-  /// No description provided for @assistPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Add 2 packs milk and 1 kg rice'**
-  String get assistPrompt;
-
-  /// No description provided for @assistAllowance.
-  ///
-  /// In en, this message translates to:
-  /// **'Trials left today'**
-  String get assistAllowance;
-
-  /// No description provided for @assistReset.
-  ///
-  /// In en, this message translates to:
-  /// **'Renews at midnight IST'**
-  String get assistReset;
-
-  /// No description provided for @assistMiss.
-  ///
-  /// In en, this message translates to:
-  /// **'No matching item and unit'**
-  String get assistMiss;
-
-  /// No description provided for @assistApply.
-  ///
-  /// In en, this message translates to:
-  /// **'Add selected items'**
-  String get assistApply;
 
   /// No description provided for @assistSkip.
   ///
@@ -6476,83 +6434,17 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get assistSkip;
 
-  /// No description provided for @assistSend.
-  ///
-  /// In en, this message translates to:
-  /// **'Send'**
-  String get assistSend;
-
-  /// No description provided for @assistPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Items saved. Acknowledgement pending. Check the bill before retrying.'**
-  String get assistPending;
-
-  /// No description provided for @assistStock.
-  ///
-  /// In en, this message translates to:
-  /// **'Insufficient stock'**
-  String get assistStock;
-
-  /// No description provided for @assistHelpHint.
-  ///
-  /// In en, this message translates to:
-  /// **'For item entry, open Assist in Create Bill.'**
-  String get assistHelpHint;
-
   /// No description provided for @assistSignIn.
   ///
   /// In en, this message translates to:
   /// **'Sign in to use Storely Assist.'**
   String get assistSignIn;
 
-  /// No description provided for @assistDisclosure.
-  ///
-  /// In en, this message translates to:
-  /// **'When you tap Send, Storely sends your text to Google Gemini. Leave out personal details, passwords and payment information.'**
-  String get assistDisclosure;
-
-  /// No description provided for @assistUnsupportedBill.
-  ///
-  /// In en, this message translates to:
-  /// **'No items added. Try a customer name, item and quantity.'**
-  String get assistUnsupportedBill;
-
-  /// No description provided for @assistUnsupportedHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Try asking about a Storely feature without including personal details.'**
-  String get assistUnsupportedHelp;
-
-  /// No description provided for @assistUnavailableBill.
-  ///
-  /// In en, this message translates to:
-  /// **'Assist is unavailable. Your bill is unchanged. Continue manually.'**
-  String get assistUnavailableBill;
-
-  /// No description provided for @assistLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily limit reached. Try again after midnight IST.'**
-  String get assistLimit;
-
-  /// No description provided for @assistVoiceNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Voice sends audio to Google Gemini. Avoid private details. Exact matches go into your draft automatically. You choose when items are similar. Listening resumes until you stop.'**
-  String get assistVoiceNotice;
-
   /// No description provided for @assistVoiceDenied.
   ///
   /// In en, this message translates to:
   /// **'Allow microphone access to speak a bill.'**
   String get assistVoiceDenied;
-
-  /// No description provided for @assistVoiceStopped.
-  ///
-  /// In en, this message translates to:
-  /// **'Voice stopped. Check the draft before trying again.'**
-  String get assistVoiceStopped;
 
   /// No description provided for @assistVoiceWaiting.
   ///
@@ -6566,47 +6458,11 @@ abstract class AppLocalizations {
   /// **'Listening in English, Hindi or Hinglish…'**
   String get assistVoiceListening;
 
-  /// No description provided for @assistVoiceWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'Listening ends in a few seconds'**
-  String get assistVoiceWarning;
-
   /// No description provided for @assistVoiceStart.
   ///
   /// In en, this message translates to:
   /// **'Start voice billing'**
   String get assistVoiceStart;
-
-  /// No description provided for @assistVoiceStop.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop voice'**
-  String get assistVoiceStop;
-
-  /// No description provided for @assistVoiceInterrupt.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip reply'**
-  String get assistVoiceInterrupt;
-
-  /// No description provided for @assistVoiceMute.
-  ///
-  /// In en, this message translates to:
-  /// **'Toggle spoken replies'**
-  String get assistVoiceMute;
-
-  /// No description provided for @assistVoiceReply.
-  ///
-  /// In en, this message translates to:
-  /// **'Assist is replying'**
-  String get assistVoiceReply;
-
-  /// No description provided for @assistChooseCustomer.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the customer on the bill, then try again.'**
-  String get assistChooseCustomer;
 
   /// No description provided for @assistMicSearching.
   ///
@@ -6680,47 +6536,11 @@ abstract class AppLocalizations {
   /// **'Stop reading'**
   String get assistListenStop;
 
-  /// No description provided for @assistSpeakerOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Spoken replies are on'**
-  String get assistSpeakerOn;
-
-  /// No description provided for @assistSpeakerOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Spoken replies are off'**
-  String get assistSpeakerOff;
-
-  /// No description provided for @assistSpeakerTurnOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn on spoken replies'**
-  String get assistSpeakerTurnOn;
-
-  /// No description provided for @assistSpeakerTurnOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn off spoken replies'**
-  String get assistSpeakerTurnOff;
-
-  /// No description provided for @assistSpeakerSilent.
-  ///
-  /// In en, this message translates to:
-  /// **'Spoken replies are on. Turn up the media volume to hear them.'**
-  String get assistSpeakerSilent;
-
   /// No description provided for @assistSpeakerMissing.
   ///
   /// In en, this message translates to:
   /// **'This phone has no voice for this language. Add one in your phone’s text-to-speech settings.'**
   String get assistSpeakerMissing;
-
-  /// No description provided for @assistNoSpeech.
-  ///
-  /// In en, this message translates to:
-  /// **'I couldn’t hear you. Tap the mic and speak close to the phone.'**
-  String get assistNoSpeech;
 
   /// No description provided for @assistNotCaught.
   ///
@@ -6728,35 +6548,251 @@ abstract class AppLocalizations {
   /// **'I didn’t catch an item. Tap the mic and say the item name.'**
   String get assistNotCaught;
 
-  /// No description provided for @assistVoiceEnded.
+  /// No description provided for @aiNoticeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Voice switched off after a while. Tap the mic to continue.'**
-  String get assistVoiceEnded;
+  /// **'Before you use Storely AI'**
+  String get aiNoticeTitle;
 
-  /// No description provided for @assistVoiceBusy.
+  /// No description provided for @aiNoticeProviders.
   ///
   /// In en, this message translates to:
-  /// **'Voice is busy right now. Try again in a minute.'**
-  String get assistVoiceBusy;
+  /// **'Storely AI uses models from Google and OpenAI. Either company may process what you send, whichever plan you have.'**
+  String get aiNoticeProviders;
 
-  /// No description provided for @assistSayAdded.
+  /// No description provided for @aiNoticeAnalyst.
   ///
   /// In en, this message translates to:
-  /// **'{items} added'**
-  String assistSayAdded(String items);
+  /// **'Storely Analyst sends your question and only the shop results needed to answer it. These can include customer names, sales and balances.'**
+  String get aiNoticeAnalyst;
 
-  /// No description provided for @assistSayWhich.
+  /// No description provided for @aiNoticeBiller.
   ///
   /// In en, this message translates to:
-  /// **'Which {said}?'**
-  String assistSayWhich(String said);
+  /// **'Storely Biller sends sound from the microphone while it is on, and the names and quantities of the items you added by voice. It never sends prices or totals.'**
+  String get aiNoticeBiller;
 
-  /// No description provided for @assistSayMissing.
+  /// No description provided for @aiNoticeSpeech.
   ///
   /// In en, this message translates to:
-  /// **'{said} not found. Please choose an item.'**
-  String assistSayMissing(String said);
+  /// **'The mic in chat uses your phone’s Android speech service, which may process the sound online. You see the text before you send it.'**
+  String get aiNoticeSpeech;
+
+  /// No description provided for @aiNoticeControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely AI never saves a bill. Leave out passwords and payment details.'**
+  String get aiNoticeControl;
+
+  /// No description provided for @aiNoticeAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and continue'**
+  String get aiNoticeAgree;
+
+  /// No description provided for @aiNoticeLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get aiNoticeLater;
+
+  /// No description provided for @aiMicSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak your question'**
+  String get aiMicSpeak;
+
+  /// No description provided for @aiMicFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish speaking'**
+  String get aiMicFinish;
+
+  /// No description provided for @aiMicListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get aiMicListening;
+
+  /// No description provided for @aiMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow microphone access to speak a question.'**
+  String get aiMicDenied;
+
+  /// No description provided for @aiMicNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn’t hear you. Tap the mic and speak close to the phone.'**
+  String get aiMicNoSpeech;
+
+  /// No description provided for @aiMicOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech recognition needs internet on this phone. You can still type.'**
+  String get aiMicOffline;
+
+  /// No description provided for @aiMicLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can’t recognise this language. Add it in your phone’s speech settings, or type.'**
+  String get aiMicLanguage;
+
+  /// No description provided for @aiMicUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech recognition stopped. Try again, or type your question.'**
+  String get aiMicUnavailable;
+
+  /// No description provided for @billerStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start voice billing'**
+  String get billerStart;
+
+  /// No description provided for @billerStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the mic'**
+  String get billerStop;
+
+  /// No description provided for @billerReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get billerReconnecting;
+
+  /// No description provided for @billerOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice disconnected. Your items are safe. Tap the mic to continue.'**
+  String get billerOffline;
+
+  /// No description provided for @billerEndedSilence.
+  ///
+  /// In en, this message translates to:
+  /// **'The mic turned off because nobody was speaking.'**
+  String get billerEndedSilence;
+
+  /// No description provided for @billerEndedLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s voice time is used. It renews at midnight IST. Your items are still on the bill.'**
+  String get billerEndedLimit;
+
+  /// No description provided for @billerEndedAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice billing is no longer available for your account.'**
+  String get billerEndedAccess;
+
+  /// No description provided for @billerEndedReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice billing started on another device, so the mic turned off here.'**
+  String get billerEndedReplaced;
+
+  /// No description provided for @billerCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice billing has reached today’s limit for all shops. Add items by hand.'**
+  String get billerCapacity;
+
+  /// No description provided for @billerBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice billing is busy. Try again in a minute.'**
+  String get billerBusy;
+
+  /// No description provided for @billerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice billing stopped. Check the bill, then tap the mic to continue.'**
+  String get billerFailed;
+
+  /// No description provided for @billerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice billing is unavailable. Add items by hand.'**
+  String get billerUnavailable;
+
+  /// No description provided for @billerLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed this item by hand. Fix it by touch.'**
+  String get billerLocked;
+
+  /// No description provided for @billerUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t find the item to change. Fix it by touch.'**
+  String get billerUnknown;
+
+  /// No description provided for @billerChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose item'**
+  String get billerChoose;
+
+  /// No description provided for @billerNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found. Tap to search.'**
+  String get billerNotFound;
+
+  /// No description provided for @billerRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get billerRemove;
+
+  /// No description provided for @billerReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review items'**
+  String get billerReview;
+
+  /// No description provided for @billerCheckBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the bill for typed amounts before using voice.'**
+  String get billerCheckBill;
+
+  /// No description provided for @billerWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice time ends in {seconds} seconds'**
+  String billerWarning(int seconds);
+
+  /// No description provided for @billerChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {quantity}'**
+  String billerChanged(String name, String quantity);
+
+  /// No description provided for @billerRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed'**
+  String billerRemoved(String name);
+
+  /// No description provided for @billerUnclearCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item needs a choice} other{{count} items need a choice}}'**
+  String billerUnclearCount(int count);
+
+  /// No description provided for @billerReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 spoken item is not on the bill yet. Choose or remove it first.} other{{count} spoken items are not on the bill yet. Choose or remove them first.}}'**
+  String billerReminder(int count);
+
+  /// No description provided for @billerChooseCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'You said “{name}”. Choose the customer on the bill.'**
+  String billerChooseCustomer(String name);
 }
 
 class _AppLocalizationsDelegate
