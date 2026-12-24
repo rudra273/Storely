@@ -737,7 +737,7 @@ class _BillsScreenState extends State<BillsScreen> {
     if (DateUtils.isSameDay(now, date)) return context.l10n.today;
     final yesterday = DateTime(now.year, now.month, now.day - 1);
     if (DateUtils.isSameDay(yesterday, date)) return context.l10n.yesterday;
-    return DateFormat.yMMMd(context.l10n.localeName).format(date);
+    return DateFormat.yMMMd(context.dateLocale).format(date);
   }
 
   Widget _buildEmpty() {

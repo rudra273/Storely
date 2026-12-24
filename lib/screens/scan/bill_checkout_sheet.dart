@@ -421,9 +421,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
     if (date == null || DateUtils.isSameDay(date, DateTime.now())) {
       return context.l10n.billToday;
     }
-    return DateFormat.yMMMd(
-      Localizations.localeOf(context).toLanguageTag(),
-    ).format(date);
+    return DateFormat.yMMMd(context.dateLocale).format(date);
   }
 
   Future<void> _submit(double total, {bool startNew = false}) async {

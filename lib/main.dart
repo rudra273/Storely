@@ -95,7 +95,7 @@ class StorelyApp extends StatelessWidget {
         themeMode: AppSettingsService.instance.themeMode,
         locale: AppSettingsService.instance.locale,
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         navigatorKey: _navigatorKey,
         // App Lock sits above the Navigator so it covers every screen.
         builder: (context, child) => AppLockGate(

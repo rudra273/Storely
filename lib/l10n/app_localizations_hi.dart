@@ -4482,3 +4482,4131 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get onboardWelcome => 'Storely में स्वागत है';
 }
+
+/// The translations for Hindi, using the Latin script (`hi_Latn`).
+class AppLocalizationsHiLatn extends AppLocalizationsHi {
+  AppLocalizationsHiLatn() : super('hi_Latn');
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navProducts => 'Items';
+
+  @override
+  String get navBills => 'Bills';
+
+  @override
+  String get billsTitle => 'Invoice aur Bills';
+
+  @override
+  String get navParties => 'Parties';
+
+  @override
+  String get navStore => 'Store';
+
+  @override
+  String get navScan => 'Scan';
+
+  @override
+  String get navStartABill => 'Bill shuru karein';
+
+  @override
+  String get navSpeakABill => 'Bolkar bill banayein';
+
+  @override
+  String get navComingSoon => 'Jald aa raha hai';
+
+  @override
+  String get navNewBillHint => 'Naya bill, aur options ke liye dabaye rakhein';
+
+  @override
+  String get navDraftWaiting => 'Ek draft bill baaki hai';
+
+  @override
+  String get addProduct => 'Item jodein';
+
+  @override
+  String get labels => 'Labels';
+
+  @override
+  String get reports => 'Reports';
+
+  @override
+  String get workspace => 'Workspace';
+
+  @override
+  String get customers => 'Customers';
+
+  @override
+  String get suppliers => 'Suppliers';
+
+  @override
+  String get pricing => 'Pricing';
+
+  @override
+  String get expenses => 'Kharche';
+
+  @override
+  String get unpaidBills => 'Unpaid bills';
+
+  @override
+  String get needsAttention => 'Dhyan dein';
+
+  @override
+  String get viewAll => 'Sab dekhein →';
+
+  @override
+  String get products => 'Items';
+
+  @override
+  String get searchItems => 'Item khojein...';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get addItems => 'Items jodein';
+
+  @override
+  String get holdBill => 'Bill hold karein';
+
+  @override
+  String get discard => 'Hata dein';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get customerName => 'Customer ka naam';
+
+  @override
+  String get discountPercent => 'Discount percent';
+
+  @override
+  String get amountReceived => 'Kitna payment mila';
+
+  @override
+  String get generateBill => 'Bill banayein';
+
+  @override
+  String get grandTotal => 'Kul total';
+
+  @override
+  String get items => 'Items';
+
+  @override
+  String get received => 'Mila';
+
+  @override
+  String get balance => 'Baaki';
+
+  @override
+  String get subtotal => 'Subtotal';
+
+  @override
+  String get txnIdOptional => 'Transaction ID (optional)';
+
+  @override
+  String get billCreated => 'Bill ban gaya!';
+
+  @override
+  String get printReceipt => 'Receipt print karein';
+
+  @override
+  String get sharePdf => 'PDF share karein (WhatsApp, print…)';
+
+  @override
+  String get newBill => 'Naya bill';
+
+  @override
+  String get createBill => 'Bill banayein';
+
+  @override
+  String get noBillsYet => 'Abhi koi bill nahi';
+
+  @override
+  String get createFirstBill => 'Shuru karne ke liye pehla bill banayein';
+
+  @override
+  String get searchBills => 'Bill khojein...';
+
+  @override
+  String get active => 'Active';
+
+  @override
+  String get cancelled => 'Cancelled';
+
+  @override
+  String get duplicateAsNew => 'Isse naya bill banayein';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get returnItems => 'Return';
+
+  @override
+  String get markPaid => 'Paid karein';
+
+  @override
+  String get markUnpaid => 'Unpaid karein';
+
+  @override
+  String get recordPayment => 'Payment likhein';
+
+  @override
+  String get whatsapp => 'WhatsApp';
+
+  @override
+  String get print => 'Print';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get viewProfit => 'Profit dekhein';
+
+  @override
+  String get paid => 'Paid';
+
+  @override
+  String get partial => 'Partial';
+
+  @override
+  String get unpaid => 'Unpaid';
+
+  @override
+  String get cash => 'Cash';
+
+  @override
+  String get online => 'Online';
+
+  @override
+  String get creditNote => 'Credit note';
+
+  @override
+  String get waitingToSync => 'Phone par save hai · sync baaki';
+
+  @override
+  String get unit => 'Unit';
+
+  @override
+  String get optional => 'Optional';
+
+  @override
+  String get scanBarcode => 'Barcode scan karein';
+
+  @override
+  String get trackStock => 'Stock ka hisaab rakhein';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get lowStock => 'Kam';
+
+  @override
+  String get outOfStock => 'Khatam';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get adjustStock => 'Stock badlein';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get language => 'Bhasha';
+
+  @override
+  String itemCount(int count) {
+    return '$count item';
+  }
+
+  @override
+  String get allBillsPaid => 'Sab bills ka payment ho gaya!';
+
+  @override
+  String get walkIn => 'Walk-in';
+
+  @override
+  String get search => 'Khojein';
+
+  @override
+  String get createBillInvoice => 'Bill / Invoice banayein';
+
+  @override
+  String get billEntryCreated =>
+      'Item khojne ya label scan karne ke liye Bill / Invoice banayein par tap karein.';
+
+  @override
+  String get billItemSearchHelp =>
+      'Item ke naam, code, barcode, HSN ya category se khojein.';
+
+  @override
+  String get duplicateBill => 'Bill ki copy banayein';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get bill => 'Bill';
+
+  @override
+  String get keepBilling => 'Billing jaari rakhein';
+
+  @override
+  String get noItemsYet => 'Abhi koi item nahi joda';
+
+  @override
+  String get itemAdded => 'Item jud gaya!';
+
+  @override
+  String get addProductsFirst => 'Pehle items jodein';
+
+  @override
+  String get noMatchingProducts => 'Koi item nahi mila';
+
+  @override
+  String get heldBills => 'Hold kiye bills';
+
+  @override
+  String get noHeldBills => 'Koi bill hold par nahi';
+
+  @override
+  String get done => 'Ho gaya';
+
+  @override
+  String get searchItemsBtn => 'Item khojein';
+
+  @override
+  String heldCount(int count) {
+    return 'Hold par ($count)';
+  }
+
+  @override
+  String get customerGstin => 'Customer ka GSTIN';
+
+  @override
+  String get legalName => 'Business ka legal naam';
+
+  @override
+  String get tradeNameOpt => 'Trade name (optional)';
+
+  @override
+  String get businessAddress => 'Business ka pata';
+
+  @override
+  String get placeOfSupplyCode => 'Place of supply ka state code';
+
+  @override
+  String get welcomeTitle => 'Storely mein aapka swagat hai';
+
+  @override
+  String get welcomeCreate => 'Shuru karne ke liye dukaan ka naam likhein';
+
+  @override
+  String get startFresh => 'Nayi shuruaat';
+
+  @override
+  String get shopName => 'Dukaan ka naam';
+
+  @override
+  String get required => 'Zaroori';
+
+  @override
+  String get continueLabel => 'Aage badhein';
+
+  @override
+  String get addSampleProducts => 'Kuch sample items jodein';
+
+  @override
+  String get sampleProductsHint =>
+      'Turant billing try karein. Inhe kabhi bhi delete kar sakte hain.';
+
+  @override
+  String get bsTitle => 'Invoice design aur number';
+
+  @override
+  String get bsSave => 'Invoice settings save karein';
+
+  @override
+  String get bsSaving => 'Save ho raha hai...';
+
+  @override
+  String get bsPreview => 'Preview';
+
+  @override
+  String get bsFullScreen => 'Full screen';
+
+  @override
+  String get bsPreviewUnavailable => 'Preview nahi dikh raha';
+
+  @override
+  String bsPageOf(int page, int count) {
+    return 'Page $page / $count';
+  }
+
+  @override
+  String get bsDiscardTitle => 'Badlav hata dein?';
+
+  @override
+  String get bsDiscardBody => 'Invoice settings ke badlav abhi save nahi hue.';
+
+  @override
+  String get bsKeepEditing => 'Edit jaari rakhein';
+
+  @override
+  String get bsImageTooLarge => 'Image 400 KB se chhoti honi chahiye';
+
+  @override
+  String get bsDesign => 'Design';
+
+  @override
+  String get bsDesignHint => 'Paper aur invoice template';
+
+  @override
+  String get bsDesignThermalHint => 'Receipt printer ka roll aur receipt style';
+
+  @override
+  String get bsPaperA4 => 'A4';
+
+  @override
+  String get bsPaperA5 => 'A5';
+
+  @override
+  String get bsPaperThermal => 'Thermal';
+
+  @override
+  String get bsRollWidth => 'Roll ki width';
+
+  @override
+  String get bsThemeColor => 'Theme colour';
+
+  @override
+  String get bsColorDefault => 'Default';
+
+  @override
+  String get bsColorCustom => 'Custom';
+
+  @override
+  String get bsColorCustomTitle => 'Custom colour';
+
+  @override
+  String get bsColorHex => 'Hex colour';
+
+  @override
+  String get bsColorHexProblem => '6 hex digits likhein, jaise 1F3A5F';
+
+  @override
+  String get bsColorHue => 'Hue';
+
+  @override
+  String get bsColorUse => 'Yeh colour lagayein';
+
+  @override
+  String get bsInvoiceNumbering => 'Invoice number';
+
+  @override
+  String get bsNextInvoice => 'Agla invoice';
+
+  @override
+  String get bsPrefix => 'Prefix';
+
+  @override
+  String get bsPrefixChars => 'Sirf letters, numbers aur \"-\" likhein';
+
+  @override
+  String get bsNextNumber => 'Agla number';
+
+  @override
+  String get bsNextNumberProblem =>
+      'Agla invoice number 1 ya usse zyada hona chahiye';
+
+  @override
+  String get bsResetYearly => 'Har financial year mein reset karein';
+
+  @override
+  String get bsResetYearlyHint => '1 April ko number phir 1 se shuru hote hain';
+
+  @override
+  String bsCustomPattern(String pattern) {
+    return 'Custom pattern laga hai: $pattern. Ise Advanced mein badlein.';
+  }
+
+  @override
+  String get bsUseSimpleFormat => 'Simple format lagayein';
+
+  @override
+  String get bsAdvanced => 'Advanced';
+
+  @override
+  String get bsAdvancedHint => 'Pattern, digits, reset aur series ka naam';
+
+  @override
+  String get bsSeriesName => 'Series ka naam';
+
+  @override
+  String get bsPattern => 'Bill number ka pattern';
+
+  @override
+  String bsPatternTokens(String tokens) {
+    return 'Tokens: $tokens';
+  }
+
+  @override
+  String get bsSequenceDigits => 'Number ke digits';
+
+  @override
+  String get bsReset => 'Reset';
+
+  @override
+  String get bsResetDaily => 'Roz';
+
+  @override
+  String get bsResetMonthly => 'Har mahine';
+
+  @override
+  String get bsResetFinancialYear => 'Financial year';
+
+  @override
+  String get bsResetNever => 'Kabhi nahi';
+
+  @override
+  String get bsDeviceNote =>
+      'Doosre phone par number se pehle ek letter judta hai (INV/2627/B0001), taaki do phone ek hi number na dein. GST mein 16 characters tak chalte hain.';
+
+  @override
+  String get bsBusinessDetails => 'Business details';
+
+  @override
+  String get bsShopLogo => 'Dukaan ka logo';
+
+  @override
+  String get bsShopName => 'Dukaan ka naam';
+
+  @override
+  String get bsShopAddress => 'Dukaan ka pata';
+
+  @override
+  String get bsShopPhone => 'Dukaan ka phone';
+
+  @override
+  String get bsShopEmail => 'Dukaan ka email';
+
+  @override
+  String get bsShopGstin => 'Dukaan ka GSTIN';
+
+  @override
+  String get bsSignature => 'Signature';
+
+  @override
+  String get bsImageAdded => 'Image jud gayi';
+
+  @override
+  String get bsImageNone => 'Abhi koi image nahi';
+
+  @override
+  String get bsImageChoose => 'Image chunein';
+
+  @override
+  String get bsImageChange => 'Image badlein';
+
+  @override
+  String get bsImageRemove => 'Hatayein';
+
+  @override
+  String get bsPartyDetails => 'Party details';
+
+  @override
+  String get bsCustomerName => 'Customer ka naam';
+
+  @override
+  String get bsCustomerPhone => 'Customer ka phone';
+
+  @override
+  String get bsCustomerAddress => 'Customer ka pata';
+
+  @override
+  String get bsCustomerGstin => 'Customer ka GSTIN';
+
+  @override
+  String get bsLegalName => 'Business ka legal naam';
+
+  @override
+  String get bsTradeName => 'Trade name';
+
+  @override
+  String get bsCustomerPlaceOfSupply => 'Customer ka place of supply';
+
+  @override
+  String get bsInvoiceInfo => 'Invoice details';
+
+  @override
+  String get bsInvoiceNumber => 'Invoice number';
+
+  @override
+  String get bsInvoiceDate => 'Invoice ki date';
+
+  @override
+  String get bsInvoicePlaceOfSupply => 'Place of supply';
+
+  @override
+  String get bsSupplyType => 'Supply type';
+
+  @override
+  String get bsItemColumns => 'Item ke columns';
+
+  @override
+  String get bsColSerial => 'Serial number';
+
+  @override
+  String get bsColItemName => 'Item ka naam';
+
+  @override
+  String get bsColHsn => 'HSN';
+
+  @override
+  String get bsColQuantity => 'Quantity';
+
+  @override
+  String get bsColRate => 'Rate';
+
+  @override
+  String get bsColGstPercent => 'GST %';
+
+  @override
+  String get bsColGstAmount => 'GST amount';
+
+  @override
+  String get bsColAmount => 'Amount';
+
+  @override
+  String get bsTotalsTax => 'Total aur tax';
+
+  @override
+  String get bsSubtotal => 'Subtotal';
+
+  @override
+  String get bsDiscount => 'Discount';
+
+  @override
+  String get bsTaxableAmount => 'Taxable amount';
+
+  @override
+  String get bsCgstSgstIgst => 'CGST / SGST / IGST';
+
+  @override
+  String get bsGstTotal => 'GST total';
+
+  @override
+  String get bsGrandTotal => 'Kul total';
+
+  @override
+  String get bsGstBreakdown => 'GST breakdown';
+
+  @override
+  String get bsHsnSummary => 'HSN tax summary (GST bills)';
+
+  @override
+  String get bsAmountInWords => 'Amount shabdon mein';
+
+  @override
+  String get bsTaxInclusive => 'GST shaamil';
+
+  @override
+  String get bsTaxExclusive => 'GST alag';
+
+  @override
+  String get bsPayment => 'Payment';
+
+  @override
+  String get bsPaymentDetails => 'Payment details';
+
+  @override
+  String get bsPaymentDetailsHint => 'Paid, baaki aur payment ka tareeka';
+
+  @override
+  String get bsUpiQr => 'Unpaid bills par UPI QR';
+
+  @override
+  String get bsUpiQrHint => 'Baaki amount ke liye QR';
+
+  @override
+  String get bsUpiId => 'UPI ID';
+
+  @override
+  String get bsUpiProblem => 'UPI ID likhein, jaise shopname@okicici';
+
+  @override
+  String get bsBankDetails => 'Bank details (optional)';
+
+  @override
+  String get bsBankDetailsHint => 'A/c name, A/c no, IFSC, Bank';
+
+  @override
+  String get bsFooter => 'Footer';
+
+  @override
+  String get bsShowTitle => 'Invoice title dikhayein';
+
+  @override
+  String get bsInvoiceTitle => 'Invoice title';
+
+  @override
+  String get bsInvoiceTitleHint =>
+      'TAX INVOICE rakhein: bill mein GST na ho to title apne aap BILL OF SUPPLY ya BILL ho jayega';
+
+  @override
+  String get bsShowFooter => 'Footer text dikhayein';
+
+  @override
+  String get bsFooterText => 'Footer text';
+
+  @override
+  String get bsTerms => 'Terms & conditions';
+
+  @override
+  String get bsTermsHint => 'jaise: Bika hua maal 7 din mein exchange hoga';
+
+  @override
+  String get bsPrint => 'Print';
+
+  @override
+  String get bsCopies => 'Copies';
+
+  @override
+  String get bsCopyLabels => 'Copies par label';
+
+  @override
+  String get bsCopyLabelsHint =>
+      'Original for Recipient, Duplicate for Transporter, Triplicate for Supplier. 2 ya 3 copies print karne par dikhte hain.';
+
+  @override
+  String get ioButton => 'Invoice options';
+
+  @override
+  String get ioTitle => 'Invoice options';
+
+  @override
+  String get ioHint =>
+      'Sirf is bill ke liye. Aapki saved invoice settings nahi badlengi.';
+
+  @override
+  String get ioPaper => 'Paper';
+
+  @override
+  String get ioDesign => 'Design';
+
+  @override
+  String get ioCopies => 'Copies';
+
+  @override
+  String get ioApply => 'Lagayein';
+
+  @override
+  String get ioUseSaved => 'Saved settings lagayein';
+
+  @override
+  String ioSummary(String paper, String design, int copies) {
+    String _temp0 = intl.Intl.pluralLogic(
+      copies,
+      locale: localeName,
+      other: '$copies copies',
+      one: '1 copy',
+    );
+    return '$paper · $design · $_temp0';
+  }
+
+  @override
+  String get printDialogAction => 'Print (A4/A5 printer ya PDF save)';
+
+  @override
+  String get printDialogHint => 'Android ka print dialog khulega';
+
+  @override
+  String get printDialogFailed =>
+      'Print dialog nahi khula. Phir koshish karein.';
+
+  @override
+  String get prTitle => 'Receipt printer';
+
+  @override
+  String get prConnection => 'Connection';
+
+  @override
+  String get prConnectionHint =>
+      'Yeh isi phone ka printer hai. Doosre phone par sync nahi hota.';
+
+  @override
+  String get prBluetooth => 'Bluetooth';
+
+  @override
+  String get prUsb => 'USB';
+
+  @override
+  String get prBluetoothHint =>
+      'Pehle Android ki Bluetooth settings mein printer pair karein, phir yahan khojein.';
+
+  @override
+  String get prUsbHint =>
+      'Printer ko USB OTG cable se jodkar on karein, phir yahan khojein.';
+
+  @override
+  String prPrintingTo(String name) {
+    return '$name par print hoga';
+  }
+
+  @override
+  String get prNotChosen => 'Koi printer nahi chuna';
+
+  @override
+  String get prFind => 'Printer khojein';
+
+  @override
+  String get prNoBluetooth =>
+      'Koi paired printer nahi mila. Android ki Bluetooth settings mein printer pair karke phir koshish karein.';
+
+  @override
+  String get prNoUsb =>
+      'USB printer nahi mila. OTG cable dekhein aur printer on karein.';
+
+  @override
+  String get prPaper => 'Paper';
+
+  @override
+  String get prPaper58 => '58 mm (2\")';
+
+  @override
+  String get prPaper80 => '80 mm (3\")';
+
+  @override
+  String get prStyle => 'Receipt style';
+
+  @override
+  String get prStyleHint =>
+      'Invoice design aur number mein save hota hai, isliye har phone par ek hi style print hoga.';
+
+  @override
+  String get prStyleSaved => 'Receipt style save ho gaya.';
+
+  @override
+  String get prStyleFailed => 'Receipt style save nahi hua.';
+
+  @override
+  String get prTest => 'Test print';
+
+  @override
+  String get prTestSent => 'Test receipt bhej di.';
+
+  @override
+  String get prForget => 'Printer hatayein';
+
+  @override
+  String get prUnreachable =>
+      'Printer se connection nahi hua. Phir koshish karein.';
+
+  @override
+  String get homeLoadFailed => 'Home load nahi hua';
+
+  @override
+  String get billsLoadFailed => 'Bills load nahi hue';
+
+  @override
+  String get billDetailLoadFailed => 'Bill details load nahi hui';
+
+  @override
+  String get genericLoadFailed => 'Yeh load nahi hua';
+
+  @override
+  String get tryAgainMessage => 'Aapka data safe hai. Phir koshish karein.';
+
+  @override
+  String get retry => 'Phir koshish karein';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get close => 'Band karein';
+
+  @override
+  String get actionFailed => 'Kuch gadbad hui. Phir koshish karein.';
+
+  @override
+  String get loadMore => 'Aur dikhayein';
+
+  @override
+  String get noMatchingBills => 'Is khoj se koi bill nahi mila';
+
+  @override
+  String get noCancelledBills => 'Koi cancelled bill nahi';
+
+  @override
+  String get today => 'Aaj';
+
+  @override
+  String get yesterday => 'Kal';
+
+  @override
+  String get unpaidBillsSummary => 'Unpaid bills ka summary';
+
+  @override
+  String pendingBillsCount(int count) {
+    return '$count bill baaki';
+  }
+
+  @override
+  String get dueByCustomer => 'Customer ke hisaab se baaki';
+
+  @override
+  String get payments => 'Payments';
+
+  @override
+  String get paymentMethod => 'Payment ka tareeka';
+
+  @override
+  String get cardPayment => 'Card';
+
+  @override
+  String get creditPayment => 'Udhaar';
+
+  @override
+  String get mixedPayment => 'Mixed payment';
+
+  @override
+  String get bankPayment => 'Bank transfer';
+
+  @override
+  String get howWasBillPaid => 'Is bill ka payment kaise hua?';
+
+  @override
+  String get markUnpaidQuestion => 'Unpaid mark karein?';
+
+  @override
+  String markUnpaidWarning(String amount) {
+    return 'Is bill ke sab likhe hue payments ($amount) hat jayenge. Galti theek karne ke liye hi karein.';
+  }
+
+  @override
+  String get keepPaid => 'Paid rehne dein';
+
+  @override
+  String get transactionId => 'Transaction ID';
+
+  @override
+  String get billPrintFailed => 'Print nahi hua. Phir koshish karein.';
+
+  @override
+  String billCancelledOn(String date) {
+    return '$date ko cancel hua';
+  }
+
+  @override
+  String billCancelReason(String reason) {
+    return 'Wajah: $reason';
+  }
+
+  @override
+  String get cancelBill => 'Bill cancel karein';
+
+  @override
+  String cancelBillQuestion(String billNumber) {
+    return '$billNumber cancel karein? Stock aur customer ka hisaab wapas ho jayega.';
+  }
+
+  @override
+  String get keepBill => 'Bill rehne dein';
+
+  @override
+  String get cancelReasonLabel => 'Wajah';
+
+  @override
+  String get correctionRequired => 'Sudhaar zaroori hai';
+
+  @override
+  String againstInvoice(String billNumber) {
+    return '$billNumber ke against';
+  }
+
+  @override
+  String creditNoteIssued(String billNumber) {
+    return 'Credit note $billNumber ban gaya';
+  }
+
+  @override
+  String get buyerDetailsUpdated => 'Buyer details badal gayi';
+
+  @override
+  String get whatsappOpenFailed => 'WhatsApp nahi khula';
+
+  @override
+  String get cessAmount => 'Cess';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get editBuyerDetails => 'Buyer details badlein';
+
+  @override
+  String get editBuyerDetailsHint =>
+      'Sirf buyer details badal sakte hain. Items, amount aur GST lock rehte hain.';
+
+  @override
+  String get billNotesOptional => 'Notes (optional)';
+
+  @override
+  String get storeShopProfile => 'Store Profile';
+
+  @override
+  String get storeNoShopName => 'Dukaan ka naam nahi hai';
+
+  @override
+  String get storeEditShopRestricted =>
+      'Sirf admin ya owner edit kar sakte hain';
+
+  @override
+  String get storeRoleOwner => 'Owner';
+
+  @override
+  String get storeRoleAdmin => 'Admin';
+
+  @override
+  String get storeRoleStaff => 'Staff';
+
+  @override
+  String get storeGstRegular => 'Regular';
+
+  @override
+  String get storeGstComposition => 'Composition';
+
+  @override
+  String get storeGstUnregistered => 'Registered nahi';
+
+  @override
+  String get storeGstRegularHint =>
+      'Bills TAX INVOICE hote hain, CGST/SGST ya IGST ke saath';
+
+  @override
+  String get storeGstCompositionHint =>
+      'Bills BILL OF SUPPLY hote hain, bina tax ke. Kharid ka GST cost mein judta hai';
+
+  @override
+  String get storeGstUnregisteredHint =>
+      'Bills par GST nahi dikhta. Kharid ka GST cost mein judta hai';
+
+  @override
+  String get storeGstinRequired =>
+      'Dukaan ko GST registered karne ke liye GSTIN jodein';
+
+  @override
+  String get storeGstinFirst => 'Pehle upar GSTIN jodein';
+
+  @override
+  String get storeInvalidEmail => 'Email sahi nahi hai';
+
+  @override
+  String get storeSaveShop => 'Save';
+
+  @override
+  String get storeTaxPricing => 'Tax aur pricing';
+
+  @override
+  String get storeCategories => 'Categories';
+
+  @override
+  String get storePurchases => 'Kharid';
+
+  @override
+  String get storeLowStock => 'Low-stock alert';
+
+  @override
+  String get storeMinimumStock => 'Minimum stock';
+
+  @override
+  String get storeStockUnits => 'units';
+
+  @override
+  String get storeInvalidThreshold =>
+      '0 se 999999999 tak ka number likhein, decimal ke baad 4 ank tak';
+
+  @override
+  String get storeAudit => 'Activity aur audit';
+
+  @override
+  String get storeBackup => 'Backup aur restore';
+
+  @override
+  String get storeAppSettings => 'App settings';
+
+  @override
+  String get storeAppearanceLanguage => 'Theme aur bhasha';
+
+  @override
+  String get storeSecurity => 'Security';
+
+  @override
+  String get storeTheme => 'Theme';
+
+  @override
+  String get storeThemeHint => 'System, light ya dark mode chunein.';
+
+  @override
+  String get storeThemeSystem => 'System';
+
+  @override
+  String get storeThemeLight => 'Light';
+
+  @override
+  String get storeThemeDark => 'Dark';
+
+  @override
+  String get storeLanguageAuto => 'Auto';
+
+  @override
+  String get storeLock => 'App Lock';
+
+  @override
+  String get storeLockActiveHint => 'Fingerprint ya phone lock zaroori hai.';
+
+  @override
+  String get storeLockInactiveHint =>
+      'Fingerprint, PIN, pattern ya passcode lagayein.';
+
+  @override
+  String get storeLockSetup =>
+      'Pehle phone mein PIN, pattern, password ya fingerprint set karein.';
+
+  @override
+  String get storeLockEnable =>
+      'Storely App Lock on karne ke liye phone lock confirm karein';
+
+  @override
+  String get storeLockDisable =>
+      'Storely App Lock off karne ke liye phone lock confirm karein';
+
+  @override
+  String get storeLockVerifyFailed =>
+      'Phone lock verify nahi hua. Phir koshish karein.';
+
+  @override
+  String get storeAccount => 'Account';
+
+  @override
+  String get storeSignIn => 'Log in';
+
+  @override
+  String get storeSignInHint => 'Data ke backup aur sync ke liye log in karein';
+
+  @override
+  String get storeCloudSync => 'Cloud Backup aur Sync';
+
+  @override
+  String get storeSyncing => 'Sync ho raha hai…';
+
+  @override
+  String storeSyncLast(String time) {
+    return 'Pichla sync $time';
+  }
+
+  @override
+  String storeSyncPending(int count) {
+    return '$count baaki';
+  }
+
+  @override
+  String storeSyncConflicts(int count) {
+    return '$count sync nahi hue';
+  }
+
+  @override
+  String get storeSyncNow => 'Abhi sync karne ke liye tap karein';
+
+  @override
+  String get storeFreePlanFull => 'Free plan full';
+
+  @override
+  String get storeOtherPhone => 'Doosra phone';
+
+  @override
+  String storeSyncHeldBack(int count) {
+    return '$count sirf isi phone par';
+  }
+
+  @override
+  String get storeMembers => 'Team Members';
+
+  @override
+  String get storeReportProblem => 'Problem report karein';
+
+  @override
+  String get storeReportProblemHint =>
+      'App details aur haal ke errors support ko bhejein';
+
+  @override
+  String get storeReportNote => 'Kya hua? (optional)';
+
+  @override
+  String get storeReportPrivacy =>
+      'Report mein app version, Android version, records ki ginti, sync status, conflicts aur haal ke error logs hote hain. Storely jaan-boojhkar customer list ya bills nahi jodta, phir bhi share karne se pehle report dekh lein, kyunki error text mein kabhi-kabhi kisi failed record ki details aa sakti hain.';
+
+  @override
+  String get storeShareReport => 'Report share karein';
+
+  @override
+  String get storePrivacy => 'Privacy policy';
+
+  @override
+  String get storeAbout => 'App ke baare mein';
+
+  @override
+  String get storeSearch => 'Settings khojein';
+
+  @override
+  String get storeClearSearch => 'Settings ki khoj clear karein';
+
+  @override
+  String get storeNoMatches => 'Koi setting nahi mili';
+
+  @override
+  String get storeScopeChanged =>
+      'Dukaan badal gayi. Settings phir se khojein.';
+
+  @override
+  String get storeHelp => 'Store Help';
+
+  @override
+  String get storeHelpIntro =>
+      'Items, bills aur sync ke business rules Store mein set hote hain.';
+
+  @override
+  String get storeHelpSetup => 'Roz ke kaam se pehle';
+
+  @override
+  String get storeHelpProfile =>
+      'Pehle Store Profile bharein, taaki bills par sahi business details aayein.';
+
+  @override
+  String get storeHelpSuppliers =>
+      'Supplier ke hisaab se stock history ke liye kharid se pehle Parties mein suppliers jodein.';
+
+  @override
+  String get storeHelpPricing =>
+      'Category ka GST aur units set karne ke liye Tax aur pricing kholein.';
+
+  @override
+  String get storeHelpSettings => 'Settings';
+
+  @override
+  String get storeHelpInvoice =>
+      'Invoice number, logo, signature, footer aur bill par dikhne wali details Invoice design aur number mein set hoti hain.';
+
+  @override
+  String get storeHelpStock =>
+      'Stock kitna kam hone par alert aaye, yeh Low-stock alert mein set hota hai.';
+
+  @override
+  String get storeHelpSync =>
+      'Cloud Sync optional hai. Ise sirf dukaan ke owner ya admin set karein.';
+
+  @override
+  String get storePrinterFallback => 'Printer';
+
+  @override
+  String get storeDesignClassic => 'Classic';
+
+  @override
+  String get storeDesignAdvancedGst => 'Advanced GST';
+
+  @override
+  String get storeDesignTally => 'Tally style';
+
+  @override
+  String get storeDesignModern => 'Modern';
+
+  @override
+  String get storeDesignSimple => 'Simple';
+
+  @override
+  String get storeDesignCompact => 'Compact';
+
+  @override
+  String get storeDesignAdvanced => 'Advanced';
+
+  @override
+  String get helpTooltip => 'Help';
+
+  @override
+  String get helpGotIt => 'Samajh gaye';
+
+  @override
+  String get billsHelp => 'Bills Help';
+
+  @override
+  String get billsHelpIntro =>
+      'Har bill mein sale ka record, payment status aur print hone wala invoice ek saath rehta hai.';
+
+  @override
+  String get billsHelpCreate => 'Bill banana';
+
+  @override
+  String get billsHelpEntry =>
+      'Item khojne ya label scan karne ke liye Bill / Invoice banayein par tap karein.';
+
+  @override
+  String get billsHelpDraft =>
+      'Bill banayein dabane tak billing screen ek draft hai, jise badal sakte hain.';
+
+  @override
+  String get billsHelpPrices =>
+      'Bill mein us samay ka price save hota hai, isliye baad mein price badalne par purane bills nahi badalte.';
+
+  @override
+  String get billsHelpSettings =>
+      'Invoice title, number, logo, signature aur dikhne wali details More ke Invoice design aur number mein set hoti hain.';
+
+  @override
+  String get billsHelpAfter => 'Save karne ke baad';
+
+  @override
+  String get billsHelpLocked =>
+      'Final bill ke amount, GST, items aur customer details waise hi rehte hain.';
+
+  @override
+  String get billsHelpCorrection =>
+      'Galti ho to wajah likhkar purana bill cancel karein aur uski copy se naya bill banayein.';
+
+  @override
+  String get billsHelpPayment =>
+      'Unpaid aur partial bills mein Payment likhein se payment jod sakte hain.';
+
+  @override
+  String get billsHelpPdf =>
+      'PDF share karne par saved bill se print hone wala invoice banta hai.';
+
+  @override
+  String get billsHelpWhatsApp =>
+      'WhatsApp par bill PDF mein jata hai. Chat WhatsApp mein chunein.';
+
+  @override
+  String get booked => 'Kul bikri';
+
+  @override
+  String get collected => 'Payment mila';
+
+  @override
+  String get homeSevenDays => '7 din';
+
+  @override
+  String get homeWeek => 'Hafta';
+
+  @override
+  String get homeMonth => 'Mahina';
+
+  @override
+  String get homeGrossProfit => 'Gross profit';
+
+  @override
+  String get paymentUpi => 'UPI';
+
+  @override
+  String get homeOtherPayments => 'Anya';
+
+  @override
+  String get homeSales => 'Bikri';
+
+  @override
+  String homeBillCount(int count) {
+    return '$count bill';
+  }
+
+  @override
+  String get homeVsYesterday => 'kal ke mukable';
+
+  @override
+  String get homeVsPrevious7Days => 'pichle 7 din ke mukable';
+
+  @override
+  String get homeVsLastMonth => 'pichle mahine ke inhi dino se';
+
+  @override
+  String homeChangeUp(int percent) {
+    return '$percent percent zyada';
+  }
+
+  @override
+  String homeChangeDown(int percent) {
+    return '$percent percent kam';
+  }
+
+  @override
+  String get homeMoneyReceived => 'Paise mile';
+
+  @override
+  String get homeNotYetPaid => 'Payment baaki';
+
+  @override
+  String get homeSwitchShopHint =>
+      'Dukaan badlein ya apne sab business dekhein';
+
+  @override
+  String get homeMoreOptions => 'Aur options';
+
+  @override
+  String get homeBackupSync => 'Backup aur sync';
+
+  @override
+  String get homeShopSettings => 'Dukaan ki settings';
+
+  @override
+  String get homeQaRecordPayment => 'Invoices';
+
+  @override
+  String get homeQaAddItem => 'Item jodein';
+
+  @override
+  String get homeQaAddItemHint => 'Naam, price aur stock';
+
+  @override
+  String get homeQaNewPurchase => 'Nayi kharid';
+
+  @override
+  String get homeQaAddExpense => 'Kharcha jodein';
+
+  @override
+  String get homeQaDayBook => 'Day book';
+
+  @override
+  String get homeQaBarcodeLabels => 'Labels';
+
+  @override
+  String get homeLatestBills => 'Naye bills';
+
+  @override
+  String get homeNoBillsYet => 'Abhi koi bill nahi. Naye bills yahan dikhenge.';
+
+  @override
+  String get homeWalkInCustomer => 'Walk-in customer';
+
+  @override
+  String get homeAssistTitle => 'Aap boliye, bill taiyaar';
+
+  @override
+  String get homeAssistExample1 => '“Ramesh ke liye 2 aloo”';
+
+  @override
+  String get homeAssistExample2 => '“1 kilo chawal”';
+
+  @override
+  String get homeAssistExample3 => '“Do packet doodh”';
+
+  @override
+  String get homeAssistLabel => 'Bolkar bill shuru karein';
+
+  @override
+  String get homeStorelyAi => 'Storely AI';
+
+  @override
+  String get homeBillByVoice => 'Bolkar bill';
+
+  @override
+  String get homePreview => 'Preview';
+
+  @override
+  String get homeAssistPreviewLabel =>
+      'Storely AI: bolkar ya likhkar bill banayein. Preview';
+
+  @override
+  String get homeAiBannerPreviewLabel => 'Storely AI: bolkar bill. Preview';
+
+  @override
+  String get homeAiBannerLabel => 'Bolkar bill shuru karein';
+
+  @override
+  String get homeHideBanner => 'Chhupayein';
+
+  @override
+  String get homeAiBannerHidden => 'Banner chhup gaya.';
+
+  @override
+  String get bannerPhotoTitle => 'Photo se supplier ka bill jodein';
+
+  @override
+  String get bannerPhotoAction => 'Bill scan karein';
+
+  @override
+  String get bannerAskTitle => 'Apni dukaan ke baare mein poochhein';
+
+  @override
+  String get bannerAskAction => '“Kisse paise lene hain?”';
+
+  @override
+  String get bannerPremiumTitle => 'Har bill safe rakhein';
+
+  @override
+  String get bannerStaffLabel => 'Aapka staff';
+
+  @override
+  String get bannerStaffTitle => 'Staff ko bhi bill banane dein';
+
+  @override
+  String get bannerStaffAction => 'Staff jodein';
+
+  @override
+  String get homeYourBusinesses => 'Aapke business';
+
+  @override
+  String get homeAddBusiness => 'Business jodein';
+
+  @override
+  String get homeAddBusinessHint => 'Isi phone se doosri dukaan bhi chalayein';
+
+  @override
+  String get homeMenuTitle => 'Home';
+
+  @override
+  String get homeShopSettingsHint => 'Naam, pata, GST';
+
+  @override
+  String get homeSyncOff => 'Backup ke liye log in karein';
+
+  @override
+  String get homeSyncing => 'Sync ho raha hai…';
+
+  @override
+  String get homeSyncProblem => 'Sync mein problem. Dekhne ke liye tap karein';
+
+  @override
+  String homeSyncWaiting(int count) {
+    return '$count badlav sync hona baaki';
+  }
+
+  @override
+  String get homeSyncAllSynced => 'Sab sync ho gaya';
+
+  @override
+  String get homeShareBill => 'Bill share karein';
+
+  @override
+  String shareNamedBill(String number) {
+    return '$number share karein';
+  }
+
+  @override
+  String get shareInvoice => 'Invoice share karein';
+
+  @override
+  String get shareAsPdf => 'PDF share karein';
+
+  @override
+  String get shareAsImage => 'Image share karein (WhatsApp ke liye)';
+
+  @override
+  String sharePaperFormat(String paper) {
+    return 'Paper: $paper';
+  }
+
+  @override
+  String get billFilters => 'Filters';
+
+  @override
+  String get billDateRange => 'Bill ki date';
+
+  @override
+  String get billThisMonth => 'Is mahine';
+
+  @override
+  String get billCustomDates => 'Custom';
+
+  @override
+  String get billAllDates => 'Sab dates';
+
+  @override
+  String get billPaymentStatus => 'Payment status';
+
+  @override
+  String get billAllStatuses => 'Sab';
+
+  @override
+  String get billAllMethods => 'Koi bhi tareeka';
+
+  @override
+  String get noBillsMatchFilters => 'In filters se koi bill nahi mila';
+
+  @override
+  String billDayTotals(String date, int count, String total) {
+    return '$date · $count bill · $total';
+  }
+
+  @override
+  String billFiltersCount(int count) {
+    return 'Filters · $count active';
+  }
+
+  @override
+  String get billEnterAmount => 'Total amount';
+
+  @override
+  String get billAmountNeeded => 'Total amount likhein ya item jodein';
+
+  @override
+  String get billAmountTooLarge => 'Yeh amount bahut bada hai';
+
+  @override
+  String get billAddItemOptional => 'Item jodein (optional)';
+
+  @override
+  String get searchBillItemHint => 'Naam, code ya barcode se item khojein';
+
+  @override
+  String get searchOrAddParty => 'Party khojein ya jodein';
+
+  @override
+  String get walkInCash => 'Walk-in / Cash';
+
+  @override
+  String get saveAndNewBill => 'Save aur naya';
+
+  @override
+  String get addBillItem => 'ADD';
+
+  @override
+  String get enterBillAmount => 'Sirf amount likhein';
+
+  @override
+  String get billSaleDescription => 'Bikri';
+
+  @override
+  String get billAmount => 'Amount (₹)';
+
+  @override
+  String get saleDescriptionOptional => 'Description (optional)';
+
+  @override
+  String get saveToMyItems => 'Mere items mein save karein';
+
+  @override
+  String get billItemName => 'Item ka naam';
+
+  @override
+  String get billUnitPrice => 'Ek unit ka price';
+
+  @override
+  String get billOpeningStock => 'Shuruaati stock';
+
+  @override
+  String get billItemCost => 'Cost';
+
+  @override
+  String get billItemBarcode => 'Barcode';
+
+  @override
+  String get billItemMore => 'Aur';
+
+  @override
+  String get billNotes => 'Notes';
+
+  @override
+  String get billDateLabel => 'Bill ki date';
+
+  @override
+  String get billToday => 'Aaj';
+
+  @override
+  String get billEditDetails => 'Sirf is bill ke liye badlein';
+
+  @override
+  String get billItemInvalid => 'Naam aur sahi amount likhein.';
+
+  @override
+  String get billItemOptionalInvalid =>
+      'Cost aur shuruaati stock check karein.';
+
+  @override
+  String get billCustomAdminOnly =>
+      'List ke bahar ke items sirf owner ya admin bill kar sakte hain.';
+
+  @override
+  String get billSaveAnotherSuccess => 'Bill save ho gaya';
+
+  @override
+  String get billItemCreationError => 'Yeh item nahi juda.';
+
+  @override
+  String get billSearchFailed => 'Khoj nahi ho saki. Phir koshish karein.';
+
+  @override
+  String get billEdit => 'Edit';
+
+  @override
+  String get billNoItemAccess =>
+      'Naye items sirf owner ya admin jod sakte hain.';
+
+  @override
+  String get billAddNewParty => 'Naya customer jodein';
+
+  @override
+  String get billUseForThisBill => 'Is bill mein lagayein';
+
+  @override
+  String get billNameRequired => 'Naam likhein';
+
+  @override
+  String get billPartyBalance => 'Baaki';
+
+  @override
+  String get billNoPartyMatches => 'Koi party nahi mili';
+
+  @override
+  String get billBack => 'Wapas';
+
+  @override
+  String get billPaymentDetails => 'Payment details';
+
+  @override
+  String get billFeeDiscount => 'Discount';
+
+  @override
+  String get billPartyPhone => 'Phone (optional)';
+
+  @override
+  String billAddItemQuery(String query) {
+    return '“$query” ko naya item banayein';
+  }
+
+  @override
+  String billCheckoutItems(int count) {
+    return 'Items ($count)';
+  }
+
+  @override
+  String billFooterItemCount(int count) {
+    return '$count item';
+  }
+
+  @override
+  String get billQuantity => 'Quantity';
+
+  @override
+  String get billUnit => 'Unit';
+
+  @override
+  String get billGstRate => 'GST rate';
+
+  @override
+  String get billHsn => 'HSN';
+
+  @override
+  String get billPaidInFull => 'Poora payment mila';
+
+  @override
+  String get billCheckoutInvalidItem =>
+      'Sahi price, quantity aur discount likhein.';
+
+  @override
+  String get billPaymentCash => 'Cash';
+
+  @override
+  String get billPaymentUpi => 'UPI';
+
+  @override
+  String get billPaymentCard => 'Card';
+
+  @override
+  String get billPaymentBank => 'Bank transfer';
+
+  @override
+  String get billPaymentOnline => 'Online';
+
+  @override
+  String get billCashReceived => 'Cash mila';
+
+  @override
+  String get billGstTaxPreview => 'GST';
+
+  @override
+  String get billPriceMode => 'Tax mode';
+
+  @override
+  String get billReviewPayment => 'Check aur payment';
+
+  @override
+  String get billPaymentSection => 'Payment';
+
+  @override
+  String get billPartCredit => 'Thoda udhaar';
+
+  @override
+  String get billOnCredit => 'Udhaar par';
+
+  @override
+  String billCreditNotice(String amount, String customer) {
+    return 'Poora $amount $customer ke udhaar mein judega.';
+  }
+
+  @override
+  String get billLineTaxDefault => 'Bill jaisa';
+
+  @override
+  String get billLineInclusive => 'Shaamil';
+
+  @override
+  String get billLineExclusive => 'Alag';
+
+  @override
+  String billLineCustomerPrice(String customer) {
+    return '$customer ke liye price';
+  }
+
+  @override
+  String billLineRegularPrice(String price) {
+    return 'Normal price $price. Wahi rakhna ho to khaali chhodein.';
+  }
+
+  @override
+  String get billApply => 'Lagayein';
+
+  @override
+  String billPickerStock(String qty) {
+    return 'Stock: $qty';
+  }
+
+  @override
+  String get spLogo => 'Logo';
+
+  @override
+  String get spUploadLogo => 'Logo upload karein';
+
+  @override
+  String get spChangeLogo => 'Logo badlein';
+
+  @override
+  String get spRemoveLogo => 'Logo hatayein';
+
+  @override
+  String get spContact => 'Contact';
+
+  @override
+  String get spTax => 'GST aur tax';
+
+  @override
+  String get spAddress => 'Business ka pata';
+
+  @override
+  String get spBusiness => 'Business';
+
+  @override
+  String get spMoreDetails => 'Aur details';
+
+  @override
+  String get spMoreDetailsHint =>
+      'MSME number ya website jaisi details jodein. Yeh aapke profile ke saath save hoti hain.';
+
+  @override
+  String get spPan => 'PAN';
+
+  @override
+  String get spInvalidPan => 'PAN galat lag raha hai (jaise ABCDE1234F)';
+
+  @override
+  String get spInvalidGstin =>
+      'GSTIN galat lag raha hai (jaise 22AAAAA0000A1Z5)';
+
+  @override
+  String get spPanFromGstin => 'PAN GSTIN se bhar gaya';
+
+  @override
+  String get spStreet => 'Gali, building, area';
+
+  @override
+  String get spCity => 'Shehar';
+
+  @override
+  String get spPincode => 'Pincode';
+
+  @override
+  String get spInvalidPincode => 'Pincode 6 digits ka hona chahiye';
+
+  @override
+  String get spState => 'State';
+
+  @override
+  String get spBusinessType => 'Business type';
+
+  @override
+  String get spIndustry => 'Industry type';
+
+  @override
+  String get spIndustryNone => 'Set nahi hai';
+
+  @override
+  String get spTdsTcs => 'TDS / TCS';
+
+  @override
+  String get spTds => 'TDS (tax deducted at source)';
+
+  @override
+  String get spTcs => 'TCS (tax collected at source)';
+
+  @override
+  String get spTdsTcsHint =>
+      'Profile mein save hai. Bills aur payments mein TDS/TCS jodna jald aa raha hai.';
+
+  @override
+  String get spDetailName => 'Naam';
+
+  @override
+  String get spDetailValue => 'Value';
+
+  @override
+  String get spAddDetail => 'Detail jodein';
+
+  @override
+  String get spRemoveDetail => 'Hatayein';
+
+  @override
+  String get spDiscardTitle => 'Badlav hata dein?';
+
+  @override
+  String get spDiscardBody => 'Store profile ke badlav save nahi hue.';
+
+  @override
+  String get spDiscard => 'Hata dein';
+
+  @override
+  String get spKeepEditing => 'Edit jaari rakhein';
+
+  @override
+  String get spSaved => 'Store profile save ho gaya';
+
+  @override
+  String get btRetailer => 'Retailer';
+
+  @override
+  String get btWholesaler => 'Wholesaler';
+
+  @override
+  String get btDistributor => 'Distributor';
+
+  @override
+  String get btManufacturer => 'Manufacturer';
+
+  @override
+  String get btServices => 'Services';
+
+  @override
+  String get indGrocery => 'Grocery / Kirana';
+
+  @override
+  String get indElectronics => 'Electronics';
+
+  @override
+  String get indMobile => 'Mobile aur accessories';
+
+  @override
+  String get indHardware => 'Hardware aur tools';
+
+  @override
+  String get indClothing => 'Kapde aur garments';
+
+  @override
+  String get indFootwear => 'Footwear';
+
+  @override
+  String get indPharmacy => 'Pharmacy / Medical';
+
+  @override
+  String get indCosmetics => 'Cosmetics aur beauty';
+
+  @override
+  String get indStationery => 'Books aur stationery';
+
+  @override
+  String get indFurniture => 'Furniture aur home';
+
+  @override
+  String get indFood => 'Restaurant aur food';
+
+  @override
+  String get indJewellery => 'Jewellery';
+
+  @override
+  String get indAuto => 'Automobile aur parts';
+
+  @override
+  String get indOther => 'Anya';
+
+  @override
+  String get storeGroupSettings => 'Settings';
+
+  @override
+  String get storePremium => 'Storely Premium';
+
+  @override
+  String get storeHelpSupport => 'Help aur support';
+
+  @override
+  String get storeHelpGuide => 'Store guide';
+
+  @override
+  String get storeSyncFailedShort => 'Sync fail hua';
+
+  @override
+  String get storeSyncStatus => 'Sync status';
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String remOnCount(int count) {
+    return '$count on';
+  }
+
+  @override
+  String get remIntro =>
+      'Aapke chune hue samay par isi phone par reminder aata hai. Numbers har baar app kholne par update hote hain.';
+
+  @override
+  String get remDailySales => 'Roz ki bikri ka summary';
+
+  @override
+  String get remDailySalesHint =>
+      'Aaj ki bikri aur payments dekhne ka reminder';
+
+  @override
+  String get remDues => 'Payment lena baaki';
+
+  @override
+  String get remDuesHint => 'Jin customers se paise lene baaki hain';
+
+  @override
+  String get remLowStock => 'Kam stock';
+
+  @override
+  String get remLowStockHint =>
+      'Low-stock alert jitne ya usse kam stock wale items';
+
+  @override
+  String get remTime => 'Samay';
+
+  @override
+  String get remPermissionDenied =>
+      'Reminder paane ke liye phone settings mein Storely ke notifications allow karein.';
+
+  @override
+  String get remSaveFailed => 'Reminder set nahi hua. Phir koshish karein.';
+
+  @override
+  String get remSalesTitle => 'Aaj ki bikri';
+
+  @override
+  String get remSalesBody =>
+      'Aaj ki bikri aur mile hue payments dekhne ke liye tap karein.';
+
+  @override
+  String remDuesBody(int count, String amount) {
+    return '$count customer se $amount lena baaki hai.';
+  }
+
+  @override
+  String remDuesBodyPrivate(int count) {
+    return '$count customer se paise lene baaki hain.';
+  }
+
+  @override
+  String remLowStockBody(int count) {
+    return '$count item ka stock kam hai.';
+  }
+
+  @override
+  String get remChannel => 'Store reminders';
+
+  @override
+  String get remChannelHint => 'Roz ki bikri, payment lena baaki aur kam stock';
+
+  @override
+  String get remExactTitle => 'Theek samay par yaad dilayein';
+
+  @override
+  String get remExactHint =>
+      'Iske bina Android reminder ek ghante tak late bhej sakta hai.';
+
+  @override
+  String get remExactAllow => 'Allow karein';
+
+  @override
+  String get hsnSearchTitle => 'HSN / SAC khojein';
+
+  @override
+  String get hsnSearchTooltip => 'HSN/SAC code khojein';
+
+  @override
+  String get hsnSearchHint =>
+      'Code ya item ka naam, jaise chawal, shoes ya 1006';
+
+  @override
+  String get hsnSearchEmpty =>
+      'Code ya item ka naam likhein, English ya Hindi mein.';
+
+  @override
+  String get hsnNoResults => 'Koi code nahi mila. Kam ya aasan shabd likhein.';
+
+  @override
+  String get hsnUnavailable =>
+      'Storely ke is version mein HSN list abhi nahi hai. Code khud likhein.';
+
+  @override
+  String get hsnLoadFailed => 'HSN list nahi khuli. Code khud likhein.';
+
+  @override
+  String get hsnRatesTitle => 'GST rate ke sujhav';
+
+  @override
+  String get hsnNoRates =>
+      'Is code ke liye rate ka sujhav nahi hai. GST khud set karein.';
+
+  @override
+  String get hsnUseCodeOnly => 'Sirf code lagayein';
+
+  @override
+  String hsnUseRate(String rate) {
+    return '$rate% GST lagayein';
+  }
+
+  @override
+  String get hsnRateNotAllowed =>
+      'Is rate par Storely mein abhi bill nahi banta';
+
+  @override
+  String get hsnBackToResults => 'Results par wapas';
+
+  @override
+  String hsnAsOf(String date) {
+    return '$date ke rates. Sirf sujhav hain: apne CA se check karein.';
+  }
+
+  @override
+  String hsnUnder(String code, String description) {
+    return '$code ke andar: $description';
+  }
+
+  @override
+  String hsnCodesAsOf(String date) {
+    return '$date ki HSN/SAC list. GST rate ke sujhav abhi nahi hain: rates apne CA se check karein.';
+  }
+
+  @override
+  String get hsnExempt => 'Tax exempt (nil GST)';
+
+  @override
+  String get hsnExemptShort => 'Exempt';
+
+  @override
+  String get hsnUseExempt => 'Tax exempt mark karein';
+
+  @override
+  String hsnTaxHint(String code, String date) {
+    return '$code ke liye sujhav ($date ke rates). Bill banane se pehle check karein.';
+  }
+
+  @override
+  String get hsnOffline =>
+      'Internet nahi hai. HSN list download karne ke liye ek baar connect karein (lagbhag 0.5 MB); uske baad offline bhi chalegi. Code khud bhi likh sakte hain.';
+
+  @override
+  String get decreaseQuantity => 'Quantity ghatayein';
+
+  @override
+  String get increaseQuantity => 'Quantity badhayein';
+
+  @override
+  String get clearSearch => 'Khoj clear karein';
+
+  @override
+  String get homeBusinessNamePlaceholder => 'Business ka naam';
+
+  @override
+  String get homeNameShopTitle => 'Dukaan ka naam rakhein';
+
+  @override
+  String get homeNameShopDetail =>
+      'Yeh har bill ke upar chhapta hai. Ise kabhi bhi badal sakte hain.';
+
+  @override
+  String get homeNameShopAction => 'Dukaan ka naam jodein';
+
+  @override
+  String get homeFirstBillTitle => 'Apna pehla bill banayein';
+
+  @override
+  String get homeFirstBillDetail =>
+      'Items chunein, payment lein, phir bill share ya print karein.';
+
+  @override
+  String get onboardLanguageTitle => 'Apni bhasha chunein';
+
+  @override
+  String get onboardLanguageHint =>
+      'Choose your language. Ise baad mein Store settings mein badal sakte hain.';
+
+  @override
+  String get loginSubtitle =>
+      'Billing shuru karne ke liye log in karein. Bills phone par rehte hain aur offline bhi chalte hain.';
+
+  @override
+  String get loginWithGoogle => 'Google se aage badhein';
+
+  @override
+  String get loginJoinBusiness => 'Business se judein';
+
+  @override
+  String get loginNotAvailable => 'App ke is build mein login set up nahi hai.';
+
+  @override
+  String get loginGoogleUnavailable =>
+      'Is phone par Google login nahi chala. Google Play services check karke phir koshish karein.';
+
+  @override
+  String get loginFailed =>
+      'Log in nahi hua. Internet check karke phir koshish karein.';
+
+  @override
+  String get joinBusinessTitle => 'Staff ban kar business se judein';
+
+  @override
+  String get joinBusinessStep1 =>
+      'Owner se kahein ki Store → Team Members se aapke Gmail address ko invite karein.';
+
+  @override
+  String get joinBusinessStep2 =>
+      'Phir yahan usi Google account se aage badhein. Aap apne aap unke business se jud jayenge.';
+
+  @override
+  String get joinNoInviteTitle => 'Abhi koi invitation nahi';
+
+  @override
+  String joinNoInviteBody(String email) {
+    return '$email ke liye koi invitation nahi hai. Owner se kahein ki Store → Team Members se is Gmail address ko invite karein, phir koshish karein.';
+  }
+
+  @override
+  String get joinTryAgain => 'Phir koshish karein';
+
+  @override
+  String get joinStillNoInvite =>
+      'Is address ke liye abhi bhi koi invitation nahi.';
+
+  @override
+  String get joinUseAnotherAccount => 'Doosra Google account lagayein';
+
+  @override
+  String get joinStartOwnBusiness => 'Apna business shuru karein';
+
+  @override
+  String get inviteEmailLabel => 'Gmail address';
+
+  @override
+  String get inviteEmailHint =>
+      'Is address se Google login karne par woh jud jayenge.';
+
+  @override
+  String get deleteAccount => 'Account delete karein';
+
+  @override
+  String get deleteAccountTitle => 'Apna account delete karein?';
+
+  @override
+  String get deleteAccountBody =>
+      'Aapka Storely account hamesha ke liye delete ho jayega, aur un business ki cloud copy bhi jinme aap akele member hain. Is phone ke bills aur items rahenge. Yeh wapas nahi ho sakta.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete';
+
+  @override
+  String get deleteAccountPassword => 'Apna password likhein';
+
+  @override
+  String get deleteAccountCode => 'Authenticator app ka code likhein';
+
+  @override
+  String get deleteAccountDone => 'Aapka account delete ho gaya';
+
+  @override
+  String get bizTitle => 'Businesses';
+
+  @override
+  String get bizYours => 'Aapke business';
+
+  @override
+  String get bizOpenNow => 'Khula hai';
+
+  @override
+  String get bizNotOnPhone => 'Kholne par download hoga (internet chahiye)';
+
+  @override
+  String get bizOffline =>
+      'Offline: is phone ke business dikh rahe hain. Sab business aur invitations dekhne ke liye internet se connect karein.';
+
+  @override
+  String get bizAdd => 'Business jodein';
+
+  @override
+  String bizUsed(int used, int limit) {
+    return '$limit mein se $used business';
+  }
+
+  @override
+  String get bizNameLabel => 'Business ka naam';
+
+  @override
+  String get bizNeedsPremiumTitle => 'Ek aur business ke liye Premium chahiye';
+
+  @override
+  String bizNeedsPremiumBody(int limit) {
+    return 'Premium aapke account ke liye hai aur aapke sab business par chalta hai. Premium mein $limit business tak rakh sakte hain.';
+  }
+
+  @override
+  String get bizLimitTitle => 'Business ki limit poori';
+
+  @override
+  String bizLimitBody(int limit) {
+    return 'Aapke account mein pehle se $limit business hain. Premium mein itne hi rakh sakte hain.';
+  }
+
+  @override
+  String get bizNeedsInternet =>
+      'Business jodne ya download karne ke liye internet se connect karein.';
+
+  @override
+  String get bizJoin => 'Business se judein';
+
+  @override
+  String get bizJoinButton => 'Judein';
+
+  @override
+  String get bizNoInvites =>
+      'Koi invitation nahi. Owner se apne Google email par invite mangein, phir refresh ke liye neeche kheenchein.';
+
+  @override
+  String bizInvitedAs(String role) {
+    return 'Invite: $role';
+  }
+
+  @override
+  String get bizUnnamed => 'Ek business';
+
+  @override
+  String get bizPlanPremium => 'Premium';
+
+  @override
+  String get bizPlanFree => 'Free plan';
+
+  @override
+  String get bizPickTitle => 'Kaun sa business?';
+
+  @override
+  String get bizPickBody =>
+      'Aapke account mein ek se zyada business hain. Is phone par jo kholna hai use chunein. Baad mein Store, Businesses mein badal sakte hain.';
+
+  @override
+  String get bizInvitations => 'Invitations';
+
+  @override
+  String get bizOpening => 'Business khul raha hai…';
+
+  @override
+  String get bizDone => 'Ho gaya';
+
+  @override
+  String get bizMine => 'Mera business';
+
+  @override
+  String get bizMineHint =>
+      'Badalne ya apne sab business dekhne ke liye tap karein';
+
+  @override
+  String premiumBenefitBusinesses(int limit) {
+    return 'Ek se zyada business, $limit tak';
+  }
+
+  @override
+  String get premiumBenefitSync =>
+      'Unlimited cloud sync, 100 items ya 500 bills ki limit nahi';
+
+  @override
+  String get premiumBenefitStaff =>
+      'Staff jodein jo apne phone se log in karein';
+
+  @override
+  String get premiumBenefitPhones => 'Apna business zyada phones par chalayein';
+
+  @override
+  String get premiumBenefitWeb => 'Web app se jodein aur edit karein';
+
+  @override
+  String get premiumBenefitMore => 'Aage aane wale naye Premium features bhi';
+
+  @override
+  String get premiumUpgradeAction => 'Premium lein';
+
+  @override
+  String get premiumReqTitle => 'Premium ke liye request';
+
+  @override
+  String get premiumReqAbout =>
+      'Free mein ek phone par login aur har business ke 100 items aur 500 bills cloud mein rehte hain. Premium mein cloud ki limit hat jaati hai aur zyada phones, staff, web editing aur 5 business tak milte hain.';
+
+  @override
+  String get premiumReqOffline =>
+      'Request bhejne ke liye internet aur set up ki hui Storely service chahiye. App offline chalta rahega.';
+
+  @override
+  String get premiumReqSignIn => 'Premium ki request ke liye log in karein.';
+
+  @override
+  String get premiumReqBusinessName => 'Business ka naam';
+
+  @override
+  String get premiumReqBusinessNameError => 'Business ka naam likhein';
+
+  @override
+  String get premiumReqContactName => 'Contact ka naam';
+
+  @override
+  String get premiumReqContactNameError => 'Contact ka naam likhein';
+
+  @override
+  String get premiumReqPhone => 'Phone, country code ke saath';
+
+  @override
+  String get premiumReqPhoneError =>
+      'Country code lagayein, jaise +919876543210';
+
+  @override
+  String get premiumReqConsent =>
+      'Storely Premium ke baare mein mujhse contact karne ki anumati hai.';
+
+  @override
+  String get premiumReqSend => 'Premium request bhejein';
+
+  @override
+  String get premiumReqStatusTitle => 'Aapki request';
+
+  @override
+  String get premiumReqStatusPending => 'Pending';
+
+  @override
+  String get premiumReqStatusContacted => 'Contact ho gaya';
+
+  @override
+  String get premiumReqStatusApproved => 'Approved';
+
+  @override
+  String get premiumReqStatusRejected => 'Declined';
+
+  @override
+  String get premiumReqStatusActivated => 'Active';
+
+  @override
+  String get premiumReqOpenBody =>
+      'Hamari team aapke diye number par contact karegi.';
+
+  @override
+  String get premiumReqRejectedBody =>
+      'Request decline ho gayi. Hamari team se contact karein ya nayi request bhejein.';
+
+  @override
+  String get premiumReqOnBody =>
+      'Premium aapke account aur sab business ke liye on hai.';
+
+  @override
+  String get premiumReqRefresh => 'Status refresh karein';
+
+  @override
+  String get premiumReqOwnerOnly =>
+      'Premium ki request sirf business ke owner kar sakte hain.';
+
+  @override
+  String get premiumReqAlreadyPremium =>
+      'Aapke account mein Premium pehle se on hai.';
+
+  @override
+  String get premiumReqSent =>
+      'Request bhej di gayi. Hamari team jald contact karegi.';
+
+  @override
+  String get premiumReqSendError =>
+      'Request nahi gayi. Internet check karke phir koshish karein.';
+
+  @override
+  String get premiumReqLoadError =>
+      'Aapki request load nahi hui. Internet check karke phir koshish karein.';
+
+  @override
+  String get googleLinkTitle => 'Confirm karein ki yeh aapka email hai';
+
+  @override
+  String googleLinkBody(String email) {
+    return '$email se ek Storely account pehle se hai. Usme Google login jodne ke liye is address par email kiya 6-digit code likhein.';
+  }
+
+  @override
+  String get googleLinkCodeLabel => 'Email mein aaya code';
+
+  @override
+  String get googleLinkCodeHint => 'Email mein aaya 6-digit code likhein.';
+
+  @override
+  String get googleLinkContinue => 'Confirm karke Google se aage badhein';
+
+  @override
+  String get googleLinkResend => 'Naya code bhejein';
+
+  @override
+  String get googleLinkCodeSent =>
+      'Code bhej diya. Aane mein ek minute lag sakta hai; spam bhi dekhein.';
+
+  @override
+  String get googleLinkCancel => 'Cancel';
+
+  @override
+  String get apiErrorBusy =>
+      'Server abhi busy hai. Thodi der mein phir koshish karein.';
+
+  @override
+  String get apiErrorCodeLocked =>
+      'Bahut baar galat code dala gaya. Baad mein koshish karein.';
+
+  @override
+  String get apiErrorTooLarge =>
+      'Yeh bhejne ke liye bahut bada hai. Chhota karke phir koshish karein.';
+
+  @override
+  String get apiErrorRateLimited =>
+      'Bahut zyada koshish ho gayi. Kuch minute rukkar phir koshish karein.';
+
+  @override
+  String get apiErrorInvalidCode => 'Yeh code galat hai ya expire ho gaya hai.';
+
+  @override
+  String get apiErrorMfaLocked =>
+      'Bahut baar galat verification code dala gaya. Thodi der rukkar phir koshish karein.';
+
+  @override
+  String get apiErrorJsonTooDeep =>
+      'Yeh data bahut uljha hua hai. Ise simple karke phir koshish karein.';
+
+  @override
+  String get apiErrorBillingCodesExhausted =>
+      'Bill number ki series khatam ho gayi. Invoice number ki settings badlein.';
+
+  @override
+  String get apiErrorValidation =>
+      'Kuch details sahi nahi hain. Check karke phir koshish karein.';
+
+  @override
+  String itemsSearchCount(int count) {
+    return '$count item mein khojein';
+  }
+
+  @override
+  String get itemsChipLow => 'Kam stock';
+
+  @override
+  String get itemsChipCategory => 'Category';
+
+  @override
+  String itemsChipCategories(int count) {
+    return '$count categories';
+  }
+
+  @override
+  String get itemsChipFilter => 'Filter';
+
+  @override
+  String get itemsAddItem => 'Item jodein';
+
+  @override
+  String get itemsEmptyTitle => 'Apne pehle items jodein';
+
+  @override
+  String get itemsEmptyMessage =>
+      'Items se billing fast hoti hai: tap karke jodein ya barcode scan karein.';
+
+  @override
+  String get itemsAddFirst => 'Pehla item jodein';
+
+  @override
+  String get itemsMenuTitle => 'Items';
+
+  @override
+  String get itemsExportExcel => 'Excel mein export karein';
+
+  @override
+  String get itemsExportCsv => 'CSV mein export karein';
+
+  @override
+  String get itemsExportHint => 'Aapke items ki poori list';
+
+  @override
+  String get itemsImport => 'Excel ya CSV se import karein';
+
+  @override
+  String get itemsImportHint => 'Items aur aapka maujooda stock jodta hai';
+
+  @override
+  String get itemsAddWithAi => 'AI se jodein';
+
+  @override
+  String get itemsAddWithAiHint => 'Items ki photo ya file se';
+
+  @override
+  String get stockerTakePhoto => 'Photo kheenchein';
+
+  @override
+  String get stockerChoosePhotos => 'Photos chunein';
+
+  @override
+  String get stockerFile => 'Excel ya CSV file';
+
+  @override
+  String get stockerBillPhotoHint => 'Supplier ka bill, har page ki ek photo';
+
+  @override
+  String get stockerBillFileHint => 'File mein save supplier ka bill';
+
+  @override
+  String get stockerListPhotoHint =>
+      'Item list ya price list, chhapi hui ya haath se likhi';
+
+  @override
+  String get stockerListFileHint => 'Koi bhi item list, jaise Tally ki';
+
+  @override
+  String stockerReadsLeft(int count) {
+    return 'Aaj $count baar aur padh sakte hain';
+  }
+
+  @override
+  String get stockerChecking => 'Aaj ki limit check ho rahi hai…';
+
+  @override
+  String get stockerNoPhotos =>
+      'Abhi photo nahi padhi ja sakti. File phir bhi jod sakte hain.';
+
+  @override
+  String get isgAddItems => 'Items jodein';
+
+  @override
+  String get itemsSelect => 'Items chunein';
+
+  @override
+  String get itemsSelectHint =>
+      'Labels print karein ya delete karein. Tip: item ko dabaye rakhein.';
+
+  @override
+  String get itemsPrintLabels => 'Barcode labels print karein';
+
+  @override
+  String get itemsSettings => 'Item settings';
+
+  @override
+  String get itemsHelp => 'Help';
+
+  @override
+  String itemsSelectedCount(int count) {
+    return '$count chune';
+  }
+
+  @override
+  String get itemsSelectAll => 'Sab chunein';
+
+  @override
+  String get itemsClearSelection => 'Selection hatayein';
+
+  @override
+  String get itemsScanBarcode => 'Barcode scan karein';
+
+  @override
+  String get itemsReset => 'Reset';
+
+  @override
+  String itemsShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count item dikhayein',
+      zero: 'Koi item nahi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemsCategoryTitle => 'Category';
+
+  @override
+  String get itemsSearchCategories => 'Category khojein';
+
+  @override
+  String get itemsNoCategories =>
+      'Abhi koi category nahi. Item ke Other tab se jodein.';
+
+  @override
+  String get itemsClearCategory => 'Category hatayein';
+
+  @override
+  String get itemsFilterTitle => 'Filter aur sort';
+
+  @override
+  String get itemsSectionType => 'Type';
+
+  @override
+  String get itemsSectionSupplier => 'Supplier';
+
+  @override
+  String get itemsSectionPurchaseDate => 'Kharid ki date';
+
+  @override
+  String get itemsSectionSort => 'Sort karein';
+
+  @override
+  String get itemsTypeAll => 'Sab';
+
+  @override
+  String get itemsTypeProducts => 'Products';
+
+  @override
+  String get itemsTypeServices => 'Services';
+
+  @override
+  String get itemsSupplierAny => 'Koi bhi supplier';
+
+  @override
+  String itemsSupplierCount(int count) {
+    return '$count suppliers';
+  }
+
+  @override
+  String get itemsNoSuppliers => 'Abhi koi supplier nahi';
+
+  @override
+  String get itemsDateAny => 'Koi bhi date';
+
+  @override
+  String get itemsSortLastAdded => 'Naye pehle';
+
+  @override
+  String get itemsSortFirstAdded => 'Purane pehle';
+
+  @override
+  String get itemsSortAZ => 'A se Z';
+
+  @override
+  String get itemsSortZA => 'Z se A';
+
+  @override
+  String get partiesTitle => 'Parties';
+
+  @override
+  String get partiesCustomers => 'Customers';
+
+  @override
+  String get partiesSuppliers => 'Suppliers';
+
+  @override
+  String get partiesSearchHint => 'Naam ya phone khojein';
+
+  @override
+  String get partiesYouWillCollect => 'Aapko lena hai';
+
+  @override
+  String get partiesYouWillPay => 'Aapko dena hai';
+
+  @override
+  String partiesFromCustomers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customer se',
+      zero: 'Kisi se lena nahi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partiesToSuppliers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count supplier ko',
+      zero: 'Kisi ko dena nahi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get partiesChipAll => 'Sab';
+
+  @override
+  String get partiesToCollect => 'Lena hai';
+
+  @override
+  String get partiesToPay => 'Dena hai';
+
+  @override
+  String get partiesSettled => 'Hisaab barabar';
+
+  @override
+  String get partiesCategory => 'Category';
+
+  @override
+  String get partiesAllCategories => 'Sab categories';
+
+  @override
+  String get partiesAddCustomer => 'Customer jodein';
+
+  @override
+  String get partiesAddSupplier => 'Supplier jodein';
+
+  @override
+  String get partiesSettings => 'Party settings';
+
+  @override
+  String get partiesEmptyTitle => 'Abhi koi party nahi';
+
+  @override
+  String get partiesEmptyMessage =>
+      'Jinhe aap bechte hain woh customers aur jinse kharidte hain woh suppliers jodein.';
+
+  @override
+  String get partiesNoneHere => 'Yahan koi nahi';
+
+  @override
+  String partiesNoMatch(String query) {
+    return '“$query” se koi party nahi mili.';
+  }
+
+  @override
+  String get partiesNoneInFilter => 'Is filter mein abhi koi nahi.';
+
+  @override
+  String get moreMyBusiness => 'Mera business';
+
+  @override
+  String get moreDayBook => 'Day book';
+
+  @override
+  String get moreSeePremium => 'Premium dekhein';
+
+  @override
+  String get moreItemsBackedUp => 'Items ka backup';
+
+  @override
+  String get moreBillsBackedUp => 'Bills ka backup';
+
+  @override
+  String get moreOfflineNote =>
+      'Owner offline bill bana sakte hain. Cloud limit se upar ke records isi phone par rehte hain.';
+
+  @override
+  String get moreFooter => 'Indian dukaanon ke liye bana';
+
+  @override
+  String get moreGstinMissing =>
+      'GSTIN nahi joda · Tax invoice print karne ke liye jodein';
+
+  @override
+  String get moreEditShop => 'Dukaan edit karein';
+
+  @override
+  String get morePremiumActive => 'Active';
+
+  @override
+  String get isgLists => 'Lists';
+
+  @override
+  String get isgStock => 'Stock';
+
+  @override
+  String get isgPrices => 'Prices';
+
+  @override
+  String get isgGst => 'GST';
+
+  @override
+  String get isgSerials => 'Serial numbers';
+
+  @override
+  String get isgCategories => 'Categories';
+
+  @override
+  String get isgUnits => 'Units';
+
+  @override
+  String get isgUnitsSub => 'Pieces, kg, box aur bahut kuch';
+
+  @override
+  String get isgLabels => 'Item labels';
+
+  @override
+  String get isgLabelsSub => 'Barcode labels print karein';
+
+  @override
+  String get isgGodowns => 'Godowns';
+
+  @override
+  String get isgGodownsSub => 'Ek se zyada jagah stock';
+
+  @override
+  String get isgWholesale => 'Wholesale price';
+
+  @override
+  String get isgWholesaleSub => 'Zyada kharidne walon ke liye alag price';
+
+  @override
+  String get isgPartyPrice => 'Party-wise price';
+
+  @override
+  String get isgPartyPriceSub => 'Har customer ka price yaad rakhein';
+
+  @override
+  String get isgPricesAre => 'Items ke price';
+
+  @override
+  String get isgIncluding => 'GST shaamil';
+
+  @override
+  String get isgPlus => 'GST alag';
+
+  @override
+  String get isgDefaultRate => 'Default GST rate';
+
+  @override
+  String get isgDefaultRateSub => 'Naye items ke liye';
+
+  @override
+  String get isgNotRegistered => 'Aapki dukaan GST registered nahi hai';
+
+  @override
+  String get isgByCategory => 'Category se GST';
+
+  @override
+  String get isgByCategorySub =>
+      'Naye items par unki category ka rate lagta hai. Rates Categories mein set karein.';
+
+  @override
+  String get isgTrackSerial => 'Serial number track karein';
+
+  @override
+  String get isgTrackSerialSub =>
+      'Har unit ko uske apne number se track karein';
+
+  @override
+  String get isgSerialName => 'Naam';
+
+  @override
+  String get isgSerialNameSub => 'Jaise: IMEI, Serial no., Chassis no.';
+
+  @override
+  String get isgShowOnBill => 'Bill par dikhayein';
+
+  @override
+  String isgShowOnBillSub(String label) {
+    return 'Bills par $label print karein';
+  }
+
+  @override
+  String isgCouldNotLoad(String error) {
+    return 'Item settings load nahi hui: $error';
+  }
+
+  @override
+  String isgCouldNotSave(String error) {
+    return 'Save nahi hua: $error';
+  }
+
+  @override
+  String catCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories',
+      one: '1 category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catItems(int count) {
+    return '$count item';
+  }
+
+  @override
+  String get catNoCategory => 'Bina category';
+
+  @override
+  String get catAdd => 'Category jodein';
+
+  @override
+  String get catEdit => 'Category edit karein';
+
+  @override
+  String get catName => 'Naam';
+
+  @override
+  String get catNameRequired => 'Naam likhein';
+
+  @override
+  String catDuplicate(String name) {
+    return '\"$name\" pehle se hai';
+  }
+
+  @override
+  String get catGstNew => 'Naye items ka GST';
+
+  @override
+  String get catGstNone => 'Koi nahi';
+
+  @override
+  String catGstPill(String rate) {
+    return 'GST $rate';
+  }
+
+  @override
+  String catInThis(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Is category mein $count item',
+      zero: 'Is category mein koi item nahi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catDelete => 'Category delete karein';
+
+  @override
+  String catDeleteTitle(String name) {
+    return '$name delete karein?';
+  }
+
+  @override
+  String catDeleteBody(int count) {
+    return 'Iske $count item rahenge aur Bina category mein chale jayenge.';
+  }
+
+  @override
+  String catDeleted(String name) {
+    return '$name delete ho gayi';
+  }
+
+  @override
+  String get catEmptyTitle => 'Abhi koi category nahi';
+
+  @override
+  String get catEmptyBody =>
+      'Items ko Grocery ya Dairy jaise group mein rakhein, jaldi milenge.';
+
+  @override
+  String get catUpdateTitle => 'Purane items bhi update karein?';
+
+  @override
+  String catUpdateBody(int count, String tax, String name) {
+    return '$name ke $count item par $tax lagayein. Bane hue bills ka GST nahi badlega.';
+  }
+
+  @override
+  String get catNewOnly => 'Sirf naye items';
+
+  @override
+  String catUpdateN(int count) {
+    return '$count update karein';
+  }
+
+  @override
+  String catUpdated(int count, String name) {
+    return '$name ke $count item ka tax badal gaya';
+  }
+
+  @override
+  String get accountCheckTitle => 'Is phone ka data check ho raha hai';
+
+  @override
+  String get accountCheckBody =>
+      'Ek baar internet se connect karein, taaki pata chale ki is phone ki dukaan kis account ki hai.';
+
+  @override
+  String get shopOwnedElsewhereTitle => 'Yeh dukaan kisi aur account ki hai';
+
+  @override
+  String get shopOwnedElsewhereRow => 'Dukaan kisi aur account ki hai';
+
+  @override
+  String get legacyShopTitle => 'Is phone ki dukaan lagayein?';
+
+  @override
+  String legacyShopBody(String shop) {
+    return 'Is phone par ek dukaan \"$shop\" hai jo abhi kisi account mein nahi hai. Ise is account mein lagayein?';
+  }
+
+  @override
+  String legacyShopCounts(int items, int bills) {
+    return '$items items · $bills bills';
+  }
+
+  @override
+  String get legacyUseForMe => 'Mere account mein lagayein';
+
+  @override
+  String get legacyStartFresh => 'Nayi shuruaat karein';
+
+  @override
+  String get accSection => 'Account';
+
+  @override
+  String accSynced(String time) {
+    return '$time sync hua';
+  }
+
+  @override
+  String accPending(int count) {
+    return '$count badlav sync hona baaki';
+  }
+
+  @override
+  String get accOffline => 'Offline · billing chalti rahegi';
+
+  @override
+  String get accSignOut => 'Log out';
+
+  @override
+  String get accSignOutSub => 'Aapka data isi phone par rahega';
+
+  @override
+  String get accRemove => 'Is phone se is account ka data hatayein';
+
+  @override
+  String get accRemoveSub =>
+      'Phone kisi aur ko dene se pehle karein. Cloud copy rahegi.';
+
+  @override
+  String accPendingLine(int count, String shop) {
+    return '$shop ke $count badlav abhi cloud tak nahi pahunche.';
+  }
+
+  @override
+  String accHeldLine(int count) {
+    return '$count item ya bill free plan ki limit se upar hain, isliye sirf isi phone par hain.';
+  }
+
+  @override
+  String get accOfflineLine =>
+      'Aap offline hain, isliye abhi kuch sync nahi hua.';
+
+  @override
+  String get accS2Title => 'Log out karein?';
+
+  @override
+  String get accS2Safe =>
+      'Yeh isi phone par rahenge aur is account se agli baar log in karne par sync honge.';
+
+  @override
+  String get accS3Title => 'Pehle sync karein';
+
+  @override
+  String accS3Pending(int count) {
+    return '$count badlav cloud tak nahi pahunche.';
+  }
+
+  @override
+  String get accS3Offline => 'Aap offline hain.';
+
+  @override
+  String get accS3Failed => 'Pichla sync poora nahi hua.';
+
+  @override
+  String get accS3Tail =>
+      'Is account ka data hatane se pehle internet se connect karke sync karein.';
+
+  @override
+  String get accSyncNow => 'Abhi sync karein';
+
+  @override
+  String get accAllSynced => 'Sab badlav sync ho gaye';
+
+  @override
+  String get accS4Title => 'Kuch records sirf isi phone par hain';
+
+  @override
+  String accS4Body(int count) {
+    return '$count item ya bill free plan ki limit se upar hain aur cloud mein nahi hain. Is account ka data hatane par yeh hamesha ke liye delete ho jayenge.';
+  }
+
+  @override
+  String get accBackupFile => 'File mein backup lein';
+
+  @override
+  String get accGetPremium => 'Premium lein';
+
+  @override
+  String get accBackupSavedTitle => 'Apna backup check karein';
+
+  @override
+  String get accBackupSavedBody =>
+      'Data hatane se pehle dekh lein ki file save hui hai. Ise sirf yahi account restore kar sakta hai.';
+
+  @override
+  String get accRemoveAnyway => 'Phir bhi hatayein';
+
+  @override
+  String get accS5Title => 'Is account ka data hatayein?';
+
+  @override
+  String accS5Body(String email) {
+    return '$email ki sab dukaanein is phone se hat jayengi. Cloud copy rahegi, aur phir log in karne par download ho jayegi.';
+  }
+
+  @override
+  String get accRemoveBtn => 'Hatayein';
+
+  @override
+  String get accRemovedToast => 'Is phone se hat gaya. Cloud copy hai.';
+
+  @override
+  String get accSigningOut => 'Log out ho raha hai';
+
+  @override
+  String accSignedInAs(String email) {
+    return '$email se log in hai';
+  }
+
+  @override
+  String accR1Body(String shop, String email) {
+    return 'Is phone ki \"$shop\" kisi aur Storely account se judi hai, isliye $email se sync nahi ho sakti.';
+  }
+
+  @override
+  String get accR1Safe =>
+      'Iska data is phone par safe hai. Kuch delete nahi hua.';
+
+  @override
+  String get accR1Paused =>
+      'Jab tak aap neeche se nahi chunte, is dukaan ka sync ruka rahega.';
+
+  @override
+  String get accR1New => 'Nayi dukaan shuru karein';
+
+  @override
+  String get accR1Owner => 'Log out karein taaki owner log in kar sakein';
+
+  @override
+  String accR1Foot(String email, String shop) {
+    return 'Nayi dukaan shuru karne par $email ko apni khaali dukaan milegi. \"$shop\" isi phone par chhupi rahegi aur owner ke log in karne par phir khulegi.';
+  }
+
+  @override
+  String accR1NewDone(String email) {
+    return '$email ke liye nayi dukaan taiyaar';
+  }
+
+  @override
+  String get accLoginTagline => 'Aapki dukaan ke bill, stock aur udhaar';
+
+  @override
+  String accL1(String email) {
+    return '$email ka data is phone par save hai. Kholne ke liye usi account se log in karein.';
+  }
+
+  @override
+  String get sessionReplaceTitle => 'Is phone par jaari rakhein?';
+
+  @override
+  String get sessionReplaceAction => 'Yahan jaari rakhein';
+
+  @override
+  String get sessionReplaceBody =>
+      'Free account ek samay par ek hi phone mein chalta hai. Aage badhne par pichla phone log out ho jayega. Sirf us phone par save records wahin rahenge.';
+
+  @override
+  String get sessionEnded =>
+      'Aapka session khatam ho gaya. Apne records kholne ke liye phir log in karein.';
+
+  @override
+  String get shopAccessDenied =>
+      'Is business ka access ab aapke paas nahi hai, ya iska Premium plan khatam ho gaya hai.';
+
+  @override
+  String get returnToOwnedShop => 'Mera business kholein';
+
+  @override
+  String get sessionVerifyTitle => 'Business access';
+
+  @override
+  String get sessionVerifyBody =>
+      'Is business ka access check karne ke liye internet se connect karein. Staff aur admin ke liye internet zaroori hai.';
+
+  @override
+  String get loginLegalStart => 'Aage badhne par aap hamari ';
+
+  @override
+  String get loginLegalMiddle => ' se sehmat hote hain aur hamari ';
+
+  @override
+  String get loginLegalEnd => ' ko maante hain.';
+
+  @override
+  String get termsTitle => 'Terms of Service';
+
+  @override
+  String get privacyTitle => 'Privacy Policy';
+
+  @override
+  String get termsIntro =>
+      'Google se aage badhne par aap apna business sambhalne ke liye Storely ke in terms se sehmat hote hain.';
+
+  @override
+  String get termsAccessTitle => 'Aapka account';
+
+  @override
+  String get termsAccess =>
+      'Apna hi Google account lagayein aur sirf wahi business kholein jinhe sambhalne ki aapko anumati hai. Phone secure rakhein aur kisi aur ko dene se pehle log out karein.';
+
+  @override
+  String get termsPlanTitle => 'Free aur Premium';
+
+  @override
+  String get termsPlan =>
+      'Free mein har account par ek active mobile login milta hai. Har Free dukaan 100 items aur 500 bills sync kar sakti hai, delete kiye records bhi isme gine jaate hain. Web par sirf dekh sakte hain. Premium mein ek se zyada mobile login, staff access, web editing aur zyada cloud limit milti hai. Premium khatam hone par Free ki limits phir lagti hain.';
+
+  @override
+  String get termsOfflineTitle => 'Offline use aur backup';
+
+  @override
+  String get termsOffline =>
+      'Setup ke baad owner offline bill bana sakte hain. Staff aur admin ke liye internet zaroori hai. Phone badalne par bina sync wale records nahi jaate. Data clear karne, app uninstall karne ya phone badalne se pehle apne records ka backup lein. Backup private rakhein.';
+
+  @override
+  String get termsRecordsTitle => 'Business records';
+
+  @override
+  String get termsRecords =>
+      'Sirf wahi jaankari daalein jise use aur share karne ki aapko anumati hai. Invoice, stock, tax settings aur reports par bharosa karne ya customers ko bhejne se pehle unhe check karein.';
+
+  @override
+  String get termsAiTitle => 'Storely AI';
+
+  @override
+  String get termsAi =>
+      'Storely AI optional hai aur iski roz ki limit hai. Isse galti ho sakti hai aur yeh tax, legal ya financial salah nahi hai. Save karne, bill banane ya uspar kaam karne se pehle har item, quantity, price, total aur jawab check karein. Sirf wahi voice, photos aur files bhejein jinhe share karne ki aapko anumati hai.';
+
+  @override
+  String get termsPrivacyTitle => 'Aapki privacy';
+
+  @override
+  String get termsPrivacy =>
+      'Storely aapka data kaise use karta hai, yeh Privacy Policy mein hai. Account switching analytics share karna optional hai. Analytics ke liye haan kiye bina bhi Storely chala sakte hain.';
+
+  @override
+  String get termsHelpTitle => 'Storely se contact';
+
+  @override
+  String get termsHelp =>
+      'In terms ya apne account ke sawaalon ke liye business@rosmox.com par email karein.';
+
+  @override
+  String get analyticsTitle => 'Account switching data share karein?';
+
+  @override
+  String get analyticsBody =>
+      'Aap haan karein to har log in par ek random installation ID aur app version hamare server ko jaata hai. Isse hum logins ginte hain aur dekhte hain ki haan karne wale kaun se accounts isi installation par hain.\n\n180 din tak koi report na aaye to yeh links khatam ho jaate hain. Aap mana karke bhi Storely chala sakte hain. Baad mein badalne ke liye More mein Privacy policy kholein.';
+
+  @override
+  String get analyticsAllow => 'Sehmat hain';
+
+  @override
+  String get analyticsDecline => 'Nahi, thanks';
+
+  @override
+  String get analyticsSetting => 'Account switching analytics';
+
+  @override
+  String get analyticsSettingHint =>
+      'Is installation par is account ke agle logins ka data share karein.';
+
+  @override
+  String get analyticsError =>
+      'Data sharing ki choice save nahi hui. Phir koshish karein.';
+
+  @override
+  String get privacyCopy => 'Privacy policy copy karein';
+
+  @override
+  String get privacyCopied => 'Privacy policy copy ho gayi';
+
+  @override
+  String get accS6Made => 'is phone par bani';
+
+  @override
+  String accS6Foot(String shop) {
+    return 'Nayi shuruaat karne par \"$shop\" isi phone par chhupi rahegi, kuch delete nahi hoga.';
+  }
+
+  @override
+  String get accS7Title => 'Ek baar internet se connect karein';
+
+  @override
+  String get accS7Body =>
+      'Check karna hai ki is phone ki dukaan kis account ki hai. Uske baad billing phir offline chalegi.';
+
+  @override
+  String get cloudTitle => 'Cloud Sync';
+
+  @override
+  String get cloudUploading => 'Aapka purana data upload ho raha hai…';
+
+  @override
+  String get cloudStartingFresh =>
+      'Nayi shuruaat ho rahi hai — sirf naya data sync hoga.';
+
+  @override
+  String get cloudChecking => 'Aapka purana data check ho raha hai…';
+
+  @override
+  String get cloudSignedOutStage =>
+      'Aap log out hain. Is dukaan ko sync karne ke liye Google se log in karein.';
+
+  @override
+  String get cloudSettingUp =>
+      'Is dukaan ke liye free cloud sync set up ho raha hai. Internet milne par agle sync mein poora hoga.';
+
+  @override
+  String get cloudUploadExisting => 'Mera purana data upload karein';
+
+  @override
+  String get cloudStartFreshNew => 'Nayi shuruaat (sirf naya data)';
+
+  @override
+  String get cloudUploadLocal => 'Phone ka data cloud par upload karein';
+
+  @override
+  String get cloudFull => 'Full';
+
+  @override
+  String get cloudItemsInCloud => 'Cloud mein items';
+
+  @override
+  String get cloudBillsInCloud => 'Cloud mein bills';
+
+  @override
+  String get cloudOnePhone =>
+      'Ek samay par ek hi phone log in. Delete kiye items aur bills bhi gine jaate hain.';
+
+  @override
+  String cloudNotBackedUp(String what) {
+    return 'Backup nahi hua: $what, sirf isi phone par hai. Billing chalti rahegi; backup ke liye upgrade karein.';
+  }
+
+  @override
+  String cloudItemsCount(int count) {
+    return '$count item';
+  }
+
+  @override
+  String cloudBillsCount(int count) {
+    return '$count bill';
+  }
+
+  @override
+  String cloudAnd(String first, String second) {
+    return '$first aur $second';
+  }
+
+  @override
+  String get cloudUpgrade => 'Premium lein';
+
+  @override
+  String get cloudFirstSyncPrompt =>
+      'Is phone par pehle se data hai. Use abhi cloud par upload karein, ya nayi shuruaat karke sirf aage ka data sync karein.';
+
+  @override
+  String get cloudSignedIn => 'Log in hai';
+
+  @override
+  String promoChipItems(int used, int limit) {
+    return 'Cloud mein $limit mein se $used items';
+  }
+
+  @override
+  String promoChipBills(int used, int limit) {
+    return 'Cloud mein $limit mein se $used bills';
+  }
+
+  @override
+  String get promoChipStaff => 'Staff aur roles';
+
+  @override
+  String get promoChipPhone => 'Free plan ek phone par chalta hai';
+
+  @override
+  String get promoChipHeld => 'Kuch records sirf isi phone par hain';
+
+  @override
+  String get promoGeneral1 => 'Dukaan badhayein';
+
+  @override
+  String get promoGeneral2 => 'Storely AI + Premium se';
+
+  @override
+  String get promoAi1 => 'Bolkar bill, photo se items';
+
+  @override
+  String get promoAi2 => 'zyada Storely AI ke saath';
+
+  @override
+  String get promoItems1 => 'Aapki dukaan badh rahi hai!';
+
+  @override
+  String get promoItems2 => 'Har item ka backup lein';
+
+  @override
+  String promoBills1(int count) {
+    return '$count bills ho gaye!';
+  }
+
+  @override
+  String get promoBills2 => 'Har bill safe rakhein';
+
+  @override
+  String get promoStaff1 => 'Apne staff ko bhi';
+
+  @override
+  String get promoStaff2 => 'bill banane dein';
+
+  @override
+  String get promoPhone1 => 'Ek dukaan,';
+
+  @override
+  String get promoPhone2 => 'kai phone';
+
+  @override
+  String get promoHeld1 => 'Koi bill na khoye';
+
+  @override
+  String get promoHeld2 => 'Sabka backup lein';
+
+  @override
+  String get promoBenCloud => 'Unlimited cloud';
+
+  @override
+  String get promoBenStaff => 'Staff login';
+
+  @override
+  String get promoBenPhones => 'Zyada phones par';
+
+  @override
+  String get promoAiVoice => 'Bolkar bill';
+
+  @override
+  String get promoAiPhoto => 'Photo se items';
+
+  @override
+  String get promoAiAsk => 'Dukaan se poochhein';
+
+  @override
+  String get promoWeb => 'Web access';
+
+  @override
+  String get promoBusinesses => 'Zyada business';
+
+  @override
+  String get promoPerMonth => 'har mahine';
+
+  @override
+  String get promoPerYear => 'har saal';
+
+  @override
+  String get promoMonthly => 'Monthly';
+
+  @override
+  String get promoYearly => 'Yearly';
+
+  @override
+  String promoSave(int percent) {
+    return '$percent% bachat';
+  }
+
+  @override
+  String get promoPeriod => 'Billing period';
+
+  @override
+  String get promoGet => 'Premium lein';
+
+  @override
+  String get bsShowStorelyMark => '“by Storely” dikhayein';
+
+  @override
+  String get bsShowStorelyMarkHint =>
+      'Invoice ke neeche Storely ka chhota logo. Premium dukaanein ise off kar sakti hain.';
+
+  @override
+  String get billBalanceDue => 'Baaki amount';
+
+  @override
+  String get billYourDefault => 'Aapka default';
+
+  @override
+  String get billPreviousDesign => 'Pichla design';
+
+  @override
+  String get billNextDesign => 'Agla design';
+
+  @override
+  String get billIsCancelled => 'Bill cancel ho gaya';
+
+  @override
+  String get billEditChoose => 'Aap kya badalna chahte hain?';
+
+  @override
+  String get billEditCustomer => 'Customer details aur notes';
+
+  @override
+  String get billEditCustomerHint => 'Bill number wahi rahega.';
+
+  @override
+  String get billEditItems => 'Items aur prices';
+
+  @override
+  String get billEditItemsHint =>
+      'Yeh bill cancel hoga aur iske items naye number ke naye bill mein khulenge.';
+
+  @override
+  String get billEditItemsConfirm => 'Cancel karke edit karein';
+
+  @override
+  String get billPrintReceipt => 'Receipt printer';
+
+  @override
+  String get billPreviewFailed =>
+      'Preview nahi dikh raha. Bill save hai, aap print ya share kar sakte hain.';
+
+  @override
+  String get assistManual =>
+      'Storely AI abhi nahi chal raha. Haath se jaari rakhein.';
+
+  @override
+  String get assistSkip => 'Skip';
+
+  @override
+  String get assistSignIn => 'Storely AI ke liye log in karein.';
+
+  @override
+  String get assistVoiceDenied =>
+      'Bolkar bill banane ke liye microphone allow karein.';
+
+  @override
+  String get assistVoiceStart => 'Voice billing shuru karein';
+
+  @override
+  String get assistWhich => 'Kaun sa?';
+
+  @override
+  String get assistNoMatch => 'Is naam ka item aapki list mein nahi';
+
+  @override
+  String get assistPickSearch => 'Apne items mein khojein';
+
+  @override
+  String get assistPickEmpty =>
+      'Milta-julta item nahi mila. Doosra naam likhein ya skip karein.';
+
+  @override
+  String assistPickStep(int n, int total) {
+    return '$total mein se $n';
+  }
+
+  @override
+  String assistPickStock(String quantity) {
+    return 'Stock mein $quantity';
+  }
+
+  @override
+  String assistPickUnit(String unit, String said) {
+    return '$unit mein bikta hai, $said mein nahi';
+  }
+
+  @override
+  String get assistListen => 'Sunein';
+
+  @override
+  String get assistListenStop => 'Padhna rokein';
+
+  @override
+  String get assistSpeakerMissing =>
+      'Is phone mein is bhasha ki awaaz nahi hai. Phone ki text-to-speech settings mein jodein.';
+
+  @override
+  String get aiNoticeTitle => 'Storely AI chalane se pehle';
+
+  @override
+  String get aiNoticeProviders =>
+      'Storely AI mein Google aur OpenAI ke models hain. Aapka plan koi bhi ho, aapka bheja data inme se koi bhi company process kar sakti hai.';
+
+  @override
+  String get aiNoticeAnalyst =>
+      'Storely Analyst aapka sawaal, usi chat ke haal ke messages aur jawab ke liye zaroori dukaan ke results hi bhejta hai. Inme customer aur supplier ke naam, phone number, bikri aur baaki amount ho sakte hain.';
+
+  @override
+  String get aiNoticeBiller =>
+      'Storely Biller mic on rehne par uski awaaz, aur bolkar jode items ke naam aur quantity bhejta hai. Bill ke prices ya total kabhi nahi bheje jaate.';
+
+  @override
+  String get aiNoticeSpeech =>
+      'Chat ka mic aapke phone ki Android speech service se chalta hai, jo awaaz online process kar sakti hai. Bhejne se pehle text aapko dikhta hai.';
+
+  @override
+  String get aiNoticeControl =>
+      'Storely AI kabhi bill save nahi karta. Password aur payment details na dein.';
+
+  @override
+  String get aiNoticeStocker =>
+      'Photo ya file padhne ke liye Storely Stocker aapki chuni photos, ya file ki pehli 15 rows bhejta hai. Inme supplier ka naam, GSTIN, items, rates aur amount dikh sakte hain.';
+
+  @override
+  String get aiNoticeStockerKept =>
+      'Storely ke server par photos ya rows ki copy nahi rakhi jaati. Aapki dukaan mein save items, customers aur prices nahi bheje jaate.';
+
+  @override
+  String get aiNoticeStockerControl =>
+      'Storely Stocker se padhne mein galti ho sakti hai. Har item, quantity aur price check karein. Save karne tak kuch nahi badalta.';
+
+  @override
+  String get aiNoticeAgree => 'Sehmat hain, aage badhein';
+
+  @override
+  String get aiNoticeLater => 'Abhi nahi';
+
+  @override
+  String get aiMicSpeak => 'Apna sawaal boliye';
+
+  @override
+  String get aiMicFinish => 'Bolna khatam karein';
+
+  @override
+  String get aiMicListening => 'Sun rahe hain…';
+
+  @override
+  String get aiMicDenied => 'Bolkar poochhne ke liye microphone allow karein.';
+
+  @override
+  String get aiMicNoSpeech =>
+      'Awaaz nahi aayi. Mic par tap karke phone ke paas boliye.';
+
+  @override
+  String get aiMicOffline =>
+      'Is phone par bolkar likhne ke liye internet chahiye. Aap type kar sakte hain.';
+
+  @override
+  String get aiMicLanguage =>
+      'Yeh phone is bhasha ko nahi pehchanta. Phone ki speech settings mein jodein, ya type karein.';
+
+  @override
+  String get aiMicUnavailable =>
+      'Awaaz pehchanna ruk gaya. Phir koshish karein ya sawaal type karein.';
+
+  @override
+  String get billingSettings => 'Billing settings';
+
+  @override
+  String get billingSettingsVoice => 'Voice';
+
+  @override
+  String get billingSettingsPrinting => 'Printing';
+
+  @override
+  String get billingLanguages => 'Voice billing ki bhasha';
+
+  @override
+  String get billingLanguagesTitle => 'Aap kis bhasha mein bill banate hain?';
+
+  @override
+  String get billingLanguagesHint =>
+      'English hamesha on hai. 2 aur chun sakte hain. Ise App settings mein badal sakte hain.';
+
+  @override
+  String get billerStart => 'Voice billing shuru karein';
+
+  @override
+  String get billerStop => 'Mic band karein';
+
+  @override
+  String get billerOffline =>
+      'Voice disconnect ho gaya. Aapke items safe hain. Jaari rakhne ke liye mic par tap karein.';
+
+  @override
+  String get billerEndedSilence =>
+      'Koi bol nahi raha tha, isliye mic band ho gaya.';
+
+  @override
+  String get billerEndedLimit =>
+      'Aaj ka voice time khatam. Raat 12 baje (IST) phir milega. Aapke items bill par hain.';
+
+  @override
+  String get billerEndedAccess =>
+      'Aapke account mein voice billing ab available nahi hai.';
+
+  @override
+  String get billerEndedReplaced =>
+      'Doosre phone par voice billing shuru hui, isliye yahan mic band ho gaya.';
+
+  @override
+  String get billerCapacity =>
+      'Voice billing ki sab dukaanon ki aaj ki limit poori ho gayi. Items haath se jodein.';
+
+  @override
+  String get billerBusy =>
+      'Voice billing abhi busy hai. Ek minute mein phir koshish karein.';
+
+  @override
+  String get billerFailed =>
+      'Voice billing ruk gayi. Bill check karein, phir jaari rakhne ke liye mic par tap karein.';
+
+  @override
+  String get billerUnavailable =>
+      'Voice billing abhi available nahi. Items haath se jodein.';
+
+  @override
+  String get billerLocked =>
+      'Yeh item aapne haath se badla hai. Touch karke theek karein.';
+
+  @override
+  String get billerTooMuch =>
+      'Aapne bolkar itna nahi joda tha. Touch karke theek karein.';
+
+  @override
+  String get billerUnknown =>
+      'Badalne wala item nahi mila. Touch karke theek karein.';
+
+  @override
+  String get billerChoose => 'Item chunein';
+
+  @override
+  String get billerNotFound => 'Nahi mila. Khojne ke liye tap karein.';
+
+  @override
+  String get billerRemove => 'Hatayein';
+
+  @override
+  String get billerReview => 'Items check karein';
+
+  @override
+  String get billerCheckBill =>
+      'Voice se pehle bill mein type kiye amount check karein.';
+
+  @override
+  String billerWarning(int seconds) {
+    return 'Voice time $seconds second mein khatam hoga';
+  }
+
+  @override
+  String billerRemoved(String name) {
+    return '$name hat gaya';
+  }
+
+  @override
+  String get avatar => 'Avatar';
+
+  @override
+  String get avatarTitle => 'Avatar chunein';
+
+  @override
+  String get avatarHint => 'Aap boliye, bill bharta jayega';
+
+  @override
+  String get avatarDefault => 'Default';
+
+  @override
+  String get avatarBillBot => 'Bill bot';
+
+  @override
+  String get avatarFoldedBill => 'Folded bill';
+
+  @override
+  String get avatarDot => 'Dot';
+
+  @override
+  String get avatarPaperBag => 'Paper bag';
+
+  @override
+  String get billerStateOff => 'Off';
+
+  @override
+  String get billerStateListening => 'Boliye';
+
+  @override
+  String get billerStateWorking => 'AI kaam par hai';
+
+  @override
+  String get billerStateOffline => 'Network nahi hai';
+
+  @override
+  String get billerItemsSafe => 'Items safe hain';
+
+  @override
+  String billerAdded(String name) {
+    return '$name jud gaya';
+  }
+
+  @override
+  String billerAddedCount(int count) {
+    return '$count items jud gaye';
+  }
+
+  @override
+  String billerUpdated(String name) {
+    return '$name update hua';
+  }
+
+  @override
+  String get billerPartyAdded => 'Party jud gayi';
+
+  @override
+  String billerWhich(String item) {
+    return 'Kaun sa $item?';
+  }
+
+  @override
+  String billerMatches(String count) {
+    return '$count items · Tap karein';
+  }
+
+  @override
+  String billerPerUnit(String unit) {
+    return 'har $unit';
+  }
+
+  @override
+  String get billerNoStock => 'Stock khatam';
+
+  @override
+  String get manual => 'Manual';
+
+  @override
+  String get manualVoice => 'Voice';
+
+  @override
+  String get manualVoiceIntro => 'Aap boliye, bill apne aap bharega.';
+
+  @override
+  String get manualStart => 'Shuru karein';
+
+  @override
+  String get manualStart1 => 'Mic par ek baar tap karein';
+
+  @override
+  String get manualStart2 => 'Items boliye';
+
+  @override
+  String get manualStart3 => 'Rokne ke liye phir tap karein';
+
+  @override
+  String get manualSay => 'Aap kya bol sakte hain';
+
+  @override
+  String get manualSayAdd => 'Items jodne ke liye';
+
+  @override
+  String get manualSayChange => 'Quantity badalne ke liye';
+
+  @override
+  String get manualSayReduce => 'Kuch kam karne ke liye';
+
+  @override
+  String get manualSayRemove => 'Item hatane ke liye';
+
+  @override
+  String get manualSayParty => 'Party chunne ke liye';
+
+  @override
+  String get manualMic => 'Mic kya dikhata hai';
+
+  @override
+  String get manualMicOff => 'Shuru karne ke liye tap karein';
+
+  @override
+  String get manualMicListening => 'Aapki awaaz ke saath hilta hai';
+
+  @override
+  String get manualMicWorking => 'Aap bolte reh sakte hain';
+
+  @override
+  String get manualMicOffline => 'Aapke items safe hain';
+
+  @override
+  String get manualGood => 'Kaam ki baatein';
+
+  @override
+  String get manualNoSave => 'Bill apne aap save nahi hota';
+
+  @override
+  String get manualNoSaveHint => 'Bill check karein, phir Bill par tap karein.';
+
+  @override
+  String get manualUnclear => 'Item pakka nahi?';
+
+  @override
+  String get manualUnclearHint => 'Aapko list se chunne ka option milega.';
+
+  @override
+  String get manualWrong => 'Galat badlav?';
+
+  @override
+  String get manualWrongHint =>
+      'Undo par tap karein. Item haath se badla ho to touch karke theek karein.';
+
+  @override
+  String get manualAvatar => 'Avatar badlein';
+
+  @override
+  String get manualDaily => 'Roz ka voice time';
+
+  @override
+  String get manualDailyHint => 'Koi na bole to bhi mic band ho jata hai.';
+
+  @override
+  String get manualPrivacy => 'Aapki privacy';
+
+  @override
+  String get manualPrivacyHint =>
+      'Awaaz sirf mic on rehne par Google ya OpenAI ko jaati hai. Prices aur total kabhi nahi bheje jaate.';
+
+  @override
+  String get manualLanguage => 'Bhasha';
+
+  @override
+  String get manualLanguageHint => 'English aur 2 aur bhasha tak';
+
+  @override
+  String get manualSpeak => 'Bolkar';
+
+  @override
+  String get manualSpeakHint => 'Mic par tap karke items boliye.';
+
+  @override
+  String get manualScan => 'Scan';
+
+  @override
+  String get manualScanHint => 'Storely labels aur barcode scan karein.';
+
+  @override
+  String get manualChange => 'Items badlein';
+
+  @override
+  String get manualQuantity => '− aur + dabayein';
+
+  @override
+  String get manualQuantityHint => 'Item ki quantity badlein.';
+
+  @override
+  String get manualDeleteHint => 'Item bill se hat jata hai.';
+
+  @override
+  String get manualStock => 'Stock';
+
+  @override
+  String get manualOversell => 'Stock se zyada bech rahe hain?';
+
+  @override
+  String get manualOversellHint =>
+      'Warning dikhegi. Phir stock zero se neeche jayega.';
+
+  @override
+  String get manualFinish => 'Bill poora karein';
+
+  @override
+  String get manualFinish1 => 'Bill par tap karein';
+
+  @override
+  String get manualFinish2 => 'Party, discount, payment jodein';
+
+  @override
+  String get manualFinish3 => 'Bill save karein';
+
+  @override
+  String get manualBefore => 'Save karne se pehle';
+
+  @override
+  String get manualDraft => 'Abhi sab kuch badal sakte hain';
+
+  @override
+  String get manualDraftHint => 'Yeh sirf draft hai.';
+
+  @override
+  String manualHoldHint(String path) {
+    return '$path se bill baad ke liye rakhein.';
+  }
+
+  @override
+  String get manualAfter => 'Save karne ke baad';
+
+  @override
+  String get manualFixed => 'Price aur GST wahi rehte hain';
+
+  @override
+  String get manualFixedHint => 'Baad mein item badalne par bhi.';
+
+  @override
+  String get manualMistake => 'Galti ho gayi?';
+
+  @override
+  String get manualMistakeHint =>
+      'Bill cancel karein, phir uski copy se naya bill banayein.';
+
+  @override
+  String billerUnclearCount(int count) {
+    return '$count item chunna baaki';
+  }
+
+  @override
+  String billerReminder(int count) {
+    return 'Bole gaye $count item abhi bill mein nahi hain. Pehle unhe chunein ya hatayein.';
+  }
+
+  @override
+  String partySaid(String name) {
+    return 'Aapne “$name” kaha. Yeh kaun hain?';
+  }
+
+  @override
+  String partyCreate(String name) {
+    return 'Nayi party “$name” banayein';
+  }
+
+  @override
+  String partyUseName(String name) {
+    return 'Is bill par “$name” likhein';
+  }
+
+  @override
+  String partySeeAll(int count) {
+    return 'Sab $count dekhein';
+  }
+
+  @override
+  String get partyCreateFailed =>
+      'Party nahi bani. Jodne ke liye party box par tap karein.';
+}

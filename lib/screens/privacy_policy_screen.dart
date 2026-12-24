@@ -232,9 +232,8 @@ business@rosmox.com
   @override
   Widget build(BuildContext context) {
     final strings = context.l10n;
-    final policy = Localizations.localeOf(context).languageCode == 'hi'
-        ? _hindi
-        : _english;
+    // Hinglish readers get the English text: it is in letters they read.
+    final policy = Localizations.localeOf(context).isHindi ? _hindi : _english;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(

@@ -65,7 +65,7 @@ String _billMethodLabel(AppLocalizations l10n, BillMethodFilter? method) =>
     };
 
 String _customBillDates(BuildContext context, DateTimeRange range) {
-  final date = DateFormat.yMMMd(context.l10n.localeName);
+  final date = DateFormat.yMMMd(context.dateLocale);
   return DateUtils.isSameDay(range.start, range.end)
       ? date.format(range.start)
       : '${date.format(range.start)} – ${date.format(range.end)}';

@@ -2,6 +2,8 @@ import 'portable_preference_keys.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/l10n.dart';
+
 enum AppThemePreference {
   system('system', 'System', ThemeMode.system),
   light('light', 'Light', ThemeMode.light),
@@ -25,7 +27,11 @@ enum AppThemePreference {
 enum AppLanguage {
   system('system', 'Phone language', null),
   english('en', 'English', Locale('en')),
-  hindi('hi', 'हिन्दी (Hindi)', Locale('hi'));
+  hindi('hi', 'हिन्दी (Hindi)', Locale('hi')),
+
+  /// Hindi in English letters. The API does not know this value yet, so
+  /// `PortablePreferencesService` backs it up as Hindi.
+  hinglish('hi_Latn', 'Hinglish', hinglishLocale);
 
   final String storageValue;
   final String label;
@@ -35,6 +41,13 @@ enum AppLanguage {
 
   static AppLanguage fromStorage(String? value) => AppLanguage.values
       .firstWhere((l) => l.storageValue == value, orElse: () => system);
+
+  /// The language a phone set to [phone] starts in.
+  static AppLanguage forPhone(Locale phone) => phone.isHinglish
+      ? hinglish
+      : phone.isHindi
+      ? hindi
+      : english;
 }
 
 class AppSettingsService extends ChangeNotifier {

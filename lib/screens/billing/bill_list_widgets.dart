@@ -23,9 +23,7 @@ class _CancelledBillCard extends StatelessWidget {
           _BillMetaRow(
             icon: Icons.event_busy_outlined,
             text: context.l10n.billCancelledOn(
-              DateFormat.yMMMd(
-                context.l10n.localeName,
-              ).add_jm().format(cancelledAt),
+              DateFormat.yMMMd(context.dateLocale).add_jm().format(cancelledAt),
             ),
           ),
           if (bill.cancelReason != null && bill.cancelReason!.isNotEmpty)
