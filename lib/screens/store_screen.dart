@@ -627,7 +627,7 @@ class _StoreScreenState extends State<StoreScreen> {
       ),
       if (storelyAiEnabled)
         _SettingsGroup(
-          title: 'Storely Assist',
+          title: l10n.homeStorelyAi,
           entries: [
             _SettingsSearchEntry(
               targets: const [],

@@ -1453,7 +1453,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeAssistPreviewLabel =>
-      'Storely असिस्ट। बोलकर या लिखकर बिल बनाएं। प्रीव्यू';
+      'Storely AI: बोलकर या लिखकर बिल बनाएं। प्रीव्यू';
 
   @override
   String get homeAiBannerPreviewLabel => 'Storely AI: बोलकर बिल। प्रीव्यू';
@@ -3403,6 +3403,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'वही जानकारी दर्ज करें जिसका इस्तेमाल करने और जिसे साझा करने की आपको अनुमति है। बिल, स्टॉक, टैक्स सेटिंग और रिपोर्ट का इस्तेमाल करने या ग्राहकों को भेजने से पहले उनकी जाँच करें।';
 
   @override
+  String get termsAiTitle => 'Storely AI';
+
+  @override
+  String get termsAi =>
+      'Storely AI वैकल्पिक है और इसकी रोज़ की सीमा है। इससे गलती हो सकती है, और यह टैक्स, कानूनी या वित्तीय सलाह नहीं है। सेव करने, बिल बनाने या उस पर अमल करने से पहले हर आइटम, मात्रा, कीमत, कुल रकम और जवाब जाँच लें। सिर्फ़ वही आवाज़, फ़ोटो और फ़ाइलें भेजें जिन्हें साझा करने की आपको अनुमति है।';
+
+  @override
   String get termsPrivacyTitle => 'आपकी गोपनीयता';
 
   @override
@@ -3705,13 +3712,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get assistManual =>
-      'असिस्ट उपलब्ध नहीं है। मैन्युअल रूप से जारी रखें।';
+      'Storely AI उपलब्ध नहीं है। मैन्युअल रूप से जारी रखें।';
 
   @override
   String get assistSkip => 'छोड़ें';
 
   @override
-  String get assistSignIn => 'Storely असिस्ट के लिए साइन इन करें।';
+  String get assistSignIn => 'Storely AI के लिए साइन इन करें।';
 
   @override
   String get assistVoiceDenied =>
@@ -3767,11 +3774,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aiNoticeAnalyst =>
-      'Storely Analyst आपका सवाल और जवाब के लिए ज़रूरी दुकान की जानकारी ही भेजता है। इसमें ग्राहकों के नाम, बिक्री और बाकी रकम हो सकती है।';
+      'Storely Analyst आपका सवाल, उसी चैट के हाल के संदेश और जवाब के लिए ज़रूरी दुकान की जानकारी ही भेजता है। इसमें ग्राहकों और सप्लायर के नाम, फ़ोन नंबर, बिक्री और बाकी रकम हो सकती है।';
 
   @override
   String get aiNoticeBiller =>
-      'Storely Biller माइक चालू रहने तक आवाज़ भेजता है, और आवाज़ से जोड़े गए आइटम के नाम और मात्रा। यह कीमत या कुल रकम कभी नहीं भेजता।';
+      'Storely Biller माइक चालू रहने तक आवाज़ भेजता है, और आवाज़ से जोड़े गए आइटम के नाम और मात्रा। यह आपके बिल की कीमतें या कुल रकम कभी नहीं भेजता।';
 
   @override
   String get aiNoticeSpeech =>

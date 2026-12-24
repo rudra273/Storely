@@ -1,3 +1,4 @@
+import '../config/features.dart';
 import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -139,7 +140,9 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                 Text('Release Notes', style: AppText.subtitle),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'Storely 1.0.0 — first release. Manage products, create bills, track sales and stock, with optional cloud sync.',
+                  'Storely 1.1.0 — '
+                  '${storelyAiEnabled ? 'Storely AI answers questions about your shop, adds items to a bill by voice, and reads purchase bills and item lists. ' : ''}'
+                  'Purchases have new bill, item and history screens.',
                   style: AppText.body.copyWith(height: 1.5),
                 ),
               ],

@@ -1,6 +1,6 @@
-# Play listing: the AI release
+# Play listing: the AI release (1.1.0)
 
-Use this only with the app version that has Storely Assist working. Until then Play
+Use this only with the app version built with `STORELY_AI=true`, after AI is on in production. Until then Play
 users and reviewers cannot find the feature, and Google can reject or remove an app for
 describing features it does not have.
 
@@ -23,12 +23,20 @@ Storely is an AI billing app for shop owners. Speak or type your items, check th
 
 Add your items, scan or search to bill, and send the invoice to your customer. Owners can keep billing without internet after the first setup. Changes sync when you are back online.
 
-AI BILLING WITH STORELY ASSIST
-• Speak in English, Hindi or Hinglish, or type what you are selling
-• AI finds matching items in your shop and adds them to a draft bill
+STORELY BILLER: BILL BY VOICE
+• Say the items and quantities in English, Hindi or another Indian language it supports
+• It looks for matching items in your shop and adds them to a draft bill
 • You check items, quantities and prices before you save
-• Ask Assist how to use Storely
-• Prefer to tap? Search and scan billing always work without AI
+
+STORELY ANALYST: ASK ABOUT YOUR SHOP
+• Ask about sales, dues and stock in English, Hindi or Hinglish
+• Type your question, or speak it and check the text before you send it
+
+STORELY STOCKER: LESS TYPING FOR STOCK
+• Take photos of a purchase bill or an item list, or choose an Excel or CSV file
+• It fills in a draft for the owner or an admin to check and save
+
+Prefer to tap? Search and scan billing work without AI.
 
 BILLING AND INVOICES
 • Make a bill by searching items, scanning barcodes or QR codes, or entering an amount
@@ -67,7 +75,7 @@ SAFE AND SIMPLE
 FREE AND PREMIUM
 The Free plan works on one phone at a time and syncs up to 100 items and 500 bills per shop, including deleted records. More records can stay on your phone. Premium removes these cloud limits and adds staff accounts, more phones, up to 5 businesses and editing on the web. You can request Premium from the app. Daily AI limits apply.
 
-AI features need internet and can make mistakes, so check each bill. Text and voice you send to Assist are processed by Google Gemini.
+AI features are optional, need internet and can make mistakes. Check every item, quantity, price and total before you save. What you send to Storely AI, such as questions, shop results, voice, photos and file rows, is processed by Google (Gemini) or OpenAI.
 
 Please check your tax settings, invoices and reports before using them for filing. Storely does not file GST returns and is not connected with any government body.
 
@@ -78,11 +86,40 @@ Privacy Policy: https://rosmox.com/products/storely/privacy-policy
 
 ## Change these in the same update
 
-- Privacy policy: text and voice sent to Google Gemini, what is kept and for how long.
-- Data safety: check **Voice or sound recordings** (Audio files), **Other user-generated
-  content**, and whether audio counts as processed ephemerally. Check whether Gemini is a
-  service provider under the terms you use, or whether the data is "shared".
-- Microphone permission: explain it in the app before asking.
-- Content rating: answer again if it asks about AI-generated content.
-- Screenshots: add one of voice billing from the finished app.
-- `feature-graphic-ai-1024x500.png`: use as the feature graphic.
+Play limits: name 30 characters, short description 80, full description 4000.
+
+- Privacy policy: the app and https://rosmox.com/products/storely/privacy-policy must both
+  show the 24 December 2026 text, with the Storely AI section, before review.
+- Screenshots: add Biller, Analyst and Stocker from the finished app, with a made-up shop.
+- `feature-graphic-ai-1024x500.png`: use as the feature graphic. It shows an older New Bill
+  screen, so check it against the app first.
+- Microphone: the app shows the AI notice before Android asks for the permission.
+
+## Data safety
+
+What the app does, checked in the code on 24 Dec 2026. All of it is sent only after the user
+agrees to the AI notice and uses the helper.
+
+| Helper | Sent through our server to Google or OpenAI | Kept on our server |
+|---|---|---|
+| Analyst | Question, recent messages and shop results: names and phone numbers of customers and suppliers, sales, balances, items | No content |
+| Biller | Microphone sound, names and quantities of items added by voice | No content |
+| Stocker | Up to 5 photos, or up to 15 rows of a file: supplier name, GSTIN, items, rates, amounts | No content |
+
+- The server keeps usage records: account, shop, time, counts and keyed hashes.
+- The mic in Analyst uses the phone's own speech service, not our server.
+- Photos are written again as new JPEGs, so location details are removed.
+
+These depend on Google's rules, which were not verified here:
+
+- Check in Play Console: which data types to declare. Likely ones are voice or sound
+  recordings, photos, files and docs, other user-generated content, name, phone number, and
+  other financial info.
+- Check in Play Console: whether content that is only passed on counts as "processed
+  ephemerally", given that Google and OpenAI may keep it for a limited time.
+- Check in Play Console: whether Google and OpenAI are service providers or the data is
+  "shared". This also depends on the terms of the API accounts in use.
+- Check in Play Console: whether each type is optional, and its purpose (app functionality).
+- Check in Play Console: whether the AI-generated content policy applies and asks for a way
+  to report an answer inside the app.
+- Check in Play Console: whether the content rating form has new questions about AI.

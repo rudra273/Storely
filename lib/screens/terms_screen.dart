@@ -15,6 +15,7 @@ class TermsScreen extends StatelessWidget {
       (strings.termsPlanTitle, strings.termsPlan),
       (strings.termsOfflineTitle, strings.termsOffline),
       (strings.termsRecordsTitle, strings.termsRecords),
+      (strings.termsAiTitle, strings.termsAi),
       (strings.termsPrivacyTitle, strings.termsPrivacy),
       (strings.termsHelpTitle, strings.termsHelp),
     ];

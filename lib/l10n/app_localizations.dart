@@ -2777,7 +2777,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeAssistPreviewLabel.
   ///
   /// In en, this message translates to:
-  /// **'Storely Assist. Speak or type a bill. Preview'**
+  /// **'Storely AI: Speak or type a bill. Preview'**
   String get homeAssistPreviewLabel;
 
   /// No description provided for @homeAiBannerPreviewLabel.
@@ -5996,6 +5996,18 @@ abstract class AppLocalizations {
   /// **'Only enter information you have permission to use and share. Check invoices, stock, tax settings and reports before relying on them or sharing them with customers.'**
   String get termsRecords;
 
+  /// No description provided for @termsAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely AI'**
+  String get termsAiTitle;
+
+  /// No description provided for @termsAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely AI is optional and has daily limits. It can make mistakes and is not tax, legal or financial advice. Check every item, quantity, price, total and answer before you save, bill or act on it. Only send voice, photos and files you have permission to share.'**
+  String get termsAi;
+
   /// No description provided for @termsPrivacyTitle.
   ///
   /// In en, this message translates to:
@@ -6515,7 +6527,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistManual.
   ///
   /// In en, this message translates to:
-  /// **'Assist unavailable. Continue manually.'**
+  /// **'Storely AI is unavailable. Continue manually.'**
   String get assistManual;
 
   /// No description provided for @assistSkip.
@@ -6527,7 +6539,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistSignIn.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to use Storely Assist.'**
+  /// **'Sign in to use Storely AI.'**
   String get assistSignIn;
 
   /// No description provided for @assistVoiceDenied.
@@ -6617,13 +6629,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiNoticeAnalyst.
   ///
   /// In en, this message translates to:
-  /// **'Storely Analyst sends your question and only the shop results needed to answer it. These can include customer names, sales and balances.'**
+  /// **'Storely Analyst sends your question, recent messages of the same chat, and only the shop results needed to answer. These can include customer and supplier names, phone numbers, sales and balances.'**
   String get aiNoticeAnalyst;
 
   /// No description provided for @aiNoticeBiller.
   ///
   /// In en, this message translates to:
-  /// **'Storely Biller sends sound from the microphone while it is on, and the names and quantities of the items you added by voice. It never sends prices or totals.'**
+  /// **'Storely Biller sends sound from the microphone while it is on, and the names and quantities of the items you added by voice. It never sends the prices or totals on your bill.'**
   String get aiNoticeBiller;
 
   /// No description provided for @aiNoticeSpeech.

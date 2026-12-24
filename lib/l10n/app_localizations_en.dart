@@ -1458,7 +1458,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAssistPreviewLabel =>
-      'Storely Assist. Speak or type a bill. Preview';
+      'Storely AI: Speak or type a bill. Preview';
 
   @override
   String get homeAiBannerPreviewLabel => 'Storely AI: Bill by voice. Preview';
@@ -3416,6 +3416,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only enter information you have permission to use and share. Check invoices, stock, tax settings and reports before relying on them or sharing them with customers.';
 
   @override
+  String get termsAiTitle => 'Storely AI';
+
+  @override
+  String get termsAi =>
+      'Storely AI is optional and has daily limits. It can make mistakes and is not tax, legal or financial advice. Check every item, quantity, price, total and answer before you save, bill or act on it. Only send voice, photos and files you have permission to share.';
+
+  @override
   String get termsPrivacyTitle => 'Your privacy';
 
   @override
@@ -3717,13 +3724,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Preview unavailable. The bill is saved, and you can still print or share it.';
 
   @override
-  String get assistManual => 'Assist unavailable. Continue manually.';
+  String get assistManual => 'Storely AI is unavailable. Continue manually.';
 
   @override
   String get assistSkip => 'Skip';
 
   @override
-  String get assistSignIn => 'Sign in to use Storely Assist.';
+  String get assistSignIn => 'Sign in to use Storely AI.';
 
   @override
   String get assistVoiceDenied => 'Allow microphone access to speak a bill.';
@@ -3777,11 +3784,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiNoticeAnalyst =>
-      'Storely Analyst sends your question and only the shop results needed to answer it. These can include customer names, sales and balances.';
+      'Storely Analyst sends your question, recent messages of the same chat, and only the shop results needed to answer. These can include customer and supplier names, phone numbers, sales and balances.';
 
   @override
   String get aiNoticeBiller =>
-      'Storely Biller sends sound from the microphone while it is on, and the names and quantities of the items you added by voice. It never sends prices or totals.';
+      'Storely Biller sends sound from the microphone while it is on, and the names and quantities of the items you added by voice. It never sends the prices or totals on your bill.';
 
   @override
   String get aiNoticeSpeech =>

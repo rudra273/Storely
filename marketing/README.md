@@ -10,10 +10,10 @@
 
 The screenshots are the app's real screens, drawn on 20 Dec 2026 (version 1.0.0).
 The shop, customers, bills and GSTIN are made up. The Home image stops above the
-"Say a bill" bar because voice billing is not built yet.
+"Say a bill" bar because 1.0.0 has no voice billing.
 
 The text is in `play-store/listing.md`. The AI version (text and banner) is in
-`play-store/ai-release/` and is only for the release where Storely Assist works.
+`play-store/ai-release/` and is only for the release built with `STORELY_AI=true` (1.1.0).
 
 ## Prompt for another image AI (feature graphic)
 

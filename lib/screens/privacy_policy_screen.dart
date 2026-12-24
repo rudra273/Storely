@@ -37,7 +37,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
 
   static const String _english = '''
 Storely Privacy Policy
-Updated December 19, 2026
+Updated December 24, 2026
 
 This policy applies to the Storely Android app and the Storely web app, operated by ROSMOX. The hosted public copy is available at https://rosmox.com/products/storely/privacy-policy.
 
@@ -70,19 +70,33 @@ On the Storely web app, access tokens stay in memory only, refresh sessions use 
 - Premium requests: A Premium request sends your shop ID, shop name, contact name, phone number, request kind, and consent confirmation so our team can contact you. It does not upload products, customers, or bills. A temporary draft ID is kept in local app preferences until submission finishes so retries do not create duplicates. Request status is retrieved using your signed-in account.
 - Authorized shop members can access cloud records according to their assigned roles (owner, admin, or staff). You are responsible for having permission to store and synchronize the business and contact information you enter.
 
-4. Permissions Used (Android)
-- Camera: Used exclusively for scanning barcodes and QR codes. Camera images are processed on-device and are not saved or uploaded by Storely for this feature.
+4. Storely AI
+- Storely AI is optional. Nothing is sent to it until you agree to the AI notice and use it. It has three helpers: Storely Analyst answers questions about your shop, Storely Biller adds items to a bill by voice, and Storely Stocker reads purchase bills, item lists and files. Some helpers may not be available on every device or in every version.
+- Storely AI uses models from Google (Gemini) and OpenAI. Either company may process what you send, whichever plan you have. They handle it under their own terms and may keep it for a limited time, for example to detect abuse.
+- Storely Analyst: we send your question, recent messages of the same chat with the shop results used in them, and only the new shop results needed to answer. These can include customer and supplier names, phone numbers, sales and balances.
+- Storely Biller: we send sound from the microphone while it is on, and the names and quantities of the items you added by voice. Customer names and prices you say aloud are part of that sound. We do not send the prices or totals on your bill.
+- Storely Stocker: we send the photos you choose or take, or the first 15 rows of the file. They can show a supplier's name, GSTIN, items, rates and amounts. Location details are removed from photos first. We do not send the items, customers and prices saved in your shop.
+- The mic in Storely Analyst, in the Android app only, uses your phone's speech service, which may process the sound online under its own policy. You see the text before you send it.
+- Our server passes this content on and does not store your questions, answers, sound, photos or file rows. We keep usage records, such as your account, the shop, the time and the number of uses, to apply daily limits and prevent misuse. Chats are kept only on your device. On the website, a chat is gone when you reload or close the page or sign out.
+- Older versions of the app or website may use an earlier bill helper. It also saves the items it suggests, and any customer name with them, on our server until you delete your account.
+- AI can make mistakes. It never saves a bill, purchase or item by itself. Check every item, quantity, price and total before you save.
+- Do not send passwords, card numbers or other information you do not have permission to share.
+
+5. Permissions Used (Android)
+- Camera: Used to scan barcodes and QR codes, and to take photos of bills or item lists for Storely Stocker. Barcode images are processed on your device and are not saved or uploaded. Photos for Storely Stocker are sent only when you choose to read them, as described under Storely AI.
+- Microphone: Used only while you use Storely Biller or the mic in Storely Analyst. Storely does not listen at any other time.
 - Internet & Network State: Used to check connectivity and synchronize data with the Storely API over HTTPS.
-- Storage/Files/Photos: Used only when you choose files, such as importing CSV/XLSX product files, selecting bill logo or digital signature images, backing up or restoring data, or saving/sharing exports and PDF bills.
+- Storage/Files/Photos: Used only when you choose files, such as importing CSV/XLSX product files, choosing photos or files for Storely Stocker, selecting bill logo or digital signature images, backing up or restoring data, or saving/sharing exports and PDF bills.
 - Bluetooth / Nearby Devices: Used to connect to already-paired Bluetooth thermal receipt printers (BLUETOOTH and BLUETOOTH_ADMIN on Android 11 and older, BLUETOOTH_CONNECT, and BLUETOOTH_SCAN marked neverForLocation). Storely does not use Bluetooth for location tracking.
 - USB (OTG) Access: Used only when you attach and approve a wired USB thermal receipt printer.
 - Biometrics / Device Lock: Used only if you enable optional App Lock (USE_BIOMETRIC / USE_FINGERPRINT). Verification is performed locally by Android; Storely never receives or stores fingerprints, face data, PINs, or passcodes.
 - Notifications, Exact Alarms, Boot Completed & Vibrate: Used only for optional daily local reminders (sales, customer dues, and low stock) and to reschedule them after your phone restarts. When App Lock is off, dues reminder notifications show the customer count and total pending amount; when App Lock is on, the amount is hidden.
 
-5. Data Sharing, Service Providers & Exports
+6. Data Sharing, Service Providers & Exports
 Storely does not sell your personal data and does not contain advertising SDKs.
 - Service providers: We use trusted providers strictly to run Storely:
-  • Google (Google Sign-In, Credential Manager, Google Play Services, and on-device ML Kit Barcode Scanning on Android; note that ML Kit bundles Google's diagnostics transport, com.google.android.datatransport / Clearcut, which may send technical diagnostic and usage metrics to Google, though Storely does not upload camera images)
+  • Google (Google Sign-In, Credential Manager, Google Play Services, and on-device ML Kit Barcode Scanning on Android; note that ML Kit bundles Google's diagnostics transport, com.google.android.datatransport / Clearcut, which may send technical diagnostic and usage metrics to Google, though Storely does not upload barcode images)
+  • Google (Gemini) and OpenAI: AI models that process what you send to Storely AI, only if you use it. See Storely AI.
   • Render (API hosting at storelyapi.rosmox.com)
   • Neon (PostgreSQL cloud database hosting)
   • Vercel (Storely web app hosting)
@@ -92,11 +106,11 @@ Storely does not sell your personal data and does not contain advertising SDKs.
 - Exports and external sharing: If you share or export data — including PDF or PNG bills, system printing, WhatsApp (wa.me) bill summaries or dues reminders (which pass the customer's phone number, name, shop name, pending amount, bill count, oldest date, and your UPI ID to WhatsApp), GSTR-1 Excel exports (which include recipient GSTIN, legal name, invoice details, and place of supply), product/report CSV or Excel exports, manual ZIP backups, or problem report .txt files (app and OS version, optional note, record counts, sync status/errors, up to 20 conflict messages, and up to 150 recent error log lines, which may occasionally include text from a failed record) — that information is governed by the destination app or recipient's privacy policy.
 - Legal requirements: We may disclose information if required by law or to protect rights, safety, and security.
 
-6. Data Security
+7. Data Security
 Secure your device and account credentials. API connections enforce HTTPS (TLS); Android disallows cleartext traffic and trusts only system certificate authorities in release builds. On Android, refresh tokens are stored in encrypted Keystore-backed storage and access tokens remain in memory only. Cloud access is controlled by authentication, shop membership, permissions, and PostgreSQL row-level security. Keep a separate backup of important records, especially any changes that have not synchronized successfully. Manual ZIP backups are unencrypted and contain data from your own businesses (excluding shared shops where you are staff or admin). Share them only with trusted destinations.
 
-7. Data Deletion, Retention & Your Rights
-- Local Data: You can remove an account's local database from More > Account > Remove this account's data (after syncing or backing up), or delete all local data by uninstalling Storely or clearing app data in Android settings. Removing local account data clears that account's database, installation analytics choice, and restore snapshot; app-level logs or preferences (such as storely_log.txt, reminder preferences, or an in-progress draft ID) are cleared only when app data is cleared or the app is uninstalled.
+8. Data Deletion, Retention & Your Rights
+- Local Data: You can remove an account's local database from More > Account > Remove this account's data (after syncing or backing up), or delete all local data by uninstalling Storely or clearing app data in Android settings. Removing local account data clears that account's database, installation analytics choice, and restore snapshot; app-level logs or preferences (such as storely_log.txt, reminder preferences, Storely Analyst chats, or an in-progress draft ID) are cleared only when app data is cleared or the app is uninstalled.
 - Cloud Account Deletion: You can permanently delete your account inside the app (More > Cloud Sync / Account > Delete account) or on the web via the /delete-account page of the Storely web app. Deleting your account removes your user profile, sessions, refresh tokens, sign-in identities, Premium requests, installation analytics links, and cloud shops where you are the sole member.
 - Deletion limits:
   • Account deletion is blocked while you own a shop that has other members. Transfer or delete that shop first.
@@ -107,20 +121,20 @@ Secure your device and account credentials. API connections enforce HTTPS (TLS);
 - Your Rights: Depending on applicable law (including India's Digital Personal Data Protection Act), you may request access, correction, export, or deletion of your personal data. Account metadata export is available through your account (GET /v1/me/export, covering profile, shop memberships, two-factor flag, active sessions, and recent security events). For additional help or requests (including about Premium requests or installation links), email business@rosmox.com.
 - Shared Files: PDF bills, exported files, backups, WhatsApp messages, or problem reports sent through other apps remain wherever you saved or shared them. Delete those copies from the destination app or storage location if needed.
 
-8. Children's Privacy
+9. Children's Privacy
 Storely is a business tool and is not designed for anyone under 18. We do not knowingly collect personal information from children under 18.
 
-9. Policy Updates
+10. Policy Updates
 This Privacy Policy may be updated in future releases. Any changes will be reflected in the latest app version, at https://rosmox.com/products/storely/privacy-policy, on the Storely web app, and in the Play Store listing.
 
-10. Contact
+11. Contact
 Storely is operated by ROSMOX. For any privacy-related questions, data access or deletion requests, or concerns, contact us at:
 business@rosmox.com
 ''';
 
   static const String _hindi = '''
 Storely की गोपनीयता नीति
-अपडेट 19 दिसंबर 2026
+अपडेट 24 दिसंबर 2026
 
 यह नीति Storely Android ऐप और Storely वेब ऐप पर लागू होती है, जिन्हें ROSMOX द्वारा संचालित किया जाता है। सार्वजनिक कॉपी https://rosmox.com/products/storely/privacy-policy पर उपलब्ध है।
 
@@ -153,19 +167,33 @@ Storely वेब ऐप पर एक्सेस टोकन सिर्फ�
 - प्रीमियम अनुरोध: प्रीमियम का अनुरोध करने पर आपकी सहमति से दुकान का आईडी, दुकान का नाम, संपर्क का नाम, फ़ोन नंबर, अनुरोध का प्रकार और सहमति की पुष्टि हमारी टीम को भेजी जाती है। इसमें आइटम, ग्राहक या बिल नहीं भेजे जाते। डुप्लीकेट अनुरोध रोकने के लिए भेजने से पहले एक अस्थायी ड्राफ़्ट आईडी लोकल ऐप सेटिंग में रखा जाता है। स्थिति आपके लॉग-इन खाते से सर्वर से देखी जाती है।
 - दुकान के अधिकृत सदस्य अपनी भूमिका (मालिक, एडमिन या स्टाफ़) के अनुसार क्लाउड डेटा देख सकते हैं। दर्ज और सिंक की गई संपर्क व कारोबार जानकारी के उपयोग की अनुमति लेना आपकी ज़िम्मेदारी है।
 
-4. अनुमतियाँ (Android)
-- कैमरा: सिर्फ़ बारकोड और QR कोड स्कैन करने के लिए। तस्वीरें फ़ोन पर ही प्रोसेस होती हैं और Storely उन्हें सेव या अपलोड नहीं करता।
+4. Storely AI
+- Storely AI वैकल्पिक है। जब तक आप AI की सूचना से सहमत होकर इसे इस्तेमाल नहीं करते, इसे कुछ नहीं भेजा जाता। इसमें तीन सहायक हैं: Storely Analyst आपकी दुकान के सवालों के जवाब देता है, Storely Biller आवाज़ से बिल में आइटम जोड़ता है, और Storely Stocker खरीद के बिल, आइटम की सूची और फ़ाइलें पढ़ता है। हो सकता है कि कुछ सहायक हर डिवाइस या हर वर्शन में न हों।
+- Storely AI, Google (Gemini) और OpenAI के मॉडल इस्तेमाल करता है। आपका प्लान कोई भी हो, आपकी भेजी जानकारी इनमें से कोई भी कंपनी प्रोसेस कर सकती है। वे इसे अपनी शर्तों के अनुसार संभालती हैं और कुछ समय तक रख सकती हैं, जैसे दुरुपयोग पहचानने के लिए।
+- Storely Analyst: हम आपका सवाल, उसी चैट के हाल के संदेश व उनमें इस्तेमाल हुई दुकान की जानकारी, और नए जवाब के लिए ज़रूरी दुकान की जानकारी ही भेजते हैं। इसमें ग्राहकों और सप्लायर के नाम, फ़ोन नंबर, बिक्री और बाकी रकम हो सकती है।
+- Storely Biller: माइक चालू रहने तक हम आवाज़ भेजते हैं, और आवाज़ से जोड़े गए आइटम के नाम और मात्रा। आप जो ग्राहक के नाम या कीमतें बोलते हैं, वे इसी आवाज़ का हिस्सा होती हैं। हम आपके बिल की कीमतें या कुल रकम नहीं भेजते।
+- Storely Stocker: हम आपकी चुनी या खींची हुई फ़ोटो, या फ़ाइल की पहली 15 पंक्तियाँ भेजते हैं। इनमें सप्लायर का नाम, GSTIN, आइटम, दर और रकम हो सकती है। भेजने से पहले फ़ोटो से जगह की जानकारी हटा दी जाती है। आपकी दुकान में सेव आइटम, ग्राहक और कीमतें नहीं भेजी जातीं।
+- Storely Analyst का माइक सिर्फ़ Android ऐप में है और आपके फ़ोन की आवाज़ पहचानने वाली सेवा इस्तेमाल करता है, जो अपनी नीति के अनुसार आवाज़ को ऑनलाइन प्रोसेस कर सकती है। भेजने से पहले आपको लिखा हुआ सवाल दिखता है।
+- हमारा सर्वर यह जानकारी आगे भेजता है और आपके सवाल, जवाब, आवाज़, फ़ोटो या फ़ाइल की पंक्तियाँ सेव नहीं करता। रोज़ की सीमा लागू करने और दुरुपयोग रोकने के लिए हम इस्तेमाल का रिकॉर्ड रखते हैं, जैसे आपका अकाउंट, दुकान, समय और कितनी बार इस्तेमाल हुआ। चैट सिर्फ़ आपके डिवाइस पर रहती है। वेबसाइट पर, पेज दोबारा लोड करने, बंद करने या साइन आउट करने पर चैट मिट जाती है।
+- ऐप या वेबसाइट के पुराने वर्शन बिल का पुराना सहायक इस्तेमाल कर सकते हैं। यह अपने सुझाए आइटम और उनके साथ ग्राहक का नाम भी हमारे सर्वर पर सेव करता है, जब तक आप अपना अकाउंट नहीं हटाते।
+- AI से गलती हो सकती है। यह बिल, खरीद या आइटम अपने आप कभी सेव नहीं करता। सेव करने से पहले हर आइटम, मात्रा, कीमत और कुल रकम जाँच लें।
+- पासवर्ड, कार्ड नंबर या ऐसी जानकारी न भेजें जिसे साझा करने की आपको अनुमति नहीं है।
+
+5. अनुमतियाँ (Android)
+- कैमरा: बारकोड और QR कोड स्कैन करने, और Storely Stocker के लिए बिल या आइटम की सूची की फ़ोटो लेने के लिए। बारकोड की तस्वीरें आपके डिवाइस पर ही प्रोसेस होती हैं; वे न सेव होती हैं, न अपलोड। Storely Stocker की फ़ोटो तभी भेजी जाती हैं जब आप उन्हें पढ़वाते हैं, जैसा Storely AI में बताया गया है।
+- माइक्रोफ़ोन: सिर्फ़ तब, जब आप Storely Biller या Storely Analyst का माइक इस्तेमाल करते हैं। Storely और किसी समय आवाज़ नहीं सुनता।
 - इंटरनेट और नेटवर्क स्थिति: कनेक्शन जाँचने और HTTPS से Storely API पर डेटा सिंक करने के लिए।
-- फ़ाइलें और फ़ोटो: केवल आपके द्वारा CSV/XLSX इम्पोर्ट करने, लोगो या हस्ताक्षर चुनने, बैकअप/रिस्टोर करने या PDF और रिपोर्ट एक्सपोर्ट/शेयर करने पर।
+- फ़ाइलें और फ़ोटो: केवल आपके द्वारा CSV/XLSX इम्पोर्ट करने, Storely Stocker के लिए फ़ोटो या फ़ाइल चुनने, लोगो या हस्ताक्षर चुनने, बैकअप/रिस्टोर करने या PDF और रिपोर्ट एक्सपोर्ट/शेयर करने पर।
 - ब्लूटूथ / आस-पास के डिवाइस: पहले से पेयर किए गए ब्लूटूथ थर्मल प्रिंटर से जुड़ने के लिए (Android 11 और उससे पहले BLUETOOTH/BLUETOOTH_ADMIN, नए वर्ज़न में BLUETOOTH_CONNECT और BLUETOOTH_SCAN जिसे neverForLocation के रूप में घोषित किया गया है)। Storely इसका उपयोग लोकेशन ट्रैकिंग के लिए नहीं करता।
 - USB (OTG): केवल आपके द्वारा जोड़े गए और स्वीकृत USB थर्मल प्रिंटर से प्रिंट करने के लिए।
 - बायोमेट्रिक / डिवाइस लॉक: केवल वैकल्पिक ऐप लॉक चालू होने पर (USE_BIOMETRIC / USE_FINGERPRINT)। सत्यापन Android खुद करता है; Storely फिंगरप्रिंट, चेहरा, PIN या पासकोड प्राप्त या सेव नहीं करता।
 - नोटिफ़िकेशन, सटीक अलार्म, बूट पर चालू होना और वाइब्रेट: केवल वैकल्पिक दैनिक लोकल रिमाइंडर (बिक्री, बकाया और कम स्टॉक) के लिए और फ़ोन रीस्टार्ट होने पर उन्हें दोबारा सेट करने के लिए। ऐप लॉक बंद होने पर बकाया रिमाइंडर में ग्राहक संख्या और कुल बकाया रकम दिखती है; ऐप लॉक चालू होने पर रकम छिपी रहती है।
 
-5. डेटा साझा करना, सेवा प्रदाता और एक्सपोर्ट
+6. डेटा साझा करना, सेवा प्रदाता और एक्सपोर्ट
 हम आपकी निजी जानकारी नहीं बेचते और Storely में विज्ञापन के SDK नहीं हैं।
 - सेवा प्रदाता: Storely चलाने के लिए हम इन प्रदाताओं का उपयोग करते हैं:
-  • Google (Google Sign-In, Credential Manager, Google Play Services और Android पर ऑन-डिवाइस ML Kit बारकोड स्कैनिंग; ध्यान दें कि ML Kit में Google का डायग्नोस्टिक्स ट्रांसपोर्ट com.google.android.datatransport / Clearcut शामिल है, जो तकनीकी डायग्नोस्टिक और उपयोग मेट्रिक्स Google को भेज सकता है, जबकि Storely कैमरे की तस्वीरें अपलोड नहीं करता)
+  • Google (Google Sign-In, Credential Manager, Google Play Services और Android पर ऑन-डिवाइस ML Kit बारकोड स्कैनिंग; ध्यान दें कि ML Kit में Google का डायग्नोस्टिक्स ट्रांसपोर्ट com.google.android.datatransport / Clearcut शामिल है, जो तकनीकी डायग्नोस्टिक और उपयोग मेट्रिक्स Google को भेज सकता है, जबकि Storely बारकोड की तस्वीरें अपलोड नहीं करता)
+  • Google (Gemini) और OpenAI: AI मॉडल, जो Storely AI को भेजी गई आपकी जानकारी प्रोसेस करते हैं, सिर्फ़ जब आप इसे इस्तेमाल करते हैं। Storely AI वाला हिस्सा देखें।
   • Render (storelyapi.rosmox.com पर API होस्टिंग)
   • Neon (PostgreSQL क्लाउड डेटाबेस होस्टिंग)
   • Vercel (Storely वेब ऐप होस्टिंग)
@@ -175,11 +203,11 @@ Storely वेब ऐप पर एक्सेस टोकन सिर्फ�
 - एक्सपोर्ट और बाहरी शेयरिंग: जब आप PDF/PNG बिल, प्रिंट, WhatsApp (wa.me) बिल सारांश या बकाया रिमाइंडर (जिसमें ग्राहक का फ़ोन नंबर, नाम, दुकान का नाम, बकाया रकम, बिल संख्या, सबसे पुरानी तारीख और आपका UPI आईडी WhatsApp को जाता है), GSTR-1 Excel फ़ाइल (ग्राहक GSTIN, कानूनी नाम, इनवॉइस विवरण और सप्लाई का राज्य), आइटम/रिपोर्ट CSV या Excel एक्सपोर्ट, मैन्युअल ZIP बैकअप या समस्या रिपोर्ट .txt फ़ाइल (ऐप/OS वर्ज़न, आपका नोट, रिकॉर्ड संख्या, सिंक स्थिति/एरर, अधिकतम 20 कॉन्फ़्लिक्ट संदेश और अधिकतम 150 हालिया एरर लॉग लाइनें, जिनमें कभी-कभी फ़ेल हुए रिकॉर्ड का टेक्स्ट आ सकता है) शेयर करते हैं, तो संबंधित ऐप या प्राप्तकर्ता की गोपनीयता नीति लागू होती है।
 - कानूनी आवश्यकताएँ: कानून के अनुसार या अधिकारों, सुरक्षा और बचाव के लिए आवश्यक होने पर हम जानकारी साझा कर सकते हैं।
 
-6. डेटा की सुरक्षा
+7. डेटा की सुरक्षा
 फ़ोन और खाते की जानकारी सुरक्षित रखें। सर्वर कनेक्शन के लिए HTTPS (TLS) अनिवार्य है; Android रिलीज़ बिल्ड में असुरक्षित (cleartext) ट्रैफ़िक बंद रहता है और केवल सिस्टम सर्टिफ़िकेट अथॉरिटी पर भरोसा किया जाता है। Android पर रिफ़्रेश टोकन एन्क्रिप्टेड Keystore-आधारित स्टोरेज में रहता है और एक्सेस टोकन सिर्फ़ मेमोरी में। क्लाउड पहुँच को लॉग इन, दुकान की सदस्यता, अनुमतियों और PostgreSQL row-level security से नियंत्रित किया जाता है। ज़रूरी रिकॉर्ड का अलग बैकअप रखें, ख़ासकर जो अभी सिंक नहीं हुए हैं। मैन्युअल ZIP बैकअप में केवल आपके अपने कारोबार का डेटा होता है (स्टाफ़/एडमिन वाली साझा दुकानें छोड़कर) और यह एन्क्रिप्टेड नहीं होता। इसे सिर्फ़ भरोसेमंद जगह पर रखें।
 
-7. डेटा रखना, हटाना और आपके अधिकार
-- फ़ोन का डेटा: सिंक या बैकअप करने के बाद ‘और > खाता > इस खाते का डेटा हटाएँ’ से उस खाते का लोकल डेटाबेस हटाया जा सकता है, या ऐप अनइंस्टॉल/डेटा मिटाकर सारा लोकल डेटा हटा सकते हैं। लोकल खाता डेटा हटाने से डेटाबेस, इंस्टॉलेशन एनालिटिक्स विकल्प और रिस्टोर स्नैपशॉट हट जाते हैं; ऐप-स्तरीय लॉग या सेटिंग (जैसे storely_log.txt, रिमाइंडर सेटिंग या अधूरा ड्राफ़्ट आईडी) ऐप डेटा मिटाने या अनइंस्टॉल करने पर ही हटते हैं।
+8. डेटा रखना, हटाना और आपके अधिकार
+- फ़ोन का डेटा: सिंक या बैकअप करने के बाद ‘और > खाता > इस खाते का डेटा हटाएँ’ से उस खाते का लोकल डेटाबेस हटाया जा सकता है, या ऐप अनइंस्टॉल/डेटा मिटाकर सारा लोकल डेटा हटा सकते हैं। लोकल खाता डेटा हटाने से डेटाबेस, इंस्टॉलेशन एनालिटिक्स विकल्प और रिस्टोर स्नैपशॉट हट जाते हैं; ऐप-स्तरीय लॉग या सेटिंग (जैसे storely_log.txt, रिमाइंडर सेटिंग, Storely Analyst की चैट या अधूरा ड्राफ़्ट आईडी) ऐप डेटा मिटाने या अनइंस्टॉल करने पर ही हटते हैं।
 - क्लाउड खाता हटाना: आप ऐप के अंदर (‘और > क्लाउड सिंक / खाता > खाता हटाएँ’) या Storely वेब ऐप के /delete-account पेज से अपना खाता हमेशा के लिए हटा सकते हैं। खाता हटाने पर आपकी प्रोफ़ाइल, सेशन, रिफ़्रेश टोकन, लॉग इन पहचान, प्रीमियम अनुरोध, इंस्टॉलेशन एनालिटिक्स लिंक और वे क्लाउड दुकानें हट जाती हैं जिनमें केवल आप सदस्य हैं।
 - हटाने की सीमाएँ:
   • यदि आपकी किसी दुकान में अन्य सदस्य भी हैं, तो खाता हटाने से पहले उस दुकान को ट्रांसफ़र या डिलीट करना ज़रूरी है।
@@ -190,13 +218,13 @@ Storely वेब ऐप पर एक्सेस टोकन सिर्फ�
 - आपके अधिकार: लागू कानून (भारत के डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम सहित) के तहत आप अपने डेटा तक पहुँच, सुधार, एक्सपोर्ट या उसे हटाने का अनुरोध कर सकते हैं। खाते का मेटाडेटा एक्सपोर्ट GET /v1/me/export के माध्यम से उपलब्ध है (प्रोफ़ाइल, दुकान सदस्यताएँ, टू-फ़ैक्टर स्थिति, सक्रिय सेशन और हालिया सुरक्षा इवेंट)। अतिरिक्त मदद या अनुरोधों (प्रीमियम अनुरोध या इंस्टॉलेशन लिंक सहित) के लिए business@rosmox.com पर ईमेल करें।
 - शेयर की गई फ़ाइलें: PDF बिल, एक्सपोर्ट फ़ाइलें, बैकअप, WhatsApp संदेश या समस्या रिपोर्ट जहाँ सेव या शेयर किए गए हैं, वहाँ से अलग से हटाने होंगे।
 
-8. बच्चों की गोपनीयता
+9. बच्चों की गोपनीयता
 Storely कारोबार के लिए है। यह 18 साल से कम उम्र के किसी भी व्यक्ति के लिए नहीं है। हम जानबूझकर 18 साल से कम उम्र के बच्चों से निजी जानकारी एकत्र नहीं करते।
 
-9. नीति में बदलाव
+10. नीति में बदलाव
 Storely के विकास के साथ यह नीति समय-समय पर अपडेट की जा सकती है। बदलाव ऐप के नए वर्ज़न, https://rosmox.com/products/storely/privacy-policy, Storely वेब ऐप और Play Store की लिस्टिंग में दिखेंगे।
 
-10. संपर्क
+11. संपर्क
 Storely का संचालन ROSMOX द्वारा किया जाता है। गोपनीयता, डेटा एक्सेस या डेटा हटाने से जुड़े सवालों के लिए ईमेल करें:
 business@rosmox.com
 ''';

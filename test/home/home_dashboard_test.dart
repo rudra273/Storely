@@ -191,7 +191,7 @@ void main() {
       expect(find.text('Start voice billing'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('home-assist-bar')));
       await tester.pumpAndSettle();
-      expect(find.text('Sign in to use Storely Assist.'), findsOneWidget);
+      expect(find.text('Sign in to use Storely AI.'), findsOneWidget);
       expect(find.byKey(const ValueKey('premium-promo')), findsNothing);
       ScaffoldMessenger.of(
         tester.element(find.byType(HomeScreen)),
