@@ -31,8 +31,8 @@ Reference docs, kept on purpose:
 | [Mobile access architecture](docs/mobile-access-architecture.md) | Sessions, storage, offline operation and backups |
 | [UI/README.md](UI/README.md) | Android screen reviews, defects and design research |
 | [AI chat contract](docs/AI_CHAT_CONTRACT.md) | How Storely AI chat works today |
-| [AI upgrade plan](docs/upgrade_ai.md) | Shared design for the Analyst and Biller agents; built on work branches, not released |
-| [AI agents contract](docs/ai-contract/README.md) | Messages, tools and shared test cases for the upgrade; built on work branches, not released |
+| [AI upgrade plan](docs/upgrade_ai.md) | Shared design for the Analyst and Biller agents; built on `dev`, not released |
+| [AI agents contract](docs/ai-contract/README.md) | Messages, tools and shared test cases for the upgrade; built on `dev`, not released |
 | `docs/android-logo.md` | Brand colours |
 | `docs/google-sign-in-setup.md` | Google sign-in setup |
 | `docs/DATA_MODEL_PARITY.md` | Phone ↔ cloud data mapping |

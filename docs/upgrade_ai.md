@@ -1,6 +1,6 @@
 # Storely AI upgrade: one standard for every agent
 
-Started 23 Dec 2026. **Steps 1 to 3 are built on work branches. Nothing is released yet** (see Build order).
+Started 23 Dec 2026. **Steps 1 to 3 are built and on local `dev`. Nothing is released yet** (see Build order).
 
 Storely AI works today. This plan gives its agents one shared structure, designed
 step by step. Each decision is added here as it is made.
@@ -316,18 +316,18 @@ which the user adds to the server settings.
 models, minute limit. C and D build their Biller against test messages from step 1 until it is
 ready.
 
-**Status, 24 Dec 2026:** steps 1 to 3 are built, each on its own branch, none merged to `dev`. A, B
-and E are joined on `ai-biller-live` (storelyapi). Not tested with real models yet. The website
+**Status, 24 Dec 2026:** steps 1 to 3 are built. Not tested with real models yet. The website
 refuses out-of-stock items by voice, every branch holds the current contract copy, and
 `/platform/ai` has the three daily seconds limits.
 
 **Step 4, one session:** join everything, run the security check, test on a real phone and
 browser, then release.
 
-**Step 4 status, 24 Dec 2026:** the three branches fit on `dev` without conflicts. The security check
+**Step 4 status, 24 Dec 2026:** all parts are merged into local `dev` in the three
+repositories, not pushed. The security check
 of all three is done, on the code only. Two problems were found and fixed: a used Biller ticket could
 be renewed, so two connections could share one time count; and Android's error log could hold a few
-spoken words. Still to do: merge to `dev`, the model test, the phone and browser test, release.
+spoken words. Still to do: the model test, the phone and browser test, release.
 
 - One session per set of files. A, B and E share storelyapi, so each gets its own worktree and
   branch. Only A adds the API migration.
