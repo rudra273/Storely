@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -48,16 +49,15 @@ import 'more/business_card_screen.dart';
 import 'more/calculator_screen.dart';
 import 'more/website_request_screen.dart';
 import 'more/whatsapp_marketing_screen.dart';
-import 'onboarding/language_screen.dart';
 import '../services/reminder_service.dart';
 
 part 'store/store_panels.dart';
 part 'store/account_flows.dart';
-part 'store/cloud_setup_sheet.dart';
+part 'store/account_screen.dart';
 part 'store/members_sheet.dart';
 part 'store/store_action_widgets.dart';
 part 'store/store_dialogs.dart';
-part 'store/app_settings_sheet.dart';
+part 'store/app_settings_screen.dart';
 part 'store/businesses_screen.dart';
 
 class StoreScreen extends StatefulWidget {
@@ -395,15 +395,6 @@ class _StoreScreenState extends State<StoreScreen> {
     }
   }
 
-  Future<void> _showAppSettings() async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => const _AppSettingsSheet(),
-    );
-  }
-
   Future<void> _showBillSettings() async {
     // The full-page editor loads and saves its own data; it pops `true` when
     // changes were persisted so we just reload to reflect them here.
@@ -417,16 +408,6 @@ class _StoreScreenState extends State<StoreScreen> {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(builder: (_) => const AuditLogScreen()),
     );
-  }
-
-  Future<void> _openCloudSetup() async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => const _CloudSetupSheet(),
-    );
-    if (mounted) await _loadStoreData();
   }
 
   Future<void> _openMembers() async {
@@ -492,16 +473,6 @@ class _StoreScreenState extends State<StoreScreen> {
     if (mounted) await _loadStoreData();
   }
 
-  Future<void> _openLanguage() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (routeContext) =>
-            LanguageScreen(onContinue: () => Navigator.of(routeContext).pop()),
-      ),
-    );
-  }
-
-  /// Opens a public page, or says it is coming while it has no address.
   Future<void> _openWebApp() async {
     var opened = false;
     try {
@@ -568,7 +539,6 @@ class _StoreScreenState extends State<StoreScreen> {
   List<_SettingsGroup> _settingsGroups() {
     final l10n = context.l10n;
     final printer = ThermalPrinterService.instance;
-    final appSettings = AppSettingsService.instance;
     final cloudState = CloudService.instance.state.value;
     final canMutate =
         DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
@@ -581,22 +551,29 @@ class _StoreScreenState extends State<StoreScreen> {
               SettingsSearchTarget.shopProfile,
               SettingsSearchTarget.premium,
             ],
-            child: ValueListenableBuilder<CloudState>(
-              valueListenable: CloudService.instance.state,
-              builder: (context, state, _) => _MoreHero(
-                profile: _shopProfile,
-                logo: _logo,
-                gstRegistered: _pricingSettings.gstRegistered,
-                email: state.isSignedIn ? state.user?.email : null,
-                roleLabel: state.isConfigured && state.isSignedIn
-                    ? state.shopRole
-                    : null,
-                onEdit: state.isAdmin
-                    ? () => _openSetting(_editShopProfile)
-                    : null,
-                plan: state.plan,
-                onPremium: () => _openSetting(_openPremium),
-              ),
+            child: ListenableBuilder(
+              listenable: Listenable.merge([
+                CloudService.instance.state,
+                CloudService.instance.accountName,
+              ]),
+              builder: (context, _) {
+                final state = CloudService.instance.state.value;
+                final signedIn = state.isConfigured && state.isSignedIn;
+                return _MoreHero(
+                  profile: _shopProfile,
+                  hasLogo: _logo != null,
+                  gstRegistered: _pricingSettings.gstRegistered,
+                  ownerName: signedIn
+                      ? CloudService.instance.accountName.value
+                      : null,
+                  roleLabel: signedIn ? state.shopRole : null,
+                  onEdit: state.isAdmin
+                      ? () => _openSetting(_editShopProfile)
+                      : null,
+                  plan: state.plan,
+                  onPremium: () => _openSetting(_openPremium),
+                );
+              },
             ),
           ),
         ],
@@ -739,6 +716,29 @@ class _StoreScreenState extends State<StoreScreen> {
       _SettingsGroup(
         title: l10n.storeGroupSettings,
         entries: [
+          _SettingsSearchEntry(
+            targets: [
+              cloudState.isSignedIn
+                  ? SettingsSearchTarget.account
+                  : SettingsSearchTarget.signIn,
+              SettingsSearchTarget.cloudSync,
+            ],
+            child: _AccountRow(
+              onTap: () => _openSetting(() => _push(const _AccountScreen())),
+            ),
+          ),
+          _SettingsSearchEntry(
+            targets: const [SettingsSearchTarget.appSettings],
+            child: _SettingsRow(
+              key: const ValueKey('store-app-settings'),
+              title: l10n.storeAppSettings,
+              subtitle: l10n.appSettingsHint,
+              value: Localizations.localeOf(context).nativeName,
+              icon: Icons.settings_outlined,
+              onTap: () =>
+                  _openSetting(() => _push(const _AppSettingsScreen())),
+            ),
+          ),
           _settingsRow(
             SettingsSearchTarget.billSettings,
             subtitle: _nextBillNumber,
@@ -773,18 +773,12 @@ class _StoreScreenState extends State<StoreScreen> {
               ),
             ),
           ),
-          _SettingsSearchEntry(
-            targets: const [SettingsSearchTarget.appSettings],
-            child: ListenableBuilder(
-              listenable: appSettings,
-              builder: (context, _) => _SettingsRow(
-                key: const ValueKey('store-language'),
-                title: l10n.language,
-                value: Localizations.localeOf(context).nativeName,
-                icon: Icons.language_rounded,
-                onTap: () => _openSetting(_openLanguage),
-              ),
-            ),
+          _settingsRow(
+            SettingsSearchTarget.reminders,
+            key: const ValueKey('store-reminders'),
+            value: _remindersOn == 0 ? null : l10n.remOnCount(_remindersOn),
+            icon: Icons.notifications_active_outlined,
+            onTap: _openReminders,
           ),
           if (_showsMembers(cloudState))
             _settingsRow(
@@ -800,27 +794,6 @@ class _StoreScreenState extends State<StoreScreen> {
               icon: Icons.backup_outlined,
               onTap: _showBackup,
             ),
-          _SettingsSearchEntry(
-            targets: const [SettingsSearchTarget.appSettings],
-            child: ListenableBuilder(
-              listenable: appSettings,
-              builder: (context, _) => _SettingsRow(
-                title: l10n.storeAppSettings,
-                value: appSettings.language == AppLanguage.system
-                    ? _themeLabel(l10n, appSettings.themePreference)
-                    : appSettings.language.label,
-                icon: Icons.settings_outlined,
-                onTap: () => _openSetting(_showAppSettings),
-              ),
-            ),
-          ),
-          _settingsRow(
-            SettingsSearchTarget.reminders,
-            key: const ValueKey('store-reminders'),
-            value: _remindersOn == 0 ? null : l10n.remOnCount(_remindersOn),
-            icon: Icons.notifications_active_outlined,
-            onTap: _openReminders,
-          ),
           if (cloudState.isAdmin && canMutate)
             _settingsRow(
               SettingsSearchTarget.audit,
@@ -828,26 +801,6 @@ class _StoreScreenState extends State<StoreScreen> {
               icon: Icons.history_rounded,
               onTap: _openAuditLog,
             ),
-        ],
-      ),
-      _SettingsGroup(
-        title: l10n.accSection,
-        card: false,
-        entries: [
-          _SettingsSearchEntry(
-            targets: [
-              cloudState.isSignedIn
-                  ? SettingsSearchTarget.account
-                  : SettingsSearchTarget.signIn,
-              SettingsSearchTarget.cloudSync,
-            ],
-            child: _AccountSection(
-              onOpenSync: () => _openSetting(_openCloudSetup),
-              onPremium: () => _openSetting(
-                () => _openPremium(promo: PremiumPromoContext.held),
-              ),
-            ),
-          ),
         ],
       ),
       _SettingsGroup(

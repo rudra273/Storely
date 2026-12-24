@@ -219,7 +219,10 @@ void main() {
           if (entry.key == 'Store') {
             await waitForIo(
               tester,
-              () => find.byType(CircularProgressIndicator).evaluate().isEmpty,
+              () => find
+                  .byKey(const ValueKey('store-hero'))
+                  .evaluate()
+                  .isNotEmpty,
               reason: 'Store settings should finish loading',
             );
           }

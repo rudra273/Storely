@@ -137,12 +137,46 @@ void main() {
     );
     await mount(tester);
     expect(find.byKey(const ValueKey('store-gstin-missing')), findsOneWidget);
+    expect(find.text('17% complete'), findsOneWidget);
     await unmount(tester);
   });
 
   testWidgets('an unregistered shop gets no GSTIN hint', (tester) async {
     await mount(tester);
     expect(find.byKey(const ValueKey('store-gstin-missing')), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('a complete shop profile shows no progress', (tester) async {
+    await tester.runAsync(() async {
+      await db.saveShopProfile(
+        ShopProfile(
+          name: 'Sharma General Store',
+          phone: '9000000001',
+          address: 'MG Road',
+          city: 'Cuttack',
+          businessTypes: const ['retailer'],
+          gstScheme: GstScheme.unregistered,
+        ),
+      );
+    });
+    await mount(tester);
+    // Only the logo is missing.
+    expect(find.text('80% complete'), findsOneWidget);
+    expect(find.text('Add logo'), findsOneWidget);
+    await unmount(tester);
+
+    await tester.runAsync(
+      () async => db.saveBillSettings(
+        (await db.getBillSettings()).copyWith(
+          shopLogoBase64:
+              'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        ),
+      ),
+    );
+    await mount(tester);
+    expect(find.byKey(const ValueKey('store-profile-progress')), findsNothing);
+    expect(find.byKey(const ValueKey('store-edit-shop')), findsOneWidget);
     await unmount(tester);
   });
 

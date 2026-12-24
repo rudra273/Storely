@@ -38,7 +38,10 @@ enum SettingsSearchTarget {
     'data & security theme appearance dark light language lock security '
     'थीम भाषा डार्क लाइट लॉक सुरक्षा',
   ),
-  account('account sign in login premium subscription खाता लॉगिन प्रीमियम'),
+  account(
+    'account sign in login log out logout premium subscription your name '
+    'delete account remove data खाता लॉगिन लॉगआउट प्रीमियम नाम',
+  ),
   signIn('account sign in login premium subscription खाता लॉगिन प्रीमियम'),
   cloudSync('account cloud backup sync synchronization खाता क्लाउड बैकअप सिंक'),
   businesses(

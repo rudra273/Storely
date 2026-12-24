@@ -293,23 +293,16 @@ void main() {
       await tester.pump();
       await tester.tap(label(hindi.storeAppSettings));
       await waitForWidget(tester, label(hindi.storeLock));
-      final appearance = label(hindi.storeAppearanceLanguage.toUpperCase());
-      final security = label(hindi.storeSecurity.toUpperCase());
-      expect(appearance, findsOneWidget);
-      expect(security, findsOneWidget);
-      expect(
-        tester.getTopLeft(appearance).dy,
-        lessThan(tester.getTopLeft(label(hindi.storeTheme)).dy),
-      );
-      expect(
-        // More has its own Language row now; this is the one in the sheet.
-        tester.getTopLeft(label(hindi.language).last).dy,
-        lessThan(tester.getTopLeft(security).dy),
-      );
-      expect(
-        tester.getTopLeft(security).dy,
-        lessThan(tester.getTopLeft(label(hindi.storeLock)).dy),
-      );
+      final top = [
+        for (final text in [
+          hindi.storeTheme,
+          hindi.language,
+          hindi.storeSecurity,
+          hindi.storeLock,
+        ])
+          tester.getTopLeft(label(text)).dy,
+      ];
+      expect(top, [...top]..sort());
       expect(label(hindi.prTitle), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();

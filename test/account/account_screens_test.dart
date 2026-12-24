@@ -82,29 +82,80 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets('More shows Account after Settings, with Log out (no Switch '
-      'account) and a separate Remove card', (tester) async {
+  Future<void> openAccountPage(WidgetTester tester) async {
+    await openAccount(tester);
+    await tester.tap(find.byKey(const ValueKey('store-account')));
+    await waitForWidget(tester, find.byKey(const ValueKey('account-sign-out')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Account is the first Settings row and its page has the name, '
+      'sync, Log out, Remove and Delete', (tester) async {
     cloud.state.value = signedIn(lastSyncedAt: DateTime(2026, 12, 17, 10, 59));
     await pump(tester, const StoreScreen());
     await openAccount(tester);
-    expect(find.text(en.accSection), findsOneWidget);
+    final account = tester
+        .getTopLeft(find.byKey(const ValueKey('store-account')))
+        .dy;
     expect(
-      tester.getTopLeft(find.text(en.accSection)).dy,
+      account,
       greaterThan(tester.getTopLeft(find.text(en.storeGroupSettings)).dy),
     );
-    expect(find.text('rakesh@test.invalid'), findsWidgets);
+    expect(
+      account,
+      lessThan(
+        tester.getTopLeft(find.byKey(const ValueKey('store-app-settings'))).dy,
+      ),
+    );
+    expect(find.text('rakesh@test.invalid'), findsOneWidget);
     expect(find.textContaining('Synced'), findsOneWidget);
-    expect(find.byKey(const ValueKey('account-switch')), findsNothing);
-    expect(find.text('Switch account'), findsNothing);
-    for (final key in const ['account-sign-out', 'account-remove']) {
-      await tester.ensureVisible(find.byKey(ValueKey(key)));
+    expect(find.byKey(const ValueKey('store-language')), findsNothing);
+
+    await openAccountPage(tester);
+    for (final key in const [
+      'account-name',
+      'cloud-sync-status',
+      'account-sign-out',
+      'account-remove',
+      'delete-account',
+    ]) {
       expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
     }
-    expect(find.text('Log out'), findsOneWidget);
-    expect(find.text(en.accRemove), findsOneWidget);
-    expect(find.text(en.accRemoveSub), findsOneWidget);
+    expect(find.text('Switch account'), findsNothing);
+    expect(find.text(en.accNameHint), findsOneWidget);
     // "Sync failed" is never shown for a shop owned elsewhere.
     expect(find.text(en.storeSyncFailedShort), findsNothing);
+
+    // The name appears here and greets the owner on More.
+    cloud.accountName.value = 'Rakesh Sharma';
+    addTearDown(() => cloud.accountName.value = null);
+    await tester.pumpAndSettle();
+    expect(find.text('Rakesh Sharma'), findsWidgets);
+
+    // Logging out closes the page.
+    cloud.state.value = const CloudState();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('account-sign-out')), findsNothing);
+    cloud.state.value = signedIn();
+    await settleIo(tester);
+    await waitForWidget(tester, find.text(en.moreHi('Rakesh')));
+    await unmount(tester);
+  });
+
+  testWidgets('a name that could not be saved stays in the box with the '
+      'reason', (tester) async {
+    cloud.state.value = signedIn();
+    await pump(tester, const StoreScreen());
+    await openAccountPage(tester);
+    await tester.tap(find.byKey(const ValueKey('account-name')));
+    await tester.pumpAndSettle();
+    final field = find.byKey(const ValueKey('account-name-field'));
+    await tester.enterText(field, 'Rakesh');
+    await tester.tap(find.byKey(const ValueKey('account-name-save')));
+    await tester.pumpAndSettle();
+    expect(field, findsOneWidget);
+    expect(tester.widget<TextField>(field).decoration!.errorText, isNotEmpty);
+    expect(cloud.accountName.value, isNull);
     await unmount(tester);
   });
 
@@ -126,7 +177,8 @@ void main() {
     expect(find.text(en.shopOwnedElsewhereRow), findsOneWidget);
     expect(find.text(en.storeSyncFailedShort), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('store-account')));
+    await openAccountPage(tester);
+    await tester.tap(find.byKey(const ValueKey('cloud-owned-elsewhere')));
     await waitForWidget(tester, find.byType(ShopOwnedElsewhereScreen));
     expect(find.text(en.shopOwnedElsewhereTitle), findsOneWidget);
     expect(
@@ -211,6 +263,24 @@ void main() {
 
       cloud.state.value = signedIn(ownedElsewhere: true);
       await check(const StoreScreen());
+      final row = find.byKey(const ValueKey('store-account'));
+      await tester.scrollUntilVisible(
+        row,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await waitForWidget(tester, find.byKey(const ValueKey('account-name')));
+      final delete = find.byKey(const ValueKey('delete-account'));
+      await tester.scrollUntilVisible(
+        delete,
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
       await check(const ShopOwnedElsewhereScreen());
       cloud.state.value = const CloudState(
         config: CloudConfig.api('https://test.invalid'),

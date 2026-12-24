@@ -1,13 +1,15 @@
 part of '../store_screen.dart';
 
-class _CloudSetupSheet extends StatefulWidget {
-  const _CloudSetupSheet();
+/// Everything about the signed-in person: their name, cloud sync, plan,
+/// logging out, and removing data or the account.
+class _AccountScreen extends StatefulWidget {
+  const _AccountScreen();
 
   @override
-  State<_CloudSetupSheet> createState() => _CloudSetupSheetState();
+  State<_AccountScreen> createState() => _AccountScreenState();
 }
 
-/// Which section of the Cloud Sync sheet to show, derived from [CloudState].
+/// Which cloud section of the Account page to show, derived from [CloudState].
 enum _CloudStage {
   /// Not signed in. The app's Google login screen takes over from here.
   signedOut,
@@ -22,10 +24,40 @@ enum _CloudStage {
   member,
 }
 
-class _CloudSetupSheetState extends State<_CloudSetupSheet> {
+class _AccountScreenState extends State<_AccountScreen> {
   bool _isBusy = false;
   String? _sheetError;
   String? _sheetMessage;
+  bool _wasSignedIn = CloudService.instance.state.value.isSignedIn;
+
+  @override
+  void initState() {
+    super.initState();
+    CloudService.instance.state.addListener(_onCloud);
+    unawaited(CloudService.instance.refreshAccountName());
+  }
+
+  @override
+  void dispose() {
+    CloudService.instance.state.removeListener(_onCloud);
+    super.dispose();
+  }
+
+  /// Logged out here or by the server: nothing of the account stays open
+  /// over the login screen.
+  void _onCloud() {
+    final signedIn = CloudService.instance.state.value.isSignedIn;
+    final loggedOut = _wasSignedIn && !signedIn;
+    _wasSignedIn = signedIn;
+    if (loggedOut && mounted) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
+  }
+
+  Future<void> _editName() => showDialog<void>(
+    context: context,
+    builder: (_) => const _AccountNameDialog(),
+  );
 
   _CloudStage _stageFor(CloudState state) {
     if (!state.isConfigured || !state.isSignedIn) {
@@ -61,14 +93,6 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
         _sheetError = _cleanCloudError(error);
       });
     }
-  }
-
-  /// Sign out goes through More's flow (S2 and the progress sheet); this
-  /// sheet closes first so it is not left over the login screen.
-  void _signOut() {
-    final below = Navigator.of(context).overlay?.context;
-    Navigator.of(context).pop();
-    if (below != null && below.mounted) startSignOut(below);
   }
 
   /// Asks, confirms it is them (Google or password), then deletes the account.
@@ -140,88 +164,95 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
     );
   }
 
+  void _openHeldPremium() =>
+      showPremiumPromo(context, promo: PremiumPromoContext.held);
+
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).viewInsets.bottom;
-    final isDark = AppColors.isDark(context);
-    return ValueListenableBuilder<CloudState>(
-      valueListenable: CloudService.instance.state,
-      builder: (context, state, _) {
-        final stage = _stageFor(state);
-        return SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.only(bottom: bottom),
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.surfaceOf(context),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
-                ),
-                border: isDark
-                    ? Border.all(color: AppColors.cardBorderOf(context))
-                    : null,
-              ),
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        height: 4,
-                        width: 42,
-                        decoration: BoxDecoration(
-                          color: AppColors.separatorOf(context),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      context.l10n.cloudTitle,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    _buildBanner(state),
-                    const SizedBox(height: 16),
-                    ..._buildStage(stage, state),
-                    if (state.isSignedIn) ...[
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: _isBusy ? null : _signOut,
-                          icon: const Icon(Icons.logout_rounded),
-                          label: Text(context.l10n.accSignOut),
-                        ),
-                      ),
-                      TextButton.icon(
-                        key: const ValueKey('delete-account'),
-                        onPressed: _isBusy ? null : _deleteAccount,
-                        icon: const Icon(
-                          Icons.person_remove_outlined,
-                          size: 18,
-                        ),
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.dangerOf(context),
-                          minimumSize: const Size.fromHeight(
-                            AppSpacing.minTouch,
-                          ),
-                        ),
-                        label: Text(context.l10n.deleteAccount),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+    final l10n = context.l10n;
+    const gap = SizedBox(height: AppSpacing.lg);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.storeAccount)),
+      body: _AccountStatusBuilder(
+        builder: (context, state, status) => ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.xxxl,
           ),
-        );
-      },
+          children: [
+            if (state.isSignedIn) ...[
+              _AccountHeader(state: state),
+              gap,
+              _SectionLabel(title: l10n.accDetails),
+              const SizedBox(height: AppSpacing.sm),
+              _AccountCard(
+                children: [
+                  _AccountActionRow(
+                    key: const ValueKey('account-name'),
+                    icon: Icons.badge_outlined,
+                    title: l10n.accYourName,
+                    subtitle:
+                        CloudService.instance.accountName.value ??
+                        l10n.accNameHint,
+                    onTap: _editName,
+                  ),
+                ],
+              ),
+              gap,
+            ],
+            _SectionLabel(title: l10n.cloudTitle),
+            _buildBanner(state),
+            const SizedBox(height: AppSpacing.sm),
+            ..._buildStage(_stageFor(state), state, status),
+            if (state.isSignedIn) ...[
+              gap,
+              _AccButton(
+                key: const ValueKey('account-sign-out'),
+                label: l10n.accSignOut,
+                icon: Icons.logout_rounded,
+                style: _AccButtonStyle.ink,
+                onPressed: _isBusy ? null : () => startSignOut(context),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                l10n.accSignOutSub,
+                textAlign: TextAlign.center,
+                style: AppText.footnote.copyWith(
+                  color: AppColors.secondaryLabelOf(context),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              _AccountCard(
+                children: [
+                  _AccountActionRow(
+                    key: const ValueKey('account-remove'),
+                    icon: Icons.phonelink_erase_rounded,
+                    title: l10n.accRemove,
+                    subtitle: l10n.accRemoveSub,
+                    danger: true,
+                    onTap: _isBusy
+                        ? null
+                        : () => startRemoveAccountData(
+                            context,
+                            onPremium: _openHeldPremium,
+                          ),
+                  ),
+                  _AccountActionRow(
+                    key: const ValueKey('delete-account'),
+                    icon: Icons.person_remove_outlined,
+                    title: l10n.deleteAccount,
+                    subtitle: l10n.accDeleteSub,
+                    danger: true,
+                    onTap: _isBusy ? null : _deleteAccount,
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
@@ -295,20 +326,18 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
     return const SizedBox.shrink();
   }
 
-  List<Widget> _buildStage(_CloudStage stage, CloudState state) {
+  List<Widget> _buildStage(
+    _CloudStage stage,
+    CloudState state,
+    _AccountStatus status,
+  ) {
     switch (stage) {
       case _CloudStage.signedOut:
         return [Text(context.l10n.cloudSignedOutStage)];
       case _CloudStage.needsRegistration:
-        return [
-          _CloudAccountCard(state: state, compact: true),
-          const SizedBox(height: 12),
-          Text(context.l10n.cloudSettingUp),
-        ];
+        return [Text(context.l10n.cloudSettingUp)];
       case _CloudStage.firstSyncChoice:
         return [
-          _CloudAccountCard(state: state, compact: true),
-          const SizedBox(height: 12),
           const _FirstSyncChoicePrompt(),
           const SizedBox(height: 10),
           SizedBox(
@@ -338,31 +367,35 @@ class _CloudSetupSheetState extends State<_CloudSetupSheet> {
             state.shopRole == 'owner' || state.shopRole == 'admin';
         final plan = state.plan;
         return [
-          _CloudAccountCard(state: state, compact: false),
+          _AccountCard(
+            children: [
+              _AccountActionRow(
+                key: const ValueKey('cloud-sync-status'),
+                icon: Icons.cloud_sync_outlined,
+                title: context.l10n.storeSyncStatus,
+                subtitle: status.text,
+                subtitleColor: status.tone.color(context),
+                onTap: () => showSyncStatusSheet(context),
+              ),
+              if (canUpload)
+                _AccountActionRow(
+                  icon: Icons.cloud_upload_outlined,
+                  title: context.l10n.cloudUploadLocal,
+                  onTap: _isBusy ? null : _resyncExistingData,
+                ),
+              if (plan?.premium == true)
+                _AccountActionRow(
+                  key: const ValueKey('account-premium'),
+                  icon: Icons.workspace_premium_outlined,
+                  title: context.l10n.storePremium,
+                  subtitle: context.l10n.morePremiumActive,
+                  onTap: () => showPremiumPromo(context),
+                ),
+            ],
+          ),
           if (plan != null && plan.isFree) ...[
             const SizedBox(height: AppSpacing.md),
             _FreePlanCard(state: state, onUpgrade: _openUpgrade),
-          ],
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              key: const ValueKey('cloud-sync-status'),
-              onPressed: () => showSyncStatusSheet(context),
-              icon: const Icon(Icons.cloud_sync_outlined),
-              label: Text(context.l10n.storeSyncStatus),
-            ),
-          ),
-          if (canUpload) ...[
-            const SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: _isBusy ? null : _resyncExistingData,
-                icon: const Icon(Icons.cloud_upload_outlined),
-                label: Text(context.l10n.cloudUploadLocal),
-              ),
-            ),
           ],
         ];
     }
@@ -526,59 +559,143 @@ class _FirstSyncChoicePrompt extends StatelessWidget {
   }
 }
 
-/// Signed-in account card: email, role pill, and last-sync time. Used as a
-/// compact header on the registration / first-sync stages and as the full card
-/// on the member stage.
-class _CloudAccountCard extends StatelessWidget {
+/// Top of the Account page: initial, name (or email), email and role.
+class _AccountHeader extends StatelessWidget {
   final CloudState state;
-  final bool compact;
 
-  const _CloudAccountCard({required this.state, required this.compact});
+  const _AccountHeader({required this.state});
 
   @override
   Widget build(BuildContext context) {
     final email = state.user?.email ?? context.l10n.cloudSignedIn;
+    final name = CloudService.instance.accountName.value;
     final role = state.shopRole;
-    final lastSync = state.lastSyncedAt;
-    return AppCard(
-      child: Row(
-        children: [
-          const LeadingIconChip(
-            icon: Icons.cloud_done_outlined,
-            color: AppColors.success,
+    return Column(
+      children: [
+        Container(
+          width: 76,
+          height: 76,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: AppColors.yellow500,
+            shape: BoxShape.circle,
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  email,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.subtitle,
-                ),
-                if (!compact && lastSync != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    _formatCloudTime(lastSync.toLocal()),
-                    style: AppText.caption,
-                  ),
-                ],
-              ],
+          child: Text(
+            (name ?? email).characters.first.toUpperCase(),
+            textScaler: TextScaler.noScaling,
+            style: AppText.display.copyWith(color: AppColors.ink900),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          name ?? email,
+          textAlign: TextAlign.center,
+          style: AppText.title3.copyWith(color: AppColors.labelOf(context)),
+        ),
+        if (name != null)
+          Text(
+            email,
+            textAlign: TextAlign.center,
+            style: AppText.subheadline.copyWith(
+              color: AppColors.secondaryLabelOf(context),
             ),
           ),
-          if (role != null) ...[
-            const SizedBox(width: 10),
-            StatusPill(
-              label: role.toUpperCase(),
-              variant: role == 'owner' || role == 'admin'
-                  ? PillVariant.warning
-                  : PillVariant.info,
+        if (role != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.xs,
             ),
-          ],
+            decoration: BoxDecoration(
+              color: AppColors.accentSoftOf(context),
+              borderRadius: AppRadius.pillRadius,
+            ),
+            child: Text(
+              _storeRoleLabel(context.l10n, role),
+              style: AppText.footnote.copyWith(
+                color: AppColors.labelOf(context),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         ],
+      ],
+    );
+  }
+}
+
+/// Asks for the person's own name; blank removes it. Stays open with the
+/// reason when the server could not save it.
+class _AccountNameDialog extends StatefulWidget {
+  const _AccountNameDialog();
+
+  @override
+  State<_AccountNameDialog> createState() => _AccountNameDialogState();
+}
+
+class _AccountNameDialogState extends State<_AccountNameDialog> {
+  final _name = TextEditingController(
+    text: CloudService.instance.accountName.value,
+  );
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await CloudService.instance.saveAccountName(_name.text);
+      if (mounted) Navigator.pop(context);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = friendlyError(error);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.accYourName),
+      content: TextField(
+        key: const ValueKey('account-name-field'),
+        controller: _name,
+        autofocus: true,
+        maxLength: 60,
+        textCapitalization: TextCapitalization.words,
+        decoration: InputDecoration(
+          helperText: l10n.accNameHint,
+          helperMaxLines: 3,
+          errorText: _error,
+          errorMaxLines: 4,
+          counterText: '',
+        ),
+        onSubmitted: (_) => _save(),
       ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const ValueKey('account-name-save'),
+          onPressed: _saving ? null : _save,
+          child: Text(l10n.save),
+        ),
+      ],
     );
   }
 }
@@ -623,12 +740,6 @@ String _cleanCloudError(Object error) {
       .replaceAll(RegExp(r', statusCode:.*\)$'), '')
       .replaceAll(RegExp(r', code:.*\)$'), '')
       .trim();
-}
-
-String _formatCloudTime(DateTime value) {
-  final hour = value.hour.toString().padLeft(2, '0');
-  final minute = value.minute.toString().padLeft(2, '0');
-  return 'last sync $hour:$minute';
 }
 
 /// Asks for one secret (a password or a two-factor code); pops it, or null.

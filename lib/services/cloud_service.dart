@@ -659,6 +659,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   static const _anonKeyKey = 'storely_cloud_anon_key';
   static const _modeKey = 'storely_cloud_backend_mode';
   static const _apiUserKey = 'storely_api_last_user';
+  static const _accountNameKey = 'storely_account_name';
   static const _accessKey = 'storely_last_shop_access';
 
   final state = ValueNotifier<CloudState>(const CloudState());
@@ -2862,7 +2863,72 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     }
   }
 
+  /// The signed-in person's own name, or null when they have not given one.
+  /// Kept apart from [ApiClient.user]: a running sync checks that object's
+  /// identity, so renaming must not replace it.
+  final accountName = ValueNotifier<String?>(null);
+  int _nameEdits = 0;
+
+  Future<void> _setAccountName(String userId, String? name) async {
+    final clean = name?.trim() ?? '';
+    accountName.value = clean.isEmpty ? null : clean;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _accountNameKey,
+      jsonEncode({'id': userId, 'name': clean}),
+    );
+  }
+
+  /// Reads the name from the server (best effort: offline keeps the last one).
+  Future<void> refreshAccountName() async {
+    final api = accountApi;
+    final id = api?.user?.id;
+    if (api == null || id == null) return;
+    final edits = _nameEdits;
+    try {
+      final me = await api.getJson('/v1/me', expectedUserId: id);
+      if (edits != _nameEdits || accountApi?.user?.id != id) return;
+      await _setAccountName(id, me['full_name']?.toString());
+    } on Object catch (error, stack) {
+      AppLog.error('Load account name', error, stack);
+    }
+  }
+
+  /// Saves the person's own name on their account; blank removes it.
+  Future<void> saveAccountName(String name) async {
+    final api = accountApi;
+    final id = api?.user?.id;
+    if (api == null || id == null) throw StateError('Log in first.');
+    _nameEdits++;
+    final clean = name.trim();
+    final me = await api.patchJson('/v1/me', {
+      'full_name': clean.isEmpty ? null : clean,
+    });
+    _nameEdits++;
+    if (accountApi?.user?.id != id) return;
+    await _setAccountName(id, me['full_name']?.toString());
+  }
+
+  Future<void> _restoreAccountName(CloudUser? user) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (user == null) {
+      accountName.value = null;
+      await prefs.remove(_accountNameKey);
+      return;
+    }
+    final fresh = accountApi?.user?.fullName;
+    if (fresh != null) return _setAccountName(user.id, fresh);
+    try {
+      final saved = jsonDecode(prefs.getString(_accountNameKey) ?? '{}') as Map;
+      final name = saved['id'] == user.id ? saved['name'] : null;
+      accountName.value = name is String && name.isNotEmpty ? name : null;
+    } on Object {
+      accountName.value = null;
+    }
+  }
+
   Future<void> _rememberApiUser(CloudUser? user) async {
+    await _restoreAccountName(user);
     final prefs = await SharedPreferences.getInstance();
     if (user == null) {
       await prefs.remove(_apiUserKey);

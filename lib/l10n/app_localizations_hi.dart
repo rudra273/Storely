@@ -1000,9 +1000,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeNoShopName => 'स्टोर का नाम दर्ज नहीं है';
 
   @override
-  String get storeEditShopRestricted => 'केवल एडमिन या मालिक बदलाव कर सकते हैं';
-
-  @override
   String get storeRoleOwner => 'मालिक';
 
   @override
@@ -1086,9 +1083,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeTheme => 'थीम';
 
   @override
-  String get storeThemeHint => 'फ़ोन की थीम, हल्की थीम या गहरी थीम चुनें।';
-
-  @override
   String get storeThemeSystem => 'फ़ोन की थीम';
 
   @override
@@ -1096,9 +1090,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storeThemeDark => 'गहरी';
-
-  @override
-  String get storeLanguageAuto => 'अपने आप';
 
   @override
   String get storeLock => 'ऐप लॉक';
@@ -2874,10 +2865,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get moreFooter => 'भारतीय दुकानों के लिए बना';
-
-  @override
-  String get moreGstinMissing =>
-      'GSTIN नहीं जोड़ा · टैक्स इनवॉइस छापने के लिए जोड़ें';
 
   @override
   String get moreEditShop => 'दुकान बदलें';
@@ -4665,6 +4652,49 @@ class AppLocalizationsHi extends AppLocalizations {
   String webReqNoMail(String email) {
     return 'ईमेल ऐप नहीं मिला। जानकारी कॉपी हो गई। इसे $email पर भेजें।';
   }
+
+  @override
+  String moreHi(String name) {
+    return 'नमस्ते, $name 👋';
+  }
+
+  @override
+  String moreProfileDone(int percent) {
+    return '$percent% पूरा';
+  }
+
+  @override
+  String get moreAddGstin => 'GSTIN जोड़ें';
+
+  @override
+  String get moreAddPhone => 'फ़ोन जोड़ें';
+
+  @override
+  String get moreAddAddress => 'पता जोड़ें';
+
+  @override
+  String get moreAddType => 'व्यवसाय का प्रकार जोड़ें';
+
+  @override
+  String get moreAddLogo => 'लोगो जोड़ें';
+
+  @override
+  String get appSettingsHint => 'थीम, भाषा, ऐप लॉक';
+
+  @override
+  String get languageSamePhone => 'फ़ोन की भाषा';
+
+  @override
+  String get accDetails => 'आपकी जानकारी';
+
+  @override
+  String get accYourName => 'आपका नाम';
+
+  @override
+  String get accNameHint => 'ज़रूरी नहीं। बिल पर नहीं दिखेगा';
+
+  @override
+  String get accDeleteSub => 'आपका खाता और क्लाउड कॉपी हमेशा के लिए हट जाएगी';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -5659,10 +5689,6 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String get storeNoShopName => 'Dukaan ka naam nahi hai';
 
   @override
-  String get storeEditShopRestricted =>
-      'Sirf admin ya owner edit kar sakte hain';
-
-  @override
   String get storeRoleOwner => 'Owner';
 
   @override
@@ -5746,9 +5772,6 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String get storeTheme => 'Theme';
 
   @override
-  String get storeThemeHint => 'System, light ya dark mode chunein.';
-
-  @override
   String get storeThemeSystem => 'System';
 
   @override
@@ -5756,9 +5779,6 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get storeThemeDark => 'Dark';
-
-  @override
-  String get storeLanguageAuto => 'Auto';
 
   @override
   String get storeLock => 'App Lock';
@@ -7495,10 +7515,6 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String get moreFooter => 'Indian dukaanon ke liye bana';
 
   @override
-  String get moreGstinMissing =>
-      'GSTIN nahi joda · Tax invoice print karne ke liye jodein';
-
-  @override
   String get moreEditShop => 'Dukaan edit karein';
 
   @override
@@ -9211,4 +9227,48 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String webReqNoMail(String email) {
     return 'Email app nahi mila. Details copy ho gayi. Inhe $email par bhejein.';
   }
+
+  @override
+  String moreHi(String name) {
+    return 'Namaste, $name 👋';
+  }
+
+  @override
+  String moreProfileDone(int percent) {
+    return '$percent% poora';
+  }
+
+  @override
+  String get moreAddGstin => 'GSTIN jodein';
+
+  @override
+  String get moreAddPhone => 'Phone jodein';
+
+  @override
+  String get moreAddAddress => 'Pata jodein';
+
+  @override
+  String get moreAddType => 'Business type jodein';
+
+  @override
+  String get moreAddLogo => 'Logo jodein';
+
+  @override
+  String get appSettingsHint => 'Theme, bhasha, app lock';
+
+  @override
+  String get languageSamePhone => 'Phone ki bhasha';
+
+  @override
+  String get accDetails => 'Aapki jaankari';
+
+  @override
+  String get accYourName => 'Aapka naam';
+
+  @override
+  String get accNameHint => 'Zaroori nahi. Bill par nahi dikhega';
+
+  @override
+  String get accDeleteSub =>
+      'Aapka account aur cloud copy hamesha ke liye hat jayegi';
 }

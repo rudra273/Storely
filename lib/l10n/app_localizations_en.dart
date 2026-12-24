@@ -1006,9 +1006,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeNoShopName => 'No store name';
 
   @override
-  String get storeEditShopRestricted => 'Only admin or owner can edit';
-
-  @override
   String get storeRoleOwner => 'Owner';
 
   @override
@@ -1092,9 +1089,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeTheme => 'Theme';
 
   @override
-  String get storeThemeHint => 'Use system, light, or dark mode.';
-
-  @override
   String get storeThemeSystem => 'System';
 
   @override
@@ -1102,9 +1096,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeThemeDark => 'Dark';
-
-  @override
-  String get storeLanguageAuto => 'Auto';
 
   @override
   String get storeLock => 'App Lock';
@@ -2885,10 +2876,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreFooter => 'Made for Indian shops';
-
-  @override
-  String get moreGstinMissing =>
-      'GSTIN not added · Add it to print tax invoices';
 
   @override
   String get moreEditShop => 'Edit shop';
@@ -4704,4 +4691,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String webReqNoMail(String email) {
     return 'No email app found. Details copied. Send them to $email.';
   }
+
+  @override
+  String moreHi(String name) {
+    return 'Hi, $name 👋';
+  }
+
+  @override
+  String moreProfileDone(int percent) {
+    return '$percent% complete';
+  }
+
+  @override
+  String get moreAddGstin => 'Add GSTIN';
+
+  @override
+  String get moreAddPhone => 'Add phone';
+
+  @override
+  String get moreAddAddress => 'Add address';
+
+  @override
+  String get moreAddType => 'Add business type';
+
+  @override
+  String get moreAddLogo => 'Add logo';
+
+  @override
+  String get appSettingsHint => 'Theme, language, app lock';
+
+  @override
+  String get languageSamePhone => 'Same as phone';
+
+  @override
+  String get accDetails => 'Your details';
+
+  @override
+  String get accYourName => 'Your name';
+
+  @override
+  String get accNameHint => 'Optional. Not shown on bills';
+
+  @override
+  String get accDeleteSub => 'Deletes your account and its cloud copy for good';
 }

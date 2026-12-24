@@ -6,18 +6,17 @@ part of '../store_screen.dart';
 // removeLocalAccountData. signOut(confirmLock:) and removeLocalAccountData
 // ask for the App Lock themselves, so the UI never prompts for it again.
 
-/// Account card (who, status, Log out) and the separate Remove card.
-class _AccountSection extends StatefulWidget {
-  final VoidCallback onOpenSync;
-  final VoidCallback onPremium;
+/// Rebuilds [builder] with the sync status of the signed-in account.
+class _AccountStatusBuilder extends StatefulWidget {
+  final Widget Function(BuildContext, CloudState, _AccountStatus) builder;
 
-  const _AccountSection({required this.onOpenSync, required this.onPremium});
+  const _AccountStatusBuilder({required this.builder});
 
   @override
-  State<_AccountSection> createState() => _AccountSectionState();
+  State<_AccountStatusBuilder> createState() => _AccountStatusBuilderState();
 }
 
-class _AccountSectionState extends State<_AccountSection> {
+class _AccountStatusBuilderState extends State<_AccountStatusBuilder> {
   bool _online = true;
 
   @override
@@ -44,79 +43,18 @@ class _AccountSectionState extends State<_AccountSection> {
     super.dispose();
   }
 
-  void _openOwnedElsewhere() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const ShopOwnedElsewhereScreen()),
-    );
-  }
-
   @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: Listenable.merge([
-        CloudService.instance.state,
-        SyncStatus.instance,
-      ]),
-      builder: (context, _) {
-        final state = CloudService.instance.state.value;
-        final l10n = context.l10n;
-        final signedIn = state.isConfigured && state.isSignedIn;
-        final email = state.user?.email ?? '';
-        if (!signedIn) {
-          return _AccountCard(
-            children: [
-              _AccountActionRow(
-                key: const ValueKey('store-account'),
-                icon: Icons.person_outline_rounded,
-                title: l10n.storeSignIn,
-                subtitle: l10n.storeSignInHint,
-                onTap: widget.onOpenSync,
-              ),
-            ],
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _AccountCard(
-              children: [
-                _AccountWhoRow(
-                  email: email,
-                  status: _status(context, state),
-                  onTap: state.shopOwnedElsewhere
-                      ? _openOwnedElsewhere
-                      : widget.onOpenSync,
-                ),
-                _AccountActionRow(
-                  key: const ValueKey('account-sign-out'),
-                  icon: Icons.logout_rounded,
-                  title: l10n.accSignOut,
-                  subtitle: l10n.accSignOutSub,
-                  onTap: () => startSignOut(context),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            _AccountCard(
-              children: [
-                _AccountActionRow(
-                  key: const ValueKey('account-remove'),
-                  icon: Icons.delete_outline_rounded,
-                  title: l10n.accRemove,
-                  subtitle: l10n.accRemoveSub,
-                  danger: true,
-                  onTap: () => startRemoveAccountData(
-                    context,
-                    onPremium: widget.onPremium,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      CloudService.instance.state,
+      CloudService.instance.accountName,
+      SyncStatus.instance,
+    ]),
+    builder: (context, _) {
+      final state = CloudService.instance.state.value;
+      return widget.builder(context, state, _status(context, state));
+    },
+  );
 
   _AccountStatus _status(BuildContext context, CloudState state) {
     final l10n = context.l10n;
@@ -126,7 +64,7 @@ class _AccountSectionState extends State<_AccountSection> {
     if (state.isSyncing) {
       return _AccountStatus(l10n.storeSyncing, _StatusTone.muted);
     }
-    if (!_online) return _AccountStatus(l10n.accOffline, _StatusTone.muted);
+    if (!_online) return _AccountStatus(l10n.accOffline, _StatusTone.warning);
     if (state.error != null) {
       return _AccountStatus(l10n.storeSyncFailedShort, _StatusTone.danger);
     }
@@ -145,7 +83,19 @@ class _AccountSectionState extends State<_AccountSection> {
   }
 }
 
-enum _StatusTone { success, warning, muted, danger }
+enum _StatusTone {
+  success,
+  warning,
+  muted,
+  danger;
+
+  Color color(BuildContext context) => switch (this) {
+    success => AppColors.successOf(context),
+    warning => AppColors.warningOf(context),
+    danger => AppColors.dangerOf(context),
+    muted => AppColors.secondaryLabelOf(context),
+  };
+}
 
 class _AccountStatus {
   final String text;
@@ -157,7 +107,10 @@ class _AccountStatus {
 class _AccountCard extends StatelessWidget {
   final List<Widget> children;
 
-  const _AccountCard({required this.children});
+  /// Where the hairlines start: at the text of a row with an icon.
+  final double indent;
+
+  const _AccountCard({super.key, required this.children, this.indent = 72});
 
   @override
   Widget build(BuildContext context) {
@@ -175,7 +128,7 @@ class _AccountCard extends StatelessWidget {
               Divider(
                 height: 1,
                 thickness: 1,
-                indent: 72,
+                indent: indent,
                 color: AppColors.separatorOf(context),
               ),
             children[i],
@@ -186,128 +139,60 @@ class _AccountCard extends StatelessWidget {
   }
 }
 
-/// Who is signed in: initial, email, and a status line with a dot.
-class _AccountWhoRow extends StatelessWidget {
-  final String email;
-  final _AccountStatus status;
+/// Settings' first row: who is signed in and how their sync is doing; opens
+/// the Account page. A problem replaces the name so it cannot be missed.
+class _AccountRow extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _AccountWhoRow({
-    required this.email,
-    required this.status,
-    required this.onTap,
-  });
+  const _AccountRow({required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
-    final color = switch (status.tone) {
-      _StatusTone.success => AppColors.successOf(context),
-      _StatusTone.warning => AppColors.warningOf(context),
-      _StatusTone.danger => AppColors.dangerOf(context),
-      _StatusTone.muted => AppColors.tertiaryLabelOf(context),
-    };
-    return InkWell(
-      key: const ValueKey('store-account'),
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 72),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: AppColors.yellow500,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  email.isEmpty ? '?' : email.characters.first.toUpperCase(),
-                  textScaler: TextScaler.noScaling,
-                  style: AppText.headline.copyWith(
-                    color: AppColors.ink900,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      email,
-                      style: AppText.body.copyWith(
-                        color: AppColors.labelOf(context),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4, right: 6),
-                          child: status.tone == _StatusTone.danger
-                              ? Icon(
-                                  Icons.error_outline_rounded,
-                                  size: 14,
-                                  color: color,
-                                )
-                              : Container(
-                                  width: 8,
-                                  height: 8,
-                                  margin: const EdgeInsets.all(3),
-                                  decoration: BoxDecoration(
-                                    color: color,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                        ),
-                        Expanded(
-                          child: Text(
-                            status.text,
-                            key: const ValueKey('account-status'),
-                            style: AppText.footnote.copyWith(
-                              color: status.tone == _StatusTone.muted
-                                  ? AppColors.secondaryLabelOf(context)
-                                  : color,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.tertiaryLabelOf(context),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _AccountStatusBuilder(
+    builder: (context, state, status) {
+      final l10n = context.l10n;
+      const key = ValueKey('store-account');
+      if (!state.isConfigured || !state.isSignedIn) {
+        return _SettingsRow(
+          key: key,
+          title: l10n.storeSignIn,
+          subtitle: l10n.storeSignInHint,
+          icon: Icons.person_outline_rounded,
+          onTap: onTap,
+        );
+      }
+      final problem =
+          status.tone == _StatusTone.danger ||
+          status.tone == _StatusTone.warning;
+      return _SettingsRow(
+        key: key,
+        title: l10n.storeAccount,
+        subtitle: problem
+            ? status.text
+            : CloudService.instance.accountName.value ?? state.user?.email,
+        subtitleColor: problem ? status.tone.color(context) : null,
+        value: problem ? null : status.text,
+        icon: Icons.person_outline_rounded,
+        onTap: onTap,
+      );
+    },
+  );
 }
 
 class _AccountActionRow extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
+  final Color? subtitleColor;
   final bool danger;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _AccountActionRow({
     super.key,
     required this.icon,
     required this.title,
-    required this.subtitle,
     required this.onTap,
+    this.subtitle,
+    this.subtitleColor,
     this.danger = false,
   });
 
@@ -350,14 +235,22 @@ class _AccountActionRow extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Text(
-                      subtitle,
-                      style: AppText.footnote.copyWith(
-                        color: AppColors.secondaryLabelOf(context),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: AppText.footnote.copyWith(
+                          color:
+                              subtitleColor ??
+                              AppColors.secondaryLabelOf(context),
+                        ),
                       ),
-                    ),
                   ],
                 ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: AppColors.tertiaryLabelOf(context),
               ),
             ],
           ),

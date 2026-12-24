@@ -419,7 +419,6 @@
   "billNotesOptional": "Notes (optional)",
   "storeShopProfile": "Store Profile",
   "storeNoShopName": "No store name",
-  "storeEditShopRestricted": "Only admin or owner can edit",
   "storeRoleOwner": "Owner",
   "storeRoleAdmin": "Admin",
   "storeRoleStaff": "Staff",
@@ -446,11 +445,9 @@
   "storeAppearanceLanguage": "Appearance & language",
   "storeSecurity": "Security",
   "storeTheme": "Theme",
-  "storeThemeHint": "Use system, light, or dark mode.",
   "storeThemeSystem": "System",
   "storeThemeLight": "Light",
   "storeThemeDark": "Dark",
-  "storeLanguageAuto": "Auto",
   "storeLock": "App Lock",
   "storeLockActiveHint": "Fingerprint or device lock is required.",
   "storeLockInactiveHint": "Use fingerprint, PIN, pattern, or passcode.",
@@ -1292,7 +1289,6 @@
   "moreBillsBackedUp": "Bills backed up",
   "moreOfflineNote": "Owners can bill offline. Records above the cloud limit stay on this phone.",
   "moreFooter": "Made for Indian shops",
-  "moreGstinMissing": "GSTIN not added · Add it to print tax invoices",
   "moreEditShop": "Edit shop",
   "morePremiumActive": "Active",
   "isgLists": "Lists",
@@ -2369,5 +2365,32 @@
         "type": "String"
       }
     }
-  }
+  },
+  "moreHi": "Hi, {name} 👋",
+  "@moreHi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moreProfileDone": "{percent}% complete",
+  "@moreProfileDone": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "moreAddGstin": "Add GSTIN",
+  "moreAddPhone": "Add phone",
+  "moreAddAddress": "Add address",
+  "moreAddType": "Add business type",
+  "moreAddLogo": "Add logo",
+  "appSettingsHint": "Theme, language, app lock",
+  "languageSamePhone": "Same as phone",
+  "accDetails": "Your details",
+  "accYourName": "Your name",
+  "accNameHint": "Optional. Not shown on bills",
+  "accDeleteSub": "Deletes your account and its cloud copy for good"
 }

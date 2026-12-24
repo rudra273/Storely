@@ -1971,12 +1971,6 @@ abstract class AppLocalizations {
   /// **'No store name'**
   String get storeNoShopName;
 
-  /// No description provided for @storeEditShopRestricted.
-  ///
-  /// In en, this message translates to:
-  /// **'Only admin or owner can edit'**
-  String get storeEditShopRestricted;
-
   /// No description provided for @storeRoleOwner.
   ///
   /// In en, this message translates to:
@@ -2133,12 +2127,6 @@ abstract class AppLocalizations {
   /// **'Theme'**
   String get storeTheme;
 
-  /// No description provided for @storeThemeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Use system, light, or dark mode.'**
-  String get storeThemeHint;
-
   /// No description provided for @storeThemeSystem.
   ///
   /// In en, this message translates to:
@@ -2156,12 +2144,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get storeThemeDark;
-
-  /// No description provided for @storeLanguageAuto.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto'**
-  String get storeLanguageAuto;
 
   /// No description provided for @storeLock.
   ///
@@ -5235,12 +5217,6 @@ abstract class AppLocalizations {
   /// **'Made for Indian shops'**
   String get moreFooter;
 
-  /// No description provided for @moreGstinMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'GSTIN not added · Add it to print tax invoices'**
-  String get moreGstinMissing;
-
   /// No description provided for @moreEditShop.
   ///
   /// In en, this message translates to:
@@ -8180,6 +8156,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No email app found. Details copied. Send them to {email}.'**
   String webReqNoMail(String email);
+
+  /// No description provided for @moreHi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {name} 👋'**
+  String moreHi(String name);
+
+  /// No description provided for @moreProfileDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% complete'**
+  String moreProfileDone(int percent);
+
+  /// No description provided for @moreAddGstin.
+  ///
+  /// In en, this message translates to:
+  /// **'Add GSTIN'**
+  String get moreAddGstin;
+
+  /// No description provided for @moreAddPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add phone'**
+  String get moreAddPhone;
+
+  /// No description provided for @moreAddAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Add address'**
+  String get moreAddAddress;
+
+  /// No description provided for @moreAddType.
+  ///
+  /// In en, this message translates to:
+  /// **'Add business type'**
+  String get moreAddType;
+
+  /// No description provided for @moreAddLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add logo'**
+  String get moreAddLogo;
+
+  /// No description provided for @appSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, language, app lock'**
+  String get appSettingsHint;
+
+  /// No description provided for @languageSamePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as phone'**
+  String get languageSamePhone;
+
+  /// No description provided for @accDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get accDetails;
+
+  /// No description provided for @accYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get accYourName;
+
+  /// No description provided for @accNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Not shown on bills'**
+  String get accNameHint;
+
+  /// No description provided for @accDeleteSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes your account and its cloud copy for good'**
+  String get accDeleteSub;
 }
 
 class _AppLocalizationsDelegate
