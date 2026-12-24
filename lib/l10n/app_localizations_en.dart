@@ -4323,17 +4323,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreGetWebsite => 'Get a website';
 
   @override
-  String get moreGetWebsiteSoon => 'A website for your shop is coming soon.';
-
-  @override
   String get moreStaff => 'Manage staff';
 
   @override
   String get moreWeb => 'Storely on web';
-
-  @override
-  String get moreWebSoon =>
-      'Using Storely in your computer browser is coming soon.';
 
   @override
   String get moreRefer => 'Refer a friend';
@@ -4648,4 +4641,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get promoChipCards => 'Premium card designs';
+
+  @override
+  String moreWebFailed(String link) {
+    return 'Could not open the browser. Go to $link on your computer.';
+  }
+
+  @override
+  String get webReqTitle => 'Get a website';
+
+  @override
+  String get webReqHeading => 'A website for your shop';
+
+  @override
+  String get webReqIntro =>
+      'Tell us what you need. We will contact you about the design and price.';
+
+  @override
+  String get webReqShop => 'Shop name';
+
+  @override
+  String get webReqPhone => 'Phone number';
+
+  @override
+  String get webReqCity => 'City';
+
+  @override
+  String get webReqSells => 'What do you sell?';
+
+  @override
+  String get webReqNeeds => 'What should it do?';
+
+  @override
+  String get webReqNeedItems => 'Show my items';
+
+  @override
+  String get webReqNeedOrders => 'Take orders';
+
+  @override
+  String get webReqNeedContact => 'Contact and map';
+
+  @override
+  String get webReqNeedUnsure => 'Not sure yet';
+
+  @override
+  String get webReqNote => 'Anything else?';
+
+  @override
+  String get webReqRequired => 'Please fill this in';
+
+  @override
+  String get webReqPhoneInvalid => 'Enter a valid phone number';
+
+  @override
+  String get webReqSend => 'Send by email';
+
+  @override
+  String get webReqHow =>
+      'Your email app opens with these details ready. You press send there.';
+
+  @override
+  String webReqNoMail(String email) {
+    return 'No email app found. Details copied. Send them to $email.';
+  }
 }

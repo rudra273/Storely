@@ -5,6 +5,7 @@ import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/shop_profile.dart';
 import 'package:storely/screens/more/calculator_screen.dart';
+import 'package:storely/screens/more/website_request_screen.dart';
 import 'package:storely/screens/store_screen.dart';
 import 'package:storely/screens/store/backup_sheet.dart';
 import 'package:storely/services/cloud/cloud_backend.dart';
@@ -166,11 +167,12 @@ void main() {
     expect(find.text('Purchases'), findsNothing);
     expect(find.text('Categories'), findsNothing);
 
-    // No public address yet: the tile says so instead of opening nothing.
-    await tester.tap(find.byKey(const ValueKey('more-web')));
+    // The website form starts with the shop's own name.
+    await tester.tap(find.byKey(const ValueKey('more-website')));
+    await waitForWidget(tester, find.byType(WebsiteRequestScreen));
     await tester.pumpAndSettle();
-    expect(find.textContaining('coming soon'), findsOneWidget);
-    await tester.tap(find.text('OK'));
+    expect(find.text('Sharma General Store'), findsOneWidget);
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('more-calculator')));

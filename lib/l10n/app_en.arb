@@ -2120,10 +2120,8 @@
   "reportsExpiring": "Expiring",
   "reportsTax": "Tax summary",
   "moreGetWebsite": "Get a website",
-  "moreGetWebsiteSoon": "A website for your shop is coming soon.",
   "moreStaff": "Manage staff",
   "moreWeb": "Storely on web",
-  "moreWebSoon": "Using Storely in your computer browser is coming soon.",
   "moreRefer": "Refer a friend",
   "moreReferText": "I use Storely to make bills and manage stock in my shop. Try it: {link}",
   "@moreReferText": {
@@ -2338,5 +2336,38 @@
   "cardSharePremium": "Get Premium to share",
   "cardPremiumHint": "This is a Premium design. You can preview it, and share it with Premium.",
   "cardPremium": "Premium",
-  "promoChipCards": "Premium card designs"
+  "promoChipCards": "Premium card designs",
+  "moreWebFailed": "Could not open the browser. Go to {link} on your computer.",
+  "@moreWebFailed": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "webReqTitle": "Get a website",
+  "webReqHeading": "A website for your shop",
+  "webReqIntro": "Tell us what you need. We will contact you about the design and price.",
+  "webReqShop": "Shop name",
+  "webReqPhone": "Phone number",
+  "webReqCity": "City",
+  "webReqSells": "What do you sell?",
+  "webReqNeeds": "What should it do?",
+  "webReqNeedItems": "Show my items",
+  "webReqNeedOrders": "Take orders",
+  "webReqNeedContact": "Contact and map",
+  "webReqNeedUnsure": "Not sure yet",
+  "webReqNote": "Anything else?",
+  "webReqRequired": "Please fill this in",
+  "webReqPhoneInvalid": "Enter a valid phone number",
+  "webReqSend": "Send by email",
+  "webReqHow": "Your email app opens with these details ready. You press send there.",
+  "webReqNoMail": "No email app found. Details copied. Send them to {email}.",
+  "@webReqNoMail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  }
 }

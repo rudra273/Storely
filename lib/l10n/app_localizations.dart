@@ -7551,12 +7551,6 @@ abstract class AppLocalizations {
   /// **'Get a website'**
   String get moreGetWebsite;
 
-  /// No description provided for @moreGetWebsiteSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'A website for your shop is coming soon.'**
-  String get moreGetWebsiteSoon;
-
   /// No description provided for @moreStaff.
   ///
   /// In en, this message translates to:
@@ -7568,12 +7562,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Storely on web'**
   String get moreWeb;
-
-  /// No description provided for @moreWebSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Using Storely in your computer browser is coming soon.'**
-  String get moreWebSoon;
 
   /// No description provided for @moreRefer.
   ///
@@ -8078,6 +8066,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Premium card designs'**
   String get promoChipCards;
+
+  /// No description provided for @moreWebFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the browser. Go to {link} on your computer.'**
+  String moreWebFailed(String link);
+
+  /// No description provided for @webReqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a website'**
+  String get webReqTitle;
+
+  /// No description provided for @webReqHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'A website for your shop'**
+  String get webReqHeading;
+
+  /// No description provided for @webReqIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what you need. We will contact you about the design and price.'**
+  String get webReqIntro;
+
+  /// No description provided for @webReqShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop name'**
+  String get webReqShop;
+
+  /// No description provided for @webReqPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get webReqPhone;
+
+  /// No description provided for @webReqCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get webReqCity;
+
+  /// No description provided for @webReqSells.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you sell?'**
+  String get webReqSells;
+
+  /// No description provided for @webReqNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'What should it do?'**
+  String get webReqNeeds;
+
+  /// No description provided for @webReqNeedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Show my items'**
+  String get webReqNeedItems;
+
+  /// No description provided for @webReqNeedOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Take orders'**
+  String get webReqNeedOrders;
+
+  /// No description provided for @webReqNeedContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact and map'**
+  String get webReqNeedContact;
+
+  /// No description provided for @webReqNeedUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure yet'**
+  String get webReqNeedUnsure;
+
+  /// No description provided for @webReqNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else?'**
+  String get webReqNote;
+
+  /// No description provided for @webReqRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill this in'**
+  String get webReqRequired;
+
+  /// No description provided for @webReqPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number'**
+  String get webReqPhoneInvalid;
+
+  /// No description provided for @webReqSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send by email'**
+  String get webReqSend;
+
+  /// No description provided for @webReqHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email app opens with these details ready. You press send there.'**
+  String get webReqHow;
+
+  /// No description provided for @webReqNoMail.
+  ///
+  /// In en, this message translates to:
+  /// **'No email app found. Details copied. Send them to {email}.'**
+  String webReqNoMail(String email);
 }
 
 class _AppLocalizationsDelegate

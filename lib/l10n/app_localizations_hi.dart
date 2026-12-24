@@ -4310,16 +4310,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get moreGetWebsite => 'वेबसाइट बनवाएं';
 
   @override
-  String get moreGetWebsiteSoon => 'आपकी दुकान की वेबसाइट जल्द आ रही है।';
-
-  @override
   String get moreStaff => 'स्टाफ़';
 
   @override
   String get moreWeb => 'वेब पर Storely';
-
-  @override
-  String get moreWebSoon => 'कंप्यूटर के ब्राउज़र पर Storely जल्द आ रहा है।';
 
   @override
   String get moreRefer => 'दोस्त को बताएं';
@@ -4608,6 +4602,69 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get promoChipCards => 'प्रीमियम कार्ड डिज़ाइन';
+
+  @override
+  String moreWebFailed(String link) {
+    return 'ब्राउज़र नहीं खुला। अपने कंप्यूटर पर $link खोलें।';
+  }
+
+  @override
+  String get webReqTitle => 'वेबसाइट बनवाएं';
+
+  @override
+  String get webReqHeading => 'आपकी दुकान की वेबसाइट';
+
+  @override
+  String get webReqIntro =>
+      'हमें बताएं आपको क्या चाहिए। डिज़ाइन और कीमत के लिए हम आपसे संपर्क करेंगे।';
+
+  @override
+  String get webReqShop => 'दुकान का नाम';
+
+  @override
+  String get webReqPhone => 'फ़ोन नंबर';
+
+  @override
+  String get webReqCity => 'शहर';
+
+  @override
+  String get webReqSells => 'आप क्या बेचते हैं?';
+
+  @override
+  String get webReqNeeds => 'वेबसाइट पर क्या चाहिए?';
+
+  @override
+  String get webReqNeedItems => 'मेरा सामान दिखे';
+
+  @override
+  String get webReqNeedOrders => 'ऑर्डर ले सके';
+
+  @override
+  String get webReqNeedContact => 'संपर्क और मैप';
+
+  @override
+  String get webReqNeedUnsure => 'अभी तय नहीं';
+
+  @override
+  String get webReqNote => 'और कुछ बताना है?';
+
+  @override
+  String get webReqRequired => 'कृपया इसे भरें';
+
+  @override
+  String get webReqPhoneInvalid => 'सही फ़ोन नंबर डालें';
+
+  @override
+  String get webReqSend => 'ईमेल से भेजें';
+
+  @override
+  String get webReqHow =>
+      'आपका ईमेल ऐप इन जानकारियों के साथ खुलेगा। वहां आप भेजें दबाएं।';
+
+  @override
+  String webReqNoMail(String email) {
+    return 'ईमेल ऐप नहीं मिला। जानकारी कॉपी हो गई। इसे $email पर भेजें।';
+  }
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -8796,16 +8853,10 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String get moreGetWebsite => 'Website banwayein';
 
   @override
-  String get moreGetWebsiteSoon => 'Aapki dukaan ki website jald aa rahi hai.';
-
-  @override
   String get moreStaff => 'Staff';
 
   @override
   String get moreWeb => 'Web par Storely';
-
-  @override
-  String get moreWebSoon => 'Computer ke browser par Storely jald aa raha hai.';
 
   @override
   String get moreRefer => 'Dost ko batayein';
@@ -9097,4 +9148,67 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get promoChipCards => 'Premium card designs';
+
+  @override
+  String moreWebFailed(String link) {
+    return 'Browser nahi khula. Apne computer par $link kholein.';
+  }
+
+  @override
+  String get webReqTitle => 'Website banwayein';
+
+  @override
+  String get webReqHeading => 'Aapki dukaan ki website';
+
+  @override
+  String get webReqIntro =>
+      'Humein batayein aapko kya chahiye. Design aur price ke liye hum aapse contact karenge.';
+
+  @override
+  String get webReqShop => 'Dukaan ka naam';
+
+  @override
+  String get webReqPhone => 'Phone number';
+
+  @override
+  String get webReqCity => 'City';
+
+  @override
+  String get webReqSells => 'Aap kya bechte hain?';
+
+  @override
+  String get webReqNeeds => 'Website par kya chahiye?';
+
+  @override
+  String get webReqNeedItems => 'Mera saamaan dikhe';
+
+  @override
+  String get webReqNeedOrders => 'Order le sake';
+
+  @override
+  String get webReqNeedContact => 'Contact aur map';
+
+  @override
+  String get webReqNeedUnsure => 'Abhi tay nahi';
+
+  @override
+  String get webReqNote => 'Aur kuch batana hai?';
+
+  @override
+  String get webReqRequired => 'Kripya ise bharein';
+
+  @override
+  String get webReqPhoneInvalid => 'Sahi phone number daalein';
+
+  @override
+  String get webReqSend => 'Email se bhejein';
+
+  @override
+  String get webReqHow =>
+      'Aapka email app in details ke saath khulega. Wahan aap send dabayein.';
+
+  @override
+  String webReqNoMail(String email) {
+    return 'Email app nahi mila. Details copy ho gayi. Inhe $email par bhejein.';
+  }
 }

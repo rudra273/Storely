@@ -46,6 +46,7 @@ import 'ai/storely_ai.dart';
 import 'more/business_card.dart';
 import 'more/business_card_screen.dart';
 import 'more/calculator_screen.dart';
+import 'more/website_request_screen.dart';
 import 'more/whatsapp_marketing_screen.dart';
 import 'onboarding/language_screen.dart';
 import '../services/reminder_service.dart';
@@ -501,27 +502,19 @@ class _StoreScreenState extends State<StoreScreen> {
   }
 
   /// Opens a public page, or says it is coming while it has no address.
-  Future<void> _openLink(
-    String url, {
-    required String title,
-    required String soon,
-  }) async {
-    if (url.isNotEmpty) {
-      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-      return;
+  Future<void> _openWebApp() async {
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(AppLinks.webApp),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      // Reported below, like a phone without a browser.
     }
-    await showDialog<void>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(title),
-        content: Text(soon),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog),
-            child: Text(MaterialLocalizations.of(dialog).okButtonLabel),
-          ),
-        ],
-      ),
+    if (opened || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.moreWebFailed(AppLinks.webApp))),
     );
   }
 
@@ -630,11 +623,7 @@ class _StoreScreenState extends State<StoreScreen> {
                   picture: AppPictures.website,
                   label: l10n.moreGetWebsite,
                   color: AppColors.toolBlue,
-                  onTap: () => _openLink(
-                    AppLinks.shopWebsite,
-                    title: l10n.moreGetWebsite,
-                    soon: l10n.moreGetWebsiteSoon,
-                  ),
+                  onTap: () => _push(WebsiteRequestScreen(shop: _shopProfile)),
                 ),
                 (
                   key: 'more-staff',
@@ -648,11 +637,7 @@ class _StoreScreenState extends State<StoreScreen> {
                   picture: AppPictures.web,
                   label: l10n.moreWeb,
                   color: AppColors.toolTeal,
-                  onTap: () => _openLink(
-                    AppLinks.webApp,
-                    title: l10n.moreWeb,
-                    soon: l10n.moreWebSoon,
-                  ),
+                  onTap: _openWebApp,
                 ),
                 (
                   key: 'more-refer',

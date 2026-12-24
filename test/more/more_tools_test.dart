@@ -13,6 +13,7 @@ import 'package:storely/screens/expenses_screen.dart';
 import 'package:storely/screens/more/business_card.dart';
 import 'package:storely/screens/more/business_card_screen.dart';
 import 'package:storely/screens/more/calculator_screen.dart';
+import 'package:storely/screens/more/website_request_screen.dart';
 import 'package:storely/screens/more/whatsapp_marketing_screen.dart';
 import 'package:storely/screens/parties_screen.dart';
 import 'package:storely/screens/reports_screens.dart';
@@ -241,6 +242,62 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('a website request opens an email with the details', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    var mailApp = true;
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      opened.add((call.arguments as Map)['url'] as String);
+      return mailApp;
+    });
+    String? copied;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(channel, null);
+      messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+    await mount(tester, WebsiteRequestScreen(shop: shop));
+    Future<void> send() async {
+      await tester.ensureVisible(key('web-req-send'));
+      await tester.pumpAndSettle();
+      await tester.tap(key('web-req-send'));
+      await tester.pumpAndSettle();
+    }
+
+    await send();
+    expect(opened, isEmpty, reason: 'What the shop sells is required');
+    await tester.enterText(key('web-req-sells'), 'Rice & dal');
+    await tester.ensureVisible(key('web-req-orders'));
+    await tester.tap(key('web-req-orders'));
+    await send();
+    expect(opened.single, isNot(contains('+')));
+    final mail = Uri.parse(opened.single);
+    expect(mail.path, 'business@rosmox.com');
+    expect(
+      mail.queryParameters['subject'],
+      'Website request: Sharma General Store',
+    );
+    final body = mail.queryParameters['body']!;
+    expect(body, contains('Sells: Rice & dal'));
+    expect(body, contains('Needs: Take orders'));
+    expect(copied, isNull);
+
+    // Without an email app the details are copied.
+    mailApp = false;
+    await send();
+    expect(copied, body);
+    expect(find.textContaining('business@rosmox.com'), findsOneWidget);
+    await unmount(tester);
+  });
+
   testWidgets('the calculator adds up', (tester) async {
     await mount(tester, const CalculatorScreen());
     for (final k in ['2', '0', '0', '+', '1', '0', '%', '=']) {
@@ -255,6 +312,7 @@ void main() {
     'Business card': BusinessCardScreen(shop: shop),
     'Calculator': const CalculatorScreen(),
     'WhatsApp': WhatsAppMarketingScreen(shopName: shop.name),
+    'Website request': WebsiteRequestScreen(shop: shop),
     'Day book': const DayBookScreen(),
     'Reports': const AnalyticsScreen(),
   };
