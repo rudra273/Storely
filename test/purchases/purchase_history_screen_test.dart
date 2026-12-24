@@ -125,10 +125,16 @@ void main() {
           home: PurchaseHistoryScreen(),
         ),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-      await tester.pump();
+      for (
+        var i = 0;
+        i < 20 && find.text('New purchase').evaluate().isEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 30)),
+        );
+        await tester.pump();
+      }
       expect(find.text('Purchases'), findsOneWidget);
       expect(find.text('New purchase'), findsOneWidget);
 

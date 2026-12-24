@@ -10,7 +10,13 @@ enum AppPictures {
   expenses('expenses', scale: 0.94, hasDark: true),
   dayBook('day-book', scale: 0.91),
   reports('reports', scale: 1.05, hasDark: true),
-  labels('labels', scale: 1.13);
+  labels('labels', scale: 1.13),
+  whatsapp('whatsapp', hasDark: true),
+  website('website', scale: 0.92, hasDark: true),
+  staff('staff', hasDark: true),
+  web('web', hasDark: true),
+  referral('referral', scale: 0.95, hasDark: true),
+  calculator('calculator', scale: 0.95, hasDark: true);
 
   final String file;
 

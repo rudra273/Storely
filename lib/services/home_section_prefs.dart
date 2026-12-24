@@ -34,9 +34,8 @@ class HomeSectionPrefs extends ChangeNotifier {
   static const _attentionCountKey = 'home_attention_count';
   static const _attentionHiddenKey = 'home_attention_hidden';
 
-  /// Hiding the Home banners or the staff banner on More is per phone, so
-  /// these are not portable preferences.
-  static const _aiBannerHiddenKey = 'home_ai_banner_hidden';
+  /// Hiding the staff banner on More is per phone, so it is not a portable
+  /// preference.
   static const _staffBannerHiddenKey = 'more_staff_banner_hidden';
 
   HomeDashboardPeriod _period = HomeDashboardPeriod.today;
@@ -45,7 +44,6 @@ class HomeSectionPrefs extends ChangeNotifier {
   bool _unpaidHidden = false;
   int _attentionCount = 3;
   bool _attentionHidden = false;
-  bool _aiBannerHidden = false;
   bool _staffBannerHidden = false;
 
   HomeDashboardPeriod get period => _period;
@@ -54,9 +52,6 @@ class HomeSectionPrefs extends ChangeNotifier {
   bool get unpaidHidden => _unpaidHidden;
   int get attentionCount => _attentionCount;
   bool get attentionHidden => _attentionHidden;
-
-  /// All the Home banners; named for the one banner Home had first.
-  bool get aiBannerHidden => _aiBannerHidden;
   bool get staffBannerHidden => _staffBannerHidden;
 
   /// Sentinel used in pickers to mean "show all".
@@ -74,7 +69,6 @@ class HomeSectionPrefs extends ChangeNotifier {
     _unpaidHidden = prefs.getBool(_unpaidHiddenKey) ?? false;
     _attentionCount = prefs.getInt(_attentionCountKey) ?? 3;
     _attentionHidden = prefs.getBool(_attentionHiddenKey) ?? false;
-    _aiBannerHidden = prefs.getBool(_aiBannerHiddenKey) ?? false;
     _staffBannerHidden = prefs.getBool(_staffBannerHiddenKey) ?? false;
   }
 
@@ -134,14 +128,6 @@ class HomeSectionPrefs extends ChangeNotifier {
     _attentionHidden = value;
     notifyListeners();
     await persisted;
-  }
-
-  Future<void> setAiBannerHidden(bool value) async {
-    if (_aiBannerHidden == value) return;
-    _aiBannerHidden = value;
-    notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_aiBannerHiddenKey, value);
   }
 
   Future<void> setStaffBannerHidden(bool value) async {

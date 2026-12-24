@@ -1449,9 +1449,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeStorelyAi => 'Storely AI';
 
   @override
-  String get homeBillByVoice => 'बोलकर बिल';
-
-  @override
   String get homePreview => 'प्रीव्यू';
 
   @override
@@ -1459,16 +1456,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'Storely AI: बोलकर या लिखकर बिल बनाएं। प्रीव्यू';
 
   @override
-  String get homeAiBannerPreviewLabel => 'Storely AI: बोलकर बिल। प्रीव्यू';
-
-  @override
-  String get homeAiBannerLabel => 'बोलकर बिल बनाएं';
-
-  @override
   String get homeHideBanner => 'छिपाएं';
 
   @override
-  String get homeAiBannerHidden => 'बैनर छिपा दिया।';
+  String get bannerHidden => 'बैनर छिपा दिया।';
 
   @override
   String get bannerPhotoTitle => 'फ़ोटो से सप्लायर का बिल जोड़ें';
@@ -3752,9 +3743,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'बोलकर बिल बनाने के लिए माइक्रोफ़ोन की अनुमति दें।';
 
   @override
-  String get assistVoiceStart => 'बोलकर बिल बनाएँ';
-
-  @override
   String get assistWhich => 'कौन सा?';
 
   @override
@@ -4251,4 +4239,246 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get partyCreateFailed =>
       'पार्टी नहीं बनी। जोड़ने के लिए पार्टी वाले खाने पर टैप करें।';
+
+  @override
+  String get partiesAllSettled => 'सब चुकता';
+
+  @override
+  String get dayBookCameIn => 'आया';
+
+  @override
+  String get dayBookWentOut => 'गया';
+
+  @override
+  String get dayBookCash => 'दिन का नकद';
+
+  @override
+  String get dayBookCashHint => 'मिला नकद, नकद वापसी और नकद खर्च घटाकर।';
+
+  @override
+  String get dayBookSales => 'बिक्री (बिल)';
+
+  @override
+  String get dayBookEmpty => 'इस दिन कुछ दर्ज नहीं है';
+
+  @override
+  String get dayBookPrevious => 'पिछला दिन';
+
+  @override
+  String get dayBookNext => 'अगला दिन';
+
+  @override
+  String dayBookBill(String number) {
+    return 'बिल $number';
+  }
+
+  @override
+  String dayBookCreditNote(String number) {
+    return 'क्रेडिट नोट $number';
+  }
+
+  @override
+  String dayBookPartPaid(String amount) {
+    return '$amount बाकी';
+  }
+
+  @override
+  String get dayBookExpense => 'खर्च';
+
+  @override
+  String get reportsSales => 'बिक्री';
+
+  @override
+  String get reportsReceived => 'मिला';
+
+  @override
+  String get reportsToCollect => 'सभी बिलों का बाकी';
+
+  @override
+  String get reportsLastWeek => 'पिछले 7 दिनों की बिक्री';
+
+  @override
+  String get reportsAll => 'सभी रिपोर्ट';
+
+  @override
+  String get reportsExplainWeek => 'मेरा हफ़्ता समझाएं';
+
+  @override
+  String get reportsProfitLoss => 'लाभ-हानि';
+
+  @override
+  String get reportsDues => 'पुराना बकाया';
+
+  @override
+  String get reportsStock => 'स्टॉक का मूल्य';
+
+  @override
+  String get reportsExpiring => 'एक्सपायरी';
+
+  @override
+  String get reportsTax => 'टैक्स सारांश';
+
+  @override
+  String get moreGetWebsite => 'वेबसाइट बनवाएं';
+
+  @override
+  String get moreGetWebsiteSoon => 'आपकी दुकान की वेबसाइट जल्द आ रही है।';
+
+  @override
+  String get moreStaff => 'स्टाफ़';
+
+  @override
+  String get moreWeb => 'वेब पर Storely';
+
+  @override
+  String get moreWebSoon => 'कंप्यूटर के ब्राउज़र पर Storely जल्द आ रहा है।';
+
+  @override
+  String get moreRefer => 'दोस्त को बताएं';
+
+  @override
+  String moreReferText(String link) {
+    return 'मेरी दुकान के बिल और स्टॉक Storely पर चलते हैं। आप भी देखें: $link';
+  }
+
+  @override
+  String get cardTitle => 'बिज़नेस कार्ड';
+
+  @override
+  String get cardBannerTitle => 'अपना बिज़नेस कार्ड बनाएं';
+
+  @override
+  String get cardBannerHint => 'डिज़ाइन चुनें और शेयर करें';
+
+  @override
+  String get cardChoose => 'डिज़ाइन चुनें';
+
+  @override
+  String cardDesign(int number) {
+    return 'कार्ड डिज़ाइन $number';
+  }
+
+  @override
+  String get cardShare => 'कार्ड शेयर करें';
+
+  @override
+  String get cardShareFailed => 'कार्ड शेयर नहीं हुआ। फिर कोशिश करें।';
+
+  @override
+  String get cardMissingDetails =>
+      'फ़ोन और पता यहां दिखाने के लिए दुकान प्रोफ़ाइल में जोड़ें।';
+
+  @override
+  String get calcTitle => 'कैलकुलेटर';
+
+  @override
+  String get calcSum => 'हिसाब';
+
+  @override
+  String get calcGst => 'GST';
+
+  @override
+  String get calcProfit => 'मुनाफ़ा';
+
+  @override
+  String get calcClear => 'साफ़ करें';
+
+  @override
+  String get calcDelete => 'आखिरी मिटाएं';
+
+  @override
+  String get calcAmount => 'रकम';
+
+  @override
+  String get calcGstIncluded => 'रकम में GST शामिल है';
+
+  @override
+  String get calcBeforeGst => 'GST से पहले';
+
+  @override
+  String get calcWithGst => 'GST के साथ';
+
+  @override
+  String get calcCost => 'खरीद मूल्य';
+
+  @override
+  String get calcPrice => 'बिक्री मूल्य';
+
+  @override
+  String get calcMargin => 'बिक्री मूल्य पर मार्जिन';
+
+  @override
+  String get calcMarkup => 'खरीद मूल्य पर मुनाफ़ा';
+
+  @override
+  String get waTitle => 'WhatsApp मार्केटिंग';
+
+  @override
+  String get waMessage => 'संदेश';
+
+  @override
+  String waNameHint(String name) {
+    return '$name की जगह ग्राहक का नाम आएगा।';
+  }
+
+  @override
+  String get waShareGroup => 'ग्रुप या स्टेटस पर शेयर करें';
+
+  @override
+  String get waCustomers => 'ग्राहकों को भेजें';
+
+  @override
+  String get waHow => 'WhatsApp में संदेश तैयार खुलेगा। वहां आप भेजें दबाएं।';
+
+  @override
+  String waAway(int days) {
+    return '$days दिन से नहीं आए';
+  }
+
+  @override
+  String get waNobody => 'यहां कोई ग्राहक नहीं';
+
+  @override
+  String get waNobodyHint => 'संदेश भेजने के लिए ग्राहकों के फ़ोन नंबर जोड़ें।';
+
+  @override
+  String get waSend => 'भेजें';
+
+  @override
+  String get waOpened => 'खोला गया';
+
+  @override
+  String get waOffer => 'ऑफ़र';
+
+  @override
+  String get waNewStock => 'नया स्टॉक';
+
+  @override
+  String get waFestival => 'त्योहार';
+
+  @override
+  String get waThanks => 'धन्यवाद';
+
+  @override
+  String waOfferText(String name, String shop) {
+    return 'नमस्ते $name,\n\n$shop में इस हफ़्ते खास ऑफ़र है। जल्दी आइए!';
+  }
+
+  @override
+  String waNewStockText(String name, String shop) {
+    return 'नमस्ते $name,\n\n$shop में नया स्टॉक आ गया है। देखने ज़रूर आइए!';
+  }
+
+  @override
+  String waFestivalText(String name, String shop) {
+    return 'नमस्ते $name,\n\n$shop की ओर से आपको और आपके परिवार को त्योहार की शुभकामनाएं!';
+  }
+
+  @override
+  String waThanksText(String name, String shop) {
+    return 'नमस्ते $name,\n\n$shop से खरीदारी के लिए धन्यवाद। फिर मिलेंगे!';
+  }
+
+  @override
+  String get onboardWelcome => 'Storely में स्वागत है';
 }

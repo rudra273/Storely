@@ -252,7 +252,7 @@ class _AppGateState extends State<AppGate> {
       _GateStage.loading => Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       ),
-      _GateStage.language => LanguageScreen(onContinue: _decide),
+      _GateStage.language => LanguageScreen(welcome: true, onContinue: _decide),
       _GateStage.login => LoginScreen(
         onSignedIn: ({required joinedShop}) => _decide(),
       ),

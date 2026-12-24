@@ -23,41 +23,14 @@ String fmtPct(double v) => '${v.toStringAsFixed(1)}%';
 
 // ── Section Header ───────────────────────────────────────────────────────────
 class KpiSectionHeader extends StatelessWidget {
-  final String emoji;
   final String title;
-  const KpiSectionHeader({super.key, required this.emoji, required this.title});
+  const KpiSectionHeader({super.key, required this.title});
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 28, 0, 14),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: AppColors.accentSoftOf(context),
-              borderRadius: AppRadius.mdRadius,
-            ),
-            child: Center(
-              child: Text(emoji, style: const TextStyle(fontSize: 20)),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              title,
-              style: AppText.title3.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppColors.labelOf(context),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.xxl, bottom: AppSpacing.md),
+    child: Text(title, style: AppText.headline),
+  );
 }
 
 // ── Base Panel ───────────────────────────────────────────────────────────────

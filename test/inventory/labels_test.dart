@@ -209,10 +209,7 @@ void main() {
           home: const Scaffold(
             body: Column(
               children: [
-                KpiSectionHeader(
-                  emoji: '📦',
-                  title: 'Inventory & Stock Intelligence',
-                ),
+                KpiSectionHeader(title: 'Inventory & Stock Intelligence'),
               ],
             ),
           ),

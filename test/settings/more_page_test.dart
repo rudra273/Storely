@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/shop_profile.dart';
-import 'package:storely/screens/bills_screen.dart';
+import 'package:storely/screens/more/calculator_screen.dart';
 import 'package:storely/screens/store_screen.dart';
 import 'package:storely/screens/store/backup_sheet.dart';
 import 'package:storely/services/cloud/cloud_backend.dart';
@@ -91,7 +91,13 @@ void main() {
       ),
     );
     await mount(tester);
-    expect(find.text('Sharma General Store'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('store-hero')),
+        matching: find.text('Sharma General Store'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('owner@test.invalid'), findsWidgets);
     expect(find.byKey(const ValueKey('store-free-plan')), findsOneWidget);
     expect(find.byKey(const ValueKey('store-see-premium')), findsOneWidget);
@@ -139,25 +145,38 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('My business opens the existing screens; Categories is gone', (
+  testWidgets('My business has the shop tools, past purchases and cards', (
     tester,
   ) async {
+    await tester.runAsync(
+      () => db.saveShopProfile(ShopProfile(name: 'Sharma General Store')),
+    );
     await mount(tester);
     for (final key in const [
-      'more-bills',
-      'more-reports',
-      'more-day-book',
-      'more-expenses',
+      'more-whatsapp',
+      'more-website',
+      'more-staff',
+      'more-web',
+      'more-refer',
+      'more-calculator',
       'store-purchases',
-      'more-labels',
+      'more-card-banner',
     ]) {
       expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
     }
+    // Home already has these.
+    expect(find.byKey(const ValueKey('more-bills')), findsNothing);
     expect(find.text('Categories'), findsNothing);
-    expect(find.text('Low-stock alert'), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('more-bills')));
-    await waitForWidget(tester, find.byType(BillsScreen));
+    // No public address yet: the tile says so instead of opening nothing.
+    await tester.tap(find.byKey(const ValueKey('more-web')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('coming soon'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('more-calculator')));
+    await waitForWidget(tester, find.byType(CalculatorScreen));
     await tester.binding.handlePopRoute();
     await settleIo(tester);
     await unmount(tester);
@@ -179,7 +198,13 @@ void main() {
     });
     cloud.state.value = signedIn(null);
     await mount(tester);
-    expect(find.text('Sharma General Store'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('store-hero')),
+        matching: find.text('Sharma General Store'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     await unmount(tester);
   });

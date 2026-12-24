@@ -6,25 +6,31 @@ import '../app_colors.dart';
 import '../app_radius.dart';
 import '../app_spacing.dart';
 import '../app_text.dart';
+import 'app_art.dart';
 
 /// Centered "nothing here yet" message with an optional primary action.
 class AppEmptyState extends StatelessWidget {
+  /// The drawing on top; without one, [icon] in a small box.
+  final AppArts? art;
   final IconData icon;
   final String title;
   final String? message;
   final String? actionLabel;
   final IconData? actionIcon;
   final VoidCallback? onAction;
+  final Key? actionKey;
   final Widget? secondaryAction;
 
   const AppEmptyState({
     super.key,
-    required this.icon,
+    this.art,
+    this.icon = Icons.inbox_outlined,
     required this.title,
     this.message,
     this.actionLabel,
     this.actionIcon,
     this.onAction,
+    this.actionKey,
     this.secondaryAction,
   });
 
@@ -36,20 +42,23 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceOf(context),
-                borderRadius: AppRadius.lgRadius,
-                border: Border.all(color: AppColors.cardBorderOf(context)),
+            if (art != null)
+              AppArt(art!)
+            else
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceOf(context),
+                  borderRadius: AppRadius.lgRadius,
+                  border: Border.all(color: AppColors.cardBorderOf(context)),
+                ),
+                child: Icon(
+                  icon,
+                  size: 26,
+                  color: AppColors.secondaryLabelOf(context),
+                ),
               ),
-              child: Icon(
-                icon,
-                size: 26,
-                color: AppColors.secondaryLabelOf(context),
-              ),
-            ),
             const SizedBox(height: AppSpacing.md + 2),
             Text(
               title,
@@ -72,6 +81,7 @@ class AppEmptyState extends StatelessWidget {
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.lg),
               FilledButton.icon(
+                key: actionKey,
                 onPressed: onAction,
                 icon: Icon(actionIcon ?? Icons.add_rounded, size: 18),
                 label: Text(actionLabel!),

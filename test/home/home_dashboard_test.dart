@@ -187,8 +187,8 @@ void main() {
       expect(find.text('Your businesses'), findsNothing);
 
       expect(find.byKey(const ValueKey("home-ai-chat")), findsOneWidget);
-      // Signed-out users see a sign-in hint and can still dismiss the banner.
-      expect(find.text('Start voice billing'), findsOneWidget);
+      // Signed-out users see a sign-in hint; the banners have no close button.
+      expect(find.byKey(const ValueKey('home-ask-banner')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('home-assist-bar')));
       await tester.pumpAndSettle();
       expect(find.text('Sign in to use Storely AI.'), findsOneWidget);
@@ -198,22 +198,7 @@ void main() {
       ).removeCurrentSnackBar();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('premium-promo')), findsNothing);
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('home-ai-banner-dismiss')),
-      );
-      await tester.tap(find.byKey(const ValueKey('home-ai-banner-dismiss')));
-      await tester.pump();
-      expect(find.text('Start voice billing'), findsNothing);
-      expect(prefs.aiBannerHidden, isTrue);
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.tap(find.text('Undo'));
-      await tester.pump();
-      expect(prefs.aiBannerHidden, isFalse);
-      expect(find.text('Start voice billing'), findsOneWidget);
-      ScaffoldMessenger.of(
-        tester.element(find.byType(HomeScreen)),
-      ).removeCurrentSnackBar();
-      await tester.pump();
+      expect(find.byTooltip('Hide'), findsNothing);
 
       await tester.tap(find.text('Week'));
       await waitForWidget(tester, find.text('150%'));

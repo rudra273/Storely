@@ -2768,12 +2768,6 @@ abstract class AppLocalizations {
   /// **'Storely AI'**
   String get homeStorelyAi;
 
-  /// No description provided for @homeBillByVoice.
-  ///
-  /// In en, this message translates to:
-  /// **'Bill by voice'**
-  String get homeBillByVoice;
-
   /// No description provided for @homePreview.
   ///
   /// In en, this message translates to:
@@ -2786,29 +2780,17 @@ abstract class AppLocalizations {
   /// **'Storely AI: Speak or type a bill. Preview'**
   String get homeAssistPreviewLabel;
 
-  /// No description provided for @homeAiBannerPreviewLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Storely AI: Bill by voice. Preview'**
-  String get homeAiBannerPreviewLabel;
-
-  /// No description provided for @homeAiBannerLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Start a bill by voice'**
-  String get homeAiBannerLabel;
-
   /// No description provided for @homeHideBanner.
   ///
   /// In en, this message translates to:
   /// **'Hide'**
   String get homeHideBanner;
 
-  /// No description provided for @homeAiBannerHidden.
+  /// No description provided for @bannerHidden.
   ///
   /// In en, this message translates to:
   /// **'Banner hidden.'**
-  String get homeAiBannerHidden;
+  String get bannerHidden;
 
   /// No description provided for @bannerPhotoTitle.
   ///
@@ -6602,12 +6584,6 @@ abstract class AppLocalizations {
   /// **'Allow microphone access to speak a bill.'**
   String get assistVoiceDenied;
 
-  /// No description provided for @assistVoiceStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start voice billing'**
-  String get assistVoiceStart;
-
   /// No description provided for @assistWhich.
   ///
   /// In en, this message translates to:
@@ -7447,6 +7423,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not create the party. Tap the party box to add it.'**
   String get partyCreateFailed;
+
+  /// No description provided for @partiesAllSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'All settled'**
+  String get partiesAllSettled;
+
+  /// No description provided for @dayBookCameIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Came in'**
+  String get dayBookCameIn;
+
+  /// No description provided for @dayBookWentOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Went out'**
+  String get dayBookWentOut;
+
+  /// No description provided for @dayBookCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash for the day'**
+  String get dayBookCash;
+
+  /// No description provided for @dayBookCashHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received, less cash refunds and cash expenses.'**
+  String get dayBookCashHint;
+
+  /// No description provided for @dayBookSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales (bills)'**
+  String get dayBookSales;
+
+  /// No description provided for @dayBookEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded on this day'**
+  String get dayBookEmpty;
+
+  /// No description provided for @dayBookPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get dayBookPrevious;
+
+  /// No description provided for @dayBookNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get dayBookNext;
+
+  /// No description provided for @dayBookBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill {number}'**
+  String dayBookBill(String number);
+
+  /// No description provided for @dayBookCreditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit note {number}'**
+  String dayBookCreditNote(String number);
+
+  /// No description provided for @dayBookPartPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} due'**
+  String dayBookPartPaid(String amount);
+
+  /// No description provided for @dayBookExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get dayBookExpense;
+
+  /// No description provided for @reportsSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get reportsSales;
+
+  /// No description provided for @reportsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get reportsReceived;
+
+  /// No description provided for @reportsToCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'To collect, all bills'**
+  String get reportsToCollect;
+
+  /// No description provided for @reportsLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales in the last 7 days'**
+  String get reportsLastWeek;
+
+  /// No description provided for @reportsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All reports'**
+  String get reportsAll;
+
+  /// No description provided for @reportsExplainWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain my week'**
+  String get reportsExplainWeek;
+
+  /// No description provided for @reportsProfitLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit & loss'**
+  String get reportsProfitLoss;
+
+  /// No description provided for @reportsDues.
+  ///
+  /// In en, this message translates to:
+  /// **'Dues ageing'**
+  String get reportsDues;
+
+  /// No description provided for @reportsStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock value'**
+  String get reportsStock;
+
+  /// No description provided for @reportsExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring'**
+  String get reportsExpiring;
+
+  /// No description provided for @reportsTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax summary'**
+  String get reportsTax;
+
+  /// No description provided for @moreGetWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a website'**
+  String get moreGetWebsite;
+
+  /// No description provided for @moreGetWebsiteSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'A website for your shop is coming soon.'**
+  String get moreGetWebsiteSoon;
+
+  /// No description provided for @moreStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage staff'**
+  String get moreStaff;
+
+  /// No description provided for @moreWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely on web'**
+  String get moreWeb;
+
+  /// No description provided for @moreWebSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Using Storely in your computer browser is coming soon.'**
+  String get moreWebSoon;
+
+  /// No description provided for @moreRefer.
+  ///
+  /// In en, this message translates to:
+  /// **'Refer a friend'**
+  String get moreRefer;
+
+  /// No description provided for @moreReferText.
+  ///
+  /// In en, this message translates to:
+  /// **'I use Storely to make bills and manage stock in my shop. Try it: {link}'**
+  String moreReferText(String link);
+
+  /// No description provided for @cardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business card'**
+  String get cardTitle;
+
+  /// No description provided for @cardBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make your business card'**
+  String get cardBannerTitle;
+
+  /// No description provided for @cardBannerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a design and share it'**
+  String get cardBannerHint;
+
+  /// No description provided for @cardChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a design'**
+  String get cardChoose;
+
+  /// No description provided for @cardDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Card design {number}'**
+  String cardDesign(int number);
+
+  /// No description provided for @cardShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share card'**
+  String get cardShare;
+
+  /// No description provided for @cardShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share the card. Try again.'**
+  String get cardShareFailed;
+
+  /// No description provided for @cardMissingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your phone and address in the shop profile to show them here.'**
+  String get cardMissingDetails;
+
+  /// No description provided for @calcTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculator'**
+  String get calcTitle;
+
+  /// No description provided for @calcSum.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum'**
+  String get calcSum;
+
+  /// No description provided for @calcGst.
+  ///
+  /// In en, this message translates to:
+  /// **'GST'**
+  String get calcGst;
+
+  /// No description provided for @calcProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get calcProfit;
+
+  /// No description provided for @calcClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get calcClear;
+
+  /// No description provided for @calcDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete last'**
+  String get calcDelete;
+
+  /// No description provided for @calcAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get calcAmount;
+
+  /// No description provided for @calcGstIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount already includes GST'**
+  String get calcGstIncluded;
+
+  /// No description provided for @calcBeforeGst.
+  ///
+  /// In en, this message translates to:
+  /// **'Before GST'**
+  String get calcBeforeGst;
+
+  /// No description provided for @calcWithGst.
+  ///
+  /// In en, this message translates to:
+  /// **'With GST'**
+  String get calcWithGst;
+
+  /// No description provided for @calcCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost price'**
+  String get calcCost;
+
+  /// No description provided for @calcPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling price'**
+  String get calcPrice;
+
+  /// No description provided for @calcMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Margin on selling price'**
+  String get calcMargin;
+
+  /// No description provided for @calcMarkup.
+  ///
+  /// In en, this message translates to:
+  /// **'Markup on cost'**
+  String get calcMarkup;
+
+  /// No description provided for @waTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp marketing'**
+  String get waTitle;
+
+  /// No description provided for @waMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get waMessage;
+
+  /// No description provided for @waNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} becomes each customer’s name.'**
+  String waNameHint(String name);
+
+  /// No description provided for @waShareGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Share to a group or status'**
+  String get waShareGroup;
+
+  /// No description provided for @waCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to customers'**
+  String get waCustomers;
+
+  /// No description provided for @waHow.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp opens with the message ready. You press send there.'**
+  String get waHow;
+
+  /// No description provided for @waAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Not seen in {days} days'**
+  String waAway(int days);
+
+  /// No description provided for @waNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers here'**
+  String get waNobody;
+
+  /// No description provided for @waNobodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add phone numbers to your customers to message them.'**
+  String get waNobodyHint;
+
+  /// No description provided for @waSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get waSend;
+
+  /// No description provided for @waOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened'**
+  String get waOpened;
+
+  /// No description provided for @waOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer'**
+  String get waOffer;
+
+  /// No description provided for @waNewStock.
+  ///
+  /// In en, this message translates to:
+  /// **'New stock'**
+  String get waNewStock;
+
+  /// No description provided for @waFestival.
+  ///
+  /// In en, this message translates to:
+  /// **'Festival'**
+  String get waFestival;
+
+  /// No description provided for @waThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you'**
+  String get waThanks;
+
+  /// No description provided for @waOfferText.
+  ///
+  /// In en, this message translates to:
+  /// **'Namaste {name},\n\nThere is a special offer at {shop} this week. Visit us soon!'**
+  String waOfferText(String name, String shop);
+
+  /// No description provided for @waNewStockText.
+  ///
+  /// In en, this message translates to:
+  /// **'Namaste {name},\n\nNew stock has arrived at {shop}. Come and have a look!'**
+  String waNewStockText(String name, String shop);
+
+  /// No description provided for @waFestivalText.
+  ///
+  /// In en, this message translates to:
+  /// **'Namaste {name},\n\nWarm festival wishes to you and your family from {shop}!'**
+  String waFestivalText(String name, String shop);
+
+  /// No description provided for @waThanksText.
+  ///
+  /// In en, this message translates to:
+  /// **'Namaste {name},\n\nThank you for shopping at {shop}. See you again soon!'**
+  String waThanksText(String name, String shop);
+
+  /// No description provided for @onboardWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Storely'**
+  String get onboardWelcome;
 }
 
 class _AppLocalizationsDelegate

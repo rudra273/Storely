@@ -6,7 +6,10 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:sqflite/sqflite.dart' show DatabaseException;
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'premium_request_screen.dart';
+import '../config/app_links.dart';
 import '../config/features.dart';
 import '../db/database_helper.dart';
 import '../theme/app_theme.dart';
@@ -40,12 +43,11 @@ import 'store/bill_settings_screen.dart';
 import 'store/store_profile_screen.dart';
 import 'store/reminders_screen.dart';
 import 'premium/premium_promo_sheet.dart';
-import 'analytics_screen.dart';
 import 'ai/storely_ai.dart';
-import 'bills_screen.dart';
-import 'expenses_screen.dart';
-import 'qr_sheet_screen.dart';
-import 'reports_screens.dart' show DayBookScreen;
+import 'more/business_card.dart';
+import 'more/business_card_screen.dart';
+import 'more/calculator_screen.dart';
+import 'more/whatsapp_marketing_screen.dart';
 import 'onboarding/language_screen.dart';
 import '../services/reminder_service.dart';
 
@@ -452,7 +454,7 @@ class _StoreScreenState extends State<StoreScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(context.l10n.homeAiBannerHidden),
+          content: Text(context.l10n.bannerHidden),
           persist: false,
           action: SnackBarAction(
             label: context.l10n.undo,
@@ -499,18 +501,34 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
-  /// Barcode label sheets for every item (the existing labels screen).
-  Future<void> _openLabels() async {
-    final products = await DatabaseHelper.instance.getAllProducts();
-    if (!mounted) return;
-    if (products.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.addProductsFirst)));
+  /// Opens a public page, or says it is coming while it has no address.
+  Future<void> _openLink(
+    String url, {
+    required String title,
+    required String soon,
+  }) async {
+    if (url.isNotEmpty) {
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
       return;
     }
-    await _push(QrSheetScreen(products: products));
+    await showDialog<void>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(title),
+        content: Text(soon),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: Text(MaterialLocalizations.of(dialog).okButtonLabel),
+          ),
+        ],
+      ),
+    );
   }
+
+  Future<void> _refer() => SharePlus.instance.share(
+    ShareParams(text: context.l10n.moreReferText(AppLinks.playStore)),
+  );
 
   Future<void> _openPurchases() async {
     await Navigator.of(context).push<void>(
@@ -603,51 +621,86 @@ class _StoreScreenState extends State<StoreScreen> {
         card: false,
         entries: [
           _SettingsSearchEntry(
-            targets: const [SettingsSearchTarget.purchases],
+            targets: const [],
             child: _BusinessGrid(
               tiles: [
                 (
-                  key: 'more-bills',
-                  picture: AppPictures.bills,
-                  label: l10n.navBills,
-                  onTap: () => _push(const BillsScreen()),
-                ),
-                (
-                  key: 'more-reports',
-                  picture: AppPictures.reports,
-                  label: l10n.reports,
-                  onTap: () => _push(const AnalyticsScreen()),
-                ),
-                (
-                  key: 'more-day-book',
-                  picture: AppPictures.dayBook,
-                  label: l10n.moreDayBook,
-                  onTap: () => _push(const DayBookScreen()),
-                ),
-                (
-                  key: 'more-expenses',
-                  picture: AppPictures.expenses,
-                  label: l10n.expenses,
-                  onTap: () => _push(const ExpensesScreen()),
-                ),
-                if (canMutate)
-                  (
-                    key: 'store-purchases',
-                    picture: AppPictures.purchases,
-                    label: l10n.storePurchases,
-                    onTap: () => _openSetting(_openPurchases),
+                  key: 'more-whatsapp',
+                  picture: AppPictures.whatsapp,
+                  label: l10n.waTitle,
+                  onTap: () => _push(
+                    WhatsAppMarketingScreen(shopName: _shopProfile?.name ?? ''),
                   ),
+                ),
                 (
-                  key: 'more-labels',
-                  picture: AppPictures.labels,
-                  label: l10n.labels,
-                  onTap: _openLabels,
+                  key: 'more-website',
+                  picture: AppPictures.website,
+                  label: l10n.moreGetWebsite,
+                  onTap: () => _openLink(
+                    AppLinks.shopWebsite,
+                    title: l10n.moreGetWebsite,
+                    soon: l10n.moreGetWebsiteSoon,
+                  ),
+                ),
+                (
+                  key: 'more-staff',
+                  picture: AppPictures.staff,
+                  label: l10n.moreStaff,
+                  onTap: _openMembers,
+                ),
+                (
+                  key: 'more-web',
+                  picture: AppPictures.web,
+                  label: l10n.moreWeb,
+                  onTap: () => _openLink(
+                    AppLinks.webApp,
+                    title: l10n.moreWeb,
+                    soon: l10n.moreWebSoon,
+                  ),
+                ),
+                (
+                  key: 'more-refer',
+                  picture: AppPictures.referral,
+                  label: l10n.moreRefer,
+                  onTap: _refer,
+                ),
+                (
+                  key: 'more-calculator',
+                  picture: AppPictures.calculator,
+                  label: l10n.calcTitle,
+                  onTap: () => _push(const CalculatorScreen()),
                 ),
               ],
             ),
           ),
         ],
       ),
+      // Past purchases open only from here; Home has the other shop screens.
+      if (canMutate)
+        _SettingsGroup(
+          entries: [
+            _settingsRow(
+              SettingsSearchTarget.purchases,
+              key: const ValueKey('store-purchases'),
+              icon: Icons.local_shipping_outlined,
+              onTap: _openPurchases,
+            ),
+          ],
+        ),
+      if (_shopProfile case final shop? when shop.name.trim().isNotEmpty)
+        _SettingsGroup(
+          card: false,
+          entries: [
+            _SettingsSearchEntry(
+              targets: const [],
+              child: _BusinessCardBanner(
+                shop: shop,
+                onOpen: (design) =>
+                    _push(BusinessCardScreen(shop: shop, initial: design)),
+              ),
+            ),
+          ],
+        ),
       if (cloudState.isSignedIn &&
           cloudState.shopRole == 'owner' &&
           !HomeSectionPrefs.instance.staffBannerHidden)
@@ -668,6 +721,7 @@ class _StoreScreenState extends State<StoreScreen> {
                       PromoBanner(
                         key: const ValueKey('more-staff-banner'),
                         picture: PromoPicture.staff,
+                        closable: true,
                         label: free ? l10n.storePremium : l10n.bannerStaffLabel,
                         title: l10n.bannerStaffTitle,
                         action: free

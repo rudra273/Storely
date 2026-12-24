@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../db/database_helper.dart';
+import '../l10n/l10n.dart';
 import '../models/bill_totals.dart';
 import '../models/checkout_settlement.dart';
 import '../models/shop_profile.dart';
@@ -15,54 +16,62 @@ import '../theme/app_theme.dart';
 import '../utils/money.dart';
 import '../services/needs_action.dart';
 
-/// Report shortcuts shown at the top of the Reports (KPI) screen.
+/// Every report as a grid of icons on the Reports screen: three per row, two
+/// at large text.
 class ReportShortcuts extends StatelessWidget {
   const ReportShortcuts({super.key});
 
-  void _open(BuildContext context, Widget screen) =>
-      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen));
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final items = [
-      (Icons.menu_book_outlined, 'Day book', const DayBookScreen()),
-      (Icons.trending_up_rounded, 'Profit & loss', const ProfitLossScreen()),
-      (Icons.schedule_rounded, 'Dues ageing', const ReceivablesScreen()),
-      (Icons.inventory_2_outlined, 'Stock value', const StockValueScreen()),
-      (Icons.event_busy_outlined, 'Expiring', const ExpiringStockScreen()),
+      (AppLineIcons.dayBook, l10n.moreDayBook, const DayBookScreen()),
+      (AppLineIcons.profit, l10n.reportsProfitLoss, const ProfitLossScreen()),
+      (AppLineIcons.dues, l10n.reportsDues, const ReceivablesScreen()),
+      (AppLineIcons.stock, l10n.reportsStock, const StockValueScreen()),
       (
-        Icons.shopping_cart_outlined,
-        'Purchases',
+        AppLineIcons.expiring,
+        l10n.reportsExpiring,
+        const ExpiringStockScreen(),
+      ),
+      (
+        AppLineIcons.purchases,
+        l10n.storePurchases,
         const PurchaseRegisterScreen(),
       ),
-      (Icons.percent_rounded, 'Tax summary', const TaxSummaryScreen()),
-      (Icons.receipt_long_outlined, 'GSTR-1', const Gstr1Screen()),
+      (AppLineIcons.tax, l10n.reportsTax, const TaxSummaryScreen()),
+      (AppLineIcons.gstr, 'GSTR-1', const Gstr1Screen()),
     ];
-    return SizedBox(
-      height: 92,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md,
-          AppSpacing.lg,
-          0,
-        ),
-        children: [
-          for (final (icon, label, screen) in items)
-            _ShortcutTile(
-              icon: icon,
-              label: label,
-              onTap: () => _open(context, screen),
-            ),
-        ],
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final perRow = AppText.isLarge(context) ? 2 : 3;
+        final width =
+            (constraints.maxWidth - AppSpacing.md * (perRow - 1)) / perRow;
+        return Wrap(
+          spacing: AppSpacing.md,
+          runSpacing: AppSpacing.md,
+          children: [
+            for (final (icon, label, screen) in items)
+              SizedBox(
+                width: width.floorToDouble(),
+                child: _ShortcutTile(
+                  icon: icon,
+                  label: label,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(builder: (_) => screen),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
 
 class _ShortcutTile extends StatelessWidget {
-  final IconData icon;
+  final AppLineIcons icon;
   final String label;
   final VoidCallback onTap;
 
@@ -73,32 +82,30 @@ class _ShortcutTile extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: AppSpacing.sm),
-      child: SizedBox(
-        width: 96,
-        child: AppCard(
-          onTap: onTap,
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: AppColors.tintOf(context)),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.caption,
-              ),
-            ],
+  Widget build(BuildContext context) => AppCard(
+    key: ValueKey('report-${icon.name}'),
+    onTap: onTap,
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppSpacing.xs,
+      vertical: AppSpacing.md,
+    ),
+    child: Column(
+      children: [
+        AppLineIcon(icon, size: 40),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppText.footnote.copyWith(
+            fontWeight: FontWeight.w600,
+            color: AppColors.labelOf(context),
           ),
         ),
-      ),
-    );
-  }
+      ],
+    ),
+  );
 }
 
 String _day(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
@@ -197,29 +204,33 @@ class _DayBookScreenState extends State<DayBookScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: navyAppBar(title: 'Day book'),
+      appBar: navyAppBar(title: l10n.moreDayBook),
       body: Column(
         children: [
           Row(
             children: [
               IconButton(
-                tooltip: 'Previous day',
+                tooltip: l10n.dayBookPrevious,
                 onPressed: () => _shift(-1),
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
               Expanded(
                 child: Text(
                   _isToday
-                      ? 'Today, ${DateFormat('dd MMM').format(_date)}'
-                      : DateFormat('EEE, dd MMM yyyy').format(_date),
+                      ? '${l10n.today}, ${DateFormat('dd MMM', l10n.localeName).format(_date)}'
+                      : DateFormat(
+                          'EEE, dd MMM yyyy',
+                          l10n.localeName,
+                        ).format(_date),
                   textAlign: TextAlign.center,
                   style: AppText.subtitle,
                 ),
               ),
               IconButton(
-                tooltip: 'Next day',
+                tooltip: l10n.dayBookNext,
                 onPressed: _isToday ? null : () => _shift(1),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
@@ -238,93 +249,269 @@ class _DayBookScreenState extends State<DayBookScreen> {
   }
 }
 
+/// One line of the day: a bill, a credit note or an expense.
+typedef _DayEntry = ({
+  DateTime at,
+  AppLineIcons icon,
+  String title,
+  String sub,
+  double amount,
+
+  /// Unpaid part of a bill; null for credit notes and expenses.
+  double? due,
+});
+
 class _DayBookBody extends StatelessWidget {
   final DayBook book;
 
   const _DayBookBody({required this.book});
 
-  static String _method(String m) => paymentMethodLabel(m);
-
-  @override
-  Widget build(BuildContext context) {
-    final entries = <({DateTime at, String title, String sub, double amount})>[
+  List<_DayEntry> _entries(AppLocalizations l10n) {
+    return <_DayEntry>[
       for (final b in book.bills)
-        (
-          at: DateTime.parse(b['created_at'] as String),
-          title:
-              '${b['document_type'] == 'credit_note' ? 'Credit note' : 'Bill'}'
-              ' ${b['bill_number']}',
-          sub: b['customer_name'] as String? ?? '',
-          amount: (b['total_amount'] as num).toDouble(),
-        ),
+        () {
+          final credit = b['document_type'] == 'credit_note';
+          final number = '${b['bill_number']}';
+          final customer = (b['customer_name'] as String? ?? '').trim();
+          final document = credit
+              ? l10n.dayBookCreditNote(number)
+              : l10n.dayBookBill(number);
+          return (
+            at: DateTime.parse(b['created_at'] as String),
+            icon: AppLineIcons.bills,
+            title: customer.isEmpty ? document : customer,
+            sub: customer.isEmpty ? '' : document,
+            amount: (b['total_amount'] as num).toDouble(),
+            due: credit ? null : (b['balance_due'] as num?)?.toDouble() ?? 0,
+          );
+        }(),
       for (final e in book.expenses)
         (
           at: e.date,
-          title: 'Expense · ${e.category}',
-          sub: [_method(e.paymentMethod), ?e.notes].join(' · '),
+          icon: AppLineIcons.expenses,
+          title: e.category,
+          sub: [
+            l10n.dayBookExpense,
+            paymentMethodLabel(e.paymentMethod),
+            ?e.notes,
+          ].join(' · '),
           amount: -e.amount,
+          due: null,
         ),
     ]..sort((a, b) => a.at.compareTo(b.at));
+  }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        0,
-        AppSpacing.lg,
-        AppSpacing.xxxl,
-      ),
-      children: [
-        AppCard(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final entries = _entries(l10n);
+    final methods = [
+      for (final m in book.paymentsByMethod.entries)
+        '${paymentMethodLabel(m.key)} ${rupees(m.value)}',
+    ].join(' · ');
+    final large = AppText.isLarge(context);
+    final cameIn = _FlowCard(
+      key: const ValueKey('day-book-in'),
+      label: l10n.dayBookCameIn,
+      amount: book.collected,
+      detail: methods,
+      color: AppColors.successOf(context),
+      background: AppColors.successSoftOf(context),
+    );
+    final wentOut = _FlowCard(
+      key: const ValueKey('day-book-out'),
+      label: l10n.dayBookWentOut,
+      amount: book.totalExpenses,
+      detail: l10n.expenses,
+      color: AppColors.dangerOf(context),
+      background: AppColors.dangerSoftOf(context),
+    );
+
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          sliver: SliverList.list(
             children: [
-              _Line('Sales (bills)', rupees(book.sales)),
-              for (final m in book.paymentsByMethod.entries)
-                _Line('Received · ${_method(m.key)}', signedRupees(m.value)),
-              _Line('Expenses', '-${rupees(book.totalExpenses)}'),
-              const Divider(),
-              _Line(
-                'Net cash for the day',
-                signedRupees(book.netCash),
-                bold: true,
-                color: book.netCash < 0 ? AppColors.error : null,
+              if (large) ...[
+                cameIn,
+                const SizedBox(height: AppSpacing.md),
+                wentOut,
+              ] else
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: cameIn),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(child: wentOut),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: AppSpacing.md),
+              AppCard(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _Line(l10n.dayBookSales, rupees(book.sales)),
+                    _Line(
+                      l10n.dayBookCash,
+                      book.netCash < 0
+                          ? signedRupees(book.netCash)
+                          : rupees(book.netCash),
+                      bold: true,
+                      color: book.netCash < 0
+                          ? AppColors.dangerOf(context)
+                          : null,
+                    ),
+                    Text(l10n.dayBookCashHint, style: AppText.caption),
+                  ],
+                ),
               ),
-              Text(
-                'Cash received, less cash refunds and cash expenses.',
-                style: AppText.caption,
-              ),
+              const SizedBox(height: AppSpacing.md),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
         if (entries.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.xxl),
-            child: Text(
-              'Nothing recorded on this day.',
-              textAlign: TextAlign.center,
-              style: AppText.caption,
-            ),
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: AppEmptyState(art: AppArts.bills, title: l10n.dayBookEmpty),
           )
         else
-          for (final e in entries)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Text(
-                DateFormat('hh:mm a').format(e.at),
-                style: AppText.caption,
-              ),
-              title: Text(e.title),
-              subtitle: e.sub.isEmpty ? null : Text(e.sub),
-              trailing: Text(
-                signedRupees(e.amount),
-                style: AppText.subtitle.copyWith(
-                  color: e.amount < 0 ? AppColors.error : null,
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.xxxl,
+            ),
+            sliver: SliverList.separated(
+              itemCount: entries.length,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+              itemBuilder: (_, i) => _DayEntryRow(entry: entries[i]),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Money that came in or went out, in its own colour.
+class _FlowCard extends StatelessWidget {
+  final String label;
+  final double amount;
+  final String detail;
+  final Color color;
+  final Color background;
+
+  const _FlowCard({
+    super.key,
+    required this.label,
+    required this.amount,
+    required this.detail,
+    required this.color,
+    required this.background,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = AppColors.secondaryLabelOf(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: AppRadius.lgRadius,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: AppText.footnote.copyWith(color: muted)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                rupees(amount),
+                style: AppText.title2.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: AppText.tabular,
                 ),
               ),
             ),
-      ],
+            if (detail.isNotEmpty)
+              Text(detail, style: AppText.footnote.copyWith(color: muted)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DayEntryRow extends StatelessWidget {
+  final _DayEntry entry;
+
+  const _DayEntryRow({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final due = entry.due;
+    // A bill is money owed until paid, so it shows no plus sign.
+    final (status, statusColor) = switch (due) {
+      null => (null, null),
+      <= 0.009 => (l10n.paid, AppColors.successOf(context)),
+      _ when due >= entry.amount - 0.009 => (
+        l10n.unpaid,
+        AppColors.dangerOf(context),
+      ),
+      _ => (l10n.dayBookPartPaid(rupees(due)), AppColors.warningOf(context)),
+    };
+    final muted = AppColors.secondaryLabelOf(context);
+    final time = DateFormat('h:mm a').format(entry.at);
+    return AppCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          AppLineIcon(entry.icon),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(entry.title, style: AppText.subtitle),
+                Text(
+                  [if (entry.sub.isNotEmpty) entry.sub, time].join(' · '),
+                  style: AppText.footnote.copyWith(color: muted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                entry.amount < 0
+                    ? signedRupees(entry.amount)
+                    : rupees(entry.amount),
+                style: AppText.subtitle.copyWith(fontFeatures: AppText.tabular),
+              ),
+              if (status != null)
+                Text(
+                  status,
+                  style: AppText.footnote.copyWith(
+                    color: statusColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

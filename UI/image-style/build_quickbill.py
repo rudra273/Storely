@@ -14,7 +14,7 @@ def uri(data):
 
 def mic():
     """Only the microphone of the voice banner, without the receipt."""
-    im = Image.open(PICS / "banners/voice.webp").convert("RGBA")
+    im = Image.open(HERE / "banners-3d/voice.webp").convert("RGBA")
     im = im.crop((0, 0, int(im.width * .47), im.height))
     im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())
     im.thumbnail((200, 200))

@@ -157,7 +157,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           final items = snapshot.items;
           if (items.isEmpty) {
             return const AppEmptyState(
-              icon: Icons.task_alt_rounded,
+              art: AppArts.done,
               title: 'All caught up',
               message:
                   'Overdue dues, expiring stock, sync problems and backup '

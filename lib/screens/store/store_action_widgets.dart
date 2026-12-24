@@ -467,7 +467,7 @@ typedef _BusinessTile = ({
   VoidCallback onTap,
 });
 
-/// "My business" grid (design More): the screens the owner uses, three per
+/// "My business" grid (design More): tools that help the shop grow, three per
 /// row; two per row at large text.
 class _BusinessGrid extends StatelessWidget {
   final List<_BusinessTile> tiles;
@@ -546,6 +546,77 @@ class _BusinessTileCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// "Make your business card" with the shop's own details in every design.
+class _BusinessCardBanner extends StatelessWidget {
+  static const _cardWidth = 168.0;
+
+  final ShopProfile shop;
+  final ValueChanged<BusinessCardDesign> onOpen;
+
+  const _BusinessCardBanner({required this.shop, required this.onOpen});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      key: const ValueKey('more-card-banner'),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.accentSoftOf(context),
+        borderRadius: AppRadius.xlRadius,
+      ),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.cardBannerTitle,
+                  style: AppText.title3.copyWith(
+                    color: AppColors.labelOf(context),
+                  ),
+                ),
+                Text(
+                  l10n.cardBannerHint,
+                  style: AppText.subheadline.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            height: _cardWidth / BusinessCard.size.aspectRatio,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              itemCount: BusinessCardDesign.values.length,
+              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+              itemBuilder: (_, i) {
+                final design = BusinessCardDesign.values[i];
+                return SizedBox(
+                  width: _cardWidth,
+                  child: BusinessCardChoice(
+                    key: ValueKey('more-card-${design.name}'),
+                    design: design,
+                    shop: shop,
+                    onTap: () => onOpen(design),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

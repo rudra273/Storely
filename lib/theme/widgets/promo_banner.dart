@@ -7,7 +7,7 @@ import '../app_spacing.dart';
 import '../app_text.dart';
 
 /// The 3D pictures for [PromoBanner] (sources: UI/image-style).
-enum PromoPicture { voice, photo, ask, premium, staff }
+enum PromoPicture { photo, ask, premium, staff }
 
 /// A tappable banner: small label, title, action and a 3D picture. Light in
 /// both themes. Violet is only for Storely AI; everything else is yellow.
@@ -22,8 +22,8 @@ class PromoBanner extends StatelessWidget {
   final String action;
   final VoidCallback onTap;
 
-  /// What screen readers say; the visible text by default.
-  final String? semanticLabel;
+  /// Leaves room at the right for the close button of [PromoBanners].
+  final bool closable;
 
   const PromoBanner({
     super.key,
@@ -34,7 +34,7 @@ class PromoBanner extends StatelessWidget {
     required this.title,
     required this.action,
     required this.onTap,
-    this.semanticLabel,
+    this.closable = false,
   });
 
   static const minHeight = 136.0;
@@ -61,13 +61,12 @@ class PromoBanner extends StatelessWidget {
           borderRadius: AppRadius.xlRadius,
           child: Semantics(
             button: true,
-            label: semanticLabel ?? '$label. $title. $action',
+            label: '$label. $title. $action',
             child: ExcludeSemantics(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: minHeight),
                 child: Padding(
-                  // The right side leaves room for the close button.
-                  padding: const EdgeInsets.fromLTRB(18, 16, 28, 16),
+                  padding: EdgeInsets.fromLTRB(18, 16, closable ? 28 : 18, 16),
                   child: Row(
                     children: [
                       Expanded(
@@ -145,20 +144,22 @@ class PromoBanner extends StatelessWidget {
   }
 }
 
-/// One or more [PromoBanner]s in one place, with a close button that hides
-/// them all. Several swipe sideways, with dots below; they never move by
+/// One or more [PromoBanner]s in one place, with an optional close button
+/// that hides them all. Several swipe sideways, with dots below; they never move by
 /// themselves. All are as tall as the tallest, at any text size.
 class PromoBanners extends StatefulWidget {
   final List<Widget> banners;
-  final VoidCallback onDismiss;
-  final String dismissTooltip;
+
+  /// Null: no close button, the banners always show.
+  final VoidCallback? onDismiss;
+  final String? dismissTooltip;
   final Key? dismissKey;
 
   const PromoBanners({
     super.key,
     required this.banners,
-    required this.onDismiss,
-    required this.dismissTooltip,
+    this.onDismiss,
+    this.dismissTooltip,
     this.dismissKey,
   });
 
@@ -195,20 +196,22 @@ class _PromoBannersState extends State<PromoBanners> {
   @override
   Widget build(BuildContext context) {
     final banners = widget.banners;
-    final close = Positioned(
-      top: 0,
-      right: 0,
-      child: IconButton(
-        key: widget.dismissKey,
-        onPressed: widget.onDismiss,
-        tooltip: widget.dismissTooltip,
-        icon: const Icon(
-          Icons.close_rounded,
-          size: 20,
-          color: AppColors.ink700,
-        ),
-      ),
-    );
+    final close = widget.onDismiss == null
+        ? const SizedBox.shrink()
+        : Positioned(
+            top: 0,
+            right: 0,
+            child: IconButton(
+              key: widget.dismissKey,
+              onPressed: widget.onDismiss,
+              tooltip: widget.dismissTooltip,
+              icon: const Icon(
+                Icons.close_rounded,
+                size: 20,
+                color: AppColors.ink700,
+              ),
+            ),
+          );
     if (banners.length == 1) return Stack(children: [banners.single, close]);
 
     // A page is the card plus a gap, so cards do not touch while swiping.

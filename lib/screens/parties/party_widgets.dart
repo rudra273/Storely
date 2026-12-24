@@ -106,7 +106,8 @@ class _PartySegment extends StatelessWidget {
 }
 
 /// Tinted money summary for the open tab (design §7.3): "You will collect"
-/// in coral for customers, "You will pay" in blue for suppliers.
+/// in coral for customers, "You will pay" in blue for suppliers, and a calm
+/// green "All settled" when nothing is due.
 class _PartySummaryCard extends StatelessWidget {
   final bool customers;
   final double amount;
@@ -122,14 +123,19 @@ class _PartySummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tone = customers
+    final settled = count == 0;
+    final tone = settled
+        ? AppColors.successOf(context)
+        : customers
         ? AppColors.dangerOf(context)
         : AppColors.infoOf(context);
     final muted = AppColors.secondaryLabelOf(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: customers
+        color: settled
+            ? AppColors.successSoftOf(context)
+            : customers
             ? AppColors.dangerSoftOf(context)
             : AppColors.infoSoftOf(context),
         borderRadius: BorderRadius.circular(16),
@@ -145,7 +151,11 @@ class _PartySummaryCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(
-              customers ? Icons.south_west_rounded : Icons.north_east_rounded,
+              settled
+                  ? Icons.check_rounded
+                  : customers
+                  ? Icons.south_west_rounded
+                  : Icons.north_east_rounded,
               color: tone,
               size: 22,
             ),
@@ -156,17 +166,19 @@ class _PartySummaryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (!settled) ...[
+                  Text(
+                    customers
+                        ? l10n.partiesYouWillCollect
+                        : l10n.partiesYouWillPay,
+                    style: AppText.footnote.copyWith(color: muted),
+                  ),
+                  const SizedBox(height: 2),
+                ],
                 Text(
-                  customers
-                      ? l10n.partiesYouWillCollect
-                      : l10n.partiesYouWillPay,
-                  style: AppText.footnote.copyWith(color: muted),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  _wholeRupees(amount),
+                  settled ? l10n.partiesAllSettled : _wholeRupees(amount),
                   style: AppText.title2.copyWith(
-                    color: tone,
+                    color: settled ? AppColors.labelOf(context) : tone,
                     fontWeight: FontWeight.w700,
                     fontFeatures: AppText.tabular,
                   ),

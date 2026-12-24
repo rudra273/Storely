@@ -4,9 +4,12 @@ import '../db/database_helper.dart';
 import '../l10n/l10n.dart';
 import '../services/kpi_prefs.dart';
 import '../theme/app_theme.dart';
+import '../utils/money.dart';
 import 'kpi_widgets.dart';
 import 'reports_screens.dart';
 import 'ai/storely_ai.dart';
+
+part 'reports_overview.dart';
 
 const _donutColors = [
   AppColors.ink900,
@@ -106,10 +109,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     // A key derived from the period so every tile rebuilds its Future when the
     // date range changes (each tile is otherwise lazy and caches its Future).
     final periodKey = '${_from ?? ''}_${_to ?? ''}';
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: navyAppBar(
-        title: 'Reports',
+        title: l10n.reports,
         actions: [
           IconButton(
             tooltip: 'Customize dashboard',
@@ -120,23 +124,52 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
       body: CustomScrollView(
         slivers: [
-          if (storelyAiEnabled)
-            SliverToBoxAdapter(
-              child: ListTile(
-                leading: const StorelyAiMark(),
-                title: const Text('Explain my week'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => openStorelyAi(context, start: AiStart.week),
-              ),
-            ),
-          const SliverToBoxAdapter(child: ReportShortcuts()),
           SliverToBoxAdapter(
             child: _PeriodFilter(selected: _period, onSelect: _setPeriod),
           ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
-              child: _DashboardBody(from: _from, to: _to, periodKey: periodKey),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              40,
+            ),
+            sliver: SliverList.list(
+              children: [
+                _SalesOverview(
+                  key: ValueKey('overview-$periodKey'),
+                  from: _from,
+                  to: _to,
+                ),
+                if (storelyAiEnabled) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  AppCard(
+                    onTap: () => openStorelyAi(context, start: AiStart.week),
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Row(
+                      children: [
+                        const StorelyAiMark(),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Text(
+                            l10n.reportsExplainWeek,
+                            style: AppText.subtitle,
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.tertiaryLabelOf(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.xl),
+                Text(l10n.reportsAll, style: AppText.headline),
+                const SizedBox(height: AppSpacing.md),
+                const ReportShortcuts(),
+                _DashboardBody(from: _from, to: _to, periodKey: periodKey),
+              ],
             ),
           ),
         ],
@@ -167,9 +200,7 @@ class _DashboardBody extends StatelessWidget {
           .where((d) => d.category == category && prefs.isEnabled(d.id))
           .toList();
       if (enabledDefs.isEmpty) continue;
-      children.add(
-        KpiSectionHeader(emoji: category.emoji, title: category.label),
-      );
+      children.add(KpiSectionHeader(title: category.label));
       for (final def in enabledDefs) {
         final builder = _kpiBuilders[def.id];
         if (builder == null) continue;
@@ -284,32 +315,12 @@ typedef _KpiBuilder =
 
 final Map<String, _KpiBuilder> _kpiBuilders = {
   // ── Sales & Revenue ─────────────────────────────────────────────────────
-  'total_revenue': (ctx, db, from, to) => _KpiTile<double>(
-    title: ctx.l10n.booked,
-    load: () => db.kpiTotalRevenue(from: from, to: to),
-    builder: (v) => KpiCardRow(
-      left: KpiCard(
-        title: ctx.l10n.booked,
-        value: fmtRupee(v),
-        icon: Icons.currency_rupee_rounded,
-      ),
-      right: _KpiTile<double>(
-        title: ctx.l10n.collected,
-        load: () => db.kpiCollected(from: from, to: to),
-        builder: (c) => KpiCard(
-          title: ctx.l10n.collected,
-          value: fmtRupee(c),
-          icon: Icons.account_balance_wallet_rounded,
-        ),
-      ),
-    ),
-  ),
   'avg_order_value': (ctx, db, from, to) => _KpiTile<double>(
     title: 'Average Order Value',
     load: () => db.kpiAverageOrderValue(from: from, to: to),
     builder: (v) => KpiCardRow(
       left: KpiCard(
-        title: 'AVG ORDER VALUE',
+        title: 'Average bill',
         value: fmtRupee(v),
         icon: Icons.receipt_rounded,
       ),
@@ -317,7 +328,7 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
         title: 'Discount Rate',
         load: () => db.kpiDiscountRate(from: from, to: to),
         builder: (d) => KpiCard(
-          title: 'DISCOUNT RATE',
+          title: 'Discount rate',
           value: fmtPct(d),
           subtitle: 'Target < 5%',
           valueColor: d > 5 ? AppColors.error : AppColors.success,
@@ -357,21 +368,6 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
           )
           .toList();
       return KpiDonut(title: 'Collections by Payment Method', segments: segs);
-    },
-  ),
-  'unpaid_bills': (ctx, db, from, to) => _KpiTile<Map<String, dynamic>>(
-    title: 'Unpaid Bills',
-    load: () => db.kpiUnpaidBillsValue(),
-    builder: (m) {
-      final count = m['count'] as int;
-      final total = m['total'] as double;
-      return KpiCard(
-        title: 'UNPAID BILLS',
-        value: fmtRupee(total),
-        subtitle: '$count unpaid bill${count == 1 ? '' : 's'} outstanding',
-        valueColor: count > 0 ? AppColors.error : AppColors.success,
-        icon: Icons.pending_actions_rounded,
-      );
     },
   ),
   'revenue_by_category': (ctx, db, from, to) =>
@@ -417,13 +413,13 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
       load: () => db.kpiGrossMarginPercent(from: from, to: to),
       builder: (margin) => KpiCardRow(
         left: KpiCard(
-          title: 'GROSS PROFIT',
+          title: 'Gross profit',
           value: fmtRupee(gp),
           valueColor: gp >= 0 ? AppColors.success : AppColors.error,
           icon: Icons.trending_up_rounded,
         ),
         right: KpiCard(
-          title: 'GROSS MARGIN',
+          title: 'Gross margin',
           value: fmtPct(margin),
           subtitle: 'Target > 20%',
           valueColor: margin >= 20
@@ -441,12 +437,12 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
       load: () => db.kpiNetProfitAfterCommission(from: from, to: to),
       builder: (net) => KpiCardRow(
         left: KpiCard(
-          title: 'COMMISSION PAID',
+          title: 'Commission paid',
           value: fmtRupee(comm),
           icon: Icons.payments_rounded,
         ),
         right: KpiCard(
-          title: 'NET PROFIT',
+          title: 'Net profit',
           value: fmtRupee(net),
           valueColor: net >= 0 ? AppColors.success : AppColors.error,
         ),
@@ -472,7 +468,7 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
     title: 'GST Collected',
     load: () => db.kpiGstCollected(from: from, to: to),
     builder: (v) => KpiCard(
-      title: 'GST COLLECTED',
+      title: 'GST collected',
       value: fmtRupee(v),
       subtitle: 'Matches GST returns',
       icon: Icons.account_balance_rounded,
@@ -587,12 +583,12 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
       load: () => db.kpiOutOfStockCount(),
       builder: (oos) => KpiCardRow(
         left: KpiCard(
-          title: 'INVENTORY VALUE',
+          title: 'Stock value',
           value: fmtRupee(inv),
           icon: Icons.inventory_2_rounded,
         ),
         right: KpiCard(
-          title: 'OUT OF STOCK',
+          title: 'Out of stock',
           value: '$oos',
           subtitle: 'products',
           valueColor: oos > 0 ? AppColors.error : AppColors.success,
@@ -623,7 +619,7 @@ final Map<String, _KpiBuilder> _kpiBuilders = {
     title: 'Inventory Turnover',
     load: () => db.kpiInventoryTurnoverRate(),
     builder: (v) => KpiCard(
-      title: 'INVENTORY TURNOVER RATE',
+      title: 'Stock turnover',
       value: '${v.toStringAsFixed(2)}×',
       subtitle: 'Target > 4× per year',
       valueColor: v >= 4 ? AppColors.successOf(ctx) : AppColors.warningOf(ctx),

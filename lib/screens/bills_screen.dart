@@ -633,7 +633,7 @@ class _BillsScreenState extends State<BillsScreen> {
         SliverFillRemaining(
           hasScrollBody: false,
           child: AppEmptyState(
-            icon: Icons.receipt_long_outlined,
+            art: AppArts.search,
             title: _searchQuery.isNotEmpty
                 ? l10n.noMatchingBills
                 : !_showCancelled &&
@@ -742,7 +742,7 @@ class _BillsScreenState extends State<BillsScreen> {
 
   Widget _buildEmpty() {
     return AppEmptyState(
-      icon: Icons.receipt_long_outlined,
+      art: AppArts.bills,
       title: context.l10n.noBillsYet,
       message: context.l10n.createFirstBill,
       secondaryAction: TestKeys.tag(

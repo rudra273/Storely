@@ -11,7 +11,14 @@ import '../../theme/app_theme.dart';
 class LanguageScreen extends StatefulWidget {
   final VoidCallback onContinue;
 
-  const LanguageScreen({super.key, required this.onContinue});
+  /// First run: greets the new user above the language choice.
+  final bool welcome;
+
+  const LanguageScreen({
+    super.key,
+    required this.onContinue,
+    this.welcome = false,
+  });
 
   @override
   State<LanguageScreen> createState() => _LanguageScreenState();
@@ -60,13 +67,18 @@ class _LanguageScreenState extends State<LanguageScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(AppSpacing.xxl),
                 children: [
-                  const SizedBox(height: AppSpacing.xxl),
-                  Icon(
-                    Icons.translate_rounded,
-                    size: 40,
-                    color: AppColors.tintOf(context),
-                  ),
                   const SizedBox(height: AppSpacing.lg),
+                  const Center(child: AppArt(AppArts.shop, width: 208)),
+                  const SizedBox(height: AppSpacing.lg),
+                  if (widget.welcome) ...[
+                    Text(
+                      l10n.onboardWelcome,
+                      style: AppText.headline.copyWith(
+                        color: AppColors.secondaryLabelOf(context),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                  ],
                   Text(
                     l10n.onboardLanguageTitle,
                     style: AppText.display.copyWith(

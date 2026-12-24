@@ -71,6 +71,40 @@ def icons(t):
             + f'<path fill="{body}" d="{rect(8, 14, 37, 43, 5)}"/>'
             + f'<path fill="{Y}" stroke="none" d="{rect(15, 21, 23, 8, 2)}"/>'
             + stroke("M16 37h21M16 46h12", soft),
+        # Reports
+        "stock":
+            main(rect(6, 30, 23, 23, 3)) + main(rect(31, 30, 23, 23, 3)) + gold(rect(18, 7, 23, 23, 3))
+            + stroke("M26 7v8h7V7M14 30v7h7v-7M39 30v7h7v-7"),
+        "expiring":
+            main(rect(6, 11, 42, 41, 5)) + stroke("M6 23h42M17 6v9M37 6v9") + stroke("M15 32h12M15 41h8", soft)
+            + disc(45, 44, 12) + stroke("M45 37v7l5 3", INK),
+        "tax":
+            main("M10 7h34a4 4 0 0 1 4 4v42l-6-4-5 4-5-4-5 4-5-4-5 4-5-4-6 4V11a4 4 0 0 1 4-4z")
+            + stroke("M19 36l17-17") + disc(20, 21, 4) + disc(35, 34, 4),
+        "gstr":
+            main("M12 6h24l13 13v31a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z")
+            + gold("M36 6v13h13z") + stroke("M17 29h22M17 37h22M17 45h12", soft),
+        # More
+        "whatsapp":
+            main("M28 6a23 23 0 0 1 0 46 23 23 0 0 1-11-2.800L6 52l3.200-10.500A23 23 0 0 1 28 6z")
+            + gold("M20 25h7l11-6v21l-11-6h-7a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3z") + stroke("M43 25v9"),
+        "website":
+            main(rect(5, 9, 50, 40, 5)) + stroke("M5 19h50") + stroke("M12 14h.1M18 14h.1")
+            + gold("M17 27h26l3 7a5 5 0 0 1-9.600 0 5 5 0 0 1-9.600 0 5 5 0 0 1-9.600 0z") + stroke("M20 39v10M40 39v10"),
+        "staff":
+            main("M6 53V44a10 10 0 0 1 10-10h12a10 10 0 0 1 10 10v9z")
+            + f'<circle cx="22" cy="19" r="10" fill="{body}"/>'
+            + gold("M43 53V44a14 14 0 0 0-4-9.500h7a10 10 0 0 1 10 10V53z") + disc(43, 21, 8),
+        "web":
+            main(rect(9, 10, 44, 31, 4)) + gold("M3 46h56l-3 6a4 4 0 0 1-3.500 2h-43A4 4 0 0 1 6 52z")
+            + stroke("M18 32v-6M27 32V19M36 32v-9", soft) + stroke("M44 19v13"),
+        "referral":
+            main(rect(8, 27, 44, 27, 4)) + gold(rect(4, 17, 52, 12, 3)) + stroke("M30 17v37")
+            + stroke("M30 17c-5-14-20-10-14-2 2 2 8 2 14 2zM30 17c5-14 20-10 14-2-2 2-8 2-14 2z"),
+        "calculator":
+            main(rect(10, 5, 40, 50, 6)) + gold(rect(17, 12, 26, 11, 3))
+            + stroke("M19 32h.1M30 32h.1M41 32h.1M19 40h.1M30 40h.1M19 48h.1M30 48h.1", w=5)
+            + stroke("M41 40v8", Y, 6),
     }
 
 

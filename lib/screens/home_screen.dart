@@ -388,20 +388,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             onReports: _openReports,
                             onQrSheet: _openQrSheet,
                           ),
-                          if (!HomeSectionPrefs.instance.aiBannerHidden) ...[
-                            const SizedBox(height: AppSpacing.xl),
-                            ValueListenableBuilder<CloudState>(
-                              valueListenable: CloudService.instance.state,
-                              builder: (context, cloud, _) => PromoBanners(
-                                onDismiss: _hideAiBanner,
-                                dismissTooltip: context.l10n.homeHideBanner,
-                                dismissKey: const ValueKey(
-                                  'home-ai-banner-dismiss',
-                                ),
-                                banners: _banners(cloud),
-                              ),
-                            ),
-                          ],
+                          const SizedBox(height: AppSpacing.xl),
+                          ValueListenableBuilder<CloudState>(
+                            valueListenable: CloudService.instance.state,
+                            builder: (context, cloud, _) =>
+                                PromoBanners(banners: _banners(cloud)),
+                          ),
                           const SizedBox(height: AppSpacing.xxl),
                           SectionHeader(
                             title: context.l10n.homeLatestBills,
@@ -429,8 +421,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Voice bill, supplier bill from a photo, questions to Storely AI, and
-  /// Premium for the owner of a Free shop.
+  /// Supplier bill from a photo, questions to Storely AI, and Premium for the
+  /// owner of a Free shop. Voice bills start from the Biller row.
   List<Widget> _banners(CloudState cloud) {
     final l10n = context.l10n;
     PromoBanner ai({
@@ -439,7 +431,6 @@ class _HomeScreenState extends State<HomeScreen> {
       required String title,
       required String action,
       required VoidCallback onTap,
-      String? semanticLabel,
     }) => PromoBanner(
       key: ValueKey(key),
       picture: picture,
@@ -449,19 +440,8 @@ class _HomeScreenState extends State<HomeScreen> {
       title: title,
       action: storelyAiEnabled ? action : l10n.homePreview,
       onTap: storelyAiEnabled ? onTap : _showAiPromo,
-      semanticLabel: semanticLabel,
     );
     return [
-      ai(
-        key: 'home-ai-banner',
-        picture: PromoPicture.voice,
-        title: storelyAiEnabled ? l10n.assistVoiceStart : l10n.homeBillByVoice,
-        action: l10n.homeAssistExample1,
-        onTap: _quickBill,
-        semanticLabel: storelyAiEnabled
-            ? l10n.homeAiBannerLabel
-            : l10n.homeAiBannerPreviewLabel,
-      ),
       if (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)
         ai(
           key: 'home-photo-banner',
@@ -518,24 +498,6 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     openStorelyAi(context);
-  }
-
-  void _hideAiBanner() {
-    final prefs = HomeSectionPrefs.instance;
-    unawaited(prefs.setAiBannerHidden(true));
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.homeAiBannerHidden),
-          // An action keeps a snackbar up until tapped; let it time out.
-          persist: false,
-          action: SnackBarAction(
-            label: context.l10n.undo,
-            onPressed: () => unawaited(prefs.setAiBannerHidden(false)),
-          ),
-        ),
-      );
   }
 
   /// Shop name ▾: "Your businesses" sheet. The open business opens its

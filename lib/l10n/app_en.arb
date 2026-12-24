@@ -601,13 +601,10 @@
   "homeAssistExample3": "“दो पैकेट दूध”",
   "homeAssistLabel": "Start a bill by voice",
   "homeStorelyAi": "Storely AI",
-  "homeBillByVoice": "Bill by voice",
   "homePreview": "Preview",
   "homeAssistPreviewLabel": "Storely AI: Speak or type a bill. Preview",
-  "homeAiBannerPreviewLabel": "Storely AI: Bill by voice. Preview",
-  "homeAiBannerLabel": "Start a bill by voice",
   "homeHideBanner": "Hide",
-  "homeAiBannerHidden": "Banner hidden.",
+  "bannerHidden": "Banner hidden.",
   "bannerPhotoTitle": "Add a supplier bill from a photo",
   "bannerPhotoAction": "Scan a bill",
   "bannerAskTitle": "Ask about your shop",
@@ -1803,7 +1800,6 @@
   "assistSkip": "Skip",
   "assistSignIn": "Sign in to use Storely AI.",
   "assistVoiceDenied": "Allow microphone access to speak a bill.",
-  "assistVoiceStart": "Start voice billing",
   "assistWhich": "Which one?",
   "assistNoMatch": "Not in your items by this name",
   "assistPickSearch": "Search your items",
@@ -2009,5 +2005,167 @@
   "@partyUseName": {"placeholders": {"name": {"type": "String"}}},
   "partySeeAll": "See all {count}",
   "@partySeeAll": {"placeholders": {"count": {"type": "int"}}},
-  "partyCreateFailed": "Could not create the party. Tap the party box to add it."
+  "partyCreateFailed": "Could not create the party. Tap the party box to add it.",
+  "partiesAllSettled": "All settled",
+  "dayBookCameIn": "Came in",
+  "dayBookWentOut": "Went out",
+  "dayBookCash": "Cash for the day",
+  "dayBookCashHint": "Cash received, less cash refunds and cash expenses.",
+  "dayBookSales": "Sales (bills)",
+  "dayBookEmpty": "Nothing recorded on this day",
+  "dayBookPrevious": "Previous day",
+  "dayBookNext": "Next day",
+  "dayBookBill": "Bill {number}",
+  "@dayBookBill": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "dayBookCreditNote": "Credit note {number}",
+  "@dayBookCreditNote": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "dayBookPartPaid": "{amount} due",
+  "@dayBookPartPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dayBookExpense": "Expense",
+  "reportsSales": "Sales",
+  "reportsReceived": "Received",
+  "reportsToCollect": "To collect, all bills",
+  "reportsLastWeek": "Sales in the last 7 days",
+  "reportsAll": "All reports",
+  "reportsExplainWeek": "Explain my week",
+  "reportsProfitLoss": "Profit & loss",
+  "reportsDues": "Dues ageing",
+  "reportsStock": "Stock value",
+  "reportsExpiring": "Expiring",
+  "reportsTax": "Tax summary",
+  "moreGetWebsite": "Get a website",
+  "moreGetWebsiteSoon": "A website for your shop is coming soon.",
+  "moreStaff": "Manage staff",
+  "moreWeb": "Storely on web",
+  "moreWebSoon": "Using Storely in your computer browser is coming soon.",
+  "moreRefer": "Refer a friend",
+  "moreReferText": "I use Storely to make bills and manage stock in my shop. Try it: {link}",
+  "@moreReferText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "cardTitle": "Business card",
+  "cardBannerTitle": "Make your business card",
+  "cardBannerHint": "Pick a design and share it",
+  "cardChoose": "Choose a design",
+  "cardDesign": "Card design {number}",
+  "@cardDesign": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "cardShare": "Share card",
+  "cardShareFailed": "Could not share the card. Try again.",
+  "cardMissingDetails": "Add your phone and address in the shop profile to show them here.",
+  "calcTitle": "Calculator",
+  "calcSum": "Sum",
+  "calcGst": "GST",
+  "calcProfit": "Profit",
+  "calcClear": "Clear",
+  "calcDelete": "Delete last",
+  "calcAmount": "Amount",
+  "calcGstIncluded": "Amount already includes GST",
+  "calcBeforeGst": "Before GST",
+  "calcWithGst": "With GST",
+  "calcCost": "Cost price",
+  "calcPrice": "Selling price",
+  "calcMargin": "Margin on selling price",
+  "calcMarkup": "Markup on cost",
+  "waTitle": "WhatsApp marketing",
+  "waMessage": "Message",
+  "waNameHint": "{name} becomes each customer’s name.",
+  "@waNameHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "waShareGroup": "Share to a group or status",
+  "waCustomers": "Send to customers",
+  "waHow": "WhatsApp opens with the message ready. You press send there.",
+  "waAway": "Not seen in {days} days",
+  "@waAway": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "waNobody": "No customers here",
+  "waNobodyHint": "Add phone numbers to your customers to message them.",
+  "waSend": "Send",
+  "waOpened": "Opened",
+  "waOffer": "Offer",
+  "waNewStock": "New stock",
+  "waFestival": "Festival",
+  "waThanks": "Thank you",
+  "waOfferText": "Namaste {name},\n\nThere is a special offer at {shop} this week. Visit us soon!",
+  "@waOfferText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "waNewStockText": "Namaste {name},\n\nNew stock has arrived at {shop}. Come and have a look!",
+  "@waNewStockText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "waFestivalText": "Namaste {name},\n\nWarm festival wishes to you and your family from {shop}!",
+  "@waFestivalText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "waThanksText": "Namaste {name},\n\nThank you for shopping at {shop}. See you again soon!",
+  "@waThanksText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardWelcome": "Welcome to Storely"
 }

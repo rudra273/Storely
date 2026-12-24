@@ -129,7 +129,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           appBar: navyAppBar(title: 'Expenses'),
           floatingActionButtonAnimator:
               FloatingActionButtonAnimator.noAnimation,
-          floatingActionButton: canManage
+          floatingActionButton: canManage && _expenses.isNotEmpty
               ? FloatingActionButton.extended(
                   key: const ValueKey('add-expense'),
                   onPressed: () => _edit(),
@@ -202,18 +202,16 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 child: _loading
                     ? const AppSkeletonList()
                     : _expenses.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.xxl),
-                          child: Text(
-                            canManage
-                                ? 'No expenses this month. Add rent, salary, '
-                                      'tea or transport to see your real profit.'
-                                : 'No expenses this month.',
-                            textAlign: TextAlign.center,
-                            style: AppText.caption,
-                          ),
-                        ),
+                    ? AppEmptyState(
+                        art: AppArts.expenses,
+                        title: 'No expenses this month',
+                        message: canManage
+                            ? 'Add rent, salary, tea or transport to see your '
+                                  'real profit.'
+                            : null,
+                        actionKey: const ValueKey('add-expense'),
+                        actionLabel: 'Add expense',
+                        onAction: canManage ? () => _edit() : null,
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(

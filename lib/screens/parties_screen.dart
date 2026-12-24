@@ -227,7 +227,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
       ),
       // No default scale-and-turn when the button appears.
       floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
-      floatingActionButton: _canEdit
+      floatingActionButton: _canEdit && !_loading && _parties.isNotEmpty
           ? AppExtendedFab(
               label: customers
                   ? l10n.partiesAddCustomer
@@ -242,9 +242,15 @@ class _PartiesScreenState extends State<PartiesScreen> {
           ? const AppSkeletonList()
           : _parties.isEmpty
           ? AppEmptyState(
-              icon: Icons.people_outline_rounded,
+              art: AppArts.parties,
               title: l10n.partiesEmptyTitle,
               message: l10n.partiesEmptyMessage,
+              actionKey: const ValueKey('parties-create'),
+              actionLabel: customers
+                  ? l10n.partiesAddCustomer
+                  : l10n.partiesAddSupplier,
+              actionIcon: Icons.person_add_alt_1_rounded,
+              onAction: _canEdit ? _create : null,
             )
           : NotificationListener<UserScrollNotification>(
               onNotification: (n) {
@@ -343,7 +349,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: AppEmptyState(
-                        icon: Icons.search_off_rounded,
+                        art: AppArts.search,
                         title: l10n.partiesNoneHere,
                         message: query.isNotEmpty
                             ? l10n.partiesNoMatch(query)

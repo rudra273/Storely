@@ -85,15 +85,9 @@ void main() {
     tester,
   ) async {
     signIn('owner', premium: false);
-    await mount(tester, home(), 'home-ai-banner');
-    expect(key('home-photo-banner'), findsOneWidget);
-    expect(key('home-ask-banner'), findsOneWidget);
-    expect(tester.getTopLeft(key('home-ai-banner')).dx, 16);
-    for (final next in [
-      'home-photo-banner',
-      'home-ask-banner',
-      'home-premium-banner',
-    ]) {
+    await mount(tester, home(), 'home-ask-banner');
+    expect(tester.getTopLeft(key('home-photo-banner')).dx, 16);
+    for (final next in ['home-ask-banner', 'home-premium-banner']) {
       await tester.fling(find.byType(PromoBanners), const Offset(-200, 0), 900);
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(key(next)).dx, moreOrLessEquals(16));
@@ -115,7 +109,7 @@ void main() {
         ),
       );
       signIn('owner', premium: true);
-      await mount(tester, home(), 'home-ai-banner');
+      await mount(tester, home(), 'home-ask-banner');
       for (final label in [
         'Invoices',
         'New purchase',
@@ -132,7 +126,7 @@ void main() {
 
       signIn('staff', premium: true);
       db.isAdminMutationAllowed = () => false;
-      await mount(tester, home(), 'home-ai-banner');
+      await mount(tester, home(), 'home-ask-banner');
       expect(find.text('Add item'), findsOneWidget);
       expect(find.text('New purchase'), findsNothing);
       expect(find.text('Name, price and stock'), findsNothing);
@@ -161,7 +155,7 @@ void main() {
     }
 
     signIn('owner', premium: true);
-    await mount(tester, home(), 'home-ai-banner');
+    await mount(tester, home(), 'home-ask-banner');
     expect(find.text('Speak, I’ll bill'), findsOneWidget);
     expect(tester.getSize(key('home-assist-bar')).height, 56);
     expect(await watch(), hasLength(4));
@@ -177,7 +171,7 @@ void main() {
     tester,
   ) async {
     signIn('owner', premium: true);
-    await mount(tester, home(), 'home-ai-banner');
+    await mount(tester, home(), 'home-ask-banner');
     expect(key('home-premium-banner'), findsNothing);
     signIn('owner');
     await tester.pump();
@@ -186,7 +180,7 @@ void main() {
 
     signIn('staff', premium: false);
     db.isAdminMutationAllowed = () => false;
-    await mount(tester, home(), 'home-ai-banner');
+    await mount(tester, home(), 'home-ask-banner');
     expect(key('home-premium-banner'), findsNothing);
     expect(key('home-photo-banner'), findsNothing);
     expect(key('home-ask-banner'), findsOneWidget);
@@ -197,12 +191,12 @@ void main() {
     tester,
   ) async {
     signIn('admin', premium: true);
-    await mount(tester, const StoreScreen(), 'more-bills');
+    await mount(tester, const StoreScreen(), 'more-staff');
     expect(key('more-staff-banner'), findsNothing);
     await unmount(tester);
 
     signIn('owner', premium: false);
-    await mount(tester, const StoreScreen(), 'more-bills');
+    await mount(tester, const StoreScreen(), 'more-staff');
     await tester.tap(key('more-staff-banner'));
     await tester.pumpAndSettle();
     expect(key('premium-promo'), findsOneWidget);

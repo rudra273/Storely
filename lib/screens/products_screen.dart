@@ -2244,7 +2244,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Widget _buildEmpty() {
     final l10n = context.l10n;
     return AppEmptyState(
-      icon: Icons.inventory_2_outlined,
+      art: AppArts.items,
       title: l10n.itemsEmptyTitle,
       message: l10n.itemsEmptyMessage,
       actionLabel: widget.isActiveMainTab ? l10n.itemsAddFirst : null,
@@ -2334,7 +2334,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         Expanded(
           child: _filtered.isEmpty
               ? AppEmptyState(
-                  icon: Icons.search_off_rounded,
+                  art: AppArts.search,
                   title: 'No matching items',
                   message: _activeFilterCount > 0
                       ? 'Try removing a filter.'

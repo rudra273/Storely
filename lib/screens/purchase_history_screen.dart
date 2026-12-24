@@ -112,18 +112,26 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
     if (mounted) await _refresh();
   }
 
+  Future<void> _newPurchase() async {
+    await openNewPurchaseFlow(context);
+    if (mounted) await _refresh();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Purchases')),
     floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
+    // An empty list has its own button in the middle.
     floatingActionButton: _allowed
-        ? AppExtendedFab(
-            label: 'New purchase',
-            extended: true,
-            onPressed: () async {
-              await openNewPurchaseFlow(context);
-              if (mounted) await _refresh();
-            },
+        ? FutureBuilder<List<PurchaseDocument>>(
+            future: _documents,
+            builder: (context, snapshot) => snapshot.data?.isEmpty ?? true
+                ? const SizedBox.shrink()
+                : AppExtendedFab(
+                    label: 'New purchase',
+                    extended: true,
+                    onPressed: _newPurchase,
+                  ),
           )
         : null,
     body: !_allowed
@@ -145,11 +153,13 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
                 return const Center(child: CircularProgressIndicator());
               }
               if (documents.isEmpty) {
-                return const AppEmptyState(
-                  icon: Icons.local_shipping_outlined,
+                return AppEmptyState(
+                  art: AppArts.purchases,
                   title: 'No purchases yet',
                   message:
                       'Enter a supplier bill to add its stock and keep track of what you owe.',
+                  actionLabel: 'New purchase',
+                  onAction: _newPurchase,
                 );
               }
               return _list(documents);
@@ -223,7 +233,7 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
             const SliverFillRemaining(
               hasScrollBody: false,
               child: AppEmptyState(
-                icon: Icons.search_off_rounded,
+                art: AppArts.search,
                 title: 'Nothing here',
                 message: 'Try another search or filter.',
               ),

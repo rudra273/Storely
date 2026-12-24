@@ -1454,9 +1454,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeStorelyAi => 'Storely AI';
 
   @override
-  String get homeBillByVoice => 'Bill by voice';
-
-  @override
   String get homePreview => 'Preview';
 
   @override
@@ -1464,16 +1461,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Storely AI: Speak or type a bill. Preview';
 
   @override
-  String get homeAiBannerPreviewLabel => 'Storely AI: Bill by voice. Preview';
-
-  @override
-  String get homeAiBannerLabel => 'Start a bill by voice';
-
-  @override
   String get homeHideBanner => 'Hide';
 
   @override
-  String get homeAiBannerHidden => 'Banner hidden.';
+  String get bannerHidden => 'Banner hidden.';
 
   @override
   String get bannerPhotoTitle => 'Add a supplier bill from a photo';
@@ -3763,9 +3754,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistVoiceDenied => 'Allow microphone access to speak a bill.';
 
   @override
-  String get assistVoiceStart => 'Start voice billing';
-
-  @override
   String get assistWhich => 'Which one?';
 
   @override
@@ -4263,4 +4251,250 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get partyCreateFailed =>
       'Could not create the party. Tap the party box to add it.';
+
+  @override
+  String get partiesAllSettled => 'All settled';
+
+  @override
+  String get dayBookCameIn => 'Came in';
+
+  @override
+  String get dayBookWentOut => 'Went out';
+
+  @override
+  String get dayBookCash => 'Cash for the day';
+
+  @override
+  String get dayBookCashHint =>
+      'Cash received, less cash refunds and cash expenses.';
+
+  @override
+  String get dayBookSales => 'Sales (bills)';
+
+  @override
+  String get dayBookEmpty => 'Nothing recorded on this day';
+
+  @override
+  String get dayBookPrevious => 'Previous day';
+
+  @override
+  String get dayBookNext => 'Next day';
+
+  @override
+  String dayBookBill(String number) {
+    return 'Bill $number';
+  }
+
+  @override
+  String dayBookCreditNote(String number) {
+    return 'Credit note $number';
+  }
+
+  @override
+  String dayBookPartPaid(String amount) {
+    return '$amount due';
+  }
+
+  @override
+  String get dayBookExpense => 'Expense';
+
+  @override
+  String get reportsSales => 'Sales';
+
+  @override
+  String get reportsReceived => 'Received';
+
+  @override
+  String get reportsToCollect => 'To collect, all bills';
+
+  @override
+  String get reportsLastWeek => 'Sales in the last 7 days';
+
+  @override
+  String get reportsAll => 'All reports';
+
+  @override
+  String get reportsExplainWeek => 'Explain my week';
+
+  @override
+  String get reportsProfitLoss => 'Profit & loss';
+
+  @override
+  String get reportsDues => 'Dues ageing';
+
+  @override
+  String get reportsStock => 'Stock value';
+
+  @override
+  String get reportsExpiring => 'Expiring';
+
+  @override
+  String get reportsTax => 'Tax summary';
+
+  @override
+  String get moreGetWebsite => 'Get a website';
+
+  @override
+  String get moreGetWebsiteSoon => 'A website for your shop is coming soon.';
+
+  @override
+  String get moreStaff => 'Manage staff';
+
+  @override
+  String get moreWeb => 'Storely on web';
+
+  @override
+  String get moreWebSoon =>
+      'Using Storely in your computer browser is coming soon.';
+
+  @override
+  String get moreRefer => 'Refer a friend';
+
+  @override
+  String moreReferText(String link) {
+    return 'I use Storely to make bills and manage stock in my shop. Try it: $link';
+  }
+
+  @override
+  String get cardTitle => 'Business card';
+
+  @override
+  String get cardBannerTitle => 'Make your business card';
+
+  @override
+  String get cardBannerHint => 'Pick a design and share it';
+
+  @override
+  String get cardChoose => 'Choose a design';
+
+  @override
+  String cardDesign(int number) {
+    return 'Card design $number';
+  }
+
+  @override
+  String get cardShare => 'Share card';
+
+  @override
+  String get cardShareFailed => 'Could not share the card. Try again.';
+
+  @override
+  String get cardMissingDetails =>
+      'Add your phone and address in the shop profile to show them here.';
+
+  @override
+  String get calcTitle => 'Calculator';
+
+  @override
+  String get calcSum => 'Sum';
+
+  @override
+  String get calcGst => 'GST';
+
+  @override
+  String get calcProfit => 'Profit';
+
+  @override
+  String get calcClear => 'Clear';
+
+  @override
+  String get calcDelete => 'Delete last';
+
+  @override
+  String get calcAmount => 'Amount';
+
+  @override
+  String get calcGstIncluded => 'Amount already includes GST';
+
+  @override
+  String get calcBeforeGst => 'Before GST';
+
+  @override
+  String get calcWithGst => 'With GST';
+
+  @override
+  String get calcCost => 'Cost price';
+
+  @override
+  String get calcPrice => 'Selling price';
+
+  @override
+  String get calcMargin => 'Margin on selling price';
+
+  @override
+  String get calcMarkup => 'Markup on cost';
+
+  @override
+  String get waTitle => 'WhatsApp marketing';
+
+  @override
+  String get waMessage => 'Message';
+
+  @override
+  String waNameHint(String name) {
+    return '$name becomes each customer’s name.';
+  }
+
+  @override
+  String get waShareGroup => 'Share to a group or status';
+
+  @override
+  String get waCustomers => 'Send to customers';
+
+  @override
+  String get waHow =>
+      'WhatsApp opens with the message ready. You press send there.';
+
+  @override
+  String waAway(int days) {
+    return 'Not seen in $days days';
+  }
+
+  @override
+  String get waNobody => 'No customers here';
+
+  @override
+  String get waNobodyHint =>
+      'Add phone numbers to your customers to message them.';
+
+  @override
+  String get waSend => 'Send';
+
+  @override
+  String get waOpened => 'Opened';
+
+  @override
+  String get waOffer => 'Offer';
+
+  @override
+  String get waNewStock => 'New stock';
+
+  @override
+  String get waFestival => 'Festival';
+
+  @override
+  String get waThanks => 'Thank you';
+
+  @override
+  String waOfferText(String name, String shop) {
+    return 'Namaste $name,\n\nThere is a special offer at $shop this week. Visit us soon!';
+  }
+
+  @override
+  String waNewStockText(String name, String shop) {
+    return 'Namaste $name,\n\nNew stock has arrived at $shop. Come and have a look!';
+  }
+
+  @override
+  String waFestivalText(String name, String shop) {
+    return 'Namaste $name,\n\nWarm festival wishes to you and your family from $shop!';
+  }
+
+  @override
+  String waThanksText(String name, String shop) {
+    return 'Namaste $name,\n\nThank you for shopping at $shop. See you again soon!';
+  }
+
+  @override
+  String get onboardWelcome => 'Welcome to Storely';
 }

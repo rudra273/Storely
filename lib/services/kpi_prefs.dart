@@ -44,13 +44,6 @@ class KpiDef {
 const kpiCatalogue = <KpiDef>[
   // ── Sales & Revenue ───────────────────────────────────────────────────────
   KpiDef(
-    id: 'total_revenue',
-    title: 'Total Revenue',
-    category: KpiCategory.sales,
-    defaultOn: true,
-    cost: KpiCost.moderate,
-  ),
-  KpiDef(
     id: 'avg_order_value',
     title: 'Average Order Value & Discount Rate',
     category: KpiCategory.sales,
@@ -70,13 +63,6 @@ const kpiCatalogue = <KpiDef>[
     category: KpiCategory.sales,
     defaultOn: false,
     cost: KpiCost.moderate,
-  ),
-  KpiDef(
-    id: 'unpaid_bills',
-    title: 'Unpaid Bills',
-    category: KpiCategory.sales,
-    defaultOn: true,
-    cost: KpiCost.light,
   ),
   KpiDef(
     id: 'revenue_by_category',
