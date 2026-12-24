@@ -533,7 +533,13 @@ String _unit(String raw) => switch (raw.trim().toLowerCase()) {
   'g' || 'gm' || 'gram' || 'ग्राम' => 'g',
   'l' || 'ltr' || 'litre' || 'liter' || 'लीटर' => 'l',
   '' || 'pc' || 'pcs' || 'piece' || 'pieces' || 'unit' || 'nos' => 'pcs',
-  'packs' || 'pack' || 'packet' => 'pack',
+  'packs' ||
+  'pack' ||
+  'packet' ||
+  'packets' ||
+  'pkt' ||
+  'pkts' ||
+  'पैकेट' => 'pack',
   'dozen' || 'doz' || 'darjan' || 'दर्जन' => 'dozen',
   final value => value,
 };
