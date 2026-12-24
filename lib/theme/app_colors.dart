@@ -76,12 +76,17 @@ class AppColors {
   static const onHeroMuted = ink700;
 
   // ---------------------------------------------------------------------------
-  // Storely AI promo banner only. Nowhere else.
+  // Storely AI only: the promo banner and Storely Biller. Nowhere else.
   // ---------------------------------------------------------------------------
 
   static const aiViolet = Color(0xFF5B3FD0);
   static const aiGradientStart = Color(0xFFF3F0FF);
   static const aiGradientEnd = Color(0xFFE9E6FF);
+  static const aiVioletDark = Color(0xFFA99BFF);
+  static const aiSoft = Color(0xFFF3F0FF);
+  static const aiSoftDark = Color(0xFF2A2447);
+  static const aiAvatar = [Color(0xFF7D60F5), Color(0xFF4E33C0)];
+  static const aiAvatarDark = [Color(0xFF9A85FF), Color(0xFF6A4DE0)];
 
   // ---------------------------------------------------------------------------
   // Neutrals & surface hierarchy (Google cool grey)
@@ -186,6 +191,13 @@ class AppColors {
   static List<Color> heroGradientOf(BuildContext context) => isDark(context)
       ? const [heroStartDark, heroEndDark]
       : const [heroStart, heroEnd];
+
+  static Color aiVioletOf(BuildContext context) =>
+      _pick(context, aiViolet, aiVioletDark);
+  static Color aiSoftOf(BuildContext context) =>
+      _pick(context, aiSoft, aiSoftDark);
+  static List<Color> aiAvatarOf(BuildContext context) =>
+      isDark(context) ? aiAvatarDark : aiAvatar;
 
   static Color backgroundOf(BuildContext context) =>
       _pick(context, background, backgroundDark);

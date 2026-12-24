@@ -34,8 +34,8 @@ abstract interface class BillerHost {
   /// The merchant said who the bill is for.
   Future<void> customer(String name);
 
-  /// An item went on the bill by voice.
-  void added();
+  /// These items went on the bill by voice.
+  void added(List<VoiceItem> items);
 
   /// A spoken correction was made. It can be undone with [callId].
   void corrected(String callId, VoiceItem before, VoiceItem? after);
@@ -75,6 +75,9 @@ class VoiceItem {
   final int? productId;
   final String? productName, productUnit;
 
+  /// How many items may be meant. Not saved, so null on a reopened bill.
+  final int? matches;
+
   const VoiceItem({
     required this.ref,
     required this.status,
@@ -85,6 +88,7 @@ class VoiceItem {
     this.productId,
     this.productName,
     this.productUnit,
+    this.matches,
   });
 
   int get number => int.parse(ref.substring(1));
@@ -109,6 +113,7 @@ class VoiceItem {
         productId: product?.id ?? productId,
         productName: product?.name ?? productName,
         productUnit: product?.unit ?? productUnit,
+        matches: matches,
       );
 
   /// `voice_item` of the contract. Never a price.
@@ -399,7 +404,7 @@ class BillerItems extends ChangeNotifier {
         ref: 'v${_next++}',
         status: onBill
             ? VoiceStatus.added
-            : product != null || match.similar.contains(op)
+            : product != null || match.similar.containsKey(op)
             ? VoiceStatus.needsChoice
             : VoiceStatus.notFound,
         mention: op.mention,
@@ -409,6 +414,7 @@ class BillerItems extends ChangeNotifier {
         productId: onBill ? product.id : null,
         productName: onBill ? product.name : null,
         productUnit: onBill ? product.unit : null,
+        matches: match.similar[op],
       );
       now.add(item);
       _items[item.ref] = item;
@@ -426,7 +432,11 @@ class BillerItems extends ChangeNotifier {
         _items.remove(item.ref);
       }
     });
-    if (now.any((i) => i.status == VoiceStatus.added)) host.added();
+    final added = [
+      for (final item in now)
+        if (item.status == VoiceStatus.added) item,
+    ];
+    if (added.isNotEmpty) host.added(added);
     return result;
   }
 

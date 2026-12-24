@@ -260,12 +260,6 @@ abstract class AppLocalizations {
   /// **'Add items'**
   String get addItems;
 
-  /// No description provided for @completeBill.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete bill'**
-  String get completeBill;
-
   /// No description provided for @holdBill.
   ///
   /// In en, this message translates to:
@@ -6446,41 +6440,11 @@ abstract class AppLocalizations {
   /// **'Allow microphone access to speak a bill.'**
   String get assistVoiceDenied;
 
-  /// No description provided for @assistVoiceWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Please wait…'**
-  String get assistVoiceWaiting;
-
-  /// No description provided for @assistVoiceListening.
-  ///
-  /// In en, this message translates to:
-  /// **'Listening in English, Hindi or Hinglish…'**
-  String get assistVoiceListening;
-
   /// No description provided for @assistVoiceStart.
   ///
   /// In en, this message translates to:
   /// **'Start voice billing'**
   String get assistVoiceStart;
-
-  /// No description provided for @assistMicSearching.
-  ///
-  /// In en, this message translates to:
-  /// **'Searching your items'**
-  String get assistMicSearching;
-
-  /// No description provided for @assistMicChoose.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose an item'**
-  String get assistMicChoose;
-
-  /// No description provided for @assistVoiceAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'Added to this draft'**
-  String get assistVoiceAdded;
 
   /// No description provided for @assistWhich.
   ///
@@ -6541,12 +6505,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone has no voice for this language. Add one in your phone’s text-to-speech settings.'**
   String get assistSpeakerMissing;
-
-  /// No description provided for @assistNotCaught.
-  ///
-  /// In en, this message translates to:
-  /// **'I didn’t catch an item. Tap the mic and say the item name.'**
-  String get assistNotCaught;
 
   /// No description provided for @aiNoticeTitle.
   ///
@@ -6692,12 +6650,6 @@ abstract class AppLocalizations {
   /// **'Turn off the mic'**
   String get billerStop;
 
-  /// No description provided for @billerReconnecting.
-  ///
-  /// In en, this message translates to:
-  /// **'Reconnecting…'**
-  String get billerReconnecting;
-
   /// No description provided for @billerOffline.
   ///
   /// In en, this message translates to:
@@ -6806,17 +6758,473 @@ abstract class AppLocalizations {
   /// **'Voice time ends in {seconds} seconds'**
   String billerWarning(int seconds);
 
-  /// No description provided for @billerChanged.
-  ///
-  /// In en, this message translates to:
-  /// **'{name}: {quantity}'**
-  String billerChanged(String name, String quantity);
-
   /// No description provided for @billerRemoved.
   ///
   /// In en, this message translates to:
   /// **'{name} removed'**
   String billerRemoved(String name);
+
+  /// No description provided for @avatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar'**
+  String get avatar;
+
+  /// No description provided for @avatarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose avatar'**
+  String get avatarTitle;
+
+  /// No description provided for @avatarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It listens and fills your bill'**
+  String get avatarHint;
+
+  /// No description provided for @avatarDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get avatarDefault;
+
+  /// No description provided for @avatarBillBot.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill bot'**
+  String get avatarBillBot;
+
+  /// No description provided for @avatarFoldedBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Folded bill'**
+  String get avatarFoldedBill;
+
+  /// No description provided for @avatarDot.
+  ///
+  /// In en, this message translates to:
+  /// **'Dot'**
+  String get avatarDot;
+
+  /// No description provided for @avatarPaperBag.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper bag'**
+  String get avatarPaperBag;
+
+  /// No description provided for @billerStateOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get billerStateOff;
+
+  /// No description provided for @billerStateListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get billerStateListening;
+
+  /// No description provided for @billerStateWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is working'**
+  String get billerStateWorking;
+
+  /// No description provided for @billerStateOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No network'**
+  String get billerStateOffline;
+
+  /// No description provided for @billerItemsSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Items are safe'**
+  String get billerItemsSafe;
+
+  /// No description provided for @billerAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String billerAdded(String name);
+
+  /// No description provided for @billerAddedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items added'**
+  String billerAddedCount(int count);
+
+  /// No description provided for @billerUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} updated'**
+  String billerUpdated(String name);
+
+  /// No description provided for @billerPartyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Party added'**
+  String get billerPartyAdded;
+
+  /// No description provided for @billerWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which {item}?'**
+  String billerWhich(String item);
+
+  /// No description provided for @billerMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items · Tap'**
+  String billerMatches(String count);
+
+  /// No description provided for @billerPerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'per {unit}'**
+  String billerPerUnit(String unit);
+
+  /// No description provided for @billerNoStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get billerNoStock;
+
+  /// No description provided for @manual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get manual;
+
+  /// No description provided for @manualVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get manualVoice;
+
+  /// No description provided for @manualVoiceIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak, and it fills the bill for you.'**
+  String get manualVoiceIntro;
+
+  /// No description provided for @manualStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get manualStart;
+
+  /// No description provided for @manualStart1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the mic once'**
+  String get manualStart1;
+
+  /// No description provided for @manualStart2.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the items'**
+  String get manualStart2;
+
+  /// No description provided for @manualStart3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap again to stop'**
+  String get manualStart3;
+
+  /// No description provided for @manualSay.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can say'**
+  String get manualSay;
+
+  /// No description provided for @manualSayAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds items'**
+  String get manualSayAdd;
+
+  /// No description provided for @manualSayChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes the quantity'**
+  String get manualSayChange;
+
+  /// No description provided for @manualSayReduce.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes some away'**
+  String get manualSayReduce;
+
+  /// No description provided for @manualSayRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes the item'**
+  String get manualSayRemove;
+
+  /// No description provided for @manualSayParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets the party'**
+  String get manualSayParty;
+
+  /// No description provided for @manualMic.
+  ///
+  /// In en, this message translates to:
+  /// **'What the mic shows'**
+  String get manualMic;
+
+  /// No description provided for @manualMicOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to start'**
+  String get manualMicOff;
+
+  /// No description provided for @manualMicListening.
+  ///
+  /// In en, this message translates to:
+  /// **'It moves with your voice'**
+  String get manualMicListening;
+
+  /// No description provided for @manualMicWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep talking'**
+  String get manualMicWorking;
+
+  /// No description provided for @manualMicOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your items are safe'**
+  String get manualMicOffline;
+
+  /// No description provided for @manualGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to know'**
+  String get manualGood;
+
+  /// No description provided for @manualNoSave.
+  ///
+  /// In en, this message translates to:
+  /// **'It never saves a bill'**
+  String get manualNoSave;
+
+  /// No description provided for @manualNoSaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the bill, then tap Bill.'**
+  String get manualNoSaveHint;
+
+  /// No description provided for @manualUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure which item?'**
+  String get manualUnclear;
+
+  /// No description provided for @manualUnclearHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It asks you to choose from a list.'**
+  String get manualUnclearHint;
+
+  /// No description provided for @manualWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong change?'**
+  String get manualWrong;
+
+  /// No description provided for @manualWrongHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Undo. If you changed an item by hand, fix it by touch.'**
+  String get manualWrongHint;
+
+  /// No description provided for @manualAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the avatar'**
+  String get manualAvatar;
+
+  /// No description provided for @manualDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily voice time'**
+  String get manualDaily;
+
+  /// No description provided for @manualDailyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The mic also turns off when nobody speaks.'**
+  String get manualDailyHint;
+
+  /// No description provided for @manualPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your privacy'**
+  String get manualPrivacy;
+
+  /// No description provided for @manualPrivacyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound goes to Google or OpenAI only while the mic is on. Prices and totals are never sent.'**
+  String get manualPrivacyHint;
+
+  /// No description provided for @manualLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get manualLanguage;
+
+  /// No description provided for @manualLanguageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'English and up to 2 more'**
+  String get manualLanguageHint;
+
+  /// No description provided for @manualSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get manualSpeak;
+
+  /// No description provided for @manualSpeakHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the mic and say the items.'**
+  String get manualSpeakHint;
+
+  /// No description provided for @manualScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get manualScan;
+
+  /// No description provided for @manualScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads Storely labels and barcodes.'**
+  String get manualScanHint;
+
+  /// No description provided for @manualChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change items'**
+  String get manualChange;
+
+  /// No description provided for @manualQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Use − and +'**
+  String get manualQuantity;
+
+  /// No description provided for @manualQuantityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the quantity on the item.'**
+  String get manualQuantityHint;
+
+  /// No description provided for @manualDeleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes the item off the bill.'**
+  String get manualDeleteHint;
+
+  /// No description provided for @manualStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get manualStock;
+
+  /// No description provided for @manualOversell.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling more than your stock?'**
+  String get manualOversell;
+
+  /// No description provided for @manualOversellHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You see a warning. Stock then goes below zero.'**
+  String get manualOversellHint;
+
+  /// No description provided for @manualFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the bill'**
+  String get manualFinish;
+
+  /// No description provided for @manualFinish1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Bill'**
+  String get manualFinish1;
+
+  /// No description provided for @manualFinish2.
+  ///
+  /// In en, this message translates to:
+  /// **'Add party, discount, payment'**
+  String get manualFinish2;
+
+  /// No description provided for @manualFinish3.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the bill'**
+  String get manualFinish3;
+
+  /// No description provided for @manualBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you save'**
+  String get manualBefore;
+
+  /// No description provided for @manualDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'You can still change everything'**
+  String get manualDraft;
+
+  /// No description provided for @manualDraftHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It is only a draft.'**
+  String get manualDraftHint;
+
+  /// No description provided for @manualHoldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{path} keeps it for later.'**
+  String manualHoldHint(String path);
+
+  /// No description provided for @manualAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After you save'**
+  String get manualAfter;
+
+  /// No description provided for @manualFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Price and GST stay the same'**
+  String get manualFixed;
+
+  /// No description provided for @manualFixedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Even if you change the item later.'**
+  String get manualFixedHint;
+
+  /// No description provided for @manualMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Made a mistake?'**
+  String get manualMistake;
+
+  /// No description provided for @manualMistakeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the bill, then duplicate it as a new one.'**
+  String get manualMistakeHint;
 
   /// No description provided for @billerUnclearCount.
   ///
@@ -6835,12 +7243,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You said “{name}”. Who is it?'**
   String partySaid(String name);
-
-  /// No description provided for @partyAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} added to the bill'**
-  String partyAdded(String name);
 
   /// No description provided for @partyCreate.
   ///

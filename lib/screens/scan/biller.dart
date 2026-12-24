@@ -9,6 +9,14 @@ class _BillerBridge implements BillerHost {
   /// Lines at today's price, for products that may need one.
   final _lines = <int, BillItem>{};
 
+  /// Set when a change sells more than the stock; the next message says it.
+  String? _shortStock;
+  String? takeShortStock() {
+    final text = _shortStock;
+    _shortStock = null;
+    return text;
+  }
+
   @override
   Future<List<Product>> catalog() async =>
       _db.listCheckoutProducts(await _s._checkoutScope, limit: null);
@@ -54,7 +62,7 @@ class _BillerBridge implements BillerHost {
     if (delta > 0 && _s.mounted) {
       final available = _s._availableStockForItem(line);
       if (available != null && exceedsStock(quantity, available)) {
-        _s._showStockLimitMessage(line.productName, available);
+        _shortStock = _s._stockLimitText(line.productName, available);
       }
     }
     return true;
@@ -125,33 +133,82 @@ class _BillerBridge implements BillerHost {
     if (!_s.mounted || _s._checkoutState['pending'] != null) return;
     // The merchant may have picked someone by touch meanwhile.
     if ((_s._partyFields['name'] as String? ?? '').trim().isNotEmpty) return;
+    final added = _SaidParty(said, options: [only]);
     _s._refresh(() {
       _s._pendingParty = {...?_s._pendingParty, ..._customerPartyFields(only)};
       _s._partyPrices = prices;
       _s._partyPricesFor = _s._partyId;
       _s._settledParty = said;
-      _s._saidParty = _SaidParty(said, options: [only], added: only);
+      _s._saidParty = null;
     });
+    _s._showPop(
+      _Pop(
+        _PopKind.party,
+        only.party.name,
+        detail: _s.context.l10n.billerPartyAdded,
+        undo: () => _s._undoSaidParty(added),
+      ),
+    );
   }
 
   @override
-  void added() {
+  void added(List<VoiceItem> items) {
     unawaited(PhoneMic.chime());
-    if (_s.mounted) _s._showVoiceAdded();
+    _showAdded(items);
+  }
+
+  void _showAdded(List<VoiceItem> items) {
+    final short = takeShortStock();
+    if (!_s.mounted) return;
+    final l10n = _s.context.l10n;
+    final one = items.length == 1 ? items.single : null;
+    final what = one == null
+        ? l10n.billerAddedCount(items.length)
+        : l10n.billerAdded(one.name);
+    // Items said together with a party must not take its Undo away.
+    if (_s._pop case _Pop(kind: _PopKind.party, :final title, :final undo)) {
+      final both = [l10n.billerPartyAdded, short ?? what].join(' · ');
+      return _s._showPop(_Pop(_PopKind.party, title, detail: both, undo: undo));
+    }
+    _s._showPop(
+      _Pop(
+        _PopKind.added,
+        what,
+        detail:
+            short ??
+            (one == null
+                ? items.map((i) => i.name).toSet().join(', ')
+                : '${one.quantity} ${one.shownUnit}'.trim()),
+      ),
+    );
   }
 
   @override
   void corrected(String callId, VoiceItem before, VoiceItem? after) {
+    final short = takeShortStock();
     if (!_s.mounted) return;
     final l10n = _s.context.l10n;
-    _s._voiceNote(
-      after == null
-          ? l10n.billerRemoved(before.name)
-          : l10n.billerChanged(
-              after.name,
-              '${after.quantity} ${after.shownUnit}'.trim(),
-            ),
-      onUndo: () => _s._undoVoice(callId),
+    void undo() => _s._undoVoice(callId);
+    // The merchant sees bill lines, and one line may hold several additions.
+    final id = before.unclear ? null : before.productId;
+    final now = id == null ? after?.thousandths : lineQuantity(id);
+    if (now == null) {
+      _s._showPop(
+        _Pop(_PopKind.removed, l10n.billerRemoved(before.name), undo: undo),
+      );
+      return;
+    }
+    final was = now - (after?.thousandths ?? 0) + before.thousandths;
+    String amount(int thousandths) => aiQuantity(thousandths / 1000);
+    _s._showPop(
+      _Pop(
+        _PopKind.updated,
+        l10n.billerUpdated(before.name),
+        detail:
+            short ??
+            '${amount(was)} → ${amount(now)} ${before.shownUnit}'.trim(),
+        undo: undo,
+      ),
     );
   }
 
@@ -170,23 +227,38 @@ class _BillerBridge implements BillerHost {
 extension _VoiceBilling on _ScanScreenState {
   String get _voiceState => jsonEncode(_voice.toJson());
 
-  /// A message that leaves the mic and the Bill button free.
-  void _voiceNote(String text, {VoidCallback? onUndo}) {
+  /// Shows what happened, next to the mic. A page without the mic gets a
+  /// snackbar instead.
+  void _showPop(_Pop pop) {
+    _popTimer?.cancel();
+    final seconds = Duration(seconds: pop.undo == null ? 4 : 8);
+    if (_showBillMic && !_pickerOpen) {
+      _refresh(() => _pop = pop);
+      _popTimer = Timer(seconds, _closePop);
+      return;
+    }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
           margin: _aboveMic,
-          content: Text(text),
+          content: Text([pop.title, ?pop.detail].join(' · ')),
           persist: false,
-          duration: Duration(seconds: onUndo == null ? 4 : 8),
-          action: onUndo == null
+          duration: seconds,
+          action: pop.undo == null
               ? null
-              : SnackBarAction(label: context.l10n.undo, onPressed: onUndo),
+              : SnackBarAction(label: context.l10n.undo, onPressed: pop.undo!),
         ),
       );
   }
+
+  void _closePop() {
+    _popTimer?.cancel();
+    _refresh(() => _pop = null);
+  }
+
+  void _voiceNote(String text) => _showPop(_Pop(_PopKind.note, text));
 
   EdgeInsets get _aboveMic => EdgeInsets.fromLTRB(
     12,
@@ -198,8 +270,9 @@ extension _VoiceBilling on _ScanScreenState {
   Future<void> _undoVoice(String callId) async {
     final failed = context.l10n.billerUnknown;
     try {
-      if (await _voice.undo(callId) || !mounted) return;
-      _voiceNote(failed);
+      final done = await _voice.undo(callId);
+      final note = done ? _bridge.takeShortStock() : failed;
+      if (mounted && note != null) _voiceNote(note);
     } catch (_) {
       // The failed save has already been shown.
     }
@@ -343,10 +416,19 @@ extension _VoiceBilling on _ScanScreenState {
       final matcher = ItemMatcher(await _voice.host.catalog());
       if (!mounted) return;
       final op = item.spoken;
-      final product = (await chooseItems(context, matcher, [op]))[op];
+      final product = await chooseSpokenItem(
+        context,
+        matcher,
+        op,
+        avatar: _sheetAvatar(),
+      );
       if (product == null || !mounted) return;
       if (await _voice.choose(item.ref, product)) {
-        HapticFeedback.selectionClick();
+        unawaited(HapticFeedback.selectionClick());
+        _bridge._showAdded([
+          for (final i in _voice.items)
+            if (i.ref == item.ref) i,
+        ]);
       } else if (mounted) {
         _voiceNote(saleQuantityGuidance);
       }
@@ -398,7 +480,8 @@ extension _VoiceBilling on _ScanScreenState {
         }
       });
       await host.save();
-      if (missed && mounted) _voiceNote(l10n.assistManual);
+      final note = missed ? l10n.assistManual : _bridge.takeShortStock();
+      if (note != null && mounted) _voiceNote(note);
     } catch (error, stack) {
       AppLog.error('Open AI draft', error.runtimeType, stack);
       if (mounted) _showCheckoutSnackBar(l10n.assistManual);
@@ -414,8 +497,9 @@ extension _VoiceBilling on _ScanScreenState {
   }
 
   /// Takes back the party that was added without asking, and offers it with
-  /// the choice to make a new one.
+  /// the choice to make a new one. A party chosen since then stays.
   Future<void> _undoSaidParty(_SaidParty said) async {
+    if (_partyId != said.options.single.party.id) return;
     if (_pendingCheckoutBlocksEdit()) return;
     await _setParty(_walkInPartyFields());
     if (!mounted) return;
@@ -445,92 +529,311 @@ extension _VoiceBilling on _ScanScreenState {
     }
   }
 
+  /// The avatar in the sheet that asks which item was said. It still listens.
+  Widget? _sheetAvatar() {
+    final live = _live;
+    if (live == null) return null;
+    return ListenableBuilder(
+      listenable: Listenable.merge([live, BillerAvatar.current]),
+      builder: (context, _) => _AvatarButton(
+        avatar: BillerAvatar.current.value,
+        mood: switch (live.phase) {
+          BillerPhase.off || BillerPhase.stopping => BillerMood.off,
+          BillerPhase.reconnecting => BillerMood.offline,
+          _ when live.working => BillerMood.working,
+          _ => BillerMood.asking,
+        },
+        level: live.level,
+        size: AppSpacing.minTouch,
+        plain: true,
+        onTap: live.stop,
+      ),
+    );
+  }
+
   Widget _buildBillMic() {
     final live = _live;
-    if (live == null && !_startingVoice) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: FloatingActionButton(
-          key: const ValueKey('checkout-start-voice'),
-          heroTag: null,
-          shape: const CircleBorder(),
-          backgroundColor: AppColors.aiViolet,
-          foregroundColor: Colors.white,
-          tooltip: context.l10n.billerStart,
-          onPressed: _startBiller,
-          child: const Icon(Icons.mic_rounded, size: 28),
-        ),
-      );
-    }
-    if (live == null) return const _BillMic(phase: BillerPhase.connecting);
     return ListenableBuilder(
-      listenable: live,
-      builder: (context, _) => _BillMic(
-        phase: live.phase,
-        level: live.level,
-        added: _voiceAdded,
-        onStop: live.stop,
+      listenable: Listenable.merge([live, BillerAvatar.current]),
+      builder: (context, _) {
+        final l10n = context.l10n;
+        final phase = live?.phase;
+        final offline = phase == BillerPhase.reconnecting;
+        final unclear = phase == BillerPhase.listening
+            ? _voice.unclear.lastOrNull
+            : null;
+        // Undo is only offered for a moment, so nothing covers it.
+        final pop = _pop?.undo != null
+            ? _pop
+            : offline
+            ? _Pop(
+                _PopKind.offline,
+                l10n.billerStateOffline,
+                detail: l10n.billerItemsSafe,
+              )
+            : _pop ??
+                  (unclear == null
+                      ? null
+                      : _Pop(
+                          _PopKind.asking,
+                          unclear.status == VoiceStatus.notFound
+                              ? '“${unclear.mention}”'
+                              : l10n.billerWhich(unclear.mention),
+                          detail: switch (unclear.matches) {
+                            _ when unclear.status == VoiceStatus.notFound =>
+                              l10n.billerNotFound,
+                            null => l10n.billerChoose,
+                            final n => l10n.billerMatches(
+                              n < 20 ? '$n' : '$n+',
+                            ),
+                          },
+                          onTap: () => _chooseVoiceItem(unclear),
+                        ));
+        final mood = switch (phase) {
+          null => _startingVoice ? BillerMood.working : BillerMood.off,
+          BillerPhase.off => BillerMood.off,
+          BillerPhase.reconnecting => BillerMood.offline,
+          BillerPhase.connecting || BillerPhase.stopping => BillerMood.working,
+          BillerPhase.listening when live!.working => BillerMood.working,
+          BillerPhase.listening => switch (pop?.kind) {
+            _PopKind.asking => BillerMood.asking,
+            _PopKind.added ||
+            _PopKind.updated ||
+            _PopKind.party => BillerMood.happy,
+            _ => BillerMood.listening,
+          },
+        };
+        final avatar = BillerAvatar.current.value;
+        final button = _AvatarButton(
+          key: ValueKey(
+            mood == BillerMood.off && live == null
+                ? 'checkout-start-voice'
+                : 'voice-bill-mic',
+          ),
+          avatar: avatar,
+          mood: mood,
+          level: live?.level,
+          size: avatar.size,
+          onTap: live?.stop ?? (_startingVoice ? null : _startBiller),
+        );
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final large = AppText.isLarge(context) && box.maxHeight >= 180;
+              return Flex(
+                // Large text gets the whole width, above the avatar, if there is
+                // room for both.
+                direction: large ? Axis.vertical : Axis.horizontal,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: large
+                    ? CrossAxisAlignment.end
+                    : CrossAxisAlignment.center,
+                children: [
+                  if (pop != null) ...[
+                    Flexible(
+                      child: _PopView(
+                        key: identical(pop, _pop)
+                            ? ObjectKey(pop)
+                            : ValueKey((pop.kind, pop.title)),
+                        pop: pop,
+                        onUndo: () {
+                          _closePop();
+                          pop.undo!();
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 10, height: 10),
+                  ],
+                  button,
+                ],
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The mic: one of the five avatars.
+class _AvatarButton extends StatelessWidget {
+  final BillerAvatar avatar;
+  final BillerMood mood;
+  final ValueListenable<double>? level;
+  final double size;
+  final bool plain;
+  final VoidCallback? onTap;
+  const _AvatarButton({
+    super.key,
+    required this.avatar,
+    required this.mood,
+    required this.size,
+    this.level,
+    this.plain = false,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final off = mood == BillerMood.off;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      button: true,
+      // Only on, off and offline are read out, not every pause.
+      label: switch (mood) {
+        BillerMood.off => l10n.billerStateOff,
+        BillerMood.offline => l10n.billerStateOffline,
+        _ when onTap == null => l10n.billerStateWorking,
+        _ => l10n.billerStateListening,
+      },
+      child: Tooltip(
+        message: off ? l10n.billerStart : l10n.billerStop,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkResponse(
+            onTap: onTap,
+            radius: size / 2,
+            child: BillerAvatarView(
+              avatar: avatar,
+              mood: mood,
+              level: level,
+              size: size,
+              plain: plain,
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-/// The open microphone, with words only when the merchant should know more.
-class _BillMic extends StatelessWidget {
-  final BillerPhase phase;
-  final ValueListenable<double>? level;
-  final bool added;
-  final VoidCallback? onStop;
-  const _BillMic({
-    required this.phase,
-    this.level,
-    this.added = false,
-    this.onStop,
-  });
+enum _PopKind { added, updated, removed, party, asking, offline, note }
+
+/// What voice just did, or needs.
+class _Pop {
+  final _PopKind kind;
+  final String title;
+  final String? detail;
+  final VoidCallback? undo, onTap;
+  const _Pop(this.kind, this.title, {this.detail, this.undo, this.onTap});
+}
+
+/// The dark bubble beside the avatar.
+class _PopView extends StatelessWidget {
+  final _Pop pop;
+  final VoidCallback onUndo;
+  const _PopView({super.key, required this.pop, required this.onUndo});
+
+  static const _lilac = Color(0xFFC9BEFF);
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      if (phase == BillerPhase.reconnecting)
-        Flexible(
-          child: Container(
-            key: const ValueKey('voice-reconnecting'),
-            margin: const EdgeInsetsDirectional.only(end: AppSpacing.md),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
+  Widget build(BuildContext context) {
+    final ink = AppColors.onAccentOf(context);
+    final dark = AppColors.isDark(context);
+    final (icon, color) = switch (pop.kind) {
+      _PopKind.added => (Icons.check_rounded, AppColors.successDark),
+      _PopKind.updated => (Icons.edit_rounded, AppColors.brandGold),
+      _PopKind.removed => (Icons.remove_rounded, AppColors.dangerDark),
+      _PopKind.party => (Icons.person_outline_rounded, AppColors.successDark),
+      _PopKind.asking => (Icons.help_outline_rounded, _lilac),
+      _PopKind.offline => (Icons.wifi_off_rounded, _lilac),
+      _PopKind.note => (Icons.info_outline_rounded, _lilac),
+    };
+    // Beside large text the button would leave no room for the name.
+    final large = AppText.isLarge(context);
+    final undo = pop.undo == null
+        ? null
+        : TextButton(
+            key: const ValueKey('biller-undo'),
+            style: TextButton.styleFrom(
+              foregroundColor: dark ? AppColors.aiViolet : _lilac,
+              minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             ),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceElevatedOf(context),
-              borderRadius: AppRadius.pillRadius,
-              border: Border.all(color: AppColors.cardBorderOf(context)),
-            ),
-            child: Text(
-              context.l10n.billerReconnecting,
-              style: AppText.footnote.copyWith(
-                color: AppColors.labelOf(context),
-              ),
+            onPressed: onUndo,
+            child: Text(context.l10n.undo),
+          );
+    final view = Semantics(
+      container: true,
+      liveRegion: true,
+      child: Material(
+        key: const ValueKey('biller-pop'),
+        color: AppColors.accentOf(context),
+        borderRadius: AppRadius.heroInsetRadius,
+        elevation: 3,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: pop.onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56, maxWidth: 420),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(width: 10),
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: color,
+                  child: Icon(icon, size: 20, color: AppColors.ink900),
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          pop.title,
+                          style:
+                              (pop.kind == _PopKind.note
+                                      ? AppText.callout
+                                      : AppText.headline)
+                                  .copyWith(color: ink),
+                        ),
+                        if (pop.detail case final detail?)
+                          Text(
+                            detail,
+                            style: AppText.subheadline.copyWith(
+                              color: dark ? AppColors.ink700 : AppColors.ink300,
+                            ),
+                          ),
+                        if (undo != null && large) undo,
+                      ],
+                    ),
+                  ),
+                ),
+                if (undo != null && !large)
+                  undo
+                else if (pop.onTap != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Icon(Icons.chevron_right_rounded, color: ink),
+                  )
+                else
+                  const SizedBox(width: AppSpacing.lg),
+              ],
             ),
           ),
         ),
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: LivingMic(
-          mood: phase != BillerPhase.listening
-              ? MicMood.waiting
-              : added
-              ? MicMood.adding
-              : MicMood.listening,
-          level: level,
-          size: 56,
-          spread: .8,
-          tooltip: context.l10n.billerStop,
-          onTap: onStop,
-        ),
       ),
-    ],
-  );
+    );
+    if (MediaQuery.disableAnimationsOf(context)) return view;
+    // Slides out of the avatar.
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 1, end: 0),
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      builder: (_, away, child) => Transform.translate(
+        offset: Offset(24 * away, 0),
+        child: Opacity(opacity: 1 - away, child: child),
+      ),
+      child: view,
+    );
+  }
 }
 
 /// Spoken items that are not on the bill yet. They are never in the total.
@@ -563,10 +866,10 @@ class _UnclearItems extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.help_outline_rounded,
                   size: 20,
-                  color: AppColors.aiViolet,
+                  color: AppColors.aiVioletOf(context),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
@@ -640,32 +943,28 @@ class _UnclearItems extends StatelessWidget {
   }
 }
 
-/// A name the merchant spoke, and what became of it.
+/// A name the merchant spoke, and the parties it may mean.
 class _SaidParty {
   final String name;
   final List<PartySummary> options;
   final bool canCreate;
 
-  /// Put on the bill without asking; can be undone.
-  final PartySummary? added;
-
   const _SaidParty(
     this.name, {
     this.options = const [],
     this.canCreate = false,
-    this.added,
   });
 }
 
-/// Under the party bar: the parties a spoken name may mean, or the one it was
-/// matched with. Nothing here blocks the mic or the bill.
+/// Under the party bar: the parties a spoken name may mean. Nothing here
+/// blocks the mic or the bill.
 class _SaidPartyCard extends StatelessWidget {
   static const most = 5;
 
   final _SaidParty said;
   final bool enabled, canSave;
   final ValueChanged<PartySummary> onChoose;
-  final VoidCallback onCreate, onUndo, onSearch, onClose;
+  final VoidCallback onCreate, onSearch, onClose;
 
   const _SaidPartyCard({
     required this.said,
@@ -673,7 +972,6 @@ class _SaidPartyCard extends StatelessWidget {
     required this.canSave,
     required this.onChoose,
     required this.onCreate,
-    required this.onUndo,
     required this.onSearch,
     required this.onClose,
   });
@@ -681,12 +979,9 @@ class _SaidPartyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final added = said.added;
     final title = Expanded(
       child: Text(
-        added == null
-            ? l10n.partySaid(said.name)
-            : l10n.partyAdded(added.party.name),
+        l10n.partySaid(said.name),
         style: AppText.footnote.copyWith(color: AppColors.labelOf(context)),
       ),
     );
@@ -708,48 +1003,39 @@ class _SaidPartyCard extends StatelessWidget {
               Row(
                 children: [
                   title,
-                  if (added != null)
-                    TextButton(
-                      key: const ValueKey('said-party-undo'),
-                      onPressed: enabled ? onUndo : null,
-                      child: Text(l10n.undo),
-                    )
-                  else
-                    IconButton(
-                      key: const ValueKey('said-party-close'),
-                      tooltip: l10n.billerRemove,
-                      onPressed: onClose,
-                      constraints: const BoxConstraints(
-                        minWidth: 48,
-                        minHeight: 48,
-                      ),
-                      icon: const Icon(Icons.close_rounded, size: 20),
+                  IconButton(
+                    key: const ValueKey('said-party-close'),
+                    tooltip: l10n.billerRemove,
+                    onPressed: onClose,
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
                     ),
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                  ),
                 ],
               ),
-              if (added == null) ...[
-                for (final party in said.options.take(most))
-                  _PartyTile(
-                    key: ValueKey('said-party-${party.party.uuid}'),
-                    party: party,
-                    onTap: enabled ? () => onChoose(party) : null,
-                  ),
-                if (said.options.length > most)
-                  ListTile(
-                    key: const ValueKey('said-party-more'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.search_rounded),
-                    title: Text(l10n.partySeeAll(said.options.length)),
-                    onTap: enabled ? onSearch : null,
-                  ),
-                if (said.canCreate)
-                  _CreatePartyTile(
-                    key: const ValueKey('said-party-create'),
-                    name: said.name,
-                    canSave: canSave,
-                    onTap: enabled ? onCreate : null,
-                  ),
-              ],
+              for (final party in said.options.take(most))
+                _PartyTile(
+                  key: ValueKey('said-party-${party.party.uuid}'),
+                  party: party,
+                  onTap: enabled ? () => onChoose(party) : null,
+                ),
+              if (said.options.length > most)
+                ListTile(
+                  key: const ValueKey('said-party-more'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.search_rounded),
+                  title: Text(l10n.partySeeAll(said.options.length)),
+                  onTap: enabled ? onSearch : null,
+                ),
+              if (said.canCreate)
+                _CreatePartyTile(
+                  key: const ValueKey('said-party-create'),
+                  name: said.name,
+                  canSave: canSave,
+                  onTap: enabled ? onCreate : null,
+                ),
             ],
           ),
         ),

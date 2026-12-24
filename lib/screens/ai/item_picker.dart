@@ -47,17 +47,59 @@ Future<Map<SpokenItem, Product>> chooseItems(
   return picked;
 }
 
+/// Asks which item was said on New Bill: a tall sheet with [avatar] at the top,
+/// so the merchant sees that it still listens. Null when it is closed.
+Future<Product?> chooseSpokenItem(
+  BuildContext context,
+  ItemMatcher matcher,
+  SpokenItem op, {
+  Widget? avatar,
+}) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showModalBottomSheet<Product>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: AppColors.surfaceOf(context),
+    clipBehavior: Clip.antiAlias,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.hero)),
+    ),
+    builder: (context) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .82,
+        ),
+        child: ItemPicker(
+          op: op,
+          matcher: matcher,
+          options: matcher.find(op).options,
+          sheet: true,
+          avatar: avatar,
+        ),
+      ),
+    ),
+  );
+}
+
 class ItemPicker extends StatefulWidget {
   final SpokenItem op;
   final ItemMatcher matcher;
   final List<Product> options;
   final (int, int)? step;
+
+  /// In the sheet of New Bill a × closes it; the popup has Skip.
+  final bool sheet;
+  final Widget? avatar;
   const ItemPicker({
     super.key,
     required this.op,
     required this.matcher,
     required this.options,
     this.step,
+    this.sheet = false,
+    this.avatar,
   });
 
   @override
@@ -112,7 +154,11 @@ class _ItemPickerState extends State<ItemPicker> {
                 children: [
                   Expanded(
                     child: Text(
-                      widget.options.isEmpty ? l.assistNoMatch : l.assistWhich,
+                      widget.options.isEmpty
+                          ? l.assistNoMatch
+                          : widget.sheet
+                          ? l.billerWhich(op.mention)
+                          : l.assistWhich,
                       style: AppText.title3.copyWith(
                         color: AppColors.labelOf(context),
                       ),
@@ -122,6 +168,14 @@ class _ItemPickerState extends State<ItemPicker> {
                     Text(
                       l.assistPickStep(n, total),
                       style: AppText.footnote.copyWith(color: muted),
+                    ),
+                  ?widget.avatar,
+                  if (widget.sheet)
+                    IconButton(
+                      key: const ValueKey('ai-pick-close'),
+                      tooltip: l.close,
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close_rounded),
                     ),
                 ],
               ),
@@ -152,16 +206,10 @@ class _ItemPickerState extends State<ItemPicker> {
             itemCount: _shown.length,
             itemBuilder: (context, i) {
               final p = _shown[i];
-              return AppSheetOption(
+              return _Choice(
                 key: ValueKey('ai-pick-${p.id}'),
-                leading: const AppOptionIcon(Icons.inventory_2_outlined),
-                title: p.name,
-                subtitle: [
-                  rupees(p.sellingPrice),
-                  if (p.trackStock) l.assistPickStock(p.quantityLabel),
-                  if (!op.sameUnit(p))
-                    l.assistPickUnit(p.unit?.trim() ?? 'pcs', op.unit),
-                ].join(' · '),
+                product: p,
+                op: op,
                 onTap: () => Navigator.pop(context, p),
               );
             },
@@ -169,14 +217,98 @@ class _ItemPickerState extends State<ItemPicker> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              child: TextButton(
-                key: const ValueKey('ai-pick-skip'),
-                onPressed: () => Navigator.pop(context),
-                child: Text(l.assistSkip),
-              ),
+              child: widget.sheet
+                  ? null
+                  : TextButton(
+                      key: const ValueKey('ai-pick-skip'),
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(l.assistSkip),
+                    ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One item to choose: name and stock, with the price at the end.
+class _Choice extends StatelessWidget {
+  final Product product;
+  final SpokenItem op;
+  final VoidCallback onTap;
+  const _Choice({
+    super.key,
+    required this.product,
+    required this.op,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final p = product;
+    final large = AppText.isLarge(context);
+    final unit = p.unit?.trim() ?? 'pcs';
+    final muted = AppText.subheadline.copyWith(
+      color: AppColors.secondaryLabelOf(context),
+    );
+    final warning = AppText.subheadline.copyWith(
+      color: AppColors.warningOf(context),
+      fontWeight: FontWeight.w500,
+    );
+    final price = Column(
+      crossAxisAlignment: large
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.end,
+      children: [
+        Text(
+          rupees(p.sellingPrice),
+          style: AppText.title3.copyWith(
+            color: AppColors.labelOf(context),
+            fontFeatures: AppText.tabular,
+          ),
+        ),
+        if (unit.isNotEmpty) Text(l.billerPerUnit(unit), style: muted),
+      ],
+    );
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 68),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: AppColors.separatorOf(context)),
+          ),
+        ),
+        child: Row(
+          children: [
+            const AppOptionIcon(Icons.inventory_2_outlined),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    p.name,
+                    style: AppText.headline.copyWith(
+                      color: AppColors.labelOf(context),
+                    ),
+                  ),
+                  if (p.trackStock)
+                    p.quantity > 0
+                        ? Text(l.assistPickStock(p.quantityLabel), style: muted)
+                        : Text(l.billerNoStock, style: warning),
+                  if (!op.sameUnit(p))
+                    Text(l.assistPickUnit(unit, op.unit), style: warning),
+                  if (large) price,
+                ],
+              ),
+            ),
+            if (!large) ...[const SizedBox(width: AppSpacing.md), price],
+          ],
+        ),
       ),
     );
   }

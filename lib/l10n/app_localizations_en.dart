@@ -90,9 +90,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addItems => 'Add items';
 
   @override
-  String get completeBill => 'Complete bill';
-
-  @override
   String get holdBill => 'Hold bill';
 
   @override
@@ -3674,22 +3671,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistVoiceDenied => 'Allow microphone access to speak a bill.';
 
   @override
-  String get assistVoiceWaiting => 'Please wait…';
-
-  @override
-  String get assistVoiceListening => 'Listening in English, Hindi or Hinglish…';
-
-  @override
   String get assistVoiceStart => 'Start voice billing';
-
-  @override
-  String get assistMicSearching => 'Searching your items';
-
-  @override
-  String get assistMicChoose => 'Choose an item';
-
-  @override
-  String get assistVoiceAdded => 'Added to this draft';
 
   @override
   String get assistWhich => 'Which one?';
@@ -3727,10 +3709,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get assistSpeakerMissing =>
       'This phone has no voice for this language. Add one in your phone’s text-to-speech settings.';
-
-  @override
-  String get assistNotCaught =>
-      'I didn’t catch an item. Tap the mic and say the item name.';
 
   @override
   String get aiNoticeTitle => 'Before you use Storely AI';
@@ -3815,9 +3793,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billerStop => 'Turn off the mic';
 
   @override
-  String get billerReconnecting => 'Reconnecting…';
-
-  @override
   String get billerOffline =>
       'Voice disconnected. Your items are safe. Tap the mic to continue.';
 
@@ -3885,14 +3860,258 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String billerChanged(String name, String quantity) {
-    return '$name: $quantity';
-  }
-
-  @override
   String billerRemoved(String name) {
     return '$name removed';
   }
+
+  @override
+  String get avatar => 'Avatar';
+
+  @override
+  String get avatarTitle => 'Choose avatar';
+
+  @override
+  String get avatarHint => 'It listens and fills your bill';
+
+  @override
+  String get avatarDefault => 'Default';
+
+  @override
+  String get avatarBillBot => 'Bill bot';
+
+  @override
+  String get avatarFoldedBill => 'Folded bill';
+
+  @override
+  String get avatarDot => 'Dot';
+
+  @override
+  String get avatarPaperBag => 'Paper bag';
+
+  @override
+  String get billerStateOff => 'Off';
+
+  @override
+  String get billerStateListening => 'Listening';
+
+  @override
+  String get billerStateWorking => 'AI is working';
+
+  @override
+  String get billerStateOffline => 'No network';
+
+  @override
+  String get billerItemsSafe => 'Items are safe';
+
+  @override
+  String billerAdded(String name) {
+    return '$name added';
+  }
+
+  @override
+  String billerAddedCount(int count) {
+    return '$count items added';
+  }
+
+  @override
+  String billerUpdated(String name) {
+    return '$name updated';
+  }
+
+  @override
+  String get billerPartyAdded => 'Party added';
+
+  @override
+  String billerWhich(String item) {
+    return 'Which $item?';
+  }
+
+  @override
+  String billerMatches(String count) {
+    return '$count items · Tap';
+  }
+
+  @override
+  String billerPerUnit(String unit) {
+    return 'per $unit';
+  }
+
+  @override
+  String get billerNoStock => 'Out of stock';
+
+  @override
+  String get manual => 'Manual';
+
+  @override
+  String get manualVoice => 'Voice';
+
+  @override
+  String get manualVoiceIntro => 'Speak, and it fills the bill for you.';
+
+  @override
+  String get manualStart => 'Start';
+
+  @override
+  String get manualStart1 => 'Tap the mic once';
+
+  @override
+  String get manualStart2 => 'Say the items';
+
+  @override
+  String get manualStart3 => 'Tap again to stop';
+
+  @override
+  String get manualSay => 'What you can say';
+
+  @override
+  String get manualSayAdd => 'Adds items';
+
+  @override
+  String get manualSayChange => 'Changes the quantity';
+
+  @override
+  String get manualSayReduce => 'Takes some away';
+
+  @override
+  String get manualSayRemove => 'Removes the item';
+
+  @override
+  String get manualSayParty => 'Sets the party';
+
+  @override
+  String get manualMic => 'What the mic shows';
+
+  @override
+  String get manualMicOff => 'Tap to start';
+
+  @override
+  String get manualMicListening => 'It moves with your voice';
+
+  @override
+  String get manualMicWorking => 'You can keep talking';
+
+  @override
+  String get manualMicOffline => 'Your items are safe';
+
+  @override
+  String get manualGood => 'Good to know';
+
+  @override
+  String get manualNoSave => 'It never saves a bill';
+
+  @override
+  String get manualNoSaveHint => 'Check the bill, then tap Bill.';
+
+  @override
+  String get manualUnclear => 'Not sure which item?';
+
+  @override
+  String get manualUnclearHint => 'It asks you to choose from a list.';
+
+  @override
+  String get manualWrong => 'Wrong change?';
+
+  @override
+  String get manualWrongHint =>
+      'Tap Undo. If you changed an item by hand, fix it by touch.';
+
+  @override
+  String get manualAvatar => 'Change the avatar';
+
+  @override
+  String get manualDaily => 'Daily voice time';
+
+  @override
+  String get manualDailyHint => 'The mic also turns off when nobody speaks.';
+
+  @override
+  String get manualPrivacy => 'Your privacy';
+
+  @override
+  String get manualPrivacyHint =>
+      'Sound goes to Google or OpenAI only while the mic is on. Prices and totals are never sent.';
+
+  @override
+  String get manualLanguage => 'Language';
+
+  @override
+  String get manualLanguageHint => 'English and up to 2 more';
+
+  @override
+  String get manualSpeak => 'Speak';
+
+  @override
+  String get manualSpeakHint => 'Tap the mic and say the items.';
+
+  @override
+  String get manualScan => 'Scan';
+
+  @override
+  String get manualScanHint => 'Reads Storely labels and barcodes.';
+
+  @override
+  String get manualChange => 'Change items';
+
+  @override
+  String get manualQuantity => 'Use − and +';
+
+  @override
+  String get manualQuantityHint => 'Change the quantity on the item.';
+
+  @override
+  String get manualDeleteHint => 'Takes the item off the bill.';
+
+  @override
+  String get manualStock => 'Stock';
+
+  @override
+  String get manualOversell => 'Selling more than your stock?';
+
+  @override
+  String get manualOversellHint =>
+      'You see a warning. Stock then goes below zero.';
+
+  @override
+  String get manualFinish => 'Finish the bill';
+
+  @override
+  String get manualFinish1 => 'Tap Bill';
+
+  @override
+  String get manualFinish2 => 'Add party, discount, payment';
+
+  @override
+  String get manualFinish3 => 'Save the bill';
+
+  @override
+  String get manualBefore => 'Before you save';
+
+  @override
+  String get manualDraft => 'You can still change everything';
+
+  @override
+  String get manualDraftHint => 'It is only a draft.';
+
+  @override
+  String manualHoldHint(String path) {
+    return '$path keeps it for later.';
+  }
+
+  @override
+  String get manualAfter => 'After you save';
+
+  @override
+  String get manualFixed => 'Price and GST stay the same';
+
+  @override
+  String get manualFixedHint => 'Even if you change the item later.';
+
+  @override
+  String get manualMistake => 'Made a mistake?';
+
+  @override
+  String get manualMistakeHint =>
+      'Cancel the bill, then duplicate it as a new one.';
 
   @override
   String billerUnclearCount(int count) {
@@ -3920,11 +4139,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String partySaid(String name) {
     return 'You said “$name”. Who is it?';
-  }
-
-  @override
-  String partyAdded(String name) {
-    return '$name added to the bill';
   }
 
   @override

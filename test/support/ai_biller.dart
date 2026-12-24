@@ -169,7 +169,7 @@ class MemoryBill implements BillerHost {
   }
 
   @override
-  void added() => events.add('added');
+  void added(List<VoiceItem> items) => events.add('added');
   @override
   void corrected(String callId, VoiceItem before, VoiceItem? after) =>
       events.add('corrected $callId');

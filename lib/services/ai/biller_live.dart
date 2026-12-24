@@ -178,6 +178,10 @@ class BillerLive extends ChangeNotifier {
 
   BillerPhase phase = BillerPhase.connecting;
 
+  /// The AI is busy with what was just said.
+  bool working = false;
+  Timer? _thinking;
+
   /// Loudness from 0 to 1, for the microphone animation.
   final level = ValueNotifier<double>(0);
 
@@ -319,11 +323,13 @@ class BillerLive extends ChangeNotifier {
               _hold = false;
               _show(BillerPhase.listening);
             case {'type': 'transcript', 'text': final String _}:
-              // For display only; the bill is what the merchant watches.
-              break;
+              // Never shown; the bill is what the merchant watches.
+              _heard();
             case {'type': 'tool.call', 'seq': final int seq}
                 when seq > 0 && _ready:
               link.receive(seq, ToolCall.parse(frame, billerTools));
+              _work(true);
+              unawaited(items.settled.then((_) => _work(false)));
             case {'type': 'limit.warning', 'seconds_left': final int seconds}:
               onWarning?.call(seconds);
             case {'type': 'session.ended', 'reason': final String reason}:
@@ -347,6 +353,7 @@ class BillerLive extends ChangeNotifier {
       _ready = false;
       _socket = null;
       _connection = null;
+      _work(false);
       link.close();
       unawaited(listening.cancel());
       unawaited(socket.close().catchError((Object _) {}));
@@ -400,6 +407,23 @@ class BillerLive extends ChangeNotifier {
     _heldBytes = 0;
   }
 
+  /// Words arrive while the merchant speaks. After a short pause the AI is at
+  /// work, until it changes the bill or turns out to have nothing to do.
+  void _heard() {
+    _work(false);
+    _thinking = Timer(const Duration(milliseconds: 400), () {
+      _work(true);
+      _thinking = Timer(const Duration(seconds: 3), () => _work(false));
+    });
+  }
+
+  void _work(bool on) {
+    _thinking?.cancel();
+    if (_disposed || working == on) return;
+    working = on;
+    notifyListeners();
+  }
+
   void _show(BillerPhase next) {
     if (_disposed || phase == next) return;
     phase = next;
@@ -442,6 +466,7 @@ class BillerLive extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _thinking?.cancel();
     abort();
     unawaited(_micOff());
     level.dispose();

@@ -11,6 +11,7 @@ import 'package:storely/models/bill.dart';
 import 'package:storely/models/bill_settings.dart';
 import 'package:storely/models/party.dart';
 import 'package:storely/models/product.dart';
+import 'package:storely/screens/ai/biller_avatar.dart';
 import 'package:storely/screens/ai/billing_languages.dart';
 import 'package:storely/screens/scan_screen.dart';
 import 'package:storely/services/ai/biller_live.dart';
@@ -36,6 +37,7 @@ void main() {
 
   setUpAll(initTestDatabase);
   setUp(() async {
+    BillerAvatar.current.value = BillerAvatar.round;
     cloudState = CloudService.instance.state.value;
     SharedPreferences.setMockInitialValues({
       'storely_ai_notice.${cloudUser['id']}': 1,
@@ -242,7 +244,7 @@ void main() {
     expect(find.text('Amul Milk'), findsOneWidget);
     // Choosing does not stop the mic either.
     expect(audio, isNot(contains('stop')));
-    await tester.tap(find.byKey(const ValueKey('ai-pick-skip')));
+    await tester.tap(find.byKey(const ValueKey('ai-pick-close')));
     await settleIo(tester);
 
     await tester.tap(find.widgetWithText(FilledButton, l.bill));
@@ -367,7 +369,8 @@ void main() {
     await say(tester, socket, 'potato', quantity: '3');
     await correct(tester, socket, 'v1', '2', 'reduce');
     expect((await lines(tester)).single.quantity, 1);
-    expect(find.text(l.billerChanged('Potato', '1 kg')), findsOneWidget);
+    expect(find.text(l.billerUpdated('Potato')), findsOneWidget);
+    expect(find.text('3 → 1 kg'), findsOneWidget);
     await tester.tap(find.text(l.undo));
     await settleIo(tester);
     expect((await lines(tester)).single.quantity, 3);
@@ -388,7 +391,7 @@ void main() {
     await say(tester, socket, 'potato');
     await correct(tester, socket, 'v1', '3');
     expect((await lines(tester)).single.quantity, 3);
-    expect(find.text(l.billerChanged('Potato', '3 kg')), findsOneWidget);
+    expect(find.text('2 → 3 kg'), findsOneWidget);
     await tester.tap(find.text(l.undo));
     await settleIo(tester);
     expect((await lines(tester)).single.quantity, 2);
@@ -459,7 +462,6 @@ void main() {
     // Saying the full name settles it.
     await say(tester, socket, 'salt', customer: 'Ravi Shah');
     expect(partyName(tester), 'Ravi Shah');
-    expect(find.text(l.partyAdded('Ravi Shah')), findsOneWidget);
     // Hearing the short name again asks nothing.
     await say(tester, socket, 'salt', customer: 'Ravi');
     expect(partyName(tester), 'Ravi Shah');
@@ -493,7 +495,7 @@ void main() {
     final socket = await speak(tester);
     await say(tester, socket, 'potato', customer: 'Ramesh');
     expect(partyName(tester), 'Ramesh Kumar');
-    await tapKey(tester, 'said-party-undo');
+    await tapKey(tester, 'biller-undo');
     expect(partyName(tester), l.walkInCash);
     expect(find.text(l.partyCreate('Ramesh')), findsOneWidget);
     // Taken back once, so hearing it again only asks.
@@ -517,7 +519,7 @@ void main() {
     await say(tester, socket, 'potato');
     await name(tester, socket, 'Ramesh');
     expect(partyName(tester), 'Ramesh Kumar');
-    expect(find.byKey(const ValueKey('said-party-undo')), findsOneWidget);
+    expect(find.byKey(const ValueKey('biller-undo')), findsOneWidget);
     // Saved with the bill at once, without another item.
     final cart = await tester.runAsync(() => db.loadCheckoutCart(scope));
     expect((cart!.state['raw'] as Map)['partyId'], ramesh.id);
@@ -639,7 +641,8 @@ void main() {
     first.lose();
     await tester.pump();
     await tester.pump();
-    expect(find.text(l.billerReconnecting), findsOneWidget);
+    expect(find.text(l.billerStateOffline), findsOneWidget);
+    expect(find.text(l.billerItemsSafe), findsOneWidget);
     await waitForIo(
       tester,
       () => server.sockets.length == 2,
@@ -705,6 +708,106 @@ void main() {
     expect(server.sockets.last.closed, isTrue);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await leave(tester);
+  });
+
+  testWidgets('the bubble asks which item was meant and opens the list', (
+    tester,
+  ) async {
+    await open(tester);
+    final socket = await speak(tester);
+    await say(tester, socket, 'milk', quantity: '1', unit: 'pack');
+    expect(find.text(l.billerWhich('milk')), findsOneWidget);
+    // It stays until the merchant has chosen.
+    await tester.pump(const Duration(seconds: 20));
+    expect(find.text(l.billerMatches('2')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('biller-pop')));
+    await settleIo(tester);
+    expect(find.text('₹28.00'), findsOneWidget);
+    expect(find.text(l.assistPickStock('9 pack')), findsNWidgets(2));
+    expect(find.text(l.billerPerUnit('pack')), findsNWidgets(2));
+    expect(audio, isNot(contains('stop')));
+    await tester.tap(find.text('Amul Milk'));
+    await settleIo(tester);
+    expect((await lines(tester)).single.productName, 'Amul Milk');
+    expect(find.text(l.billerAdded('Amul Milk')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.byKey(const ValueKey('biller-pop')), findsNothing);
+    await leave(tester);
+  });
+
+  testWidgets('the avatar works after a pause in speech, then listens', (
+    tester,
+  ) async {
+    await open(tester);
+    final socket = await speak(tester);
+    BillerMood mood() => tester
+        .widget<BillerAvatarView>(
+          find.descendant(of: mic, matching: find.byType(BillerAvatarView)),
+        )
+        .mood;
+    expect(mood(), BillerMood.listening);
+    socket.serve({'type': 'transcript', 'text': 'two kilo'});
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(mood(), BillerMood.listening);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    expect(mood(), BillerMood.working);
+    // The words were not about the bill.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+    expect(mood(), BillerMood.listening);
+    socket.serve({'type': 'transcript', 'text': 'two kilo potato'});
+    await tester.pump(const Duration(milliseconds: 500));
+    await say(tester, socket, 'potato');
+    expect(mood(), BillerMood.happy);
+    expect(find.text(l.billerAdded('Potato')), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('selling more than the stock is said beside the mic', (
+    tester,
+  ) async {
+    await open(tester);
+    final socket = await speak(tester);
+    await say(tester, socket, 'potato', quantity: '60');
+    expect(find.textContaining('Only 50 in stock'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+    await leave(tester);
+  });
+
+  testWidgets('Avatar and Manual open from the menu', (tester) async {
+    await open(tester);
+    expect(find.byIcon(Icons.info_outline_rounded), findsNothing);
+    await tapKey(tester, 'checkout-more-menu');
+    await tapKey(tester, 'checkout-avatar');
+    await tapKey(tester, 'avatar-dot');
+    await tapKey(tester, 'avatar-done');
+    expect(BillerAvatar.current.value, BillerAvatar.dot);
+    expect(tester.getSize(fab), const Size(68, 68));
+    await tapKey(tester, 'checkout-more-menu');
+    await tapKey(tester, 'checkout-manual');
+    expect(find.text(l.manualVoiceIntro), findsOneWidget);
+    await tester.pageBack();
+    await settleIo(tester);
+    expect(fab, findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('large text keeps the name readable beside Undo', (tester) async {
+    await open(tester, scale: 2, size: const Size(360, 780));
+    final socket = await speak(tester);
+    await say(tester, socket, 'potato');
+    await correct(tester, socket, 'v1', '3');
+    final title = find.text(l.billerUpdated('Potato'));
+    final undo = find.byKey(const ValueKey('biller-undo'));
+    expect(
+      tester.getTopLeft(undo).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(title).dy),
+    );
+    expect(tester.getSize(undo).height, greaterThanOrEqualTo(48));
+    expect(tester.takeException(), isNull);
     await leave(tester);
   });
 

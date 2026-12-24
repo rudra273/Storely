@@ -21,7 +21,9 @@ import '../services/api/api_client.dart';
 import 'ai/ai_notice.dart';
 import 'ai/billing_languages.dart';
 import 'ai/item_picker.dart';
-import 'ai/living_mic.dart';
+import 'ai/avatar_sheet.dart';
+import 'ai/biller_avatar.dart';
+import 'ai/billing_manual.dart';
 import '../services/cloud_service.dart';
 import '../models/bill.dart';
 import '../models/checkout_settlement.dart';
@@ -85,25 +87,19 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   static const _sameCodeHoldWindow = Duration(milliseconds: 1500);
 
   /// What voice added to this bill. Kept with the draft, mic on or off.
-  late final _voice = BillerItems(_BillerBridge(this));
+  late final _bridge = _BillerBridge(this);
+  late final _voice = BillerItems(_bridge);
   BillerLive? _live;
   Future<void>? _liveRun;
   String? _voiceActor;
-  bool _startingVoice = false, _voiceAdded = false;
-  Timer? _voiceAddedTimer;
+  bool _startingVoice = false;
+
+  /// What the bubble beside the mic says, for a few seconds.
+  _Pop? _pop;
+  Timer? _popTimer;
 
   void _refresh([VoidCallback? change]) {
     if (mounted) setState(change ?? () {});
-  }
-
-  /// Shows on the mic for a moment that an item went on the bill.
-  void _showVoiceAdded() {
-    _voiceAddedTimer?.cancel();
-    setState(() => _voiceAdded = true);
-    _voiceAddedTimer = Timer(
-      LivingMic.hold,
-      () => _refresh(() => _voiceAdded = false),
-    );
   }
 
   /// This bill is over or moved away; the next one starts without voice items.
@@ -112,6 +108,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     _savedVoice = '{}';
     _saidParty = null;
     _settledParty = null;
+    _popTimer?.cancel();
+    _pop = null;
   }
 
   @override
@@ -193,6 +191,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _voice.addListener(_refresh);
+    if (storelyAiEnabled) unawaited(BillerAvatar.load());
     _checkoutScope = DatabaseHelper.instance.captureCheckoutScope();
     _lastCanAddCustomLines = _canAddCustomLines;
     _entryMode = widget.duplicateFromBill != null
@@ -255,7 +254,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       if (messenger?.mounted ?? false) messenger!.removeCurrentSnackBar();
     });
     WidgetsBinding.instance.removeObserver(this);
-    _voiceAddedTimer?.cancel();
+    _popTimer?.cancel();
     _live?.abort();
     _draftTimer?.cancel();
     _scanCooldownTimer?.cancel();
@@ -862,6 +861,14 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     await _applyPartyPrices(_currentPartyPrices);
   }
 
+  Future<void> _openManual() async {
+    await _endVoice();
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const BillingManualScreen()),
+    );
+  }
+
   Future<void> _openHeldBills() async {
     await _endVoice();
     // Without a line there is no bill to hold, so they would be lost.
@@ -1414,16 +1421,15 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(
-            available <= stockQuantityEpsilon
-                ? '"$productName" shows no stock. Added anyway.'
-                : 'Only ${_formatQuantityInput(available)} in stock for '
-                      '"$productName". Added anyway.',
-          ),
-        ),
+        SnackBar(content: Text(_stockLimitText(productName, available))),
       );
   }
+
+  String _stockLimitText(String productName, double available) =>
+      available <= stockQuantityEpsilon
+      ? '"$productName" shows no stock. Added anyway.'
+      : 'Only ${_formatQuantityInput(available)} in stock for '
+            '"$productName". Added anyway.';
 
   void _allowNextScanAfter(Duration duration) {
     if (!mounted) return;
@@ -2166,13 +2172,11 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     children: [
       Positioned.fill(child: panel),
       if (_showBillMic)
-        PositionedDirectional(
-          bottom: 0,
-          start: AppSpacing.lg,
-          end: AppSpacing.lg,
+        Positioned.fill(
           child: SafeArea(
             top: false,
             bottom: _items.isEmpty && !_canAddCustomLines,
+            minimum: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: Align(
               alignment: AlignmentDirectional.bottomEnd,
               child: _buildBillMic(),
@@ -2194,31 +2198,6 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
-          AppInfoAction(
-            title: 'Billing Help',
-            intro:
-                'Build the bill first, then complete checkout with customer and payment details.',
-            sections: [
-              AppInfoSection(
-                title: context.l10n.addItems,
-                points: [
-                  'Scan mode reads Storely product labels and barcode values.',
-                  context.l10n.billItemSearchHelp,
-                  'Use quantity controls on each bill row before completing the bill.',
-                ],
-              ),
-              AppInfoSection(
-                title: context.l10n.completeBill,
-                points: [
-                  'Before Generate Bill, this screen is your editable draft.',
-                  'Complete Bill opens checkout for customer, discount, and payment details.',
-                  'Saved bills keep price, GST, and profit snapshots from the moment of billing.',
-                  'For corrections after saving, cancel the old bill and duplicate it as a new bill.',
-                  'Selling more than the recorded stock shows a warning; stock then goes negative.',
-                ],
-              ),
-            ],
-          ),
           if (_heldCount > 0 || _canUseCloudHandoff)
             IconButton(
               key: const ValueKey('checkout-held-list'),
@@ -2240,6 +2219,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               if (value == 'hold') unawaited(_holdCart());
               if (value == 'clear') _clearWithUndo();
               if (value == 'settings') unawaited(_openBillingSettings());
+              if (value == 'avatar') unawaited(showAvatarSheet(context));
+              if (value == 'manual') unawaited(_openManual());
             },
             itemBuilder: (_) => [
               if (_items.isNotEmpty) ...[
@@ -2269,6 +2250,26 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.settings_outlined),
                   title: Text(context.l10n.billingSettings),
+                ),
+              ),
+              if (storelyAiEnabled)
+                PopupMenuItem(
+                  key: const ValueKey('checkout-avatar'),
+                  value: 'avatar',
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.face_rounded),
+                    title: Text(context.l10n.avatar),
+                  ),
+                ),
+              const PopupMenuDivider(),
+              PopupMenuItem(
+                key: const ValueKey('checkout-manual'),
+                value: 'manual',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.help_outline_rounded),
+                  title: Text(context.l10n.manual),
                 ),
               ),
             ],
@@ -2316,7 +2317,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                             hasScrollBody: false,
                             child: Padding(
                               padding: EdgeInsets.only(
-                                bottom: _showBillMic ? 88 : 0,
+                                bottom: _showBillMic ? 96 : 0,
                               ),
                               child: _buildBillItemsPanel(),
                             ),
@@ -2608,15 +2609,13 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         phone: _partyFields['phone']?.toString() ?? '',
         onTap: _pickParty,
       ),
-      if (_saidParty case final said?
-          when said.added == null || said.added!.party.id == _partyId)
+      if (_saidParty case final said?)
         _SaidPartyCard(
           said: said,
           enabled: !_creatingParty && _checkoutState['pending'] == null,
           canSave: _canAddCustomLines,
           onChoose: _chooseSaidParty,
           onCreate: () => _createSaidParty(said.name),
-          onUndo: () => _undoSaidParty(said),
           onSearch: () => _pickParty(search: said.name),
           onClose: () => setState(() => _saidParty = null),
         ),
@@ -2721,7 +2720,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
             child: ListView.separated(
               // Leave room to scroll the last quantity controls above the mic.
               padding: EdgeInsets.only(
-                bottom: _showBillMic ? 88 : AppSpacing.lg,
+                bottom: _showBillMic ? 96 : AppSpacing.lg,
               ),
               itemCount: _items.length + top,
               separatorBuilder: (_, _) =>

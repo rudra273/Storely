@@ -38,8 +38,8 @@ class BillItems {
   final List<SpokenItem> ops;
   final Map<SpokenItem, Product> lines;
 
-  /// Items with something similar in the catalog. The rest were not found.
-  final Set<SpokenItem> similar;
+  /// How many similar items the catalog has. The rest were not found.
+  final Map<SpokenItem, int> similar;
   const BillItems(this.ops, this.lines, this.similar);
 
   factory BillItems.match(List<SpokenItem> ops, ItemMatcher matcher) {
@@ -54,7 +54,7 @@ class BillItems {
       {for (final e in found.entries) e.key: ?e.value.sure},
       {
         for (final e in found.entries)
-          if (e.value.options.isNotEmpty) e.key,
+          if (e.value.options.isNotEmpty) e.key: e.value.options.length,
       },
     );
   }
@@ -94,7 +94,7 @@ class BillItems {
             .trim(),
     'value': p != null
         ? rupees(op.quantity * p.sellingPrice)
-        : similar.contains(op)
+        : similar.containsKey(op)
         ? 'Choose item'
         : 'Not found',
     'warn': p == null,
@@ -1265,10 +1265,12 @@ class AiTools {
         else
           {
             'mention': op.mention,
-            'status': bill.similar.contains(op) ? 'needs_choice' : 'not_found',
+            'status': bill.similar.containsKey(op)
+                ? 'needs_choice'
+                : 'not_found',
             'quantity': _qty(op.quantity),
             'unit': op.unit == 'catalog' ? '' : op.unit,
-            if (bill.similar.contains(op))
+            if (bill.similar.containsKey(op))
               'options': [
                 for (final p in matcher.find(op, limit: 5).options)
                   {

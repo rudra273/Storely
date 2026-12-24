@@ -90,9 +90,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get addItems => 'सामान जोड़ें';
 
   @override
-  String get completeBill => 'बिल पूरा करें';
-
-  @override
   String get holdBill => 'बिल रोकें';
 
   @override
@@ -3664,22 +3661,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'बोलकर बिल बनाने के लिए माइक्रोफ़ोन की अनुमति दें।';
 
   @override
-  String get assistVoiceWaiting => 'कृपया प्रतीक्षा करें…';
-
-  @override
-  String get assistVoiceListening => 'हिन्दी, अंग्रेज़ी या हिंग्लिश में बोलें…';
-
-  @override
   String get assistVoiceStart => 'बोलकर बिल बनाएँ';
-
-  @override
-  String get assistMicSearching => 'आपके आइटम खोजे जा रहे हैं';
-
-  @override
-  String get assistMicChoose => 'एक आइटम चुनें';
-
-  @override
-  String get assistVoiceAdded => 'इस ड्राफ़्ट में जोड़े गए आइटम';
 
   @override
   String get assistWhich => 'कौन सा?';
@@ -3718,10 +3700,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get assistSpeakerMissing =>
       'इस फ़ोन में इस भाषा की आवाज़ नहीं है। फ़ोन की टेक्स्ट-टू-स्पीच सेटिंग में जोड़ें।';
-
-  @override
-  String get assistNotCaught =>
-      'आइटम समझ नहीं आया। माइक दबाकर आइटम का नाम बोलें।';
 
   @override
   String get aiNoticeTitle => 'Storely AI इस्तेमाल करने से पहले';
@@ -3806,9 +3784,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get billerStop => 'माइक बंद करें';
 
   @override
-  String get billerReconnecting => 'फिर से जुड़ रहा है…';
-
-  @override
   String get billerOffline =>
       'आवाज़ का कनेक्शन टूट गया। आपके आइटम सुरक्षित हैं। जारी रखने के लिए माइक दबाएँ।';
 
@@ -3875,14 +3850,257 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String billerChanged(String name, String quantity) {
-    return '$name: $quantity';
-  }
-
-  @override
   String billerRemoved(String name) {
     return '$name हटाया गया';
   }
+
+  @override
+  String get avatar => 'अवतार';
+
+  @override
+  String get avatarTitle => 'अवतार चुनें';
+
+  @override
+  String get avatarHint => 'यह सुनता है और आपका बिल भरता है';
+
+  @override
+  String get avatarDefault => 'डिफ़ॉल्ट';
+
+  @override
+  String get avatarBillBot => 'बिल बॉट';
+
+  @override
+  String get avatarFoldedBill => 'मुड़ा बिल';
+
+  @override
+  String get avatarDot => 'डॉट';
+
+  @override
+  String get avatarPaperBag => 'पेपर बैग';
+
+  @override
+  String get billerStateOff => 'बंद';
+
+  @override
+  String get billerStateListening => 'सुन रहा है';
+
+  @override
+  String get billerStateWorking => 'AI काम कर रहा है';
+
+  @override
+  String get billerStateOffline => 'नेटवर्क नहीं है';
+
+  @override
+  String get billerItemsSafe => 'आइटम सुरक्षित हैं';
+
+  @override
+  String billerAdded(String name) {
+    return '$name जोड़ा गया';
+  }
+
+  @override
+  String billerAddedCount(int count) {
+    return '$count आइटम जोड़े गए';
+  }
+
+  @override
+  String billerUpdated(String name) {
+    return '$name बदला गया';
+  }
+
+  @override
+  String get billerPartyAdded => 'पार्टी जोड़ी गई';
+
+  @override
+  String billerWhich(String item) {
+    return 'कौन सा $item?';
+  }
+
+  @override
+  String billerMatches(String count) {
+    return '$count आइटम · दबाएँ';
+  }
+
+  @override
+  String billerPerUnit(String unit) {
+    return 'प्रति $unit';
+  }
+
+  @override
+  String get billerNoStock => 'स्टॉक खत्म';
+
+  @override
+  String get manual => 'मैनुअल';
+
+  @override
+  String get manualVoice => 'वॉइस';
+
+  @override
+  String get manualVoiceIntro => 'आप बोलें, यह बिल भर देगा।';
+
+  @override
+  String get manualStart => 'शुरू करें';
+
+  @override
+  String get manualStart1 => 'माइक एक बार दबाएँ';
+
+  @override
+  String get manualStart2 => 'सामान बोलें';
+
+  @override
+  String get manualStart3 => 'रोकने के लिए फिर दबाएँ';
+
+  @override
+  String get manualSay => 'आप क्या बोल सकते हैं';
+
+  @override
+  String get manualSayAdd => 'सामान जोड़ता है';
+
+  @override
+  String get manualSayChange => 'मात्रा बदलता है';
+
+  @override
+  String get manualSayReduce => 'थोड़ा कम करता है';
+
+  @override
+  String get manualSayRemove => 'आइटम हटाता है';
+
+  @override
+  String get manualSayParty => 'पार्टी चुनता है';
+
+  @override
+  String get manualMic => 'माइक क्या दिखाता है';
+
+  @override
+  String get manualMicOff => 'शुरू करने के लिए दबाएँ';
+
+  @override
+  String get manualMicListening => 'आपकी आवाज़ के साथ हिलता है';
+
+  @override
+  String get manualMicWorking => 'आप बोलते रह सकते हैं';
+
+  @override
+  String get manualMicOffline => 'आपके आइटम सुरक्षित हैं';
+
+  @override
+  String get manualGood => 'काम की बातें';
+
+  @override
+  String get manualNoSave => 'यह बिल कभी सेव नहीं करता';
+
+  @override
+  String get manualNoSaveHint => 'बिल देखें, फिर बिल दबाएँ।';
+
+  @override
+  String get manualUnclear => 'आइटम साफ़ नहीं है?';
+
+  @override
+  String get manualUnclearHint => 'यह आपसे सूची में से चुनने को कहता है।';
+
+  @override
+  String get manualWrong => 'गलत बदलाव?';
+
+  @override
+  String get manualWrongHint =>
+      'वापस करें दबाएँ। हाथ से बदला आइटम छूकर ठीक करें।';
+
+  @override
+  String get manualAvatar => 'अवतार बदलें';
+
+  @override
+  String get manualDaily => 'रोज़ का वॉइस समय';
+
+  @override
+  String get manualDailyHint => 'कोई न बोले तो भी माइक बंद हो जाता है।';
+
+  @override
+  String get manualPrivacy => 'आपकी प्राइवेसी';
+
+  @override
+  String get manualPrivacyHint =>
+      'आवाज़ सिर्फ़ माइक चालू होने पर Google या OpenAI को जाती है। दाम और कुल रकम कभी नहीं भेजी जाती।';
+
+  @override
+  String get manualLanguage => 'भाषा';
+
+  @override
+  String get manualLanguageHint => 'अंग्रेज़ी और 2 तक दूसरी भाषाएँ';
+
+  @override
+  String get manualSpeak => 'बोलें';
+
+  @override
+  String get manualSpeakHint => 'माइक दबाएँ और सामान बोलें।';
+
+  @override
+  String get manualScan => 'स्कैन';
+
+  @override
+  String get manualScanHint => 'Storely लेबल और बारकोड पढ़ता है।';
+
+  @override
+  String get manualChange => 'सामान बदलें';
+
+  @override
+  String get manualQuantity => '− और + दबाएँ';
+
+  @override
+  String get manualQuantityHint => 'आइटम की मात्रा बदलें।';
+
+  @override
+  String get manualDeleteHint => 'आइटम को बिल से हटाता है।';
+
+  @override
+  String get manualStock => 'स्टॉक';
+
+  @override
+  String get manualOversell => 'स्टॉक से ज़्यादा बेच रहे हैं?';
+
+  @override
+  String get manualOversellHint =>
+      'चेतावनी दिखती है। फिर स्टॉक शून्य से नीचे चला जाता है।';
+
+  @override
+  String get manualFinish => 'बिल पूरा करें';
+
+  @override
+  String get manualFinish1 => 'बिल दबाएँ';
+
+  @override
+  String get manualFinish2 => 'पार्टी, छूट और भुगतान जोड़ें';
+
+  @override
+  String get manualFinish3 => 'बिल सेव करें';
+
+  @override
+  String get manualBefore => 'सेव करने से पहले';
+
+  @override
+  String get manualDraft => 'आप अभी सब कुछ बदल सकते हैं';
+
+  @override
+  String get manualDraftHint => 'यह सिर्फ़ ड्राफ़्ट है।';
+
+  @override
+  String manualHoldHint(String path) {
+    return '$path इसे बाद के लिए रखता है।';
+  }
+
+  @override
+  String get manualAfter => 'सेव करने के बाद';
+
+  @override
+  String get manualFixed => 'दाम और GST वही रहते हैं';
+
+  @override
+  String get manualFixedHint => 'चाहे आप बाद में आइटम बदलें।';
+
+  @override
+  String get manualMistake => 'गलती हो गई?';
+
+  @override
+  String get manualMistakeHint => 'बिल रद्द करें, फिर उसकी नई कॉपी बनाएँ।';
 
   @override
   String billerUnclearCount(int count) {
@@ -3910,11 +4128,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String partySaid(String name) {
     return 'आपने “$name” कहा। यह कौन है?';
-  }
-
-  @override
-  String partyAdded(String name) {
-    return '$name बिल में जोड़ा गया';
   }
 
   @override
