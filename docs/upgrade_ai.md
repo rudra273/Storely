@@ -324,6 +324,11 @@ refuses out-of-stock items by voice, every branch holds the current contract cop
 **Step 4, one session:** join everything, run the security check, test on a real phone and
 browser, then release.
 
+**Step 4 status, 24 Dec 2026:** the three branches fit on `dev` without conflicts. The security check
+of all three is done, on the code only. Two problems were found and fixed: a used Biller ticket could
+be renewed, so two connections could share one time count; and Android's error log could hold a few
+spoken words. Still to do: merge to `dev`, the model test, the phone and browser test, release.
+
 - One session per set of files. A, B and E share storelyapi, so each gets its own worktree and
   branch. Only A adds the API migration.
 - Old API messages keep working until the web and apps have moved to the new ones.
