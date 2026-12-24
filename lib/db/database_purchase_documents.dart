@@ -16,19 +16,90 @@ mixin DatabasePurchaseDocuments {
     return accounting['summary'] as SupplierBalanceSummary;
   }
 
+  /// What the shop owes each supplier: opening balance plus unpaid purchases,
+  /// as on the supplier's own page. Owner and admin only.
+  Future<SupplierDues> supplierDues() async {
+    if (!_canMutateAsAdmin()) {
+      throw StateError(
+        'Supplier dues are available to owners and admins only.',
+      );
+    }
+    final db = await database;
+    final shopId = await _activeShopId(db);
+    // Decode the purchases once, not once per supplier.
+    final documents = await _livePurchases(db, shopId);
+    final withPurchases = {for (final d in documents) d.supplierUuid};
+    final parties = await db.query(
+      'parties',
+      columns: ['id', 'uuid', 'name', 'phone', 'opening_balance'],
+      where: "shop_id = ? AND party_type = 'supplier' AND deleted_at IS NULL",
+      whereArgs: [shopId],
+    );
+    final rows = <SupplierDueRow>[];
+    for (final party in parties) {
+      final uuid = party['uuid'] as String;
+      var owed = -(party['opening_balance'] as num).toDouble();
+      if (withPurchases.contains(uuid)) {
+        final accounting = await _supplierAccountingFrom(
+          db,
+          shopId,
+          uuid,
+          documents,
+        );
+        owed += double.parse(accounting['projected_balance'] as String);
+      }
+      if (owed <= 0.005) continue;
+      rows.add(
+        SupplierDueRow(
+          partyId: party['id'] as int,
+          name: party['name'] as String,
+          phone: party['phone'] as String?,
+          amount: roundMoney(owed),
+        ),
+      );
+    }
+    return SupplierDues(
+      rows: rows..sort((a, b) => b.amount.compareTo(a.amount)),
+      purchasesWithoutPayment: documents
+          .where((d) => !d.isReversed && d.isNotRecorded)
+          .length,
+    );
+  }
+
   Future<Map<String, dynamic>> _supplierAccounting(
     DatabaseExecutor db,
     String shop,
     String supplier,
-  ) async {
-    final rows = await db.query(
+  ) async => _supplierAccountingFrom(
+    db,
+    shop,
+    supplier,
+    await _livePurchases(db, shop),
+  );
+
+  Future<List<PurchaseDocument>> _livePurchases(
+    DatabaseExecutor db,
+    String shop,
+  ) async => [
+    for (final row in await db.query(
       'purchase_documents',
       where: 'shop_id = ? AND deleted_at IS NULL',
       whereArgs: [shop],
-    );
-    final receipts = [
-      for (final row in rows) _purchaseFromRow(row),
-    ].where((r) => r.supplierUuid == supplier).toList();
+    ))
+      _purchaseFromRow(row),
+  ];
+
+  /// [documents] is every live purchase of the shop, so a caller that needs
+  /// many suppliers reads them once.
+  Future<Map<String, dynamic>> _supplierAccountingFrom(
+    DatabaseExecutor db,
+    String shop,
+    String supplier,
+    List<PurchaseDocument> documents,
+  ) async {
+    final receipts = documents
+        .where((r) => r.supplierUuid == supplier)
+        .toList();
     final queue = await db.query(
       'supplier_payment_queue',
       where: 'shop_id = ? AND supplier_uuid = ?',
