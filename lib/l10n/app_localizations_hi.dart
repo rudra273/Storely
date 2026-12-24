@@ -4292,12 +4292,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reportsReceived => 'मिला';
 
   @override
-  String get reportsToCollect => 'सभी बिलों का बाकी';
-
-  @override
-  String get reportsLastWeek => 'पिछले 7 दिनों की बिक्री';
-
-  @override
   String get reportsAll => 'सभी रिपोर्ट';
 
   @override
@@ -4481,6 +4475,121 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardWelcome => 'Storely में स्वागत है';
+
+  @override
+  String get reportsLoadFailed => 'यह रिपोर्ट नहीं खुली';
+
+  @override
+  String get reportsThisMonth => 'इस महीने';
+
+  @override
+  String get reportsThisYear => 'इस साल';
+
+  @override
+  String get reportsPickDates => 'तारीख चुनें';
+
+  @override
+  String get reportsVsBefore => 'इससे पहले के दिनों से';
+
+  @override
+  String reportsMostSales(String when) {
+    return 'सबसे ज़्यादा बिक्री: $when';
+  }
+
+  @override
+  String get reportsProfit => 'मुनाफ़ा';
+
+  @override
+  String get reportsAfterExpenses => 'खर्च घटाकर';
+
+  @override
+  String get reportsBeforeExpenses => 'खर्च घटाने से पहले';
+
+  @override
+  String get reportsProfitPartial => 'बिना खरीद मूल्य वाले आइटम शामिल नहीं';
+
+  @override
+  String get reportsCollect => 'लेना है';
+
+  @override
+  String reportsOverdue(String amount) {
+    return '$amount 30 दिन से पुराना';
+  }
+
+  @override
+  String reportsCustomerCount(int count) {
+    return '$count ग्राहक';
+  }
+
+  @override
+  String get reportsPay => 'देना है';
+
+  @override
+  String reportsSupplierCount(int count) {
+    return '$count सप्लायर';
+  }
+
+  @override
+  String get reportsLowStock => 'कम स्टॉक वाले आइटम';
+
+  @override
+  String reportsSoldOut(int count) {
+    return '$count खत्म';
+  }
+
+  @override
+  String get reportsReturns => 'वापसी';
+
+  @override
+  String reportsReturnCount(int count) {
+    return '$count वापसी';
+  }
+
+  @override
+  String get reportsAverageBill => 'औसत बिल';
+
+  @override
+  String reportsPurchasesUnrecorded(int count) {
+    return '$count खरीद में भुगतान की जानकारी नहीं है, इसलिए देना ज़्यादा हो सकता है।';
+  }
+
+  @override
+  String get reportsItemSales => 'आइटम बिक्री';
+
+  @override
+  String get reportsCustomerSales => 'ग्राहक बिक्री';
+
+  @override
+  String get reportsBillProfit => 'बिल का मुनाफ़ा';
+
+  @override
+  String get reportsSupplierDues => 'सप्लायर बकाया';
+
+  @override
+  String get reportsNoSales => 'इन तारीखों में कोई बिक्री नहीं';
+
+  @override
+  String get reportsNoSupplierDues => 'किसी सप्लायर को कुछ देना नहीं है';
+
+  @override
+  String get reportsBySales => 'ज़्यादा बिक्री';
+
+  @override
+  String get reportsByQuantity => 'ज़्यादा मात्रा';
+
+  @override
+  String get reportsByProfit => 'ज़्यादा मुनाफ़ा';
+
+  @override
+  String get reportsItemsSold => 'कितने तरह के आइटम बिके';
+
+  @override
+  String get reportsNoCost => 'खरीद मूल्य नहीं';
+
+  @override
+  String reportsProfitAmount(String amount) {
+    return 'मुनाफ़ा $amount';
+  }
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -5920,9 +6029,6 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String get homeStorelyAi => 'Storely AI';
 
   @override
-  String get homeBillByVoice => 'Bolkar bill';
-
-  @override
   String get homePreview => 'Preview';
 
   @override
@@ -5930,16 +6036,10 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
       'Storely AI: bolkar ya likhkar bill banayein. Preview';
 
   @override
-  String get homeAiBannerPreviewLabel => 'Storely AI: bolkar bill. Preview';
-
-  @override
-  String get homeAiBannerLabel => 'Bolkar bill shuru karein';
-
-  @override
   String get homeHideBanner => 'Chhupayein';
 
   @override
-  String get homeAiBannerHidden => 'Banner chhup gaya.';
+  String get bannerHidden => 'Banner chhipa diya.';
 
   @override
   String get bannerPhotoTitle => 'Photo se supplier ka bill jodein';
@@ -8119,9 +8219,6 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
       'Bolkar bill banane ke liye microphone allow karein.';
 
   @override
-  String get assistVoiceStart => 'Voice billing shuru karein';
-
-  @override
   String get assistWhich => 'Kaun sa?';
 
   @override
@@ -8609,4 +8706,359 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   @override
   String get partyCreateFailed =>
       'Party nahi bani. Jodne ke liye party box par tap karein.';
+
+  @override
+  String get partiesAllSettled => 'Sab chukta';
+
+  @override
+  String get dayBookCameIn => 'Aaya';
+
+  @override
+  String get dayBookWentOut => 'Gaya';
+
+  @override
+  String get dayBookCash => 'Din ka cash';
+
+  @override
+  String get dayBookCashHint =>
+      'Mila cash, cash wapsi aur cash kharch ghatakar.';
+
+  @override
+  String get dayBookSales => 'Bikri (bills)';
+
+  @override
+  String get dayBookEmpty => 'Is din kuch darj nahi hai';
+
+  @override
+  String get dayBookPrevious => 'Pichhla din';
+
+  @override
+  String get dayBookNext => 'Agla din';
+
+  @override
+  String dayBookBill(String number) {
+    return 'Bill $number';
+  }
+
+  @override
+  String dayBookCreditNote(String number) {
+    return 'Credit note $number';
+  }
+
+  @override
+  String dayBookPartPaid(String amount) {
+    return '$amount baaki';
+  }
+
+  @override
+  String get dayBookExpense => 'Kharch';
+
+  @override
+  String get reportsSales => 'Bikri';
+
+  @override
+  String get reportsReceived => 'Mila';
+
+  @override
+  String get reportsAll => 'Sabhi reports';
+
+  @override
+  String get reportsExplainWeek => 'Mera hafta samjhayein';
+
+  @override
+  String get reportsProfitLoss => 'Profit & loss';
+
+  @override
+  String get reportsDues => 'Purana baaki';
+
+  @override
+  String get reportsStock => 'Stock ki value';
+
+  @override
+  String get reportsExpiring => 'Expiry';
+
+  @override
+  String get reportsTax => 'Tax summary';
+
+  @override
+  String get moreGetWebsite => 'Website banwayein';
+
+  @override
+  String get moreGetWebsiteSoon => 'Aapki dukaan ki website jald aa rahi hai.';
+
+  @override
+  String get moreStaff => 'Staff';
+
+  @override
+  String get moreWeb => 'Web par Storely';
+
+  @override
+  String get moreWebSoon => 'Computer ke browser par Storely jald aa raha hai.';
+
+  @override
+  String get moreRefer => 'Dost ko batayein';
+
+  @override
+  String moreReferText(String link) {
+    return 'Meri dukaan ke bill aur stock Storely par chalte hain. Aap bhi dekhein: $link';
+  }
+
+  @override
+  String get cardTitle => 'Business card';
+
+  @override
+  String get cardBannerTitle => 'Apna business card banayein';
+
+  @override
+  String get cardBannerHint => 'Design chunein aur share karein';
+
+  @override
+  String get cardChoose => 'Design chunein';
+
+  @override
+  String cardDesign(int number) {
+    return 'Card design $number';
+  }
+
+  @override
+  String get cardShare => 'Card share karein';
+
+  @override
+  String get cardShareFailed => 'Card share nahi hua. Phir koshish karein.';
+
+  @override
+  String get cardMissingDetails =>
+      'Phone aur address yahan dikhane ke liye shop profile mein jodein.';
+
+  @override
+  String get calcTitle => 'Calculator';
+
+  @override
+  String get calcSum => 'Hisaab';
+
+  @override
+  String get calcGst => 'GST';
+
+  @override
+  String get calcProfit => 'Munafa';
+
+  @override
+  String get calcClear => 'Saaf karein';
+
+  @override
+  String get calcDelete => 'Aakhri mitayein';
+
+  @override
+  String get calcAmount => 'Amount';
+
+  @override
+  String get calcGstIncluded => 'Amount mein GST shamil hai';
+
+  @override
+  String get calcBeforeGst => 'GST se pehle';
+
+  @override
+  String get calcWithGst => 'GST ke saath';
+
+  @override
+  String get calcCost => 'Khareed price';
+
+  @override
+  String get calcPrice => 'Selling price';
+
+  @override
+  String get calcMargin => 'Selling price par margin';
+
+  @override
+  String get calcMarkup => 'Khareed price par munafa';
+
+  @override
+  String get waTitle => 'WhatsApp marketing';
+
+  @override
+  String get waMessage => 'Message';
+
+  @override
+  String waNameHint(String name) {
+    return '$name ki jagah customer ka naam aayega.';
+  }
+
+  @override
+  String get waShareGroup => 'Group ya status par share karein';
+
+  @override
+  String get waCustomers => 'Customers ko bhejein';
+
+  @override
+  String get waHow =>
+      'WhatsApp mein message taiyaar khulega. Wahan aap send dabayein.';
+
+  @override
+  String waAway(int days) {
+    return '$days din se nahi aaye';
+  }
+
+  @override
+  String get waNobody => 'Yahan koi customer nahi';
+
+  @override
+  String get waNobodyHint =>
+      'Message bhejne ke liye customers ke phone number jodein.';
+
+  @override
+  String get waSend => 'Bhejein';
+
+  @override
+  String get waOpened => 'Khola gaya';
+
+  @override
+  String get waOffer => 'Offer';
+
+  @override
+  String get waNewStock => 'Naya stock';
+
+  @override
+  String get waFestival => 'Tyohaar';
+
+  @override
+  String get waThanks => 'Dhanyavaad';
+
+  @override
+  String waOfferText(String name, String shop) {
+    return 'Namaste $name,\n\n$shop mein is hafte khaas offer hai. Jaldi aaiye!';
+  }
+
+  @override
+  String waNewStockText(String name, String shop) {
+    return 'Namaste $name,\n\n$shop mein naya stock aa gaya hai. Dekhne zaroor aaiye!';
+  }
+
+  @override
+  String waFestivalText(String name, String shop) {
+    return 'Namaste $name,\n\n$shop ki taraf se aapko aur aapke parivaar ko tyohaar ki shubhkamnayein!';
+  }
+
+  @override
+  String waThanksText(String name, String shop) {
+    return 'Namaste $name,\n\n$shop se kharidari ke liye dhanyavaad. Phir milenge!';
+  }
+
+  @override
+  String get onboardWelcome => 'Storely mein aapka swagat hai';
+
+  @override
+  String get reportsLoadFailed => 'Yeh report nahi khuli';
+
+  @override
+  String get reportsThisMonth => 'Is mahine';
+
+  @override
+  String get reportsThisYear => 'Is saal';
+
+  @override
+  String get reportsPickDates => 'Tareekh chunein';
+
+  @override
+  String get reportsVsBefore => 'isse pehle ke dino se';
+
+  @override
+  String reportsMostSales(String when) {
+    return 'Sabse zyada bikri: $when';
+  }
+
+  @override
+  String get reportsProfit => 'Munafa';
+
+  @override
+  String get reportsAfterExpenses => 'Kharch ghatakar';
+
+  @override
+  String get reportsBeforeExpenses => 'Kharch ghatane se pehle';
+
+  @override
+  String get reportsProfitPartial =>
+      'Bina khareed price wale items shamil nahi';
+
+  @override
+  String get reportsCollect => 'Lena hai';
+
+  @override
+  String reportsOverdue(String amount) {
+    return '$amount 30 din se purana';
+  }
+
+  @override
+  String reportsCustomerCount(int count) {
+    return '$count customer';
+  }
+
+  @override
+  String get reportsPay => 'Dena hai';
+
+  @override
+  String reportsSupplierCount(int count) {
+    return '$count supplier';
+  }
+
+  @override
+  String get reportsLowStock => 'Kam stock wale items';
+
+  @override
+  String reportsSoldOut(int count) {
+    return '$count khatam';
+  }
+
+  @override
+  String get reportsReturns => 'Wapsi';
+
+  @override
+  String reportsReturnCount(int count) {
+    return '$count wapsi';
+  }
+
+  @override
+  String get reportsAverageBill => 'Average bill';
+
+  @override
+  String reportsPurchasesUnrecorded(int count) {
+    return '$count purchase mein payment ki jaankari nahi hai, isliye dena zyada ho sakta hai.';
+  }
+
+  @override
+  String get reportsItemSales => 'Item bikri';
+
+  @override
+  String get reportsCustomerSales => 'Customer bikri';
+
+  @override
+  String get reportsBillProfit => 'Bill ka munafa';
+
+  @override
+  String get reportsSupplierDues => 'Supplier baaki';
+
+  @override
+  String get reportsNoSales => 'In tareekhon mein koi bikri nahi';
+
+  @override
+  String get reportsNoSupplierDues => 'Kisi supplier ko kuch dena nahi hai';
+
+  @override
+  String get reportsBySales => 'Zyada bikri';
+
+  @override
+  String get reportsByQuantity => 'Zyada quantity';
+
+  @override
+  String get reportsByProfit => 'Zyada munafa';
+
+  @override
+  String get reportsItemsSold => 'Kitne tarah ke item bike';
+
+  @override
+  String get reportsNoCost => 'Khareed price nahi';
+
+  @override
+  String reportsProfitAmount(String amount) {
+    return 'Munafa $amount';
+  }
 }

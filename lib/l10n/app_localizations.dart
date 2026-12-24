@@ -7515,18 +7515,6 @@ abstract class AppLocalizations {
   /// **'Received'**
   String get reportsReceived;
 
-  /// No description provided for @reportsToCollect.
-  ///
-  /// In en, this message translates to:
-  /// **'To collect, all bills'**
-  String get reportsToCollect;
-
-  /// No description provided for @reportsLastWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'Sales in the last 7 days'**
-  String get reportsLastWeek;
-
   /// No description provided for @reportsAll.
   ///
   /// In en, this message translates to:
@@ -7862,6 +7850,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Welcome to Storely'**
   String get onboardWelcome;
+
+  /// No description provided for @reportsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this report'**
+  String get reportsLoadFailed;
+
+  /// No description provided for @reportsThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get reportsThisMonth;
+
+  /// No description provided for @reportsThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get reportsThisYear;
+
+  /// No description provided for @reportsPickDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick dates'**
+  String get reportsPickDates;
+
+  /// No description provided for @reportsVsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'vs the days before'**
+  String get reportsVsBefore;
+
+  /// No description provided for @reportsMostSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Most sales: {when}'**
+  String reportsMostSales(String when);
+
+  /// No description provided for @reportsProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get reportsProfit;
+
+  /// No description provided for @reportsAfterExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'After expenses'**
+  String get reportsAfterExpenses;
+
+  /// No description provided for @reportsBeforeExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Before expenses'**
+  String get reportsBeforeExpenses;
+
+  /// No description provided for @reportsProfitPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves out items with no cost price'**
+  String get reportsProfitPartial;
+
+  /// No description provided for @reportsCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'To collect'**
+  String get reportsCollect;
+
+  /// No description provided for @reportsOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} older than 30 days'**
+  String reportsOverdue(String amount);
+
+  /// No description provided for @reportsCustomerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 customer} other{{count} customers}}'**
+  String reportsCustomerCount(int count);
+
+  /// No description provided for @reportsPay.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get reportsPay;
+
+  /// No description provided for @reportsSupplierCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 supplier} other{{count} suppliers}}'**
+  String reportsSupplierCount(int count);
+
+  /// No description provided for @reportsLowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock items'**
+  String get reportsLowStock;
+
+  /// No description provided for @reportsSoldOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sold out'**
+  String reportsSoldOut(int count);
+
+  /// No description provided for @reportsReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get reportsReturns;
+
+  /// No description provided for @reportsReturnCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 return} other{{count} returns}}'**
+  String reportsReturnCount(int count);
+
+  /// No description provided for @reportsAverageBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Average bill'**
+  String get reportsAverageBill;
+
+  /// No description provided for @reportsPurchasesUnrecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 purchase has no payment details, so you may owe more.} other{{count} purchases have no payment details, so you may owe more.}}'**
+  String reportsPurchasesUnrecorded(int count);
+
+  /// No description provided for @reportsItemSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Item sales'**
+  String get reportsItemSales;
+
+  /// No description provided for @reportsCustomerSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer sales'**
+  String get reportsCustomerSales;
+
+  /// No description provided for @reportsBillProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill-wise profit'**
+  String get reportsBillProfit;
+
+  /// No description provided for @reportsSupplierDues.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier dues'**
+  String get reportsSupplierDues;
+
+  /// No description provided for @reportsNoSales.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales in these dates'**
+  String get reportsNoSales;
+
+  /// No description provided for @reportsNoSupplierDues.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe nothing to suppliers'**
+  String get reportsNoSupplierDues;
+
+  /// No description provided for @reportsBySales.
+  ///
+  /// In en, this message translates to:
+  /// **'Most sales'**
+  String get reportsBySales;
+
+  /// No description provided for @reportsByQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Most sold'**
+  String get reportsByQuantity;
+
+  /// No description provided for @reportsByProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Most profit'**
+  String get reportsByProfit;
+
+  /// No description provided for @reportsItemsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Different items sold'**
+  String get reportsItemsSold;
+
+  /// No description provided for @reportsNoCost.
+  ///
+  /// In en, this message translates to:
+  /// **'No cost price'**
+  String get reportsNoCost;
+
+  /// No description provided for @reportsProfitAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit {amount}'**
+  String reportsProfitAmount(String amount);
 }
 
 class _AppLocalizationsDelegate

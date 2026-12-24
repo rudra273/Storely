@@ -75,6 +75,20 @@ def icons(t):
         "stock":
             main(rect(6, 30, 23, 23, 3)) + main(rect(31, 30, 23, 23, 3)) + gold(rect(18, 7, 23, 23, 3))
             + stroke("M26 7v8h7V7M14 30v7h7v-7M39 30v7h7v-7"),
+        "item-sales":
+            main("M9 20h40l4 30a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z") + stroke("M19 26v-8a10 10 0 0 1 20 0v8")
+            + stroke("M17 45l8-7 6 4 10-9M34 33h7v7", w=3),
+        "customer-sales":
+            main("M5 54V44a10 10 0 0 1 10-10h7a10 10 0 0 1 10 10v10z")
+            + f'<circle cx="18.500" cy="18" r="10" fill="{body}"/>'
+            + gold("M42 54V38h7v16zM52 54V24h7v30z"),
+        "bill-profit":
+            main("M10 7h32a4 4 0 0 1 4 4v42l-6-4-5 4-5-4-5 4-5-4-5 4-5-4-4 4V11a4 4 0 0 1 4-4z")
+            + stroke("M16 19h18M16 28h12", soft) + disc(44, 42, 12) + stroke("M44 48V36M39 41l5-5 5 5", INK),
+        "supplier-dues":
+            main("M4 16h30v28H4z") + main("M34 25h11l10 10v9H34z") + stroke("M11 25h14M11 33h9", soft)
+            + f'<circle cx="16" cy="46" r="6" fill="{body}"/>' + disc(46, 44, 11)
+            + RUPEE.format(x=39, y=37),
         "expiring":
             main(rect(6, 11, 42, 41, 5)) + stroke("M6 23h42M17 6v9M37 6v9") + stroke("M15 32h12M15 41h8", soft)
             + disc(45, 44, 12) + stroke("M45 37v7l5 3", INK),

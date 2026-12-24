@@ -10,7 +10,6 @@ import 'package:storely/screens/welcome_screen.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/services/app_settings_service.dart';
 import 'package:storely/services/home_section_prefs.dart';
-import 'package:storely/services/kpi_prefs.dart';
 import 'package:storely/theme/app_theme.dart';
 import 'package:storely/utils/test_keys.dart';
 
@@ -36,7 +35,6 @@ void main() {
       await AppSettingsService.instance.load();
       await AppSettingsService.instance.setBillingSearchFirst(true);
       await HomeSectionPrefs.instance.load();
-      await KpiPrefs.instance.load();
       Finder key(String value) => find.byKey(ValueKey(value));
       Future<void> wait(Finder finder) async {
         final deadline = DateTime.now().add(const Duration(seconds: 20));

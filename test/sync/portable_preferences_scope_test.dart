@@ -6,7 +6,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/services/app_settings_service.dart';
 import 'package:storely/services/home_section_prefs.dart';
-import 'package:storely/services/kpi_prefs.dart';
 import 'package:storely/services/portable_preference_keys.dart';
 import 'package:storely/services/portable_preferences_service.dart';
 import 'package:storely/services/sync/cloud_sync_engine.dart';
@@ -91,7 +90,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await AppSettingsService.instance.reload();
     await HomeSectionPrefs.instance.reload();
-    await KpiPrefs.instance.reload();
   });
   tearDown(() async {
     PortablePreferenceChanges.onChanged = null;

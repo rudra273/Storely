@@ -21,7 +21,6 @@ import 'services/cloud_service.dart';
 import 'services/auth/mobile_access.dart';
 import 'services/home_section_prefs.dart';
 import 'services/thermal/thermal_printer_service.dart';
-import 'services/kpi_prefs.dart';
 import 'services/sync_status.dart';
 import 'services/reminder_service.dart';
 import 'services/app_log.dart';
@@ -58,7 +57,6 @@ Future<void> _start() async {
     await DatabaseHelper.instance.database;
     await AppSettingsService.instance.load();
     await HomeSectionPrefs.instance.load();
-    await KpiPrefs.instance.load();
     try {
       await CloudService.instance.initialize();
     } catch (error, stack) {

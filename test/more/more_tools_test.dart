@@ -115,10 +115,17 @@ void main() {
   ) async {
     await seed(tester);
     await mount(tester, const AnalyticsScreen());
+    await waitForIo(
+      tester,
+      () => find.text('–').evaluate().isEmpty,
+      reason: 'Expected the figures to load',
+    );
     String text(String k) => tester.widget<Text>(key(k)).data!;
     expect(text('reports-sales'), '₹1,820.00');
     expect(text('reports-received'), '₹540.00');
     expect(text('reports-due'), '₹1,280.00');
+    await tester.ensureVisible(key('report-dayBook'));
+    await tester.pump();
     await tester.tap(key('report-dayBook'));
     await tester.pumpAndSettle();
     expect(find.byType(DayBookScreen), findsOneWidget);

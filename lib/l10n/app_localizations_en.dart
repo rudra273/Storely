@@ -4305,12 +4305,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportsReceived => 'Received';
 
   @override
-  String get reportsToCollect => 'To collect, all bills';
-
-  @override
-  String get reportsLastWeek => 'Sales in the last 7 days';
-
-  @override
   String get reportsAll => 'All reports';
 
   @override
@@ -4497,4 +4491,143 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardWelcome => 'Welcome to Storely';
+
+  @override
+  String get reportsLoadFailed => 'Could not load this report';
+
+  @override
+  String get reportsThisMonth => 'This month';
+
+  @override
+  String get reportsThisYear => 'This year';
+
+  @override
+  String get reportsPickDates => 'Pick dates';
+
+  @override
+  String get reportsVsBefore => 'vs the days before';
+
+  @override
+  String reportsMostSales(String when) {
+    return 'Most sales: $when';
+  }
+
+  @override
+  String get reportsProfit => 'Profit';
+
+  @override
+  String get reportsAfterExpenses => 'After expenses';
+
+  @override
+  String get reportsBeforeExpenses => 'Before expenses';
+
+  @override
+  String get reportsProfitPartial => 'Leaves out items with no cost price';
+
+  @override
+  String get reportsCollect => 'To collect';
+
+  @override
+  String reportsOverdue(String amount) {
+    return '$amount older than 30 days';
+  }
+
+  @override
+  String reportsCustomerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers',
+      one: '1 customer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportsPay => 'To pay';
+
+  @override
+  String reportsSupplierCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count suppliers',
+      one: '1 supplier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportsLowStock => 'Low stock items';
+
+  @override
+  String reportsSoldOut(int count) {
+    return '$count sold out';
+  }
+
+  @override
+  String get reportsReturns => 'Returns';
+
+  @override
+  String reportsReturnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count returns',
+      one: '1 return',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportsAverageBill => 'Average bill';
+
+  @override
+  String reportsPurchasesUnrecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count purchases have no payment details, so you may owe more.',
+      one: '1 purchase has no payment details, so you may owe more.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportsItemSales => 'Item sales';
+
+  @override
+  String get reportsCustomerSales => 'Customer sales';
+
+  @override
+  String get reportsBillProfit => 'Bill-wise profit';
+
+  @override
+  String get reportsSupplierDues => 'Supplier dues';
+
+  @override
+  String get reportsNoSales => 'No sales in these dates';
+
+  @override
+  String get reportsNoSupplierDues => 'You owe nothing to suppliers';
+
+  @override
+  String get reportsBySales => 'Most sales';
+
+  @override
+  String get reportsByQuantity => 'Most sold';
+
+  @override
+  String get reportsByProfit => 'Most profit';
+
+  @override
+  String get reportsItemsSold => 'Different items sold';
+
+  @override
+  String get reportsNoCost => 'No cost price';
+
+  @override
+  String reportsProfitAmount(String amount) {
+    return 'Profit $amount';
+  }
 }

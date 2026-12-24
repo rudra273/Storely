@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../db/database_helper.dart';
 import 'app_settings_service.dart';
 import 'home_section_prefs.dart';
-import 'kpi_prefs.dart';
 import 'portable_preference_keys.dart';
 
 class _PreferenceProjection {
@@ -55,6 +54,7 @@ class PortablePreferencesService {
     'home_attention_hidden' => value is bool,
     'home_unpaid_count' ||
     'home_attention_count' => value is int && value >= 1 && value <= 1000000,
+    // Reports has no KPI picker now; older versions still sync this.
     'analytics_enabled_kpis' =>
       value is List &&
           value.length <= 100 &&
@@ -213,7 +213,6 @@ class PortablePreferencesService {
   static Future<void> _reload() async {
     await AppSettingsService.instance.reload();
     await HomeSectionPrefs.instance.reload();
-    await KpiPrefs.instance.reload();
   }
 
   /// Auth events may change the visible profile, never checkout ownership.

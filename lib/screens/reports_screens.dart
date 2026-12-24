@@ -10,35 +10,82 @@ import '../db/database_helper.dart';
 import '../l10n/l10n.dart';
 import '../models/bill_totals.dart';
 import '../models/checkout_settlement.dart';
+import '../models/party.dart';
+import '../models/report_period.dart';
 import '../models/shop_profile.dart';
 import '../services/gstr1_export.dart';
 import '../theme/app_theme.dart';
 import '../utils/money.dart';
 import '../services/needs_action.dart';
+import 'expenses_screen.dart';
+import 'parties_screen.dart';
+
+part 'report_ranges.dart';
+part 'sales_reports.dart';
 
 /// Every report as a grid of icons on the Reports screen: three per row, two
-/// at large text.
+/// at large text. Sales reports open on the page's [range]. Without
+/// [showCosts], reports with cost prices are left out.
 class ReportShortcuts extends StatelessWidget {
-  const ReportShortcuts({super.key});
+  final ReportRange range;
+  final bool showCosts;
+  final ValueChanged<Widget> onOpen;
+
+  const ReportShortcuts({
+    super.key,
+    required this.range,
+    required this.showCosts,
+    required this.onOpen,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final items = [
+    final items = <(AppLineIcons, String, Widget)>[
       (AppLineIcons.dayBook, l10n.moreDayBook, const DayBookScreen()),
-      (AppLineIcons.profit, l10n.reportsProfitLoss, const ProfitLossScreen()),
+      if (showCosts)
+        (
+          AppLineIcons.profit,
+          l10n.reportsProfitLoss,
+          ProfitLossScreen(period: range.period),
+        ),
+      (
+        AppLineIcons.itemSales,
+        l10n.reportsItemSales,
+        ItemSalesScreen(range: range, showProfit: showCosts),
+      ),
+      (
+        AppLineIcons.customerSales,
+        l10n.reportsCustomerSales,
+        CustomerSalesScreen(range: range),
+      ),
+      if (showCosts)
+        (
+          AppLineIcons.billProfit,
+          l10n.reportsBillProfit,
+          BillProfitScreen(range: range),
+        ),
       (AppLineIcons.dues, l10n.reportsDues, const ReceivablesScreen()),
-      (AppLineIcons.stock, l10n.reportsStock, const StockValueScreen()),
+      if (showCosts) ...[
+        (
+          AppLineIcons.supplierDues,
+          l10n.reportsSupplierDues,
+          const SupplierDuesScreen(),
+        ),
+        (AppLineIcons.stock, l10n.reportsStock, const StockValueScreen()),
+      ],
       (
         AppLineIcons.expiring,
         l10n.reportsExpiring,
         const ExpiringStockScreen(),
       ),
-      (
-        AppLineIcons.purchases,
-        l10n.storePurchases,
-        const PurchaseRegisterScreen(),
-      ),
+      if (showCosts)
+        (
+          AppLineIcons.purchases,
+          l10n.storePurchases,
+          const PurchaseRegisterScreen(),
+        ),
+      (AppLineIcons.expenses, l10n.expenses, const ExpensesScreen()),
       (AppLineIcons.tax, l10n.reportsTax, const TaxSummaryScreen()),
       (AppLineIcons.gstr, 'GSTR-1', const Gstr1Screen()),
     ];
@@ -57,10 +104,7 @@ class ReportShortcuts extends StatelessWidget {
                 child: _ShortcutTile(
                   icon: icon,
                   label: label,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(builder: (_) => screen),
-                  ),
+                  onTap: () => onOpen(screen),
                 ),
               ),
           ],
@@ -128,8 +172,16 @@ class _Line extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: style)),
-          Text(value, style: style),
+          Expanded(flex: 3, child: Text(label, style: style)),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            flex: 2,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(value, style: style),
+            ),
+          ),
         ],
       ),
     );
@@ -172,7 +224,7 @@ class _ReportLoaderState<T> extends State<_ReportLoader<T>> {
         }
         if (snap.hasError) {
           return AppErrorState(
-            title: 'Could not load this report',
+            title: context.l10n.reportsLoadFailed,
             error: snap.error,
             onRetry: () => setState(() {
               _future = widget.load();
@@ -220,10 +272,10 @@ class _DayBookScreenState extends State<DayBookScreen> {
               Expanded(
                 child: Text(
                   _isToday
-                      ? '${l10n.today}, ${DateFormat('dd MMM', l10n.localeName).format(_date)}'
+                      ? '${l10n.today}, ${DateFormat('dd MMM', context.dateLocale).format(_date)}'
                       : DateFormat(
                           'EEE, dd MMM yyyy',
-                          l10n.localeName,
+                          context.dateLocale,
                         ).format(_date),
                   textAlign: TextAlign.center,
                   style: AppText.subtitle,
@@ -479,6 +531,7 @@ class _DayEntryRow extends StatelessWidget {
           AppLineIcon(entry.icon),
           const SizedBox(width: AppSpacing.md),
           Expanded(
+            flex: 3,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -491,24 +544,33 @@ class _DayEntryRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                entry.amount < 0
-                    ? signedRupees(entry.amount)
-                    : rupees(entry.amount),
-                style: AppText.subtitle.copyWith(fontFeatures: AppText.tabular),
-              ),
-              if (status != null)
-                Text(
-                  status,
-                  style: AppText.footnote.copyWith(
-                    color: statusColor,
-                    fontWeight: FontWeight.w600,
+          Expanded(
+            flex: 2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    entry.amount < 0
+                        ? signedRupees(entry.amount)
+                        : rupees(entry.amount),
+                    style: AppText.subtitle.copyWith(
+                      fontFeatures: AppText.tabular,
+                    ),
                   ),
                 ),
-            ],
+                if (status != null)
+                  Text(
+                    status,
+                    textAlign: TextAlign.end,
+                    style: AppText.footnote.copyWith(
+                      color: statusColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -519,18 +581,35 @@ class _DayEntryRow extends StatelessWidget {
 // ── Profit & loss ───────────────────────────────────────────────────────────
 
 class ProfitLossScreen extends StatefulWidget {
-  const ProfitLossScreen({super.key});
+  /// Opens on these dates; the arrows then move month by month.
+  final ReportPeriod? period;
+
+  const ProfitLossScreen({super.key, this.period});
 
   @override
   State<ProfitLossScreen> createState() => _ProfitLossScreenState();
 }
 
 class _ProfitLossScreenState extends State<ProfitLossScreen> {
-  DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  late ReportPeriod? _period = widget.period;
+  late DateTime _month = switch (_period) {
+    null => DateTime(DateTime.now().year, DateTime.now().month),
+    final p => DateTime(
+      DateTime.parse(p.from).year,
+      DateTime.parse(p.from).month,
+    ),
+  };
+
+  void _show(DateTime month) => setState(() {
+    _period = null;
+    _month = month;
+  });
 
   @override
   Widget build(BuildContext context) {
-    final last = DateTime(_month.year, _month.month + 1, 0);
+    final period = _period;
+    final from = period?.from ?? _day(_month);
+    final to = period?.to ?? _lastDay(_month);
     final isCurrent =
         _month.year == DateTime.now().year &&
         _month.month == DateTime.now().month;
@@ -543,14 +622,17 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
             children: [
               IconButton(
                 tooltip: 'Previous month',
-                onPressed: () => setState(
-                  () => _month = DateTime(_month.year, _month.month - 1),
-                ),
+                onPressed: () => _show(DateTime(_month.year, _month.month - 1)),
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
               Expanded(
                 child: Text(
-                  DateFormat('MMMM yyyy').format(_month),
+                  period == null
+                      ? DateFormat(
+                          'MMMM yyyy',
+                          context.dateLocale,
+                        ).format(_month)
+                      : _periodText(period, context.dateLocale),
                   textAlign: TextAlign.center,
                   style: AppText.subtitle,
                 ),
@@ -559,20 +641,16 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                 tooltip: 'Next month',
                 onPressed: isCurrent
                     ? null
-                    : () => setState(
-                        () => _month = DateTime(_month.year, _month.month + 1),
-                      ),
+                    : () => _show(DateTime(_month.year, _month.month + 1)),
                 icon: const Icon(Icons.chevron_right_rounded),
               ),
             ],
           ),
           Expanded(
             child: _ReportLoader<ProfitAndLoss>(
-              reloadKey: _day(_month),
-              load: () => DatabaseHelper.instance.profitAndLoss(
-                from: _day(_month),
-                to: _day(last),
-              ),
+              reloadKey: (from, to),
+              load: () =>
+                  DatabaseHelper.instance.profitAndLoss(from: from, to: to),
               builder: (pl) => ListView(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.lg,
@@ -616,8 +694,8 @@ class _ProfitLossScreenState extends State<ProfitLossScreen> {
                           signedRupees(pl.netProfit),
                           bold: true,
                           color: pl.netProfit < 0
-                              ? AppColors.error
-                              : AppColors.success,
+                              ? AppColors.dangerOf(context)
+                              : AppColors.successOf(context),
                         ),
                       ],
                     ),

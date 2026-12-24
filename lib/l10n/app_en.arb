@@ -1182,7 +1182,13 @@
   "stockerListPhotoHint": "An item list or price list, printed or handwritten",
   "stockerListFileHint": "Any item list, such as one from Tally",
   "stockerReadsLeft": "{count, plural, =1{1 read left today} other{{count} reads left today}}",
-  "@stockerReadsLeft": {"placeholders": {"count": {"type": "int"}}},
+  "@stockerReadsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "stockerChecking": "Checking today’s reads…",
   "stockerNoPhotos": "No photo can be read now. A file can still be added.",
   "isgAddItems": "Add items",
@@ -1911,18 +1917,54 @@
   "billerStateOffline": "No network",
   "billerItemsSafe": "Items are safe",
   "billerAdded": "{name} added",
-  "@billerAdded": {"placeholders": {"name": {"type": "String"}}},
+  "@billerAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "billerAddedCount": "{count} items added",
-  "@billerAddedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@billerAddedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "billerUpdated": "{name} updated",
-  "@billerUpdated": {"placeholders": {"name": {"type": "String"}}},
+  "@billerUpdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "billerPartyAdded": "Party added",
   "billerWhich": "Which {item}?",
-  "@billerWhich": {"placeholders": {"item": {"type": "String"}}},
+  "@billerWhich": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "billerMatches": "{count} items · Tap",
-  "@billerMatches": {"placeholders": {"count": {"type": "String"}}},
+  "@billerMatches": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "billerPerUnit": "per {unit}",
-  "@billerPerUnit": {"placeholders": {"unit": {"type": "String"}}},
+  "@billerPerUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "billerNoStock": "Out of stock",
   "manual": "Manual",
   "manualVoice": "Voice",
@@ -1975,7 +2017,13 @@
   "manualDraft": "You can still change everything",
   "manualDraftHint": "It is only a draft.",
   "manualHoldHint": "{path} keeps it for later.",
-  "@manualHoldHint": {"placeholders": {"path": {"type": "String"}}},
+  "@manualHoldHint": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "manualAfter": "After you save",
   "manualFixed": "Price and GST stay the same",
   "manualFixedHint": "Even if you change the item later.",
@@ -1998,13 +2046,37 @@
     }
   },
   "partySaid": "You said “{name}”. Who is it?",
-  "@partySaid": {"placeholders": {"name": {"type": "String"}}},
+  "@partySaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "partyCreate": "Create new party “{name}”",
-  "@partyCreate": {"placeholders": {"name": {"type": "String"}}},
+  "@partyCreate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "partyUseName": "Use “{name}” on this bill",
-  "@partyUseName": {"placeholders": {"name": {"type": "String"}}},
+  "@partyUseName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "partySeeAll": "See all {count}",
-  "@partySeeAll": {"placeholders": {"count": {"type": "int"}}},
+  "@partySeeAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "partyCreateFailed": "Could not create the party. Tap the party box to add it.",
   "partiesAllSettled": "All settled",
   "dayBookCameIn": "Came in",
@@ -2042,8 +2114,6 @@
   "dayBookExpense": "Expense",
   "reportsSales": "Sales",
   "reportsReceived": "Received",
-  "reportsToCollect": "To collect, all bills",
-  "reportsLastWeek": "Sales in the last 7 days",
   "reportsAll": "All reports",
   "reportsExplainWeek": "Explain my week",
   "reportsProfitLoss": "Profit & loss",
@@ -2167,5 +2237,94 @@
       }
     }
   },
-  "onboardWelcome": "Welcome to Storely"
+  "onboardWelcome": "Welcome to Storely",
+  "reportsLoadFailed": "Could not load this report",
+  "reportsThisMonth": "This month",
+  "reportsThisYear": "This year",
+  "reportsPickDates": "Pick dates",
+  "reportsVsBefore": "vs the days before",
+  "reportsMostSales": "Most sales: {when}",
+  "@reportsMostSales": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsProfit": "Profit",
+  "reportsAfterExpenses": "After expenses",
+  "reportsBeforeExpenses": "Before expenses",
+  "reportsProfitPartial": "Leaves out items with no cost price",
+  "reportsCollect": "To collect",
+  "reportsOverdue": "{amount} older than 30 days",
+  "@reportsOverdue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsCustomerCount": "{count, plural, =1{1 customer} other{{count} customers}}",
+  "@reportsCustomerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsPay": "To pay",
+  "reportsSupplierCount": "{count, plural, =1{1 supplier} other{{count} suppliers}}",
+  "@reportsSupplierCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsLowStock": "Low stock items",
+  "reportsSoldOut": "{count} sold out",
+  "@reportsSoldOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsReturns": "Returns",
+  "reportsReturnCount": "{count, plural, =1{1 return} other{{count} returns}}",
+  "@reportsReturnCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsAverageBill": "Average bill",
+  "reportsPurchasesUnrecorded": "{count, plural, =1{1 purchase has no payment details, so you may owe more.} other{{count} purchases have no payment details, so you may owe more.}}",
+  "@reportsPurchasesUnrecorded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsItemSales": "Item sales",
+  "reportsCustomerSales": "Customer sales",
+  "reportsBillProfit": "Bill-wise profit",
+  "reportsSupplierDues": "Supplier dues",
+  "reportsNoSales": "No sales in these dates",
+  "reportsNoSupplierDues": "You owe nothing to suppliers",
+  "reportsBySales": "Most sales",
+  "reportsByQuantity": "Most sold",
+  "reportsByProfit": "Most profit",
+  "reportsItemsSold": "Different items sold",
+  "reportsNoCost": "No cost price",
+  "reportsProfitAmount": "Profit {amount}",
+  "@reportsProfitAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }
