@@ -25,7 +25,7 @@ const analystTools = {
   'inventory_overview',
   'propose_bill',
 };
-const billerTools = {'propose_bill', 'correct_bill_item'};
+const billerTools = {'propose_bill', 'correct_bill_item', 'set_bill_customer'};
 
 final _id = RegExp(r'^[a-zA-Z0-9_.:-]{1,128}$');
 bool validAiId(Object? value) => value is String && _id.hasMatch(value);

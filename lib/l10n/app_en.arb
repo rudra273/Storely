@@ -129,8 +129,8 @@
   "continueLabel": "Continue",
   "addSampleProducts": "Add a few sample items",
   "sampleProductsHint": "Try billing straight away. Delete them any time.",
-  "bsTitle": "Bill Settings",
-  "bsSave": "Save Bill Settings",
+  "bsTitle": "Invoice design & number",
+  "bsSave": "Save invoice settings",
   "bsSaving": "Saving...",
   "bsPreview": "Preview",
   "bsFullScreen": "Full screen",
@@ -147,7 +147,7 @@
     }
   },
   "bsDiscardTitle": "Discard changes?",
-  "bsDiscardBody": "Your bill settings changes are not saved yet.",
+  "bsDiscardBody": "Your invoice settings changes are not saved yet.",
   "bsKeepEditing": "Keep editing",
   "bsImageTooLarge": "Image must be below 400 KB",
   "bsDesign": "Design",
@@ -271,7 +271,7 @@
   "bsCopyLabelsHint": "Original for Recipient, Duplicate for Transporter, Triplicate for Supplier. Shown when you print 2 or 3 copies.",
   "ioButton": "Invoice options",
   "ioTitle": "Invoice options",
-  "ioHint": "For this bill only. Your saved bill settings don't change.",
+  "ioHint": "For this bill only. Your saved invoice settings don't change.",
   "ioPaper": "Paper",
   "ioDesign": "Design",
   "ioCopies": "Copies",
@@ -310,7 +310,7 @@
   "prPaper58": "58 mm (2\")",
   "prPaper80": "80 mm (3\")",
   "prStyle": "Receipt style",
-  "prStyleHint": "Saved in Bill Settings, so every device prints the same style.",
+  "prStyleHint": "Saved in Invoice design & number, so every device prints the same style.",
   "prStyleSaved": "Receipt style saved.",
   "prStyleFailed": "Could not save the receipt style.",
   "prTest": "Test print",
@@ -518,7 +518,7 @@
   "storeHelpSuppliers": "Add suppliers in Parties before purchases for supplier-wise stock history.",
   "storeHelpPricing": "Open Tax & pricing to set category GST and units.",
   "storeHelpSettings": "Settings",
-  "storeHelpInvoice": "Bill Settings controls invoice numbering, logo, signature, footer, and visible bill fields.",
+  "storeHelpInvoice": "Invoice design & number controls invoice numbering, logo, signature, footer, and visible bill fields.",
   "storeHelpStock": "Low-stock alert controls the stock warning threshold.",
   "storeHelpSync": "Cloud Sync is optional and should be configured only by the shop owner or admin.",
   "storePrinterFallback": "Printer",
@@ -537,7 +537,7 @@
   "billsHelpEntry": "Use Create Bill / Invoice to search or scan item labels.",
   "billsHelpDraft": "Until Generate Bill, the billing screen is an editable draft.",
   "billsHelpPrices": "Products added to a bill use price snapshots so old bills do not change when product prices change later.",
-  "billsHelpSettings": "Bill settings in Store control invoice title, numbering, logo, signature, and visible fields.",
+  "billsHelpSettings": "Invoice design & number in More controls invoice title, numbering, logo, signature, and visible fields.",
   "billsHelpAfter": "After saving",
   "billsHelpLocked": "Final bills keep their saved amounts, GST, items, and customer details.",
   "billsHelpCorrection": "For mistakes, cancel the old bill with a reason and duplicate it as a new bill.",
@@ -1836,6 +1836,9 @@
   "aiMicOffline": "Speech recognition needs internet on this phone. You can still type.",
   "aiMicLanguage": "This phone can’t recognise this language. Add it in your phone’s speech settings, or type.",
   "aiMicUnavailable": "Speech recognition stopped. Try again, or type your question.",
+  "billingSettings": "Billing settings",
+  "billingSettingsVoice": "Voice",
+  "billingSettingsPrinting": "Printing",
   "billingLanguages": "Voice billing languages",
   "billingLanguagesTitle": "Which languages do you bill in?",
   "billingLanguagesHint": "English is always on. Choose up to 2 more. You can change this in App settings.",
@@ -1902,12 +1905,15 @@
       }
     }
   },
-  "billerChooseCustomer": "You said “{name}”. Choose the customer on the bill.",
-  "@billerChooseCustomer": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  }
+  "partySaid": "You said “{name}”. Who is it?",
+  "@partySaid": {"placeholders": {"name": {"type": "String"}}},
+  "partyAdded": "{name} added to the bill",
+  "@partyAdded": {"placeholders": {"name": {"type": "String"}}},
+  "partyCreate": "Create new party “{name}”",
+  "@partyCreate": {"placeholders": {"name": {"type": "String"}}},
+  "partyUseName": "Use “{name}” on this bill",
+  "@partyUseName": {"placeholders": {"name": {"type": "String"}}},
+  "partySeeAll": "See all {count}",
+  "@partySeeAll": {"placeholders": {"count": {"type": "int"}}},
+  "partyCreateFailed": "Could not create the party. Tap the party box to add it."
 }

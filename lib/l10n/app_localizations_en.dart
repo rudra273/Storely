@@ -367,10 +367,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Try billing straight away. Delete them any time.';
 
   @override
-  String get bsTitle => 'Bill Settings';
+  String get bsTitle => 'Invoice design & number';
 
   @override
-  String get bsSave => 'Save Bill Settings';
+  String get bsSave => 'Save invoice settings';
 
   @override
   String get bsSaving => 'Saving...';
@@ -393,7 +393,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bsDiscardTitle => 'Discard changes?';
 
   @override
-  String get bsDiscardBody => 'Your bill settings changes are not saved yet.';
+  String get bsDiscardBody =>
+      'Your invoice settings changes are not saved yet.';
 
   @override
   String get bsKeepEditing => 'Keep editing';
@@ -731,7 +732,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ioHint =>
-      'For this bill only. Your saved bill settings don\'t change.';
+      'For this bill only. Your saved invoice settings don\'t change.';
 
   @override
   String get ioPaper => 'Paper';
@@ -825,7 +826,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prStyleHint =>
-      'Saved in Bill Settings, so every device prints the same style.';
+      'Saved in Invoice design & number, so every device prints the same style.';
 
   @override
   String get prStyleSaved => 'Receipt style saved.';
@@ -1243,7 +1244,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeHelpInvoice =>
-      'Bill Settings controls invoice numbering, logo, signature, footer, and visible bill fields.';
+      'Invoice design & number controls invoice numbering, logo, signature, footer, and visible bill fields.';
 
   @override
   String get storeHelpStock =>
@@ -1307,7 +1308,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billsHelpSettings =>
-      'Bill settings in Store control invoice title, numbering, logo, signature, and visible fields.';
+      'Invoice design & number in More controls invoice title, numbering, logo, signature, and visible fields.';
 
   @override
   String get billsHelpAfter => 'After saving';
@@ -3789,6 +3790,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Speech recognition stopped. Try again, or type your question.';
 
   @override
+  String get billingSettings => 'Billing settings';
+
+  @override
+  String get billingSettingsVoice => 'Voice';
+
+  @override
+  String get billingSettingsPrinting => 'Printing';
+
+  @override
   String get billingLanguages => 'Voice billing languages';
 
   @override
@@ -3908,7 +3918,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String billerChooseCustomer(String name) {
-    return 'You said “$name”. Choose the customer on the bill.';
+  String partySaid(String name) {
+    return 'You said “$name”. Who is it?';
   }
+
+  @override
+  String partyAdded(String name) {
+    return '$name added to the bill';
+  }
+
+  @override
+  String partyCreate(String name) {
+    return 'Create new party “$name”';
+  }
+
+  @override
+  String partyUseName(String name) {
+    return 'Use “$name” on this bill';
+  }
+
+  @override
+  String partySeeAll(int count) {
+    return 'See all $count';
+  }
+
+  @override
+  String get partyCreateFailed =>
+      'Could not create the party. Tap the party box to add it.';
 }

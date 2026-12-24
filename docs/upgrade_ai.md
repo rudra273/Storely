@@ -35,6 +35,7 @@ Each tool is defined once, on the server. Each agent gets only the tools it need
 |---|---|---|---|
 | `propose_bill` | Yes | Yes | Yes |
 | `correct_bill_item` (new) | No | Yes | Yes |
+| `set_bill_customer` (new) | No | Yes | Yes |
 | `search_products` | Yes | Not now | Yes |
 | `low_stock` | Yes | No | Yes |
 | `inventory_overview` | Yes | No | No |
@@ -50,7 +51,8 @@ Each tool is defined once, on the server. Each agent gets only the tools it need
 
 - `propose_bill` replaces Biller's own `suggest_items` tool. Both already take a
   customer name and the same item details (name, quantity, unit, other spellings).
-- Biller has only these two tools so it stays fast. The phone already matches the products.
+- `set_bill_customer` takes a name said without an item, at any point of the bill.
+- Biller has only these three tools so it stays fast. The phone already matches the products.
 - `correct_bill_item` sets a new quantity or removes one item. The phone gives each voice
   item a short ID and the tool must name it, so it can only touch items from this session.
   If it is not clear which item is meant, nothing changes and the user is asked on screen.

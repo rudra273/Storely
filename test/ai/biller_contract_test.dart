@@ -170,6 +170,10 @@ void main() {
         }
         await items.settled;
         expect(bill.shown, c['bill']);
+        expect([
+          for (final e in bill.events)
+            if (e.startsWith('customer ')) e.substring(9),
+        ], c['customers'] ?? const []);
         expect([for (final i in items.unclear) i.name], c['unclear']);
         final last = script.last['message'] as Json?;
         if (last?['type'] == 'session.ended') {

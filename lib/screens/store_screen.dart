@@ -40,7 +40,6 @@ import 'store/store_profile_screen.dart';
 import 'store/reminders_screen.dart';
 import 'premium/premium_promo_sheet.dart';
 import 'analytics_screen.dart';
-import 'ai/billing_languages.dart';
 import 'ai/storely_ai.dart';
 import 'bills_screen.dart';
 import 'expenses_screen.dart';

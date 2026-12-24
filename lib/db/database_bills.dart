@@ -2209,7 +2209,7 @@ mixin DatabaseBills {
       if (++attempts > 100000) {
         throw StateError(
           'Could not find a free bill number. Check the bill number pattern '
-          'in Bill Settings.',
+          'in Invoice design & number.',
         );
       }
       sequence++;

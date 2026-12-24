@@ -328,9 +328,11 @@ class BillerItems extends ChangeNotifier {
       var result = _applied[id];
       try {
         if (failure != null) throw failure;
-        result ??= await (next.call.name == 'propose_bill'
-            ? _propose(id, match!)
-            : _correct(id, next.call.arguments));
+        result ??= await switch (next.call.name) {
+          'propose_bill' => _propose(id, match!),
+          'set_bill_customer' => _customer(id, next.call.arguments),
+          _ => _correct(id, next.call.arguments),
+        };
       } on AiInputError catch (error) {
         result = _remember(
           ToolResult(id, next.call.name, {
@@ -425,6 +427,18 @@ class BillerItems extends ChangeNotifier {
       }
     });
     if (now.any((i) => i.status == VoiceStatus.added)) host.added();
+    return result;
+  }
+
+  /// A name said without an item. The server is never told whether it is saved.
+  Future<ToolResult> _customer(String callId, Json arguments) async {
+    await host.customer(readSpokenCustomer(arguments));
+    final result = _remember(
+      ToolResult(callId, 'set_bill_customer', const {'status': 'noted'}),
+    );
+    // A name stays on the bill page even when this save fails; the next
+    // change saves it.
+    await _save(callId, () {});
     return result;
   }
 

@@ -108,7 +108,7 @@ class _AboutAppScreenState extends State<AboutAppScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   '1. Complete Shop Profile and GST status.\n'
-                  '2. Set Bill Settings, and Item settings if you need them.\n'
+                  '2. Set Invoice design & number, and Item settings if you need them.\n'
                   '3. Add suppliers, categories, and units as needed.\n'
                   '4. Add stock through Products > New Purchase.\n'
                   '5. ${context.l10n.billEntryCreated}',

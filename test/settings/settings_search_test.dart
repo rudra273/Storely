@@ -45,6 +45,7 @@ void main() {
       ('copies', SettingsSearchTarget.billSettings),
       ('numbering', SettingsSearchTarget.billSettings),
       ('prefix', SettingsSearchTarget.billSettings),
+      ('bill settings', SettingsSearchTarget.billSettings),
       ('बिल सेटिंग्स', SettingsSearchTarget.billSettings),
       ('printer', SettingsSearchTarget.printer),
       ('usb', SettingsSearchTarget.printer),
@@ -158,7 +159,7 @@ void main() {
       await tester.pump();
       expect(label('Tax & pricing'), findsOneWidget);
       expect(label('Low-stock alert'), findsNothing);
-      expect(label('Bill Settings'), findsNothing);
+      expect(label('Invoice design & number'), findsNothing);
       expect(label('Billing'), findsNothing);
       await tester.tap(label('Tax & pricing'));
       await waitForWidget(tester, find.byType(ItemSettingsScreen));
@@ -176,7 +177,7 @@ void main() {
       expect(label('Inventory'), findsNothing);
       await tester.enterText(search, '');
       await tester.pump();
-      expect(label('Bill Settings'), findsOneWidget);
+      expect(label('Invoice design & number'), findsOneWidget);
       expect(label('Low-stock alert'), findsNothing);
       // No plan from the server: the hero shows the Free plan box.
       expect(label('Free plan'), findsOneWidget);

@@ -123,6 +123,7 @@ const _inputs = <String, Set<String>>{
   'inventory_overview': {},
   'propose_bill': {'customer_name', 'items'},
   'correct_bill_item': {'ref', 'action', 'quantity'},
+  'set_bill_customer': {'customer_name'},
 };
 
 void _only(Map<dynamic, dynamic> a, Set<String> allowed) {
@@ -186,6 +187,12 @@ List<String> _names(Object? raw) {
   return [for (final n in raw) _words(n, 'names', 60)];
 }
 
+/// The name in a `set_bill_customer` call.
+String readSpokenCustomer(Json a) {
+  _only(a, _inputs['set_bill_customer']!);
+  return _words(a['customer_name'], 'customer_name', 80);
+}
+
 /// One `correct_bill_item` call. A null [quantity] removes the item. With
 /// [reduce] it is the amount to take away, otherwise the new amount.
 class BillCorrection {
@@ -225,7 +232,7 @@ class BillCorrection {
 ///
 /// The 13 Analyst tools run against this phone's SQLite for the captured
 /// [scope] only and write nothing: no bills, stock, parties or payments. The
-/// Biller's two tools change the open bill through [BillerEngine], which reads
+/// Biller's three tools change the open bill through [BillerEngine], which reads
 /// its inputs and matches items with the same code. The role is checked again
 /// here even though the server already filters tools.
 class AiTools {

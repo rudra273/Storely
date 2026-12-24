@@ -367,10 +367,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'तुरंत बिल बनाकर देखें। इन्हें कभी भी हटा सकते हैं।';
 
   @override
-  String get bsTitle => 'बिल सेटिंग्स';
+  String get bsTitle => 'इनवॉइस डिज़ाइन और नंबर';
 
   @override
-  String get bsSave => 'बिल सेटिंग्स सेव करें';
+  String get bsSave => 'इनवॉइस सेटिंग्स सेव करें';
 
   @override
   String get bsSaving => 'सेव हो रहा है...';
@@ -393,7 +393,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get bsDiscardTitle => 'बदलाव छोड़ दें?';
 
   @override
-  String get bsDiscardBody => 'बिल सेटिंग्स के बदलाव अभी सेव नहीं हुए हैं।';
+  String get bsDiscardBody => 'इनवॉइस सेटिंग्स के बदलाव अभी सेव नहीं हुए हैं।';
 
   @override
   String get bsKeepEditing => 'बदलाव जारी रखें';
@@ -732,7 +732,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ioHint =>
-      'सिर्फ़ इस बिल के लिए। सेव की गई बिल सेटिंग्स नहीं बदलेंगी।';
+      'सिर्फ़ इस बिल के लिए। सेव की गई इनवॉइस सेटिंग्स नहीं बदलेंगी।';
 
   @override
   String get ioPaper => 'पेपर';
@@ -820,7 +820,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get prStyleHint =>
-      'बिल सेटिंग्स में सेव होता है, ताकि हर डिवाइस एक जैसी रसीद छापे।';
+      'इनवॉइस डिज़ाइन और नंबर में सेव होता है, ताकि हर डिवाइस एक जैसी रसीद छापे।';
 
   @override
   String get prStyleSaved => 'रसीद स्टाइल सेव हो गई।';
@@ -1239,7 +1239,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storeHelpInvoice =>
-      'बिल सेटिंग्स में नंबर, लोगो, हस्ताक्षर, फ़ुटर और बिल पर दिखने वाली जानकारी तय करें।';
+      'इनवॉइस डिज़ाइन और नंबर में नंबर, लोगो, हस्ताक्षर, फ़ुटर और बिल पर दिखने वाली जानकारी तय करें।';
 
   @override
   String get storeHelpStock =>
@@ -1303,7 +1303,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get billsHelpSettings =>
-      'दुकान टैब की बिल सेटिंग्स में शीर्षक, नंबर, लोगो, हस्ताक्षर और दिखने वाली जानकारी तय करें।';
+      '“और” टैब के इनवॉइस डिज़ाइन और नंबर में शीर्षक, नंबर, लोगो, हस्ताक्षर और दिखने वाली जानकारी तय करें।';
 
   @override
   String get billsHelpAfter => 'बिल सहेजने के बाद';
@@ -3781,6 +3781,15 @@ class AppLocalizationsHi extends AppLocalizations {
       'आवाज़ पहचानना रुक गया। फिर कोशिश करें, या सवाल टाइप करें।';
 
   @override
+  String get billingSettings => 'बिलिंग सेटिंग्स';
+
+  @override
+  String get billingSettingsVoice => 'वॉइस';
+
+  @override
+  String get billingSettingsPrinting => 'प्रिंटिंग';
+
+  @override
   String get billingLanguages => 'वॉइस बिलिंग की भाषाएँ';
 
   @override
@@ -3899,7 +3908,31 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String billerChooseCustomer(String name) {
-    return 'आपने “$name” कहा। बिल में ग्राहक चुनें।';
+  String partySaid(String name) {
+    return 'आपने “$name” कहा। यह कौन है?';
   }
+
+  @override
+  String partyAdded(String name) {
+    return '$name बिल में जोड़ा गया';
+  }
+
+  @override
+  String partyCreate(String name) {
+    return 'नई पार्टी “$name” बनाएँ';
+  }
+
+  @override
+  String partyUseName(String name) {
+    return 'इस बिल में “$name” नाम रखें';
+  }
+
+  @override
+  String partySeeAll(int count) {
+    return 'सभी $count देखें';
+  }
+
+  @override
+  String get partyCreateFailed =>
+      'पार्टी नहीं बनी। जोड़ने के लिए पार्टी वाले खाने पर टैप करें।';
 }

@@ -9,10 +9,10 @@ enum SettingsSearchTarget {
     'दुकान की जानकारी दुकान का नाम स्टोर प्रोफ़ाइल पता शहर पिनकोड राज्य फ़ोन ईमेल जीएसटी पैन',
   ),
   billSettings(
-    'billing invoice layout logo footer signature number paper size '
+    'bill settings billing invoice layout logo footer signature number paper size '
     'template design theme colour color copies duplicate triplicate '
     'numbering invoice number prefix thermal receipt style '
-    'बिलिंग इनवॉइस चालान नंबर लोगो फ़ुटर हस्ताक्षर डिज़ाइन पेपर आकार रसीद की शैली',
+    'बिल सेटिंग्स बिलिंग इनवॉइस चालान नंबर लोगो फ़ुटर हस्ताक्षर डिज़ाइन पेपर आकार रसीद की शैली',
   ),
   printer(
     'printing thermal bluetooth usb otg 58 mm 80 mm paper test print '

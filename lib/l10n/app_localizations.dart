@@ -791,13 +791,13 @@ abstract class AppLocalizations {
   /// No description provided for @bsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Bill Settings'**
+  /// **'Invoice design & number'**
   String get bsTitle;
 
   /// No description provided for @bsSave.
   ///
   /// In en, this message translates to:
-  /// **'Save Bill Settings'**
+  /// **'Save invoice settings'**
   String get bsSave;
 
   /// No description provided for @bsSaving.
@@ -839,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @bsDiscardBody.
   ///
   /// In en, this message translates to:
-  /// **'Your bill settings changes are not saved yet.'**
+  /// **'Your invoice settings changes are not saved yet.'**
   String get bsDiscardBody;
 
   /// No description provided for @bsKeepEditing.
@@ -1499,7 +1499,7 @@ abstract class AppLocalizations {
   /// No description provided for @ioHint.
   ///
   /// In en, this message translates to:
-  /// **'For this bill only. Your saved bill settings don\'t change.'**
+  /// **'For this bill only. Your saved invoice settings don\'t change.'**
   String get ioHint;
 
   /// No description provided for @ioPaper.
@@ -1655,7 +1655,7 @@ abstract class AppLocalizations {
   /// No description provided for @prStyleHint.
   ///
   /// In en, this message translates to:
-  /// **'Saved in Bill Settings, so every device prints the same style.'**
+  /// **'Saved in Invoice design & number, so every device prints the same style.'**
   String get prStyleHint;
 
   /// No description provided for @prStyleSaved.
@@ -2399,7 +2399,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeHelpInvoice.
   ///
   /// In en, this message translates to:
-  /// **'Bill Settings controls invoice numbering, logo, signature, footer, and visible bill fields.'**
+  /// **'Invoice design & number controls invoice numbering, logo, signature, footer, and visible bill fields.'**
   String get storeHelpInvoice;
 
   /// No description provided for @storeHelpStock.
@@ -2513,7 +2513,7 @@ abstract class AppLocalizations {
   /// No description provided for @billsHelpSettings.
   ///
   /// In en, this message translates to:
-  /// **'Bill settings in Store control invoice title, numbering, logo, signature, and visible fields.'**
+  /// **'Invoice design & number in More controls invoice title, numbering, logo, signature, and visible fields.'**
   String get billsHelpSettings;
 
   /// No description provided for @billsHelpAfter.
@@ -6644,6 +6644,24 @@ abstract class AppLocalizations {
   /// **'Speech recognition stopped. Try again, or type your question.'**
   String get aiMicUnavailable;
 
+  /// No description provided for @billingSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing settings'**
+  String get billingSettings;
+
+  /// No description provided for @billingSettingsVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get billingSettingsVoice;
+
+  /// No description provided for @billingSettingsPrinting.
+  ///
+  /// In en, this message translates to:
+  /// **'Printing'**
+  String get billingSettingsPrinting;
+
   /// No description provided for @billingLanguages.
   ///
   /// In en, this message translates to:
@@ -6812,11 +6830,41 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 spoken item is not on the bill yet. Choose or remove it first.} other{{count} spoken items are not on the bill yet. Choose or remove them first.}}'**
   String billerReminder(int count);
 
-  /// No description provided for @billerChooseCustomer.
+  /// No description provided for @partySaid.
   ///
   /// In en, this message translates to:
-  /// **'You said “{name}”. Choose the customer on the bill.'**
-  String billerChooseCustomer(String name);
+  /// **'You said “{name}”. Who is it?'**
+  String partySaid(String name);
+
+  /// No description provided for @partyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added to the bill'**
+  String partyAdded(String name);
+
+  /// No description provided for @partyCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new party “{name}”'**
+  String partyCreate(String name);
+
+  /// No description provided for @partyUseName.
+  ///
+  /// In en, this message translates to:
+  /// **'Use “{name}” on this bill'**
+  String partyUseName(String name);
+
+  /// No description provided for @partySeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all {count}'**
+  String partySeeAll(int count);
+
+  /// No description provided for @partyCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the party. Tap the party box to add it.'**
+  String get partyCreateFailed;
 }
 
 class _AppLocalizationsDelegate

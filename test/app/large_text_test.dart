@@ -68,6 +68,7 @@ void main() {
     'Parties': () => const PartiesScreen(),
     'Store': () => const StoreScreen(),
     'Item settings': () => const ItemSettingsScreen(),
+    'Billing settings': () => const BillingSettingsScreen(),
     'Categories': () => const CategoriesScreen(),
     'Bottom bar (Home, draft)': () => Scaffold(
       bottomNavigationBar: StorelyNavBar(

@@ -80,46 +80,57 @@ class _BillerBridge implements BillerHost {
     }
   }
 
-  /// Fills the customer in only when the bill has none and the name is an
-  /// exact match or new. Anything else is chosen by touch.
+  /// Fills the customer in when exactly one saved party fits the name.
+  /// Otherwise lists the parties to choose from, or offers to make a new one.
+  /// A customer already on the bill is never replaced.
   @override
   Future<void> customer(String name) async {
+    final said = Party.cleanText(name);
+    if (said == null) return;
     final current = (_s._partyFields['name'] as String? ?? '').trim();
-    if (current.toLowerCase() == name.toLowerCase()) return;
-    void ask() {
-      if (_s.mounted) {
-        _s._voiceNote(_s.context.l10n.billerChooseCustomer(name));
+    if (current.isNotEmpty &&
+        (partyFits(said, current) || said == _s._settledParty)) {
+      return;
+    }
+    final match = matchParty(
+      said,
+      await _db.getPartySummaries(
+        type: PartyType.customer,
+        search: partySearchWord(said),
+      ),
+      (p) => p.party.name,
+    );
+    if (!_s.mounted || _s._checkoutState['pending'] != null) return;
+    void ask(List<PartySummary> options) => _s._refresh(
+      () => _s._saidParty = _SaidParty(
+        said,
+        options: options,
+        canCreate: !match.exact,
+      ),
+    );
+
+    final only = match.only;
+    if (only == null) return ask(match.options);
+    // Taken back once with Undo: never added without asking again.
+    if (current.isNotEmpty || said == _s._settledParty) return ask([only]);
+    var prices = const <int, double>{};
+    if ((await _db.getItemSettings()).partyWisePrice) {
+      prices = await _db.getPartyPriceMap(only.party.id!);
+      // Do not silently reprice what is already on the bill.
+      if (_s._items.any((i) => prices.containsKey(i.productId))) {
+        if (_s.mounted) ask([only]);
+        return;
       }
     }
-
-    if (current.isNotEmpty) return ask();
-    final matches = await _db.getPartySummaries(
-      type: PartyType.customer,
-      search: name,
-    );
-    final exact = [
-      for (final p in matches)
-        if (p.party.name.trim().toLowerCase() == name.toLowerCase()) p,
-    ];
-    if (exact.length > 1 || (exact.isEmpty && matches.isNotEmpty)) {
-      return ask();
-    }
-    var prices = const <int, double>{};
-    if (exact.isNotEmpty && (await _db.getItemSettings()).partyWisePrice) {
-      prices = await _db.getPartyPriceMap(exact.single.party.id!);
-      // Do not silently reprice what is already on the bill.
-      if (_s._items.any((i) => prices.containsKey(i.productId))) return ask();
-    }
     if (!_s.mounted || _s._checkoutState['pending'] != null) return;
+    // The merchant may have picked someone by touch meanwhile.
+    if ((_s._partyFields['name'] as String? ?? '').trim().isNotEmpty) return;
     _s._refresh(() {
-      _s._pendingParty = {
-        ...?_s._pendingParty,
-        ...exact.isEmpty
-            ? {..._walkInPartyFields(), 'name': name}
-            : _customerPartyFields(exact.single),
-      };
+      _s._pendingParty = {...?_s._pendingParty, ..._customerPartyFields(only)};
       _s._partyPrices = prices;
       _s._partyPricesFor = _s._partyId;
+      _s._settledParty = said;
+      _s._saidParty = _SaidParty(said, options: [only], added: only);
     });
   }
 
@@ -394,6 +405,46 @@ extension _VoiceBilling on _ScanScreenState {
     }
   }
 
+  /// The merchant tapped one of the parties offered for a spoken name.
+  Future<void> _chooseSaidParty(PartySummary party) async {
+    final said = _saidParty?.name;
+    if (_pendingCheckoutBlocksEdit()) return;
+    await _setParty(_customerPartyFields(party));
+    _settledParty = said;
+  }
+
+  /// Takes back the party that was added without asking, and offers it with
+  /// the choice to make a new one.
+  Future<void> _undoSaidParty(_SaidParty said) async {
+    if (_pendingCheckoutBlocksEdit()) return;
+    await _setParty(_walkInPartyFields());
+    if (!mounted) return;
+    _settledParty = said.name;
+    _refresh(
+      () => _saidParty = _SaidParty(
+        said.name,
+        options: said.options,
+        canCreate: true,
+      ),
+    );
+  }
+
+  Future<void> _createSaidParty(String name) async {
+    if (_creatingParty || _pendingCheckoutBlocksEdit()) return;
+    _refresh(() => _creatingParty = true);
+    try {
+      final fields = await _newPartyFields(name);
+      if (!mounted || _pendingCheckoutBlocksEdit()) return;
+      await _setParty(fields);
+      _settledParty = name;
+    } catch (error, stack) {
+      AppLog.error('Create spoken party', error.runtimeType, stack);
+      if (mounted) _voiceNote(context.l10n.partyCreateFailed);
+    } finally {
+      if (mounted) _refresh(() => _creatingParty = false);
+    }
+  }
+
   Widget _buildBillMic() {
     final live = _live;
     if (live == null && !_startingVoice) {
@@ -584,6 +635,124 @@ class _UnclearItems extends StatelessWidget {
             ),
           Divider(height: 1, color: AppColors.cardBorderOf(context)),
         ],
+      ),
+    );
+  }
+}
+
+/// A name the merchant spoke, and what became of it.
+class _SaidParty {
+  final String name;
+  final List<PartySummary> options;
+  final bool canCreate;
+
+  /// Put on the bill without asking; can be undone.
+  final PartySummary? added;
+
+  const _SaidParty(
+    this.name, {
+    this.options = const [],
+    this.canCreate = false,
+    this.added,
+  });
+}
+
+/// Under the party bar: the parties a spoken name may mean, or the one it was
+/// matched with. Nothing here blocks the mic or the bill.
+class _SaidPartyCard extends StatelessWidget {
+  static const most = 5;
+
+  final _SaidParty said;
+  final bool enabled, canSave;
+  final ValueChanged<PartySummary> onChoose;
+  final VoidCallback onCreate, onUndo, onSearch, onClose;
+
+  const _SaidPartyCard({
+    required this.said,
+    required this.enabled,
+    required this.canSave,
+    required this.onChoose,
+    required this.onCreate,
+    required this.onUndo,
+    required this.onSearch,
+    required this.onClose,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final added = said.added;
+    final title = Expanded(
+      child: Text(
+        added == null
+            ? l10n.partySaid(said.name)
+            : l10n.partyAdded(added.party.name),
+        style: AppText.footnote.copyWith(color: AppColors.labelOf(context)),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.lg,
+        0,
+      ),
+      child: AppCard(
+        key: const ValueKey('said-party'),
+        padding: const EdgeInsetsDirectional.only(start: AppSpacing.md),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  title,
+                  if (added != null)
+                    TextButton(
+                      key: const ValueKey('said-party-undo'),
+                      onPressed: enabled ? onUndo : null,
+                      child: Text(l10n.undo),
+                    )
+                  else
+                    IconButton(
+                      key: const ValueKey('said-party-close'),
+                      tooltip: l10n.billerRemove,
+                      onPressed: onClose,
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                    ),
+                ],
+              ),
+              if (added == null) ...[
+                for (final party in said.options.take(most))
+                  _PartyTile(
+                    key: ValueKey('said-party-${party.party.uuid}'),
+                    party: party,
+                    onTap: enabled ? () => onChoose(party) : null,
+                  ),
+                if (said.options.length > most)
+                  ListTile(
+                    key: const ValueKey('said-party-more'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.search_rounded),
+                    title: Text(l10n.partySeeAll(said.options.length)),
+                    onTap: enabled ? onSearch : null,
+                  ),
+                if (said.canCreate)
+                  _CreatePartyTile(
+                    key: const ValueKey('said-party-create'),
+                    name: said.name,
+                    canSave: canSave,
+                    onTap: enabled ? onCreate : null,
+                  ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

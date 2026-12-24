@@ -178,7 +178,7 @@ void main() {
     );
     for (
       var i = 0;
-      i < 20 && find.text('Save Bill Settings').evaluate().isEmpty;
+      i < 20 && find.text('Save invoice settings').evaluate().isEmpty;
       i++
     ) {
       await tester.runAsync(
@@ -191,7 +191,7 @@ void main() {
           widget is TextField &&
           widget.decoration?.labelText == 'Invoice title',
     );
-    expect(find.text('Save Bill Settings'), findsOneWidget);
+    expect(find.text('Save invoice settings'), findsOneWidget);
     await tester.scrollUntilVisible(
       title,
       250,
@@ -209,14 +209,14 @@ void main() {
         current.copyWith(footerText: 'Concurrent settings'),
       );
     });
-    await tester.tap(find.text('Save Bill Settings'));
+    await tester.tap(find.text('Save invoice settings'));
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
       await tester.pump(const Duration(milliseconds: 20));
     }
-    expect(find.text('Bill Settings'), findsOneWidget);
+    expect(find.text('Invoice design & number'), findsOneWidget);
     expect(
       tester.widget<TextField>(title).controller!.text,
       'Typed unsaved title',

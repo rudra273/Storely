@@ -16,6 +16,7 @@ import '../services/ai/ai_messages.dart';
 import '../services/ai/biller.dart';
 import '../services/ai/biller_live.dart';
 import '../services/ai/item_match.dart';
+import '../services/ai/party_match.dart';
 import '../services/api/api_client.dart';
 import 'ai/ai_notice.dart';
 import 'ai/billing_languages.dart';
@@ -38,6 +39,7 @@ import '../utils/checkout_code.dart';
 
 import 'billing/bill_ready_page.dart';
 import 'billing/invoice_options_sheet.dart';
+import 'products_screen.dart' show BillingSettingsScreen;
 
 part 'scan/manual_product_widgets.dart';
 part 'scan/quick_bill_item_sheet.dart';
@@ -108,6 +110,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   void _forgetVoice() {
     _voice.load(null);
     _savedVoice = '{}';
+    _saidParty = null;
+    _settledParty = null;
   }
 
   @override
@@ -360,7 +364,37 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       .instance
       .getPartySummaries(type: PartyType.customer, search: query, limit: 30);
 
-  Future<void> _pickParty() async {
+  /// A name spoken for this bill that still needs a tap, or can be undone.
+  _SaidParty? _saidParty;
+
+  /// The spoken name the merchant has already decided on: its party is on the
+  /// bill, or was taken back.
+  String? _settledParty;
+  bool _creatingParty = false;
+
+  /// Saves a new party called [name]. Staff may not, so for them the name
+  /// goes on this bill only, as before.
+  Future<Map<String, dynamic>> _newPartyFields(String name) async {
+    if (!_canAddCustomLines) return {..._walkInPartyFields(), 'name': name};
+    final party = await DatabaseHelper.instance.saveParty(Party(name: name));
+    return _customerPartyFields(PartySummary(party: party, balance: 0));
+  }
+
+  /// Puts a party chosen by touch on the bill, with its prices.
+  Future<void> _setParty(Map<String, dynamic> fields) async {
+    final previousPrices = _currentPartyPrices;
+    setState(() {
+      _pendingParty = {...?_pendingParty, ...fields};
+      _saidParty = null;
+      _settledParty = null;
+    });
+    await _commitPendingParty();
+    if (!mounted) return;
+    setState(() {});
+    await _applyPartyPrices(previousPrices);
+  }
+
+  Future<void> _pickParty({String search = ''}) async {
     if (_pendingCheckoutBlocksEdit()) return;
     final fields = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
@@ -369,16 +403,14 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       builder: (_) => _PartyPickerSheet(
         searchCustomers: _checkoutCustomers,
         currentName: _partyFields['name']?.toString() ?? '',
+        createParty: _newPartyFields,
+        canSave: _canAddCustomLines,
+        initialSearch: search,
       ),
     );
     if (fields == null || !mounted) return;
     if (_pendingCheckoutBlocksEdit()) return;
-    final previousPrices = _currentPartyPrices;
-    setState(() => _pendingParty = {...?_pendingParty, ...fields});
-    await _commitPendingParty();
-    if (!mounted) return;
-    setState(() {});
-    await _applyPartyPrices(previousPrices);
+    await _setParty(fields);
   }
 
   Future<Map<int, double>> _loadPartyPrices() async {
@@ -815,6 +847,19 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         context,
       ).showSnackBar(SnackBar(content: Text(error.toString())));
     }
+  }
+
+  Future<void> _openBillingSettings() async {
+    await _endVoice();
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const BillingSettingsScreen()),
+    );
+    // Party-wise prices may have been switched on or off. A bill whose
+    // checkout has started keeps its prices.
+    if (!mounted || _partyId == null) return;
+    if (_checkoutState['pending'] != null) return;
+    await _applyPartyPrices(_currentPartyPrices);
   }
 
   Future<void> _openHeldBills() async {
@@ -2189,14 +2234,15 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                 child: const Icon(Icons.inventory_2_outlined),
               ),
             ),
-          if (_items.isNotEmpty)
-            PopupMenuButton<String>(
-              key: const ValueKey('checkout-more-menu'),
-              onSelected: (value) {
-                if (value == 'hold') unawaited(_holdCart());
-                if (value == 'clear') _clearWithUndo();
-              },
-              itemBuilder: (_) => [
+          PopupMenuButton<String>(
+            key: const ValueKey('checkout-more-menu'),
+            onSelected: (value) {
+              if (value == 'hold') unawaited(_holdCart());
+              if (value == 'clear') _clearWithUndo();
+              if (value == 'settings') unawaited(_openBillingSettings());
+            },
+            itemBuilder: (_) => [
+              if (_items.isNotEmpty) ...[
                 PopupMenuItem(
                   key: const ValueKey('checkout-hold'),
                   value: 'hold',
@@ -2216,7 +2262,17 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                   ),
                 ),
               ],
-            ),
+              PopupMenuItem(
+                key: const ValueKey('checkout-settings'),
+                value: 'settings',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.settings_outlined),
+                  title: Text(context.l10n.billingSettings),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
       body: _items.isEmpty
@@ -2552,6 +2608,18 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         phone: _partyFields['phone']?.toString() ?? '',
         onTap: _pickParty,
       ),
+      if (_saidParty case final said?
+          when said.added == null || said.added!.party.id == _partyId)
+        _SaidPartyCard(
+          said: said,
+          enabled: !_creatingParty && _checkoutState['pending'] == null,
+          canSave: _canAddCustomLines,
+          onChoose: _chooseSaidParty,
+          onCreate: () => _createSaidParty(said.name),
+          onUndo: () => _undoSaidParty(said),
+          onSearch: () => _pickParty(search: said.name),
+          onClose: () => setState(() => _saidParty = null),
+        ),
       Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,

@@ -184,6 +184,22 @@ void main() {
     await settleIo(tester);
   }
 
+  Future<void> name(
+    WidgetTester tester,
+    ScriptSocket socket,
+    String customer,
+  ) async {
+    seq++;
+    socket.serve({
+      'type': 'tool.call',
+      'seq': seq,
+      'call_id': 'k$seq',
+      'name': 'set_bill_customer',
+      'arguments': {'customer_name': customer},
+    });
+    await settleIo(tester);
+  }
+
   Future<List<BillItem>> lines(WidgetTester tester) async =>
       (await tester.runAsync(() => db.loadCheckoutCart(scope)))?.cart.items ??
       const [];
@@ -194,6 +210,9 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await settleIo(tester);
   }
+
+  String? partyName(WidgetTester tester) =>
+      tester.widget<Text>(find.byKey(const ValueKey('bill-party-name'))).data;
 
   final mic = find.byKey(const ValueKey('voice-bill-mic'));
   final fab = find.byKey(const ValueKey('checkout-start-voice'));
@@ -293,6 +312,55 @@ void main() {
     await leave(tester);
   });
 
+  testWidgets('billing settings open from the menu, stop the mic and keep the '
+      'bill', (tester) async {
+    await open(tester);
+    Future<void> tap(String key) async {
+      await tester.tap(find.byKey(ValueKey(key)));
+      await settleIo(tester);
+    }
+
+    // An empty bill has nothing to hold or clear, but has settings.
+    await tap('checkout-more-menu');
+    expect(find.byKey(const ValueKey('checkout-hold')), findsNothing);
+    expect(find.byKey(const ValueKey('checkout-clear')), findsNothing);
+    expect(find.byKey(const ValueKey('checkout-settings')), findsOneWidget);
+    await tester.tapAt(const Offset(5, 800));
+    await settleIo(tester);
+
+    final socket = await speak(tester);
+    await say(tester, socket, 'potato');
+    await tester.tap(find.byKey(const ValueKey('checkout-more-menu')));
+    await settleIo(tester, rounds: 3);
+    expect(find.byKey(const ValueKey('checkout-hold')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('checkout-settings')));
+    await tester.pump();
+    expect(audio.last, 'stop');
+    socket.serve({
+      'type': 'session.ended',
+      'reason': 'user',
+      'seconds_used': 5,
+    });
+    await settleIo(tester);
+    expect(find.text(l.billingSettings), findsOneWidget);
+    expect(find.text('हिन्दी, English'), findsOneWidget);
+
+    await tap('settings-billing-languages');
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('billing-language-kn')),
+    );
+    await tap('billing-language-kn');
+    await tap('billing-languages-done');
+    expect(find.text('हिन्दी, ಕನ್ನಡ, English'), findsOneWidget);
+    expect(await savedBillingLanguages('${cloudUser['id']}'), ['hi', 'kn']);
+
+    await tester.pageBack();
+    await settleIo(tester);
+    expect([for (final i in await lines(tester)) i.productName], ['Potato']);
+    expect(find.text('Potato'), findsWidgets);
+    await leave(tester);
+  });
+
   testWidgets('taking 2 kg away from 3 kg leaves 1 kg', (tester) async {
     await open(tester);
     final socket = await speak(tester);
@@ -383,16 +451,181 @@ void main() {
     final socket = await speak(tester);
     await say(tester, socket, 'potato', customer: 'Ravi');
     expect(await lines(tester), hasLength(1));
-    expect(find.text(l.billerChooseCustomer('Ravi')), findsOneWidget);
+    expect(find.text(l.partySaid('Ravi')), findsOneWidget);
+    expect(find.text('Ravi Kumar'), findsOneWidget);
+    expect(find.text('Ravi Shah'), findsOneWidget);
+    expect(find.text(l.partyCreate('Ravi')), findsOneWidget);
+    expect(partyName(tester), l.walkInCash);
+    // Saying the full name settles it.
     await say(tester, socket, 'salt', customer: 'Ravi Shah');
-    expect(find.text('Ravi Shah'), findsOneWidget);
+    expect(partyName(tester), 'Ravi Shah');
+    expect(find.text(l.partyAdded('Ravi Shah')), findsOneWidget);
+    // Hearing the short name again asks nothing.
+    await say(tester, socket, 'salt', customer: 'Ravi');
+    expect(partyName(tester), 'Ravi Shah');
+    expect(find.text(l.partySaid('Ravi')), findsNothing);
+    // Another name never replaces the customer.
     await say(tester, socket, 'salt', customer: 'Someone New');
-    expect(find.text('Ravi Shah'), findsOneWidget);
-    expect((await lines(tester)).last.quantity, 4);
+    expect(partyName(tester), 'Ravi Shah');
+    expect(find.text(l.partyCreate('Someone New')), findsOneWidget);
+    expect((await lines(tester)).last.quantity, 6);
     final cart = await tester.runAsync(() => db.loadCheckoutCart(scope));
     expect((cart!.state['raw'] as Map)['name'], 'Ravi Shah');
     await leave(tester);
   });
+
+  Future<void> tapKey(WidgetTester tester, String key) async {
+    await tester.ensureVisible(find.byKey(ValueKey(key)));
+    await tester.pump();
+    await tester.tap(find.byKey(ValueKey(key)));
+    await settleIo(tester);
+  }
+
+  Future<Party> party(WidgetTester tester, String name) async =>
+      (await tester.runAsync(() => db.saveParty(Party(name: name))))!;
+
+  testWidgets('the only Ramesh goes on the bill at once, with Undo', (
+    tester,
+  ) async {
+    final ramesh = await party(tester, 'Ramesh Kumar');
+    await party(tester, 'Rameshwar Traders');
+    await open(tester);
+    final socket = await speak(tester);
+    await say(tester, socket, 'potato', customer: 'Ramesh');
+    expect(partyName(tester), 'Ramesh Kumar');
+    await tapKey(tester, 'said-party-undo');
+    expect(partyName(tester), l.walkInCash);
+    expect(find.text(l.partyCreate('Ramesh')), findsOneWidget);
+    // Taken back once, so hearing it again only asks.
+    await say(tester, socket, 'salt', customer: 'Ramesh');
+    expect(partyName(tester), l.walkInCash);
+    await tapKey(tester, 'said-party-${ramesh.uuid}');
+    expect(partyName(tester), 'Ramesh Kumar');
+    expect(find.byKey(const ValueKey('said-party')), findsNothing);
+    expect(await lines(tester), hasLength(2));
+    final cart = await tester.runAsync(() => db.loadCheckoutCart(scope));
+    expect((cart!.state['raw'] as Map)['partyId'], ramesh.id);
+    await leave(tester);
+  });
+
+  testWidgets('a name said alone in the middle of the bill is used', (
+    tester,
+  ) async {
+    final ramesh = await party(tester, 'Ramesh Kumar');
+    await open(tester);
+    final socket = await speak(tester);
+    await say(tester, socket, 'potato');
+    await name(tester, socket, 'Ramesh');
+    expect(partyName(tester), 'Ramesh Kumar');
+    expect(find.byKey(const ValueKey('said-party-undo')), findsOneWidget);
+    // Saved with the bill at once, without another item.
+    final cart = await tester.runAsync(() => db.loadCheckoutCart(scope));
+    expect((cart!.state['raw'] as Map)['partyId'], ramesh.id);
+    await name(tester, socket, 'Suresh');
+    expect(partyName(tester), 'Ramesh Kumar');
+    expect(find.text(l.partyCreate('Suresh')), findsOneWidget);
+    await say(tester, socket, 'salt');
+    expect(await lines(tester), hasLength(2));
+    await leave(tester);
+  });
+
+  testWidgets('a name said first works on an empty bill', (tester) async {
+    await open(tester);
+    final socket = await speak(tester);
+    await name(tester, socket, 'Suresh');
+    expect(partyName(tester), l.walkInCash);
+    await tapKey(tester, 'said-party-create');
+    expect(partyName(tester), 'Suresh');
+    await say(tester, socket, 'potato');
+    expect(partyName(tester), 'Suresh');
+    expect(await lines(tester), hasLength(1));
+    await leave(tester);
+  });
+
+  testWidgets('a new name is saved only when its row is tapped', (
+    tester,
+  ) async {
+    await open(tester, scale: 2);
+    final socket = await speak(tester);
+    await say(tester, socket, 'potato', customer: 'Suresh');
+    expect(partyName(tester), l.walkInCash);
+    Future<List<PartySummary>> saved() async =>
+        (await tester.runAsync(() => db.getPartySummaries(search: 'Suresh')))!;
+    expect(await saved(), isEmpty);
+    await tapKey(tester, 'said-party-create');
+    expect(partyName(tester), 'Suresh');
+    final made = (await saved()).single.party;
+    final cart = await tester.runAsync(() => db.loadCheckoutCart(scope));
+    expect((cart!.state['raw'] as Map)['partyId'], made.id);
+    expect(tester.takeException(), isNull);
+    await leave(tester);
+  });
+
+  testWidgets('a typed name without a match offers a new party', (
+    tester,
+  ) async {
+    await open(tester);
+    await tapKey(tester, 'bill-party-bar');
+    await tester.enterText(
+      find.byKey(const ValueKey('party-search')),
+      'Mohan Stores',
+    );
+    await settleIo(tester);
+    await tapKey(tester, 'party-create-typed');
+    expect(partyName(tester), 'Mohan Stores');
+    expect(
+      (await tester.runAsync(
+        () => db.getPartySummaries(search: 'Mohan'),
+      ))!.single.party.name,
+      'Mohan Stores',
+    );
+    await leave(tester);
+  });
+
+  testWidgets('staff can use a new name on the bill but not save a party', (
+    tester,
+  ) async {
+    await open(tester);
+    final allowed = db.isAdminMutationAllowed;
+    addTearDown(() => db.isAdminMutationAllowed = allowed);
+    db.isAdminMutationAllowed = () => false;
+    final socket = await speak(tester);
+    await say(tester, socket, 'potato', customer: 'Suresh');
+    expect(find.text(l.partyUseName('Suresh')), findsOneWidget);
+    await tapKey(tester, 'said-party-create');
+    expect(partyName(tester), 'Suresh');
+    expect(
+      await tester.runAsync(() => db.getPartySummaries(search: 'Suresh')),
+      isEmpty,
+    );
+    await leave(tester);
+  });
+
+  testWidgets(
+    'a price of their own is never applied to a filled bill unasked',
+    (tester) async {
+      final ramesh = await party(tester, 'Ramesh Kumar');
+      await tester.runAsync(() async {
+        await db.saveItemSettings(
+          (await db.getItemSettings()).copyWith(partyWisePrice: true),
+        );
+        final potato = (await db.getAllProducts()).firstWhere(
+          (p) => p.name == 'Potato',
+        );
+        await db.setPartyItemPrice(ramesh.id!, potato.id!, 25);
+      });
+      await open(tester);
+      final socket = await speak(tester);
+      await say(tester, socket, 'potato');
+      await say(tester, socket, 'salt', customer: 'Ramesh');
+      expect(partyName(tester), l.walkInCash);
+      expect((await lines(tester)).first.sellingPriceSnapshot, 30);
+      await tapKey(tester, 'said-party-${ramesh.uuid}');
+      expect(partyName(tester), 'Ramesh Kumar');
+      expect((await lines(tester)).first.sellingPriceSnapshot, 25);
+      await leave(tester);
+    },
+  );
 
   testWidgets('time warning, reconnecting and the end of today\'s time', (
     tester,
