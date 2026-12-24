@@ -1553,7 +1553,7 @@ class _DocumentLine extends StatelessWidget {
               children: [
                 Text(item.productName, style: AppText.headline),
                 Text(
-                  '${item.quantity} ${item.unitName ?? ''} × ${purchaseMoney(item.unitCost)}',
+                  '${[item.quantity, if (item.unitName?.isNotEmpty ?? false) item.unitName].join(' ')} × ${purchaseMoney(item.unitCost)}',
                   style: muted,
                 ),
                 if (item.billedLabel case final billed?)

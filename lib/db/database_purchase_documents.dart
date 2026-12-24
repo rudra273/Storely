@@ -335,7 +335,7 @@ mixin DatabasePurchaseDocuments {
       'purchase_documents',
       where: 'shop_id = ? AND deleted_at IS NULL',
       whereArgs: [shop],
-      orderBy: 'purchase_date DESC, uuid DESC',
+      orderBy: 'purchase_date DESC, created_at DESC, uuid DESC',
       limit: limit,
       offset: offset,
     );

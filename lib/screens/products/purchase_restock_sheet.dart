@@ -267,317 +267,348 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
               16,
               MediaQuery.viewInsetsOf(context).bottom + 16,
             ),
-            child: SingleChildScrollView(
-              child: Form(
-                key: _form,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(widget.product.name, style: AppText.title2),
-                    if (!_isNew)
-                      Text(
-                        [
-                          'In stock ${widget.product.quantityLabel}',
-                          if (widget.product.purchasePrice > 0)
-                            'last cost ${rupees(widget.product.purchasePrice)}',
-                        ].join(' · '),
-                        style: AppText.subheadline.copyWith(
-                          color: AppColors.secondaryLabelOf(context),
-                        ),
-                      ),
-                    if (widget.line?.bill?.unclear.isNotEmpty ?? false)
-                      Text(
-                        'Check against the bill: ${widget.line!.bill!.unclear.join(', ')}',
-                        style: TextStyle(color: AppColors.dangerOf(context)),
-                      ),
-                    const SizedBox(height: 16),
-                    _SideBySide(
-                      TextFormField(
-                        controller: _quantity,
-                        autofocus: true,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(
-                          labelText:
-                              'Quantity (${_blankToNull(_packSize) == null ? widget.product.unit ?? 'pcs' : _blankToNull(_packName) ?? 'packs'})',
-                          errorMaxLines: 3,
-                        ),
-                        validator: (value) => _number(value, positive: true),
-                      ),
-                      TextFormField(
-                        controller: _cost,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(
-                          labelText:
-                              'Cost per ${_blankToNull(_packSize) == null ? widget.product.unit ?? 'pc' : _blankToNull(_packName) ?? 'pack'}',
-                          errorMaxLines: 3,
-                        ),
-                        validator: _number,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _gst,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      onChanged: (_) => setState(() {}),
-                      decoration: const InputDecoration(
-                        labelText: 'GST % on this item (optional)',
-                      ),
-                      validator: (value) {
-                        final rate = double.tryParse((value ?? '').trim());
-                        return (value ?? '').trim().isEmpty ||
-                                (rate != null && isAllowedGstRate(rate))
-                            ? null
-                            : 'Use a GST rate such as 5, 12, 18 or 28';
-                      },
-                    ),
-                    if (_blankToNull(_gst) != null) ...[
-                      const SizedBox(height: 12),
-                      Text(
-                        'The cost above is',
-                        style: AppText.subheadline.copyWith(
-                          color: AppColors.secondaryLabelOf(context),
-                        ),
-                      ),
-                      Wrap(
-                        spacing: AppSpacing.sm,
+            // The button stays above the keyboard while the fields scroll.
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Form(
+                      key: _form,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final withGst in [false, true])
-                            AppFilterChip(
-                              label: withGst ? 'With GST' : 'Before GST',
-                              selected: _withGst == withGst,
-                              onTap: () => setState(() => _withGst = withGst),
-                            ),
-                        ],
-                      ),
-                    ],
-                    ExpansionTile(
-                      title: const Text('Box, free items and discount'),
-                      // Room for the first field's floating label.
-                      childrenPadding: const EdgeInsets.only(
-                        top: AppSpacing.sm,
-                      ),
-                      maintainState: true,
-                      initiallyExpanded:
-                          widget.line?.bill?.packSize != null ||
-                          widget.line?.bill?.freeQuantity != null ||
-                          widget.line?.bill?.discount != null,
-                      children: [
-                        if (widget.lastPack != null &&
-                            _blankToNull(_packSize) == null)
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: TextButton(
-                              onPressed: () => setState(() {
-                                // The suggested cost was for one unit.
-                                if (_cost.text.isNotEmpty &&
-                                    _cost.text == _suggestedCost) {
-                                  _cost.text = packRate(
-                                    _cost.text,
-                                    widget.lastPack!.size,
-                                  );
-                                }
-                                _packName.text = widget.lastPack!.name ?? '';
-                                _packSize.text = widget.lastPack!.size;
-                              }),
-                              child: Text(
-                                'Bought last time in ${widget.lastPack!.name ?? 'packs'} of ${widget.lastPack!.size}. Use this',
+                          Text(widget.product.name, style: AppText.title2),
+                          if (!_isNew)
+                            Text(
+                              [
+                                'In stock ${widget.product.quantityLabel}',
+                                if (widget.product.purchasePrice > 0)
+                                  'last cost ${rupees(widget.product.purchasePrice)}',
+                              ].join(' · '),
+                              style: AppText.subheadline.copyWith(
+                                color: AppColors.secondaryLabelOf(context),
                               ),
                             ),
-                          ),
-                        TextFormField(
-                          controller: _packSize,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            labelText:
-                                '${widget.product.unit ?? 'pcs'} in one box or pack',
-                            helperText:
-                                'Fill this when the bill counts boxes. Stock still counts ${widget.product.unit ?? 'pcs'}.',
-                            helperMaxLines: 3,
-                          ),
-                          validator: (value) => (value ?? '').trim().isEmpty
-                              ? null
-                              : _number(value, positive: true),
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _packName,
-                          maxLength: 30,
-                          onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(
-                            labelText: 'Pack name, such as Box',
-                          ),
-                        ),
-                        TextFormField(
-                          controller: _free,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(
-                            labelText: 'Free quantity',
-                            helperText:
-                                'For 10 + 1 free, enter 10 above and 1 here.',
-                            helperMaxLines: 3,
-                          ),
-                          validator: (value) =>
-                              _optionalAmount(value, places: 4),
-                        ),
-                        const SizedBox(height: 12),
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: _AmountOrPercent(
-                            percent: _discountPercent,
-                            onChanged: (value) => setState(() {
-                              _discountPercent = value;
-                              _discount.clear();
-                            }),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        TextFormField(
-                          controller: _discount,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            labelText:
-                                'Discount on this line (${_discountPercent ? '%' : '₹'})',
-                          ),
-                          validator: _discountPercent
-                              ? _optionalPercent
-                              : _optionalAmount,
-                        ),
-                      ],
-                    ),
-                    if (_summary(_amounts) case final summary?)
-                      AppCard(
-                        margin: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.sm,
-                        ),
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        color: AppColors.brandGoldSoftOf(context),
-                        borderColor: AppColors.brandGoldBorderOf(context),
-                        child: Text(
-                          summary,
-                          style: AppText.callout.copyWith(
-                            color: AppColors.labelOf(context),
-                          ),
-                        ),
-                      ),
-                    if (!_isNew)
-                      ExpansionTile(
-                        title: const Text('New selling price or MRP'),
-                        // Room for the first field's floating label.
-                        childrenPadding: const EdgeInsets.only(
-                          top: AppSpacing.sm,
-                        ),
-                        maintainState: true,
-                        children: [
-                          TextFormField(
-                            controller: _newPrice,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
+                          if (widget.line?.bill?.unclear.isNotEmpty ?? false)
+                            Text(
+                              'Check against the bill: ${widget.line!.bill!.unclear.join(', ')}',
+                              style: TextStyle(
+                                color: AppColors.dangerOf(context),
+                              ),
                             ),
-                            decoration: InputDecoration(
-                              labelText: 'New selling price (₹)',
-                              helperText:
-                                  'Now ${rupees(widget.product.sellingPrice)}. Blank keeps it.',
-                              helperMaxLines: 3,
+                          const SizedBox(height: 16),
+                          _SideBySide(
+                            TextFormField(
+                              controller: _quantity,
+                              autofocus: true,
+                              textInputAction: TextInputAction.next,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              onChanged: (_) => setState(() {}),
+                              decoration: InputDecoration(
+                                labelText:
+                                    'Quantity (${_blankToNull(_packSize) == null ? widget.product.unit ?? 'pcs' : _blankToNull(_packName) ?? 'packs'})',
+                                errorMaxLines: 3,
+                              ),
+                              validator: (value) =>
+                                  _number(value, positive: true),
                             ),
-                            validator: _optionalAmount,
+                            TextFormField(
+                              controller: _cost,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              onChanged: (_) => setState(() {}),
+                              decoration: InputDecoration(
+                                labelText:
+                                    'Cost per ${_blankToNull(_packSize) == null ? widget.product.unit ?? 'pc' : _blankToNull(_packName) ?? 'pack'}',
+                                errorMaxLines: 3,
+                              ),
+                              validator: _number,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           TextFormField(
-                            controller: _newMrp,
+                            controller: _gst,
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
-                            decoration: InputDecoration(
-                              labelText: 'New MRP (₹)',
-                              helperText: widget.product.printedMrp == null
-                                  ? 'No MRP saved yet.'
-                                  : 'Now ${rupees(widget.product.printedMrp!)}. Blank keeps it.',
-                              helperMaxLines: 3,
+                            onChanged: (_) => setState(() {}),
+                            decoration: const InputDecoration(
+                              labelText: 'GST % on this item (optional)',
                             ),
-                            validator: _optionalAmount,
+                            validator: (value) {
+                              final rate = double.tryParse(
+                                (value ?? '').trim(),
+                              );
+                              return (value ?? '').trim().isEmpty ||
+                                      (rate != null && isAllowedGstRate(rate))
+                                  ? null
+                                  : 'Use a GST rate such as 5, 12, 18 or 28';
+                            },
+                          ),
+                          if (_blankToNull(_gst) != null) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              'The cost above is',
+                              style: AppText.subheadline.copyWith(
+                                color: AppColors.secondaryLabelOf(context),
+                              ),
+                            ),
+                            Wrap(
+                              spacing: AppSpacing.sm,
+                              children: [
+                                for (final withGst in [false, true])
+                                  AppFilterChip(
+                                    label: withGst ? 'With GST' : 'Before GST',
+                                    selected: _withGst == withGst,
+                                    onTap: () =>
+                                        setState(() => _withGst = withGst),
+                                  ),
+                              ],
+                            ),
+                          ],
+                          ExpansionTile(
+                            title: const Text('Box, free items and discount'),
+                            // Room for the first field's floating label.
+                            childrenPadding: const EdgeInsets.only(
+                              top: AppSpacing.sm,
+                            ),
+                            maintainState: true,
+                            initiallyExpanded:
+                                widget.line?.bill?.packSize != null ||
+                                widget.line?.bill?.freeQuantity != null ||
+                                widget.line?.bill?.discount != null,
+                            children: [
+                              if (widget.lastPack != null &&
+                                  _blankToNull(_packSize) == null)
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: TextButton(
+                                    onPressed: () => setState(() {
+                                      // The suggested cost was for one unit.
+                                      if (_cost.text.isNotEmpty &&
+                                          _cost.text == _suggestedCost) {
+                                        _cost.text = packRate(
+                                          _cost.text,
+                                          widget.lastPack!.size,
+                                        );
+                                      }
+                                      _packName.text =
+                                          widget.lastPack!.name ?? '';
+                                      _packSize.text = widget.lastPack!.size;
+                                    }),
+                                    child: Text(
+                                      'Bought last time in ${widget.lastPack!.name ?? 'packs'} of ${widget.lastPack!.size}. Use this',
+                                    ),
+                                  ),
+                                ),
+                              TextFormField(
+                                controller: _packSize,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                onChanged: (_) => setState(() {}),
+                                decoration: InputDecoration(
+                                  labelText:
+                                      '${widget.product.unit ?? 'pcs'} in one box or pack',
+                                  helperText:
+                                      'Fill this when the bill counts boxes. Stock still counts ${widget.product.unit ?? 'pcs'}.',
+                                  helperMaxLines: 3,
+                                ),
+                                validator: (value) =>
+                                    (value ?? '').trim().isEmpty
+                                    ? null
+                                    : _number(value, positive: true),
+                              ),
+                              const SizedBox(height: 12),
+                              TextFormField(
+                                controller: _packName,
+                                maxLength: 30,
+                                onChanged: (_) => setState(() {}),
+                                decoration: const InputDecoration(
+                                  labelText: 'Pack name, such as Box',
+                                  counterText: '',
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              TextFormField(
+                                controller: _free,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                onChanged: (_) => setState(() {}),
+                                decoration: const InputDecoration(
+                                  labelText: 'Free quantity',
+                                  helperText:
+                                      'For 10 + 1 free, enter 10 above and 1 here.',
+                                  helperMaxLines: 3,
+                                ),
+                                validator: (value) =>
+                                    _optionalAmount(value, places: 4),
+                              ),
+                              const SizedBox(height: 12),
+                              Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: _AmountOrPercent(
+                                  percent: _discountPercent,
+                                  onChanged: (value) => setState(() {
+                                    _discountPercent = value;
+                                    _discount.clear();
+                                  }),
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              TextFormField(
+                                controller: _discount,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                onChanged: (_) => setState(() {}),
+                                decoration: InputDecoration(
+                                  labelText:
+                                      'Discount on this line (${_discountPercent ? '%' : '₹'})',
+                                ),
+                                validator: _discountPercent
+                                    ? _optionalPercent
+                                    : _optionalAmount,
+                              ),
+                            ],
+                          ),
+                          if (_summary(_amounts) case final summary?)
+                            AppCard(
+                              margin: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.sm,
+                              ),
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              color: AppColors.brandGoldSoftOf(context),
+                              borderColor: AppColors.brandGoldBorderOf(context),
+                              child: Text(
+                                summary,
+                                style: AppText.callout.copyWith(
+                                  color: AppColors.labelOf(context),
+                                ),
+                              ),
+                            ),
+                          if (!_isNew)
+                            ExpansionTile(
+                              title: const Text('New selling price or MRP'),
+                              // Room for the first field's floating label.
+                              childrenPadding: const EdgeInsets.only(
+                                top: AppSpacing.sm,
+                              ),
+                              maintainState: true,
+                              children: [
+                                TextFormField(
+                                  controller: _newPrice,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                  decoration: InputDecoration(
+                                    labelText: 'New selling price (₹)',
+                                    helperText:
+                                        'Now ${rupees(widget.product.sellingPrice)}. Blank keeps it.',
+                                    helperMaxLines: 3,
+                                  ),
+                                  validator: _optionalAmount,
+                                ),
+                                const SizedBox(height: 12),
+                                TextFormField(
+                                  controller: _newMrp,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                  decoration: InputDecoration(
+                                    labelText: 'New MRP (₹)',
+                                    helperText:
+                                        widget.product.printedMrp == null
+                                        ? 'No MRP saved yet.'
+                                        : 'Now ${rupees(widget.product.printedMrp!)}. Blank keeps it.',
+                                    helperMaxLines: 3,
+                                  ),
+                                  validator: _optionalAmount,
+                                ),
+                              ],
+                            ),
+                          ExpansionTile(
+                            title: const Text('Batch and expiry (optional)'),
+                            // Room for the first field's floating label.
+                            childrenPadding: const EdgeInsets.only(
+                              top: AppSpacing.sm,
+                            ),
+                            children: [
+                              TextFormField(
+                                controller: _batch,
+                                maxLength: 100,
+                                decoration: const InputDecoration(
+                                  labelText: 'Batch number',
+                                  counterText: '',
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Wrap(
+                                spacing: 8,
+                                children: [
+                                  TextButton(
+                                    onPressed: () async {
+                                      final date = await showDatePicker(
+                                        context: context,
+                                        initialDate: _expiry ?? DateTime.now(),
+                                        firstDate: DateTime(2000),
+                                        lastDate: DateTime(2100),
+                                      );
+                                      if (date != null && mounted) {
+                                        setState(() => _expiry = date);
+                                      }
+                                    },
+                                    child: Text(
+                                      _expiry == null
+                                          ? 'Choose expiry date'
+                                          : 'Expires ${purchaseDay(_expiry!)}',
+                                    ),
+                                  ),
+                                  if (_expiry != null)
+                                    TextButton(
+                                      onPressed: () =>
+                                          setState(() => _expiry = null),
+                                      child: const Text('Clear expiry'),
+                                    ),
+                                ],
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ExpansionTile(
-                      title: const Text('Batch and expiry (optional)'),
-                      // Room for the first field's floating label.
-                      childrenPadding: const EdgeInsets.only(
-                        top: AppSpacing.sm,
-                      ),
-                      children: [
-                        TextFormField(
-                          controller: _batch,
-                          maxLength: 100,
-                          decoration: const InputDecoration(
-                            labelText: 'Batch number',
-                          ),
-                        ),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            TextButton(
-                              onPressed: () async {
-                                final date = await showDatePicker(
-                                  context: context,
-                                  initialDate: _expiry ?? DateTime.now(),
-                                  firstDate: DateTime(2000),
-                                  lastDate: DateTime(2100),
-                                );
-                                if (date != null && mounted) {
-                                  setState(() => _expiry = date);
-                                }
-                              },
-                              child: Text(
-                                _expiry == null
-                                    ? 'Choose expiry date'
-                                    : 'Expires ${purchaseDay(_expiry!)}',
-                              ),
-                            ),
-                            if (_expiry != null)
-                              TextButton(
-                                onPressed: () => setState(() => _expiry = null),
-                                child: const Text('Clear expiry'),
-                              ),
-                          ],
-                        ),
-                      ],
                     ),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: _save,
-                      child: Text(
-                        widget.line == null ? 'Add to purchase' : 'Update line',
-                      ),
-                    ),
-                    if (widget.onAddAnother case final another?)
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                          another();
-                        },
-                        child: const Text('Add again at another cost or batch'),
-                      ),
-                  ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: _save,
+                  child: Text(
+                    widget.line == null ? 'Add to purchase' : 'Update line',
+                  ),
+                ),
+                if (widget.onAddAnother case final another?)
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      another();
+                    },
+                    child: const Text('Add again at another cost or batch'),
+                  ),
+              ],
             ),
           ),
         );

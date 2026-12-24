@@ -30,6 +30,23 @@ void main() {
     DatabaseHelper.databaseFileName = 'storely.db';
   });
 
+  test('purchases of one day list the last saved first', () async {
+    for (var i = 1; i <= 6; i++) {
+      await db.commitProductPurchaseBatch([
+        ProductPurchaseCommit(
+          quantityAdded: 1,
+          product: Product(name: 'Item $i', purchasePrice: 5, quantity: 1),
+        ),
+      ], purchaseDate: DateTime(2026, 1, 1));
+      await Future<void>.delayed(const Duration(milliseconds: 2));
+    }
+    final documents = await db.getPurchaseDocuments();
+    expect(
+      [for (final d in documents) d.items.single['product_name']],
+      [for (var i = 6; i >= 1; i--) 'Item $i'],
+    );
+  });
+
   testWidgets('narrow history shows queued totals and original line details', (
     tester,
   ) async {

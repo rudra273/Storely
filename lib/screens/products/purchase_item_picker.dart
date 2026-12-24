@@ -253,32 +253,36 @@ class _PurchaseItemPickerState extends State<PurchaseItemPicker> {
               scanTooltip: 'Scan barcode',
             ),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: Row(
-              children: [
-                if (_fromSupplier.isNotEmpty) ...[
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Row(
+                children: [
+                  if (_fromSupplier.isNotEmpty) ...[
+                    AppFilterChip(
+                      label: 'From ${widget.supplier}',
+                      selected: _supplierOnly,
+                      onTap: () =>
+                          setState(() => _supplierOnly = !_supplierOnly),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
                   AppFilterChip(
-                    label: 'From ${widget.supplier}',
-                    selected: _supplierOnly,
-                    onTap: () => setState(() => _supplierOnly = !_supplierOnly),
+                    label: 'Running low',
+                    selected: _lowOnly,
+                    onTap: () => setState(() => _lowOnly = !_lowOnly),
                   ),
                   const SizedBox(width: AppSpacing.sm),
+                  AppFilterChip(
+                    label: 'New item',
+                    icon: Icons.add_rounded,
+                    selected: false,
+                    onTap: _newItem,
+                  ),
                 ],
-                AppFilterChip(
-                  label: 'Running low',
-                  selected: _lowOnly,
-                  onTap: () => setState(() => _lowOnly = !_lowOnly),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                AppFilterChip(
-                  label: 'New item',
-                  icon: Icons.add_rounded,
-                  selected: false,
-                  onTap: _newItem,
-                ),
-              ],
+              ),
             ),
           ),
           Expanded(
