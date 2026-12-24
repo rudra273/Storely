@@ -755,9 +755,7 @@ class _StoreScreenState extends State<StoreScreen> {
               builder: (context, _) => _SettingsRow(
                 key: const ValueKey('store-language'),
                 title: l10n.language,
-                value: Localizations.localeOf(context).languageCode == 'hi'
-                    ? 'हिन्दी'
-                    : 'English',
+                value: Localizations.localeOf(context).nativeName,
                 icon: Icons.language_rounded,
                 onTap: () => _openSetting(_openLanguage),
               ),

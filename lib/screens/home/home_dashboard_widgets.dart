@@ -718,10 +718,7 @@ String _billMeta(BuildContext context, Bill bill) {
       ? MaterialLocalizations.of(
           context,
         ).formatTimeOfDay(TimeOfDay.fromDateTime(at))
-      : DateFormat(
-          'd MMM',
-          Localizations.localeOf(context).toString(),
-        ).format(at);
+      : DateFormat('d MMM', context.dateLocale).format(at);
   final l10n = context.l10n;
   final method = bill.paidAmount.abs() > 0.005
       ? switch (bill.paymentMethod) {

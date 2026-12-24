@@ -398,7 +398,7 @@ class _BillDetailPageState extends State<_BillDetailPage> {
                               itemBuilder: (_, index) {
                                 final payment = _payments[index];
                                 final date = DateFormat.yMMMd(
-                                  l10n.localeName,
+                                  context.dateLocale,
                                 ).format(payment.receivedAt);
                                 return CompactListRow(
                                   title: _localizedPaymentMethod(
@@ -449,7 +449,7 @@ class _BillDetailHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final date = DateFormat.yMMMd(l10n.localeName).format(bill.createdAt);
+    final date = DateFormat.yMMMd(context.dateLocale).format(bill.createdAt);
     final time = MaterialLocalizations.of(
       context,
     ).formatTimeOfDay(TimeOfDay.fromDateTime(bill.createdAt));

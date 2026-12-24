@@ -2060,9 +2060,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                 if (date == null || DateUtils.isSameDay(date, DateTime.now()))
                   l10n.billToday
                 else
-                  DateFormat.yMMMd(
-                    Localizations.localeOf(context).toLanguageTag(),
-                  ).format(date),
+                  DateFormat.yMMMd(context.dateLocale).format(date),
               ].join(' · '),
               key: const ValueKey('checkout-invoice-preview'),
               style: AppText.footnote.copyWith(

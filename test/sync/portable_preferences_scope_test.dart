@@ -127,6 +127,61 @@ void main() {
     },
   );
   test(
+    'Hinglish is backed up as Hindi and stays Hinglish on this phone',
+    () async {
+      Future<Object?> saved(String user) async => jsonDecode(
+        (await rows(
+              user,
+            )).singleWhere((r) => r['key'] == 'app_language')['value']
+            as String,
+      );
+      AppLanguage language() => AppSettingsService.instance.language;
+
+      // Picked before signing in, as on the first run.
+      await install();
+      await AppSettingsService.instance.setLanguage(AppLanguage.hinglish);
+      await bind(a, restoring: false);
+      expect(await saved(a), 'hi');
+      expect(language(), AppLanguage.hinglish);
+
+      // Signed out and in again.
+      auth = null;
+      await PortablePreferencesService.onAuthChanged(null);
+      await bind(a);
+      expect(language(), AppLanguage.hinglish);
+
+      // Hindi, then Hinglish again, for a signed-in account.
+      await AppSettingsService.instance.setLanguage(AppLanguage.hindi);
+      expect(language(), AppLanguage.hindi);
+      await AppSettingsService.instance.setLanguage(AppLanguage.hinglish);
+      expect(await saved(a), 'hi');
+      expect(language(), AppLanguage.hinglish);
+
+      // Another account that reads Hindi keeps Devanagari.
+      await bind(b);
+      await AppSettingsService.instance.setLanguage(AppLanguage.hindi);
+      await PortablePreferencesService.apply();
+      expect(language(), AppLanguage.hindi);
+    },
+  );
+  test('another language from the cloud ends Hinglish on this phone', () async {
+    await install();
+    await bind(a);
+    await AppSettingsService.instance.setLanguage(AppLanguage.hinglish);
+    final sql = await db.database;
+    Future<void> fromCloud(String value) async {
+      await sql.update('user_preferences', {
+        'value': jsonEncode(value),
+      }, where: "key = 'app_language'");
+      await PortablePreferencesService.apply();
+    }
+
+    await fromCloud('en');
+    expect(AppSettingsService.instance.language, AppLanguage.english);
+    await fromCloud('hi');
+    expect(AppSettingsService.instance.language, AppLanguage.hindi);
+  });
+  test(
     'outgoing private values never seed another user or guest defaults',
     () async {
       await install();

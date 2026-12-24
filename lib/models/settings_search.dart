@@ -99,6 +99,7 @@ enum SettingsSearchTarget {
       target: [
         ...target._labels(lookupAppLocalizations(const Locale('en'))),
         ...target._labels(lookupAppLocalizations(const Locale('hi'))),
+        ...target._labels(lookupAppLocalizations(hinglishLocale)),
         target.aliases,
       ].join(' ').toLowerCase(),
   };

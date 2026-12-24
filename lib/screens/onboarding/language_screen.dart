@@ -18,7 +18,11 @@ class LanguageScreen extends StatefulWidget {
 }
 
 class _LanguageScreenState extends State<LanguageScreen> {
-  static const _choices = [AppLanguage.english, AppLanguage.hindi];
+  static const _choices = [
+    AppLanguage.english,
+    AppLanguage.hindi,
+    AppLanguage.hinglish,
+  ];
   late AppLanguage _selected;
   bool _saving = false;
 
@@ -29,9 +33,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
     final phone = WidgetsBinding.instance.platformDispatcher.locale;
     _selected = current != AppLanguage.system
         ? current
-        : phone.languageCode == 'hi'
-        ? AppLanguage.hindi
-        : AppLanguage.english;
+        : AppLanguage.forPhone(phone);
   }
 
   Future<void> _choose(AppLanguage language) async {

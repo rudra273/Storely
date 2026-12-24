@@ -133,10 +133,8 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
               for (final language in AppLanguage.values)
                 ButtonSegment(
                   value: language,
-                  label: Text(
-                    language == AppLanguage.system
-                        ? l10n.storeLanguageAuto
-                        : language.label,
+                  label: _OneLine(
+                    language.locale?.nativeName ?? l10n.storeLanguageAuto,
                   ),
                 ),
             ],

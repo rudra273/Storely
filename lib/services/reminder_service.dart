@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show Color, Locale, TimeOfDay;
+import 'package:flutter/material.dart' show Color, TimeOfDay;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -399,10 +399,8 @@ class ReminderService {
 
   static AppLocalizations _localizations() {
     final chosen = AppSettingsService.instance.locale;
-    final phone = PlatformDispatcher.instance.locale.languageCode;
-    return lookupAppLocalizations(
-      chosen ?? Locale(phone == 'hi' ? 'hi' : 'en'),
-    );
+    final phone = AppLanguage.forPhone(PlatformDispatcher.instance.locale);
+    return lookupAppLocalizations(chosen ?? phone.locale!);
   }
 
   static Future<ReminderFacts> _loadFacts() async {

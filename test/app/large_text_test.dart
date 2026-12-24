@@ -231,7 +231,7 @@ void main() {
     }
   }
 
-  for (final locale in const [Locale('en'), Locale('hi')]) {
+  for (final locale in const [Locale('en'), Locale('hi'), hinglishLocale]) {
     testWidgets('Start a bill sheet fits at 200 % text ($locale)', (
       tester,
     ) async {
