@@ -85,6 +85,16 @@ class PurchaseLineBill {
 
   bool get isPriced => quantity != null && rate != null;
 
+  /// Free goods in the item's own unit, not in packs.
+  String? get freeStock => freeQuantity == null
+      ? null
+      : decimalTextFromScaled(
+          _four(freeQuantity) *
+              (packSize == null ? _tenThousand : _four(packSize)) ~/
+              _tenThousand,
+          scale: 4,
+        );
+
   PurchaseLineAmounts amounts({required bool costIncludesTax}) {
     final paid = _four(quantity);
     final pack = packSize == null ? _tenThousand : _four(packSize);
