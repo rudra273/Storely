@@ -223,6 +223,15 @@ class AppColors {
 
   static Color separatorOf(BuildContext context) =>
       _pick(context, separator, separatorDark);
+
+  /// Colours of the My business cards, one per tool.
+  static const toolGreen = Color(0xFF1FAF5A);
+  static const toolBlue = Color(0xFF2F7BF6);
+  static const toolViolet = Color(0xFF7C5CF5);
+  static const toolTeal = Color(0xFF0E9F9A);
+  static const toolPink = Color(0xFFF0477A);
+  static const toolOrange = Color(0xFFF2811D);
+
   static Color cardBorderOf(BuildContext context) =>
       _pick(context, cardBorder, cardBorderDark);
 

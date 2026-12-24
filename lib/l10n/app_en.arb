@@ -588,8 +588,6 @@
   "homeQaRecordPayment": "Invoices",
   "homeQaAddItem": "Add item",
   "homeQaAddItemHint": "Name, price and stock",
-  "homeQaNewPurchase": "New purchase",
-  "homeQaAddExpense": "Add expense",
   "homeQaDayBook": "Day book",
   "homeQaBarcodeLabels": "Labels",
   "homeLatestBills": "Latest bills",
@@ -2150,7 +2148,7 @@
   "cardShare": "Share card",
   "cardShareFailed": "Could not share the card. Try again.",
   "cardMissingDetails": "Add your phone and address in the shop profile to show them here.",
-  "calcTitle": "Calculator",
+  "calcTitle": "Business calculator",
   "calcSum": "Sum",
   "calcGst": "GST",
   "calcProfit": "Profit",
@@ -2326,5 +2324,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "partiesWalkInDues": "{amount} on bills with no saved customer",
+  "@partiesWalkInDues": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsStockAdded": "Stock added",
+  "reportsNoBill": "No supplier bill",
+  "cardSharePremium": "Get Premium to share",
+  "cardPremiumHint": "This is a Premium design. You can preview it, and share it with Premium.",
+  "cardPremium": "Premium",
+  "promoChipCards": "Premium card designs"
 }

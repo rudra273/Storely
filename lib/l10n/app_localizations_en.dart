@@ -1415,12 +1415,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQaAddItemHint => 'Name, price and stock';
 
   @override
-  String get homeQaNewPurchase => 'New purchase';
-
-  @override
-  String get homeQaAddExpense => 'Add expense';
-
-  @override
   String get homeQaDayBook => 'Day book';
 
   @override
@@ -4377,7 +4371,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add your phone and address in the shop profile to show them here.';
 
   @override
-  String get calcTitle => 'Calculator';
+  String get calcTitle => 'Business calculator';
 
   @override
   String get calcSum => 'Sum';
@@ -4630,4 +4624,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String reportsProfitAmount(String amount) {
     return 'Profit $amount';
   }
+
+  @override
+  String partiesWalkInDues(String amount) {
+    return '$amount on bills with no saved customer';
+  }
+
+  @override
+  String get reportsStockAdded => 'Stock added';
+
+  @override
+  String get reportsNoBill => 'No supplier bill';
+
+  @override
+  String get cardSharePremium => 'Get Premium to share';
+
+  @override
+  String get cardPremiumHint =>
+      'This is a Premium design. You can preview it, and share it with Premium.';
+
+  @override
+  String get cardPremium => 'Premium';
+
+  @override
+  String get promoChipCards => 'Premium card designs';
 }

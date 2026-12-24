@@ -130,6 +130,9 @@ class PurchaseRow {
   final DateTime? expiry;
   final bool imported;
 
+  /// From a supplier bill. False for stock added straight to an item.
+  final bool fromBill;
+
   const PurchaseRow({
     required this.date,
     required this.productName,
@@ -140,6 +143,7 @@ class PurchaseRow {
     required this.batchNo,
     required this.expiry,
     required this.imported,
+    required this.fromBill,
   });
 
   double get amount => roundMoney(quantity * unitCost);
@@ -488,6 +492,7 @@ mixin DatabaseReports {
       '''
       SELECT m.created_at, m.quantity_delta, m.unit_cost, m.batch_no,
              m.expiry_date, m.source_type, m.source_document_uuid,
+             m.source_document_type,
              p.name, u.name AS unit, s.name AS supplier
       FROM stock_movements m
       JOIN products p ON p.id = m.product_id
@@ -512,6 +517,11 @@ mixin DatabaseReports {
             batchNo: r['batch_no'] as String?,
             expiry: DateTime.tryParse(r['expiry_date']?.toString() ?? ''),
             imported: r['source_type'] == 'import',
+            // Entered on a phone, or on the web.
+            fromBill: const {
+              'native_purchase',
+              'purchase_receipt',
+            }.contains(r['source_document_type']),
           ),
     ];
   }

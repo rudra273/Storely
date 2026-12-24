@@ -67,7 +67,7 @@ older bill.
 | Money received | How much came in, cash or UPI? | Both | `database_kpi.dart:170`, `:199` | Payments received in the period for any bill, less refunds. A return adjusted against a bill moves no money and is left out | Keep |
 | To collect | Who owes me? | Both | `database_reports.dart:287` | Unpaid balances of all bills, plus customers' opening balances. *Overdue* is the part older than 30 days | Keep |
 | To pay | Whom do I owe? | Both | One supplier at a time, `database_parties.dart:37` | Per supplier: opening balance plus unpaid purchases, less payments waiting to sync. Suppliers paid in advance do not reduce the total | **Add** |
-| Purchases | How much stock did I buy? | Both | List only, `database_reports.dart:479` | Quantity × cost of stock received. Reversed purchases and opening stock are out. Goods sent back to the supplier are not taken off | **Add** total |
+| Purchases | How much stock did I buy? | Both | List only, `database_reports.dart:479` | Quantity × cost of stock received on supplier bills. Stock added straight to an item is its own line, *Stock added*. Reversed purchases are out. Goods sent back to the supplier are not taken off | **Add** total |
 | Expenses | What did the shop cost me? | Both | `database_reports.dart:217` | Sum of expenses dated in the period | Keep |
 | Low stock | What must I reorder? | Both | `database_products.dart:288` | Tracked items at or below their own minimum, or the shop's. Includes sold-out items, also counted alone | Keep |
 | Stock value | How much money is in stock? | Both | `database_reports.dart:576` | Quantity × purchase price. Unregistered shops add the GST they paid | Keep |

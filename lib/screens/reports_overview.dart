@@ -106,6 +106,14 @@ class _Overview extends StatelessWidget {
           value: _money(d?.purchases),
           onTap: () => onOpen(const PurchaseRegisterScreen()),
         ),
+        if ((d?.stockAdded ?? 0) > 0.005)
+          _FigureRow(
+            id: 'stock-added',
+            label: l10n.reportsStockAdded,
+            note: l10n.reportsNoBill,
+            value: _money(d?.stockAdded),
+            onTap: () => onOpen(const PurchaseRegisterScreen()),
+          ),
         _FigureRow(
           id: 'expenses',
           label: l10n.expenses,

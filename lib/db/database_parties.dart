@@ -33,6 +33,24 @@ mixin DatabaseParties {
     return rows.isEmpty ? null : Party.fromMap(rows.single);
   }
 
+  /// Unpaid amount on bills with no saved customer, such as walk-in sales.
+  /// It is in no party's balance.
+  Future<double> walkInDues() async {
+    final db = await database;
+    final shopId = await _activeShopId(db);
+    final rows = await db.rawQuery(
+      '''
+      SELECT COALESCE(SUM(b.balance_due), 0) AS due
+      FROM bills b
+      LEFT JOIN parties p ON p.id = b.customer_id AND p.deleted_at IS NULL
+      WHERE b.shop_id = ? AND b.deleted_at IS NULL AND p.id IS NULL
+        AND b.document_type <> 'credit_note' AND b.balance_due > 0.005
+      ''',
+      [shopId],
+    );
+    return roundMoney((rows.single['due'] as num).toDouble());
+  }
+
   /// Every live party with its balance and sales, sorted by name.
   Future<List<PartySummary>> getPartySummaries({
     String? type,

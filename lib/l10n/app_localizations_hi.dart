@@ -1410,12 +1410,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeQaAddItemHint => 'नाम, दाम और स्टॉक';
 
   @override
-  String get homeQaNewPurchase => 'नई खरीद';
-
-  @override
-  String get homeQaAddExpense => 'खर्चा जोड़ें';
-
-  @override
   String get homeQaDayBook => 'दिन का हिसाब';
 
   @override
@@ -4363,7 +4357,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'फ़ोन और पता यहां दिखाने के लिए दुकान प्रोफ़ाइल में जोड़ें।';
 
   @override
-  String get calcTitle => 'कैलकुलेटर';
+  String get calcTitle => 'बिज़नेस कैलकुलेटर';
 
   @override
   String get calcSum => 'हिसाब';
@@ -4590,6 +4584,30 @@ class AppLocalizationsHi extends AppLocalizations {
   String reportsProfitAmount(String amount) {
     return 'मुनाफ़ा $amount';
   }
+
+  @override
+  String partiesWalkInDues(String amount) {
+    return '$amount उन बिलों पर जिनमें ग्राहक सेव नहीं है';
+  }
+
+  @override
+  String get reportsStockAdded => 'जोड़ा गया स्टॉक';
+
+  @override
+  String get reportsNoBill => 'सप्लायर बिल नहीं';
+
+  @override
+  String get cardSharePremium => 'शेयर करने के लिए प्रीमियम लें';
+
+  @override
+  String get cardPremiumHint =>
+      'यह प्रीमियम डिज़ाइन है। आप इसे देख सकते हैं, और प्रीमियम के साथ शेयर कर सकते हैं।';
+
+  @override
+  String get cardPremium => 'प्रीमियम';
+
+  @override
+  String get promoChipCards => 'प्रीमियम कार्ड डिज़ाइन';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -5988,12 +6006,6 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get homeQaAddItemHint => 'Naam, price aur stock';
-
-  @override
-  String get homeQaNewPurchase => 'Nayi kharid';
-
-  @override
-  String get homeQaAddExpense => 'Kharcha jodein';
 
   @override
   String get homeQaDayBook => 'Day book';
@@ -8831,7 +8843,7 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
       'Phone aur address yahan dikhane ke liye shop profile mein jodein.';
 
   @override
-  String get calcTitle => 'Calculator';
+  String get calcTitle => 'Business calculator';
 
   @override
   String get calcSum => 'Hisaab';
@@ -9061,4 +9073,28 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String reportsProfitAmount(String amount) {
     return 'Munafa $amount';
   }
+
+  @override
+  String partiesWalkInDues(String amount) {
+    return '$amount un bills par jinmein customer save nahi hai';
+  }
+
+  @override
+  String get reportsStockAdded => 'Joda gaya stock';
+
+  @override
+  String get reportsNoBill => 'Supplier bill nahi';
+
+  @override
+  String get cardSharePremium => 'Share karne ke liye Premium lein';
+
+  @override
+  String get cardPremiumHint =>
+      'Yeh Premium design hai. Aap ise dekh sakte hain, aur Premium ke saath share kar sakte hain.';
+
+  @override
+  String get cardPremium => 'Premium';
+
+  @override
+  String get promoChipCards => 'Premium card designs';
 }

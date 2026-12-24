@@ -1382,9 +1382,13 @@ class _PurchaseRegisterScreenState extends State<PurchaseRegisterScreen> {
                     message: 'Stock added through purchases shows up here.',
                   );
                 }
-                final total = rows.fold(0.0, (s, r) => s + r.amount);
+                final billed = rows.where((r) => r.fromBill);
+                final total = billed.fold(0.0, (s, r) => s + r.amount);
+                final added = roundMoney(
+                  rows.fold(0.0, (s, r) => s + r.amount) - total,
+                );
                 final suppliers = <String, double>{};
-                for (final r in rows) {
+                for (final r in billed) {
                   final key = r.supplier ?? 'No supplier';
                   suppliers[key] = (suppliers[key] ?? 0) + r.amount;
                 }
@@ -1412,6 +1416,11 @@ class _PurchaseRegisterScreenState extends State<PurchaseRegisterScreen> {
                               ),
                               for (final e in suppliers.entries)
                                 _Line(e.key, rupees(roundMoney(e.value))),
+                              if (added > 0.005)
+                                _Line(
+                                  '${context.l10n.reportsStockAdded} · ${context.l10n.reportsNoBill}',
+                                  rupees(added),
+                                ),
                               Text(
                                 'At purchase cost, without GST.',
                                 style: AppText.caption,
@@ -1431,6 +1440,7 @@ class _PurchaseRegisterScreenState extends State<PurchaseRegisterScreen> {
                           '${_qty(r.quantity)} ${r.unit ?? ''} × '
                               '${rupees(r.unitCost)}',
                           ?r.supplier,
+                          if (!r.fromBill) context.l10n.reportsNoBill,
                           if (r.batchNo != null) 'Batch ${r.batchNo}',
                           if (r.expiry != null)
                             'Exp ${DateFormat('MMM yy').format(r.expiry!)}',

@@ -531,7 +531,7 @@ void main() {
   });
 
   group('item form v32 fields', () {
-    Future<void> pumpForm(WidgetTester tester) async {
+    Future<void> pumpForm(WidgetTester tester, {Product? product}) async {
       tester.view.physicalSize = const Size(1000, 2200);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -541,6 +541,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: ItemFormScreen(
+            product: product,
             categories: const [],
             units: const [],
             scanBarcode: (_) async => null,
@@ -587,6 +588,21 @@ void main() {
       expect(saved.purchaseTaxMode, PriceTaxMode.withoutTax);
       expect(saved.description, 'Long grain');
       expect(saved.quantity, 7);
+      // The purchase price was left blank: unknown, not the selling price.
+      expect(saved.purchasePrice, 0);
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpForm(tester, product: saved);
+      final cost = find.byKey(const ValueKey('item-purchase-price'));
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(of: cost, matching: find.byType(EditableText)),
+            )
+            .controller
+            .text,
+        isEmpty,
+      );
     });
 
     testWidgets('an empty price on a hidden tab jumps back to Pricing', (

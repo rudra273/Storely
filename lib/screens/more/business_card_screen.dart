@@ -11,10 +11,13 @@ import 'package:share_plus/share_plus.dart';
 import '../../l10n/l10n.dart';
 import '../../models/shop_profile.dart';
 import '../../services/app_log.dart';
+import '../../services/cloud_service.dart';
 import '../../theme/app_theme.dart';
+import '../premium/premium_promo_sheet.dart';
 import 'business_card.dart';
 
-/// Pick one of the card designs and share it as a picture.
+/// Pick one of the card designs and share it as a picture. Premium designs can
+/// be previewed by everyone and shared only with Premium.
 class BusinessCardScreen extends StatefulWidget {
   final ShopProfile shop;
   final BusinessCardDesign initial;
@@ -22,7 +25,7 @@ class BusinessCardScreen extends StatefulWidget {
   const BusinessCardScreen({
     super.key,
     required this.shop,
-    this.initial = BusinessCardDesign.classic,
+    this.initial = BusinessCardDesign.sunrise,
   });
 
   @override
@@ -35,6 +38,10 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
   bool _sharing = false;
 
   Future<void> _share() async {
+    if (_locked(_design)) {
+      await showPremiumPromo(context, promo: PremiumPromoContext.cards);
+      return;
+    }
     setState(() => _sharing = true);
     try {
       final boundary =
@@ -68,8 +75,14 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: CloudService.instance.state,
+    builder: (context, _, _) => _page(context),
+  );
+
+  Widget _page(BuildContext context) {
     final l10n = context.l10n;
+    final locked = _locked(_design);
     final shop = widget.shop;
     return Scaffold(
       appBar: navyAppBar(title: l10n.cardTitle),
@@ -83,6 +96,16 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
               child: BusinessCard(design: _design, shop: shop),
             ),
           ),
+          if (locked) ...[
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              l10n.cardPremiumHint,
+              key: const ValueKey('card-premium-hint'),
+              style: AppText.subheadline.copyWith(
+                color: AppColors.secondaryLabelOf(context),
+              ),
+            ),
+          ],
           if (shop.phone == null || shop.fullAddress == null) ...[
             const SizedBox(height: AppSpacing.md),
             Text(
@@ -120,15 +143,23 @@ class _BusinessCardScreenState extends State<BusinessCardScreen> {
         child: FilledButton.icon(
           key: const ValueKey('card-share'),
           onPressed: _sharing ? null : _share,
-          icon: const Icon(Icons.share_outlined, size: 20),
-          label: Text(l10n.cardShare),
+          icon: Icon(
+            locked ? Icons.workspace_premium_rounded : Icons.share_outlined,
+            size: 20,
+          ),
+          label: Text(locked ? l10n.cardSharePremium : l10n.cardShare),
         ),
       ),
     );
   }
 }
 
-/// A small card that can be tapped, outlined when [selected].
+/// True when [design] can only be previewed on this shop's plan.
+bool _locked(BusinessCardDesign design) =>
+    design.premium && CloudService.instance.state.value.plan?.premium != true;
+
+/// A small card that can be tapped, outlined when [selected]. A Premium
+/// design is marked until the shop has Premium.
 class BusinessCardChoice extends StatelessWidget {
   final BusinessCardDesign design;
   final ShopProfile shop;
@@ -147,7 +178,10 @@ class BusinessCardChoice extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: selected,
-    label: context.l10n.cardDesign(design.index + 1),
+    label: [
+      context.l10n.cardDesign(design.index + 1),
+      if (_locked(design)) context.l10n.cardPremium,
+    ].join(', '),
     child: InkWell(
       onTap: onTap,
       borderRadius: AppRadius.mdRadius,
@@ -163,8 +197,32 @@ class BusinessCardChoice extends StatelessWidget {
           ),
         ),
         child: ExcludeSemantics(
-          child: BusinessCard(design: design, shop: shop),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              BusinessCard(design: design, shop: shop),
+              if (_locked(design))
+                const Positioned(top: 6, right: 6, child: _PremiumMark()),
+            ],
+          ),
         ),
+      ),
+    ),
+  );
+}
+
+class _PremiumMark extends StatelessWidget {
+  const _PremiumMark();
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(color: AppColors.ink900, shape: BoxShape.circle),
+    child: Padding(
+      padding: EdgeInsets.all(4),
+      child: Icon(
+        Icons.workspace_premium_rounded,
+        size: 16,
+        color: AppColors.yellow500,
       ),
     ),
   );

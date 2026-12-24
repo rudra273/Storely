@@ -805,7 +805,7 @@ typedef _QuickAction = ({
 });
 
 /// Quick actions: a grid, three per row (two at large text), and Add item as
-/// a full-width row. Staff have no New purchase, so Add item joins their grid.
+/// a full-width row. Staff have no Purchases, so Add item joins their grid.
 class _QuickActionsSection extends StatelessWidget {
   final VoidCallback onInvoices;
   final VoidCallback? onAddProduct;
@@ -843,7 +843,7 @@ class _QuickActionsSection extends StatelessWidget {
         (
           id: 'btn_quick_purchase',
           picture: AppPictures.purchases,
-          label: l10n.homeQaNewPurchase,
+          label: l10n.storePurchases,
           onTap: purchase,
         )
       else if (add != null)
@@ -856,7 +856,7 @@ class _QuickActionsSection extends StatelessWidget {
       (
         id: 'btn_quick_expenses',
         picture: AppPictures.expenses,
-        label: l10n.homeQaAddExpense,
+        label: l10n.expenses,
         onTap: onExpenses,
       ),
       (

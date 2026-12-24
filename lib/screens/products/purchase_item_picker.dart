@@ -346,7 +346,8 @@ class _PurchaseItemPickerState extends State<PurchaseItemPicker> {
   }
 }
 
-/// An item saved without a cost takes its selling price as the cost.
+/// Items saved without a cost before version 1.1 have their selling price as
+/// the cost.
 bool _costNotSet(Product product) =>
     product.purchasePrice == 0 || product.purchasePrice == product.sellingPrice;
 

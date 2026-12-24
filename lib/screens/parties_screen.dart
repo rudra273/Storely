@@ -43,6 +43,9 @@ class _PartiesScreenState extends State<PartiesScreen> {
   String _type = PartyType.customer;
   String? _category;
 
+  /// Unpaid amount on bills with no saved customer.
+  double _walkInDues = 0;
+
   /// Balance chip: everyone, those with money due, or settled.
   _PartyBalanceFilter _balance = _PartyBalanceFilter.all;
 
@@ -80,9 +83,11 @@ class _PartiesScreenState extends State<PartiesScreen> {
       final db = DatabaseHelper.instance;
       final parties = await db.getPartySummaries();
       final settings = await db.getPartySettings();
+      final walkInDues = await db.walkInDues();
       if (!mounted) return;
       setState(() {
         _parties = parties;
+        _walkInDues = walkInDues;
         _settings = settings;
         if (!settings.categories.contains(_category)) _category = null;
         _loading = false;
@@ -294,6 +299,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
                           customers: customers,
                           amount: owedTotal,
                           count: owing.length,
+                          walkIn: customers ? _walkInDues : 0,
                         ),
                       ],
                     ),

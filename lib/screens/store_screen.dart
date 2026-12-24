@@ -36,7 +36,6 @@ import '../services/sync_status.dart';
 import '../main.dart' show AppGate;
 import 'about_app_screen.dart';
 import 'privacy_policy_screen.dart';
-import 'purchase_history_screen.dart';
 import 'products_screen.dart';
 import 'store/audit_log_screen.dart';
 import 'store/bill_settings_screen.dart';
@@ -530,13 +529,6 @@ class _StoreScreenState extends State<StoreScreen> {
     ShareParams(text: context.l10n.moreReferText(AppLinks.playStore)),
   );
 
-  Future<void> _openPurchases() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const PurchaseHistoryScreen()),
-    );
-    if (mounted) await _loadStoreData();
-  }
-
   Future<void> _openSetting(VoidCallback action) async {
     final canOpen = await _canOpenSettingsResult();
     if (!mounted || !canOpen) return;
@@ -628,6 +620,7 @@ class _StoreScreenState extends State<StoreScreen> {
                   key: 'more-whatsapp',
                   picture: AppPictures.whatsapp,
                   label: l10n.waTitle,
+                  color: AppColors.toolGreen,
                   onTap: () => _push(
                     WhatsAppMarketingScreen(shopName: _shopProfile?.name ?? ''),
                   ),
@@ -636,6 +629,7 @@ class _StoreScreenState extends State<StoreScreen> {
                   key: 'more-website',
                   picture: AppPictures.website,
                   label: l10n.moreGetWebsite,
+                  color: AppColors.toolBlue,
                   onTap: () => _openLink(
                     AppLinks.shopWebsite,
                     title: l10n.moreGetWebsite,
@@ -646,12 +640,14 @@ class _StoreScreenState extends State<StoreScreen> {
                   key: 'more-staff',
                   picture: AppPictures.staff,
                   label: l10n.moreStaff,
+                  color: AppColors.toolViolet,
                   onTap: _openMembers,
                 ),
                 (
                   key: 'more-web',
                   picture: AppPictures.web,
                   label: l10n.moreWeb,
+                  color: AppColors.toolTeal,
                   onTap: () => _openLink(
                     AppLinks.webApp,
                     title: l10n.moreWeb,
@@ -662,12 +658,14 @@ class _StoreScreenState extends State<StoreScreen> {
                   key: 'more-refer',
                   picture: AppPictures.referral,
                   label: l10n.moreRefer,
+                  color: AppColors.toolPink,
                   onTap: _refer,
                 ),
                 (
                   key: 'more-calculator',
                   picture: AppPictures.calculator,
                   label: l10n.calcTitle,
+                  color: AppColors.toolOrange,
                   onTap: () => _push(const CalculatorScreen()),
                 ),
               ],
@@ -675,18 +673,6 @@ class _StoreScreenState extends State<StoreScreen> {
           ),
         ],
       ),
-      // Past purchases open only from here; Home has the other shop screens.
-      if (canMutate)
-        _SettingsGroup(
-          entries: [
-            _settingsRow(
-              SettingsSearchTarget.purchases,
-              key: const ValueKey('store-purchases'),
-              icon: Icons.local_shipping_outlined,
-              onTap: _openPurchases,
-            ),
-          ],
-        ),
       if (_shopProfile case final shop? when shop.name.trim().isNotEmpty)
         _SettingsGroup(
           card: false,

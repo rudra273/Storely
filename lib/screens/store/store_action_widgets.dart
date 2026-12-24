@@ -464,6 +464,7 @@ typedef _BusinessTile = ({
   String key,
   AppPictures picture,
   String label,
+  Color color,
   VoidCallback onTap,
 });
 
@@ -477,61 +478,73 @@ class _BusinessGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final perRow = AppText.isLarge(context) ? 2 : 3;
-    final rows = <Widget>[];
-    for (var i = 0; i < tiles.length; i += perRow) {
-      final slice = tiles.skip(i).take(perRow).toList();
-      if (rows.isNotEmpty) rows.add(const SizedBox(height: AppSpacing.md));
-      rows.add(
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var j = 0; j < perRow; j++) ...[
-                if (j > 0) const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: j < slice.length
-                      ? _BusinessTileCard(tile: slice[j])
-                      : const SizedBox.shrink(),
-                ),
+    return Column(
+      children: [
+        for (var i = 0; i < tiles.length; i += perRow) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.md),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var j = i; j < i + perRow; j++) ...[
+                  if (j > i) const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: j < tiles.length
+                        ? _BusinessTileCard(tile: tiles[j])
+                        : const SizedBox.shrink(),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
-      );
-    }
-    return Column(children: rows);
+        ],
+      ],
+    );
   }
 }
 
+/// White card, name on top, picture standing on a coloured floor.
 class _BusinessTileCard extends StatelessWidget {
   final _BusinessTile tile;
 
   const _BusinessTileCard({required this.tile});
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surfaceOf(context),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppColors.cardBorderOf(context)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: ValueKey(tile.key),
-        onTap: tile.onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 88),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.sm,
-              vertical: AppSpacing.md,
+  Widget build(BuildContext context) => Material(
+    color: AppColors.surfaceOf(context),
+    shape: RoundedRectangleBorder(
+      borderRadius: AppRadius.lgRadius,
+      side: BorderSide(color: AppColors.cardBorderOf(context)),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      key: ValueKey(tile.key),
+      onTap: tile.onTap,
+      child: Stack(
+        children: [
+          Positioned(
+            left: -10,
+            right: -10,
+            bottom: -22,
+            height: 64,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: tile.color.withValues(alpha: 0.26),
+                borderRadius: const BorderRadius.all(
+                  Radius.elliptical(200, 64),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.sm,
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.sm,
             ),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AppPicture(tile.picture, size: 52),
-                const SizedBox(height: AppSpacing.sm),
                 Text(
                   tile.label,
                   textAlign: TextAlign.center,
@@ -542,13 +555,16 @@ class _BusinessTileCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                const SizedBox(height: AppSpacing.sm),
+                const Spacer(),
+                AppPicture(tile.picture, size: 72),
               ],
             ),
           ),
-        ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// "Make your business card" with the shop's own details in every design.

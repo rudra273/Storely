@@ -97,7 +97,9 @@ class _ItemFormScreenState extends State<ItemFormScreen>
       _priceController.text = _moneyInput(product.sellingPrice);
       _codeController.text = product.barcode ?? '';
       _skuController.text = product.productCode ?? '';
-      _costController.text = _moneyInput(product.purchasePrice);
+      if (product.purchasePrice > 0) {
+        _costController.text = _moneyInput(product.purchasePrice);
+      }
       _reorderController.text = product.reorderLevel == null
           ? ''
           : _formatQuantityInput(product.reorderLevel!);
@@ -415,8 +417,8 @@ class _ItemFormScreenState extends State<ItemFormScreen>
         itemType: _itemType,
         category: _category,
         sellingPrice: price,
-        // Without a cost, profit shows as zero rather than as 100%.
-        purchasePrice: cost ?? price,
+        // No cost is 0: reports then leave the item out of profit.
+        purchasePrice: cost ?? 0,
         taxType: tax.taxType,
         gstPercent: tax.gstPercent,
         cessPercent: tax.cessPercent,
@@ -446,7 +448,7 @@ class _ItemFormScreenState extends State<ItemFormScreen>
       clearUnit: _unit == null,
       unit: _unit,
       sellingPrice: price,
-      purchasePrice: cost ?? existing.purchasePrice,
+      purchasePrice: cost ?? 0,
       taxType: tax.taxType,
       gstPercent: tax.gstPercent,
       cessPercent: tax.cessPercent,

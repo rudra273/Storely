@@ -113,17 +113,22 @@ class _PartySummaryCard extends StatelessWidget {
   final double amount;
   final int count;
 
+  /// Owed on bills with no saved customer; not in [amount].
+  final double walkIn;
+
   const _PartySummaryCard({
     super.key,
     required this.customers,
     required this.amount,
     required this.count,
+    required this.walkIn,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final settled = count == 0;
+    final hasWalkIn = walkIn > 0.005;
+    final settled = count == 0 && !hasWalkIn;
     final tone = settled
         ? AppColors.successOf(context)
         : customers
@@ -176,7 +181,9 @@ class _PartySummaryCard extends StatelessWidget {
                   const SizedBox(height: 2),
                 ],
                 Text(
-                  settled ? l10n.partiesAllSettled : _wholeRupees(amount),
+                  settled
+                      ? l10n.partiesAllSettled
+                      : _wholeRupees(amount + walkIn),
                   style: AppText.title2.copyWith(
                     color: settled ? AppColors.labelOf(context) : tone,
                     fontWeight: FontWeight.w700,
@@ -184,12 +191,19 @@ class _PartySummaryCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  customers
-                      ? l10n.partiesFromCustomers(count)
-                      : l10n.partiesToSuppliers(count),
-                  style: AppText.footnote.copyWith(color: muted),
-                ),
+                if (count > 0 || settled)
+                  Text(
+                    customers
+                        ? l10n.partiesFromCustomers(count)
+                        : l10n.partiesToSuppliers(count),
+                    style: AppText.footnote.copyWith(color: muted),
+                  ),
+                if (hasWalkIn)
+                  Text(
+                    l10n.partiesWalkInDues(_wholeRupees(walkIn)),
+                    key: const ValueKey('parties-walk-in-dues'),
+                    style: AppText.footnote.copyWith(color: muted),
+                  ),
               ],
             ),
           ),

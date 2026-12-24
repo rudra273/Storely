@@ -145,9 +145,7 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('My business has the shop tools, past purchases and cards', (
-    tester,
-  ) async {
+  testWidgets('My business has the shop tools and cards', (tester) async {
     await tester.runAsync(
       () => db.saveShopProfile(ShopProfile(name: 'Sharma General Store')),
     );
@@ -159,13 +157,13 @@ void main() {
       'more-web',
       'more-refer',
       'more-calculator',
-      'store-purchases',
       'more-card-banner',
     ]) {
       expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
     }
     // Home already has these.
     expect(find.byKey(const ValueKey('more-bills')), findsNothing);
+    expect(find.text('Purchases'), findsNothing);
     expect(find.text('Categories'), findsNothing);
 
     // No public address yet: the tile says so instead of opening nothing.
@@ -208,4 +206,19 @@ void main() {
     expect(tester.takeException(), isNull);
     await unmount(tester);
   });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('My business fits a small phone at text size $scale', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await mount(tester);
+      tester.view.physicalSize = const Size(320, 2400);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Business calculator'), findsOneWidget);
+      await unmount(tester);
+    });
+  }
 }

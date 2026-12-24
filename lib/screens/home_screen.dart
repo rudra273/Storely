@@ -19,6 +19,7 @@ import 'qr_sheet_screen.dart';
 import 'notifications_screen.dart';
 import 'bills_screen.dart';
 import 'expenses_screen.dart';
+import 'purchase_history_screen.dart';
 import 'reports_screens.dart' show DayBookScreen;
 import 'store/store_profile_screen.dart';
 import 'store_screen.dart' show openBusinesses;
@@ -381,7 +382,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 DatabaseHelper.instance.isAdminMutationAllowed
                                         ?.call() ??
                                     true
-                                ? _newPurchase
+                                ? _openPurchases
                                 : null,
                             onExpenses: _openExpenses,
                             onDayBook: _openDayBook,
@@ -448,7 +449,7 @@ class _HomeScreenState extends State<HomeScreen> {
           picture: PromoPicture.photo,
           title: l10n.bannerPhotoTitle,
           action: l10n.bannerPhotoAction,
-          onTap: () => _newPurchase(withAi: true),
+          onTap: _photoPurchase,
         ),
       ai(
         key: 'home-ask-banner',
@@ -582,8 +583,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Future<void> _newPurchase({bool withAi = false}) async {
-    await openNewPurchaseFlow(context, withAi: withAi);
+  Future<void> _openPurchases() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const PurchaseHistoryScreen()),
+    );
+    if (mounted) _loadData();
+  }
+
+  Future<void> _photoPurchase() async {
+    await openNewPurchaseFlow(context, withAi: true);
     if (mounted) _loadData();
   }
 

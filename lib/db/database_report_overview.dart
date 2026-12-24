@@ -111,8 +111,13 @@ class ReportOverview {
   // Owner and admin only: null when costs were not asked for.
   final ProfitAndLoss? profit;
   final ProfitAndLoss? previousProfit;
+
+  /// Stock received on supplier bills, as on the Purchases screen.
   final double? purchases;
   final double? previousPurchases;
+
+  /// Stock added straight to items, without a supplier bill.
+  final double? stockAdded;
   final SupplierDues? toPay;
 
   /// Stock on hand at cost, as in the stock value report.
@@ -134,6 +139,7 @@ class ReportOverview {
     this.previousProfit,
     this.purchases,
     this.previousPurchases,
+    this.stockAdded,
     this.toPay,
     this.stockValue,
   });
@@ -281,6 +287,9 @@ mixin DatabaseReportOverview {
       [shopId, period.current.start, period.current.end],
     )).single;
     final dues = await receivablesAgeing();
+    final bought = includeCosts
+        ? await _purchaseTotals(period.from, period.to)
+        : null;
     return ReportOverview(
       period: period,
       current: current,
@@ -308,12 +317,14 @@ mixin DatabaseReportOverview {
               to: period.previousTo,
             )
           : null,
-      purchases: includeCosts
-          ? await _purchaseTotal(period.from, period.to)
-          : null,
+      purchases: bought?.bills,
       previousPurchases: includeCosts
-          ? await _purchaseTotal(period.previousFrom, period.previousTo)
+          ? (await _purchaseTotals(
+              period.previousFrom,
+              period.previousTo,
+            )).bills
           : null,
+      stockAdded: bought?.added,
       toPay: includeCosts ? await supplierDues() : null,
       stockValue: includeCosts
           ? roundMoney(
@@ -349,12 +360,19 @@ mixin DatabaseReportOverview {
     };
   }
 
-  Future<double> _purchaseTotal(String from, String to) async => roundMoney(
-    (await purchaseRegister(
-      from: from,
-      to: to,
-    )).fold(0.0, (s, r) => s + r.amount),
-  );
+  /// Stock bought in the period: on supplier bills, and added without one.
+  Future<({double bills, double added})> _purchaseTotals(
+    String from,
+    String to,
+  ) async {
+    final rows = await purchaseRegister(from: from, to: to);
+    double total(bool fromBill) => roundMoney(
+      rows
+          .where((r) => r.fromBill == fromBill)
+          .fold(0.0, (s, r) => s + r.amount),
+    );
+    return (bills: total(true), added: total(false));
+  }
 
   /// Items sold in [from]..[to] (yyyy-MM-dd, both included), best first.
   /// [ItemSalesRow.profit] is for owners and admins.

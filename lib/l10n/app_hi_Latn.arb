@@ -432,8 +432,6 @@
   "homeQaRecordPayment": "Invoices",
   "homeQaAddItem": "Item jodein",
   "homeQaAddItemHint": "Naam, price aur stock",
-  "homeQaNewPurchase": "Nayi kharid",
-  "homeQaAddExpense": "Kharcha jodein",
   "homeQaDayBook": "Day book",
   "homeQaBarcodeLabels": "Labels",
   "homeLatestBills": "Naye bills",
@@ -1291,7 +1289,7 @@
   "cardShare": "Card share karein",
   "cardShareFailed": "Card share nahi hua. Phir koshish karein.",
   "cardMissingDetails": "Phone aur address yahan dikhane ke liye shop profile mein jodein.",
-  "calcTitle": "Calculator",
+  "calcTitle": "Business calculator",
   "calcSum": "Hisaab",
   "calcGst": "GST",
   "calcProfit": "Munafa",
@@ -1324,5 +1322,12 @@
   "waNewStockText": "Namaste {name},\n\n{shop} mein naya stock aa gaya hai. Dekhne zaroor aaiye!",
   "waFestivalText": "Namaste {name},\n\n{shop} ki taraf se aapko aur aapke parivaar ko tyohaar ki shubhkamnayein!",
   "waThanksText": "Namaste {name},\n\n{shop} se kharidari ke liye dhanyavaad. Phir milenge!",
-  "onboardWelcome": "Storely mein aapka swagat hai"
+  "onboardWelcome": "Storely mein aapka swagat hai",
+  "partiesWalkInDues": "{amount} un bills par jinmein customer save nahi hai",
+  "reportsStockAdded": "Joda gaya stock",
+  "reportsNoBill": "Supplier bill nahi",
+  "cardSharePremium": "Share karne ke liye Premium lein",
+  "cardPremiumHint": "Yeh Premium design hai. Aap ise dekh sakte hain, aur Premium ke saath share kar sakte hain.",
+  "cardPremium": "Premium",
+  "promoChipCards": "Premium card designs"
 }

@@ -305,7 +305,14 @@ void main() {
 
     final o = await db.reportOverview(ReportPeriod.today(), includeCosts: true);
     expect((o.lowStockCount, o.outOfStockCount), (1, 1));
-    expect(o.purchases, 500);
+    // Restocked straight on the item: not a purchase.
+    expect((o.purchases, o.stockAdded), (0, 500));
+    final week = await db.reportOverview(
+      ReportPeriod.custom(daysAgo(3), daysAgo(0)),
+      includeCosts: true,
+    );
+    // Tea from Acme and the soap.
+    expect((week.purchases, week.stockAdded), (900, 500));
     expect(o.profit!.expenses, 30);
     expect(o.stockValue, 105 * 100 + 80 * 10 + 10 * 10);
     expect(

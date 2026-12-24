@@ -449,7 +449,9 @@ class _PricingSummary extends StatelessWidget {
       if (showCost)
         _SummaryCell(
           label: 'Purchase price',
-          value: '${_money(product.purchasePrice)}$perUnit',
+          value: product.purchasePrice > 0
+              ? '${_money(product.purchasePrice)}$perUnit'
+              : context.l10n.reportsNoCost,
           note: product.purchaseTaxMode == null
               ? null
               : PriceTaxMode.label(product.purchaseTaxMode).toLowerCase(),

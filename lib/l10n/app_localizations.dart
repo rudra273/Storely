@@ -2691,18 +2691,6 @@ abstract class AppLocalizations {
   /// **'Name, price and stock'**
   String get homeQaAddItemHint;
 
-  /// No description provided for @homeQaNewPurchase.
-  ///
-  /// In en, this message translates to:
-  /// **'New purchase'**
-  String get homeQaNewPurchase;
-
-  /// No description provided for @homeQaAddExpense.
-  ///
-  /// In en, this message translates to:
-  /// **'Add expense'**
-  String get homeQaAddExpense;
-
   /// No description provided for @homeQaDayBook.
   ///
   /// In en, this message translates to:
@@ -7650,7 +7638,7 @@ abstract class AppLocalizations {
   /// No description provided for @calcTitle.
   ///
   /// In en, this message translates to:
-  /// **'Calculator'**
+  /// **'Business calculator'**
   String get calcTitle;
 
   /// No description provided for @calcSum.
@@ -8048,6 +8036,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profit {amount}'**
   String reportsProfitAmount(String amount);
+
+  /// No description provided for @partiesWalkInDues.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} on bills with no saved customer'**
+  String partiesWalkInDues(String amount);
+
+  /// No description provided for @reportsStockAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock added'**
+  String get reportsStockAdded;
+
+  /// No description provided for @reportsNoBill.
+  ///
+  /// In en, this message translates to:
+  /// **'No supplier bill'**
+  String get reportsNoBill;
+
+  /// No description provided for @cardSharePremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Premium to share'**
+  String get cardSharePremium;
+
+  /// No description provided for @cardPremiumHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a Premium design. You can preview it, and share it with Premium.'**
+  String get cardPremiumHint;
+
+  /// No description provided for @cardPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get cardPremium;
+
+  /// No description provided for @promoChipCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium card designs'**
+  String get promoChipCards;
 }
 
 class _AppLocalizationsDelegate

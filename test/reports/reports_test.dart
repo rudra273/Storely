@@ -161,5 +161,6 @@ void main() {
     expect(restock.quantity, 5);
     expect(restock.unitCost, 110);
     expect(restock.amount, 550);
+    expect(restock.fromBill, isFalse);
   });
 }

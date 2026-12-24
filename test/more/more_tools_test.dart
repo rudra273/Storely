@@ -10,11 +10,14 @@ import 'package:storely/models/party.dart';
 import 'package:storely/models/shop_profile.dart';
 import 'package:storely/screens/analytics_screen.dart';
 import 'package:storely/screens/expenses_screen.dart';
+import 'package:storely/screens/more/business_card.dart';
 import 'package:storely/screens/more/business_card_screen.dart';
 import 'package:storely/screens/more/calculator_screen.dart';
 import 'package:storely/screens/more/whatsapp_marketing_screen.dart';
 import 'package:storely/screens/parties_screen.dart';
 import 'package:storely/screens/reports_screens.dart';
+import 'package:storely/services/cloud/cloud_backend.dart';
+import 'package:storely/services/cloud_service.dart';
 import 'package:storely/theme/app_theme.dart';
 
 import '../support/test_database.dart';
@@ -179,6 +182,62 @@ void main() {
     expect(link.queryParameters['text'], startsWith('Namaste Asha,'));
     expect(link.queryParameters['text'], contains('Sharma General Store'));
     expect(find.text('Opened'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('Premium cards can be previewed but not shared on Free', (
+    tester,
+  ) async {
+    final cloud = CloudService.instance.state;
+    final original = cloud.value;
+    addTearDown(() => cloud.value = original);
+    cloud.value = const CloudState();
+    await mount(tester, BusinessCardScreen(shop: shop));
+    expect(find.text('Share card'), findsOneWidget);
+
+    await tester.tap(key('card-jaipur'));
+    await tester.pump();
+    expect(find.text('Share card'), findsNothing);
+    expect(key('card-premium-hint'), findsOneWidget);
+    await tester.tap(key('card-share'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Premium card designs'), findsOneWidget);
+    Navigator.of(tester.element(key('promo-chip'))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    // Buying Premium unlocks the open page.
+    cloud.value = const CloudState(plan: CloudPlan(premium: true));
+    await tester.pump();
+    expect(find.text('Share card'), findsOneWidget);
+    expect(key('card-premium-hint'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('every card holds a long name, address and GSTIN', (
+    tester,
+  ) async {
+    final long = ShopProfile(
+      name: 'Shri Venkateshwara Electricals and Hardware Trading Company',
+      phone: '9876543210',
+      email: 'venkateshwara.electricals.hardware@example.com',
+      address: 'Shop 14, Second Floor, Old Station Market Road, Near Temple',
+      city: 'Bhubaneswar',
+      pincode: '751001',
+      stateCode: '21',
+      gstin: '21ABCDE1234F1Z5',
+      gstScheme: 'regular',
+    );
+    for (final design in BusinessCardDesign.values) {
+      await mount(
+        tester,
+        Center(
+          child: BusinessCard(design: design, shop: long),
+        ),
+      );
+      expect(tester.takeException(), isNull, reason: design.name);
+    }
     await unmount(tester);
   });
 

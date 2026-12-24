@@ -112,8 +112,8 @@ void main() {
       await mount(tester, home(), 'home-ask-banner');
       for (final label in [
         'Invoices',
-        'New purchase',
-        'Add expense',
+        'Purchases',
+        'Expenses',
         'Day book',
         'Reports',
         'Labels',
@@ -128,7 +128,7 @@ void main() {
       db.isAdminMutationAllowed = () => false;
       await mount(tester, home(), 'home-ask-banner');
       expect(find.text('Add item'), findsOneWidget);
-      expect(find.text('New purchase'), findsNothing);
+      expect(find.text('Purchases'), findsNothing);
       expect(find.text('Name, price and stock'), findsNothing);
       await unmount(tester);
     });

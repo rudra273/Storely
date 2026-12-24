@@ -27,7 +27,6 @@ enum SettingsSearchTarget {
     'टैक्स जीएसटी टैक्स मोड श्रेणी इकाई कीमत मूल्य दर',
   ),
   categories('catalog category कैटलॉग श्रेणी सामान'),
-  purchases('catalog purchase returns stock-in खरीद आपूर्तिकर्ता वापसी'),
   lowStock(
     'catalog low stock threshold inventory warning कम भंडार स्टॉक सीमा न्यूनतम स्टॉक',
   ),
@@ -69,7 +68,6 @@ enum SettingsSearchTarget {
     reminders => l10n.reminders,
     taxPricing => l10n.storeTaxPricing,
     categories => l10n.storeCategories,
-    purchases => l10n.storePurchases,
     lowStock => l10n.storeLowStock,
     audit => l10n.storeAudit,
     backup => l10n.storeBackup,
