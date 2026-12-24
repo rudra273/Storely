@@ -1,4 +1,5 @@
 import 'product.dart';
+import 'purchase_bill.dart';
 import 'purchase_document.dart';
 
 /// A complete local snapshot; UUID, never a SQLite row ID, identifies a restock.
@@ -10,6 +11,7 @@ class PurchaseDraftLine {
   final int? importRowNumber;
   final String? newProductKey;
   final bool duplicateApproved;
+  final PurchaseLineBill? bill;
   const PurchaseDraftLine({
     required this.product,
     required this.quantityAdded,
@@ -18,11 +20,13 @@ class PurchaseDraftLine {
     this.importRowNumber,
     this.newProductKey,
     this.duplicateApproved = false,
+    this.bill,
   });
   PurchaseDraftLine withProduct(
     Product value, {
     double? quantityAdded,
     Product? restockTarget,
+    PurchaseLineBill? bill,
   }) => PurchaseDraftLine(
     product: value,
     quantityAdded: quantityAdded ?? this.quantityAdded,
@@ -31,6 +35,7 @@ class PurchaseDraftLine {
     importRowNumber: importRowNumber,
     newProductKey: newProductKey,
     duplicateApproved: duplicateApproved,
+    bill: bill ?? this.bill,
   );
   String get name => product.name;
   bool get isRestock => restockTarget != null;
@@ -57,6 +62,7 @@ class PurchaseDraftLine {
     if (importRowNumber != null) 'import_row_number': importRowNumber,
     if (newProductKey != null) 'new_product_key': newProductKey,
     if (duplicateApproved) 'duplicate_approved': true,
+    if (bill != null) 'bill': bill!.toJson(),
     'restock_target': restockTarget == null
         ? null
         : productJson(restockTarget!),
@@ -71,6 +77,11 @@ class PurchaseDraftLine {
         importRowNumber: json['import_row_number'] as int?,
         newProductKey: json['new_product_key'] as String?,
         duplicateApproved: json['duplicate_approved'] == true,
+        bill: json['bill'] == null
+            ? null
+            : PurchaseLineBill.fromJson(
+                Map<String, dynamic>.from(json['bill'] as Map),
+              ),
         restockTarget: json['restock_target'] == null
             ? null
             : productFromJson(
@@ -87,6 +98,8 @@ class PurchaseComposerDraft {
   final String? supplier;
   final List<PurchaseDraftLine> lines;
   final List<Product> importedRows;
+  final PurchaseBillDetails details;
+  final DateTime? savedAt;
   const PurchaseComposerDraft({
     required this.uuid,
     required this.shopId,
@@ -95,7 +108,35 @@ class PurchaseComposerDraft {
     this.supplier,
     this.lines = const [],
     this.importedRows = const [],
+    this.details = const PurchaseBillDetails(),
+    this.savedAt,
   });
+
+  bool get isEmpty =>
+      lines.isEmpty &&
+      importedRows.isEmpty &&
+      supplier == null &&
+      details.isEmpty;
+
+  /// Counts the lines that bring stock, as the saved purchase does.
+  PurchaseBillTotals get totals => PurchaseBillTotals.of([
+    for (final line in lines)
+      if ((line.restockTarget ?? line.product).trackStock &&
+          line.quantityAdded > 0)
+        (product: line.product, quantity: line.quantityAdded, bill: line.bill),
+  ], details);
+
+  /// Why this purchase cannot be saved yet, or null when it can.
+  String? get problem {
+    for (final line in lines) {
+      final unclear = line.bill?.unclear ?? const [];
+      if (unclear.isNotEmpty) {
+        return 'Check ${line.name}: ${unclear.join(', ')}.';
+      }
+    }
+    return purchaseBillProblem(details, totals, supplier: supplier, date: date);
+  }
+
   PurchaseComposerDraft copyWith({
     int? revision,
     DateTime? date,
@@ -103,6 +144,7 @@ class PurchaseComposerDraft {
     bool clearSupplier = false,
     List<PurchaseDraftLine>? lines,
     List<Product>? importedRows,
+    PurchaseBillDetails? details,
   }) => PurchaseComposerDraft(
     uuid: uuid,
     shopId: shopId,
@@ -111,6 +153,8 @@ class PurchaseComposerDraft {
     supplier: clearSupplier ? null : supplier ?? this.supplier,
     lines: lines ?? this.lines,
     importedRows: importedRows ?? this.importedRows,
+    details: details ?? this.details,
+    savedAt: savedAt,
   );
   Map<String, dynamic> toJson() => {
     'date': date.toIso8601String(),
@@ -119,6 +163,7 @@ class PurchaseComposerDraft {
     'imported_rows': [
       for (final row in importedRows) PurchaseDraftLine.productJson(row),
     ],
+    if (!details.isEmpty) 'details': details.toJson(),
   };
   factory PurchaseComposerDraft.fromRow(
     Map<String, dynamic> row,
@@ -137,5 +182,11 @@ class PurchaseComposerDraft {
       for (final p in payload['imported_rows'] as List)
         PurchaseDraftLine.productFromJson(Map<String, dynamic>.from(p as Map)),
     ],
+    details: payload['details'] == null
+        ? const PurchaseBillDetails()
+        : PurchaseBillDetails.fromJson(
+            Map<String, dynamic>.from(payload['details'] as Map),
+          ),
+    savedAt: DateTime.tryParse(row['updated_at']?.toString() ?? ''),
   );
 }

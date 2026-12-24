@@ -1,4 +1,5 @@
 import 'product.dart';
+import 'purchase_bill.dart';
 
 class StockMovementType {
   static const purchase = 'purchase';
@@ -154,6 +155,7 @@ class ProductPurchaseCommit {
   final int? importRowNumber;
   final String? newProductKey;
   final bool duplicateApproved;
+  final PurchaseLineBill? bill;
 
   const ProductPurchaseCommit({
     required this.product,
@@ -163,5 +165,6 @@ class ProductPurchaseCommit {
     this.importRowNumber,
     this.newProductKey,
     this.duplicateApproved = false,
+    this.bill,
   });
 }

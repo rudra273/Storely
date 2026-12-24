@@ -122,9 +122,15 @@ From the 4 Dec billing redesign. Phase 1 (item picker) is built.
 
 ## 6. Purchases
 
-- **Duplicate imports across devices.** The web and Android don't share import
-  fingerprints. An unsynced second device can import the same supplier file
-  twice. This needs shared parsing and a server-side check before posting.
+- **Duplicate bills from an unsynced phone.** The web and Android share a file key,
+  and one supplier bill number counts once in a financial year. A phone that has not
+  synced yet checks only its own purchases, so the server finds the repeat later,
+  after that phone's stock is already added.
+- **Correct a saved purchase** (bill number, date, notes) without reversing it.
+- **Freight and bill discount in item cost.** Today they change what is owed only.
+- **Bill photo** kept with the purchase.
+- **Input GST report** (GSTR-2, credit, reverse charge). Line GST is saved already.
+- **Last five prices** of an item from each supplier.
 
 ## 7. Invoices and printing
 
@@ -155,7 +161,7 @@ exist in the app, API or web.
   - customer PO number/date;
   - e-way bill / IRN fields;
   - settlement discount/write-off;
-  - free quantity;
+  - free quantity on sales;
   - last-five-prices hint;
   - transport fields;
   - loyalty points.
@@ -202,6 +208,8 @@ data, model choice, unused model routes and shop questions on the web are in the
   user reviews.
   - Extraction never changes stock, and a product label alone never receives stock.
   - Never assume from a photo that a supplier was paid.
+  - A photo fills the purchase draft: bill details, line details and the `unclear`
+    lists, which block saving until the owner checks them.
   - The same invoice photographed on two devices must be caught before posting
     (see §6).
 - **Money budget for AI.** Questions and spoken turns are limited; spend is not.

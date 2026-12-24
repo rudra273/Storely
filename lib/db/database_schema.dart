@@ -6,7 +6,7 @@ mixin DatabaseSchema {
     final path = join(dbPath, filePath);
     final db = await openDatabase(
       path,
-      version: 32,
+      version: 33,
       onConfigure: _configureDB,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
@@ -289,8 +289,11 @@ mixin DatabaseSchema {
       status TEXT NOT NULL CHECK(status IN ('editing','posted')), payload TEXT NOT NULL,
       updated_at TEXT NOT NULL
     )''');
+    // Version 33: a shop can keep several unfinished purchases. Earlier
+    // versions allowed one.
+    await executor.execute('DROP INDEX IF EXISTS idx_purchase_draft_active');
     await executor.execute(
-      "CREATE UNIQUE INDEX IF NOT EXISTS idx_purchase_draft_active ON purchase_drafts(shop_id) WHERE status = 'editing'",
+      "CREATE INDEX IF NOT EXISTS idx_purchase_drafts_editing ON purchase_drafts(shop_id, updated_at) WHERE status = 'editing'",
     );
     await executor.execute('''CREATE TABLE IF NOT EXISTS supplier_payment_queue(
       request_key TEXT PRIMARY KEY, shop_id TEXT NOT NULL, supplier_uuid TEXT NOT NULL,

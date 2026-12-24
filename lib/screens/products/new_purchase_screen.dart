@@ -19,6 +19,8 @@ class NewPurchaseScreen extends StatefulWidget {
   editProduct;
   final Future<ImportParseResult?> Function(BuildContext) pickAndParseImport;
   final Future<int> Function(PurchaseComposerDraft) commitBatch;
+  final PurchaseMemory memory;
+  final bool? gstRegistered;
 
   const NewPurchaseScreen({
     super.key,
@@ -31,6 +33,8 @@ class NewPurchaseScreen extends StatefulWidget {
     required this.editProduct,
     required this.pickAndParseImport,
     required this.commitBatch,
+    this.memory = const PurchaseMemory(),
+    this.gstRegistered,
   });
   @override
   State<NewPurchaseScreen> createState() => _NewPurchaseScreenState();
@@ -43,6 +47,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
   late List<String> _suppliers;
   late List<PurchaseDraftLine> _lines;
   late List<Product> _imports;
+  late PurchaseBillDetails _details;
   bool _saving = false;
   bool _committing = false;
   String? _saveError;
@@ -59,6 +64,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     _suppliers = List.from(widget.suppliers);
     _lines = List.from(_saved.lines);
     _imports = List.from(_saved.importedRows);
+    _details = _saved.details;
   }
 
   void _accessChanged() {
@@ -102,20 +108,51 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     }
   }
 
+  /// What is on screen, saved or not.
+  PurchaseComposerDraft get _current => _saved.copyWith(
+    date: _date,
+    supplier: _supplier,
+    clearSupplier: _supplier == null,
+    lines: List.from(_lines),
+    importedRows: List.from(_imports),
+    details: _details,
+  );
+
+  Future<void> _editDetails() async {
+    final details = await showModalBottomSheet<PurchaseBillDetails>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => PurchaseBillSheet(draft: _current),
+    );
+    if (!mounted || details == null) return;
+    _details = details;
+    await _persist();
+  }
+
+  /// Quantity, GST, pack and discount of a new item, as printed on the bill.
+  Future<void> _editNewItemBill(int index) async {
+    final line = _lines[index];
+    final updated = await showModalBottomSheet<PurchaseDraftLine>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => PurchaseRestockSheet(product: line.product, line: line),
+    );
+    if (!mounted || updated == null || !_validLine(updated)) return;
+    _lines[index] = line.withProduct(
+      updated.product,
+      quantityAdded: updated.quantityAdded,
+      bill: updated.bill,
+    );
+    await _persist();
+  }
+
   Future<void> _persist() async {
     setState(() {
       _saving = true;
       _saveError = null;
     });
     try {
-      final next = _saved.copyWith(
-        date: _date,
-        supplier: _supplier,
-        clearSupplier: _supplier == null,
-        lines: List.from(_lines),
-        importedRows: List.from(_imports),
-      );
-      _saved = await DatabaseHelper.instance.savePurchaseDraft(next);
+      _saved = await DatabaseHelper.instance.savePurchaseDraft(_current);
     } catch (error) {
       _saveError = friendlyError(error);
     } finally {
@@ -155,7 +192,11 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     final line = await showModalBottomSheet<PurchaseDraftLine>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => PurchaseRestockSheet(product: product),
+      builder: (_) => PurchaseRestockSheet(
+        product: product,
+        lastPack: widget.memory.packs[product.uuid],
+        gstRegistered: widget.gstRegistered,
+      ),
     );
     if (!mounted || line == null) return;
     if (!_validLine(line)) return;
@@ -169,8 +210,11 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
         ? await showModalBottomSheet<PurchaseDraftLine>(
             context: context,
             isScrollControlled: true,
-            builder: (_) =>
-                PurchaseRestockSheet(product: line.restockTarget!, line: line),
+            builder: (_) => PurchaseRestockSheet(
+              product: line.restockTarget!,
+              line: line,
+              lastPack: widget.memory.packs[line.restockTarget!.uuid],
+            ),
           )
         : await widget.editProduct(
             line,
@@ -187,6 +231,10 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       editedProduct,
       quantityAdded: updated.quantityAdded,
       restockTarget: updated.restockTarget,
+      // The item form sets a plain quantity and cost, so they replace the bill's.
+      bill:
+          updated.bill ??
+          PurchaseLineBill(supplierItemName: line.bill?.supplierItemName),
     );
     if (line.newProductKey != null) {
       for (var i = 0; i < _lines.length; i++) {
@@ -221,6 +269,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
           _lines.any((line) => line.importKey == fingerprint) ||
           await DatabaseHelper.instance.hasPurchaseImportFingerprint(
             fingerprint,
+            fileKey: parsed.fileKey,
           ) ||
           (parsed.products.isNotEmpty &&
               await DatabaseHelper.instance.wouldImportDuplicate([
@@ -238,6 +287,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
             catalog: widget.catalog,
             fingerprint: fingerprint,
             possibleDuplicate: duplicate,
+            remembered: (name) => widget.memory.itemFor(_supplier, name),
           ),
         ),
       );
@@ -268,9 +318,11 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
             importRowNumber: row.number,
             newProductKey: row.newProductKey,
             duplicateApproved: reviewed.duplicateApproved,
+            bill: PurchaseLineBill(supplierItemName: row.product.name),
           ),
         );
       }
+      _details = _details.withFileKey(parsed.fileKey);
       await _persist();
     } catch (error) {
       _error(error);
@@ -351,20 +403,13 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     }
   }
 
-  BigInt get _subtotal => _lines.fold(
-    BigInt.zero,
-    (sum, line) =>
-        sum +
-        purchaseLineCents(
-          purchaseDecimal(line.quantityAdded),
-          purchaseDecimal(line.product.purchasePrice),
-        ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final allowed =
         DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+    final draft = _current;
+    final totals = draft.totals;
+    final problem = _lines.isEmpty ? null : draft.problem;
     return PopScope(
       canPop: !_busy && _saveError == null,
       onPopInvokedWithResult: (didPop, _) {
@@ -429,7 +474,26 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                       onAdd: _addSupplier,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
+                  Card(
+                    child: ListTile(
+                      onTap: _busy ? null : _editDetails,
+                      title: const Text('Bill details'),
+                      subtitle: Text(
+                        _details.toJson().isEmpty
+                            ? 'Bill number, GST, freight, discount and payment'
+                            : [
+                                if (_details.invoiceNumber != null)
+                                  'Bill ${_details.invoiceNumber}',
+                                _paymentLabel(totals),
+                                if (_details.dueDate != null)
+                                  'Due ${_formatFullDate(_details.dueDate!)}',
+                              ].join(' · '),
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   FilledButton.icon(
                     onPressed: _busy || _lines.length >= 200
                         ? null
@@ -474,13 +538,26 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Stock cost subtotal: ${purchaseMoney(purchaseCentsText(_subtotal))}',
+                      totals.total == totals.subtotal
+                          ? 'Stock cost subtotal: ${purchaseMoney(purchaseCentsText(totals.subtotal))}'
+                          : 'Bill total: ${totals.total.isNegative ? '-' : ''}${purchaseMoney(purchaseCentsText(totals.total.abs()))}',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    const Text('Payment not recorded'),
+                    Text(
+                      problem ?? _paymentLabel(totals),
+                      style: problem == null
+                          ? null
+                          : TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                    ),
                     const SizedBox(height: 8),
                     FilledButton(
-                      onPressed: _busy || _saveError != null || _lines.isEmpty
+                      onPressed:
+                          _busy ||
+                              _saveError != null ||
+                              _lines.isEmpty ||
+                              problem != null
                           ? null
                           : _confirm,
                       child: Text(
@@ -496,8 +573,21 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     );
   }
 
+  String _paymentLabel(PurchaseBillTotals totals) {
+    String money(BigInt value) => purchaseMoney(purchaseCentsText(value));
+    return switch (_details.payment) {
+      PurchaseBillDetails.unpaid => 'Not paid yet',
+      PurchaseBillDetails.partial =>
+        'Paid ${money(purchasePaise(_details.paidNow))} now',
+      PurchaseBillDetails.paid => 'Paid in full',
+      _ => 'Payment not recorded',
+    };
+  }
+
   Widget _lineCard(int index) {
     final line = _lines[index];
+    final unclear = line.bill?.unclear ?? const [];
+    final free = line.bill?.freeQuantity;
     final amount = purchaseCentsText(
       purchaseLineCents(
         purchaseDecimal(line.quantityAdded),
@@ -509,8 +599,15 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
         onTap: _busy ? null : () => _edit(index),
         title: Text(line.name),
         subtitle: Text(
-          '${line.isRestock ? 'Restock' : 'New product'}${line.importRowNumber == null ? '' : ' · File row ${line.importRowNumber}'} · ${purchaseDecimal(line.quantityAdded)} ${line.product.unit ?? ''} × ${purchaseMoney(purchaseDecimal(line.product.purchasePrice))}\n${purchaseMoney(amount)}',
+          '${line.isRestock ? 'Restock' : 'New product'}${line.importRowNumber == null ? '' : ' · File row ${line.importRowNumber}'} · ${purchaseDecimal(line.quantityAdded)} ${line.product.unit ?? ''} × ${purchaseMoney(purchaseDecimal(line.product.purchasePrice))}\n${purchaseMoney(amount)}${free == null ? '' : ' · $free free'}${unclear.isEmpty ? '' : '\nCheck: ${unclear.join(', ')}'}',
         ),
+        leading: line.isRestock
+            ? null
+            : IconButton(
+                tooltip: 'Bill details of ${line.name}',
+                onPressed: _busy ? null : () => _editNewItemBill(index),
+                icon: const Icon(Icons.receipt_long_outlined),
+              ),
         trailing: IconButton(
           tooltip: 'Remove ${line.name}',
           onPressed: _busy

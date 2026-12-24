@@ -3,9 +3,24 @@ part of 'database_helper.dart';
 mixin DatabasePurchaseDrafts {
   Future<Database> get database;
 
-  Future<bool> hasPurchaseImportFingerprint(String fingerprint) async {
+  /// Whether this file was already used, on this phone or, through its
+  /// [fileKey], on the website.
+  Future<bool> hasPurchaseImportFingerprint(
+    String fingerprint, {
+    String? fileKey,
+  }) async {
     await _requirePurchaseDraftAccess();
     final db = await database;
+    if (fileKey != null) {
+      final documents = await db.query(
+        'purchase_documents',
+        columns: ['uuid'],
+        where: 'shop_id = ? AND deleted_at IS NULL AND payload LIKE ?',
+        whereArgs: [await _activeShopId(db), '%"$fileKey"%'],
+        limit: 1,
+      );
+      if (documents.isNotEmpty) return true;
+    }
     final rows = await db.query(
       'stock_movements',
       columns: ['uuid'],
@@ -16,7 +31,26 @@ mixin DatabasePurchaseDrafts {
     return rows.isNotEmpty;
   }
 
-  Future<PurchaseComposerDraft> openPurchaseDraft() async {
+  /// Unfinished purchases with something in them, newest first.
+  Future<List<PurchaseComposerDraft>> getPurchaseDrafts() async {
+    await _requirePurchaseDraftAccess();
+    final db = await database;
+    final rows = await db.query(
+      'purchase_drafts',
+      where: "shop_id = ? AND status = 'editing'",
+      whereArgs: [await _activeShopId(db)],
+      orderBy: 'updated_at DESC, rowid DESC',
+    );
+    return [
+      for (final row in rows) _composerFromRow(row),
+    ].where((draft) => !draft.isEmpty).toList();
+  }
+
+  /// The purchase edited last, or an empty one. With [another], always one with
+  /// nothing in it, so a second bill can be entered before the first is done.
+  Future<PurchaseComposerDraft> openPurchaseDraft({
+    bool another = false,
+  }) async {
     await _requirePurchaseDraftAccess();
     final db = await database;
     return db.transaction((txn) async {
@@ -25,8 +59,12 @@ mixin DatabasePurchaseDrafts {
         'purchase_drafts',
         where: "shop_id = ? AND status = 'editing'",
         whereArgs: [shop],
+        orderBy: 'updated_at DESC, rowid DESC',
       );
-      if (rows.isNotEmpty) return _composerFromRow(rows.single);
+      for (final row in rows) {
+        final draft = _composerFromRow(row);
+        if (!another || draft.isEmpty) return draft;
+      }
       final today = DateTime.now().toUtc().add(
         const Duration(hours: 5, minutes: 30),
       );

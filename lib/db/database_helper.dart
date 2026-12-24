@@ -25,6 +25,7 @@ import '../models/held_bill.dart';
 import '../models/home_dashboard_period.dart';
 import '../models/product.dart';
 import '../models/product_purchase.dart';
+import '../models/purchase_bill.dart';
 import '../models/purchase_document.dart';
 import '../models/purchase_composer_draft.dart';
 import '../utils/money.dart';

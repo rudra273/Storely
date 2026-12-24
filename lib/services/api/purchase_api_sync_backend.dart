@@ -157,6 +157,20 @@ class PurchaseApiSyncBackend extends ApiSyncBackend
         'items',
       ])
         key: receipt[key],
+      // Sent only when the bill has them, so an older server still accepts a
+      // plain purchase.
+      for (final key in [
+        'tax_amount',
+        'charges_amount',
+        'discount_amount',
+        'round_off',
+        'printed_total',
+        'due_date',
+        'paid_now',
+        'payment_method',
+        'file_keys',
+      ])
+        if (receipt[key] != null) key: receipt[key],
     };
     try {
       return await api.postJson(

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/models/purchase_composer_draft.dart';
+import 'package:storely/models/purchase_document.dart';
 import 'package:storely/models/purchase_import_review.dart';
 import 'package:storely/utils/csv_importer.dart';
 
@@ -18,6 +19,35 @@ Future<ImportParseResult> parse(String content) =>
     );
 
 void main() {
+  test('a repeated return keeps its key until it shows on the purchase', () {
+    PurchaseDocument purchase(int returns) => PurchaseDocument.fromJson({
+      'uuid': 'p1',
+      'purchase_date': '2026-10-01',
+      'created_at': '2026-10-01T10:00:00Z',
+      'subtotal': '80.00',
+      'items': [
+        {
+          'uuid': 'i1',
+          'movement_uuid': 'm1',
+          'product_uuid': 'x1',
+          'product_name': 'Soap',
+          'quantity': '4',
+          'unit_cost': '20',
+          'amount': '80.00',
+        },
+      ],
+      'returns': [for (var i = 0; i < returns; i++) <String, Object?>{}],
+    });
+    final payload = {'reason': 'Damaged', 'tax_amount': '0.00'};
+    final key = purchaseReturnRequestKey(purchase(0), payload);
+    expect(purchaseReturnRequestKey(purchase(0), {...payload}), key);
+    expect(purchaseReturnRequestKey(purchase(1), payload), isNot(key));
+    expect(
+      purchaseReturnRequestKey(purchase(0), {...payload, 'reason': 'Expired'}),
+      isNot(key),
+    );
+  });
+
   test(
     'CSV keeps original row numbers, invalid rows and separate lot fields',
     () async {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:uuid/uuid.dart';
 
 import '../db/database_helper.dart';
+import '../models/purchase_bill.dart';
 import '../models/purchase_document.dart';
 import '../models/party.dart';
 import '../services/api/api_client.dart';
@@ -291,7 +291,6 @@ class _PurchaseDetails extends StatefulWidget {
 }
 
 class _PurchaseDetailsState extends State<_PurchaseDetails> {
-  static const _uuid = Uuid();
   late PurchaseDocument _document;
   bool _busy = false;
   String? _actionError;
@@ -349,6 +348,10 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
     final discountController = TextEditingController(
       text: _document.discountAmount,
     );
+    final hasRoundOff = purchasePaise(_document.roundOff) != BigInt.zero;
+    final roundOffController = TextEditingController(
+      text: hasRoundOff ? _document.roundOff : '',
+    );
     final paidController = TextEditingController();
     String status = 'unpaid';
     String method = 'cash';
@@ -403,6 +406,19 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                     ),
                     decoration: const InputDecoration(
                       labelText: 'Discount (₹)',
+                    ),
+                  ),
+                  TextField(
+                    controller: roundOffController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: true,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'Round-off (₹)',
+                      helperText:
+                          'Use a minus sign when the bill was rounded down.',
+                      helperMaxLines: 3,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -491,8 +507,12 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                   final discount = discountController.text.trim().isEmpty
                       ? '0'
                       : discountController.text.trim();
+                  final roundOff = roundOffController.text.trim();
                   final decimalRe = RegExp(r'^\d+(\.\d{1,2})?$');
-                  if (!decimalRe.hasMatch(tax) ||
+                  if (!RegExp(
+                        r'^(-?\d{1,2}(\.\d{1,2})?)?$',
+                      ).hasMatch(roundOff) ||
+                      !decimalRe.hasMatch(tax) ||
                       !decimalRe.hasMatch(charges) ||
                       !decimalRe.hasMatch(discount)) {
                     setDialogState(
@@ -516,6 +536,9 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                     'tax_amount': tax,
                     'charges_amount': charges,
                     'discount_amount': discount,
+                    // Only when there is one: an older server refuses it.
+                    if (roundOff.isNotEmpty || hasRoundOff)
+                      'round_off': roundOff.isEmpty ? '0' : roundOff,
                     'due_date': dueDate == null ? null : day(dueDate!),
                     'paid_in_full': status == 'paid',
                     if (status == 'partial')
@@ -535,6 +558,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
     taxController.dispose();
     chargesController.dispose();
     discountController.dispose();
+    roundOffController.dispose();
     paidController.dispose();
 
     if (payload == null || !mounted) return;
@@ -795,7 +819,6 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                               .toIso8601String()
                               .substring(0, 10);
                           Navigator.of(context).pop(<String, Object?>{
-                            'request_key': _uuid.v4(),
                             'return_date': today,
                             'reason': reason,
                             'tax_amount': taxRaw,
@@ -829,7 +852,10 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
       _actionError = null;
     });
     try {
-      await CloudService.instance.createPurchaseReturn(_document.uuid, payload);
+      await CloudService.instance.createPurchaseReturn(_document.uuid, {
+        'request_key': purchaseReturnRequestKey(_document, payload),
+        ...payload,
+      });
       await _reloadFromDb();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1115,6 +1141,8 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                                 '${item.quantity} ${item.unitName ?? ''} × ${purchaseMoney(item.unitCost)}',
                               ),
                               Text(purchaseMoney(item.amount)),
+                              if (item.billedLabel case final billed?)
+                                Text(billed),
                               if (item.hasReturnedQuantity)
                                 Text(
                                   'Returned: ${item.returnedQuantity} · Returnable: ${item.returnableQuantity}',
@@ -1144,6 +1172,10 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                       Text(
                         'Discount: ${purchaseMoney(_document.discountAmount)}',
                       ),
+                      if (purchasePaise(_document.roundOff) != BigInt.zero)
+                        Text(
+                          'Round-off: ${_document.roundOff.startsWith('-') ? '-' : ''}${purchaseMoney(_document.roundOff.replaceFirst('-', ''))}',
+                        ),
                       Text('Total: ${purchaseMoney(_document.total!)}'),
                     ],
                     if (_document.hasReturnedTotal)

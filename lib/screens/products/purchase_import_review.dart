@@ -23,12 +23,16 @@ class PurchaseImportReviewScreen extends StatefulWidget {
   final List<Product> catalog;
   final String fingerprint;
   final bool possibleDuplicate;
+
+  /// The UUID of the item this supplier's own name was last matched to.
+  final String? Function(String name)? remembered;
   const PurchaseImportReviewScreen({
     super.key,
     required this.parsed,
     required this.catalog,
     required this.fingerprint,
     required this.possibleDuplicate,
+    this.remembered,
   });
   @override
   State<PurchaseImportReviewScreen> createState() =>
@@ -52,6 +56,14 @@ class _PurchaseImportReviewScreenState
       .toList();
   List<Product> _named(Product p) =>
       widget.catalog.where((c) => _norm(c.name) == _norm(p.name)).toList();
+
+  Product? _rememberedFor(Product p) {
+    final uuid = widget.remembered?.call(p.name);
+    if (uuid == null) return null;
+    return widget.catalog
+        .where((c) => c.uuid == uuid && c.trackStock)
+        .firstOrNull;
+  }
 
   @override
   void initState() {
@@ -78,6 +90,8 @@ class _PurchaseImportReviewScreenState
       final strong = _strong(p);
       if (strong.length == 1) {
         row.selection = 'existing:${strong.single.uuid}';
+      } else if (strong.isEmpty && _rememberedFor(p) != null) {
+        row.selection = 'existing:${_rememberedFor(p)!.uuid}';
       } else if (strong.isEmpty && _named(p).isEmpty) {
         final identifiers = [
           if (p.productCode != null) 'code:${_norm(p.productCode)}',
@@ -163,6 +177,7 @@ class _PurchaseImportReviewScreenState
     final p = row.product!;
     final candidates = {
       ..._strong(p),
+      ?_rememberedFor(p),
       ..._named(p),
     }.where((p) => p.trackStock).toList();
     final options = <DropdownMenuItem<String>>[
@@ -316,7 +331,7 @@ class _PurchaseImportReviewScreenState
                 'Review every row. Name matches need your choice. Existing products keep their pricing rules.',
               ),
               const Text(
-                'Your choices are saved after you add the reviewed rows. Duplicate checks use stock history on this device; web imports may not match yet.',
+                'Your choices are saved after you add the reviewed rows. Storely remembers which item each supplier name means.',
               ),
               for (final warning in widget.parsed.warnings)
                 Padding(
