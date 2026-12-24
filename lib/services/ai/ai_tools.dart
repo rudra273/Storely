@@ -43,9 +43,14 @@ class BillItems {
   const BillItems(this.ops, this.lines, this.similar);
 
   factory BillItems.match(List<SpokenItem> ops, ItemMatcher matcher) {
-    final found = {for (final op in ops) op: matcher.find(op)};
+    final found = <SpokenItem, ItemMatch>{};
+    for (final op in ops) {
+      final match = matcher.find(op);
+      // From here on a matched item has the quantity in its own unit.
+      found[match.sure == null ? op : op.soldAs(match.sure!)] = match;
+    }
     return BillItems(
-      ops,
+      found.keys.toList(),
       {for (final e in found.entries) e.key: ?e.value.sure},
       {
         for (final e in found.entries)
@@ -60,9 +65,15 @@ class BillItems {
       if (!lines.containsKey(op)) op,
   ];
 
-  BillItems pick(Map<SpokenItem, Product> chosen) => BillItems(ops, {
-    for (final op in ops) op: ?(chosen[op] ?? lines[op]),
-  }, similar);
+  BillItems pick(Map<SpokenItem, Product> chosen) {
+    final next = {
+      for (final op in ops)
+        if (chosen[op] case final p?) op.soldAs(p): p else op: lines[op],
+    };
+    return BillItems(next.keys.toList(), {
+      for (final e in next.entries) e.key: ?e.value,
+    }, similar);
+  }
 
   double get total => lines.entries.fold(
     0,
@@ -1228,7 +1239,7 @@ class AiTools {
     );
     final bill = BillItems.match(ops, matcher);
     final results = <Json>[
-      for (final op in ops)
+      for (final op in bill.ops)
         if (bill.lines[op] case final p?)
           {
             'mention': op.mention,

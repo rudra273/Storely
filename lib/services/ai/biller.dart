@@ -501,12 +501,14 @@ class BillerItems extends ChangeNotifier {
     if (_items[ref]?.unclear != true) return false;
     await host.prepare([product.id!]);
     final item = _items[ref];
-    if (item == null ||
-        !item.unclear ||
-        !host.change(product.id!, item.thousandths)) {
-      return false;
-    }
-    _items[ref] = item._with(status: VoiceStatus.added, product: product);
+    if (item == null || !item.unclear) return false;
+    final amount = _thousandths(item.spoken.soldAs(product).quantity);
+    if (!host.change(product.id!, amount)) return false;
+    _items[ref] = item._with(
+      status: VoiceStatus.added,
+      thousandths: amount,
+      product: product,
+    );
     _touch([ref]);
     await host.save();
     return true;

@@ -288,6 +288,60 @@ void main() {
       expect(bill.events, contains('refused unknown'));
     });
 
+    test('grams and dozens go on the bill in the unit it is sold in', () async {
+      Product sold(int id, String name, String unit) => Product(
+        id: id,
+        name: name,
+        sellingPrice: 10,
+        quantity: 9,
+        unit: unit,
+      );
+      final shop = [
+        sold(901, 'Haldi', 'g'),
+        sold(902, 'Egg', 'dozen'),
+        sold(903, 'Jeera', 'pkt'),
+      ];
+      bill = MemoryBill(shop);
+      items = bill.items = BillerItems(bill);
+      start();
+      final (socket, _) = await server.ready();
+      final message = call(1, 'k1', 'haldi', quantity: '0.2');
+      message['arguments'] = <String, dynamic>{
+        'items': [
+          {'mention': 'haldi', 'quantity': '0.2', 'unit': 'kg'},
+          {'mention': 'egg', 'quantity': '12', 'unit': 'pc'},
+          {'mention': 'jeera', 'quantity': '0.2', 'unit': 'kg'},
+        ],
+      };
+      socket.serve(message);
+      final answer = (await result(socket))['result'] as Json;
+      expect(
+        [
+          for (final i in (answer['items'] as List).cast<Json>())
+            [i['status'], i['quantity'], i['unit']],
+        ],
+        [
+          ['added', '200', 'g'],
+          ['added', '1', 'dozen'],
+          ['needs_choice', '0.2', 'kg'],
+        ],
+      );
+      // 200 grams is one packet once chosen, never 0.2 of a packet.
+      expect(await items.choose('v3', shop[2]), isTrue);
+      expect(bill.shown, [
+        ['Haldi', '200'],
+        ['Egg', '1'],
+        ['Jeera', '1'],
+      ]);
+      expect(((await socket.next())['changed'] as List).single, {
+        'ref': 'v3',
+        'status': 'added',
+        'name': 'Jeera',
+        'quantity': '1',
+        'unit': 'pkt',
+      });
+    });
+
     test('undo does nothing after a later change', () async {
       start();
       final (socket, _) = await server.ready();

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storely/db/database_helper.dart';
+import 'package:storely/models/product.dart';
 import 'package:storely/services/ai/ai_messages.dart' hide Json;
 import 'package:storely/services/ai/ai_tools.dart';
 import 'package:storely/services/ai/item_match.dart';
@@ -72,6 +73,40 @@ void main() {
       'arguments': {'query': 'soap'},
     }, admin: false);
     expect('${result.result}', isNot(contains('cost_price')));
+  });
+
+  for (final u
+      in (aiFixture('cases/matching.json')['units'] as List).cast<Json>()) {
+    test('${u['quantity']} ${u['unit']} sold in ${u['sold_in']}', () {
+      final amount = amountIn(
+        readAiQuantity(u['quantity'])!,
+        u['unit'] as String,
+        u['sold_in'] as String,
+      );
+      expect(aiQuantity(amount.quantity), u['becomes']);
+      expect(amount.same, u['same']);
+    });
+  }
+
+  test('a chat draft has the amount in the unit it is sold in', () {
+    final shop = [
+      Product(id: 1, name: 'Haldi', sellingPrice: 0.5, quantity: 9, unit: 'g'),
+      Product(id: 2, name: 'Jeera', sellingPrice: 40, quantity: 9, unit: 'pkt'),
+    ];
+    final bill = BillItems.match(
+      readSpokenItems({
+        'items': [
+          for (final name in ['haldi', 'jeera'])
+            {'mention': name, 'quantity': '0.2', 'unit': 'kg'},
+        ],
+      }),
+      ItemMatcher(shop),
+    );
+    expect(bill.lines.keys.single.quantity, 200);
+    final done = bill.pick({bill.ask.single: shop[1]});
+    expect(done.ask, isEmpty);
+    expect([for (final op in done.lines.keys) op.quantity], [200, 1]);
+    expect(done.total, 140);
   });
 
   for (final c in aiCases('matching')) {
