@@ -1431,7 +1431,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeWalkInCustomer => 'सामान्य ग्राहक';
 
   @override
-  String get homeAssistAsk => 'झटपट बिल';
+  String get homeAssistTitle => 'आप बोलिए, बिल तैयार';
 
   @override
   String get homeAssistExample1 => '“रमेश के लिए दो आलू”';

@@ -2732,11 +2732,11 @@ abstract class AppLocalizations {
   /// **'Walk-in customer'**
   String get homeWalkInCustomer;
 
-  /// No description provided for @homeAssistAsk.
+  /// No description provided for @homeAssistTitle.
   ///
   /// In en, this message translates to:
-  /// **'Quick bill'**
-  String get homeAssistAsk;
+  /// **'Speak, I’ll bill'**
+  String get homeAssistTitle;
 
   /// No description provided for @homeAssistExample1.
   ///

@@ -115,6 +115,7 @@ flutter:
     - assets/pictures/icons/
     - assets/pictures/icons/dark/
     - assets/pictures/banners/
+    - assets/pictures/biller/
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Bold.ttf
     - assets/fonts/NotoSansDevanagari-Regular.ttf

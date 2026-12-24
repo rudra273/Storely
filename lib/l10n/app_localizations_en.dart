@@ -1436,7 +1436,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeWalkInCustomer => 'Walk-in customer';
 
   @override
-  String get homeAssistAsk => 'Quick bill';
+  String get homeAssistTitle => 'Speak, I’ll bill';
 
   @override
   String get homeAssistExample1 => '“Ramesh ke liye 2 aloo”';

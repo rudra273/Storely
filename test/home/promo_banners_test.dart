@@ -140,6 +140,39 @@ void main() {
     });
   }
 
+  testWidgets('the 3D Biller talks, or stays still without animations', (
+    tester,
+  ) async {
+    Set<String> faces(Iterable<Image> images) => {
+      for (final image in images)
+        if (image.image case AssetImage(:final assetName)) assetName,
+    };
+    final biller = find.descendant(
+      of: key('home-assist-bar'),
+      matching: find.byType(Image),
+    );
+    Future<Set<String>> watch() async {
+      final seen = <String>{};
+      for (var i = 0; i < 130; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        seen.addAll(faces(tester.widgetList<Image>(biller)));
+      }
+      return seen;
+    }
+
+    signIn('owner', premium: true);
+    await mount(tester, home(), 'home-ai-banner');
+    expect(find.text('Speak, I’ll bill'), findsOneWidget);
+    expect(tester.getSize(key('home-assist-bar')).height, 56);
+    expect(await watch(), hasLength(4));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pump();
+    expect(await watch(), {'assets/pictures/biller/open.webp'});
+    await unmount(tester);
+  });
+
   testWidgets('Premium, unknown plans and staff see no Premium banner', (
     tester,
   ) async {
