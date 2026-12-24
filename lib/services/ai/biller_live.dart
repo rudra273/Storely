@@ -195,7 +195,7 @@ class BillerLive extends ChangeNotifier {
     try {
       stop = await _run();
     } catch (error, stack) {
-      AppLog.error('Voice billing', error, stack);
+      AppLog.error('Voice billing', error.runtimeType, stack);
       stop = (end: BillerEnd.failed, code: null);
     }
     _limit?.cancel();
@@ -414,7 +414,7 @@ class BillerLive extends ChangeNotifier {
     try {
       await mic.stop();
     } catch (error, stack) {
-      AppLog.error('Voice billing mic', error, stack);
+      AppLog.error('Voice billing mic', error.runtimeType, stack);
     }
   }
 

@@ -9,6 +9,8 @@ import 'ai_messages.dart';
 import 'ai_tools.dart';
 import 'item_match.dart';
 
+// Logs name only the kind of error: its text could hold what was said.
+
 /// The open bill, as Storely Biller may change it. Quantities are thousandths.
 abstract interface class BillerHost {
   Future<List<Product>> catalog();
@@ -260,7 +262,7 @@ class BillerItems extends ChangeNotifier {
       }
     } catch (error, stack) {
       // The bill's own lines are saved separately and stay usable.
-      AppLog.error('Read voice items', error, stack);
+      AppLog.error('Read voice items', error.runtimeType, stack);
     }
     _changed();
   }
@@ -333,7 +335,7 @@ class BillerItems extends ChangeNotifier {
           }, isError: true),
         );
       } catch (error, stack) {
-        AppLog.error('Voice billing', error, stack);
+        AppLog.error('Voice billing', error.runtimeType, stack);
         // Not remembered: nothing was changed, so it may be tried again.
         result = ToolResult(id, next.call.name, const {
           'error': 'The phone could not change the bill',
@@ -379,7 +381,7 @@ class BillerItems extends ChangeNotifier {
         await host.customer(name);
       } catch (error, stack) {
         // The items are added either way.
-        AppLog.error('Voice customer', error, stack);
+        AppLog.error('Voice customer', error.runtimeType, stack);
       }
     }
     await host.prepare({for (final p in match.lines.values) p.id!});

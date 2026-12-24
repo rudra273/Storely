@@ -252,7 +252,7 @@ extension _VoiceBilling on _ScanScreenState {
     } on ApiException catch (error) {
       if (mounted) _voiceNote(_voiceProblem(error.code));
     } catch (error, stack) {
-      AppLog.error('Start voice billing', error, stack);
+      AppLog.error('Start voice billing', error.runtimeType, stack);
       if (mounted) _voiceNote(l10n.billerUnavailable);
     } finally {
       if (mounted) _refresh(() => _startingVoice = false);
@@ -332,7 +332,7 @@ extension _VoiceBilling on _ScanScreenState {
         _voiceNote(saleQuantityGuidance);
       }
     } catch (error, stack) {
-      AppLog.error('Choose voice item', error, stack);
+      AppLog.error('Choose voice item', error.runtimeType, stack);
       if (mounted) _voiceNote(context.l10n.assistManual);
     }
   }
@@ -381,7 +381,7 @@ extension _VoiceBilling on _ScanScreenState {
       await host.save();
       if (missed && mounted) _voiceNote(l10n.assistManual);
     } catch (error, stack) {
-      AppLog.error('Open AI draft', error, stack);
+      AppLog.error('Open AI draft', error.runtimeType, stack);
       if (mounted) _showCheckoutSnackBar(l10n.assistManual);
     }
   }
