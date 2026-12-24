@@ -52,7 +52,7 @@ void main() {
       final upgraded = await helper.database;
       expect(
         (await upgraded.rawQuery('PRAGMA user_version')).single.values.first,
-        32,
+        33,
       );
       final cols = (await upgraded.rawQuery(
         'PRAGMA table_info(bills)',

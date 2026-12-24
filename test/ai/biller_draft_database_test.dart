@@ -50,7 +50,7 @@ void main() {
     final upgraded = await db.database;
     expect(
       (await upgraded.rawQuery("PRAGMA user_version")).single.values.single,
-      32,
+      33,
     );
     expect((await db.getAllProducts()).single.name, 'Soap');
     final cart = await db.loadCheckoutCart(scope);

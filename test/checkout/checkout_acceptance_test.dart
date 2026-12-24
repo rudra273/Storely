@@ -243,7 +243,7 @@ void main() {
       await sql.execute('PRAGMA user_version = 26');
       await helper.close();
       sql = await helper.database;
-      expect(await sql.getVersion(), 32);
+      expect(await sql.getVersion(), 33);
       expect(await sql.query('checkout_acceptances'), isEmpty);
       expect(await helper.getAllBills(), hasLength(1));
     },
