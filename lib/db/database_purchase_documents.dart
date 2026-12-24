@@ -367,6 +367,43 @@ mixin DatabasePurchaseDocuments {
         syncError: row['last_error'] as String?,
       );
 
+  /// What earlier purchases teach the next one: which item each supplier's own
+  /// name meant, and the pack an item was last bought in.
+  Future<PurchaseMemory> getPurchaseMemory() async {
+    if (!_canMutateAsAdmin()) return const PurchaseMemory();
+    final db = await database;
+    final rows = await db.query(
+      'purchase_documents',
+      columns: ['payload'],
+      where: 'shop_id = ? AND deleted_at IS NULL',
+      whereArgs: [await _activeShopId(db)],
+      orderBy: 'purchase_date DESC, created_at DESC',
+      limit: 500,
+    );
+    final items = <String, String>{};
+    final packs = <String, PurchasePack>{};
+    for (final row in rows) {
+      final document = jsonDecode(row['payload'] as String) as Map;
+      if (document['reversed_at'] != null) continue;
+      final supplier = document['supplier_name'] as String?;
+      for (final line in document['items'] as List) {
+        final item = line as Map;
+        final product = item['product_uuid'] as String;
+        final name = item['supplier_item_name'] as String?;
+        if (supplier != null && name != null) {
+          items.putIfAbsent(PurchaseMemory.key(supplier, name), () => product);
+        }
+        final size = item['pack_size']?.toString();
+        if (size != null) {
+          packs.putIfAbsent(product, () {
+            return (name: item['pack_name'] as String?, size: size);
+          });
+        }
+      }
+    }
+    return PurchaseMemory(items: items, packs: packs);
+  }
+
   Future<List<PurchaseDocument>> pendingPurchaseDocuments() async {
     final db = await database;
     final shop = await _activeShopId(db);
@@ -470,11 +507,55 @@ mixin DatabasePurchaseDocuments {
   }
 }
 
+/// Supplier bill numbers start again each financial year (April to March).
+int _financialYear(DateTime date) => date.year - (date.month <= 3 ? 1 : 0);
+
+String _duplicateInvoice(PurchaseDocument existing) =>
+    'Bill ${existing.invoiceNumber} from this supplier is already recorded, '
+    'dated ${existing.date}. Check Purchases before adding it again.';
+
+/// The purchase already recorded for this supplier's bill number, if any.
+Future<PurchaseDocument?> _findPurchaseInvoice(
+  DatabaseExecutor executor, {
+  required String shop,
+  required String? supplierUuid,
+  required String? supplierName,
+  required String invoiceNumber,
+  required DateTime date,
+}) async {
+  String same(String? value) => value?.trim().toLowerCase() ?? '';
+  final year = _financialYear(date);
+  final rows = await executor.query(
+    'purchase_documents',
+    columns: ['payload'],
+    where:
+        'shop_id = ? AND deleted_at IS NULL '
+        'AND purchase_date BETWEEN ? AND ?',
+    whereArgs: [shop, '$year-04-01', '${year + 1}-03-31'],
+  );
+  for (final row in rows) {
+    final document = PurchaseDocument.fromJson(
+      Map<String, dynamic>.from(jsonDecode(row['payload'] as String) as Map),
+    );
+    if (document.isReversed ||
+        same(document.invoiceNumber) != same(invoiceNumber)) {
+      continue;
+    }
+    if ((supplierUuid != null && document.supplierUuid == supplierUuid) ||
+        same(document.supplier) == same(supplierName)) {
+      return document;
+    }
+  }
+  return null;
+}
+
 Future<void> _captureNativePurchase(
   DatabaseExecutor txn,
   String receiptUuid,
-  DateTime date,
-) async {
+  DateTime date, {
+  List<({PurchaseLineBill? bill, bool costIncludesTax})> billed = const [],
+  PurchaseComposerDraft? draft,
+}) async {
   final shop = await _activeShopId(txn);
   final rows = await txn.rawQuery(
     '''
@@ -491,7 +572,10 @@ Future<void> _captureNativePurchase(
   if (suppliers.length != 1) throw StateError('Use one supplier per purchase.');
   var subtotal = BigInt.zero;
   final items = <Map<String, dynamic>>[];
-  for (final row in rows) {
+  if (draft != null && billed.length != rows.length) {
+    throw StateError('The purchase lines do not match the stock received.');
+  }
+  for (final (index, row) in rows.indexed) {
     final quantity = purchaseDecimal(row['quantity_delta'] as num);
     final cost = purchaseDecimal(row['unit_cost'] as num);
     final amount = purchaseLineCents(quantity, cost);
@@ -508,9 +592,21 @@ Future<void> _captureNativePurchase(
       'batch_no': row['batch_no'],
       'expiry_date': row['expiry_date'],
       'line_number': items.length + 1,
+      if (draft != null)
+        ...?billed[index].bill?.documentFields(
+          costIncludesTax: billed[index].costIncludesTax,
+        ),
     });
   }
   final now = _nowIso();
+  final details = draft?.details ?? const PurchaseBillDetails();
+  final totals = draft?.totals;
+  // Unlike the bill, the receipt holds only lines that brought stock.
+  if (totals != null && totals.subtotal != subtotal) {
+    throw StateError(
+      'Remove items without a quantity before saving this purchase.',
+    );
+  }
   final payload = {
     'uuid': receiptUuid,
     'purchase_date': _dateOnly(date),
@@ -520,8 +616,9 @@ Future<void> _captureNativePurchase(
     'payment_status': 'not_recorded',
     'supplier_uuid': rows.first['supplier_uuid'],
     'supplier_name': rows.first['supplier_name'],
-    'invoice_number': null,
-    'notes': null,
+    'invoice_number': details.invoiceNumber,
+    'notes': details.notes,
+    if (totals != null) ..._billFields(details, totals),
     'items': items,
   };
   await txn.insert('purchase_documents', {
@@ -533,4 +630,45 @@ Future<void> _captureNativePurchase(
     'created_at': now,
     'purchase_date': _dateOnly(date),
   });
+}
+
+/// The rest of the bill. A field the bill does not have is left out, so a plain
+/// purchase is sent exactly as earlier app versions sent it.
+Map<String, dynamic> _billFields(
+  PurchaseBillDetails details,
+  PurchaseBillTotals totals,
+) {
+  final recorded = details.payment != PurchaseBillDetails.notRecorded;
+  final paid = switch (details.payment) {
+    PurchaseBillDetails.paid => totals.total,
+    PurchaseBillDetails.partial => purchasePaise(details.paidNow),
+    _ => BigInt.zero,
+  };
+  return {
+    if (totals.tax != BigInt.zero) 'tax_amount': purchaseCentsText(totals.tax),
+    if (totals.charges != BigInt.zero)
+      'charges_amount': purchaseCentsText(totals.charges),
+    if (totals.discount != BigInt.zero)
+      'discount_amount': purchaseCentsText(totals.discount),
+    if (totals.roundOff != BigInt.zero)
+      'round_off': purchaseCentsText(totals.roundOff),
+    if (totals.printed != null)
+      'printed_total': purchaseCentsText(totals.printed!),
+    if (recorded || totals.total != totals.subtotal)
+      'total': purchaseCentsText(totals.total),
+    if (recorded) ...{
+      'payment_status': paid == totals.total
+          ? PurchaseBillDetails.paid
+          : paid > BigInt.zero
+          ? PurchaseBillDetails.partial
+          : PurchaseBillDetails.unpaid,
+      'paid_amount': purchaseCentsText(paid),
+      'balance_due': purchaseCentsText(totals.total - paid),
+      if (paid > BigInt.zero) 'paid_now': purchaseCentsText(paid),
+      if (paid > BigInt.zero) 'payment_method': details.paymentMethod,
+      if (details.dueDate != null && paid != totals.total)
+        'due_date': _dateOnly(details.dueDate!),
+    },
+    if (details.fileKeys.isNotEmpty) 'file_keys': details.fileKeys,
+  };
 }

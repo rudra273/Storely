@@ -100,7 +100,18 @@ class _PurchaseProductPickerState extends State<PurchaseProductPicker> {
 class PurchaseRestockSheet extends StatefulWidget {
   final Product product;
   final PurchaseDraftLine? line;
-  const PurchaseRestockSheet({super.key, required this.product, this.line});
+  final PurchasePack? lastPack;
+
+  /// Whether the shop is GST registered, which sets how costs are typed at
+  /// first. Null follows the item.
+  final bool? gstRegistered;
+  const PurchaseRestockSheet({
+    super.key,
+    required this.product,
+    this.line,
+    this.lastPack,
+    this.gstRegistered,
+  });
   @override
   State<PurchaseRestockSheet> createState() => _PurchaseRestockSheetState();
 }
@@ -110,22 +121,70 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
   late TextEditingController _quantity;
   late TextEditingController _cost;
   late TextEditingController _batch;
+  late final TextEditingController _gst;
+  late final TextEditingController _free;
+  late final TextEditingController _packName;
+  late final TextEditingController _packSize;
+  late final TextEditingController _discount;
+  late final TextEditingController _newPrice;
+  late final TextEditingController _newMrp;
+  late bool _withGst;
+  late final String _suggestedCost;
   DateTime? _expiry;
+  bool get _isNew => widget.line != null && !widget.line!.isRestock;
   @override
   void initState() {
     super.initState();
     CloudService.instance.state.addListener(_accessChanged);
     final p = widget.line?.product ?? widget.product;
+    final bill = widget.line?.bill;
+    final gst = p.taxType == TaxType.taxable ? p.gstPercent ?? 0 : 0.0;
     _quantity = TextEditingController(
-      text: widget.line == null
-          ? ''
-          : purchaseDecimal(widget.line!.quantityAdded),
+      text:
+          bill?.quantity ??
+          (widget.line == null
+              ? ''
+              : purchaseDecimal(widget.line!.quantityAdded)),
     );
-    _cost = TextEditingController(text: purchaseDecimal(p.purchasePrice));
+    // Half a paisa from an old average cost must not stop the sheet opening.
+    _cost = TextEditingController(
+      text:
+          bill?.rate ??
+          normalizePurchaseDecimal(p.purchasePrice.toStringAsFixed(4)),
+    );
+    _withGst = bill?.isPriced == true
+        ? bill!.rateIncludesTax
+        : costIncludesTax(p);
+    _gst = TextEditingController(
+      text: bill?.isPriced == true
+          ? bill!.gstPercent
+          : gst > 0
+          ? purchaseDecimal(gst)
+          : '',
+    );
+    // Registered shops buy at prices before GST, others at prices with it. The
+    // suggested last cost is converted, so it means the same either way.
+    final withGst = widget.gstRegistered == null
+        ? null
+        : !widget.gstRegistered!;
+    if (widget.line == null &&
+        gst > 0 &&
+        withGst != null &&
+        withGst != _withGst) {
+      _cost.text = convertRate(_cost.text, _gst.text, addTax: withGst);
+      _withGst = withGst;
+    }
+    _free = TextEditingController(text: bill?.freeQuantity);
+    _packName = TextEditingController(text: bill?.packName);
+    _packSize = TextEditingController(text: bill?.packSize);
+    _discount = TextEditingController(text: bill?.discount);
+    _newPrice = TextEditingController(text: bill?.newSellingPrice);
+    _newMrp = TextEditingController(text: bill?.newMrp);
     _batch = TextEditingController(
       text: widget.line?.product.purchaseBatchNo ?? '',
     );
     _expiry = widget.line?.product.purchaseExpiry;
+    _suggestedCost = widget.line == null ? _cost.text : '';
   }
 
   void _accessChanged() {
@@ -138,6 +197,17 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
     _quantity.dispose();
     _cost.dispose();
     _batch.dispose();
+    for (final field in [
+      _gst,
+      _free,
+      _packName,
+      _packSize,
+      _discount,
+      _newPrice,
+      _newMrp,
+    ]) {
+      field.dispose();
+    }
     super.dispose();
   }
 
@@ -158,15 +228,67 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
     return null;
   }
 
+  PurchaseLineBill get _bill => PurchaseLineBill(
+    quantity: _blankToNull(_quantity),
+    freeQuantity: _blankToNull(_free),
+    packName: _blankToNull(_packSize) == null ? null : _blankToNull(_packName),
+    packSize: _blankToNull(_packSize),
+    rate: _blankToNull(_cost),
+    rateIncludesTax: _withGst,
+    discount: _blankToNull(_discount),
+    gstPercent: _blankToNull(_gst),
+    supplierItemName: widget.line?.bill?.supplierItemName,
+    newSellingPrice: _blankToNull(_newPrice),
+    newMrp: _blankToNull(_newMrp),
+  );
+
+  PurchaseLineAmounts? get _amounts {
+    try {
+      final amounts = _bill.amounts(
+        costIncludesTax: costIncludesTax(widget.product),
+      );
+      return amounts;
+    } catch (_) {
+      return null; // Half typed; the fields say what is missing.
+    }
+  }
+
+  /// What a stock unit costs now, against the item's cost before this bill.
+  String? _summary(PurchaseLineAmounts? amounts) {
+    if (amounts == null) return null;
+    final unit = widget.product.unit ?? 'pcs';
+    final cost = double.parse(amounts.unitCost);
+    final last = widget.product.purchasePrice;
+    final mode = costIncludesTax(widget.product) ? 'with GST' : 'before GST';
+    final text =
+        'Adds ${amounts.stockQuantity} $unit at '
+        '${purchaseMoney(amounts.unitCost)} each ($mode). '
+        'Line total ${purchaseMoney(purchaseCentsText(amounts.taxable + amounts.tax))}.';
+    if (_isNew || last <= 0 || (cost - last).abs() < 0.005) return text;
+    final change = (cost - last).abs() / last * 100;
+    return '$text\nCost ${cost > last ? 'up' : 'down'} '
+        '${change.toStringAsFixed(1)}% from ${rupees(last)}.';
+  }
+
   void _save() {
     if (!(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)) {
       return;
     }
     if (!_form.currentState!.validate()) return;
-    final quantity = double.parse(_quantity.text.trim());
+    final PurchaseLineAmounts amounts;
+    try {
+      amounts = _bill.amounts(costIncludesTax: costIncludesTax(widget.product));
+      normalizePurchaseDecimal(amounts.stockQuantity);
+    } on FormatException catch (error) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.message)));
+      return;
+    }
+    final quantity = double.parse(amounts.stockQuantity);
     final p = PurchaseDraftLine.productFromJson({
       ...PurchaseDraftLine.productJson(widget.product),
-      'purchase_price': double.parse(_cost.text.trim()),
+      'purchase_price': double.parse(amounts.unitCost),
       'quantity_cache': quantity,
       'purchase_batch_no': _batch.text.trim().isEmpty
           ? null
@@ -178,7 +300,8 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
       PurchaseDraftLine(
         product: p,
         quantityAdded: quantity,
-        restockTarget: widget.product,
+        restockTarget: _isNew ? null : widget.product,
+        bill: _bill,
       ),
     );
   }
@@ -213,10 +336,19 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                       widget.product.name,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    Text('Current stock: ${widget.product.quantityLabel}'),
-                    const Text(
-                      'Selling price and item settings stay unchanged.',
-                    ),
+                    if (!_isNew) ...[
+                      Text('Current stock: ${widget.product.quantityLabel}'),
+                      const Text(
+                        'Selling price and item settings stay unchanged unless you set new prices below.',
+                      ),
+                    ],
+                    if (widget.line?.bill?.unclear.isNotEmpty ?? false)
+                      Text(
+                        'Check against the bill: ${widget.line!.bill!.unclear.join(', ')}',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _quantity,
@@ -224,9 +356,10 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
+                      onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
                         labelText:
-                            'Quantity received (${widget.product.unit ?? 'pcs'})',
+                            'Quantity received (${_blankToNull(_packSize) == null ? widget.product.unit ?? 'pcs' : _blankToNull(_packName) ?? 'packs'})',
                       ),
                       validator: (value) => _number(value, positive: true),
                     ),
@@ -236,13 +369,180 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Unit purchase cost',
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        labelText: _blankToNull(_packSize) == null
+                            ? 'Unit purchase cost'
+                            : 'Cost per ${_blankToNull(_packName) ?? 'pack'}',
                         helperText:
                             'Last cost is a suggestion. Enter the cost for this receipt.',
+                        helperMaxLines: 3,
                       ),
                       validator: _number,
                     ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _gst,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      onChanged: (_) => setState(() {}),
+                      decoration: const InputDecoration(
+                        labelText: 'GST % on this item (optional)',
+                      ),
+                      validator: (value) {
+                        final rate = double.tryParse((value ?? '').trim());
+                        return (value ?? '').trim().isEmpty ||
+                                (rate != null && isAllowedGstRate(rate))
+                            ? null
+                            : 'Use a GST rate such as 5, 12, 18 or 28';
+                      },
+                    ),
+                    if (_blankToNull(_gst) != null) ...[
+                      const SizedBox(height: 12),
+                      const Text('The cost above is'),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        children: [
+                          for (final withGst in [false, true])
+                            ChoiceChip(
+                              label: Text(withGst ? 'With GST' : 'Before GST'),
+                              selected: _withGst == withGst,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.padded,
+                              onSelected: (_) =>
+                                  setState(() => _withGst = withGst),
+                            ),
+                        ],
+                      ),
+                    ],
+                    ExpansionTile(
+                      title: const Text('Box, free items and discount'),
+                      maintainState: true,
+                      initiallyExpanded:
+                          widget.line?.bill?.packSize != null ||
+                          widget.line?.bill?.freeQuantity != null ||
+                          widget.line?.bill?.discount != null,
+                      children: [
+                        if (widget.lastPack != null &&
+                            _blankToNull(_packSize) == null)
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton(
+                              onPressed: () => setState(() {
+                                // The suggested cost was for one unit.
+                                if (_cost.text == _suggestedCost) {
+                                  _cost.text = packRate(
+                                    _cost.text,
+                                    widget.lastPack!.size,
+                                  );
+                                }
+                                _packName.text = widget.lastPack!.name ?? '';
+                                _packSize.text = widget.lastPack!.size;
+                              }),
+                              child: Text(
+                                'Bought last time in ${widget.lastPack!.name ?? 'packs'} of ${widget.lastPack!.size}. Use this',
+                              ),
+                            ),
+                          ),
+                        TextFormField(
+                          controller: _packSize,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          onChanged: (_) => setState(() {}),
+                          decoration: InputDecoration(
+                            labelText:
+                                '${widget.product.unit ?? 'pcs'} in one box or pack',
+                            helperText:
+                                'Fill this when the bill counts boxes. Stock still counts ${widget.product.unit ?? 'pcs'}.',
+                            helperMaxLines: 3,
+                          ),
+                          validator: (value) => (value ?? '').trim().isEmpty
+                              ? null
+                              : _number(value, positive: true),
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _packName,
+                          maxLength: 30,
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(
+                            labelText: 'Pack name, such as Box',
+                          ),
+                        ),
+                        TextFormField(
+                          controller: _free,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(
+                            labelText: 'Free quantity',
+                            helperText:
+                                'For 10 + 1 free, enter 10 above and 1 here.',
+                            helperMaxLines: 3,
+                          ),
+                          validator: (value) =>
+                              _optionalAmount(value, places: 4),
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _discount,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(
+                            labelText: 'Discount on this line (₹)',
+                          ),
+                          validator: _optionalAmount,
+                        ),
+                      ],
+                    ),
+                    if (_summary(_amounts) case final summary?)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Text(
+                          summary,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      ),
+                    if (!_isNew)
+                      ExpansionTile(
+                        title: const Text('New selling price or MRP'),
+                        maintainState: true,
+                        children: [
+                          TextFormField(
+                            controller: _newPrice,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: 'New selling price (₹)',
+                              helperText:
+                                  'Now ${rupees(widget.product.sellingPrice)}. Blank keeps it.',
+                              helperMaxLines: 3,
+                            ),
+                            validator: _optionalAmount,
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _newMrp,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: 'New MRP (₹)',
+                              helperText: widget.product.printedMrp == null
+                                  ? 'No MRP saved yet.'
+                                  : 'Now ${rupees(widget.product.printedMrp!)}. Blank keeps it.',
+                              helperMaxLines: 3,
+                            ),
+                            validator: _optionalAmount,
+                          ),
+                        ],
+                      ),
                     ExpansionTile(
                       title: const Text('Batch and expiry (optional)'),
                       children: [

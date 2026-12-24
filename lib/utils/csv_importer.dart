@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:csv/csv.dart';
+import 'package:crypto/crypto.dart';
 import 'package:excel/excel.dart' as xl;
 import 'package:flutter/foundation.dart';
 import 'package:xml/xml.dart';
@@ -21,7 +22,10 @@ class ImportRowError {
 class ImportProductRow {
   final int number;
   final Product product;
-  const ImportProductRow(this.number, this.product);
+
+  /// False when the file gives no selling price and the cost stands in for it.
+  final bool priced;
+  const ImportProductRow(this.number, this.product, {this.priced = true});
 }
 
 /// Parsed rows ready to import plus the rows that were skipped.
@@ -31,11 +35,15 @@ class ImportParseResult {
   final List<ImportProductRow> rows;
   final List<String> warnings;
 
+  /// SHA-256 of the file, the same on the phone and the website.
+  final String? fileKey;
+
   const ImportParseResult(
     this.products,
     this.errors, {
     this.rows = const [],
     this.warnings = const [],
+    this.fileKey,
   });
 }
 
@@ -89,6 +97,20 @@ class CsvImporter {
     'mrp_price': ['mrp', 'printed_mrp', 'max_retail_price'],
   };
 
+  /// On a supplier's bill a plain "Rate" or "Price" is what the shop pays,
+  /// unless the file has a clearer cost column.
+  static const _rateAliases = [
+    'rate',
+    'price',
+    'unit_price',
+    'unit_rate',
+    'basic_rate',
+  ];
+
+  /// Headings are looked for in this many rows, below any shop name or bill
+  /// number.
+  static const _headerSearchRows = 20;
+
   static String get columnGuide =>
       'Required columns: ${requiredColumns.join(', ')}\n'
       'Optional columns: ${optionalColumns.join(', ')}';
@@ -130,10 +152,12 @@ class CsvImporter {
 
   /// Like [parseBytes], but returns the valid rows with per-row errors
   /// instead of failing the whole file. File-level problems still throw.
+  /// In an [itemList] a plain "Rate" is the selling price, not the cost.
   static Future<ImportParseResult> parseBytesDetailed(
     Uint8List bytes, {
     required String fileName,
     String? extension,
+    bool itemList = false,
   }) async {
     final ext = (extension ?? fileName.split('.').last).toLowerCase();
 
@@ -157,16 +181,24 @@ class CsvImporter {
       rows = _readCsv(content);
     }
 
-    return _parseRows(rows);
+    return _parseRows(
+      rows,
+      purchase: !itemList,
+      fileKey: sha256.convert(bytes).toString(),
+    );
   }
 
-  static ImportParseResult _parseRows(List<List<dynamic>> rows) {
+  static ImportParseResult _parseRows(
+    List<List<dynamic>> rows, {
+    required bool purchase,
+    required String fileKey,
+  }) {
     if (rows.isEmpty) throw Exception('File is empty');
     if (rows.length < 2) {
       throw Exception('File must have a header row and at least one data row');
     }
 
-    final header = _readHeader(rows);
+    final header = _readHeader(rows, purchase: purchase);
     final mapping = header.mapping;
     final recognized = mapping.values.whereType<int>().toSet();
     final ignored = [
@@ -193,6 +225,7 @@ class CsvImporter {
     final products = <Product>[];
     final errors = <ImportRowError>[];
     final numbered = <ImportProductRow>[];
+    var unpriced = 0;
     for (int i = header.index + 1; i < rows.length; i++) {
       final row = rows[i];
       if (_isBlankRow(row)) continue;
@@ -302,15 +335,26 @@ class CsvImporter {
         purchaseBatchNo: batch,
         purchaseExpiry: expiry,
       );
+      if (sellingPrice == null) unpriced++;
       products.add(product);
-      numbered.add(ImportProductRow(rowNumber, product));
+      numbered.add(
+        ImportProductRow(rowNumber, product, priced: sellingPrice != null),
+      );
     }
 
+    if (unpriced > 0) {
+      warnings.add(
+        '$unpriced ${unpriced == 1 ? 'row has' : 'rows have'} no selling '
+        'price. A new item from ${unpriced == 1 ? 'it' : 'them'} will sell at '
+        'cost until you change its price.',
+      );
+    }
     return ImportParseResult(
       products,
       errors,
       rows: numbered,
       warnings: warnings,
+      fileKey: fileKey,
     );
   }
 
@@ -319,26 +363,58 @@ class CsvImporter {
   static String _trimNumber(double v) =>
       v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
 
-  static _HeaderMatch _readHeader(List<List<dynamic>> rows) {
+  /// The first row naming every required column, so lines above the table are
+  /// skipped. Otherwise the first row with any text, to report what is missing.
+  static _HeaderMatch _readHeader(
+    List<List<dynamic>> rows, {
+    required bool purchase,
+  }) {
+    _HeaderMatch? first;
     for (var i = 0; i < rows.length; i++) {
       if (_isBlankRow(rows[i])) continue;
-      final headers = rows[i].map((value) => _normaliseHeader(value)).toList();
-      return _HeaderMatch(
+      if (first != null && i >= _headerSearchRows) break;
+      final match = _HeaderMatch(
         index: i,
         row: rows[i],
-        mapping: _mapColumns(headers),
+        mapping: _mapColumns(
+          rows[i].map((v) => _normaliseHeader(v)).toList(),
+          purchase: purchase,
+        ),
       );
+      if (_hasRequiredColumns(match.mapping)) return match;
+      first ??= match;
     }
-    throw Exception('File is empty');
+    return first ?? (throw Exception('File is empty'));
   }
+
+  static bool _hasRequiredColumns(Map<String, int?> mapping) =>
+      requiredColumns.every((column) => mapping[column] != null);
 
   /// Reads CSV content into rows.
   static List<List<dynamic>> _readCsv(String content) {
     // Keep every cell as text: number parsing turned barcodes/codes like
     // "001234" into 1234 and long codes into doubles, so they never matched.
-    return const CsvToListConverter(
-      shouldParseNumbers: false,
-    ).convert(content, eol: '\n');
+    final lines = content.split('\n');
+    final top = lines.take(_headerSearchRows).join('\n');
+    List<List<dynamic>> read(String text, String separator) =>
+        CsvToListConverter(
+          shouldParseNumbers: false,
+          fieldDelimiter: separator,
+        ).convert(text, eol: '\n');
+    const separators = [',', ';', '\t'];
+    for (final separator in separators) {
+      final found = read(top, separator).any(
+        (row) => _hasRequiredColumns(
+          _mapColumns(row.map((v) => _normaliseHeader(v as Object)).toList()),
+        ),
+      );
+      if (found) return read(content, separator);
+    }
+    int count(String separator) => separator.allMatches(lines.first).length;
+    return read(
+      content,
+      separators.reduce((best, s) => count(s) > count(best) ? s : best),
+    );
   }
 
   /// Reads an Excel file on a background isolate to prevent UI jank/crashes.
@@ -394,11 +470,33 @@ class CsvImporter {
       throw Exception('All sheets in the Excel file are empty');
     }
 
+    // The package reads a formula's text, not its result. Excel saves the last
+    // result beside it, so take that from the file itself.
+    List<List<dynamic>>? results;
+    if (sheet.rows.any(
+      (row) => row.any((cell) => cell?.value is xl.FormulaCellValue),
+    )) {
+      try {
+        results = _decodeXlsxArchive(bytes);
+      } catch (_) {
+        results = const []; // The cells are then reported as missing.
+      }
+    }
+
     final rows = <List<dynamic>>[];
-    for (final row in sheet.rows) {
+    for (final (r, row) in sheet.rows.indexed) {
       final values = <String>[];
-      for (final cell in row) {
-        values.add(_cellToString(cell));
+      for (final (c, cell) in row.indexed) {
+        if (cell?.value is xl.FormulaCellValue) {
+          final saved = results!;
+          values.add(
+            r < saved.length && c < saved[r].length
+                ? saved[r][c].toString()
+                : '',
+          );
+        } else {
+          values.add(_cellToString(cell));
+        }
       }
       rows.add(values);
     }
@@ -632,7 +730,10 @@ class CsvImporter {
 
   /// Maps standard header names (and their [_aliases]) to field names.
   /// An exact standard name wins over an alias.
-  static Map<String, int?> _mapColumns(List<String> headers) {
+  static Map<String, int?> _mapColumns(
+    List<String> headers, {
+    bool purchase = true,
+  }) {
     final mapping = <String, int?>{
       for (final column in [...requiredColumns, ...optionalColumns])
         column: null,
@@ -642,13 +743,20 @@ class CsvImporter {
         mapping[headers[i]] = i;
       }
     }
-    for (final entry in _aliases.entries) {
-      if (mapping[entry.key] != null) continue;
+    void find(String column, List<String> names) {
+      if (mapping[column] != null) return;
       for (int i = 0; i < headers.length; i++) {
-        if (entry.value.contains(headers[i]) && !mapping.values.contains(i)) {
-          mapping[entry.key] = i;
-          break;
+        if (names.contains(headers[i]) && !mapping.values.contains(i)) {
+          mapping[column] = i;
+          return;
         }
+      }
+    }
+
+    for (final entry in _aliases.entries) {
+      find(entry.key, entry.value);
+      if (purchase && entry.key == 'purchase_price') {
+        find(entry.key, _rateAliases);
       }
     }
     return mapping;

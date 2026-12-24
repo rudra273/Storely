@@ -4754,6 +4754,18 @@ abstract class AppLocalizations {
   /// **'Your full item list'**
   String get itemsExportHint;
 
+  /// No description provided for @itemsImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from Excel or CSV'**
+  String get itemsImport;
+
+  /// No description provided for @itemsImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds items and the stock you already have'**
+  String get itemsImportHint;
+
   /// No description provided for @itemsSelect.
   ///
   /// In en, this message translates to:

@@ -17,6 +17,7 @@ import '../models/item_settings.dart';
 import '../models/low_stock_threshold.dart';
 import '../models/product.dart';
 import '../models/product_purchase.dart';
+import '../models/purchase_bill.dart';
 import '../models/purchase_document.dart';
 import '../models/purchase_composer_draft.dart';
 import '../models/purchase_import_review.dart';
@@ -38,6 +39,7 @@ part 'products/product_formatters.dart';
 part 'products/product_filter_widgets.dart';
 part 'products/new_purchase_screen.dart';
 part 'products/purchase_restock_sheet.dart';
+part 'products/purchase_bill_sheet.dart';
 part 'products/purchase_import_review.dart';
 part 'products/product_editor_widgets.dart';
 part 'products/product_import_widgets.dart';
@@ -490,6 +492,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 () => _openLabels(_allProducts),
               ),
             ],
+            if (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)
+              row(
+                'items-menu-import',
+                Icons.upload_file_outlined,
+                l10n.itemsImport,
+                _importItems,
+                subtitle: l10n.itemsImportHint,
+              ),
             row(
               'items-menu-help',
               Icons.info_outline_rounded,
@@ -589,8 +599,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
   /// Picks a file and parses it into products. Shows a loading spinner over
   /// [dialogContext]. Returns null on cancel/empty/error.
   static Future<ImportParseResult?> _pickAndParseImportFile(
-    BuildContext dialogContext,
-  ) async {
+    BuildContext dialogContext, {
+    bool itemList = false,
+  }) async {
     final ctx = dialogContext;
     final result = await FilePicker.pickFiles(
       type: FileType.custom,
@@ -620,6 +631,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         bytes,
         fileName: file.name,
         extension: file.extension,
+        itemList: itemList,
       );
 
       if (ctx.mounted) Navigator.pop(ctx); // dismiss loading
@@ -638,6 +650,39 @@ class _ProductsScreenState extends State<ProductsScreen> {
         _showImportErrorDialog(ctx, e);
       }
       return null;
+    }
+  }
+
+  /// Adds items and the stock the shop already has. A supplier's bill goes
+  /// through New purchase instead, so nothing here counts as bought.
+  Future<void> _importItems() async {
+    final parsed = await _pickAndParseImportFile(context, itemList: true);
+    if (!mounted || parsed == null) return;
+    final db = DatabaseHelper.instance;
+    try {
+      final repeated = await db.hasItemImport(parsed.fileKey!);
+      if (!mounted) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (_) => ItemImportDialog(parsed: parsed, repeated: repeated),
+      );
+      if (confirmed != true || !mounted) return;
+      final result = await db.mergeProducts(
+        parsed.products,
+        fileKey: parsed.fileKey,
+        unpriced: {
+          for (final (i, row) in parsed.rows.indexed)
+            if (!row.priced) i,
+        },
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${result.added} added, ${result.updated} updated'),
+        ),
+      );
+    } catch (error) {
+      if (mounted) _showImportErrorDialog(context, error);
     }
   }
 
@@ -886,7 +931,20 @@ class _ProductsScreenState extends State<ProductsScreen> {
   static Future<void> openNewPurchaseFlow(BuildContext context) async {
     try {
       final db = DatabaseHelper.instance;
-      final draft = await db.openPurchaseDraft();
+      final drafts = await db.getPurchaseDrafts();
+      if (!context.mounted) return;
+      ({PurchaseComposerDraft? draft})? choice = (draft: null);
+      if (drafts.isNotEmpty) {
+        choice = await showModalBottomSheet<({PurchaseComposerDraft? draft})>(
+          context: context,
+          isScrollControlled: true,
+          builder: (_) => PurchaseDraftPicker(drafts: drafts),
+        );
+        if (choice == null) return;
+      }
+      final draft = choice.draft ?? await db.openPurchaseDraft(another: true);
+      final memory = await db.getPurchaseMemory();
+      final shop = await db.getShopProfile();
       final catalog = await db.getAllProducts();
       final suppliers = await db.getSupplierNames();
       final categories = await db.getCategories();
@@ -928,6 +986,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 ),
             pickAndParseImport: _pickAndParseImportFile,
             commitBatch: _commitPurchaseBatch,
+            memory: memory,
+            gstRegistered: shop?.gstRegistered,
           ),
         ),
       );

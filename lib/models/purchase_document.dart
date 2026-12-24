@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:uuid/uuid.dart';
+
 import '../utils/decimal_text.dart';
 
 /// Four-place stock decimals, allowing only insignificant double representation drift.
@@ -73,6 +75,9 @@ class PurchaseDocumentItem {
   final String returnedQuantity;
   final String returnableQuantity;
 
+  /// How the supplier billed the line, when it was more than quantity and cost.
+  final String? billedLabel;
+
   const PurchaseDocumentItem({
     required this.uuid,
     required this.movementUuid,
@@ -87,7 +92,33 @@ class PurchaseDocumentItem {
     this.lineNumber,
     this.returnedQuantity = '0',
     required this.returnableQuantity,
+    this.billedLabel,
   });
+
+  static String? _billed(Map<String, dynamic> json) {
+    String? decimal(String key) {
+      final value = json[key]?.toString();
+      if (value == null) return null;
+      final plain = normalizePurchaseDecimal(value);
+      return plain == '0' ? null : plain;
+    }
+
+    final free = decimal('free_quantity');
+    final rate = decimal('rate');
+    final pack = decimal('pack_size');
+    final gst = decimal('gst_percent');
+    final discount = decimal('line_discount');
+    final parts = [
+      if (rate != null)
+        'Billed at ${purchaseMoney(rate)}'
+            '${pack == null ? '' : ' per ${json['pack_name'] ?? 'pack'} of $pack'}',
+      if (gst != null)
+        '${json['rate_includes_tax'] == true ? 'with' : 'before'} $gst% GST',
+      if (discount != null) '${purchaseMoney(discount)} off',
+      if (free != null) '$free free',
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
 
   factory PurchaseDocumentItem.fromJson(Map<String, dynamic> json) {
     final quantity = json['quantity'] as String;
@@ -107,6 +138,7 @@ class PurchaseDocumentItem {
       lineNumber: (json['line_number'] as num?)?.toInt(),
       returnedQuantity: normalizePurchaseDecimal(returned),
       returnableQuantity: normalizePurchaseDecimal(returnable),
+      billedLabel: _billed(json),
     );
   }
 
@@ -337,6 +369,7 @@ class PurchaseDocument {
   String get taxAmount => _json['tax_amount'] as String? ?? '0';
   String get chargesAmount => _json['charges_amount'] as String? ?? '0';
   String get discountAmount => _json['discount_amount'] as String? ?? '0';
+  String get roundOff => _json['round_off'] as String? ?? '0';
   String? get dueDate => _json['due_date'] as String?;
   String? get invoiceNumber => _json['invoice_number'] as String?;
   String? get notes => _json['notes'] as String?;
@@ -430,3 +463,19 @@ class PurchaseDocument {
     return jsonEncode(canonical(this)) == jsonEncode(canonical(other));
   }
 }
+
+/// Names one return. Sending the same return again after a lost reply gives the
+/// same key, even after the app restarts, so the server records it once. When
+/// the first one shows on the purchase, an identical later return is a new one.
+String purchaseReturnRequestKey(
+  PurchaseDocument purchase,
+  Map<String, Object?> payload,
+) => const Uuid().v5(
+  Namespace.url.value,
+  jsonEncode([
+    'purchase-return',
+    purchase.uuid,
+    purchase.returns.length,
+    payload,
+  ]),
+);

@@ -384,10 +384,7 @@ mixin DatabaseReports {
       ..sort((a, b) => b.total.compareTo(a.total));
   }
 
-  Future<Set<String>> _reversedPurchaseUuids(
-    Database db,
-    String shopId,
-  ) async {
+  Future<Set<String>> _reversedPurchaseUuids(Database db, String shopId) async {
     final rows = await db.query(
       'purchase_documents',
       columns: ['uuid', 'payload'],
@@ -446,7 +443,10 @@ mixin DatabaseReports {
           'source_document_uuid',
         ],
         where:
-            "product_id = ? AND deleted_at IS NULL AND movement_type = 'purchase'",
+            // Opening stock can carry an expiry date without being a purchase.
+            "product_id = ? AND deleted_at IS NULL AND (movement_type = 'purchase' "
+            "OR (movement_type = 'adjustment' AND quantity_delta > 0 "
+            "AND expiry_date IS NOT NULL))",
         whereArgs: [p['id']],
         orderBy: 'created_at DESC, id DESC',
       );
@@ -474,8 +474,8 @@ mixin DatabaseReports {
     return result..sort((a, b) => a.expiry.compareTo(b.expiry));
   }
 
-  /// Stock received in [from]..[to], newest first. Opening stock entered
-  /// with a new product counts as a purchase.
+  /// Stock bought in [from]..[to], newest first. Opening stock is not a
+  /// purchase; items added before that rule may still be listed.
   Future<List<PurchaseRow>> purchaseRegister({
     required String from,
     required String to,
@@ -503,16 +503,16 @@ mixin DatabaseReports {
       for (final r in rows)
         if (!reversedPurchases.contains(r['source_document_uuid']))
           PurchaseRow(
-          date: DateTime.parse(r['created_at'] as String),
-          productName: r['name'] as String,
-          unit: r['unit'] as String?,
-          supplier: r['supplier'] as String?,
-          quantity: (r['quantity_delta'] as num).toDouble(),
-          unitCost: (r['unit_cost'] as num?)?.toDouble() ?? 0,
-          batchNo: r['batch_no'] as String?,
-          expiry: DateTime.tryParse(r['expiry_date']?.toString() ?? ''),
-          imported: r['source_type'] == 'import',
-        ),
+            date: DateTime.parse(r['created_at'] as String),
+            productName: r['name'] as String,
+            unit: r['unit'] as String?,
+            supplier: r['supplier'] as String?,
+            quantity: (r['quantity_delta'] as num).toDouble(),
+            unitCost: (r['unit_cost'] as num?)?.toDouble() ?? 0,
+            batchNo: r['batch_no'] as String?,
+            expiry: DateTime.tryParse(r['expiry_date']?.toString() ?? ''),
+            imported: r['source_type'] == 'import',
+          ),
     ];
   }
 

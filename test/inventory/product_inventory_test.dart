@@ -51,8 +51,7 @@ void main() {
         ], purchaseDate: secondDate);
 
         final products = await db.getAllProducts();
-        final summaries = await db.getProductPurchaseSummaries();
-        final rows = await _purchaseRows();
+        final rows = await _stockRows();
 
         expect(first.added, 1);
         expect(first.updated, 0);
@@ -64,11 +63,49 @@ void main() {
           products.single.purchasePrice,
           closeTo(303.3333, 0.001),
         ); // weighted average
-        expect(rows, hasLength(2));
-        expect(summaries[products.single.id]!.lastPurchaseDate, secondDate);
-        expect(summaries[products.single.id]!.lastPurchasePrice, 310);
+        expect(rows.map((row) => row['movement_type']), [
+          'adjustment',
+          'adjustment',
+        ]);
+        expect(rows.map((row) => row['notes']).toSet(), {'Item import'});
+        // Stock the shop already had is not a purchase.
+        expect(await _purchaseRows(), isEmpty);
+        expect(await db.getPurchaseDocuments(), isEmpty);
       },
     );
+
+    test('item import keeps settings the file does not give', () async {
+      await db.insertProduct(
+        Product(
+          name: 'Soap',
+          itemCode: 'S1',
+          mrp: 45,
+          purchasePrice: 30,
+          quantity: 2,
+          category: 'Bath',
+          gstPercent: 18,
+          purchaseTaxMode: PriceTaxMode.withTax,
+        ),
+      );
+      const fileKey =
+          'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+      expect(await db.hasItemImport(fileKey), isFalse);
+      await db.mergeProducts(
+        [Product(name: 'soap', mrp: 36, purchasePrice: 36, quantity: 4)],
+        unpriced: {0},
+        fileKey: fileKey,
+      );
+
+      final soap = (await db.getAllProducts()).single;
+      expect(soap.name, 'Soap');
+      expect(soap.quantity, 6);
+      expect(soap.purchasePrice, 34);
+      expect(soap.sellingPrice, 45);
+      expect(soap.category, 'Bath');
+      expect(soap.gstPercent, 18);
+      expect(soap.purchaseTaxMode, PriceTaxMode.withTax);
+      expect(await db.hasItemImport(fileKey), isTrue);
+    });
 
     test('same purchase batch is flagged as possible duplicate', () async {
       final purchaseDate = DateTime(2026, 4, 25);
@@ -109,7 +146,7 @@ void main() {
     });
 
     test(
-      'duplicate rows in one import retain row-level purchase movements',
+      'duplicate rows in one import keep one stock movement per row',
       () async {
         final result = await db.mergeProducts([
           Product(
@@ -129,7 +166,7 @@ void main() {
         ], purchaseDate: DateTime(2026, 4, 25));
 
         final products = await db.getAllProducts();
-        final rows = await _purchaseRows();
+        final rows = await _stockRows();
 
         expect(result.added, 1);
         expect(products.single.quantity, 15);
@@ -146,12 +183,23 @@ void main() {
     test('purchase date filter returns products bought on that date', () async {
       final firstDate = DateTime(2026, 4, 20);
       final secondDate = DateTime(2026, 4, 25);
-      await db.mergeProducts([
-        Product(name: 'Item A', mrp: 10, purchasePrice: 8, quantity: 2),
-        Product(name: 'Item B', mrp: 20, purchasePrice: 15, quantity: 3),
+      ProductPurchaseCommit bought(Product product, {Product? restock}) =>
+          ProductPurchaseCommit(
+            product: product,
+            quantityAdded: product.quantity,
+            restockTarget: restock,
+          );
+      await db.commitProductPurchaseBatch([
+        bought(Product(name: 'Item A', mrp: 10, purchasePrice: 8, quantity: 2)),
+        bought(
+          Product(name: 'Item B', mrp: 20, purchasePrice: 15, quantity: 3),
+        ),
       ], purchaseDate: firstDate);
-      await db.mergeProducts([
-        Product(name: 'Item B', mrp: 21, purchasePrice: 16, quantity: 4),
+      final itemB = (await db.getAllProducts()).singleWhere(
+        (p) => p.name == 'Item B',
+      );
+      await db.commitProductPurchaseBatch([
+        bought(itemB.copyWith(purchasePrice: 16, quantity: 4), restock: itemB),
       ], purchaseDate: secondDate);
 
       final products = await db.getAllProducts();
@@ -237,12 +285,9 @@ void main() {
       await db.updateProduct(product!.copyWith(name: 'Renamed', quantity: 7));
 
       final updated = await db.getProductById(productId);
-      final adjustments = (await _stockRows())
-          .where((row) => row['movement_type'] == StockMovementType.adjustment)
-          .toList();
       expect(updated!.name, 'Renamed');
       expect(updated.quantity, 10);
-      expect(adjustments, isEmpty);
+      expect((await _stockRows()).single['notes'], 'Opening stock');
     });
 
     test(
@@ -382,7 +427,7 @@ void main() {
     });
 
     test(
-      'replace import keeps purchase history and records a stocktake delta',
+      'replace import keeps stock history and records a stocktake delta',
       () async {
         await db.insertProduct(
           Product(name: 'Replace Me', mrp: 50, purchasePrice: 40, quantity: 10),
@@ -398,25 +443,35 @@ void main() {
         final stockRows = await _stockRows();
 
         expect(products.single.quantity, 3);
-        expect(summaries[products.single.id]!.totalPurchased, 10);
-        expect(rows, hasLength(1));
-        expect(rows.single['quantity_delta'], 10);
+        // Opening stock is kept in the history, but it was not bought.
+        expect(summaries, isEmpty);
+        expect(rows, isEmpty);
         expect(stockRows, hasLength(2));
+        expect(stockRows.first['movement_type'], 'adjustment');
+        expect(stockRows.first['notes'], 'Opening stock');
+        expect(stockRows.first['quantity_delta'], 10);
         expect(stockRows.last['movement_type'], 'stocktake');
         expect(stockRows.last['quantity_delta'], -7);
       },
     );
 
     test('purchase movements retain supplier for analytics', () async {
-      await db.mergeProducts([
-        Product(
-          name: 'Supplier Item',
-          mrp: 100,
-          purchasePrice: 80,
-          quantity: 4,
-          supplier: 'Acme',
-        ),
-      ], purchaseDate: DateTime(2026, 4, 25));
+      await db.commitProductPurchaseBatch(
+        [
+          ProductPurchaseCommit(
+            product: Product(
+              name: 'Supplier Item',
+              mrp: 100,
+              purchasePrice: 80,
+              quantity: 4,
+            ),
+            quantityAdded: 4,
+          ),
+        ],
+        purchaseDate: DateTime(2026, 4, 25),
+        usePurchaseSupplier: true,
+        purchaseSupplier: 'Acme',
+      );
 
       final rows = await db.kpiTopSuppliers();
 
@@ -522,6 +577,7 @@ void main() {
       final movements = await db.getStockMovementsForProduct(id);
       final adjustments = movements
           .where((m) => m.movementType == StockMovementType.adjustment)
+          .where((m) => m.notes != 'Opening stock')
           .toList();
       expect(adjustments.map((m) => m.quantityDelta).toSet(), {-2, 1});
       expect(adjustments.map((m) => m.notes).toSet(), {

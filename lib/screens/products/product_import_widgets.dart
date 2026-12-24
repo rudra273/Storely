@@ -68,3 +68,64 @@ class _ProductSuggestionList extends StatelessWidget {
     );
   }
 }
+
+/// What an item file will do, before anything is saved.
+class ItemImportDialog extends StatelessWidget {
+  final ImportParseResult parsed;
+  final bool repeated;
+  const ItemImportDialog({
+    super.key,
+    required this.parsed,
+    required this.repeated,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final error = TextStyle(color: Theme.of(context).colorScheme.error);
+    final errors = parsed.errors;
+    return AlertDialog(
+      title: Text('Import ${parsed.products.length} item(s)?'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'The quantities are added as stock you already have, not as a purchase. For a supplier bill, use New purchase.',
+            ),
+            if (repeated) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                'This file was imported before. Importing it again adds its stock a second time.',
+                style: error,
+              ),
+            ],
+            for (final warning in parsed.warnings) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(warning),
+            ],
+            if (errors.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text('${errors.length} row(s) will be left out:', style: error),
+              for (final row in errors.take(5))
+                Text('Row ${row.row}: ${row.message}'),
+              if (errors.length > 5) Text('and ${errors.length - 5} more'),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: parsed.products.isEmpty
+              ? null
+              : () => Navigator.pop(context, true),
+          child: Text(repeated ? 'Import again' : 'Import items'),
+        ),
+      ],
+    );
+  }
+}

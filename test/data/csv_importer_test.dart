@@ -8,6 +8,52 @@ import 'package:storely/models/product.dart';
 import 'package:storely/utils/csv_importer.dart';
 
 void main() {
+  Future<ImportParseResult> csv(String text) => CsvImporter.parseBytesDetailed(
+    Uint8List.fromList(utf8.encode(text)),
+    fileName: 'bill.csv',
+  );
+
+  test('lines above the headings are skipped, with any separator', () async {
+    for (final separator in [',', ';', '\t']) {
+      final table = 'Item,Qty,Cost\nSoap,5,20\n'.replaceAll(',', separator);
+      final result = await csv('Shree Traders, Pune\nBill no 41\n\n$table');
+      expect(result.errors, isEmpty);
+      expect(result.rows.single.number, 5);
+      expect(result.products.single.name, 'Soap');
+      expect(result.products.single.purchasePrice, 20);
+    }
+  });
+
+  test('a plain Rate on a bill is the cost, unless a cost is given', () async {
+    final bill = await csv('Item,Qty,Rate,MRP\nSoap,5,20,30\n');
+    expect(bill.products.single.purchasePrice, 20);
+    expect(bill.products.single.sellingPrice, 30);
+    expect(bill.warnings, isEmpty);
+    final both = await csv('Item,Qty,Rate,Cost\nSoap,5,30,20\n');
+    expect(both.products.single.purchasePrice, 20);
+    expect(both.products.single.sellingPrice, 30);
+  });
+
+  test('a missing selling price is pointed out', () async {
+    final result = await csv('Item,Qty,Rate\nSoap,5,20\n');
+    expect(result.products.single.sellingPrice, 20);
+    expect(result.warnings.single, contains('no selling price'));
+  });
+
+  test('a formula cell gives its saved result', () async {
+    final archive = ZipDecoder().decodeBytes(_formulaXlsx());
+    expect(archive.findFile('xl/worksheets/sheet1.xml'), isNotNull);
+    final result = await CsvImporter.parseBytesDetailed(
+      _formulaXlsx(),
+      fileName: 'bill.xlsx',
+    );
+    expect(
+      result.errors.single.message,
+      contains('Purchase price is required'),
+    );
+    expect(result.products.single.purchasePrice, 25);
+  });
+
   test('parses xlsx product rows from bytes', () async {
     final bytes = _xlsxBytes([
       [
@@ -244,4 +290,40 @@ Uint8List _xlsxWithBrokenSharedString() {
 void _addTextFile(Archive archive, String path, String content) {
   final bytes = utf8.encode(content);
   archive.addFile(ArchiveFile(path, bytes.length, bytes));
+}
+
+/// Excel saves a formula with its last result. The second row has none, as in
+/// a file made by a program that never calculated it.
+Uint8List _formulaXlsx() {
+  final book = xl.Excel.createExcel();
+  final sheet = book['Sheet1'];
+  sheet.appendRow([
+    xl.TextCellValue('Item'),
+    xl.TextCellValue('Qty'),
+    xl.TextCellValue('Cost'),
+  ]);
+  for (final name in ['Soap', 'Tea']) {
+    sheet.appendRow([
+      xl.TextCellValue(name),
+      xl.IntCellValue(4),
+      const xl.FormulaCellValue('100/4'),
+    ]);
+  }
+  final source = ZipDecoder().decodeBytes(book.encode()!);
+  final result = Archive();
+  for (final file in source.files) {
+    if (file.name == 'xl/worksheets/sheet1.xml') {
+      final text = utf8.decode(file.content as List<int>);
+      final withResult = text.replaceFirst(
+        RegExp(r'<f>100/4</f>(<v>[^<]*</v>|<v/>)?'),
+        '<f>100/4</f><v>25</v>',
+      );
+      expect(withResult, isNot(text));
+      _addTextFile(result, file.name, withResult);
+    } else {
+      final content = file.content as List<int>;
+      result.addFile(ArchiveFile(file.name, content.length, content));
+    }
+  }
+  return Uint8List.fromList(ZipEncoder().encode(result)!);
 }

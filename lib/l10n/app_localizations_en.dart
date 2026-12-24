@@ -2600,6 +2600,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemsExportHint => 'Your full item list';
 
   @override
+  String get itemsImport => 'Import from Excel or CSV';
+
+  @override
+  String get itemsImportHint => 'Adds items and the stock you already have';
+
+  @override
   String get itemsSelect => 'Select items';
 
   @override

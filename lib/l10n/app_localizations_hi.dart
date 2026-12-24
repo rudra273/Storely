@@ -2590,6 +2590,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get itemsExportHint => 'आपकी पूरी आइटम सूची';
 
   @override
+  String get itemsImport => 'Excel या CSV से इम्पोर्ट करें';
+
+  @override
+  String get itemsImportHint => 'आइटम और आपके पास मौजूद स्टॉक जोड़ता है';
+
+  @override
   String get itemsSelect => 'आइटम चुनें';
 
   @override

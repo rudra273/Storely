@@ -125,7 +125,9 @@ void main() {
       await tester.tap(find.text('Tea B'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Selling price and item settings stay unchanged.'),
+        find.text(
+          'Selling price and item settings stay unchanged unless you set new prices below.',
+        ),
         findsOneWidget,
       );
       await tester.enterText(find.byType(TextFormField).at(0), '1.25');
@@ -365,6 +367,9 @@ void main() {
   testWidgets(
     'failed save keeps recent edits visible and blocks purchase confirmation',
     (tester) async {
+      tester.view.physicalSize = const Size(800, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       late PurchaseComposerDraft draft;
       await tester.runAsync(() async {
         draft = await db.openPurchaseDraft();

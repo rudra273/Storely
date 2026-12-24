@@ -622,8 +622,11 @@ mixin DatabaseProducts {
             importRowNumber: line.importRowNumber,
             newProductKey: line.newProductKey,
             duplicateApproved: line.duplicateApproved,
+            bill: line.bill,
           ),
       ];
+      final problem = composerDraft.problem;
+      if (problem != null) throw StateError(problem);
       purchaseDate = composerDraft.date;
       importedRows = composerDraft.importedRows;
       purchaseSupplier = composerDraft.supplier;
@@ -726,6 +729,20 @@ mixin DatabaseProducts {
           usePurchaseSupplier && _normaliseName(purchaseSupplier) != null
           ? await _ensureSupplier(txn, purchaseSupplier!)
           : null;
+      if (composerDraft?.details.invoiceNumber != null &&
+          headerSupplierId != null) {
+        final existing = await _findPurchaseInvoice(
+          txn,
+          shop: composerDraft!.shopId,
+          supplierUuid: await _uuidForId(txn, 'parties', headerSupplierId),
+          supplierName: purchaseSupplier,
+          invoiceNumber: composerDraft.details.invoiceNumber!,
+          date: effectiveDate,
+        );
+        if (existing != null) throw StateError(_duplicateInvoice(existing));
+      }
+      // The bill behind each stock movement, in the order they are written.
+      final billed = <({PurchaseLineBill? bill, bool costIncludesTax})>[];
       var committed = 0;
       for (final commit in commits) {
         var normalized = commit.product.copyWith(
@@ -792,6 +809,8 @@ mixin DatabaseProducts {
               purchasePrice: normalized.purchasePrice,
               purchaseBatchNo: normalized.purchaseBatchNo,
               purchaseExpiry: normalized.purchaseExpiry,
+              sellingPrice: double.tryParse(commit.bill?.newSellingPrice ?? ''),
+              printedMrp: double.tryParse(commit.bill?.newMrp ?? ''),
             );
           }
           final restockProduct = normalized.copyWith(
@@ -844,10 +863,22 @@ mixin DatabaseProducts {
             createdProducts[key] = Product.fromMap(inserted.single);
           }
         }
+        if (normalized.trackStock && normalized.quantity > 0) {
+          billed.add((
+            bill: commit.bill,
+            costIncludesTax: costIncludesTax(normalized),
+          ));
+        }
         committed++;
       }
       if (hasTrackedStock) {
-        await _captureNativePurchase(txn, receiptUuid, effectiveDate);
+        await _captureNativePurchase(
+          txn,
+          receiptUuid,
+          effectiveDate,
+          billed: billed,
+          draft: composerDraft,
+        );
       }
       if (composerDraft != null) {
         await txn.update(
@@ -1354,15 +1385,25 @@ mixin DatabaseProducts {
     });
   }
 
+  /// Adds an item list: stock the shop already has, so not a purchase, as on
+  /// the website. Existing items get the added stock and an average cost, and
+  /// keep every setting the file does not give.
+  ///
+  /// [unpriced] holds the positions of rows without a selling price. [fileKey]
+  /// is the file's SHA-256, which also recognises an import on the website.
   Future<ProductImportResult> mergeProducts(
     List<Product> products, {
     DateTime? purchaseDate,
+    Set<int> unpriced = const {},
+    String? fileKey,
   }) async {
     await _requireAdminMutation();
     final db = await database;
     final date = purchaseDate ?? DateTime.now();
     final cleanProducts = products.map(_asImportedProduct).toList();
-    final batchKey = _importBatchKey(cleanProducts, date);
+    final batchKey = fileKey == null
+        ? _importBatchKey(cleanProducts, date)
+        : _itemFileKey(fileKey);
     final rowSetKey = _importRowSetKey(cleanProducts);
 
     return db.transaction((txn) async {
@@ -1380,9 +1421,16 @@ mixin DatabaseProducts {
           final current = Product.fromMap(existing.first);
           final merged = await _prepareProductForWrite(
             txn,
-            p.copyWith(
-              id: existingId,
-              uuid: current.uuid,
+            current.copyWith(
+              category: p.category,
+              unit: p.unit,
+              hsnCode: p.hsnCode,
+              gstPercent: p.gstPercent,
+              reorderLevel: p.reorderLevel,
+              printedMrp: p.printedMrp,
+              sellingPrice: unpriced.contains(rowNumber)
+                  ? null
+                  : p.sellingPrice,
               quantity: current.quantity + p.quantity,
               purchasePrice: weightedAverageCost(
                 onHand: current.quantity,
@@ -1390,7 +1438,6 @@ mixin DatabaseProducts {
                 added: p.quantity,
                 addedCost: p.purchasePrice,
               ),
-              createdAt: current.createdAt,
             ),
           );
           await txn.update(
@@ -1399,21 +1446,26 @@ mixin DatabaseProducts {
             where: 'id = ?',
             whereArgs: [existingId],
           );
-          await _insertStockMovement(
-            txn,
-            productId: existingId,
-            productUuid: merged.uuid,
-            movementType: StockMovementType.purchase,
-            quantityDelta: p.quantity,
-            unitCost: p.purchasePrice,
-            sourceType: 'import',
-            supplierId: merged.supplierId,
-            importBatchKey: batchKey,
-            importRowNumber: rowNumber + 1,
-            batchNo: p.purchaseBatchNo,
-            expiryDate: p.purchaseExpiry,
-            createdAt: date,
-          );
+          // A service has no stock to add.
+          if (current.trackStock) {
+            await _insertStockMovement(
+              txn,
+              productId: existingId,
+              productUuid: merged.uuid,
+              movementType: StockMovementType.adjustment,
+              reason: 'count',
+              notes: 'Item import',
+              quantityDelta: p.quantity,
+              unitCost: p.purchasePrice,
+              sourceType: 'import',
+              supplierId: merged.supplierId,
+              importBatchKey: batchKey,
+              importRowNumber: rowNumber + 1,
+              batchNo: p.purchaseBatchNo,
+              expiryDate: p.purchaseExpiry,
+              createdAt: date,
+            );
+          }
           await _syncProductQuantityCache(txn, existingId);
           updated++;
         } else {
@@ -1427,7 +1479,9 @@ mixin DatabaseProducts {
             txn,
             productId: id,
             productUuid: writeProduct.uuid,
-            movementType: StockMovementType.purchase,
+            movementType: StockMovementType.adjustment,
+            reason: 'count',
+            notes: 'Item import',
             quantityDelta: p.quantity,
             unitCost: writeProduct.purchasePrice,
             sourceType: 'import',
@@ -1450,6 +1504,28 @@ mixin DatabaseProducts {
         duplicateOnDifferentDate: duplicateOnDifferentDate,
       );
     });
+  }
+
+  /// The website's key for the same item file.
+  String _itemFileKey(String fileKey) => 'web:${fileKey.substring(0, 24)}';
+
+  /// Whether this item file was already imported, here or on the website.
+  Future<bool> hasItemImport(String fileKey) async {
+    final db = await database;
+    final rows = await db.query(
+      'stock_movements',
+      columns: ['id'],
+      where:
+          'shop_id = ? AND deleted_at IS NULL '
+          'AND (import_batch_key = ? OR import_batch_key LIKE ?)',
+      whereArgs: [
+        await _activeShopId(db),
+        _itemFileKey(fileKey),
+        '${_itemFileKey(fileKey)}:%',
+      ],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
   }
 
   Future<ProductImportResult> previewImportDuplicate(
@@ -1583,11 +1659,18 @@ mixin DatabaseProducts {
       conflictAlgorithm: ConflictAlgorithm.abort,
     );
     if (productToInsert.quantity > 0) {
+      // Stock the shop already had is not a purchase. The website records it
+      // the same way, so both show the same purchases.
+      final opening = purchaseDocumentUuid == null && importBatchKey == null;
       await _insertStockMovement(
         executor,
         productId: id,
         productUuid: productToInsert.uuid,
-        movementType: StockMovementType.purchase,
+        movementType: opening
+            ? StockMovementType.adjustment
+            : StockMovementType.purchase,
+        reason: opening ? 'count' : null,
+        notes: opening ? 'Opening stock' : null,
         quantityDelta: productToInsert.quantity,
         unitCost: productToInsert.purchasePrice,
         godownUuid: godownUuid,
@@ -1732,6 +1815,7 @@ mixin DatabaseProducts {
     String? sourceDocumentUuid,
     String? importBatchKey,
     int? importRowNumber,
+    String? reason,
     String? notes,
     String? batchNo,
     DateTime? expiryDate,
@@ -1762,6 +1846,7 @@ mixin DatabaseProducts {
       'source_document_uuid': sourceDocumentUuid,
       'import_batch_key': importBatchKey,
       'import_row_number': importRowNumber,
+      'reason': reason,
       'notes': notes,
       'batch_no': _normaliseName(batchNo),
       'expiry_date': expiryDate == null ? null : _dateOnly(expiryDate),

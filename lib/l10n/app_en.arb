@@ -1163,6 +1163,8 @@
   "itemsExportExcel": "Export to Excel",
   "itemsExportCsv": "Export to CSV",
   "itemsExportHint": "Your full item list",
+  "itemsImport": "Import from Excel or CSV",
+  "itemsImportHint": "Adds items and the stock you already have",
   "itemsSelect": "Select items",
   "itemsSelectHint": "Print labels or delete. Tip: long-press an item.",
   "itemsPrintLabels": "Print barcode labels",
