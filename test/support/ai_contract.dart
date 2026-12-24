@@ -47,7 +47,8 @@ String? resultProblem(String tool, Object? value) {
 /// Only the JSON Schema words the contract uses. An unknown one fails loudly.
 const _known = {
   r'$ref', 'type', 'const', 'enum', 'properties', 'required', 'pattern', //
-  'additionalProperties', 'items', 'minItems', 'maxItems', 'minLength',
+  'additionalProperties', 'items', 'minItems', 'maxItems', 'minLength', //
+  'uniqueItems',
   'maxLength', 'minimum', 'maximum', 'oneOf', 'dependentRequired', 'format',
   'default', 'description',
 };
@@ -120,6 +121,9 @@ String? _problem(Json schema, Object? v, Json root, [String at = r'$']) {
     if (v.length < (schema['minItems'] as int? ?? 0) ||
         v.length > (schema['maxItems'] as int? ?? v.length)) {
       return '$at has a bad size';
+    }
+    if (schema['uniqueItems'] == true && v.toSet().length != v.length) {
+      return '$at has the same entry twice';
     }
     if (schema['items'] case final Json items) {
       for (final (i, item) in v.indexed) {

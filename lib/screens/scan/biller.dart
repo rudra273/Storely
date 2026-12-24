@@ -145,10 +145,14 @@ class _BillerBridge implements BillerHost {
   }
 
   @override
-  void refused({required bool locked}) {
+  void refused(VoiceRefusal why) {
     if (!_s.mounted) return;
     final l10n = _s.context.l10n;
-    _s._voiceNote(locked ? l10n.billerLocked : l10n.billerUnknown);
+    _s._voiceNote(switch (why) {
+      VoiceRefusal.locked => l10n.billerLocked,
+      VoiceRefusal.unknown => l10n.billerUnknown,
+      VoiceRefusal.tooMuch => l10n.billerTooMuch,
+    });
   }
 }
 
@@ -208,7 +212,6 @@ extension _VoiceBilling on _ScanScreenState {
       _voiceNote(l10n.billerCheckBill);
       return;
     }
-    final locale = Localizations.localeOf(context).languageCode;
     FocusManager.instance.primaryFocus?.unfocus();
     _refresh(() => _startingVoice = true);
     BillerLive? live;
@@ -226,13 +229,18 @@ extension _VoiceBilling on _ScanScreenState {
         actor: client.actor,
         version: access.noticeVersion,
       );
-      if (!agreed ||
+      if (!agreed || !mounted) return;
+      var languages = await savedBillingLanguages(client.actor);
+      if (!mounted) return;
+      languages ??= await chooseBillingLanguages(context, actor: client.actor);
+      if (languages == null ||
           !mounted ||
           _pickerOpen ||
           _isOpeningBillSheet ||
           ModalRoute.of(context)?.isCurrent != true) {
         return;
       }
+      final spoken = languages;
       _voiceActor = client.actor;
       live = _live = BillerLive(
         items: _voice,
@@ -242,7 +250,7 @@ extension _VoiceBilling on _ScanScreenState {
           if (now.shopId != client.shop || api.user?.id != client.actor) {
             throw const FormatException('Checkout shop or account changed');
           }
-          return client.startBiller(key, locale == 'hi' ? 'hi' : 'en');
+          return client.startBiller(key, spoken);
         },
         connect: () => openBillerSocket(client),
         onWarning: (seconds) {

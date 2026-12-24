@@ -3781,6 +3781,16 @@ class AppLocalizationsHi extends AppLocalizations {
       'आवाज़ पहचानना रुक गया। फिर कोशिश करें, या सवाल टाइप करें।';
 
   @override
+  String get billingLanguages => 'वॉइस बिलिंग की भाषाएँ';
+
+  @override
+  String get billingLanguagesTitle => 'आप किन भाषाओं में बिल बनाते हैं?';
+
+  @override
+  String get billingLanguagesHint =>
+      'English हमेशा चालू रहती है। 2 और भाषाएँ चुन सकते हैं। इसे ऐप सेटिंग्स में बदल सकते हैं।';
+
+  @override
   String get billerStart => 'बोलकर बिल शुरू करें';
 
   @override
@@ -3826,6 +3836,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get billerLocked => 'यह आइटम आपने हाथ से बदला है। इसे छूकर ठीक करें।';
+
+  @override
+  String get billerTooMuch =>
+      'यह आवाज़ से जोड़ी गई मात्रा से ज़्यादा है। इसे छूकर ठीक करें।';
 
   @override
   String get billerUnknown => 'बदलने वाला आइटम नहीं मिला। इसे छूकर ठीक करें।';

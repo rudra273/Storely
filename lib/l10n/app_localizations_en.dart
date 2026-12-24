@@ -3789,6 +3789,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Speech recognition stopped. Try again, or type your question.';
 
   @override
+  String get billingLanguages => 'Voice billing languages';
+
+  @override
+  String get billingLanguagesTitle => 'Which languages do you bill in?';
+
+  @override
+  String get billingLanguagesHint =>
+      'English is always on. Choose up to 2 more. You can change this in App settings.';
+
+  @override
   String get billerStart => 'Start voice billing';
 
   @override
@@ -3834,6 +3844,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billerLocked => 'You changed this item by hand. Fix it by touch.';
+
+  @override
+  String get billerTooMuch =>
+      'That is more than you added by voice. Fix it by touch.';
 
   @override
   String get billerUnknown =>

@@ -144,8 +144,8 @@ void main() {
               if (message!['type'] == 'tool.result') {
                 // Saved before the server hears about it.
                 final answer = message['result'] as Json;
-                if (answer['status'] != 'locked' &&
-                    answer['status'] != 'unknown_item') {
+                const refused = {'locked', 'unknown_item', 'too_much'};
+                if (!refused.contains(answer['status'])) {
                   expect([
                     for (final a in bill.saved['applied'] as List) a['id'],
                   ], contains(message['call_id']));

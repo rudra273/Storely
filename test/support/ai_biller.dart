@@ -174,8 +174,7 @@ class MemoryBill implements BillerHost {
   void corrected(String callId, VoiceItem before, VoiceItem? after) =>
       events.add('corrected $callId');
   @override
-  void refused({required bool locked}) =>
-      events.add(locked ? 'refused locked' : 'refused unknown');
+  void refused(VoiceRefusal why) => events.add('refused ${why.name}');
 
   List<List<String>> get shown => [
     for (final line in lines.entries)

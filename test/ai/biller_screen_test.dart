@@ -11,6 +11,7 @@ import 'package:storely/models/bill.dart';
 import 'package:storely/models/bill_settings.dart';
 import 'package:storely/models/party.dart';
 import 'package:storely/models/product.dart';
+import 'package:storely/screens/ai/billing_languages.dart';
 import 'package:storely/screens/scan_screen.dart';
 import 'package:storely/services/ai/biller_live.dart';
 import 'package:storely/services/cloud_service.dart';
@@ -38,6 +39,7 @@ void main() {
     cloudState = CloudService.instance.state.value;
     SharedPreferences.setMockInitialValues({
       'storely_ai_notice.${cloudUser['id']}': 1,
+      'storely_ai_languages.${cloudUser['id']}': ['hi'],
     });
     await resetTestDatabase('biller-screen.db');
     await db.saveBillSettings(BillSettings());
@@ -165,6 +167,7 @@ void main() {
     ScriptSocket socket,
     String ref, [
     String? quantity,
+    String action = 'set_quantity',
   ]) async {
     seq++;
     socket.serve({
@@ -174,7 +177,7 @@ void main() {
       'name': 'correct_bill_item',
       'arguments': {
         'ref': ref,
-        'action': quantity == null ? 'remove' : 'set_quantity',
+        'action': quantity == null ? 'remove' : action,
         'quantity': ?quantity,
       },
     });
@@ -243,6 +246,69 @@ void main() {
     await settleIo(tester);
     expect(find.byKey(const ValueKey('voice-unclear')), findsNothing);
     expect(await lines(tester), hasLength(3));
+    await leave(tester);
+  });
+
+  testWidgets('billing languages are asked once and sent, at 200% text', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'storely_ai_notice.${cloudUser['id']}': 1,
+    });
+    await open(tester, scale: 2);
+    final mic = find.byKey(const ValueKey('checkout-start-voice'));
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pump();
+      await tester.tap(finder);
+      await settleIo(tester);
+    }
+
+    Finder language(String code) =>
+        find.byKey(ValueKey('billing-language-$code'));
+
+    // Going back does not start the mic and saves nothing.
+    await tap(mic);
+    expect(find.text(l.billingLanguagesTitle), findsOneWidget);
+    await tap(find.text(l.cancel));
+    expect(server.sockets, isEmpty);
+    expect(await savedBillingLanguages('${cloudUser['id']}'), isNull);
+
+    await tap(mic);
+    expect(tester.widget<CheckboxListTile>(language('hi')).value, isTrue);
+    await tap(language('hi'));
+    await tap(language('or'));
+    await tap(language('hi'));
+    expect(tester.widget<CheckboxListTile>(language('bn')).onChanged, isNull);
+    await tap(find.byKey(const ValueKey('billing-languages-done')));
+    await waitForIo(
+      tester,
+      () => server.sockets.isNotEmpty,
+      reason: 'Expected a live connection',
+    );
+    final sent = cloud.bodies['POST /v1/shops/${scope.shopId}/ai/sessions'];
+    expect((sent as Map)['languages'], ['or', 'hi']);
+    expect(await savedBillingLanguages('${cloudUser['id']}'), ['or', 'hi']);
+    expect(tester.takeException(), isNull);
+    await leave(tester);
+  });
+
+  testWidgets('taking 2 kg away from 3 kg leaves 1 kg', (tester) async {
+    await open(tester);
+    final socket = await speak(tester);
+    await say(tester, socket, 'potato', quantity: '3');
+    await correct(tester, socket, 'v1', '2', 'reduce');
+    expect((await lines(tester)).single.quantity, 1);
+    expect(find.text(l.billerChanged('Potato', '1 kg')), findsOneWidget);
+    await tester.tap(find.text(l.undo));
+    await settleIo(tester);
+    expect((await lines(tester)).single.quantity, 3);
+
+    await correct(tester, socket, 'v1', '5', 'reduce');
+    expect((await lines(tester)).single.quantity, 3);
+    expect(find.text(l.billerTooMuch), findsOneWidget);
+    await correct(tester, socket, 'v1', '3', 'reduce');
+    expect(await lines(tester), isEmpty);
     await leave(tester);
   });
 

@@ -128,16 +128,19 @@ class AiClient {
   Future<Json> _send(String path, Json body) =>
       api.postJson('$_path/$path', body, expectedUserId: actor);
 
-  /// Asks for a ticket to open one live Biller connection.
-  Future<BillerTicket> startBiller(String requestKey, String locale) async =>
-      BillerTicket.fromJson(
-        await _send('sessions', {
-          'v': 3,
-          'agent': 'biller',
-          'request_key': requestKey,
-          'locale': locale,
-        }),
-      );
+  /// Asks for a ticket to open one live Biller connection. [languages] are
+  /// spoken besides English, main one first.
+  Future<BillerTicket> startBiller(
+    String requestKey,
+    List<String> languages,
+  ) async => BillerTicket.fromJson(
+    await _send('sessions', {
+      'v': 3,
+      'agent': 'biller',
+      'request_key': requestKey,
+      'languages': languages,
+    }),
+  );
 
   /// One model step of an Analyst question (contract §5.1).
   Future<ChatReply> chat(ChatTurn turn) async =>

@@ -14,6 +14,27 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
   bool _checkingAppLock = false;
   String? _appLockMessage;
 
+  /// Voice billing needs an account, and each account has its own languages.
+  final String? _actor = storelyAiEnabled
+      ? CloudService.instance.accountApi?.user?.id
+      : null;
+  List<String>? _billingLanguages;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_actor case final actor?) {
+      savedBillingLanguages(actor).then((saved) {
+        if (mounted) setState(() => _billingLanguages = saved);
+      });
+    }
+  }
+
+  Future<void> _chooseBillingLanguages(String actor) async {
+    final chosen = await chooseBillingLanguages(context, actor: actor);
+    if (chosen != null && mounted) setState(() => _billingLanguages = chosen);
+  }
+
   Future<void> _setTheme(AppThemePreference value) async {
     setState(() => _themePreference = value);
     await AppSettingsService.instance.setThemePreference(value);
@@ -147,6 +168,26 @@ class _AppSettingsSheetState extends State<_AppSettingsSheet> {
               if (mounted) setState(() {});
             },
           ),
+          if (_actor case final actor?) ...[
+            const SizedBox(height: AppSpacing.md),
+            Material(
+              type: MaterialType.transparency,
+              child: ListTile(
+                key: const ValueKey('settings-billing-languages'),
+                contentPadding: EdgeInsets.zero,
+                leading: const _PanelIcon(icon: Icons.mic_none_rounded),
+                title: Text(l10n.billingLanguages),
+                subtitle: _billingLanguages == null
+                    ? null
+                    : Text(
+                        billingLanguagesLabel(_billingLanguages!),
+                        style: AppText.caption,
+                      ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _chooseBillingLanguages(actor),
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.lg),
           const Divider(height: 1),
           const SizedBox(height: AppSpacing.md),

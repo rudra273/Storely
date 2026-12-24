@@ -11,6 +11,9 @@ import 'item_match.dart';
 
 // Logs name only the kind of error: its text could hold what was said.
 
+/// Why a spoken correction changed nothing.
+enum VoiceRefusal { unknown, locked, tooMuch }
+
 /// The open bill, as Storely Biller may change it. Quantities are thousandths.
 abstract interface class BillerHost {
   Future<List<Product>> catalog();
@@ -38,7 +41,7 @@ abstract interface class BillerHost {
   void corrected(String callId, VoiceItem before, VoiceItem? after);
 
   /// A spoken correction was refused; the merchant has to fix it by touch.
-  void refused({required bool locked});
+  void refused(VoiceRefusal why);
 }
 
 enum VoiceStatus {
@@ -436,10 +439,15 @@ class BillerItems extends ChangeNotifier {
       }),
     );
     if (before == null || before.status == VoiceStatus.locked) {
-      host.refused(locked: before != null);
+      host.refused(before == null ? VoiceRefusal.unknown : VoiceRefusal.locked);
       return answer(before == null ? 'unknown_item' : 'locked');
     }
-    final amount = ask.quantity == null ? 0 : _thousandths(ask.quantity!);
+    final asked = ask.quantity == null ? 0 : _thousandths(ask.quantity!);
+    final amount = ask.reduce ? before.thousandths - asked : asked;
+    if (amount < 0) {
+      host.refused(VoiceRefusal.tooMuch);
+      return answer('too_much');
+    }
     final after = amount == 0 ? null : before._with(thousandths: amount);
     if (!_swap(before, after)) {
       throw const AiInputError('The bill cannot take this quantity');

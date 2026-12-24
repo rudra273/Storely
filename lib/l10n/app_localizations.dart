@@ -6644,6 +6644,24 @@ abstract class AppLocalizations {
   /// **'Speech recognition stopped. Try again, or type your question.'**
   String get aiMicUnavailable;
 
+  /// No description provided for @billingLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice billing languages'**
+  String get billingLanguages;
+
+  /// No description provided for @billingLanguagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which languages do you bill in?'**
+  String get billingLanguagesTitle;
+
+  /// No description provided for @billingLanguagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'English is always on. Choose up to 2 more. You can change this in App settings.'**
+  String get billingLanguagesHint;
+
   /// No description provided for @billerStart.
   ///
   /// In en, this message translates to:
@@ -6721,6 +6739,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You changed this item by hand. Fix it by touch.'**
   String get billerLocked;
+
+  /// No description provided for @billerTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'That is more than you added by voice. Fix it by touch.'**
+  String get billerTooMuch;
 
   /// No description provided for @billerUnknown.
   ///

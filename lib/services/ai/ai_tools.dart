@@ -186,11 +186,13 @@ List<String> _names(Object? raw) {
   return [for (final n in raw) _words(n, 'names', 60)];
 }
 
-/// One `correct_bill_item` call. A null [quantity] removes the item.
+/// One `correct_bill_item` call. A null [quantity] removes the item. With
+/// [reduce] it is the amount to take away, otherwise the new amount.
 class BillCorrection {
   final String ref;
   final double? quantity;
-  const BillCorrection._(this.ref, this.quantity);
+  final bool reduce;
+  const BillCorrection._(this.ref, this.quantity, {this.reduce = false});
 
   static final _ref = RegExp(r'^v[1-9][0-9]{0,3}$');
 
@@ -201,18 +203,20 @@ class BillCorrection {
       throw const AiInputError('ref must name a voice item, like v1');
     }
     switch (a['action']) {
-      case 'set_quantity':
+      case 'set_quantity' || 'reduce':
         final quantity = readAiQuantity(a['quantity']);
         if (quantity == null) {
           throw const AiInputError(
             'quantity must be a positive decimal string',
           );
         }
-        return BillCorrection._(ref, quantity);
+        return BillCorrection._(ref, quantity, reduce: a['action'] == 'reduce');
       case 'remove' when !a.containsKey('quantity'):
         return BillCorrection._(ref, null);
       default:
-        throw const AiInputError('action must be set_quantity or remove');
+        throw const AiInputError(
+          'action must be set_quantity, reduce or remove',
+        );
     }
   }
 }
