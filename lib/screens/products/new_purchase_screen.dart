@@ -122,6 +122,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     final details = await showModalBottomSheet<PurchaseBillDetails>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => PurchaseBillSheet(draft: _current),
     );
     if (!mounted || details == null) return;
@@ -135,6 +136,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     final updated = await showModalBottomSheet<PurchaseDraftLine>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => PurchaseRestockSheet(product: line.product, line: line),
     );
     if (!mounted || updated == null || !_validLine(updated)) return;
@@ -183,6 +185,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     final product = await showModalBottomSheet<Product>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => PurchaseProductPicker(
         products: widget.catalog,
         scanBarcode: widget.scanBarcode,
@@ -192,6 +195,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     final line = await showModalBottomSheet<PurchaseDraftLine>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => PurchaseRestockSheet(
         product: product,
         lastPack: widget.memory.packs[product.uuid],
@@ -210,6 +214,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
         ? await showModalBottomSheet<PurchaseDraftLine>(
             context: context,
             isScrollControlled: true,
+            useSafeArea: true,
             builder: (_) => PurchaseRestockSheet(
               product: line.restockTarget!,
               line: line,
@@ -587,7 +592,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
   Widget _lineCard(int index) {
     final line = _lines[index];
     final unclear = line.bill?.unclear ?? const [];
-    final free = line.bill?.freeQuantity;
+    final free = line.bill?.freeStock;
     final amount = purchaseCentsText(
       purchaseLineCents(
         purchaseDecimal(line.quantityAdded),
@@ -599,7 +604,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
         onTap: _busy ? null : () => _edit(index),
         title: Text(line.name),
         subtitle: Text(
-          '${line.isRestock ? 'Restock' : 'New product'}${line.importRowNumber == null ? '' : ' · File row ${line.importRowNumber}'} · ${purchaseDecimal(line.quantityAdded)} ${line.product.unit ?? ''} × ${purchaseMoney(purchaseDecimal(line.product.purchasePrice))}\n${purchaseMoney(amount)}${free == null ? '' : ' · $free free'}${unclear.isEmpty ? '' : '\nCheck: ${unclear.join(', ')}'}',
+          '${line.isRestock ? 'Restock' : 'New product'}${line.importRowNumber == null ? '' : ' · File row ${line.importRowNumber}'} · ${purchaseDecimal(line.quantityAdded)} ${line.product.unit ?? ''} × ${purchaseMoney(purchaseDecimal(line.product.purchasePrice))}\n${purchaseMoney(amount)}${free == null ? '' : ' · $free ${line.product.unit ?? ''} free'}${unclear.isEmpty ? '' : '\nCheck: ${unclear.join(', ')}'}',
         ),
         leading: line.isRestock
             ? null

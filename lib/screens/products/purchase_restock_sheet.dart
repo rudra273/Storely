@@ -150,7 +150,10 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
     _cost = TextEditingController(
       text:
           bill?.rate ??
-          normalizePurchaseDecimal(p.purchasePrice.toStringAsFixed(4)),
+          // Never bought before: an empty box, not a cost of zero.
+          (widget.line == null && p.purchasePrice == 0
+              ? ''
+              : normalizePurchaseDecimal(p.purchasePrice.toStringAsFixed(4))),
     );
     _withGst = bill?.isPriced == true
         ? bill!.rateIncludesTax
@@ -167,11 +170,10 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
     final withGst = widget.gstRegistered == null
         ? null
         : !widget.gstRegistered!;
-    if (widget.line == null &&
-        gst > 0 &&
-        withGst != null &&
-        withGst != _withGst) {
-      _cost.text = convertRate(_cost.text, _gst.text, addTax: withGst);
+    if (widget.line == null && withGst != null && withGst != _withGst) {
+      if (gst > 0 && _cost.text.isNotEmpty) {
+        _cost.text = convertRate(_cost.text, _gst.text, addTax: withGst);
+      }
       _withGst = withGst;
     }
     _free = TextEditingController(text: bill?.freeQuantity);
@@ -259,10 +261,14 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
     final unit = widget.product.unit ?? 'pcs';
     final cost = double.parse(amounts.unitCost);
     final last = widget.product.purchasePrice;
-    final mode = costIncludesTax(widget.product) ? 'with GST' : 'before GST';
+    final mode = amounts.tax == BigInt.zero
+        ? ''
+        : costIncludesTax(widget.product)
+        ? ' (with GST)'
+        : ' (before GST)';
     final text =
         'Adds ${amounts.stockQuantity} $unit at '
-        '${purchaseMoney(amounts.unitCost)} each ($mode). '
+        '${purchaseMoney(amounts.unitCost)} each$mode. '
         'Line total ${purchaseMoney(purchaseCentsText(amounts.taxable + amounts.tax))}.';
     if (_isNew || last <= 0 || (cost - last).abs() < 0.005) return text;
     final change = (cost - last).abs() / last * 100;
@@ -374,8 +380,9 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                         labelText: _blankToNull(_packSize) == null
                             ? 'Unit purchase cost'
                             : 'Cost per ${_blankToNull(_packName) ?? 'pack'}',
-                        helperText:
-                            'Last cost is a suggestion. Enter the cost for this receipt.',
+                        helperText: _suggestedCost.isEmpty
+                            ? null
+                            : 'Last cost is a suggestion. Enter the cost for this receipt.',
                         helperMaxLines: 3,
                       ),
                       validator: _number,
@@ -418,6 +425,10 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                     ],
                     ExpansionTile(
                       title: const Text('Box, free items and discount'),
+                      // Room for the first field's floating label.
+                      childrenPadding: const EdgeInsets.only(
+                        top: AppSpacing.sm,
+                      ),
                       maintainState: true,
                       initiallyExpanded:
                           widget.line?.bill?.packSize != null ||
@@ -431,7 +442,8 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                             child: TextButton(
                               onPressed: () => setState(() {
                                 // The suggested cost was for one unit.
-                                if (_cost.text == _suggestedCost) {
+                                if (_cost.text.isNotEmpty &&
+                                    _cost.text == _suggestedCost) {
                                   _cost.text = packRate(
                                     _cost.text,
                                     widget.lastPack!.size,
@@ -511,6 +523,10 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                     if (!_isNew)
                       ExpansionTile(
                         title: const Text('New selling price or MRP'),
+                        // Room for the first field's floating label.
+                        childrenPadding: const EdgeInsets.only(
+                          top: AppSpacing.sm,
+                        ),
                         maintainState: true,
                         children: [
                           TextFormField(
@@ -545,6 +561,10 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                       ),
                     ExpansionTile(
                       title: const Text('Batch and expiry (optional)'),
+                      // Room for the first field's floating label.
+                      childrenPadding: const EdgeInsets.only(
+                        top: AppSpacing.sm,
+                      ),
                       children: [
                         TextFormField(
                           controller: _batch,

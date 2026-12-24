@@ -676,6 +676,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
         },
       );
       if (!mounted) return;
+      await _loadProducts();
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('${result.added} added, ${result.updated} updated'),

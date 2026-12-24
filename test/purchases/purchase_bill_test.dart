@@ -342,5 +342,47 @@ void main() {
       expect(find.text('1416'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('an item never bought before has no cost yet', (tester) async {
+      await pump(
+        tester,
+        PurchaseRestockSheet(
+          gstRegistered: false,
+          lastPack: (name: 'Box', size: '12'),
+          product: Product(name: 'Soap', sellingPrice: 25, quantity: 0),
+        ),
+      );
+      expect(find.text('0'), findsNothing);
+      await tester.ensureVisible(find.text('Box, free items and discount'));
+      await tester.tap(find.text('Box, free items and discount'));
+      await tester.pumpAndSettle();
+      final pack = find.textContaining('Bought last time in Box of 12');
+      await tester.ensureVisible(pack);
+      await tester.tap(pack);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      // An unregistered shop types costs with GST in them.
+      final gst = find.widgetWithText(
+        TextFormField,
+        'GST % on this item (optional)',
+      );
+      await tester.ensureVisible(gst);
+      await tester.enterText(gst, '18');
+      await tester.pumpAndSettle();
+      final chip = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'With GST'),
+      );
+      expect(chip.selected, isTrue);
+    });
+
+    test('free goods are counted in the item unit', () {
+      const bill = PurchaseLineBill(
+        quantity: '2',
+        freeQuantity: '1',
+        packSize: '12',
+        rate: '120',
+      );
+      expect(bill.freeStock, '12');
+    });
   });
 }
