@@ -50,7 +50,6 @@ internal class AssistSpeechChannel(private val context: Context, messenger: Bina
                     call.argument<String>("language") ?: "en",
                     result,
                 )
-                "silent" -> result.success(silent())
                 "stop" -> {
                     stop()
                     result.success(null)

@@ -43,6 +43,23 @@ mixin DatabaseCheckoutDrafts {
     });
   }
 
+  /// What voice added to the bill that is open now, or null.
+  Future<Map<String, dynamic>?> loadBillerDraft(CheckoutScope scope) async {
+    final db = await database;
+    return db.transaction((txn) async {
+      await _assertCheckoutScope(txn, scope);
+      final rows = await txn.query(
+        'biller_drafts',
+        columns: ['payload'],
+        where: _billerWhere,
+        whereArgs: _billerArgs(scope, ''),
+      );
+      if (rows.isEmpty) return null;
+      final payload = jsonDecode(rows.single['payload'] as String);
+      return payload is Map<String, dynamic> ? payload : null;
+    });
+  }
+
   /// Updates an existing identity only. A consumed/tombstoned cart never revives.
   Future<CheckoutCart> writeCheckoutState(
     CheckoutCart expected,
@@ -213,6 +230,7 @@ mixin DatabaseCheckoutDrafts {
             where: 'cart_uuid = ?',
             whereArgs: [old.cart.uuid],
           );
+          await _moveBillerDraft(txn, scope, '', parkedUuid);
         } else if (active != null) {
           throw StateError(
             'The current cart was already consumed before swapping.',
@@ -254,6 +272,12 @@ mixin DatabaseCheckoutDrafts {
         where: 'cart_uuid = ?',
         whereArgs: [row['uuid']],
       );
+      await _moveBillerDraft(
+        txn,
+        scope,
+        from == 'draft' ? '' : row['uuid'] as String,
+        to == 'draft' ? '' : uuid,
+      );
       notifyDatabaseChanged();
       return CheckoutCart(
         HeldBill.fromMap({...newRow, 'id': newId}),
@@ -263,6 +287,60 @@ mixin DatabaseCheckoutDrafts {
       );
     });
   }
+}
+
+const _billerWhere =
+    'shop_id = ? AND owner = ? AND device_id = ? AND cart_uuid = ?';
+
+List<Object> _billerArgs(CheckoutScope scope, String cart) => [
+  scope.shopId,
+  scope.owner ?? '',
+  scope.deviceId,
+  cart,
+];
+
+/// Writes the voice items of the open bill. An empty [state] forgets them.
+Future<void> _writeBillerDraft(
+  DatabaseExecutor txn,
+  CheckoutScope scope,
+  Map<String, dynamic> state,
+) async {
+  if (state.isEmpty) {
+    await txn.delete(
+      'biller_drafts',
+      where: _billerWhere,
+      whereArgs: _billerArgs(scope, ''),
+    );
+    return;
+  }
+  await txn.insert('biller_drafts', {
+    'shop_id': scope.shopId,
+    'owner': scope.owner ?? '',
+    'device_id': scope.deviceId,
+    'cart_uuid': '',
+    'payload': jsonEncode(state),
+    'updated_at': _nowIso(),
+  }, conflictAlgorithm: ConflictAlgorithm.replace);
+}
+
+/// Voice items follow their bill when it is held or resumed.
+Future<void> _moveBillerDraft(
+  DatabaseExecutor txn,
+  CheckoutScope scope,
+  String from,
+  String to,
+) async {
+  await txn.delete(
+    'biller_drafts',
+    where: _billerWhere,
+    whereArgs: _billerArgs(scope, to),
+  );
+  await txn.update(
+    'biller_drafts',
+    {'cart_uuid': to, 'updated_at': _nowIso()},
+    where: _billerWhere,
+    whereArgs: _billerArgs(scope, from),
+  );
 }
 
 Future<String?> _checkoutOwner(DatabaseExecutor txn) async {

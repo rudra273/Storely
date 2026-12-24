@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storely/models/product.dart';
-import 'package:storely/services/ai/assist.dart';
+import 'package:storely/services/ai/ai_messages.dart';
 import 'package:storely/services/ai/item_match.dart';
 
 void main() {
@@ -30,7 +30,7 @@ void main() {
     String said, {
     String unit = 'catalog',
     List<String> names = const [],
-  }) => shop.find(AssistAdd('op', said, unit, 1, names: names));
+  }) => shop.find(SpokenItem('op', said, unit, 1, names: names));
   List<String> options(
     String said, {
     String unit = 'catalog',
@@ -85,7 +85,7 @@ void main() {
     // A looser second guess never counts as the exact name.
     expect(find('meetha', names: ['jaggery', 'sugar']).sure, isNull);
     final brown = ItemMatcher([item('Sugar', 'kg'), item('Brown Sugar', 'kg')]);
-    const said = AssistAdd('op', 'sugar', 'kg', 1);
+    const said = SpokenItem('op', 'sugar', 'kg', 1);
     expect(brown.find(said).sure, isNull);
     expect(brown.find(said).options.first.name, 'Sugar');
     final twins = ItemMatcher([item('Sugar', 'kg'), item('sugar', 'kg')]);
@@ -105,7 +105,13 @@ void main() {
     ]);
     final watch = Stopwatch()..start();
     large.find(
-      const AssistAdd('op', 'surf', 'pc', 1, names: ['washing powder', 'soap']),
+      const SpokenItem(
+        'op',
+        'surf',
+        'pc',
+        1,
+        names: ['washing powder', 'soap'],
+      ),
     );
     expect(watch.elapsedMilliseconds, lessThan(1000));
   });

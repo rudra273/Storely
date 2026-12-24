@@ -194,6 +194,13 @@ mixin DatabaseSync {
               'shop_id = ? AND origin_device_id = ? AND owner_user_id IS NULL',
           whereArgs: [shop, device],
         );
+        await txn.update(
+          'biller_drafts',
+          {'owner': userId},
+          where: "shop_id = ? AND device_id = ? AND owner = ''",
+          whereArgs: [shop, device],
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
       }
       await txn.insert('cloud_sync_state', {
         'key': 'preference_owner',

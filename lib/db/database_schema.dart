@@ -6,7 +6,7 @@ mixin DatabaseSchema {
     final path = join(dbPath, filePath);
     final db = await openDatabase(
       path,
-      version: 31,
+      version: 32,
       onConfigure: _configureDB,
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
@@ -52,6 +52,7 @@ mixin DatabaseSchema {
     await _ensureV29Columns(db);
     await _ensureV30Columns(db);
     await _ensureV31Columns(db);
+    await _createBillerDraftTable(db);
     await _seedBaseData(db);
     await _runOneShotMigrations(db);
   }
@@ -71,6 +72,7 @@ mixin DatabaseSchema {
     await _ensureV29Columns(db);
     await _ensureV30Columns(db);
     await _ensureV31Columns(db);
+    await _createBillerDraftTable(db);
     await _ensureStoreProfileColumns(db);
     await _runOneShotMigrations(db);
     await _ensureSyncTracking(db);
@@ -239,6 +241,7 @@ mixin DatabaseSchema {
         payload TEXT NOT NULL
       )
     ''');
+    await _createBillerDraftTable(executor);
     await executor.execute('''
       CREATE TABLE IF NOT EXISTS native_billing_commands(
         command_id TEXT PRIMARY KEY,
@@ -1141,6 +1144,25 @@ mixin DatabaseSchema {
       'tcs_enabled': 'INTEGER NOT NULL DEFAULT 0',
       'extra_details': 'TEXT',
     });
+  }
+
+  /// v32: what was added by voice to each unsaved bill on this phone: the item
+  /// references, the items still to be chosen and the calls already applied.
+  /// It stays on the phone. An empty `cart_uuid` is the bill that is open now,
+  /// which may hold unclear items before it has any line.
+  Future<void> _createBillerDraftTable(DatabaseExecutor executor) async {
+    await executor.execute('''
+      CREATE TABLE IF NOT EXISTS biller_drafts(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        shop_id TEXT NOT NULL,
+        owner TEXT NOT NULL DEFAULT '',
+        device_id TEXT NOT NULL,
+        cart_uuid TEXT NOT NULL DEFAULT '',
+        payload TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(shop_id, owner, device_id, cart_uuid)
+      )
+    ''');
   }
 
   Future<void> _ensureV31Columns(DatabaseExecutor executor) async {

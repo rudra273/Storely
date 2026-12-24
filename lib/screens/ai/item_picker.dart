@@ -1,11 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/product.dart';
 import '../../services/ai/ai_speaker.dart';
-import '../../services/ai/assist.dart';
+import '../../services/ai/ai_messages.dart';
 import '../../services/ai/item_match.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/money.dart';
@@ -13,40 +11,19 @@ import '../../utils/money.dart';
 String _amount(double n) =>
     n == n.roundToDouble() ? n.toStringAsFixed(0) : '$n';
 
-/// "2 Lux Soap, 1 kg Sugar" for a spoken line.
-String spokenItems(Map<AssistAdd, Product> lines) => [
-  for (final e in lines.entries)
-    [
-      _amount(e.key.quantity),
-      if (e.key.unit == 'kg') 'kg',
-      e.value.name,
-    ].join(' '),
-].join(', ');
-
 /// Asks which item the merchant meant, one popup per item. Closing a popup
 /// skips that item. Only a tap ever picks one.
-Future<Map<AssistAdd, Product>> chooseItems(
+Future<Map<SpokenItem, Product>> chooseItems(
   BuildContext context,
   ItemMatcher matcher,
-  List<AssistAdd> ask, {
-  bool speak = true,
-}) async {
-  final picked = <AssistAdd, Product>{};
+  List<SpokenItem> ask,
+) async {
+  final picked = <SpokenItem, Product>{};
   // Forget the text field first, or closing the popup reopens the keyboard.
   FocusManager.instance.primaryFocus?.unfocus();
   for (final (i, op) in ask.indexed) {
     if (!context.mounted) break;
     final match = matcher.find(op);
-    final l = context.l10n;
-    if (speak) {
-      unawaited(
-        AiSpeaker.instance.say(
-          match.options.isEmpty
-              ? l.assistSayMissing(op.mention)
-              : l.assistSayWhich(op.mention),
-        ),
-      );
-    }
     final product = await showDialog<Product>(
       context: context,
       builder: (context) => Dialog(
@@ -65,14 +42,13 @@ Future<Map<AssistAdd, Product>> chooseItems(
         ),
       ),
     );
-    if (speak) await AiSpeaker.instance.stop();
     if (product != null) picked[op] = product;
   }
   return picked;
 }
 
 class ItemPicker extends StatefulWidget {
-  final AssistAdd op;
+  final SpokenItem op;
   final ItemMatcher matcher;
   final List<Product> options;
   final (int, int)? step;
@@ -204,66 +180,6 @@ class _ItemPickerState extends State<ItemPicker> {
       ),
     );
   }
-}
-
-/// Switches spoken replies in New Bill on or off, next to the mic.
-class AiSpeakerButton extends StatefulWidget {
-  /// On a page with content behind it.
-  final bool filled;
-  const AiSpeakerButton({super.key, this.filled = false});
-
-  @override
-  State<AiSpeakerButton> createState() => _AiSpeakerButtonState();
-}
-
-class _AiSpeakerButtonState extends State<AiSpeakerButton> {
-  final speaker = AiSpeaker.instance;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(speaker.load());
-  }
-
-  Future<void> _toggle() async {
-    final l = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    void tell(String text) => messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
-    final on = !speaker.value;
-    await speaker.turn(on);
-    tell(on ? l.assistSpeakerOn : l.assistSpeakerOff);
-    if (!on) return;
-    if (await speaker.silent()) tell(l.assistSpeakerSilent);
-    if (!await speaker.say(l.assistSpeakerOn)) tell(l.assistSpeakerMissing);
-  }
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: speaker,
-    builder: (context, on, _) => IconButton(
-      key: const ValueKey('ai-speaker'),
-      isSelected: on,
-      tooltip: on
-          ? context.l10n.assistSpeakerTurnOff
-          : context.l10n.assistSpeakerTurnOn,
-      onPressed: _toggle,
-      style: IconButton.styleFrom(
-        minimumSize: const Size.square(48),
-        backgroundColor: widget.filled ? AppColors.surfaceOf(context) : null,
-        side: widget.filled
-            ? BorderSide(color: AppColors.cardBorderOf(context))
-            : null,
-      ),
-      icon: Icon(
-        on ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-        color: on
-            ? AppColors.labelOf(context)
-            : AppColors.tertiaryLabelOf(context),
-      ),
-    ),
-  );
 }
 
 /// Reads one chat reply aloud, or stops it.

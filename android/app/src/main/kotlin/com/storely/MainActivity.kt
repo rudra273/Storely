@@ -12,6 +12,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val photos = AiPhotos(this)
     private var voice: AssistAudioChannel? = null
     private var speech: AssistSpeechChannel? = null
+    private var dictation: AiDictationChannel? = null
     private val micPermission = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
     ) { granted -> voice?.permissionResult(granted) }
@@ -26,6 +27,7 @@ class MainActivity : FlutterFragmentActivity() {
             micPermission.launch(android.Manifest.permission.RECORD_AUDIO)
         }
         speech = AssistSpeechChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        dictation = AiDictationChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         usbPrinter = UsbPrinterChannel(
             applicationContext,
             flutterEngine.dartExecutor.binaryMessenger,
@@ -57,6 +59,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onPause() {
         voice?.interrupt()
         speech?.stop()
+        dictation?.cancel()
         super.onPause()
     }
 
@@ -66,6 +69,8 @@ class MainActivity : FlutterFragmentActivity() {
         voice = null
         speech?.dispose()
         speech = null
+        dictation?.dispose()
+        dictation = null
         usbPrinter?.dispose()
         usbPrinter = null
         whatsAppShare?.dispose()

@@ -39,8 +39,8 @@ environment or `dart_define.json`; the script prints which one it built. Before 
 
 - the production database has migration `0002`, the server has its Gemini key, and AI
   is switched on in the admin page;
-- the privacy policy and the Play data safety form cover the microphone, and text,
-  voice and photos sent to Google Gemini.
+- the privacy policy and the Play data safety form cover the microphone, Android's
+  speech service, and text, voice and photos sent to Google or OpenAI.
 
 ## Obfuscation and crash symbols
 

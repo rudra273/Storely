@@ -3661,78 +3661,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Preview unavailable. The bill is saved, and you can still print or share it.';
 
   @override
-  String get assistBilling => 'Add items with Assist';
-
-  @override
-  String get assistHelp => 'Ask about Storely';
-
-  @override
   String get assistManual => 'Assist unavailable. Continue manually.';
-
-  @override
-  String get assistPrompt => 'Add 2 packs milk and 1 kg rice';
-
-  @override
-  String get assistAllowance => 'Trials left today';
-
-  @override
-  String get assistReset => 'Renews at midnight IST';
-
-  @override
-  String get assistMiss => 'No matching item and unit';
-
-  @override
-  String get assistApply => 'Add selected items';
 
   @override
   String get assistSkip => 'Skip';
 
   @override
-  String get assistSend => 'Send';
-
-  @override
-  String get assistPending =>
-      'Items saved. Acknowledgement pending. Check the bill before retrying.';
-
-  @override
-  String get assistStock => 'Insufficient stock';
-
-  @override
-  String get assistHelpHint => 'For item entry, open Assist in Create Bill.';
-
-  @override
   String get assistSignIn => 'Sign in to use Storely Assist.';
 
   @override
-  String get assistDisclosure =>
-      'When you tap Send, Storely sends your text to Google Gemini. Leave out personal details, passwords and payment information.';
-
-  @override
-  String get assistUnsupportedBill =>
-      'No items added. Try a customer name, item and quantity.';
-
-  @override
-  String get assistUnsupportedHelp =>
-      'Try asking about a Storely feature without including personal details.';
-
-  @override
-  String get assistUnavailableBill =>
-      'Assist is unavailable. Your bill is unchanged. Continue manually.';
-
-  @override
-  String get assistLimit =>
-      'Daily limit reached. Try again after midnight IST.';
-
-  @override
-  String get assistVoiceNotice =>
-      'Voice sends audio to Google Gemini. Avoid private details. Exact matches go into your draft automatically. You choose when items are similar. Listening resumes until you stop.';
-
-  @override
   String get assistVoiceDenied => 'Allow microphone access to speak a bill.';
-
-  @override
-  String get assistVoiceStopped =>
-      'Voice stopped. Check the draft before trying again.';
 
   @override
   String get assistVoiceWaiting => 'Please wait…';
@@ -3741,26 +3679,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistVoiceListening => 'Listening in English, Hindi or Hinglish…';
 
   @override
-  String get assistVoiceWarning => 'Listening ends in a few seconds';
-
-  @override
   String get assistVoiceStart => 'Start voice billing';
-
-  @override
-  String get assistVoiceStop => 'Stop voice';
-
-  @override
-  String get assistVoiceInterrupt => 'Skip reply';
-
-  @override
-  String get assistVoiceMute => 'Toggle spoken replies';
-
-  @override
-  String get assistVoiceReply => 'Assist is replying';
-
-  @override
-  String get assistChooseCustomer =>
-      'Choose the customer on the bill, then try again.';
 
   @override
   String get assistMicSearching => 'Searching your items';
@@ -3805,53 +3724,177 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistListenStop => 'Stop reading';
 
   @override
-  String get assistSpeakerOn => 'Spoken replies are on';
-
-  @override
-  String get assistSpeakerOff => 'Spoken replies are off';
-
-  @override
-  String get assistSpeakerTurnOn => 'Turn on spoken replies';
-
-  @override
-  String get assistSpeakerTurnOff => 'Turn off spoken replies';
-
-  @override
-  String get assistSpeakerSilent =>
-      'Spoken replies are on. Turn up the media volume to hear them.';
-
-  @override
   String get assistSpeakerMissing =>
       'This phone has no voice for this language. Add one in your phone’s text-to-speech settings.';
-
-  @override
-  String get assistNoSpeech =>
-      'I couldn’t hear you. Tap the mic and speak close to the phone.';
 
   @override
   String get assistNotCaught =>
       'I didn’t catch an item. Tap the mic and say the item name.';
 
   @override
-  String get assistVoiceEnded =>
-      'Voice switched off after a while. Tap the mic to continue.';
+  String get aiNoticeTitle => 'Before you use Storely AI';
 
   @override
-  String get assistVoiceBusy =>
-      'Voice is busy right now. Try again in a minute.';
+  String get aiNoticeProviders =>
+      'Storely AI uses models from Google and OpenAI. Either company may process what you send, whichever plan you have.';
 
   @override
-  String assistSayAdded(String items) {
-    return '$items added';
+  String get aiNoticeAnalyst =>
+      'Storely Analyst sends your question and only the shop results needed to answer it. These can include customer names, sales and balances.';
+
+  @override
+  String get aiNoticeBiller =>
+      'Storely Biller sends sound from the microphone while it is on, and the names and quantities of the items you added by voice. It never sends prices or totals.';
+
+  @override
+  String get aiNoticeSpeech =>
+      'The mic in chat uses your phone’s Android speech service, which may process the sound online. You see the text before you send it.';
+
+  @override
+  String get aiNoticeControl =>
+      'Storely AI never saves a bill. Leave out passwords and payment details.';
+
+  @override
+  String get aiNoticeAgree => 'Agree and continue';
+
+  @override
+  String get aiNoticeLater => 'Not now';
+
+  @override
+  String get aiMicSpeak => 'Speak your question';
+
+  @override
+  String get aiMicFinish => 'Finish speaking';
+
+  @override
+  String get aiMicListening => 'Listening…';
+
+  @override
+  String get aiMicDenied => 'Allow microphone access to speak a question.';
+
+  @override
+  String get aiMicNoSpeech =>
+      'I couldn’t hear you. Tap the mic and speak close to the phone.';
+
+  @override
+  String get aiMicOffline =>
+      'Speech recognition needs internet on this phone. You can still type.';
+
+  @override
+  String get aiMicLanguage =>
+      'This phone can’t recognise this language. Add it in your phone’s speech settings, or type.';
+
+  @override
+  String get aiMicUnavailable =>
+      'Speech recognition stopped. Try again, or type your question.';
+
+  @override
+  String get billerStart => 'Start voice billing';
+
+  @override
+  String get billerStop => 'Turn off the mic';
+
+  @override
+  String get billerReconnecting => 'Reconnecting…';
+
+  @override
+  String get billerOffline =>
+      'Voice disconnected. Your items are safe. Tap the mic to continue.';
+
+  @override
+  String get billerEndedSilence =>
+      'The mic turned off because nobody was speaking.';
+
+  @override
+  String get billerEndedLimit =>
+      'Today’s voice time is used. It renews at midnight IST. Your items are still on the bill.';
+
+  @override
+  String get billerEndedAccess =>
+      'Voice billing is no longer available for your account.';
+
+  @override
+  String get billerEndedReplaced =>
+      'Voice billing started on another device, so the mic turned off here.';
+
+  @override
+  String get billerCapacity =>
+      'Voice billing has reached today’s limit for all shops. Add items by hand.';
+
+  @override
+  String get billerBusy => 'Voice billing is busy. Try again in a minute.';
+
+  @override
+  String get billerFailed =>
+      'Voice billing stopped. Check the bill, then tap the mic to continue.';
+
+  @override
+  String get billerUnavailable =>
+      'Voice billing is unavailable. Add items by hand.';
+
+  @override
+  String get billerLocked => 'You changed this item by hand. Fix it by touch.';
+
+  @override
+  String get billerUnknown =>
+      'Couldn’t find the item to change. Fix it by touch.';
+
+  @override
+  String get billerChoose => 'Choose item';
+
+  @override
+  String get billerNotFound => 'Not found. Tap to search.';
+
+  @override
+  String get billerRemove => 'Remove';
+
+  @override
+  String get billerReview => 'Review items';
+
+  @override
+  String get billerCheckBill =>
+      'Check the bill for typed amounts before using voice.';
+
+  @override
+  String billerWarning(int seconds) {
+    return 'Voice time ends in $seconds seconds';
   }
 
   @override
-  String assistSayWhich(String said) {
-    return 'Which $said?';
+  String billerChanged(String name, String quantity) {
+    return '$name: $quantity';
   }
 
   @override
-  String assistSayMissing(String said) {
-    return '$said not found. Please choose an item.';
+  String billerRemoved(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String billerUnclearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items need a choice',
+      one: '1 item needs a choice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billerReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count spoken items are not on the bill yet. Choose or remove them first.',
+      one: '1 spoken item is not on the bill yet. Choose or remove it first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billerChooseCustomer(String name) {
+    return 'You said “$name”. Choose the customer on the bill.';
   }
 }

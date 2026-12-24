@@ -134,6 +134,10 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
+        <!-- Speech recognition — speaks a question into the Storely AI message box -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
         <!-- url_launcher — needed for opening external links (bill sharing, etc.) -->
         <intent>
             <action android:name="android.intent.action.VIEW"/>
