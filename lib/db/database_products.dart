@@ -1389,13 +1389,19 @@ mixin DatabaseProducts {
   /// the website. Existing items get the added stock and an average cost, and
   /// keep every setting the file does not give.
   ///
-  /// [unpriced] holds the positions of rows without a selling price. [fileKey]
-  /// is the file's SHA-256, which also recognises an import on the website.
+  /// [unpriced] holds the positions of rows without a selling price. A price of
+  /// 0 is one the file does not give: it never replaces or lowers a known one.
+  /// [fileKey] is the file's SHA-256, which also recognises an import on the
+  /// website. [targets] holds the UUID of the item the owner chose for a row.
+  /// [changeUnit] is the owner's answer for each row of [importUnitChanges].
+  /// Without one nothing is saved: 40 pieces must never become 40 kilos.
   Future<ProductImportResult> mergeProducts(
     List<Product> products, {
     DateTime? purchaseDate,
     Set<int> unpriced = const {},
     String? fileKey,
+    Map<int, String> targets = const {},
+    Map<int, bool> changeUnit = const {},
   }) async {
     await _requireAdminMutation();
     final db = await database;
@@ -1414,25 +1420,50 @@ mixin DatabaseProducts {
           : false;
       for (var rowNumber = 0; rowNumber < cleanProducts.length; rowNumber++) {
         final p = cleanProducts[rowNumber];
-        final existing = await _findExistingProductRows(txn, p);
+        final target = targets[rowNumber];
+        final existing = target == null
+            ? await _findExistingProductRows(txn, p)
+            : await _queryProducts(
+                txn,
+                where: 'p.uuid = ?',
+                whereArgs: [target],
+                limit: 1,
+              );
+        if (target != null && existing.isEmpty) {
+          throw StateError(
+            'Item "${p.name}" was removed. Choose another item for this row.',
+          );
+        }
 
         if (existing.isNotEmpty) {
           final existingId = existing.first['id'] as int;
           final current = Product.fromMap(existing.first);
+          final newUnit = _otherUnit(current, p);
+          if (newUnit && !changeUnit.containsKey(rowNumber)) {
+            throw StateError(
+              '"${p.name}" is counted in ${current.unit ?? 'pcs'}, but the list '
+              'also has it in ${p.unit}. Nothing was imported. Use one unit for '
+              'it and try again.',
+            );
+          }
           final merged = await _prepareProductForWrite(
             txn,
             current.copyWith(
               category: p.category,
-              unit: p.unit,
+              unit: newUnit
+                  ? (changeUnit[rowNumber]! ? p.unit : null)
+                  : current.unit == null
+                  ? p.unit
+                  : null,
               hsnCode: p.hsnCode,
               gstPercent: p.gstPercent,
               reorderLevel: p.reorderLevel,
               printedMrp: p.printedMrp,
-              sellingPrice: unpriced.contains(rowNumber)
+              sellingPrice: unpriced.contains(rowNumber) || p.sellingPrice <= 0
                   ? null
                   : p.sellingPrice,
               quantity: current.quantity + p.quantity,
-              purchasePrice: weightedAverageCost(
+              purchasePrice: importedCost(
                 onHand: current.quantity,
                 currentCost: current.purchasePrice,
                 added: p.quantity,
@@ -1456,7 +1487,9 @@ mixin DatabaseProducts {
               reason: 'count',
               notes: 'Item import',
               quantityDelta: p.quantity,
-              unitCost: p.purchasePrice,
+              unitCost: p.purchasePrice > 0
+                  ? p.purchasePrice
+                  : current.purchasePrice,
               sourceType: 'import',
               supplierId: merged.supplierId,
               importBatchKey: batchKey,
@@ -1504,6 +1537,24 @@ mixin DatabaseProducts {
         duplicateOnDifferentDate: duplicateOnDifferentDate,
       );
     });
+  }
+
+  static bool _otherUnit(Product item, Product row) =>
+      row.unit != null && !sameUnitName(row.unit, item.unit);
+
+  /// The rows of an item list that count an existing item in another unit, by
+  /// position, with that item. The owner answers each before [mergeProducts].
+  Future<Map<int, Product>> importUnitChanges(List<Product> products) async {
+    final db = await database;
+    final changes = <int, Product>{};
+    for (final (i, row) in products.indexed) {
+      if (row.unit == null) continue;
+      final rows = await _findExistingProductRows(db, row);
+      if (rows.isEmpty) continue;
+      final item = Product.fromMap(rows.first);
+      if (_otherUnit(item, row)) changes[i] = item;
+    }
+    return changes;
   }
 
   /// The website's key for the same item file.

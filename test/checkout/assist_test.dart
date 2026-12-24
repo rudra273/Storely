@@ -5,29 +5,18 @@ import 'package:storely/l10n/app_localizations_en.dart';
 import 'package:storely/l10n/app_localizations_hi.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/ai/ai_notice.dart';
-import 'package:storely/screens/ai/storely_ai.dart';
 import 'package:storely/services/ai/ai_messages.dart';
 import 'package:storely/services/ai/ai_tools.dart';
 import 'package:storely/services/ai/item_match.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  test(
-    'A paper bill flags unclear lines and keeps the original for review',
-    () {
-      const text = 'Rice 2 45\nMilk 1 30\nTotal 120';
-      final proposal = paperBillPreview(text);
-      expect(proposal['rows'][2]['warn'], true);
-      expect(proposal['ocr'], text);
-      expect(proposal['total'], '₹120.00');
-    },
-  );
-
   test('The notice names both providers in both languages', () {
     for (final l in [AppLocalizationsEn(), AppLocalizationsHi()]) {
       expect(l.aiNoticeProviders, contains('Google'));
       expect(l.aiNoticeProviders, contains('OpenAI'));
       expect(l.aiNoticeSpeech, contains('Android'));
+      expect(l.aiNoticeStocker, contains('GSTIN'));
     }
   });
 

@@ -1,9 +1,11 @@
-import 'dart:math' as math;
 import 'dart:convert';
 
+import '../../utils/units.dart';
 import '../../models/product.dart';
 import '../../models/sale_quantity.dart';
 import '../api/api_client.dart';
+
+export '../../utils/units.dart' show amountIn;
 
 /// Messages of the Storely AI contract v3 (test/fixtures/ai/v3/README.md).
 /// Anything outside the contract is refused with a [FormatException].
@@ -48,6 +50,9 @@ class AiAccess {
   final Set<String> providers;
   final int noticeVersion;
 
+  /// Photos and files Stocker may still read today. Null: not now.
+  final int? readsLeft;
+
   AiAccess._(
     this.analyst,
     this.biller,
@@ -58,6 +63,7 @@ class AiAccess {
     this.reason,
     this.providers,
     this.noticeVersion,
+    this.readsLeft,
   );
 
   factory AiAccess.fromJson(Json json) {
@@ -87,6 +93,11 @@ class AiAccess {
         reason,
         providers.whereType<String>().toSet(),
         notice,
+        switch (json['stocker']) {
+          {'available': true, 'reads_left': final int left} => left,
+          {'available': false, 'reads_left': 0} => 0,
+          _ => null,
+        },
       );
     }
     _bad('AI access');
@@ -140,6 +151,15 @@ class AiClient {
       'request_key': requestKey,
       'languages': languages,
     }),
+  );
+
+  /// One read by Stocker (contract §7). The same key with the same content is
+  /// not counted again.
+  Future<Json> stocker(Json request) => api.postJson(
+    '$_path/stocker',
+    request,
+    expectedUserId: actor,
+    timeout: const Duration(seconds: 100),
   );
 
   /// One model step of an Analyst question (contract §5.1).
@@ -498,54 +518,6 @@ final _aiQuantity = RegExp(r'^(?!0+(\.0+)?$)[0-9]{1,6}(\.[0-9]{1,3})?$');
 double? readAiQuantity(Object? raw) =>
     raw is String && _aiQuantity.hasMatch(raw) ? saleQuantityValue(raw) : null;
 
-/// The same amount in two units: grams in a kilo, pieces in a dozen.
-const _sizes = {
-  'g': (kind: 'weight', size: 1),
-  'kg': (kind: 'weight', size: 1000),
-  'pcs': (kind: 'count', size: 1),
-  'dozen': (kind: 'count', size: 12),
-};
-
-/// [quantity] in the unit an item is sold in, and whether it is the same
-/// amount. When it is not, the merchant has to choose the item first.
-({double quantity, bool same}) amountIn(
-  double quantity,
-  String said,
-  String soldIn,
-) {
-  final a = _unit(said), b = _unit(soldIn);
-  if (said == 'catalog' || a == b) return (quantity: quantity, same: true);
-  final from = _sizes[a], to = _sizes[b];
-  // Whole thousandths, so nothing drifts.
-  final total = (quantity * 1000).round() * (from?.size ?? 1);
-  if (from != null && from.kind == to?.kind) {
-    final amount = math.max(1, (2 * total + to!.size) ~/ (2 * to.size));
-    if (amount >= 1000000000) return (quantity: quantity, same: false);
-    return (quantity: amount / 1000, same: amount * to.size == total);
-  }
-  if (from?.kind == 'weight') {
-    // A part of a kilo is never a part of a packet.
-    final whole = total % 1000000 == 0;
-    return (quantity: whole ? total / 1000000 : 1, same: false);
-  }
-  return (quantity: quantity, same: false);
-}
-
-String _unit(String raw) => switch (raw.trim().toLowerCase()) {
-  'kg' || 'kgs' || 'kilo' || 'kilogram' || 'किलो' => 'kg',
-  'g' || 'gm' || 'gram' || 'ग्राम' => 'g',
-  'l' || 'ltr' || 'litre' || 'liter' || 'लीटर' => 'l',
-  '' || 'pc' || 'pcs' || 'piece' || 'pieces' || 'unit' || 'nos' => 'pcs',
-  'packs' ||
-  'pack' ||
-  'packet' ||
-  'packets' ||
-  'pkt' ||
-  'pkts' ||
-  'पैकेट' => 'pack',
-  'dozen' || 'doz' || 'darjan' || 'दर्जन' => 'dozen',
-  final value => value,
-};
 String itemName(String raw) => raw
     .toLowerCase()
     .trim()

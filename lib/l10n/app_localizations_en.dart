@@ -2609,6 +2609,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemsImportHint => 'Adds items and the stock you already have';
 
   @override
+  String get itemsAddWithAi => 'Add using AI';
+
+  @override
+  String get itemsAddWithAiHint => 'From a photo or file of your items';
+
+  @override
+  String get stockerTakePhoto => 'Take a photo';
+
+  @override
+  String get stockerChoosePhotos => 'Choose photos';
+
+  @override
+  String get stockerFile => 'Excel or CSV file';
+
+  @override
+  String get stockerBillPhotoHint => 'A supplier bill, one photo for each page';
+
+  @override
+  String get stockerBillFileHint => 'A supplier’s bill saved as a file';
+
+  @override
+  String get stockerListPhotoHint =>
+      'An item list or price list, printed or handwritten';
+
+  @override
+  String get stockerListFileHint => 'Any item list, such as one from Tally';
+
+  @override
+  String stockerReadsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reads left today',
+      one: '1 read left today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockerChecking => 'Checking today’s reads…';
+
+  @override
+  String get stockerNoPhotos =>
+      'No photo can be read now. A file can still be added.';
+
+  @override
+  String get isgAddItems => 'Add items';
+
+  @override
   String get itemsSelect => 'Select items';
 
   @override
@@ -3741,6 +3790,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiNoticeControl =>
       'Storely AI never saves a bill. Leave out passwords and payment details.';
+
+  @override
+  String get aiNoticeStocker =>
+      'To read a photo or a file, Storely Stocker sends the photos you choose, or the first 15 rows of the file. They can show a supplier’s name, GSTIN, items, rates and amounts.';
+
+  @override
+  String get aiNoticeStockerKept =>
+      'Storely keeps no copy of the photos or rows on its server. The items, customers and prices saved in your shop are not sent.';
+
+  @override
+  String get aiNoticeStockerControl =>
+      'Storely Stocker can read wrongly. Check every item, quantity and price. Nothing changes until you save.';
 
   @override
   String get aiNoticeAgree => 'Agree and continue';

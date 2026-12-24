@@ -4772,6 +4772,84 @@ abstract class AppLocalizations {
   /// **'Adds items and the stock you already have'**
   String get itemsImportHint;
 
+  /// No description provided for @itemsAddWithAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Add using AI'**
+  String get itemsAddWithAi;
+
+  /// No description provided for @itemsAddWithAiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From a photo or file of your items'**
+  String get itemsAddWithAiHint;
+
+  /// No description provided for @stockerTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get stockerTakePhoto;
+
+  /// No description provided for @stockerChoosePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos'**
+  String get stockerChoosePhotos;
+
+  /// No description provided for @stockerFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel or CSV file'**
+  String get stockerFile;
+
+  /// No description provided for @stockerBillPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A supplier bill, one photo for each page'**
+  String get stockerBillPhotoHint;
+
+  /// No description provided for @stockerBillFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A supplier’s bill saved as a file'**
+  String get stockerBillFileHint;
+
+  /// No description provided for @stockerListPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An item list or price list, printed or handwritten'**
+  String get stockerListPhotoHint;
+
+  /// No description provided for @stockerListFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Any item list, such as one from Tally'**
+  String get stockerListFileHint;
+
+  /// No description provided for @stockerReadsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 read left today} other{{count} reads left today}}'**
+  String stockerReadsLeft(int count);
+
+  /// No description provided for @stockerChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking today’s reads…'**
+  String get stockerChecking;
+
+  /// No description provided for @stockerNoPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'No photo can be read now. A file can still be added.'**
+  String get stockerNoPhotos;
+
+  /// No description provided for @isgAddItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Add items'**
+  String get isgAddItems;
+
   /// No description provided for @itemsSelect.
   ///
   /// In en, this message translates to:
@@ -6559,6 +6637,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Storely AI never saves a bill. Leave out passwords and payment details.'**
   String get aiNoticeControl;
+
+  /// No description provided for @aiNoticeStocker.
+  ///
+  /// In en, this message translates to:
+  /// **'To read a photo or a file, Storely Stocker sends the photos you choose, or the first 15 rows of the file. They can show a supplier’s name, GSTIN, items, rates and amounts.'**
+  String get aiNoticeStocker;
+
+  /// No description provided for @aiNoticeStockerKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely keeps no copy of the photos or rows on its server. The items, customers and prices saved in your shop are not sent.'**
+  String get aiNoticeStockerKept;
+
+  /// No description provided for @aiNoticeStockerControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely Stocker can read wrongly. Check every item, quantity and price. Nothing changes until you save.'**
+  String get aiNoticeStockerControl;
 
   /// No description provided for @aiNoticeAgree.
   ///

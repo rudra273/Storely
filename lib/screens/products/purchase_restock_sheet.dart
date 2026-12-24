@@ -23,33 +23,6 @@ part of '../products_screen.dart';
   return (rate: rate, withGst: withGst, gst: gst);
 }
 
-/// The purchase line for [bill]: its stock and unit cost worked out. Throws a
-/// [FormatException] that says what is wrong.
-PurchaseDraftLine purchaseLineOf(
-  Product product,
-  PurchaseLineBill bill, {
-  bool restock = true,
-  String? batch,
-  DateTime? expiry,
-}) {
-  final amounts = bill.amounts(costIncludesTax: costIncludesTax(product));
-  final quantity = double.parse(
-    normalizePurchaseDecimal(amounts.stockQuantity),
-  );
-  return PurchaseDraftLine(
-    product: PurchaseDraftLine.productFromJson({
-      ...PurchaseDraftLine.productJson(product),
-      'purchase_price': double.parse(amounts.unitCost),
-      'quantity_cache': quantity,
-      'purchase_batch_no': batch,
-      'purchase_expiry': expiry?.toIso8601String(),
-    }),
-    quantityAdded: quantity,
-    restockTarget: restock ? product : null,
-    bill: bill,
-  );
-}
-
 class PurchaseRestockSheet extends StatefulWidget {
   final Product product;
   final PurchaseDraftLine? line;
@@ -100,19 +73,25 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
       p,
       gstRegistered: widget.line == null ? widget.gstRegistered : null,
     );
+    // Numbers a photo did not show stay empty, never filled from last time.
+    final unread = bill?.unclear.isNotEmpty ?? false;
     _quantity = TextEditingController(
       text:
           bill?.quantity ??
-          (widget.line == null
+          (widget.line == null || unread
               ? ''
               : purchaseDecimal(widget.line!.quantityAdded)),
     );
     _cost = TextEditingController(
       text:
           bill?.rate ??
-          (widget.line != null && last.rate.isEmpty ? '0' : last.rate),
+          (unread
+              ? ''
+              : widget.line != null && last.rate.isEmpty
+              ? '0'
+              : last.rate),
     );
-    final priced = bill?.isPriced == true;
+    final priced = unread || bill?.isPriced == true;
     _withGst = priced ? bill!.rateIncludesTax : last.withGst;
     _gst = TextEditingController(text: priced ? bill!.gstPercent : last.gst);
     _free = TextEditingController(text: bill?.freeQuantity);
@@ -294,7 +273,7 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                             ),
                           if (widget.line?.bill?.unclear.isNotEmpty ?? false)
                             Text(
-                              'Check against the bill: ${widget.line!.bill!.unclear.join(', ')}',
+                              'Check against the bill: ${purchaseFieldNames(widget.line!.bill!.unclear)}',
                               style: TextStyle(
                                 color: AppColors.dangerOf(context),
                               ),

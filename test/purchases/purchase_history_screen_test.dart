@@ -10,6 +10,7 @@ import 'package:storely/screens/products_screen.dart';
 import 'package:storely/screens/purchase_history_screen.dart';
 
 import '../support/test_database.dart';
+import '../support/widget_io.dart';
 
 void main() {
   final db = DatabaseHelper.instance;
@@ -159,15 +160,10 @@ void main() {
           ),
         ),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)),
-      );
-      await tester.pump();
+      await settleIo(tester);
       expect(find.textContaining('Full purchase entry'), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
+      await settleIo(tester);
       expect(tester.takeException(), isNull);
     },
   );

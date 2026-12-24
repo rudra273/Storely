@@ -172,6 +172,14 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
     if (mounted) setState(() => _categoryCount = names.length);
   }
 
+  /// The Items list reloads when this screen closes.
+  Future<void> _addItems({bool withAi = false}) async {
+    final changed = withAi
+        ? await _ProductsScreenState._addItemsWithAi(context)
+        : await _ProductsScreenState._importItems(context);
+    if (changed && mounted) await _load();
+  }
+
   Future<void> _pickDefaultRate() async {
     final current = _pricing.defaultGstPercent;
     final rate = await showModalBottomSheet<double>(
@@ -268,6 +276,28 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
                     ),
                   ],
                 ),
+                if (_canEdit) ...[
+                  _SettingsHeader(l10n.isgAddItems),
+                  _GroupCard(
+                    children: [
+                      if (storelyAiEnabled)
+                        _IsRow(
+                          key: const ValueKey('item-settings-ai'),
+                          leading: const StorelyAiMark(size: 40),
+                          title: l10n.itemsAddWithAi,
+                          subtitle: l10n.itemsAddWithAiHint,
+                          onTap: () => _addItems(withAi: true),
+                        ),
+                      _IsRow(
+                        key: const ValueKey('item-settings-import'),
+                        icon: Icons.upload_file_outlined,
+                        title: l10n.itemsImport,
+                        subtitle: l10n.itemsImportHint,
+                        onTap: _addItems,
+                      ),
+                    ],
+                  ),
+                ],
                 _SettingsHeader(l10n.isgStock),
                 _GroupCard(
                   children: [
@@ -461,7 +491,10 @@ class _SettingsHeader extends StatelessWidget {
 /// A settings row: 40 dp tonal icon tile, title, grey subtitle, then a
 /// trailing widget. The whole row is the touch target.
 class _IsRowShell extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+
+  /// In place of the icon tile.
+  final Widget? leading;
   final String title;
   final String? subtitle;
   final Widget trailing;
@@ -469,6 +502,7 @@ class _IsRowShell extends StatelessWidget {
 
   const _IsRowShell({
     required this.icon,
+    this.leading,
     required this.title,
     required this.subtitle,
     required this.trailing,
@@ -487,16 +521,21 @@ class _IsRowShell extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
           child: Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.fillOf(context),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, size: 20, color: AppColors.labelOf(context)),
-              ),
+              leading ??
+                  Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.fillOf(context),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      icon,
+                      size: 20,
+                      color: AppColors.labelOf(context),
+                    ),
+                  ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -526,7 +565,8 @@ class _IsRowShell extends StatelessWidget {
 
 /// Row that opens something: optional value text, then a chevron.
 class _IsRow extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final Widget? leading;
   final String title;
   final String? subtitle;
   final String? value;
@@ -534,7 +574,8 @@ class _IsRow extends StatelessWidget {
 
   const _IsRow({
     super.key,
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.title,
     this.subtitle,
     this.value,
@@ -547,6 +588,7 @@ class _IsRow extends StatelessWidget {
     final text = value;
     return _IsRowShell(
       icon: icon,
+      leading: leading,
       title: title,
       subtitle: subtitle,
       onTap: onTap,

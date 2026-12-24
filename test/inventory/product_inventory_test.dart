@@ -107,6 +107,93 @@ void main() {
       expect(await db.hasItemImport(fileKey), isTrue);
     });
 
+    test('a price the list does not give never changes the item', () async {
+      Future<Product> soap() async => (await db.getAllProducts()).single;
+      await db.insertProduct(
+        Product(
+          name: 'Soap',
+          sellingPrice: 45,
+          purchasePrice: 30,
+          quantity: 10,
+          unit: 'pcs',
+          hsnCode: '3401',
+          gstPercent: 18,
+          printedMrp: 50,
+        ),
+      );
+      // Stock without a cost: the average stays, and the stock is worth it.
+      await db.mergeProducts([
+        Product(name: 'Soap', sellingPrice: 0, purchasePrice: 0, quantity: 5),
+      ]);
+      var item = await soap();
+      expect((item.quantity, item.purchasePrice), (15, 30));
+      expect((item.sellingPrice, item.printedMrp), (45, 50));
+      expect((item.gstPercent, item.hsnCode, item.unit), (18, '3401', 'pcs'));
+      expect((await _stockRows()).last['unit_cost'], 30);
+
+      // Prices alone: no stock movement, and no new cost for old stock.
+      final before = (await _stockRows()).length;
+      await db.mergeProducts([
+        Product(name: 'Soap', sellingPrice: 48, purchasePrice: 36, quantity: 0),
+      ]);
+      item = await soap();
+      expect((item.quantity, item.purchasePrice), (15, 30));
+      expect(item.sellingPrice, 48);
+      expect(await _stockRows(), hasLength(before));
+    });
+
+    test('an unknown cost does not pull a later one down', () async {
+      await db.mergeProducts([
+        Product(name: 'Tea', sellingPrice: 60, purchasePrice: 0, quantity: 10),
+      ]);
+      expect((await db.getAllProducts()).single.purchasePrice, 0);
+      await db.mergeProducts([
+        Product(name: 'Tea', sellingPrice: 0, purchasePrice: 40, quantity: 5),
+      ]);
+      final tea = (await db.getAllProducts()).single;
+      expect((tea.purchasePrice, tea.quantity, tea.sellingPrice), (40, 15, 60));
+    });
+
+    test(
+      'a row goes to the item the owner chose, or nothing is saved',
+      () async {
+        await db.insertProduct(
+          Product(
+            name: 'Tata Salt 1kg',
+            sellingPrice: 28,
+            quantity: 0,
+            purchasePrice: 20,
+          ),
+        );
+        final salt = (await db.getAllProducts()).single;
+        final rows = [
+          Product(
+            name: 'Namak',
+            sellingPrice: 30,
+            quantity: 0,
+            purchasePrice: 0,
+          ),
+          Product(
+            name: 'Rice',
+            sellingPrice: 52,
+            quantity: 0,
+            purchasePrice: 0,
+          ),
+        ];
+        await expectLater(
+          db.mergeProducts(rows, targets: {1: 'gone'}),
+          throwsStateError,
+        );
+        expect((await db.getAllProducts()).single.sellingPrice, 28);
+        final result = await db.mergeProducts(rows, targets: {0: salt.uuid});
+        expect((result.added, result.updated), (1, 1));
+        final items = {for (final p in await db.getAllProducts()) p.name: p};
+        expect(items.keys, unorderedEquals(['Tata Salt 1kg', 'Rice']));
+        expect(items['Tata Salt 1kg']!.sellingPrice, 30);
+        expect(await _stockRows(), isEmpty);
+      },
+    );
+
     test('same purchase batch is flagged as possible duplicate', () async {
       final purchaseDate = DateTime(2026, 4, 25);
       final otherDate = DateTime(2026, 4, 26);
@@ -143,6 +230,57 @@ void main() {
       expect(duplicateDifferentDate.possibleDuplicate, isFalse);
       expect(duplicateDifferentDate.duplicateOnDifferentDate, isTrue);
       expect(second.possibleDuplicate, isTrue);
+    });
+
+    test('an import never changes a unit without an answer', () async {
+      Product row(String? unit, {double quantity = 5}) => Product(
+        name: 'Rice',
+        sellingPrice: 60,
+        purchasePrice: 50,
+        quantity: quantity,
+        unit: unit,
+      );
+      Future<Product> rice() async => (await db.getAllProducts()).single;
+      await db.mergeProducts([row('kg', quantity: 12)]);
+
+      // Another name of the same unit, or no unit, asks nothing.
+      expect(await db.importUnitChanges([row('Kgs'), row(null)]), isEmpty);
+      await db.mergeProducts([row('Kgs', quantity: 1)]);
+      expect((await rice()).unit, 'kg');
+      expect((await rice()).quantity, 13);
+
+      // Grams, a dozen and pieces are other units, and nothing is half saved.
+      final asked = await db.importUnitChanges([
+        row('kg'),
+        row('g'),
+        row('pcs'),
+      ]);
+      expect(asked.keys, [1, 2]);
+      await expectLater(
+        db.mergeProducts([
+          Product(name: 'New', sellingPrice: 1, quantity: 1),
+          row('pcs'),
+        ]),
+        throwsStateError,
+      );
+      expect((await rice()).quantity, 13);
+
+      await db.mergeProducts([row('pcs')], changeUnit: {0: false});
+      expect((await rice()).unit, 'kg');
+      await db.mergeProducts([row('pcs')], changeUnit: {0: true});
+      expect((await rice()).unit, 'pcs');
+      expect((await rice()).quantity, 23);
+    });
+
+    test('a file with one new item in two units is refused', () async {
+      await expectLater(
+        db.mergeProducts([
+          Product(name: 'Oil', sellingPrice: 9, quantity: 1, unit: 'l'),
+          Product(name: 'Oil', sellingPrice: 9, quantity: 4, unit: 'pcs'),
+        ]),
+        throwsStateError,
+      );
+      expect(await db.getAllProducts(), isEmpty);
     });
 
     test(

@@ -369,6 +369,11 @@ BigInt _lineTotal(PurchaseDraftLine line) {
 String _lineDetail(PurchaseDraftLine line) {
   final bill = line.bill;
   final unit = line.product.unit ?? 'pc';
+  if (bill != null && !bill.isPriced && bill.unclear.isNotEmpty) {
+    final rate = bill.rate;
+    return '${bill.quantity ?? '?'} ${bill.packName ?? unit} × '
+        '${rate == null ? '?' : purchaseMoney(rate)}';
+  }
   if (bill == null || !bill.isPriced) {
     return '${purchaseDecimal(line.quantityAdded)} $unit × '
         '${purchaseMoney(purchaseDecimal(line.product.purchasePrice))}';

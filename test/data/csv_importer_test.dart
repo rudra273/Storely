@@ -40,6 +40,109 @@ void main() {
     expect(result.warnings.single, contains('no selling price'));
   });
 
+  Future<ImportParseResult> list(String text) => CsvImporter.parseBytesDetailed(
+    Uint8List.fromList(utf8.encode(text)),
+    fileName: 'items.csv',
+    itemList: true,
+  );
+
+  test(
+    'an item list needs a name and one price, a purchase needs more',
+    () async {
+      final prices = await list('Item,Rate,MRP\nSoap,30,35\nTea,,40\n');
+      final soap = prices.products.single;
+      expect((soap.sellingPrice, soap.purchasePrice), (30, 0));
+      expect((soap.quantity, soap.printedMrp), (0, 35));
+      // Nothing is made up for the row without a price.
+      expect(prices.errors.single.message, 'Selling price is required');
+      expect(prices.warnings.single, contains('no purchase price'));
+
+      final stock = await list('Item,Qty,Cost\nSoap,,20\nTea,2,0\n');
+      expect(stock.products.single.quantity, 0);
+      expect(stock.rows.single.priced, isFalse);
+      expect(stock.errors.single.row, 3);
+
+      await expectLater(list('Item,Qty\nSoap,3\n'), throwsException);
+      await expectLater(csv('Item,Rate\nSoap,30\n'), throwsException);
+    },
+  );
+
+  test('Hindi headings, numbers and units are read', () async {
+    final bill = await csv('क्र.,माल का नाम,नग,भाव,रकम\n1,साबुन,१२,32,384\n');
+    expect(bill.products.single.name, 'साबुन');
+    expect(bill.products.single.quantity, 12);
+    expect(bill.products.single.purchasePrice, 32);
+    // The same letter with and without its dot, in both ways of writing it.
+    for (final cost in ['ख़रीद मूल्य', 'ख\u093cरीद मूल्य', 'खरीद मूल्य']) {
+      final items = await list(
+        'नाम,मात्रा,$cost,बिक्री मूल्य\nचावल,25 किलो,40,₹ 52\n',
+      );
+      final rice = items.products.single;
+      expect((rice.quantity, rice.purchasePrice), (25, 40));
+      expect(rice.sellingPrice, 52);
+    }
+  });
+
+  test('dates are day first, and a month alone is its last day', () {
+    for (final (text, date) in [
+      ('2026-12-24', DateTime(2026, 12, 24)),
+      ('24/12/2026', DateTime(2026, 12, 24)),
+      ('24-12-26', DateTime(2026, 12, 24)),
+      ('4.5.2027', DateTime(2027, 5, 4)),
+      ('12/27', DateTime(2027, 12, 31)),
+      ('2/2028', DateTime(2028, 2, 29)),
+      ('12/24/2026', null),
+      ('31/02/2027', null),
+      ('13/27', null),
+      ('05/11', null),
+      ('46380', null),
+      ('24/12-2026', null),
+    ]) {
+      expect(CsvImporter.parseDay(text), date, reason: text);
+    }
+  });
+
+  test('a total is not an item, and GST may have a percent sign', () async {
+    final result = await list('Item,Rate,GST\nSoap,30,18%\nGrand Total,900,\n');
+    expect(result.products.single.gstPercent, 18);
+    expect(result.errors.single.message, contains('looks like a total'));
+  });
+
+  test('chosen columns read every row as written', () async {
+    Future<ImportFile> file(String text, {required bool itemList}) =>
+        CsvImporter.readFile(
+          Uint8List.fromList(utf8.encode(text)),
+          fileName: 'a.csv',
+          itemList: itemList,
+        );
+    final tally = await file(
+      'Shree Kirana\nParticulars;Closing Balance;Avg. Cost\nSalt;40 Pcs;21.50\n',
+      itemList: true,
+    );
+    expect(CsvImporter.findColumns(tally), isNull);
+    final salt = CsvImporter.parseColumns(
+      tally,
+      const ColumnChoice(1, {
+        'product_name': 0,
+        'quantity': 1,
+        'purchase_price': 2,
+      }),
+    ).products.single;
+    expect((salt.quantity, salt.purchasePrice), (40, 21.5));
+
+    final bare = await file('Sugar,25,44\nRice,50,52\n', itemList: false);
+    final result = CsvImporter.parseColumns(
+      bare,
+      const ColumnChoice(null, {
+        'product_name': 0,
+        'quantity': 1,
+        'purchase_price': 2,
+      }),
+    );
+    expect(result.rows.map((r) => r.number), [1, 2]);
+    expect(result.products.map((p) => p.purchasePrice), [44, 52]);
+  });
+
   test('a formula cell gives its saved result', () async {
     final archive = ZipDecoder().decodeBytes(_formulaXlsx());
     expect(archive.findFile('xl/worksheets/sheet1.xml'), isNotNull);
@@ -201,6 +304,42 @@ void main() {
     expect(atta.purchasePrice, 250);
     expect(atta.sellingPrice, 1250);
     expect(atta.quantity, 2.5);
+  });
+
+  test('a unit written in the quantity is read, unless a column gives it', () {
+    for (final (raw, unit) in [
+      ('40 Pcs', 'Pcs'),
+      ('2.5kg', 'kg'),
+      ('1,200 Nos.', 'Nos'),
+      ('१० किलो', 'किलो'),
+      ('40', null),
+      ('250/-', null),
+      ('250 rs', null),
+      (null, null),
+    ]) {
+      expect(CsvImporter.quantityUnit(raw), unit, reason: raw);
+    }
+  });
+
+  test('Tally quantities carry their unit into the item', () async {
+    Future<List<(double, String?)>> read(String csv) async {
+      final found = await CsvImporter.parseBytesDetailed(
+        Uint8List.fromList(utf8.encode(csv)),
+        fileName: 'stock.csv',
+        itemList: true,
+      );
+      return [for (final p in found.products) (p.quantity, p.unit)];
+    }
+
+    expect(await read('Item,Qty,Rate\nSalt,40 Pcs,21\nRice,5,60\n'), [
+      (40, 'Pcs'),
+      (5, null),
+    ]);
+    // The unit column is the clearer one. An empty cell in it says nothing.
+    expect(
+      await read('Item,Qty,Unit,Rate\nSalt,40 Pcs,Box,21\nRice,5 kg,,60\n'),
+      [(40, 'Box'), (5, 'kg')],
+    );
   });
 
   test('parseIndianNumber accepts real-world formats and rejects junk', () {

@@ -204,14 +204,8 @@ Chat, voice billing and the admin page are built. The agent redesign, stored cha
 data, model choice, unused model routes and shop questions on the web are in the
 [AI upgrade plan](docs/upgrade_ai.md). Not built, and not covered there:
 
-- **Photos to items or purchases** (Android and web): 1–5 photos become a draft the
-  user reviews.
-  - Extraction never changes stock, and a product label alone never receives stock.
-  - Never assume from a photo that a supplier was paid.
-  - A photo fills the purchase draft: bill details, line details and the `unclear`
-    lists, which block saving until the owner checks them.
-  - The same invoice photographed on two devices must be caught before posting
-    (see §6).
+- **Bill photos to purchases, and any Excel or CSV file** (Android, then web): the design is in
+  the [AI upgrade plan](docs/upgrade_ai.md#storely-stocker-photo-and-file-import), built on Android and waiting for the test with real bills and files.
 - **Money budget for AI.** Questions and spoken turns are limited; spend is not.
 - **Admin page:** one-step policy rollback, a provider test call, and a second
   provider (OpenRouter was planned).

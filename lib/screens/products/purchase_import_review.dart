@@ -153,7 +153,7 @@ class _PurchaseImportReviewScreenState
           (p.barcode != null && _norm(p.barcode) != _norm(selected.barcode))) {
         return 'Code or barcode differs from this product. Correct the file or create a different product.';
       }
-      if (p.unit != null && _norm(p.unit) != _norm(selected.unit ?? 'pcs')) {
+      if (p.unit != null && !sameUnitName(p.unit, selected.unit)) {
         return 'Convert quantity to ${selected.unit ?? 'pcs'} in the file before importing.';
       }
     } else if (strong.isNotEmpty) {

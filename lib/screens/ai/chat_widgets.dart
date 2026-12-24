@@ -55,12 +55,15 @@ extension _ChatUi on _Chat {
                 },
               ),
             const Divider(),
-            const ListTile(
-              leading: Icon(Icons.shield_outlined),
-              title: Text('What Storely AI can see'),
+            ListTile(
+              leading: const Icon(Icons.shield_outlined),
+              title: const Text('What Storely AI can see'),
               subtitle: Padding(
-                padding: EdgeInsets.only(top: AppSpacing.sm),
-                child: AiNoticeText(),
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: AiNoticeText([
+                  ...aiNoticeText(context.l10n),
+                  ...stockerNoticeText(context.l10n),
+                ]),
               ),
             ),
             if (access?.questionsLeft case final left?)
@@ -99,7 +102,7 @@ extension _ChatUi on _Chat {
                   ),
                   visualDensity: VisualDensity.compact,
                   avatar: const Icon(Icons.photo_camera_outlined, size: 17),
-                  label: const Text('Read a paper bill'),
+                  label: const Text('Read a supplier bill'),
                   onPressed: busy ? null : attach,
                   shape: const StadiumBorder(),
                 ),
@@ -308,13 +311,13 @@ extension _ChatUi on _Chat {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   IconButton.filledTonal(
-                    tooltip: 'Add photo',
+                    tooltip: 'Read a supplier bill',
                     onPressed: busy ? null : attach,
                     style: IconButton.styleFrom(
                       backgroundColor: AppColors.backgroundOf(context),
                       minimumSize: const Size.square(48),
                     ),
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(Icons.photo_camera_outlined),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -450,16 +453,6 @@ extension _ChatUi on _Chat {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  if (photos[m['id']] case final Uint8List image)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: Image.memory(
-                        image,
-                        width: 176,
-                        height: 176,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -590,15 +583,10 @@ extension _ChatUi on _Chat {
                         go(const ProductsScreen(initialLowStockOnly: true)),
                     child: const Text('See in Items'),
                   ),
-                if (kind == 'photo' && admin && m['ocr'] != '')
-                  FilledButton(
-                    onPressed: busy ? null : () => purchase(m),
-                    child: const Text('Review purchase'),
-                  ),
                 if (kind == 'photo')
                   OutlinedButton(
                     onPressed: busy ? null : attach,
-                    child: const Text('Scan another'),
+                    child: const Text('Read a supplier bill'),
                   ),
                 if (choiceId != null)
                   FilledButton(

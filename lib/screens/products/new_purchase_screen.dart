@@ -28,6 +28,19 @@ class NewPurchaseScreen extends StatefulWidget {
   /// Rupees owed to each supplier, by lower-case name.
   final Future<Map<String, double>> Function()? supplierDues;
 
+  /// Supplier names by GSTIN, to know who a photographed bill is from.
+  final Map<String, String> supplierGstins;
+
+  /// Storely Stocker for a shop. Null hides "Add using AI".
+  final Stocker Function(String shopId)? stocker;
+
+  /// A supplier's file, with Stocker for headings our own rules do not know.
+  final Future<ImportParseResult?> Function(BuildContext, Stocker)?
+  importWithAi;
+
+  /// Opens "Add using AI" at once.
+  final bool startWithAi;
+
   const NewPurchaseScreen({
     super.key,
     required this.initialDraft,
@@ -43,6 +56,10 @@ class NewPurchaseScreen extends StatefulWidget {
     this.gstRegistered,
     this.lowStockThreshold = 5,
     this.supplierDues,
+    this.supplierGstins = const {},
+    this.stocker,
+    this.importWithAi,
+    this.startWithAi = false,
   });
   @override
   State<NewPurchaseScreen> createState() => _NewPurchaseScreenState();
@@ -61,6 +78,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
   bool _unsaved = false;
   Future<void>? _saveLoop;
   bool _committing = false;
+  bool _openingAi = false;
   String? _saveError;
   Set<String> get _names => _lines.map((l) => l.name.toLowerCase()).toSet();
 
@@ -76,6 +94,11 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     _imports = List.from(_saved.importedRows);
     _details = _saved.details;
     _loadDues();
+    if (widget.startWithAi) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _addWithAi();
+      });
+    }
   }
 
   Future<void> _loadDues() async {
@@ -141,8 +164,14 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       .withPercentDiscount();
 
   Future<void> _change(Map<String, dynamic> fields) {
-    // Whoever edits the bill has looked at it.
-    _details = _details.change({...fields, 'unclear': null});
+    // Whoever edits a field has looked at it, but not at the others.
+    _details = _details.change({
+      ...fields,
+      'unclear': [
+        for (final field in _details.unclear)
+          if (!fields.containsKey(field)) field,
+      ],
+    });
     return _persist();
   }
 
@@ -247,7 +276,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     if (!mounted || choice == null) return;
     if (choice.add) return _addSupplier(choice.name ?? '');
     _supplier = choice.name;
-    await _persist();
+    await _change({'supplier': null});
   }
 
   Future<void> _openPicker({bool scan = false}) async {
@@ -425,9 +454,11 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     await _persist();
   }
 
-  Future<void> _import() async {
+  Future<void> _import([Stocker? stocker]) async {
     try {
-      final parsed = await widget.pickAndParseImport(context);
+      final parsed = stocker == null
+          ? await widget.pickAndParseImport(context)
+          : await widget.importWithAi?.call(context, stocker);
       if (!mounted || parsed == null) return;
       final count = parsed.products.length + parsed.errors.length;
       if (count > 200) {
@@ -500,6 +531,131 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     }
   }
 
+  /// Photos or a file of a supplier bill, checked, then put on this purchase.
+  Future<void> _addWithAi() async {
+    if (_openingAi || widget.stocker == null) return;
+    _openingAi = true;
+    try {
+      final stocker = widget.stocker!(_saved.shopId);
+      final from = await showStockerSheet(context, stocker, purchase: true);
+      if (!mounted || from == null) return;
+      if (from == 'file') return await _import(stocker);
+      final read = await readStockerPhotos(
+        context,
+        stocker,
+        bill: true,
+        from: from,
+      );
+      if (!mounted || read == null) return;
+      final reading = read.bill!;
+      final reviewed = await Navigator.of(context).push<ReviewedBillPhoto>(
+        MaterialPageRoute(
+          builder: (_) => BillPhotoReviewPage(
+            reading: reading,
+            catalog: widget.catalog,
+            suppliers: _suppliers,
+            gstins: widget.supplierGstins,
+            supplier: _supplier,
+            memory: widget.memory,
+          ),
+        ),
+      );
+      if (!mounted || reviewed == null) return;
+      await _addBillPhoto(reading, reviewed, read.photosKey);
+    } catch (error) {
+      _error(error);
+    } finally {
+      _openingAi = false;
+    }
+  }
+
+  Future<void> _addBillPhoto(
+    BillPhotoReading reading,
+    ReviewedBillPhoto reviewed,
+    String photosKey,
+  ) async {
+    if (_lines.length + reviewed.choices.length > PurchaseItemPicker.maxLines) {
+      throw ArgumentError('Use up to 200 purchase rows.');
+    }
+    var supplier = reviewed.supplier;
+    if (supplier != null && reviewed.newSupplier) {
+      supplier = await widget.addSupplier(supplier);
+      if (!mounted) return;
+      if (supplier != null && !_suppliers.contains(supplier)) {
+        _suppliers.add(supplier);
+      }
+    }
+    final read = purchaseFromPhoto(
+      reading.bill!,
+      reviewed.choices,
+      supplierSettled: reviewed.supplierSettled,
+    );
+    final first = _lines.isEmpty;
+    final date = first ? read.date ?? _date : _date;
+    // What the owner typed before is kept.
+    final typed = _details.toJson()..remove('unclear');
+    final marks = {
+      ..._details.unclear,
+      for (final field in read.details.unclear)
+        if (!typed.containsKey(field) && (field != 'date' || first)) field,
+    };
+    final details = PurchaseBillDetails.fromJson({
+      ...read.details.toJson(),
+      ...typed,
+      'unclear': marks.toList(),
+    });
+    final before = await DatabaseHelper.instance.findRecordedPurchase(
+      supplier: supplier ?? _supplier,
+      invoiceNumber: details.invoiceNumber,
+      date: date,
+      total: details.printedTotal,
+    );
+    // The photos tell when the bill's own details do not.
+    final again =
+        before != null ||
+        _details.fileKeys.contains(photosKey) ||
+        await DatabaseHelper.instance.hasPurchaseImportFingerprint(
+          photosKey,
+          fileKey: photosKey,
+        );
+    if (!mounted) return;
+    if (again && !await _addAgainAnyway(before)) return;
+    if (!mounted) return;
+    _lines.addAll(read.lines);
+    _imports.clear();
+    _supplier = supplier ?? _supplier;
+    _date = date;
+    _details = details.withFileKey(photosKey);
+    await _persist();
+  }
+
+  Future<bool> _addAgainAnyway(PurchaseDocument? before) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('This bill may already be saved'),
+          content: Text(
+            before == null
+                ? 'These photos were added to a purchase before.'
+                : 'You have a purchase from ${before.supplier ?? 'this supplier'} dated '
+                      '${purchaseDayText(before.date)} for '
+                      '${purchasePaiseMoney(purchaseTotalPaise(before))}'
+                      '${before.invoiceNumber == null ? '' : ', bill ${before.invoiceNumber}'}.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Add anyway'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Do not add'),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
   Future<void> _datePicker() async {
     final todayUtc = DateTime.now().toUtc().add(
       const Duration(hours: 5, minutes: 30),
@@ -513,7 +669,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     );
     if (date == null || !mounted) return;
     _date = date;
-    await _persist();
+    await _change({'date': null});
   }
 
   Future<void> _addSupplier(String typed) async {
@@ -522,7 +678,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       if (!mounted || supplier == null) return;
       if (!_suppliers.contains(supplier)) _suppliers.add(supplier);
       _supplier = supplier;
-      await _persist();
+      await _change({'supplier': null});
     } catch (error) {
       _error(error);
     }
@@ -669,7 +825,12 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                     child: _PurchaseBillLine(
                       number: i + 1,
                       line: _lines[i],
-                      onTap: () => _edit(i),
+                      // A line a photo left in doubt opens on its numbers.
+                      onTap: () =>
+                          !_lines[i].isRestock &&
+                              (_lines[i].bill?.unclear.isNotEmpty ?? false)
+                          ? _editNewItemBill(i)
+                          : _edit(i),
                       onRemove: () => _remove(i),
                       onBillDetails: _lines[i].isRestock
                           ? null
@@ -802,6 +963,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
           _BillCell(
             label: 'Bill number',
             value: _details.invoiceNumber,
+            check: _details.unclear.contains('invoice_number'),
             placeholder: 'Add number',
             onTap: () => _editField(
               'invoice_number',
@@ -817,6 +979,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
           _BillCell(
             label: 'Bill date',
             value: purchaseDay(_date),
+            check: _details.unclear.contains('date'),
             onTap: _datePicker,
           ),
         ),
@@ -851,6 +1014,12 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
               Wrap(
                 spacing: AppSpacing.sm,
                 children: [
+                  if (widget.stocker != null)
+                    TextButton.icon(
+                      onPressed: full ? null : _addWithAi,
+                      icon: const StorelyAiMark(size: 18),
+                      label: const Text('Add using AI'),
+                    ),
                   TextButton.icon(
                     onPressed: full ? null : _addNew,
                     icon: const Icon(Icons.add_box_outlined, size: 18),
@@ -1114,12 +1283,16 @@ class _BillCell extends StatelessWidget {
   final String label;
   final String? value;
   final String placeholder;
+
+  /// A photo did not show this clearly.
+  final bool check;
   final VoidCallback onTap;
   const _BillCell({
     required this.label,
     required this.value,
     required this.onTap,
     this.placeholder = '',
+    this.check = false,
   });
 
   @override
@@ -1146,7 +1319,9 @@ class _BillCell extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: AppText.headline.copyWith(
-                color: value == null
+                color: check
+                    ? AppColors.dangerOf(context)
+                    : value == null
                     ? AppColors.tertiaryLabelOf(context)
                     : AppColors.labelOf(context),
               ),
@@ -1216,7 +1391,7 @@ class _PurchaseBillLine extends StatelessWidget {
                     ),
                   if (unclear.isNotEmpty)
                     Text(
-                      'Check: ${unclear.join(', ')}',
+                      'Check: ${purchaseFieldNames(unclear)}',
                       style: muted.copyWith(color: AppColors.dangerOf(context)),
                     ),
                   if (AppText.isLarge(context)) _amount(context),

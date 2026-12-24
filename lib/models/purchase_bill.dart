@@ -440,7 +440,7 @@ String? purchaseBillProblem(
   required DateTime date,
 }) {
   if (details.unclear.isNotEmpty) {
-    return 'Check these bill details: ${details.unclear.join(', ')}.';
+    return 'Check these bill details: ${purchaseFieldNames(details.unclear)}.';
   }
   if (totals.total < BigInt.zero) {
     return 'The discount is more than the bill amount.';
@@ -469,6 +469,24 @@ String? purchaseBillProblem(
   }
   return null;
 }
+
+/// Fields to check, in words. A field without a name is shown as it is.
+String purchaseFieldNames(Iterable<String> fields) => [
+  for (final field in fields)
+    switch (field) {
+      'invoice_number' => 'bill number',
+      'date' => 'bill date',
+      'tax' || 'gst_percent' => 'GST',
+      'charges' => 'freight',
+      'round_off' => 'round-off',
+      'printed_total' => 'printed total',
+      'free_quantity' => 'free quantity',
+      'pack_size' => 'how many in one box or pack',
+      'batch_no' => 'batch',
+      'expiry_date' => 'expiry',
+      _ => field,
+    },
+].join(', ');
 
 typedef PurchasePack = ({String? name, String size});
 

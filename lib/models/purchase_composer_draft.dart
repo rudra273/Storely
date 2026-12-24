@@ -90,6 +90,33 @@ class PurchaseDraftLine {
       );
 }
 
+/// The purchase line for [bill]: its stock and unit cost worked out. Throws a
+/// [FormatException] that says what is wrong.
+PurchaseDraftLine purchaseLineOf(
+  Product product,
+  PurchaseLineBill bill, {
+  bool restock = true,
+  String? batch,
+  DateTime? expiry,
+}) {
+  final amounts = bill.amounts(costIncludesTax: costIncludesTax(product));
+  final quantity = double.parse(
+    normalizePurchaseDecimal(amounts.stockQuantity),
+  );
+  return PurchaseDraftLine(
+    product: PurchaseDraftLine.productFromJson({
+      ...PurchaseDraftLine.productJson(product),
+      'purchase_price': double.parse(amounts.unitCost),
+      'quantity_cache': quantity,
+      'purchase_batch_no': batch,
+      'purchase_expiry': expiry?.toIso8601String(),
+    }),
+    quantityAdded: quantity,
+    restockTarget: restock ? product : null,
+    bill: bill,
+  );
+}
+
 class PurchaseComposerDraft {
   final String uuid;
   final String shopId;
@@ -143,7 +170,7 @@ class PurchaseComposerDraft {
     for (final line in lines) {
       final unclear = line.bill?.unclear ?? const [];
       if (unclear.isNotEmpty) {
-        return 'Check ${line.name}: ${unclear.join(', ')}.';
+        return 'Check ${line.name}: ${purchaseFieldNames(unclear)}.';
       }
     }
     return purchaseBillProblem(details, totals, supplier: supplier, date: date);

@@ -29,6 +29,24 @@ double weightedAverageCost({
   return (cost * 10000).roundToDouble() / 10000;
 }
 
+/// The cost of an item after an item list adds [added] to its stock. A cost of
+/// 0 is one nobody gave: it neither replaces a known cost nor pulls it down.
+double importedCost({
+  required double onHand,
+  required double currentCost,
+  required double added,
+  required double addedCost,
+}) => addedCost <= 0
+    ? currentCost
+    : currentCost <= 0
+    ? addedCost
+    : weightedAverageCost(
+        onHand: onHand,
+        currentCost: currentCost,
+        added: added,
+        addedCost: addedCost,
+      );
+
 class StockMovement {
   final int? id;
   final String uuid;

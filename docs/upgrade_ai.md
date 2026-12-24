@@ -13,6 +13,7 @@ step by step. Each decision is added here as it is made.
 |---|---|---|---|
 | **Storely Analyst** | Answers shop questions and drafts bills | `analyst` | Works today as "chat" |
 | **Storely Biller** | Adds items to a bill, fast | `biller` | Works today as "voice billing" |
+| **Storely Stocker** | Reads supplier bills, item lists and files into a draft | `stocker` | Built on the server and Android, 24 Dec 2026. Not released |
 | **Storely Accountant** | Accounting help | `accountant` | Future, not part of this upgrade |
 
 - Agents are named after their job, in plain modern English, under the Storely AI brand.
@@ -342,11 +343,143 @@ spoken words. Still to do: the model test, the phone and browser test, release.
 When the user keeps choosing Amul for "milk", remember it on
 the phone. The tool runner uses it, not the model. The user can see and clear it.
 
+### Storely Stocker: photo and file import
+
+Approved and built 24 Dec 2026 on the server and Android, tested only with made-up bills, lists and files.
+It still needs the test with real ones. The website is last.
+
+**One entry in both places: "Add using AI"**, with the Storely AI mark. It opens: take a photo, choose
+photos, Excel or CSV file. The normal import stays, without AI.
+
+| | New Purchase | Items (menu and Item settings) |
+|---|---|---|
+| Photo | Supplier bill | Printed or handwritten item list or price list |
+| File | Supplier's bill file | Any item list, such as one from Tally |
+| Result | Fills the purchase draft | Adds the items the owner approves |
+
+Stock from a photo of a list is added only when a quantity is written and the owner turns it on. A file adds
+its quantities after the owner confirms, as the normal import does.
+
+**Shared rules**
+
+- Stocker is its own agent, separate from Analyst and Biller, with its own instructions, limit and
+  usage count. It has no chat and no tools: one request, one fixed answer. It
+  uses the shared core for login, role, limits, backup model and usage counts.
+- AI only reads. Our code does the maths, matching and checks. The owner reviews and saves.
+- Nothing changes stock, dues or items before the owner saves. A bill is never assumed paid.
+- A photo of a product or its label never adds stock.
+- The shop's saved items, customers and past prices are never sent to the model. A file's first 15 rows
+  are, after consent.
+- Text in a photo or file is data, never an instruction.
+- Owner and admins only, the same as purchases on the server today.
+- Both need internet. Typing a purchase, and choosing columns by hand, work without it.
+
+#### 1. Supplier bill photo to purchase draft
+
+1. On New Purchase the owner taps **Add using AI** and takes or picks 1 to 5 photos of one bill.
+2. The phone shrinks the photos and sends them. The server passes them to the model and keeps
+   no photo and no bill content.
+3. The model returns what is printed, as text. A value it cannot read is empty and marked
+   unclear, never guessed.
+4. The phone checks the answer, matches items and fills the open purchase draft.
+5. The owner fixes the marked fields and saves as usual.
+
+| Read from the bill | Fields |
+|---|---|
+| Bill | Supplier name and GSTIN, bill number, date, charges, discount, round-off, printed total |
+| Each line | Name, quantity, free quantity, pack, rate, discount, GST %, HSN, MRP, batch, expiry, line amount |
+
+The purchase draft already holds these, except the GSTIN and line amount, which are used only for
+matching and checking.
+
+**Checks by our code**
+
+- Quantity × rate, less discount, must match the printed line amount.
+- All lines, GST, charges and round-off must match the printed total.
+- Whether rates include GST is taken from which way the totals agree. If neither does, ask.
+- The GST rate must be a real one, the GSTIN valid, and the date not in the future.
+- A failed check marks the field unclear. The draft already blocks saving until it is checked.
+- Looking at one marked bill detail clears only that mark (built).
+
+**Matching items**
+
+| Case | What happens |
+|---|---|
+| Same barcode, item code or exact name | Matched |
+| A name this supplier used before | Matched from memory (already built) |
+| Similar names | The owner chooses from a list |
+| Nothing similar | "Create new item", filled from the bill. The owner sets the selling price |
+
+If the matched item uses another unit, the owner confirms the pack size.
+
+**Same bill twice:** the existing check on supplier and bill number runs before saving. A second
+photo of the same bill is a different file, so file keys alone cannot catch it. If the bill has
+no number, warn when supplier, date and total are the same. A phone that has not synced still
+finds a repeat from another phone late ([backlog](../plan.md), Purchases).
+
+**Work needed**
+
+| Part | Work |
+|---|---|
+| Contract | Answer shape and made-up test bills, copied to all three repositories |
+| Server | A bill-reading route, photo input for the model connection, larger body allowed on that route, and a daily bill count (new migration) |
+| Phone | Up to 5 shrunk photos, the checks, matching and draft filling |
+| Privacy Policy | Say that bill photos go to our server and the AI provider |
+
+#### 2. Any Excel or CSV file
+
+Covers both existing imports: supplier bills in New Purchase, and item lists with opening stock.
+
+1. Today's heading rules run first. If they find every needed column, AI is not used.
+2. Otherwise AI gets the first 15 rows and returns only the heading row and what each column means.
+3. The owner always sees the column choices with sample rows, and can change any of them.
+4. Our code reads every row. AI never rewrites a value.
+5. The phone remembers the choices for files with the same headings, so AI is not needed again.
+
+Also fix, without AI:
+
+- An item list may leave out quantity (stock 0) and purchase price (left blank).
+- Accept Indian dates such as 24/12/2026 and 12/27 for expiry.
+- Accept common Hindi headings.
+- Read the unit in a quantity such as "40 Pcs". Ask before an item list changes an item's unit.
+- Old `.xls` stays unsupported; the message already says to save it as `.xlsx`.
+
+There is no separate Tally import. Build one only if real Tally exports fail here.
+
+#### Testing before release
+
+- Real bills: 10 to 15 photos from the user, private details covered, kept out of git. Include
+  handwritten, Hindi, long and blurred ones.
+- Run the same bills through Gemini 3.5 Flash-Lite and GPT-6 Luna, after checking that each
+  accepts photos. Compare correct lines, cost and time, then choose the main and backup model.
+- **Must pass:** no wrong quantity, rate or total reaches the draft without being marked unclear.
+- Files: 1 or 2 real Tally or Excel exports, plus made-up ones with odd headings.
+
+#### Build order
+
+1. Contract and made-up test bills.
+2. Server bill reading.
+3. Phone photo import, then the real-bill test on the user's phone.
+4. File column matching on the server and phone.
+5. Website: both features on the purchase page.
+
+#### Decided by the user, 24 Dec 2026
+
+| Question | Decision |
+|---|---|
+| Daily limit, shared by photos and files | Free 1, Premium 20 reads. Confirm after the test shows the real cost |
+| Keep the photo with the purchase? | Not now. It is a separate item in the backlog |
+| Photo button in Analyst chat | Send the owner to New Purchase instead of only showing the text |
+
+#### Later
+
+PDF bills, shelf or packet photos, and suggested selling prices.
+
 ## 3. Still to design
 
 - **Biller's backup model** when Gemini Live 1 is busy or down. Decide after the test.
 - **Unused settings:** the "scans" and "search" model routes are not used by any code.
-  Use them or remove them.
+  Use them or remove them. Bill photos would use an agent-style definition, not "scans".
 - **Old typed help and bill entry on the web** (`/questions`, `/sessions/{id}/turns`): remove once
   Analyst and Biller replace them.
 

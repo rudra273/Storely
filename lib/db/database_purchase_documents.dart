@@ -367,6 +367,45 @@ mixin DatabasePurchaseDocuments {
         syncError: row['last_error'] as String?,
       );
 
+  /// A saved purchase that looks like this bill: the same number from the same
+  /// supplier or, for a bill without a number, the same date and total.
+  Future<PurchaseDocument?> findRecordedPurchase({
+    required String? supplier,
+    required String? invoiceNumber,
+    required DateTime date,
+    required String? total,
+  }) async {
+    if (supplier == null) return null;
+    final db = await database;
+    final shop = await _activeShopId(db);
+    if (invoiceNumber != null) {
+      return _findPurchaseInvoice(
+        db,
+        shop: shop,
+        supplierUuid: null,
+        supplierName: supplier,
+        invoiceNumber: invoiceNumber,
+        date: date,
+      );
+    }
+    if (total == null) return null;
+    final rows = await db.query(
+      'purchase_documents',
+      where: 'shop_id = ? AND deleted_at IS NULL AND purchase_date = ?',
+      whereArgs: [shop, _dateOnly(date)],
+    );
+    return [for (final row in rows) _purchaseFromRow(row)]
+        .where(
+          (p) =>
+              !p.isReversed &&
+              p.supplier?.trim().toLowerCase() ==
+                  supplier.trim().toLowerCase() &&
+              purchasePaiseOrNull(p.total ?? p.subtotal) ==
+                  purchasePaise(total),
+        )
+        .firstOrNull;
+  }
+
   /// What earlier purchases teach the next one: which item each supplier's own
   /// name meant, and the pack an item was last bought in.
   Future<PurchaseMemory> getPurchaseMemory() async {

@@ -10,7 +10,6 @@ import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 import '../../db/database_helper.dart';
 import '../../l10n/l10n.dart';
-import '../../models/purchase_composer_draft.dart';
 import '../../services/ai/ai_speaker.dart';
 import '../../services/ai/ai_dictation.dart';
 import '../../services/ai/ai_messages.dart';
@@ -20,7 +19,6 @@ import '../../services/api/api_client.dart';
 import '../../services/cloud_service.dart';
 import '../../services/home_search.dart';
 import '../../theme/app_theme.dart';
-import '../../utils/money.dart';
 import '../analytics_screen.dart';
 import '../bills_screen.dart';
 import '../premium/premium_promo_sheet.dart';
@@ -31,7 +29,6 @@ import 'item_picker.dart';
 
 part 'chat_widgets.dart';
 part 'conversations.dart';
-part 'shop_answers.dart';
 
 enum AiStart { chat, photo, week }
 
@@ -83,7 +80,6 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
   final drafts = <String, AiDraft>{};
   final choices = <String, BillItems>{};
   final speaker = AiSpeaker.instance;
-  final photos = <String, Uint8List>{};
 
   /// Set while the merchant speaks a question into the message box.
   AiDictation? dictation;
@@ -269,10 +265,7 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
       chats.remove(chat);
       chats.insert(0, chat);
       working = true;
-      step = switch (kind) {
-        'photo' => 'Reading the paper bill…',
-        _ => 'Thinking…',
-      };
+      step = 'Thinking…';
     });
     bottom();
     return m;
@@ -550,68 +543,16 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
     );
   }
 
+  /// Supplier bills are read in New Purchase, where they are checked and saved.
   Future<void> attach() async {
     if (busy) return;
-    final mode = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.all(18),
-              child: Text(
-                'A paper bill, a supplier bill or an item pack. I’ll show you the text before anything is saved.',
-              ),
-            ),
-            for (final (id, label, icon) in [
-              ('camera', 'Take a photo', Icons.photo_camera_outlined),
-              ('gallery', 'Choose from gallery', Icons.photo_library_outlined),
-            ])
-              ListTile(
-                leading: Icon(icon),
-                title: Text(label),
-                onTap: () => Navigator.pop(ctx, id),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (!mounted || mode == null) return;
-    final m = begin('Photo of a paper bill', 'photo');
-    try {
-      await permit();
-      final result = await const MethodChannel(
-        'storely/ai/photo',
-      ).invokeMapMethod<String, dynamic>(mode);
-      await check();
-      if (result == null) {
-        update(() {
-          chat.messages.remove(m);
-          if (chat.messages.isEmpty) chats.remove(chat);
-          working = false;
-        });
-        return;
-      }
-      if (result['preview'] case final Uint8List bytes) photos[m['id']] = bytes;
-      final text = (result['text'] as String).trim();
-      finish(m, {
-        'answer': text.isEmpty
-            ? 'No text found. Try a clearer photo.'
-            : 'Check the text and prices before entering the purchase.',
-        ...paperBillPreview(text),
-      });
-    } catch (e) {
-      if (mounted) {
-        finish(
-          m,
-          e is _Stopped
-              ? {'kind': 'stopped', 'answer': 'You stopped this photo.'}
-              : problem(e),
-        );
-      }
+    if (!admin) {
+      toast('Only the owner or an admin can add purchases.');
+      return;
     }
+    unawaited(speaker.stop());
+    await openNewPurchaseFlow(context, withAi: true);
+    if (mounted) unawaited(refresh());
   }
 
   @override

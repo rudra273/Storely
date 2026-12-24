@@ -2599,6 +2599,54 @@ class AppLocalizationsHi extends AppLocalizations {
   String get itemsImportHint => 'आइटम और आपके पास मौजूद स्टॉक जोड़ता है';
 
   @override
+  String get itemsAddWithAi => 'AI से जोड़ें';
+
+  @override
+  String get itemsAddWithAiHint => 'अपने आइटम की फ़ोटो या फ़ाइल से';
+
+  @override
+  String get stockerTakePhoto => 'फ़ोटो लें';
+
+  @override
+  String get stockerChoosePhotos => 'फ़ोटो चुनें';
+
+  @override
+  String get stockerFile => 'Excel या CSV फ़ाइल';
+
+  @override
+  String get stockerBillPhotoHint => 'सप्लायर का बिल, हर पेज की एक फ़ोटो';
+
+  @override
+  String get stockerBillFileHint => 'फ़ाइल के रूप में सप्लायर का बिल';
+
+  @override
+  String get stockerListPhotoHint =>
+      'आइटम या रेट लिस्ट, छपी हुई या हाथ से लिखी';
+
+  @override
+  String get stockerListFileHint => 'कोई भी आइटम लिस्ट, जैसे Tally की';
+
+  @override
+  String stockerReadsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'आज $count बार और पढ़ सकते हैं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockerChecking => 'आज कितनी बार पढ़ सकते हैं, देख रहे हैं…';
+
+  @override
+  String get stockerNoPhotos =>
+      'अभी फ़ोटो नहीं पढ़ी जा सकती। फ़ाइल फिर भी जोड़ सकते हैं।';
+
+  @override
+  String get isgAddItems => 'आइटम जोड़ें';
+
+  @override
   String get itemsSelect => 'आइटम चुनें';
 
   @override
@@ -3732,6 +3780,18 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aiNoticeControl =>
       'Storely AI कभी बिल सेव नहीं करता। पासवर्ड और भुगतान की जानकारी न दें।';
+
+  @override
+  String get aiNoticeStocker =>
+      'फ़ोटो या फ़ाइल पढ़ने के लिए Storely Stocker आपकी चुनी हुई फ़ोटो या फ़ाइल की पहली 15 पंक्तियाँ भेजता है। इनमें सप्लायर का नाम, GSTIN, आइटम, रेट और रकम दिख सकती है।';
+
+  @override
+  String get aiNoticeStockerKept =>
+      'Storely अपने सर्वर पर फ़ोटो या पंक्तियों की कॉपी नहीं रखता। आपकी दुकान में सेव आइटम, ग्राहक और कीमतें नहीं भेजी जातीं।';
+
+  @override
+  String get aiNoticeStockerControl =>
+      'Storely Stocker गलत पढ़ सकता है। हर आइटम, मात्रा और कीमत जाँच लें। जब तक आप सेव नहीं करते, कुछ नहीं बदलता।';
 
   @override
   String get aiNoticeAgree => 'सहमत हूँ, आगे बढ़ें';
