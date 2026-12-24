@@ -112,6 +112,9 @@ flutter:
   assets:
     - assets/icon/android/storely.png
     - assets/icon/app/storely-clear-dark.png
+    - assets/pictures/icons/
+    - assets/pictures/icons/dark/
+    - assets/pictures/banners/
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Bold.ttf
     - assets/fonts/NotoSansDevanagari-Regular.ttf

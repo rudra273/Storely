@@ -34,9 +34,10 @@ class HomeSectionPrefs extends ChangeNotifier {
   static const _attentionCountKey = 'home_attention_count';
   static const _attentionHiddenKey = 'home_attention_hidden';
 
-  /// Hiding the Storely AI banner is per phone, so it is not a portable
-  /// preference.
+  /// Hiding the Home banners or the staff banner on More is per phone, so
+  /// these are not portable preferences.
   static const _aiBannerHiddenKey = 'home_ai_banner_hidden';
+  static const _staffBannerHiddenKey = 'more_staff_banner_hidden';
 
   HomeDashboardPeriod _period = HomeDashboardPeriod.today;
   int _unpaidCount = 3;
@@ -45,6 +46,7 @@ class HomeSectionPrefs extends ChangeNotifier {
   int _attentionCount = 3;
   bool _attentionHidden = false;
   bool _aiBannerHidden = false;
+  bool _staffBannerHidden = false;
 
   HomeDashboardPeriod get period => _period;
   int get unpaidCount => _unpaidCount;
@@ -52,7 +54,10 @@ class HomeSectionPrefs extends ChangeNotifier {
   bool get unpaidHidden => _unpaidHidden;
   int get attentionCount => _attentionCount;
   bool get attentionHidden => _attentionHidden;
+
+  /// All the Home banners; named for the one banner Home had first.
   bool get aiBannerHidden => _aiBannerHidden;
+  bool get staffBannerHidden => _staffBannerHidden;
 
   /// Sentinel used in pickers to mean "show all".
   static const showAll = 1000000;
@@ -70,6 +75,7 @@ class HomeSectionPrefs extends ChangeNotifier {
     _attentionCount = prefs.getInt(_attentionCountKey) ?? 3;
     _attentionHidden = prefs.getBool(_attentionHiddenKey) ?? false;
     _aiBannerHidden = prefs.getBool(_aiBannerHiddenKey) ?? false;
+    _staffBannerHidden = prefs.getBool(_staffBannerHiddenKey) ?? false;
   }
 
   Future<void> setPeriod(HomeDashboardPeriod value) async {
@@ -136,6 +142,14 @@ class HomeSectionPrefs extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_aiBannerHiddenKey, value);
+  }
+
+  Future<void> setStaffBannerHidden(bool value) async {
+    if (_staffBannerHidden == value) return;
+    _staffBannerHidden = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_staffBannerHiddenKey, value);
   }
 
   Future<void> reload() async {

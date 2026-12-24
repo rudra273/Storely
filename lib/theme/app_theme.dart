@@ -24,6 +24,8 @@ export 'widgets/app_search_bar.dart';
 export 'widgets/app_filter_chip.dart';
 export 'widgets/app_extended_fab.dart';
 export 'widgets/storely_ai_logo.dart';
+export 'widgets/app_picture.dart';
+export 'widgets/promo_banner.dart';
 
 class StorelyTheme {
   /// Filled red button for confirming a delete or discard.

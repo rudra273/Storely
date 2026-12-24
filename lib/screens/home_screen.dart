@@ -390,11 +390,16 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           if (!HomeSectionPrefs.instance.aiBannerHidden) ...[
                             const SizedBox(height: AppSpacing.xl),
-                            _AiBanner(
-                              onTap: storelyAiEnabled
-                                  ? _quickBill
-                                  : _showAiPromo,
-                              onDismiss: _hideAiBanner,
+                            ValueListenableBuilder<CloudState>(
+                              valueListenable: CloudService.instance.state,
+                              builder: (context, cloud, _) => PromoBanners(
+                                onDismiss: _hideAiBanner,
+                                dismissTooltip: context.l10n.homeHideBanner,
+                                dismissKey: const ValueKey(
+                                  'home-ai-banner-dismiss',
+                                ),
+                                banners: _banners(cloud),
+                              ),
                             ),
                           ],
                           const SizedBox(height: AppSpacing.xxl),
@@ -422,6 +427,71 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
+  }
+
+  /// Voice bill, supplier bill from a photo, questions to Storely AI, and
+  /// Premium for the owner of a Free shop.
+  List<Widget> _banners(CloudState cloud) {
+    final l10n = context.l10n;
+    PromoBanner ai({
+      required String key,
+      required PromoPicture picture,
+      required String title,
+      required String action,
+      required VoidCallback onTap,
+      String? semanticLabel,
+    }) => PromoBanner(
+      key: ValueKey(key),
+      picture: picture,
+      ai: true,
+      mark: const StorelyAiMark(size: 18),
+      label: l10n.homeStorelyAi,
+      title: title,
+      action: storelyAiEnabled ? action : l10n.homePreview,
+      onTap: storelyAiEnabled ? onTap : _showAiPromo,
+      semanticLabel: semanticLabel,
+    );
+    return [
+      ai(
+        key: 'home-ai-banner',
+        picture: PromoPicture.voice,
+        title: storelyAiEnabled ? l10n.assistVoiceStart : l10n.homeBillByVoice,
+        action: l10n.homeAssistExample1,
+        onTap: _quickBill,
+        semanticLabel: storelyAiEnabled
+            ? l10n.homeAiBannerLabel
+            : l10n.homeAiBannerPreviewLabel,
+      ),
+      if (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)
+        ai(
+          key: 'home-photo-banner',
+          picture: PromoPicture.photo,
+          title: l10n.bannerPhotoTitle,
+          action: l10n.bannerPhotoAction,
+          onTap: () => _newPurchase(withAi: true),
+        ),
+      ai(
+        key: 'home-ask-banner',
+        picture: PromoPicture.ask,
+        title: l10n.bannerAskTitle,
+        action: l10n.bannerAskAction,
+        onTap: _openAssistHelp,
+      ),
+      if (cloud.isSignedIn &&
+          cloud.shopRole == 'owner' &&
+          cloud.plan?.premium == false)
+        PromoBanner(
+          key: const ValueKey('home-premium-banner'),
+          picture: PromoPicture.premium,
+          label: l10n.storePremium,
+          title: l10n.bannerPremiumTitle,
+          action: l10n.moreSeePremium,
+          onTap: () => showPremiumPromo(
+            context,
+            promo: PremiumPromoContext.forCloud(cloud),
+          ),
+        ),
+    ];
   }
 
   /// Without Storely AI in this build, its entry points open the Premium
@@ -550,8 +620,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Future<void> _newPurchase() async {
-    await openNewPurchaseFlow(context);
+  Future<void> _newPurchase({bool withAi = false}) async {
+    await openNewPurchaseFlow(context, withAi: withAi);
     if (mounted) _loadData();
   }
 

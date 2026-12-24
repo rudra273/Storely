@@ -1407,6 +1407,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeQaAddItem => 'सामान जोड़ें';
 
   @override
+  String get homeQaAddItemHint => 'नाम, दाम और स्टॉक';
+
+  @override
   String get homeQaNewPurchase => 'नई खरीद';
 
   @override
@@ -1466,6 +1469,30 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get homeAiBannerHidden => 'बैनर छिपा दिया।';
+
+  @override
+  String get bannerPhotoTitle => 'फ़ोटो से सप्लायर का बिल जोड़ें';
+
+  @override
+  String get bannerPhotoAction => 'बिल स्कैन करें';
+
+  @override
+  String get bannerAskTitle => 'अपनी दुकान के बारे में पूछें';
+
+  @override
+  String get bannerAskAction => '“किससे पैसे लेने हैं?”';
+
+  @override
+  String get bannerPremiumTitle => 'हर बिल सुरक्षित रखें';
+
+  @override
+  String get bannerStaffLabel => 'आपका स्टाफ़';
+
+  @override
+  String get bannerStaffTitle => 'अपने स्टाफ़ को भी बिल बनाने दें';
+
+  @override
+  String get bannerStaffAction => 'स्टाफ़ जोड़ें';
 
   @override
   String get homeYourBusinesses => 'आपके व्यवसाय';

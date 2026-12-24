@@ -76,7 +76,7 @@ class AppColors {
   static const onHeroMuted = ink700;
 
   // ---------------------------------------------------------------------------
-  // Storely AI only: the promo banner and Storely Biller. Nowhere else.
+  // Storely AI only: its promo banners and Storely Biller. Nowhere else.
   // ---------------------------------------------------------------------------
 
   static const aiViolet = Color(0xFF5B3FD0);

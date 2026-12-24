@@ -2684,6 +2684,12 @@ abstract class AppLocalizations {
   /// **'Add item'**
   String get homeQaAddItem;
 
+  /// No description provided for @homeQaAddItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, price and stock'**
+  String get homeQaAddItemHint;
+
   /// No description provided for @homeQaNewPurchase.
   ///
   /// In en, this message translates to:
@@ -2803,6 +2809,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Banner hidden.'**
   String get homeAiBannerHidden;
+
+  /// No description provided for @bannerPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a supplier bill from a photo'**
+  String get bannerPhotoTitle;
+
+  /// No description provided for @bannerPhotoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a bill'**
+  String get bannerPhotoAction;
+
+  /// No description provided for @bannerAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about your shop'**
+  String get bannerAskTitle;
+
+  /// No description provided for @bannerAskAction.
+  ///
+  /// In en, this message translates to:
+  /// **'“Who owes me money?”'**
+  String get bannerAskAction;
+
+  /// No description provided for @bannerPremiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep every bill safe'**
+  String get bannerPremiumTitle;
+
+  /// No description provided for @bannerStaffLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your staff'**
+  String get bannerStaffLabel;
+
+  /// No description provided for @bannerStaffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let your staff make bills too'**
+  String get bannerStaffTitle;
+
+  /// No description provided for @bannerStaffAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add staff'**
+  String get bannerStaffAction;
 
   /// No description provided for @homeYourBusinesses.
   ///

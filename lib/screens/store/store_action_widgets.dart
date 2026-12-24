@@ -459,10 +459,10 @@ class _HeroPremium extends StatelessWidget {
   }
 }
 
-/// One "My business" shortcut: icon tile over a label, in a white card.
+/// One "My business" shortcut: picture over a label, in a white card.
 typedef _BusinessTile = ({
   String key,
-  IconData icon,
+  AppPictures picture,
   String label,
   VoidCallback onTap,
 });
@@ -480,14 +480,14 @@ class _BusinessGrid extends StatelessWidget {
     final rows = <Widget>[];
     for (var i = 0; i < tiles.length; i += perRow) {
       final slice = tiles.skip(i).take(perRow).toList();
-      if (rows.isNotEmpty) rows.add(const SizedBox(height: AppSpacing.sm));
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: AppSpacing.md));
       rows.add(
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var j = 0; j < perRow; j++) ...[
-                if (j > 0) const SizedBox(width: AppSpacing.sm),
+                if (j > 0) const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: j < slice.length
                       ? _BusinessTileCard(tile: slice[j])
@@ -530,20 +530,7 @@ class _BusinessTileCard extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppColors.fillOf(context),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    tile.icon,
-                    size: 22,
-                    color: AppColors.labelOf(context),
-                  ),
-                ),
+                AppPicture(tile.picture, size: 52),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   tile.label,

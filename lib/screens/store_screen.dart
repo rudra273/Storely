@@ -14,6 +14,7 @@ import '../models/bill_settings.dart';
 import '../invoice/templates/template_registry.dart';
 import '../models/settings_search.dart';
 import '../services/home_search.dart';
+import '../services/home_section_prefs.dart';
 import '../models/pricing.dart';
 import '../models/shop_profile.dart';
 import '../services/app_lock_service.dart';
@@ -439,6 +440,28 @@ class _StoreScreenState extends State<StoreScreen> {
     );
   }
 
+  void _hideStaffBanner() {
+    final prefs = HomeSectionPrefs.instance;
+    void hide(bool hidden) {
+      unawaited(prefs.setStaffBannerHidden(hidden));
+      if (mounted) setState(() {});
+    }
+
+    hide(true);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.homeAiBannerHidden),
+          persist: false,
+          action: SnackBarAction(
+            label: context.l10n.undo,
+            onPressed: () => hide(false),
+          ),
+        ),
+      );
+  }
+
   Future<void> _openReceiptPrinter() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(builder: (_) => const PrinterSetupScreen()),
@@ -585,38 +608,38 @@ class _StoreScreenState extends State<StoreScreen> {
               tiles: [
                 (
                   key: 'more-bills',
-                  icon: Icons.receipt_long_outlined,
+                  picture: AppPictures.bills,
                   label: l10n.navBills,
                   onTap: () => _push(const BillsScreen()),
                 ),
                 (
                   key: 'more-reports',
-                  icon: Icons.bar_chart_rounded,
+                  picture: AppPictures.reports,
                   label: l10n.reports,
                   onTap: () => _push(const AnalyticsScreen()),
                 ),
                 (
                   key: 'more-day-book',
-                  icon: Icons.menu_book_outlined,
+                  picture: AppPictures.dayBook,
                   label: l10n.moreDayBook,
                   onTap: () => _push(const DayBookScreen()),
                 ),
                 (
                   key: 'more-expenses',
-                  icon: Icons.payments_outlined,
+                  picture: AppPictures.expenses,
                   label: l10n.expenses,
                   onTap: () => _push(const ExpensesScreen()),
                 ),
                 if (canMutate)
                   (
                     key: 'store-purchases',
-                    icon: Icons.local_shipping_outlined,
+                    picture: AppPictures.purchases,
                     label: l10n.storePurchases,
                     onTap: () => _openSetting(_openPurchases),
                   ),
                 (
                   key: 'more-labels',
-                  icon: Icons.sell_outlined,
+                  picture: AppPictures.labels,
                   label: l10n.labels,
                   onTap: _openLabels,
                 ),
@@ -625,6 +648,46 @@ class _StoreScreenState extends State<StoreScreen> {
           ),
         ],
       ),
+      if (cloudState.isSignedIn &&
+          cloudState.shopRole == 'owner' &&
+          !HomeSectionPrefs.instance.staffBannerHidden)
+        _SettingsGroup(
+          card: false,
+          entries: [
+            _SettingsSearchEntry(
+              targets: const [],
+              child: ValueListenableBuilder<CloudState>(
+                valueListenable: CloudService.instance.state,
+                builder: (context, state, _) {
+                  final free = state.plan?.premium == false;
+                  return PromoBanners(
+                    onDismiss: _hideStaffBanner,
+                    dismissTooltip: l10n.homeHideBanner,
+                    dismissKey: const ValueKey('more-staff-banner-dismiss'),
+                    banners: [
+                      PromoBanner(
+                        key: const ValueKey('more-staff-banner'),
+                        picture: PromoPicture.staff,
+                        label: free ? l10n.storePremium : l10n.bannerStaffLabel,
+                        title: l10n.bannerStaffTitle,
+                        action: free
+                            ? l10n.moreSeePremium
+                            : l10n.bannerStaffAction,
+                        onTap: () => _openSetting(
+                          free
+                              ? () => _openPremium(
+                                  promo: PremiumPromoContext.staff,
+                                )
+                              : _openMembers,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       if (storelyAiEnabled)
         _SettingsGroup(
           title: l10n.homeStorelyAi,

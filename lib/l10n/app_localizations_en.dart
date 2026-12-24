@@ -1412,6 +1412,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQaAddItem => 'Add item';
 
   @override
+  String get homeQaAddItemHint => 'Name, price and stock';
+
+  @override
   String get homeQaNewPurchase => 'New purchase';
 
   @override
@@ -1471,6 +1474,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAiBannerHidden => 'Banner hidden.';
+
+  @override
+  String get bannerPhotoTitle => 'Add a supplier bill from a photo';
+
+  @override
+  String get bannerPhotoAction => 'Scan a bill';
+
+  @override
+  String get bannerAskTitle => 'Ask about your shop';
+
+  @override
+  String get bannerAskAction => '“Who owes me money?”';
+
+  @override
+  String get bannerPremiumTitle => 'Keep every bill safe';
+
+  @override
+  String get bannerStaffLabel => 'Your staff';
+
+  @override
+  String get bannerStaffTitle => 'Let your staff make bills too';
+
+  @override
+  String get bannerStaffAction => 'Add staff';
 
   @override
   String get homeYourBusinesses => 'Your businesses';
