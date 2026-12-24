@@ -14,6 +14,7 @@ import '../models/bill.dart';
 import '../models/home_dashboard_period.dart';
 import '../models/shop_profile.dart';
 import 'analytics_screen.dart';
+import 'products_screen.dart' show openNewPurchaseFlow;
 import 'qr_sheet_screen.dart';
 import 'notifications_screen.dart';
 import 'bills_screen.dart';
@@ -376,6 +377,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             onAddProduct: showItemSetup
                                 ? null
                                 : widget.onAddProduct,
+                            onPurchase:
+                                DatabaseHelper.instance.isAdminMutationAllowed
+                                        ?.call() ??
+                                    true
+                                ? _newPurchase
+                                : null,
                             onExpenses: _openExpenses,
                             onDayBook: _openDayBook,
                             onReports: _openReports,
@@ -541,6 +548,11 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       MaterialPageRoute<void>(builder: (_) => const DayBookScreen()),
     );
+  }
+
+  Future<void> _newPurchase() async {
+    await openNewPurchaseFlow(context);
+    if (mounted) _loadData();
   }
 
   void _openExpenses() {

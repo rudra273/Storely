@@ -126,6 +126,18 @@ class PurchaseComposerDraft {
         (product: line.product, quantity: line.quantityAdded, bill: line.bill),
   ], details);
 
+  /// This draft with a percentage discount worked out again for its items.
+  PurchaseComposerDraft withPercentDiscount() {
+    final percent = details.discountPercent;
+    if (percent == null) return this;
+    final now = totals;
+    return copyWith(
+      details: details.change({
+        'discount': percentAmount(now.subtotal + now.tax, percent),
+      }),
+    );
+  }
+
   /// Why this purchase cannot be saved yet, or null when it can.
   String? get problem {
     for (final line in lines) {

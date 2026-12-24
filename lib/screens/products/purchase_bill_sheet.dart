@@ -16,289 +16,191 @@ String? _optionalAmount(String? text, {int places = 2, bool signed = false}) {
       : 'Enter a number with up to $places decimal places';
 }
 
-/// Bill number, tax, charges and payment. Returns the edited details.
-class PurchaseBillSheet extends StatefulWidget {
-  final PurchaseComposerDraft draft;
-  const PurchaseBillSheet({super.key, required this.draft});
+/// What was typed in a [PurchaseFieldSheet]. Both null: the field was cleared.
+typedef PurchaseFieldValue = ({String? value, String? percent});
+
+/// One field of the bill at a time: its number, freight, discount and so on.
+/// Pops a [PurchaseFieldValue], or null when closed without saving.
+class PurchaseFieldSheet extends StatefulWidget {
+  final String title;
+  final String label;
+  final String? helper;
+  final String? value;
+
+  /// Money unless false; then any text up to [maxLength].
+  final bool amount;
+  final bool signed;
+  final int maxLength;
+
+  /// Refuses an empty or zero amount with this message.
+  final String? required;
+
+  /// Set to let the owner type a percentage of this many paise instead.
+  final BigInt? percentOf;
+  final String? percent;
+
+  /// A ready answer, such as the round-off that makes whole rupees.
+  final ({String label, String value})? suggestion;
+
+  const PurchaseFieldSheet({
+    super.key,
+    required this.title,
+    required this.label,
+    this.helper,
+    this.value,
+    this.amount = true,
+    this.signed = false,
+    this.maxLength = 100,
+    this.required,
+    this.percentOf,
+    this.percent,
+    this.suggestion,
+  });
+
   @override
-  State<PurchaseBillSheet> createState() => _PurchaseBillSheetState();
+  State<PurchaseFieldSheet> createState() => _PurchaseFieldSheetState();
 }
 
-class _PurchaseBillSheetState extends State<PurchaseBillSheet> {
-  static const _payments = {
-    PurchaseBillDetails.notRecorded: 'Not recorded',
-    PurchaseBillDetails.unpaid: 'Not paid yet',
-    PurchaseBillDetails.partial: 'Paid part',
-    PurchaseBillDetails.paid: 'Paid in full',
-  };
-  static const _methods = {
-    'cash': 'Cash',
-    'upi': 'UPI',
-    'card': 'Card',
-    'bank_transfer': 'Bank transfer',
-    'online': 'Online',
-  };
+class _PurchaseFieldSheetState extends State<PurchaseFieldSheet> {
   final _form = GlobalKey<FormState>();
-  PurchaseBillDetails get _initial => widget.draft.details;
-  late final _invoice = TextEditingController(text: _initial.invoiceNumber);
-  late final _tax = TextEditingController(text: _initial.tax);
-  late final _charges = TextEditingController(text: _initial.charges);
-  late final _discount = TextEditingController(text: _initial.discount);
-  late final _roundOff = TextEditingController(text: _initial.roundOff);
-  late final _printed = TextEditingController(text: _initial.printedTotal);
-  late final _paid = TextEditingController(text: _initial.paidNow);
-  late final _notes = TextEditingController(text: _initial.notes);
-  late String _payment = _initial.payment;
-  late String _method = _initial.paymentMethod;
-  late DateTime? _due = _initial.dueDate;
+  late bool _asPercent = widget.percent != null;
+  late final _field = TextEditingController(
+    text: widget.percent ?? widget.value,
+  );
 
   @override
   void dispose() {
-    for (final field in [
-      _invoice,
-      _tax,
-      _charges,
-      _discount,
-      _roundOff,
-      _printed,
-      _paid,
-      _notes,
-    ]) {
-      field.dispose();
-    }
+    _field.dispose();
     super.dispose();
   }
 
-  bool get _owes =>
-      _payment == PurchaseBillDetails.unpaid ||
-      _payment == PurchaseBillDetails.partial;
+  String? _check(String? value) {
+    if (!widget.amount) return null;
+    if (_asPercent) return _optionalPercent(value);
+    final problem = _optionalAmount(value, signed: widget.signed);
+    if (problem != null) return problem;
+    return widget.required != null && purchasePaise(value) == BigInt.zero
+        ? widget.required
+        : null;
+  }
 
-  PurchaseBillDetails get _details => PurchaseBillDetails(
-    invoiceNumber: _blankToNull(_invoice),
-    notes: _blankToNull(_notes),
-    tax: _blankToNull(_tax),
-    charges: _blankToNull(_charges),
-    discount: _blankToNull(_discount),
-    roundOff: _blankToNull(_roundOff),
-    printedTotal: _blankToNull(_printed),
-    payment: _payment,
-    paidNow: _payment == PurchaseBillDetails.partial
-        ? _blankToNull(_paid)
-        : null,
-    paymentMethod: _method,
-    dueDate: _owes ? _due : null,
-    fileKeys: _initial.fileKeys,
-  );
-
-  PurchaseBillTotals? get _totals {
-    try {
-      return widget.draft.copyWith(details: _details).totals;
-    } catch (_) {
-      return null; // A number is half typed; its field shows the problem.
-    }
+  String? get _helper {
+    final base = widget.percentOf;
+    if (!_asPercent || base == null) return widget.helper;
+    final text = _field.text.trim();
+    return text.isEmpty || _optionalPercent(text) != null
+        ? 'Of ${purchasePaiseMoney(base)}, the items with GST'
+        : '${purchaseMoney(percentAmount(base, text))} off ${purchasePaiseMoney(base)}';
   }
 
   void _save() {
     if (!_form.currentState!.validate()) return;
-    Navigator.pop(context, _details);
+    final text = _blankToNull(_field);
+    final PurchaseFieldValue result = _asPercent && text != null
+        ? (value: percentAmount(widget.percentOf!, text), percent: text)
+        : (value: text, percent: null);
+    Navigator.pop(context, result);
   }
-
-  Widget _amount(
-    TextEditingController controller,
-    String label, {
-    String? helper,
-    bool signed = false,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-    child: TextFormField(
-      controller: controller,
-      keyboardType: TextInputType.numberWithOptions(
-        decimal: true,
-        signed: signed,
-      ),
-      decoration: InputDecoration(
-        labelText: label,
-        helperText: helper,
-        helperMaxLines: 3,
-      ),
-      onChanged: (_) => setState(() {}),
-      validator: (value) => _optionalAmount(value, signed: signed),
-    ),
-  );
 
   @override
-  Widget build(BuildContext context) {
-    final totals = _totals;
-    String money(BigInt value) => purchaseMoney(purchaseCentsText(value));
-    final lineTax = totals?.lineTax ?? BigInt.zero;
-    final difference = totals?.difference;
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.lg,
-          MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
-        ),
-        child: SingleChildScrollView(
-          child: Form(
-            key: _form,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Bill details',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  controller: _invoice,
-                  maxLength: 100,
-                  decoration: const InputDecoration(
-                    labelText: 'Supplier bill number',
-                  ),
-                ),
-                _amount(
-                  _tax,
-                  'GST on this bill (₹)',
-                  helper: lineTax > BigInt.zero
-                      ? 'Blank uses the GST of the items: ${money(lineTax)}'
-                      : 'Leave out GST already inside the item costs.',
-                ),
-                _amount(_charges, 'Freight and other charges (₹)'),
-                _amount(_discount, 'Discount on the whole bill (₹)'),
-                _amount(
-                  _roundOff,
-                  'Round-off (₹)',
-                  helper: 'Use a minus sign when the bill was rounded down.',
-                  signed: true,
-                ),
-                _amount(
-                  _printed,
-                  'Total printed on the bill (₹)',
-                  helper: 'Storely checks that the purchase comes to this.',
-                ),
-                if (totals != null)
-                  Text(
-                    'This purchase comes to ${totals.total.isNegative ? '-' : ''}${money(totals.total.abs())}',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                if (difference != null && difference != BigInt.zero)
-                  Text(
-                    '${money(difference.abs())} ${difference.isNegative ? 'more' : 'less'} than the bill',
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                const SizedBox(height: AppSpacing.lg),
-                Text('Payment', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    for (final MapEntry(:key, :value) in _payments.entries)
-                      ChoiceChip(
-                        label: Text(value),
-                        selected: _payment == key,
-                        materialTapTargetSize: MaterialTapTargetSize.padded,
-                        onSelected: (_) => setState(() => _payment = key),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(switch (_payment) {
-                  PurchaseBillDetails.unpaid => 'You owe the whole bill.',
-                  PurchaseBillDetails.partial => 'You owe the rest.',
-                  PurchaseBillDetails.paid => 'Nothing is owed.',
-                  _ => 'Left out of what you owe until you record it.',
+  Widget build(BuildContext context) => SafeArea(
+    child: SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
+      ),
+      child: Form(
+        key: _form,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(widget.title, style: AppText.title2),
+            const SizedBox(height: AppSpacing.md),
+            if (widget.percentOf != null) ...[
+              _AmountOrPercent(
+                percent: _asPercent,
+                onChanged: (value) => setState(() {
+                  _asPercent = value;
+                  _field.clear();
                 }),
-                const SizedBox(height: AppSpacing.md),
-                if (_payment == PurchaseBillDetails.partial)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: TextFormField(
-                      controller: _paid,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: const InputDecoration(
-                        labelText: 'Paid now (₹)',
-                      ),
-                      validator: (value) =>
-                          (value ?? '').trim().isEmpty ||
-                              purchasePaiseOrNull(value) == BigInt.zero
-                          ? 'Enter the amount paid now'
-                          : _optionalAmount(value),
-                    ),
-                  ),
-                if (_payment == PurchaseBillDetails.partial ||
-                    _payment == PurchaseBillDetails.paid)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: DropdownButtonFormField<String>(
-                      initialValue: _method,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Paid by'),
-                      items: [
-                        for (final MapEntry(:key, :value) in _methods.entries)
-                          DropdownMenuItem(value: key, child: Text(value)),
-                      ],
-                      onChanged: (value) => _method = value ?? 'cash',
-                    ),
-                  ),
-                if (_owes)
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    children: [
-                      TextButton(
-                        onPressed: () async {
-                          final from = widget.draft.date;
-                          final date = await showDatePicker(
-                            context: context,
-                            initialDate: _due == null || _due!.isBefore(from)
-                                ? from
-                                : _due!,
-                            firstDate: from,
-                            lastDate: DateTime(from.year + 3),
-                          );
-                          if (date != null && mounted) {
-                            setState(() => _due = date);
-                          }
-                        },
-                        child: Text(
-                          _due == null
-                              ? 'Choose due date (optional)'
-                              : 'Due ${_formatFullDate(_due!)}',
-                        ),
-                      ),
-                      if (_due != null)
-                        TextButton(
-                          onPressed: () => setState(() => _due = null),
-                          child: const Text('Clear due date'),
-                        ),
-                    ],
-                  ),
-                TextFormField(
-                  controller: _notes,
-                  maxLength: 500,
-                  minLines: 1,
-                  maxLines: 4,
-                  decoration: const InputDecoration(labelText: 'Notes'),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                FilledButton(
-                  onPressed: _save,
-                  child: const Text('Save bill details'),
-                ),
-              ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            TextFormField(
+              controller: _field,
+              autofocus: true,
+              maxLength: widget.amount ? null : widget.maxLength,
+              minLines: 1,
+              maxLines: widget.maxLength > 100 ? 4 : 1,
+              keyboardType: widget.amount
+                  ? TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: widget.signed,
+                    )
+                  : null,
+              textCapitalization: widget.amount
+                  ? TextCapitalization.none
+                  : TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: _asPercent ? 'Discount (%)' : widget.label,
+                helperText: _helper,
+                helperMaxLines: 3,
+                errorMaxLines: 3,
+              ),
+              onChanged: (_) => setState(() {}),
+              onFieldSubmitted: (_) => _save(),
+              validator: _check,
             ),
-          ),
+            if (widget.suggestion case final suggestion?)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () =>
+                      setState(() => _field.text = suggestion.value),
+                  icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
+                  label: Text(suggestion.label),
+                ),
+              ),
+            const SizedBox(height: AppSpacing.lg),
+            FilledButton(onPressed: _save, child: const Text('Done')),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
+
+String? _optionalPercent(String? text) {
+  final problem = _optionalAmount(text);
+  if (problem != null) return problem;
+  return (double.tryParse((text ?? '').trim()) ?? 0) > 100
+      ? 'Enter 100 or less'
+      : null;
+}
+
+/// Switches a discount between rupees and a percentage.
+class _AmountOrPercent extends StatelessWidget {
+  final bool percent;
+  final ValueChanged<bool> onChanged;
+  const _AmountOrPercent({required this.percent, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.sm,
+    children: [
+      for (final value in [false, true])
+        AppFilterChip(
+          label: value ? 'Percent (%)' : 'Rupees (₹)',
+          selected: percent == value,
+          onTap: () {
+            if (percent != value) onChanged(value);
+          },
+        ),
+    ],
+  );
 }
 
 /// Unfinished purchases to go on with. Pops the chosen one, or null for new.
@@ -336,7 +238,7 @@ class PurchaseDraftPicker extends StatelessWidget {
               itemBuilder: (_, i) => ListTile(
                 title: Text(_title(drafts[i])),
                 subtitle: Text(
-                  '${drafts[i].lines.length} item(s) · ${_formatFullDate(drafts[i].date)}',
+                  '${drafts[i].lines.length} item(s) · ${purchaseDay(drafts[i].date)}',
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => Navigator.pop(context, (draft: drafts[i])),

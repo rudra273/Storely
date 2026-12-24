@@ -6,6 +6,7 @@ import 'package:storely/models/purchase_bill.dart';
 import 'package:storely/models/purchase_composer_draft.dart';
 import 'package:storely/models/purchase_document.dart';
 import 'package:storely/screens/products_screen.dart';
+import 'package:storely/theme/app_theme.dart';
 
 import '../support/test_database.dart';
 
@@ -293,26 +294,26 @@ void main() {
       );
     }
 
-    testWidgets('bill details', (tester) async {
+    testWidgets('a discount can be a percentage', (tester) async {
       await pump(
         tester,
-        PurchaseBillSheet(
-          draft: PurchaseComposerDraft(
-            uuid: 'd',
-            shopId: 's',
-            revision: 1,
-            date: DateTime(2026, 5, 10),
-            details: const PurchaseBillDetails(
-              payment: PurchaseBillDetails.partial,
-            ),
-          ),
+        PurchaseFieldSheet(
+          title: 'Discount on the whole bill',
+          label: 'Discount (₹)',
+          percentOf: BigInt.from(20000),
         ),
       );
-      expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.text('Save bill details'));
-      await tester.tap(find.text('Save bill details'));
+      await tester.tap(find.text('Percent (%)'));
       await tester.pump();
-      expect(find.text('Enter the amount paid now'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField), '2.5');
+      await tester.pump();
+      expect(find.text('₹5.00 off ₹200.00'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField), '101');
+      await tester.ensureVisible(find.text('Done'));
+      await tester.tap(find.text('Done'));
+      await tester.pump();
+      expect(find.text('Enter 100 or less'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('item with GST and a box', (tester) async {
@@ -369,10 +370,26 @@ void main() {
       await tester.ensureVisible(gst);
       await tester.enterText(gst, '18');
       await tester.pumpAndSettle();
-      final chip = tester.widget<ChoiceChip>(
-        find.widgetWithText(ChoiceChip, 'With GST'),
+      final chip = tester.widget<AppFilterChip>(
+        find.widgetWithText(AppFilterChip, 'With GST'),
       );
       expect(chip.selected, isTrue);
+    });
+
+    test('a percentage discount follows the quantity', () {
+      const bill = PurchaseLineBill(
+        quantity: '1',
+        rate: '100',
+        discount: '10.00',
+        discountPercent: '10',
+      );
+      final more = PurchaseLineBill.fromJson(bill.withQuantity('3').toJson());
+      expect(more.discount, '30.00');
+      expect(more.amounts(costIncludesTax: false).taxable, BigInt.from(27000));
+      expect(
+        more.documentFields(costIncludesTax: false).keys,
+        isNot(contains('discount_percent')),
+      );
     });
 
     test('free goods are counted in the item unit', () {

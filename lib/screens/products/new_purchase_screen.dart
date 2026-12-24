@@ -6,7 +6,9 @@ class NewPurchaseScreen extends StatefulWidget {
   final PurchaseComposerDraft initialDraft;
   final List<Product> catalog;
   final List<String> suppliers;
-  final Future<String?> Function() addSupplier;
+
+  /// Makes a supplier, named as typed or asked for when nothing was typed.
+  final Future<String?> Function(String typed) addSupplier;
   final Future<String?> Function(BuildContext) scanBarcode;
   final Future<PurchaseDraftLine?> Function(Set<String>, DateTime, String?)
   addProduct;
@@ -21,6 +23,10 @@ class NewPurchaseScreen extends StatefulWidget {
   final Future<int> Function(PurchaseComposerDraft) commitBatch;
   final PurchaseMemory memory;
   final bool? gstRegistered;
+  final double lowStockThreshold;
+
+  /// Rupees owed to each supplier, by lower-case name.
+  final Future<Map<String, double>> Function()? supplierDues;
 
   const NewPurchaseScreen({
     super.key,
@@ -35,6 +41,8 @@ class NewPurchaseScreen extends StatefulWidget {
     required this.commitBatch,
     this.memory = const PurchaseMemory(),
     this.gstRegistered,
+    this.lowStockThreshold = 5,
+    this.supplierDues,
   });
   @override
   State<NewPurchaseScreen> createState() => _NewPurchaseScreenState();
@@ -48,10 +56,12 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
   late List<PurchaseDraftLine> _lines;
   late List<Product> _imports;
   late PurchaseBillDetails _details;
+  Map<String, double> _dues = const {};
   bool _saving = false;
+  bool _unsaved = false;
+  Future<void>? _saveLoop;
   bool _committing = false;
   String? _saveError;
-  bool get _busy => _saving || _committing;
   Set<String> get _names => _lines.map((l) => l.name.toLowerCase()).toSet();
 
   @override
@@ -65,6 +75,16 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     _lines = List.from(_saved.lines);
     _imports = List.from(_saved.importedRows);
     _details = _saved.details;
+    _loadDues();
+  }
+
+  Future<void> _loadDues() async {
+    try {
+      final dues = await widget.supplierDues?.call();
+      if (mounted && dues != null) setState(() => _dues = dues);
+    } catch (_) {
+      // Only a reminder beside the name; the purchase works without it.
+    }
   }
 
   void _accessChanged() {
@@ -109,24 +129,171 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
   }
 
   /// What is on screen, saved or not.
-  PurchaseComposerDraft get _current => _saved.copyWith(
-    date: _date,
-    supplier: _supplier,
-    clearSupplier: _supplier == null,
-    lines: List.from(_lines),
-    importedRows: List.from(_imports),
-    details: _details,
-  );
+  PurchaseComposerDraft get _current => _saved
+      .copyWith(
+        date: _date,
+        supplier: _supplier,
+        clearSupplier: _supplier == null,
+        lines: List.from(_lines),
+        importedRows: List.from(_imports),
+        details: _details,
+      )
+      .withPercentDiscount();
 
-  Future<void> _editDetails() async {
-    final details = await showModalBottomSheet<PurchaseBillDetails>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => PurchaseBillSheet(draft: _current),
+  Future<void> _change(Map<String, dynamic> fields) {
+    // Whoever edits the bill has looked at it.
+    _details = _details.change({...fields, 'unclear': null});
+    return _persist();
+  }
+
+  Future<PurchaseFieldValue?> _ask(PurchaseFieldSheet sheet) =>
+      showModalBottomSheet<PurchaseFieldValue>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => sheet,
+      );
+
+  Future<void> _editField(String field, PurchaseFieldSheet sheet) async {
+    final result = await _ask(sheet);
+    if (!mounted || result == null) return;
+    await _change({field: result.value});
+  }
+
+  Future<void> _editDiscount(PurchaseBillTotals totals) async {
+    final result = await _ask(
+      PurchaseFieldSheet(
+        title: 'Discount on the whole bill',
+        label: 'Discount (₹)',
+        value: _details.discount,
+        percent: _details.discountPercent,
+        percentOf: totals.subtotal + totals.tax,
+      ),
     );
-    if (!mounted || details == null) return;
-    _details = details;
+    if (!mounted || result == null) return;
+    await _change({
+      'discount': result.value,
+      'discount_percent': result.percent,
+    });
+  }
+
+  Future<void> _editRoundOff(PurchaseBillTotals totals) {
+    // The total without the typed round-off, taken to the nearest rupee.
+    final plain = totals.total - purchasePaise(_details.roundOff);
+    final hundred = BigInt.from(100);
+    final whole = (plain + BigInt.from(50)) ~/ hundred * hundred;
+    return _editField(
+      'round_off',
+      PurchaseFieldSheet(
+        title: 'Round-off',
+        label: 'Round-off (₹)',
+        helper: 'Use a minus sign when the bill was rounded down.',
+        value: _details.roundOff,
+        signed: true,
+        suggestion: whole == plain
+            ? null
+            : (
+                label: 'Make it ${purchasePaiseMoney(whole)}',
+                value: purchaseCentsText(whole - plain),
+              ),
+      ),
+    );
+  }
+
+  Future<void> _setPayment(String payment) async {
+    if (payment == PurchaseBillDetails.partial) {
+      final result = await _ask(
+        PurchaseFieldSheet(
+          title: 'How much did you pay?',
+          label: 'Paid now (₹)',
+          value: _details.paidNow,
+          required: 'Enter the amount paid now',
+        ),
+      );
+      if (!mounted || result == null) return;
+      return _change({'payment': payment, 'paid_now': result.value});
+    }
+    return _change({
+      // A second tap takes the answer back.
+      'payment': _details.payment == payment ? null : payment,
+      'paid_now': null,
+      if (payment == PurchaseBillDetails.paid) 'due_date': null,
+    });
+  }
+
+  Future<void> _pickDueDate() async {
+    final due = _details.dueDate;
+    final date = await showDatePicker(
+      context: context,
+      initialDate: due == null || due.isBefore(_date) ? _date : due,
+      firstDate: _date,
+      lastDate: DateTime(_date.year + 3),
+    );
+    if (date != null && mounted) {
+      await _change({'due_date': date.toIso8601String()});
+    }
+  }
+
+  Future<void> _chooseSupplier() async {
+    final choice = await Navigator.of(context).push<SupplierChoice>(
+      MaterialPageRoute(
+        builder: (_) => PurchaseSupplierPicker(
+          suppliers: _suppliers,
+          selected: _supplier,
+          dues: _dues,
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    if (choice.add) return _addSupplier(choice.name ?? '');
+    _supplier = choice.name;
+    await _persist();
+  }
+
+  Future<void> _openPicker({bool scan = false}) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => PurchaseItemPicker(
+          products: widget.catalog,
+          supplier: _supplier,
+          memory: widget.memory,
+          gstRegistered: widget.gstRegistered,
+          lowStockThreshold: widget.lowStockThreshold,
+          startWithScan: scan,
+          scanBarcode: widget.scanBarcode,
+          lines: () => List.of(_lines),
+          onChanged: (lines) {
+            _lines = lines;
+            _imports.clear(); // Changed lines no longer match a whole file.
+            _persist();
+          },
+          onNewItem: _addNew,
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _remove(int index) async {
+    final line = _lines.removeAt(index);
+    // An edited/removed import no longer claims the original whole-file key.
+    _imports.clear();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${line.name} removed'),
+          persist: false,
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () {
+              if (!mounted || _committing) return;
+              _lines.insert(index.clamp(0, _lines.length), line);
+              _persist();
+            },
+          ),
+        ),
+      );
     await _persist();
   }
 
@@ -148,18 +315,27 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     await _persist();
   }
 
-  Future<void> _persist() async {
+  /// Saves what is on screen. A change made while a save runs is saved next.
+  Future<void> _persist() {
+    _unsaved = true;
     setState(() {
       _saving = true;
       _saveError = null;
     });
-    try {
-      _saved = await DatabaseHelper.instance.savePurchaseDraft(_current);
-    } catch (error) {
-      _saveError = friendlyError(error);
-    } finally {
-      if (mounted) setState(() => _saving = false);
+    return _saveLoop ??= _save().whenComplete(() => _saveLoop = null);
+  }
+
+  Future<void> _save() async {
+    while (_unsaved) {
+      _unsaved = false;
+      try {
+        _saved = await DatabaseHelper.instance.savePurchaseDraft(_current);
+        _saveError = null;
+      } catch (error) {
+        _saveError = friendlyError(error);
+      }
     }
+    if (mounted) setState(() => _saving = false);
   }
 
   bool _validLine(PurchaseDraftLine line) {
@@ -181,33 +357,6 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     await _persist();
   }
 
-  Future<void> _addExisting() async {
-    final product = await showModalBottomSheet<Product>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => PurchaseProductPicker(
-        products: widget.catalog,
-        scanBarcode: widget.scanBarcode,
-      ),
-    );
-    if (!mounted || product == null) return;
-    final line = await showModalBottomSheet<PurchaseDraftLine>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => PurchaseRestockSheet(
-        product: product,
-        lastPack: widget.memory.packs[product.uuid],
-        gstRegistered: widget.gstRegistered,
-      ),
-    );
-    if (!mounted || line == null) return;
-    if (!_validLine(line)) return;
-    _lines.add(line);
-    await _persist();
-  }
-
   Future<void> _edit(int index) async {
     final line = _lines[index];
     final updated = line.isRestock
@@ -219,6 +368,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
               product: line.restockTarget!,
               line: line,
               lastPack: widget.memory.packs[line.restockTarget!.uuid],
+              onAddAnother: () => _addAgain(line.restockTarget!),
             ),
           )
         : await widget.editProduct(
@@ -256,6 +406,22 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       }
     }
     _imports.clear(); // Legacy source batches had no per-row provenance.
+    await _persist();
+  }
+
+  Future<void> _addAgain(Product product) async {
+    final line = await showModalBottomSheet<PurchaseDraftLine>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => PurchaseRestockSheet(
+        product: product,
+        lastPack: widget.memory.packs[product.uuid],
+        gstRegistered: widget.gstRegistered,
+      ),
+    );
+    if (!mounted || line == null || !_validLine(line)) return;
+    _lines.add(line);
     await _persist();
   }
 
@@ -350,9 +516,9 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     await _persist();
   }
 
-  Future<void> _addSupplier() async {
+  Future<void> _addSupplier(String typed) async {
     try {
-      final supplier = await widget.addSupplier();
+      final supplier = await widget.addSupplier(typed);
       if (!mounted || supplier == null) return;
       if (!_suppliers.contains(supplier)) _suppliers.add(supplier);
       _supplier = supplier;
@@ -391,14 +557,15 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     }
   }
 
-  Future<void> _confirm() async {
-    if (_busy || _saveError != null || _lines.isEmpty) return;
+  /// Saves the purchase; [another] then opens an empty one.
+  Future<void> _confirm({bool another = false}) async {
+    if (_saving || _committing || _saveError != null || _lines.isEmpty) return;
     setState(() => _committing = true);
     try {
       final count = await widget.commitBatch(_saved);
       if (!mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
-      Navigator.pop(context);
+      final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+      Navigator.pop(context, another);
       messenger.showSnackBar(
         SnackBar(content: Text('Purchase saved · $count item(s)')),
       );
@@ -412,220 +579,750 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
   Widget build(BuildContext context) {
     final allowed =
         DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
-    final draft = _current;
-    final totals = draft.totals;
-    final problem = _lines.isEmpty ? null : draft.problem;
+    final busy = _saving || _committing;
     return PopScope(
-      canPop: !_busy && _saveError == null,
+      canPop: !busy && _saveError == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_busy && _saveError != null) _leaveUnsaved();
+        if (!didPop && !busy && _saveError != null) _leaveUnsaved();
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Add purchase'),
+          title: const Text('New purchase'),
           actions: [
             IconButton(
               tooltip: 'Discard draft',
-              onPressed: _busy || !allowed ? null : _discard,
-              icon: const Icon(Icons.delete_outline),
+              onPressed: busy || !allowed ? null : _discard,
+              icon: const Icon(Icons.delete_outline_rounded),
             ),
           ],
         ),
         body: !allowed
-            ? const Center(
-                child: Text(
-                  'Purchases are available to owners and admins. Your draft is preserved.',
-                ),
+            ? const AppEmptyState(
+                icon: Icons.lock_outline_rounded,
+                title: 'Purchases are available to owners and admins',
+                message: 'Your draft is preserved.',
               )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            : AbsorbPointer(absorbing: _committing, child: _bill()),
+        bottomNavigationBar: allowed ? _footer(busy) : null,
+      ),
+    );
+  }
+
+  Widget _footer(bool busy) {
+    final draft = _current;
+    final totals = draft.totals;
+    final problem = _lines.isEmpty ? null : draft.problem;
+    final blocked =
+        busy || _saveError != null || _lines.isEmpty || problem != null;
+    return _PurchaseFooter(
+      title: purchasePaiseMoney(totals.total),
+      subtitle: _committing
+          ? 'Saving purchase…'
+          : _lines.isEmpty
+          ? 'Stock changes only when you save the purchase.'
+          : problem ?? _owedLabel(totals),
+      problem: problem != null,
+      actions: [
+        OutlinedButton(
+          onPressed: blocked ? null : () => _confirm(another: true),
+          child: const Text('Save & new'),
+        ),
+        FilledButton(
+          onPressed: blocked ? null : _confirm,
+          child: const Text('Save'),
+        ),
+      ],
+    );
+  }
+
+  String _owedLabel(PurchaseBillTotals totals) => switch (_details.payment) {
+    PurchaseBillDetails.unpaid =>
+      'You will owe ${purchasePaiseMoney(totals.total)}',
+    PurchaseBillDetails.partial =>
+      'You will owe ${purchasePaiseMoney(totals.total - purchasePaise(_details.paidNow))}',
+    PurchaseBillDetails.paid => 'Paid in full',
+    _ => 'Payment not noted',
+  };
+
+  /// The purchase as one sheet of paper, in the order of the supplier's bill.
+  Widget _bill() {
+    final draft = _current;
+    final totals = draft.totals;
+    return CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        SliverToBoxAdapter(child: _saveState()),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          sliver: DecoratedSliver(
+            decoration: BoxDecoration(
+              color: AppColors.surfaceOf(context),
+              borderRadius: AppRadius.lgRadius,
+              border: Border.all(color: AppColors.cardBorderOf(context)),
+            ),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(child: _BillPart(child: _billHead())),
+                SliverList.builder(
+                  itemCount: _lines.length,
+                  itemBuilder: (_, i) => _BillPart(
+                    child: _PurchaseBillLine(
+                      number: i + 1,
+                      line: _lines[i],
+                      onTap: () => _edit(i),
+                      onRemove: () => _remove(i),
+                      onBillDetails: _lines[i].isRestock
+                          ? null
+                          : () => _editNewItemBill(i),
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(child: _BillPart(child: _billFoot(totals))),
+              ],
+            ),
+          ),
+        ),
+        // At large text the bottom bar has no room for the whole message.
+        if (_lines.isNotEmpty && AppText.isLarge(context))
+          if (draft.problem case final problem?)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  0,
+                ),
+                child: Text(
+                  problem,
+                  key: const ValueKey('purchase-problem'),
+                  style: AppText.body.copyWith(
+                    color: AppColors.dangerOf(context),
+                  ),
+                ),
+              ),
+            ),
+        SliverToBoxAdapter(child: _payment(totals)),
+      ],
+    );
+  }
+
+  Widget _saveState() {
+    final error = _saveError;
+    final muted = AppColors.secondaryLabelOf(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: error == null
+          ? Row(
+              children: [
+                Icon(Icons.smartphone_rounded, size: 14, color: muted),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    _saving ? 'Saving draft…' : 'Draft saved on this phone',
+                    style: AppText.footnote.copyWith(color: muted),
+                  ),
+                ),
+              ],
+            )
+          : AppCard(
+              color: AppColors.dangerSoftOf(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _saving
-                        ? 'Saving draft…'
-                        : _saveError == null
-                        ? 'Draft saved on this device · header and added items'
-                        : 'Draft not saved: $_saveError',
-                    style: TextStyle(
-                      color: _saveError == null
-                          ? null
-                          : Theme.of(context).colorScheme.error,
+                    'Draft not saved: $error',
+                    style: AppText.body.copyWith(
+                      color: AppColors.dangerOf(context),
                     ),
                   ),
-                  if (_saveError != null)
-                    TextButton(
-                      onPressed: _busy ? null : _persist,
-                      child: const Text('Retry saving draft'),
-                    ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: _busy ? null : _datePicker,
-                    icon: const Icon(Icons.event_outlined),
-                    label: Text('Purchase date: ${_formatFullDate(_date)}'),
+                  TextButton(
+                    onPressed: _saving ? null : _persist,
+                    child: const Text('Try saving again'),
                   ),
-                  const SizedBox(height: 12),
-                  IgnorePointer(
-                    ignoring: _busy,
-                    child: _OptionDropdown(
-                      key: ValueKey(_supplier),
-                      label: 'Supplier (optional)',
-                      value: _supplier,
-                      noValueLabel: 'No supplier',
-                      options: _suppliers,
-                      onChanged: (value) {
-                        _supplier = value;
-                        _persist();
-                      },
-                      onAdd: _addSupplier,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Card(
-                    child: ListTile(
-                      onTap: _busy ? null : _editDetails,
-                      title: const Text('Bill details'),
-                      subtitle: Text(
-                        _details.toJson().isEmpty
-                            ? 'Bill number, GST, freight, discount and payment'
-                            : [
-                                if (_details.invoiceNumber != null)
-                                  'Bill ${_details.invoiceNumber}',
-                                _paymentLabel(totals),
-                                if (_details.dueDate != null)
-                                  'Due ${_formatFullDate(_details.dueDate!)}',
-                              ].join(' · '),
-                      ),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed: _busy || _lines.length >= 200
-                        ? null
-                        : _addExisting,
-                    icon: const Icon(Icons.search),
-                    label: const Text('Search or scan existing item'),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
+                ],
+              ),
+            ),
+    );
+  }
+
+  /// Supplier, bill number and date, then the way in to the items.
+  Widget _billHead() {
+    final due = _dues[_supplier?.toLowerCase()] ?? 0;
+    final full = _lines.length >= PurchaseItemPicker.maxLines;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InkWell(
+          onTap: _chooseSupplier,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Row(
+              children: [
+                SupplierAvatar(name: _supplier),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      OutlinedButton.icon(
-                        onPressed: _busy || _lines.length >= 200
-                            ? null
-                            : _addNew,
-                        icon: const Icon(Icons.add),
-                        label: const Text('Add new item'),
+                      Text(
+                        _supplier ?? 'Choose supplier',
+                        style: AppText.title3.copyWith(
+                          color: AppColors.labelOf(context),
+                        ),
                       ),
-                      OutlinedButton.icon(
-                        onPressed: _busy ? null : _import,
-                        icon: const Icon(Icons.upload_file),
-                        label: const Text('Import file'),
+                      Text(
+                        _supplier == null
+                            ? 'Who is this bill from?'
+                            : due > 0.005
+                            ? 'You owe ${rupees(due)} already'
+                            : 'Supplier',
+                        style: AppText.subheadline.copyWith(
+                          color: AppColors.secondaryLabelOf(context),
+                        ),
                       ),
                     ],
                   ),
-                  if (_lines.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Text(
-                        'Add items to this purchase. Stock changes only when you save the purchase.',
-                      ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.tertiaryLabelOf(context),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const BillTearLine(),
+        _SideBySide(
+          _BillCell(
+            label: 'Bill number',
+            value: _details.invoiceNumber,
+            placeholder: 'Add number',
+            onTap: () => _editField(
+              'invoice_number',
+              PurchaseFieldSheet(
+                title: 'Supplier bill number',
+                label: 'Bill number',
+                helper: 'Storely stops the same bill from being saved twice.',
+                value: _details.invoiceNumber,
+                amount: false,
+              ),
+            ),
+          ),
+          _BillCell(
+            label: 'Bill date',
+            value: purchaseDay(_date),
+            onTap: _datePicker,
+          ),
+        ),
+        const BillTearLine(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.xs,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: full ? null : _openPicker,
+                      icon: const Icon(Icons.add_rounded, size: 20),
+                      label: const Text('Add items'),
                     ),
-                  for (var i = 0; i < _lines.length; i++) _lineCard(i),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  IconButton.outlined(
+                    tooltip: 'Scan an item',
+                    onPressed: full ? null : () => _openPicker(scan: true),
+                    icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
+                  ),
                 ],
               ),
-        bottomNavigationBar: !allowed
-            ? null
-            : SafeArea(
-                minimum: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      totals.total == totals.subtotal
-                          ? 'Stock cost subtotal: ${purchaseMoney(purchaseCentsText(totals.subtotal))}'
-                          : 'Bill total: ${totals.total.isNegative ? '-' : ''}${purchaseMoney(purchaseCentsText(totals.total.abs()))}',
-                      style: Theme.of(context).textTheme.titleMedium,
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  TextButton.icon(
+                    onPressed: full ? null : _addNew,
+                    icon: const Icon(Icons.add_box_outlined, size: 18),
+                    label: const Text('New item'),
+                  ),
+                  TextButton.icon(
+                    onPressed: full ? null : _import,
+                    icon: const Icon(Icons.upload_file_outlined, size: 18),
+                    label: const Text('Import file'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The sums under the items, down to the total printed on the bill.
+  Widget _billFoot(PurchaseBillTotals totals) {
+    String? money(BigInt value, {bool less = false}) => value == BigInt.zero
+        ? null
+        : '${less ? '− ' : ''}${purchasePaiseMoney(value)}';
+    final percent = _details.discountPercent;
+    // Those on this bill are rows; the rest are offered below them.
+    final extras = [
+      (
+        label: _details.tax == null || totals.lineTax == BigInt.zero
+            ? 'GST'
+            : 'GST (typed)',
+        value: money(totals.tax),
+        edit: () => _editField(
+          'tax',
+          PurchaseFieldSheet(
+            title: 'GST on this bill',
+            label: 'GST (₹)',
+            value: _details.tax,
+            helper: totals.lineTax > BigInt.zero
+                ? 'Blank uses the GST of the items: ${purchasePaiseMoney(totals.lineTax)}'
+                : 'Leave out GST already inside the item costs.',
+          ),
+        ),
+      ),
+      (
+        label: 'Freight',
+        value: money(totals.charges),
+        edit: () => _editField(
+          'charges',
+          PurchaseFieldSheet(
+            title: 'Freight and other charges',
+            label: 'Charges (₹)',
+            value: _details.charges,
+          ),
+        ),
+      ),
+      (
+        label: percent == null ? 'Discount' : 'Discount ($percent%)',
+        value: money(totals.discount, less: true),
+        edit: () => _editDiscount(totals),
+      ),
+      (
+        label: 'Round-off',
+        value: money(totals.roundOff),
+        edit: () => _editRoundOff(totals),
+      ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_lines.isNotEmpty) const BillTearLine(),
+        const SizedBox(height: AppSpacing.sm),
+        BillAmountRow(
+          label:
+              '${_lines.length} ${_lines.length == 1 ? 'item' : 'items'}${totals.tax > BigInt.zero ? ' before GST' : ''}',
+          value: purchasePaiseMoney(totals.subtotal),
+        ),
+        for (final (:label, :value, :edit) in extras)
+          if (value != null)
+            BillAmountRow(label: label, value: value, onTap: edit),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+          child: Wrap(
+            children: [
+              for (final (:label, :value, :edit) in extras)
+                if (value == null)
+                  TextButton.icon(
+                    onPressed: edit,
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: Text(label),
+                  ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        const BillTearLine(),
+        const SizedBox(height: AppSpacing.sm),
+        BillAmountRow(
+          label: 'Total',
+          value: purchasePaiseMoney(totals.total),
+          strong: true,
+        ),
+        _PrintedTotalCheck(
+          totals: totals,
+          onTap: () => _editField(
+            'printed_total',
+            PurchaseFieldSheet(
+              title: 'Total printed on the bill',
+              label: 'Printed total (₹)',
+              helper: 'Storely checks that the purchase comes to this.',
+              value: _details.printedTotal,
+            ),
+          ),
+          onRoundOff: () => _change({
+            'round_off': purchaseCentsText(
+              purchasePaise(_details.roundOff) + totals.difference!,
+            ),
+          }),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+      ],
+    );
+  }
+
+  static const _payments = {
+    PurchaseBillDetails.unpaid: 'Not yet',
+    PurchaseBillDetails.partial: 'Part of it',
+    PurchaseBillDetails.paid: 'In full',
+  };
+  static const _methods = {
+    'cash': 'Cash',
+    'upi': 'UPI',
+    'card': 'Card',
+    'bank_transfer': 'Bank transfer',
+    'online': 'Online',
+  };
+
+  Widget _payment(PurchaseBillTotals totals) {
+    final payment = _details.payment;
+    final paid =
+        payment == PurchaseBillDetails.partial ||
+        payment == PurchaseBillDetails.paid;
+    final owes =
+        payment == PurchaseBillDetails.partial ||
+        payment == PurchaseBillDetails.unpaid;
+    final muted = AppText.subheadline.copyWith(
+      color: AppColors.secondaryLabelOf(context),
+    );
+    Widget chips(List<Widget> children) =>
+        Wrap(spacing: AppSpacing.sm, children: children);
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Have you paid?', style: AppText.title3),
+                const SizedBox(height: AppSpacing.xs),
+                chips([
+                  for (final MapEntry(:key, :value) in _payments.entries)
+                    AppFilterChip(
+                      label:
+                          key == PurchaseBillDetails.partial && payment == key
+                          ? 'Paid ${purchasePaiseMoney(purchasePaise(_details.paidNow))}'
+                          : value,
+                      selected: payment == key,
+                      onTap: () => _setPayment(key),
                     ),
-                    Text(
-                      problem ?? _paymentLabel(totals),
-                      style: problem == null
-                          ? null
-                          : TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                    ),
-                    const SizedBox(height: 8),
-                    FilledButton(
-                      onPressed:
-                          _busy ||
-                              _saveError != null ||
-                              _lines.isEmpty ||
-                              problem != null
-                          ? null
-                          : _confirm,
-                      child: Text(
-                        _committing
-                            ? 'Saving purchase…'
-                            : 'Save purchase (${_lines.length})',
+                ]),
+                if (payment == PurchaseBillDetails.notRecorded)
+                  Text(
+                    'Until you choose, this bill is left out of what you owe.',
+                    style: muted,
+                  ),
+                if (paid) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text('Paid by', style: muted),
+                  chips([
+                    for (final MapEntry(:key, :value) in _methods.entries)
+                      AppFilterChip(
+                        label: value,
+                        selected: _details.paymentMethod == key,
+                        onTap: () => _change({'payment_method': key}),
                       ),
-                    ),
-                  ],
-                ),
+                  ]),
+                ],
+                if (owes) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text('Pay the rest by', style: muted),
+                  chips(_dueChips()),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextButton.icon(
+            onPressed: () => _editField(
+              'notes',
+              PurchaseFieldSheet(
+                title: 'Note',
+                label: 'Note for this purchase',
+                value: _details.notes,
+                amount: false,
+                maxLength: 500,
               ),
+            ),
+            icon: const Icon(Icons.edit_note_rounded, size: 20),
+            label: Text(_details.notes ?? 'Add a note'),
+          ),
+        ],
       ),
     );
   }
 
-  String _paymentLabel(PurchaseBillTotals totals) {
-    String money(BigInt value) => purchaseMoney(purchaseCentsText(value));
-    return switch (_details.payment) {
-      PurchaseBillDetails.unpaid => 'Not paid yet',
-      PurchaseBillDetails.partial =>
-        'Paid ${money(purchasePaise(_details.paidNow))} now',
-      PurchaseBillDetails.paid => 'Paid in full',
-      _ => 'Payment not recorded',
-    };
-  }
-
-  Widget _lineCard(int index) {
-    final line = _lines[index];
-    final unclear = line.bill?.unclear ?? const [];
-    final free = line.bill?.freeStock;
-    final amount = purchaseCentsText(
-      purchaseLineCents(
-        purchaseDecimal(line.quantityAdded),
-        purchaseDecimal(line.product.purchasePrice),
-      ),
-    );
-    return Card(
-      child: ListTile(
-        onTap: _busy ? null : () => _edit(index),
-        title: Text(line.name),
-        subtitle: Text(
-          '${line.isRestock ? 'Restock' : 'New product'}${line.importRowNumber == null ? '' : ' · File row ${line.importRowNumber}'} · ${purchaseDecimal(line.quantityAdded)} ${line.product.unit ?? ''} × ${purchaseMoney(purchaseDecimal(line.product.purchasePrice))}\n${purchaseMoney(amount)}${free == null ? '' : ' · $free ${line.product.unit ?? ''} free'}${unclear.isEmpty ? '' : '\nCheck: ${unclear.join(', ')}'}',
+  List<Widget> _dueChips() {
+    final due = _details.dueDate;
+    DateTime after(int days) =>
+        DateTime(_date.year, _date.month, _date.day + days);
+    const days = [7, 15, 30];
+    final shortcut = due != null && days.any((n) => after(n) == due);
+    return [
+      for (final n in days)
+        AppFilterChip(
+          label: due == after(n)
+              ? '$n days · ${DateFormat('d MMM').format(due!)}'
+              : '$n days',
+          selected: due == after(n),
+          onTap: () => _change({
+            'due_date': due == after(n) ? null : after(n).toIso8601String(),
+          }),
         ),
-        leading: line.isRestock
+      AppFilterChip(
+        label: due == null || shortcut ? 'Pick a date' : purchaseDay(due),
+        icon: Icons.event_outlined,
+        selected: due != null && !shortcut,
+        onTap: _pickDueDate,
+        clearTooltip: 'Clear due date',
+        onClear: due == null || shortcut
             ? null
-            : IconButton(
-                tooltip: 'Bill details of ${line.name}',
-                onPressed: _busy ? null : () => _editNewItemBill(index),
-                icon: const Icon(Icons.receipt_long_outlined),
+            : () => _change({'due_date': null}),
+      ),
+    ];
+  }
+}
+
+/// Lets the rows of the paper show their ink over its colour.
+class _BillPart extends StatelessWidget {
+  final Widget child;
+  const _BillPart({required this.child});
+
+  @override
+  Widget build(BuildContext context) =>
+      Material(type: MaterialType.transparency, child: child);
+}
+
+/// A small label with what is written under it, such as the bill number.
+class _BillCell extends StatelessWidget {
+  final String label;
+  final String? value;
+  final String placeholder;
+  final VoidCallback onTap;
+  const _BillCell({
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.placeholder = '',
+  });
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: SizedBox(
+      width: double.infinity,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: AppText.footnote.copyWith(
+                color: AppColors.secondaryLabelOf(context),
               ),
-        trailing: IconButton(
-          tooltip: 'Remove ${line.name}',
-          onPressed: _busy
-              ? null
-              : () async {
-                  _lines.removeAt(index);
-                  // An edited/removed import no longer claims the original whole-file key.
-                  _imports.clear();
-                  await _persist();
-                },
-          icon: const Icon(Icons.close),
+            ),
+            Text(
+              value ?? placeholder,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.headline.copyWith(
+                color: value == null
+                    ? AppColors.tertiaryLabelOf(context)
+                    : AppColors.labelOf(context),
+              ),
+            ),
+          ],
         ),
       ),
+    ),
+  );
+}
+
+/// One numbered line of the bill.
+class _PurchaseBillLine extends StatelessWidget {
+  final int number;
+  final PurchaseDraftLine line;
+  final VoidCallback onTap;
+  final VoidCallback onRemove;
+
+  /// GST, box and discount of an item that is new to the shop.
+  final VoidCallback? onBillDetails;
+  const _PurchaseBillLine({
+    required this.number,
+    required this.line,
+    required this.onTap,
+    required this.onRemove,
+    required this.onBillDetails,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final unclear = line.bill?.unclear ?? const [];
+    final muted = AppText.footnote.copyWith(
+      color: AppColors.secondaryLabelOf(context),
+    );
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.xs,
+          AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            Text('$number', style: muted),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    line.name,
+                    style: AppText.headline.copyWith(
+                      color: AppColors.labelOf(context),
+                    ),
+                  ),
+                  Text(_lineDetail(line), style: muted),
+                  if (!line.isRestock || line.importRowNumber != null)
+                    Text(
+                      [
+                        if (!line.isRestock) 'New to your shop',
+                        if (line.importRowNumber != null)
+                          'File row ${line.importRowNumber}',
+                      ].join(' · '),
+                      style: muted,
+                    ),
+                  if (unclear.isNotEmpty)
+                    Text(
+                      'Check: ${unclear.join(', ')}',
+                      style: muted.copyWith(color: AppColors.dangerOf(context)),
+                    ),
+                  if (AppText.isLarge(context)) _amount(context),
+                ],
+              ),
+            ),
+            if (!AppText.isLarge(context)) ...[
+              const SizedBox(width: AppSpacing.sm),
+              _amount(context),
+            ],
+            if (onBillDetails != null)
+              IconButton(
+                tooltip: 'GST, box and discount of ${line.name}',
+                onPressed: onBillDetails,
+                icon: const Icon(Icons.tune_rounded, size: 20),
+              ),
+            IconButton(
+              tooltip: 'Remove ${line.name}',
+              onPressed: onRemove,
+              icon: Icon(
+                Icons.close_rounded,
+                size: 20,
+                color: AppColors.tertiaryLabelOf(context),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _amount(BuildContext context) => Text(
+    purchasePaiseMoney(_lineTotal(line)),
+    style: AppText.headline.copyWith(
+      color: AppColors.labelOf(context),
+      fontFeatures: AppText.tabular,
+    ),
+  );
+}
+
+/// Whether the purchase comes to what the supplier printed.
+class _PrintedTotalCheck extends StatelessWidget {
+  final PurchaseBillTotals totals;
+  final VoidCallback onTap;
+  final VoidCallback onRoundOff;
+  const _PrintedTotalCheck({
+    required this.totals,
+    required this.onTap,
+    required this.onRoundOff,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final difference = totals.difference;
+    final off = difference != null && difference != BigInt.zero;
+    final (icon, color, text) = difference == null
+        ? (
+            Icons.fact_check_outlined,
+            AppColors.tintOf(context),
+            'Check against the printed total',
+          )
+        : off
+        ? (
+            Icons.error_outline_rounded,
+            AppColors.dangerOf(context),
+            '${purchasePaiseMoney(difference.abs())} ${difference.isNegative ? 'more' : 'less'} than the printed ${purchasePaiseMoney(totals.printed!)}',
+          )
+        : (
+            Icons.verified_outlined,
+            AppColors.successOf(context),
+            'Matches the printed total',
+          );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSpacing.minTouch),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Row(
+                children: [
+                  Icon(icon, size: 18, color: color),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      text,
+                      style: AppText.callout.copyWith(color: color),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        // A rupee or less apart is how suppliers round.
+        if (off && difference.abs() <= BigInt.from(100))
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            child: TextButton(
+              onPressed: onRoundOff,
+              child: Text('Put ${purchasePaiseMoney(difference)} in round-off'),
+            ),
+          ),
+      ],
     );
   }
 }

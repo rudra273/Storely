@@ -1,100 +1,53 @@
 part of '../products_screen.dart';
 
-class PurchaseProductPicker extends StatefulWidget {
-  final List<Product> products;
-  final Future<String?> Function(BuildContext) scanBarcode;
-  const PurchaseProductPicker({
-    super.key,
-    required this.products,
-    required this.scanBarcode,
-  });
-  @override
-  State<PurchaseProductPicker> createState() => _PurchaseProductPickerState();
+/// What an item cost last time, as this shop types costs. Registered shops buy
+/// at prices before GST and others at prices with it, so the saved cost is
+/// converted to mean the same. [rate] is empty for an item never bought.
+({String rate, bool withGst, String gst}) lastPurchaseCost(
+  Product product, {
+  bool? gstRegistered,
+}) {
+  final percent = product.taxType == TaxType.taxable
+      ? product.gstPercent ?? 0
+      : 0.0;
+  final gst = percent > 0 ? purchaseDecimal(percent) : '';
+  final saved = costIncludesTax(product);
+  final withGst = gstRegistered == null ? saved : !gstRegistered;
+  // Half a paisa from an old average cost must not stop a purchase.
+  var rate = product.purchasePrice == 0
+      ? ''
+      : normalizePurchaseDecimal(product.purchasePrice.toStringAsFixed(4));
+  if (withGst != saved && gst.isNotEmpty && rate.isNotEmpty) {
+    rate = convertRate(rate, gst, addTax: withGst);
+  }
+  return (rate: rate, withGst: withGst, gst: gst);
 }
 
-class _PurchaseProductPickerState extends State<PurchaseProductPicker> {
-  final _search = TextEditingController();
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final query = _search.text.trim().toLowerCase();
-    final matches = widget.products
-        .where(
-          (p) =>
-              p.trackStock &&
-              (query.isEmpty ||
-                  p.name.toLowerCase().contains(query) ||
-                  (p.productCode?.toLowerCase().contains(query) ?? false) ||
-                  (p.barcode?.toLowerCase().contains(query) ?? false)),
-        )
-        .toList();
-    return SafeArea(
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height * .8,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            16,
-            16,
-            MediaQuery.viewInsetsOf(context).bottom,
-          ),
-          child: Column(
-            children: [
-              Text(
-                'Choose item to restock',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _search,
-                autofocus: true,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: 'Search name, code or barcode',
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: IconButton(
-                    tooltip: 'Scan barcode',
-                    icon: const Icon(Icons.qr_code_scanner),
-                    onPressed: () async {
-                      final code = await widget.scanBarcode(context);
-                      if (!mounted || code == null) return;
-                      setState(() => _search.text = code);
-                    },
-                  ),
-                ),
-              ),
-              Expanded(
-                child: matches.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'No tracked items match. Add a new item from the purchase.',
-                        ),
-                      )
-                    : ListView.builder(
-                        itemCount: matches.length,
-                        itemBuilder: (_, i) {
-                          final p = matches[i];
-                          return ListTile(
-                            title: Text(p.name),
-                            subtitle: Text(
-                              '${p.productCode ?? p.barcode ?? 'No code'} · Stock ${p.quantityLabel}',
-                            ),
-                            onTap: () => Navigator.pop(context, p),
-                          );
-                        },
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+/// The purchase line for [bill]: its stock and unit cost worked out. Throws a
+/// [FormatException] that says what is wrong.
+PurchaseDraftLine purchaseLineOf(
+  Product product,
+  PurchaseLineBill bill, {
+  bool restock = true,
+  String? batch,
+  DateTime? expiry,
+}) {
+  final amounts = bill.amounts(costIncludesTax: costIncludesTax(product));
+  final quantity = double.parse(
+    normalizePurchaseDecimal(amounts.stockQuantity),
+  );
+  return PurchaseDraftLine(
+    product: PurchaseDraftLine.productFromJson({
+      ...PurchaseDraftLine.productJson(product),
+      'purchase_price': double.parse(amounts.unitCost),
+      'quantity_cache': quantity,
+      'purchase_batch_no': batch,
+      'purchase_expiry': expiry?.toIso8601String(),
+    }),
+    quantityAdded: quantity,
+    restockTarget: restock ? product : null,
+    bill: bill,
+  );
 }
 
 class PurchaseRestockSheet extends StatefulWidget {
@@ -105,12 +58,16 @@ class PurchaseRestockSheet extends StatefulWidget {
   /// Whether the shop is GST registered, which sets how costs are typed at
   /// first. Null follows the item.
   final bool? gstRegistered;
+
+  /// Set to offer buying the same item again at another cost or batch.
+  final VoidCallback? onAddAnother;
   const PurchaseRestockSheet({
     super.key,
     required this.product,
     this.line,
     this.lastPack,
     this.gstRegistered,
+    this.onAddAnother,
   });
   @override
   State<PurchaseRestockSheet> createState() => _PurchaseRestockSheetState();
@@ -129,6 +86,7 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
   late final TextEditingController _newPrice;
   late final TextEditingController _newMrp;
   late bool _withGst;
+  late bool _discountPercent;
   late final String _suggestedCost;
   DateTime? _expiry;
   bool get _isNew => widget.line != null && !widget.line!.isRestock;
@@ -138,7 +96,10 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
     CloudService.instance.state.addListener(_accessChanged);
     final p = widget.line?.product ?? widget.product;
     final bill = widget.line?.bill;
-    final gst = p.taxType == TaxType.taxable ? p.gstPercent ?? 0 : 0.0;
+    final last = lastPurchaseCost(
+      p,
+      gstRegistered: widget.line == null ? widget.gstRegistered : null,
+    );
     _quantity = TextEditingController(
       text:
           bill?.quantity ??
@@ -146,40 +107,21 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
               ? ''
               : purchaseDecimal(widget.line!.quantityAdded)),
     );
-    // Half a paisa from an old average cost must not stop the sheet opening.
     _cost = TextEditingController(
       text:
           bill?.rate ??
-          // Never bought before: an empty box, not a cost of zero.
-          (widget.line == null && p.purchasePrice == 0
-              ? ''
-              : normalizePurchaseDecimal(p.purchasePrice.toStringAsFixed(4))),
+          (widget.line != null && last.rate.isEmpty ? '0' : last.rate),
     );
-    _withGst = bill?.isPriced == true
-        ? bill!.rateIncludesTax
-        : costIncludesTax(p);
-    _gst = TextEditingController(
-      text: bill?.isPriced == true
-          ? bill!.gstPercent
-          : gst > 0
-          ? purchaseDecimal(gst)
-          : '',
-    );
-    // Registered shops buy at prices before GST, others at prices with it. The
-    // suggested last cost is converted, so it means the same either way.
-    final withGst = widget.gstRegistered == null
-        ? null
-        : !widget.gstRegistered!;
-    if (widget.line == null && withGst != null && withGst != _withGst) {
-      if (gst > 0 && _cost.text.isNotEmpty) {
-        _cost.text = convertRate(_cost.text, _gst.text, addTax: withGst);
-      }
-      _withGst = withGst;
-    }
+    final priced = bill?.isPriced == true;
+    _withGst = priced ? bill!.rateIncludesTax : last.withGst;
+    _gst = TextEditingController(text: priced ? bill!.gstPercent : last.gst);
     _free = TextEditingController(text: bill?.freeQuantity);
     _packName = TextEditingController(text: bill?.packName);
     _packSize = TextEditingController(text: bill?.packSize);
-    _discount = TextEditingController(text: bill?.discount);
+    _discount = TextEditingController(
+      text: bill?.discountPercent ?? bill?.discount,
+    );
+    _discountPercent = bill?.discountPercent != null;
     _newPrice = TextEditingController(text: bill?.newSellingPrice);
     _newMrp = TextEditingController(text: bill?.newMrp);
     _batch = TextEditingController(
@@ -237,7 +179,14 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
     packSize: _blankToNull(_packSize),
     rate: _blankToNull(_cost),
     rateIncludesTax: _withGst,
-    discount: _blankToNull(_discount),
+    discount: _discountPercent && _blankToNull(_discount) != null
+        ? PurchaseLineBill.lineDiscount(
+            _blankToNull(_quantity),
+            _blankToNull(_cost),
+            _blankToNull(_discount)!,
+          )
+        : _blankToNull(_discount),
+    discountPercent: _discountPercent ? _blankToNull(_discount) : null,
     gstPercent: _blankToNull(_gst),
     supplierItemName: widget.line?.bill?.supplierItemName,
     newSellingPrice: _blankToNull(_newPrice),
@@ -281,35 +230,22 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
       return;
     }
     if (!_form.currentState!.validate()) return;
-    final PurchaseLineAmounts amounts;
     try {
-      amounts = _bill.amounts(costIncludesTax: costIncludesTax(widget.product));
-      normalizePurchaseDecimal(amounts.stockQuantity);
+      Navigator.pop(
+        context,
+        purchaseLineOf(
+          widget.product,
+          _bill,
+          restock: !_isNew,
+          batch: _blankToNull(_batch),
+          expiry: _expiry,
+        ),
+      );
     } on FormatException catch (error) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(error.message)));
-      return;
     }
-    final quantity = double.parse(amounts.stockQuantity);
-    final p = PurchaseDraftLine.productFromJson({
-      ...PurchaseDraftLine.productJson(widget.product),
-      'purchase_price': double.parse(amounts.unitCost),
-      'quantity_cache': quantity,
-      'purchase_batch_no': _batch.text.trim().isEmpty
-          ? null
-          : _batch.text.trim(),
-      'purchase_expiry': _expiry?.toIso8601String(),
-    });
-    Navigator.pop(
-      context,
-      PurchaseDraftLine(
-        product: p,
-        quantityAdded: quantity,
-        restockTarget: _isNew ? null : widget.product,
-        bill: _bill,
-      ),
-    );
   }
 
   @override
@@ -338,54 +274,52 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      widget.product.name,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    if (!_isNew) ...[
-                      Text('Current stock: ${widget.product.quantityLabel}'),
-                      const Text(
-                        'Selling price and item settings stay unchanged unless you set new prices below.',
+                    Text(widget.product.name, style: AppText.title2),
+                    if (!_isNew)
+                      Text(
+                        [
+                          'In stock ${widget.product.quantityLabel}',
+                          if (widget.product.purchasePrice > 0)
+                            'last cost ${rupees(widget.product.purchasePrice)}',
+                        ].join(' · '),
+                        style: AppText.subheadline.copyWith(
+                          color: AppColors.secondaryLabelOf(context),
+                        ),
                       ),
-                    ],
                     if (widget.line?.bill?.unclear.isNotEmpty ?? false)
                       Text(
                         'Check against the bill: ${widget.line!.bill!.unclear.join(', ')}',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                        style: TextStyle(color: AppColors.dangerOf(context)),
                       ),
                     const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _quantity,
-                      autofocus: true,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+                    _SideBySide(
+                      TextFormField(
+                        controller: _quantity,
+                        autofocus: true,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        onChanged: (_) => setState(() {}),
+                        decoration: InputDecoration(
+                          labelText:
+                              'Quantity (${_blankToNull(_packSize) == null ? widget.product.unit ?? 'pcs' : _blankToNull(_packName) ?? 'packs'})',
+                          errorMaxLines: 3,
+                        ),
+                        validator: (value) => _number(value, positive: true),
                       ),
-                      onChanged: (_) => setState(() {}),
-                      decoration: InputDecoration(
-                        labelText:
-                            'Quantity received (${_blankToNull(_packSize) == null ? widget.product.unit ?? 'pcs' : _blankToNull(_packName) ?? 'packs'})',
+                      TextFormField(
+                        controller: _cost,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        onChanged: (_) => setState(() {}),
+                        decoration: InputDecoration(
+                          labelText:
+                              'Cost per ${_blankToNull(_packSize) == null ? widget.product.unit ?? 'pc' : _blankToNull(_packName) ?? 'pack'}',
+                          errorMaxLines: 3,
+                        ),
+                        validator: _number,
                       ),
-                      validator: (value) => _number(value, positive: true),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _cost,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      onChanged: (_) => setState(() {}),
-                      decoration: InputDecoration(
-                        labelText: _blankToNull(_packSize) == null
-                            ? 'Unit purchase cost'
-                            : 'Cost per ${_blankToNull(_packName) ?? 'pack'}',
-                        helperText: _suggestedCost.isEmpty
-                            ? null
-                            : 'Last cost is a suggestion. Enter the cost for this receipt.',
-                        helperMaxLines: 3,
-                      ),
-                      validator: _number,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -407,18 +341,20 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                     ),
                     if (_blankToNull(_gst) != null) ...[
                       const SizedBox(height: 12),
-                      const Text('The cost above is'),
+                      Text(
+                        'The cost above is',
+                        style: AppText.subheadline.copyWith(
+                          color: AppColors.secondaryLabelOf(context),
+                        ),
+                      ),
                       Wrap(
                         spacing: AppSpacing.sm,
                         children: [
                           for (final withGst in [false, true])
-                            ChoiceChip(
-                              label: Text(withGst ? 'With GST' : 'Before GST'),
+                            AppFilterChip(
+                              label: withGst ? 'With GST' : 'Before GST',
                               selected: _withGst == withGst,
-                              materialTapTargetSize:
-                                  MaterialTapTargetSize.padded,
-                              onSelected: (_) =>
-                                  setState(() => _withGst = withGst),
+                              onTap: () => setState(() => _withGst = withGst),
                             ),
                         ],
                       ),
@@ -499,25 +435,46 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                               _optionalAmount(value, places: 4),
                         ),
                         const SizedBox(height: 12),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: _AmountOrPercent(
+                            percent: _discountPercent,
+                            onChanged: (value) => setState(() {
+                              _discountPercent = value;
+                              _discount.clear();
+                            }),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
                         TextFormField(
                           controller: _discount,
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
                           onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(
-                            labelText: 'Discount on this line (₹)',
+                          decoration: InputDecoration(
+                            labelText:
+                                'Discount on this line (${_discountPercent ? '%' : '₹'})',
                           ),
-                          validator: _optionalAmount,
+                          validator: _discountPercent
+                              ? _optionalPercent
+                              : _optionalAmount,
                         ),
                       ],
                     ),
                     if (_summary(_amounts) case final summary?)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
+                      AppCard(
+                        margin: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.sm,
+                        ),
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        color: AppColors.brandGoldSoftOf(context),
+                        borderColor: AppColors.brandGoldBorderOf(context),
                         child: Text(
                           summary,
-                          style: Theme.of(context).textTheme.titleSmall,
+                          style: AppText.callout.copyWith(
+                            color: AppColors.labelOf(context),
+                          ),
                         ),
                       ),
                     if (!_isNew)
@@ -591,7 +548,7 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                               child: Text(
                                 _expiry == null
                                     ? 'Choose expiry date'
-                                    : 'Expires ${_formatFullDate(_expiry!)}',
+                                    : 'Expires ${purchaseDay(_expiry!)}',
                               ),
                             ),
                             if (_expiry != null)
@@ -610,10 +567,43 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                         widget.line == null ? 'Add to purchase' : 'Update line',
                       ),
                     ),
+                    if (widget.onAddAnother case final another?)
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          another();
+                        },
+                        child: const Text('Add again at another cost or batch'),
+                      ),
                   ],
                 ),
               ),
             ),
           ),
+        );
+}
+
+/// Two fields in a row, or one under the other at large text sizes.
+class _SideBySide extends StatelessWidget {
+  final Widget first;
+  final Widget second;
+  const _SideBySide(this.first, this.second);
+
+  @override
+  Widget build(BuildContext context) => AppText.isLarge(context)
+      ? Column(
+          children: [
+            first,
+            const SizedBox(height: AppSpacing.md),
+            second,
+          ],
+        )
+      : Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: first),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: second),
+          ],
         );
 }

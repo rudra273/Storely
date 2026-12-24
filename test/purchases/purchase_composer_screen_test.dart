@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/product.dart';
+import 'package:storely/models/purchase_bill.dart';
 import 'package:storely/models/purchase_composer_draft.dart';
 import 'package:storely/screens/products_screen.dart';
 import 'package:storely/services/cloud_service.dart';
@@ -66,7 +67,7 @@ void main() {
       initialDraft: draft,
       catalog: catalog,
       suppliers: const ['Supplier A'],
-      addSupplier: () async => 'Inline supplier',
+      addSupplier: (_) async => 'Inline supplier',
       scanBarcode: (_) async => '222',
       addProduct: (_, _, _) async => newLine,
       editProduct: (line, _, _, _) async =>
@@ -117,19 +118,12 @@ void main() {
         draft = await db.openPurchaseDraft();
       });
       await tester.pumpWidget(screen(draft, catalog: catalog));
-      await tester.tap(find.text('Search or scan existing item'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Scan barcode'));
+      await tester.tap(find.byTooltip('Scan an item'));
       await tester.pumpAndSettle();
       expect(find.text('Tea A'), findsNothing);
       await tester.tap(find.text('Tea B'));
       await tester.pumpAndSettle();
-      expect(
-        find.text(
-          'Selling price and item settings stay unchanged unless you set new prices below.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.textContaining('last cost'), findsOneWidget);
       await tester.enterText(find.byType(TextFormField).at(0), '1.25');
       await tester.enterText(find.byType(TextFormField).at(1), '0.00501');
       await tester.ensureVisible(find.text('Add to purchase'));
@@ -143,7 +137,11 @@ void main() {
       await tester.tap(find.text('Add to purchase'));
       await tester.pumpAndSettle();
       await finishSave(tester);
-      expect(find.textContaining('Stock cost subtotal: ₹0.01'), findsOneWidget);
+      // The page stays open for the next item, and its row now has a stepper.
+      expect(find.text('₹0.01'), findsOneWidget);
+      expect(find.byTooltip('One more Tea B'), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
       late PurchaseComposerDraft recovered;
       await tester.runAsync(() async {
         recovered = await db.openPurchaseDraft();
@@ -153,7 +151,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(screen(recovered, catalog: catalog));
       expect(find.text('Tea B'), findsOneWidget);
-      expect(find.textContaining('Draft saved on this device'), findsOneWidget);
+      expect(find.text('Draft saved on this phone'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -166,7 +164,7 @@ void main() {
       draft = await db.openPurchaseDraft();
     });
     await tester.pumpWidget(screen(draft));
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.text('Choose supplier').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Supplier A').last);
     await tester.pumpAndSettle();
@@ -174,7 +172,7 @@ void main() {
     await tester.runAsync(() async {
       expect((await db.openPurchaseDraft()).supplier, 'Supplier A');
     });
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.text('Supplier A').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('No supplier').last);
     await tester.pumpAndSettle();
@@ -182,9 +180,9 @@ void main() {
     await tester.runAsync(() async {
       expect((await db.openPurchaseDraft()).supplier, isNull);
     });
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.text('Choose supplier').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add Supplier (optional)').last);
+    await tester.tap(find.text('Add a new supplier').last);
     await tester.pumpAndSettle();
     await finishSave(tester);
     await tester.runAsync(() async {
@@ -393,13 +391,13 @@ void main() {
           },
         ),
       );
-      await tester.tap(find.text('Add new item'));
+      await tester.tap(find.text('New item'));
       await tester.pumpAndSettle();
       await finishSave(tester);
       expect(find.text('Unsaved tea'), findsOneWidget);
       expect(find.textContaining('Draft not saved:'), findsOneWidget);
       final save = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Save purchase (1)'),
+        find.widgetWithText(FilledButton, 'Save'),
       );
       expect(save.onPressed, isNull);
       expect(confirmations, 0);
@@ -440,7 +438,7 @@ void main() {
       );
       nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => composer));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Add new item'));
+      await tester.tap(find.text('New item'));
       await tester.pumpAndSettle();
       await finishSave(tester);
       await tester.tap(find.byType(BackButton));
@@ -483,9 +481,207 @@ void main() {
       );
       await tester.pump();
       expect(find.text('Private'), findsNothing);
-      expect(find.textContaining('Stock cost subtotal:'), findsNothing);
+      expect(find.textContaining('₹'), findsNothing);
       expect(find.textContaining('Your draft is preserved.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('items are added, counted and removed without leaving the list', (
+    tester,
+  ) async {
+    late PurchaseComposerDraft draft;
+    late List<Product> catalog;
+    await tester.runAsync(() async {
+      await db.insertProduct(
+        Product(name: 'Soap', quantity: 3, purchasePrice: 16, sellingPrice: 25),
+      );
+      await db.insertProduct(
+        Product(name: 'Brush', quantity: 0, sellingPrice: 30),
+      );
+      catalog = await db.getAllProducts();
+      draft = await db.openPurchaseDraft();
+    });
+    await tester.pumpWidget(screen(draft, catalog: catalog));
+    await tester.tap(find.text('Add items'));
+    await tester.pumpAndSettle();
+    // Brush was never bought, so its cost is asked for.
+    await tester.tap(find.text('Add').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Add to purchase'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add').last);
+    await tester.pumpAndSettle();
+    // Quick taps while a save runs must all be kept.
+    await tester.tap(find.byTooltip('One more Soap'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('One more Soap'));
+    await tester.pump();
+    await finishSave(tester);
+    expect(find.text('₹48.00'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '10');
+    await tester.pump();
+    expect(find.text('₹160.00'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await finishSave(tester);
+    await tester.runAsync(() async {
+      final saved = await db.openPurchaseDraft();
+      expect(saved.lines.single.quantityAdded, 10);
+      expect(saved.lines.single.bill!.quantity, '10');
+    });
+    await tester.tap(find.byTooltip('Remove Soap'));
+    await tester.pump();
+    await finishSave(tester);
+    expect(find.text('Soap'), findsNothing);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    await finishSave(tester);
+    expect(find.text('Soap'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('payment, due date and a percentage discount are on the page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    late PurchaseComposerDraft draft;
+    await tester.runAsync(() async {
+      draft = await db.savePurchaseDraft(
+        (await db.openPurchaseDraft()).copyWith(
+          supplier: 'Supplier A',
+          date: DateTime(2026, 5, 10),
+          lines: [
+            PurchaseDraftLine(
+              product: Product(name: 'Soap', quantity: 10, purchasePrice: 20),
+              quantityAdded: 10,
+            ),
+          ],
+        ),
+      );
+    });
+    PurchaseComposerDraft? committed;
+    await tester.pumpWidget(
+      screen(
+        draft,
+        commit: (value) async {
+          committed = value;
+          return 1;
+        },
+      ),
+    );
+    await tester.tap(find.text('Discount'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Percent (%)'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextFormField), '5');
+    await tester.pump();
+    expect(find.text('₹10.00 off ₹200.00'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await finishSave(tester);
+    await tester.tap(find.text('Part of it'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pump();
+    expect(find.text('Enter the amount paid now'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '100');
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await finishSave(tester);
+    await tester.tap(find.text('15 days'));
+    await tester.pump();
+    await finishSave(tester);
+    expect(find.text('You will owe ₹90.00'), findsOneWidget);
+    // Printed 40 paise lower: one tap puts it in round-off.
+    await tester.tap(find.text('Check against the printed total'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '189.60');
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await finishSave(tester);
+    await tester.tap(find.text('Put -₹0.40 in round-off'));
+    await tester.pump();
+    await finishSave(tester);
+    expect(find.text('Matches the printed total'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pump();
+    expect(committed!.details.discount, '10.00');
+    expect(committed!.details.paidNow, '100');
+    expect(committed!.details.dueDate, DateTime(2026, 5, 25));
+    expect(committed!.totals.total, BigInt.from(18960));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the purchase pages fit a small phone at 200% text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    late PurchaseComposerDraft draft;
+    late List<Product> catalog;
+    await tester.runAsync(() async {
+      await db.insertProduct(
+        Product(
+          name: 'Tea with a long name for a small screen',
+          quantity: 3,
+          purchasePrice: 1600,
+        ),
+      );
+      catalog = await db.getAllProducts();
+      draft = await db.savePurchaseDraft(
+        (await db.openPurchaseDraft()).copyWith(
+          supplier: 'Supplier A',
+          details: PurchaseBillDetails(
+            invoiceNumber: 'INV/2026/000123',
+            payment: PurchaseBillDetails.partial,
+            paidNow: '100',
+            printedTotal: '1599.50',
+            dueDate: DateTime(2030),
+          ),
+          lines: [
+            PurchaseDraftLine(
+              product: catalog.single.copyWith(quantity: 1),
+              quantityAdded: 1,
+              restockTarget: catalog.single,
+            ),
+          ],
+        ),
+      );
+    });
+    await tester.pumpWidget(screen(draft, catalog: catalog));
+    expect(tester.takeException(), isNull);
+    // The bottom bar leaves most of the screen to the bill.
+    expect(
+      tester.getSize(find.byType(CustomScrollView)).height,
+      greaterThan(300),
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    }
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 5000));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Add items'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add items'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Supplier A'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supplier A'));
+    await tester.pumpAndSettle();
+    expect(find.text('Who is this bill from?'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

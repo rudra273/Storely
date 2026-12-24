@@ -1407,6 +1407,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get homeQaAddItem => 'सामान जोड़ें';
 
   @override
+  String get homeQaNewPurchase => 'नई खरीद';
+
+  @override
   String get homeQaAddExpense => 'खर्चा जोड़ें';
 
   @override

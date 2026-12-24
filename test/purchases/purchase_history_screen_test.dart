@@ -51,18 +51,32 @@ void main() {
       ], purchaseDate: DateTime(2026, 1, 1));
     });
     await tester.pumpWidget(const MaterialApp(home: PurchaseHistoryScreen()));
-    for (var i = 0; i < 10 && find.text('₹7.50').evaluate().isEmpty; i++) {
+    for (
+      var i = 0;
+      i < 10 && find.text('No supplier').evaluate().isEmpty;
+      i++
+    ) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
       await tester.pump();
     }
-    expect(find.text('₹7.50'), findsOneWidget);
-    expect(find.textContaining('Waiting for document sync'), findsOneWidget);
+    // On the row and as the total of its month.
+    expect(find.text('₹7.50'), findsNWidgets(2));
+    expect(find.text('January 2026'), findsOneWidget);
+    expect(find.text('1 Jan 2026'), findsOneWidget);
+    expect(find.text('Payment not noted'), findsOneWidget);
+    expect(find.text('Waiting to sync'), findsOneWidget);
+    await tester.tap(find.text('To pay'));
+    await tester.pump();
+    expect(find.text('No supplier'), findsNothing);
+    await tester.tap(find.text('All'));
+    await tester.enterText(find.byType(TextField), 'tea');
+    await tester.pump();
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('No supplier'));
     await tester.pumpAndSettle();
-    expect(find.text('Purchase receipt'), findsOneWidget);
+    expect(find.text('Purchase'), findsOneWidget);
     expect(find.textContaining('Tea'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

@@ -806,6 +806,9 @@ class _BillAvatar extends StatelessWidget {
 class _QuickActionsSection extends StatelessWidget {
   final VoidCallback onInvoices;
   final VoidCallback? onAddProduct;
+
+  /// Null for staff, who do not see purchase costs.
+  final VoidCallback? onPurchase;
   final VoidCallback onExpenses;
   final VoidCallback onDayBook;
   final VoidCallback onReports;
@@ -814,6 +817,7 @@ class _QuickActionsSection extends StatelessWidget {
   const _QuickActionsSection({
     required this.onInvoices,
     required this.onAddProduct,
+    required this.onPurchase,
     required this.onExpenses,
     required this.onDayBook,
     required this.onReports,
@@ -836,6 +840,13 @@ class _QuickActionsSection extends StatelessWidget {
           Icons.add_rounded,
           l10n.homeQaAddItem,
           add,
+        ),
+      if (onPurchase case final purchase?)
+        (
+          'btn_quick_purchase',
+          Icons.local_shipping_outlined,
+          l10n.homeQaNewPurchase,
+          purchase,
         ),
       (
         'btn_quick_expenses',

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
@@ -21,12 +22,15 @@ import '../models/purchase_bill.dart';
 import '../models/purchase_document.dart';
 import '../models/purchase_composer_draft.dart';
 import '../models/purchase_import_review.dart';
+import '../models/party.dart';
 import '../models/pricing.dart';
 import '../utils/csv_importer.dart';
+import '../utils/decimal_text.dart';
 import '../services/product_export.dart';
 import '../services/cloud_service.dart';
 import '../services/thermal/thermal_printer_service.dart';
 import 'ai/billing_languages.dart';
+import 'purchases/purchase_widgets.dart';
 import 'qr_sheet_screen.dart';
 import 'shared/tax_selector.dart';
 import 'store/printer_setup_screen.dart';
@@ -38,7 +42,9 @@ part 'products/product_models.dart';
 part 'products/product_formatters.dart';
 part 'products/product_filter_widgets.dart';
 part 'products/new_purchase_screen.dart';
+part 'products/purchase_item_picker.dart';
 part 'products/purchase_restock_sheet.dart';
+part 'products/purchase_supplier_picker.dart';
 part 'products/purchase_bill_sheet.dart';
 part 'products/purchase_import_review.dart';
 part 'products/product_editor_widgets.dart';
@@ -932,67 +938,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
   // Purchase drafts are device-local and resume automatically on this shop.
   static Future<void> openNewPurchaseFlow(BuildContext context) async {
     try {
-      final db = DatabaseHelper.instance;
-      final drafts = await db.getPurchaseDrafts();
-      if (!context.mounted) return;
-      ({PurchaseComposerDraft? draft})? choice = (draft: null);
-      if (drafts.isNotEmpty) {
-        choice = await showModalBottomSheet<({PurchaseComposerDraft? draft})>(
-          context: context,
-          isScrollControlled: true,
-          builder: (_) => PurchaseDraftPicker(drafts: drafts),
-        );
-        if (choice == null) return;
+      // "Save & new" goes straight on to an empty purchase.
+      for (var first = true; ; first = false) {
+        final another = await _composePurchase(context, offerDrafts: first);
+        if (!another || !context.mounted) return;
       }
-      final draft = choice.draft ?? await db.openPurchaseDraft(another: true);
-      final memory = await db.getPurchaseMemory();
-      final shop = await db.getShopProfile();
-      final catalog = await db.getAllProducts();
-      final suppliers = await db.getSupplierNames();
-      final categories = await db.getCategories();
-      final units = await db.getUnits();
-      if (!context.mounted) return;
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => NewPurchaseScreen(
-            initialDraft: draft,
-            catalog: List<Product>.from(catalog),
-            suppliers: List<String>.from(suppliers),
-            scanBarcode: _scanBarcodeValue,
-            addSupplier: () async {
-              final value = await _showAddOptionDialog(context, 'Supplier');
-              if (value == null) return null;
-              await db.addSupplier(value);
-              if (!suppliers.contains(value)) suppliers.add(value);
-              return value;
-            },
-            addProduct: (names, date, supplier) => _showPurchaseLineEditor(
-              context,
-              catalog: catalog,
-              categories: categories,
-              units: units,
-              initialPurchaseDate: date,
-              initialSupplier: supplier,
-              stagedNames: names,
-            ),
-            editProduct: (line, names, date, supplier) =>
-                _showPurchaseLineEditor(
-                  context,
-                  catalog: catalog,
-                  categories: categories,
-                  units: units,
-                  product: line.product,
-                  initialPurchaseDate: date,
-                  initialSupplier: supplier,
-                  stagedNames: names,
-                ),
-            pickAndParseImport: _pickAndParseImportFile,
-            commitBatch: _commitPurchaseBatch,
-            memory: memory,
-            gstRegistered: shop?.gstRegistered,
-          ),
-        ),
-      );
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(
@@ -1000,6 +950,86 @@ class _ProductsScreenState extends State<ProductsScreen> {
         ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
       }
     }
+  }
+
+  /// One purchase. True when the owner wants to enter the next one.
+  static Future<bool> _composePurchase(
+    BuildContext context, {
+    required bool offerDrafts,
+  }) async {
+    final db = DatabaseHelper.instance;
+    final drafts = offerDrafts
+        ? await db.getPurchaseDrafts()
+        : const <PurchaseComposerDraft>[];
+    if (!context.mounted) return false;
+    ({PurchaseComposerDraft? draft})? choice = (draft: null);
+    if (drafts.isNotEmpty) {
+      choice = await showModalBottomSheet<({PurchaseComposerDraft? draft})>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => PurchaseDraftPicker(drafts: drafts),
+      );
+      if (choice == null) return false;
+    }
+    final draft = choice.draft ?? await db.openPurchaseDraft(another: true);
+    final memory = await db.getPurchaseMemory();
+    final shop = await db.getShopProfile();
+    final catalog = await db.getAllProducts();
+    final suppliers = await db.getSupplierNames();
+    final categories = await db.getCategories();
+    final units = await db.getUnits();
+    final lowStock = await db.getLowStockThreshold();
+    if (!context.mounted) return false;
+    final another = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => NewPurchaseScreen(
+          initialDraft: draft,
+          catalog: List<Product>.from(catalog),
+          suppliers: List<String>.from(suppliers),
+          scanBarcode: _scanBarcodeValue,
+          addSupplier: (typed) async {
+            final value =
+                _normaliseOptionName(typed) ??
+                await _showAddOptionDialog(context, 'Supplier');
+            if (value == null) return null;
+            await db.addSupplier(value);
+            if (!suppliers.contains(value)) suppliers.add(value);
+            return value;
+          },
+          addProduct: (names, date, supplier) => _showPurchaseLineEditor(
+            context,
+            catalog: catalog,
+            categories: categories,
+            units: units,
+            initialPurchaseDate: date,
+            initialSupplier: supplier,
+            stagedNames: names,
+          ),
+          editProduct: (line, names, date, supplier) => _showPurchaseLineEditor(
+            context,
+            catalog: catalog,
+            categories: categories,
+            units: units,
+            product: line.product,
+            initialPurchaseDate: date,
+            initialSupplier: supplier,
+            stagedNames: names,
+          ),
+          pickAndParseImport: _pickAndParseImportFile,
+          commitBatch: _commitPurchaseBatch,
+          memory: memory,
+          gstRegistered: shop?.gstRegistered,
+          lowStockThreshold: lowStock,
+          supplierDues: () async => {
+            for (final supplier in await db.getPartySummaries(
+              type: PartyType.supplier,
+            ))
+              supplier.party.name.toLowerCase(): supplier.toPay,
+          },
+        ),
+      ),
+    );
+    return another ?? false;
   }
 
   /// Confirm the saved snapshot; draft revision and posting guard are checked

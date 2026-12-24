@@ -2684,6 +2684,12 @@ abstract class AppLocalizations {
   /// **'Add item'**
   String get homeQaAddItem;
 
+  /// No description provided for @homeQaNewPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'New purchase'**
+  String get homeQaNewPurchase;
+
   /// No description provided for @homeQaAddExpense.
   ///
   /// In en, this message translates to:

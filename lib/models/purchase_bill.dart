@@ -59,6 +59,10 @@ class PurchaseLineBill {
   final bool rateIncludesTax;
   final String? discount;
 
+  /// Set when the discount was typed as a percentage. [discount] holds what it
+  /// comes to in rupees. Kept in the draft only, so a new quantity can use it.
+  final String? discountPercent;
+
   /// Blank when the line carries no GST.
   final String? gstPercent;
   final String? supplierItemName;
@@ -76,6 +80,7 @@ class PurchaseLineBill {
     this.rate,
     this.rateIncludesTax = false,
     this.discount,
+    this.discountPercent,
     this.gstPercent,
     this.supplierItemName,
     this.newSellingPrice,
@@ -145,6 +150,21 @@ class PurchaseLineBill {
     );
   }
 
+  /// The same line for another quantity. A percentage discount follows it.
+  PurchaseLineBill withQuantity(String quantity) => PurchaseLineBill.fromJson({
+    ...toJson(),
+    'quantity': quantity,
+    if (discountPercent != null)
+      'discount': lineDiscount(quantity, rate, discountPercent!),
+  });
+
+  /// [percent] of the line amount in rupees.
+  static String lineDiscount(String? quantity, String? rate, String percent) =>
+      percentAmount(
+        _divideRound(_four(quantity) * _four(rate), BigInt.from(1000000)),
+        percent,
+      );
+
   PurchaseLineBill copyWith({List<String>? unclear}) => PurchaseLineBill(
     quantity: quantity,
     freeQuantity: freeQuantity,
@@ -153,6 +173,7 @@ class PurchaseLineBill {
     rate: rate,
     rateIncludesTax: rateIncludesTax,
     discount: discount,
+    discountPercent: discountPercent,
     gstPercent: gstPercent,
     supplierItemName: supplierItemName,
     newSellingPrice: newSellingPrice,
@@ -168,6 +189,7 @@ class PurchaseLineBill {
     if (rate != null) 'rate': rate,
     if (rateIncludesTax) 'rate_includes_tax': true,
     if (discount != null) 'discount': discount,
+    if (discountPercent != null) 'discount_percent': discountPercent,
     if (gstPercent != null) 'gst_percent': gstPercent,
     if (supplierItemName != null) 'supplier_item_name': supplierItemName,
     if (newSellingPrice != null) 'new_selling_price': newSellingPrice,
@@ -184,6 +206,7 @@ class PurchaseLineBill {
         rate: _text(json['rate']),
         rateIncludesTax: json['rate_includes_tax'] == true,
         discount: _text(json['discount']),
+        discountPercent: _text(json['discount_percent']),
         gstPercent: _text(json['gst_percent']),
         supplierItemName: _text(json['supplier_item_name']),
         newSellingPrice: _text(json['new_selling_price']),
@@ -229,6 +252,11 @@ String convertRate(String rate, String gstPercent, {required bool addTax}) {
   );
 }
 
+/// [percent] of [paise], as rupees.
+String percentAmount(BigInt paise, String percent) => purchaseCentsText(
+  _divideRound(paise * decimalScaledInteger(percent, scale: 2), _tenThousand),
+);
+
 /// The rate of a pack of [size] units at [unitRate] each, to four places.
 String packRate(String unitRate, String size) => decimalTextFromScaled(
   _divideRound(_four(unitRate) * _four(size), _tenThousand),
@@ -253,6 +281,11 @@ class PurchaseBillDetails {
   final String? tax;
   final String? charges;
   final String? discount;
+
+  /// Set when the discount was typed as a percentage. The draft works out
+  /// [discount] from it, so it follows the items. See
+  /// `PurchaseComposerDraft.withPercentDiscount`.
+  final String? discountPercent;
   final String? roundOff;
   final String? printedTotal;
   final String payment;
@@ -268,6 +301,7 @@ class PurchaseBillDetails {
     this.tax,
     this.charges,
     this.discount,
+    this.discountPercent,
     this.roundOff,
     this.printedTotal,
     this.payment = notRecorded,
@@ -279,6 +313,10 @@ class PurchaseBillDetails {
   });
 
   bool get isEmpty => toJson().isEmpty;
+
+  /// These details with some JSON [fields] replaced. A null clears the field.
+  PurchaseBillDetails change(Map<String, dynamic> fields) =>
+      PurchaseBillDetails.fromJson({...toJson(), ...fields});
 
   PurchaseBillDetails withFileKey(String? key) =>
       key == null || fileKeys.contains(key)
@@ -294,6 +332,7 @@ class PurchaseBillDetails {
     if (tax != null) 'tax': tax,
     if (charges != null) 'charges': charges,
     if (discount != null) 'discount': discount,
+    if (discountPercent != null) 'discount_percent': discountPercent,
     if (roundOff != null) 'round_off': roundOff,
     if (printedTotal != null) 'printed_total': printedTotal,
     if (payment != notRecorded) 'payment': payment,
@@ -311,6 +350,7 @@ class PurchaseBillDetails {
         tax: _text(json['tax']),
         charges: _text(json['charges']),
         discount: _text(json['discount']),
+        discountPercent: _text(json['discount_percent']),
         roundOff: _text(json['round_off']),
         printedTotal: _text(json['printed_total']),
         payment: _text(json['payment']) ?? notRecorded,

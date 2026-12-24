@@ -1412,6 +1412,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQaAddItem => 'Add item';
 
   @override
+  String get homeQaNewPurchase => 'New purchase';
+
+  @override
   String get homeQaAddExpense => 'Add expense';
 
   @override
