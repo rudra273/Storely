@@ -30,8 +30,9 @@ Reference docs, kept on purpose:
 |---|---|
 | [Mobile access architecture](docs/mobile-access-architecture.md) | Sessions, storage, offline operation and backups |
 | [UI/README.md](UI/README.md) | Android screen reviews, defects and design research |
-| [Storely Assist orchestration](docs/AI_ORCHESTRATION.md) | Shared AI contracts, parallel assignments, acceptance fixtures and rollout for all three repositories |
-| [Android AI implementation](docs/AI_IMPLEMENTATION.md) | Flutter billing, local search, voice, reports and photo review |
+| [AI chat contract](docs/AI_CHAT_CONTRACT.md) | How Storely AI chat works today |
+| [AI upgrade plan](docs/upgrade_ai.md) | Shared design for the Analyst and Biller agents; built on work branches, not released |
+| [AI agents contract](docs/ai-contract/README.md) | Messages, tools and shared test cases for the upgrade; built on work branches, not released |
 | `docs/android-logo.md` | Brand colours |
 | `docs/google-sign-in-setup.md` | Google sign-in setup |
 | `docs/DATA_MODEL_PARITY.md` | Phone ↔ cloud data mapping |
@@ -190,3 +191,23 @@ exist in the app, API or web.
 - **Staff:** configurable permissions per staff member (beyond owner/admin/staff).
 - **Languages:** more app languages after Hindi (Marathi, Tamil, Telugu,
   Bengali, Odia).
+
+## 9. Storely AI
+
+Chat, voice billing and the admin page are built. The agent redesign, stored chat
+data, model choice, unused model routes and shop questions on the web are in the
+[AI upgrade plan](docs/upgrade_ai.md). Not built, and not covered there:
+
+- **Photos to items or purchases** (Android and web): 1–5 photos become a draft the
+  user reviews.
+  - Extraction never changes stock, and a product label alone never receives stock.
+  - Never assume from a photo that a supplier was paid.
+  - The same invoice photographed on two devices must be caught before posting
+    (see §6).
+- **Money budget for AI.** Questions and spoken turns are limited; spend is not.
+- **Admin page:** one-step policy rollback, a provider test call, and a second
+  provider (OpenRouter was planned).
+- **Shared test scenarios.** Only F01 (a mixed-language bill) has a shared fixture.
+  Check coverage and fill gaps for: lost replies and retries, phone-only records,
+  the last free trial raced by two devices and at midnight, role changes mid-session,
+  report figures, provider failure and stop, and microphone refusal.
