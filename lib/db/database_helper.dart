@@ -28,6 +28,7 @@ import '../models/product_purchase.dart';
 import '../models/purchase_bill.dart';
 import '../models/purchase_document.dart';
 import '../models/purchase_composer_draft.dart';
+import '../models/report_period.dart';
 import '../utils/money.dart';
 import '../utils/decimal_text.dart';
 import '../utils/units.dart';
@@ -51,6 +52,7 @@ part 'shop_cache.dart';
 part 'database_kpi.dart';
 part 'database_expenses.dart';
 part 'database_reports.dart';
+part 'database_report_overview.dart';
 part 'database_audit.dart';
 
 const _uuid = Uuid();
@@ -88,6 +90,7 @@ class DatabaseHelper
         DatabaseKpi,
         DatabaseExpenses,
         DatabaseReports,
+        DatabaseReportOverview,
         DatabaseAudit {
   static final DatabaseHelper instance = DatabaseHelper._init();
   static Database? _database;
