@@ -37,7 +37,7 @@ class ShopChoiceRequired implements Exception {
   const ShopChoiceRequired(this.shopIds);
 
   @override
-  String toString() => 'Choose which business to open in Store, Businesses.';
+  String toString() => 'Choose which business to open in More → Store Profile.';
 }
 
 /// The shop on this phone is registered in the cloud under another account

@@ -49,7 +49,8 @@ before touching anything cloud-related.
 - Android uses only the Storely API. No alternate backend SDK, keys or setup UI.
 - Storely is in production (first Play release: 1.0.0, closed testing). Every schema
   change ships as a migration; released schema is never edited in place.
-  storelyapi's `0001_initial` files are frozen: add a new Alembic revision. For
+  One release has one migration: until it is in production, add to that one instead of
+  creating more. Cloud rules: storelyapi `docs/MIGRATIONS.md`. For
   SQLite, see Migrations below. Never wipe a database that holds users' data.
 - Security first: everything is encrypted in transit, and every phase passes the
   security gate in plan.md section 6. Develop locally in Docker.
@@ -128,10 +129,11 @@ do not introduce a state-management package or rearchitect unless I ask.
 - Treat the SQLite schema with care: every change needs a migration path, so
   existing users' local data never breaks.
 - **Migrations:** every schema change is an additive migration.
-  - **Cloud PostgreSQL:** a new Alembic revision in storelyapi
-    (`migrations/versions/0002_….py` onward). Never edit `0001_initial` or any
-    other released revision.
-  - **SQLite** (`lib/db/database_schema.dart`): raise `version` in `_initDB`, add
+  - **One release, one migration.** Never edit a released one. Until a release is
+    out, put all its schema changes in the same one.
+  - **Cloud PostgreSQL:** follow storelyapi `docs/MIGRATIONS.md`. CI checks it.
+  - **SQLite** (`lib/db/database_schema.dart`): raise `version` in `_initDB` once per
+    Play release (1.0.0 has 31, the open 1.1.0 has 33; keep 33 until it is out), add
     the column or table to `_createCleanSchema` for fresh installs, and add an
     add-if-missing step (`_ensureV32Columns` onward, built on `_ensureColumns`) to
     `_upgradeDB` and `_ensureSchema` for existing phones. Data changes go in

@@ -1,0 +1,616 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../models/product.dart';
+import '../../models/sale_quantity.dart';
+import '../app_log.dart';
+import 'ai_messages.dart';
+import 'ai_tools.dart';
+import 'item_match.dart';
+
+// Logs name only the kind of error: its text could hold what was said.
+
+/// Why a spoken correction changed nothing.
+enum VoiceRefusal { unknown, locked, tooMuch }
+
+/// The open bill, as Storely Biller may change it. Quantities are thousandths.
+abstract interface class BillerHost {
+  Future<List<Product>> catalog();
+
+  /// Loads today's price for products that may need a new line.
+  Future<void> prepare(Iterable<int> productIds);
+
+  /// Adds [delta] to the product's line, making or removing the line when
+  /// needed. False, with nothing changed, when the line cannot take it.
+  bool change(int productId, int delta);
+
+  /// The product's quantity on the bill, or null without a line.
+  int? lineQuantity(int productId);
+
+  /// Saves the lines together with [BillerItems.toJson].
+  Future<void> save();
+
+  /// The merchant said who the bill is for.
+  Future<void> customer(String name);
+
+  /// These items went on the bill by voice.
+  void added(List<VoiceItem> items);
+
+  /// A spoken correction was made. It can be undone with [callId].
+  void corrected(String callId, VoiceItem before, VoiceItem? after);
+
+  /// A spoken correction was refused; the merchant has to fix it by touch.
+  void refused(VoiceRefusal why);
+}
+
+enum VoiceStatus {
+  added('added'),
+  needsChoice('needs_choice'),
+  notFound('not_found'),
+  locked('locked');
+
+  final String wire;
+  const VoiceStatus(this.wire);
+}
+
+String _quantity(int thousandths) => aiQuantity(thousandths / 1000);
+int _thousandths(double v) => saleQuantityThousandths(aiQuantity(v))!.toInt();
+String _cut(String text, int most) => text.runes.length <= most
+    ? text
+    : String.fromCharCodes(text.runes.take(most));
+
+/// One spoken addition, not a bill line: two of them may share a line.
+@immutable
+class VoiceItem {
+  final String ref;
+  final VoiceStatus status;
+
+  /// What was said.
+  final String mention, unit;
+  final List<String> names;
+  final int thousandths;
+
+  /// The item it became on the bill.
+  final int? productId;
+  final String? productName, productUnit;
+
+  /// How many items may be meant. Not saved, so null on a reopened bill.
+  final int? matches;
+
+  const VoiceItem({
+    required this.ref,
+    required this.status,
+    required this.mention,
+    required this.unit,
+    required this.names,
+    required this.thousandths,
+    this.productId,
+    this.productName,
+    this.productUnit,
+    this.matches,
+  });
+
+  int get number => int.parse(ref.substring(1));
+  String get quantity => _quantity(thousandths);
+  String get name => productName ?? mention;
+  String get shownUnit =>
+      productId != null ? productUnit ?? '' : (unit == 'catalog' ? '' : unit);
+  bool get unclear =>
+      status == VoiceStatus.needsChoice || status == VoiceStatus.notFound;
+
+  SpokenItem get spoken =>
+      SpokenItem(ref, mention, unit, thousandths / 1000, names: names);
+
+  VoiceItem _with({VoiceStatus? status, int? thousandths, Product? product}) =>
+      VoiceItem(
+        ref: ref,
+        status: status ?? this.status,
+        mention: mention,
+        unit: unit,
+        names: names,
+        thousandths: thousandths ?? this.thousandths,
+        productId: product?.id ?? productId,
+        productName: product?.name ?? productName,
+        productUnit: product?.unit ?? productUnit,
+        matches: matches,
+      );
+
+  /// `voice_item` of the contract. Never a price.
+  Json get wire => {
+    'ref': ref,
+    'status': status.wire,
+    'name': _cut(name, 200),
+    'quantity': quantity,
+    'unit': _cut(shownUnit, 40),
+  };
+
+  Json toJson() => {
+    'ref': ref,
+    'status': status.wire,
+    'mention': mention,
+    'unit': unit,
+    'names': names,
+    'quantity': thousandths,
+    'product_id': ?productId,
+    'product_name': ?productName,
+    'product_unit': ?productUnit,
+  };
+
+  factory VoiceItem.fromJson(Json json) => VoiceItem(
+    ref: json['ref'] as String,
+    status: VoiceStatus.values.singleWhere((s) => s.wire == json['status']),
+    mention: json['mention'] as String,
+    unit: json['unit'] as String,
+    names: (json['names'] as List).cast<String>(),
+    thousandths: json['quantity'] as int,
+    productId: json['product_id'] as int?,
+    productName: json['product_name'] as String?,
+    productUnit: json['product_unit'] as String?,
+  );
+}
+
+class _Call {
+  final int seq;
+  final ToolCall call;
+  final BillerLink link;
+
+  /// Matching starts as soon as the call arrives.
+  final Future<BillItems?> match;
+  _Call(this.seq, this.call, this.link, this.match);
+}
+
+/// One live connection. Results of an older connection are never sent on a
+/// newer one.
+class BillerLink {
+  final BillerItems _items;
+  final void Function(Json) _send;
+  BillerLink._(this._items, this._send);
+  bool get _open => identical(_items._link, this);
+
+  void receive(int seq, ToolCall call) {
+    if (_open) _items._receive(seq, call, this);
+  }
+
+  void close() {
+    if (_open) _items._link = null;
+  }
+}
+
+/// What voice added to the open bill, and the only code that lets voice change
+/// it. Calls are matched side by side and written one by one in spoken order.
+class BillerItems extends ChangeNotifier {
+  final BillerHost host;
+  BillerItems(this.host);
+
+  static const _maxRef = 9999, _maxState = 100, _maxBatch = 20;
+
+  /// Calls are only repeated soon after they were made.
+  static const _maxApplied = 200;
+
+  int _next = 1;
+  final _items = <String, VoiceItem>{};
+  final _applied = <String, ToolResult>{};
+  final _undo = <String, ({VoiceItem before, VoiceItem? after})>{};
+  final _queue = <_Call>[];
+
+  /// Items changed by touch that the server has not been told about.
+  final _touched = <String>{};
+  BillerLink? _link;
+  Future<void>? _pump;
+  bool _writing = false, _disposed = false;
+
+  List<VoiceItem> get items =>
+      _items.values.toList()..sort((a, b) => a.number.compareTo(b.number));
+  List<VoiceItem> get unclear => [
+    for (final item in items)
+      if (item.unclear) item,
+  ];
+
+  /// Completes when every received call is written and saved.
+  Future<void> get settled async {
+    while (_pump != null) {
+      await _pump;
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _link = null;
+    super.dispose();
+  }
+
+  void _changed() {
+    if (!_disposed) notifyListeners();
+  }
+
+  // ── Saved with the bill ──
+
+  Json toJson() => _next == 1 && _applied.isEmpty
+      ? const {}
+      : {
+          'version': 1,
+          'next': _next,
+          'items': [for (final item in items) item.toJson()],
+          'applied': [
+            for (final r in _applied.values)
+              {
+                'id': r.callId,
+                'name': r.name,
+                'result': r.result,
+                if (r.isError) 'error': true,
+              },
+          ],
+        };
+
+  /// Opens the voice items saved with a bill; null for a bill without any.
+  void load(Json? saved) {
+    _items.clear();
+    _applied.clear();
+    _undo.clear();
+    _touched.clear();
+    _next = 1;
+    try {
+      if (saved != null && saved['version'] == 1) {
+        _next = saved['next'] as int;
+        for (final json in (saved['items'] as List).cast<Json>()) {
+          final item = VoiceItem.fromJson(json);
+          _items[item.ref] = item;
+        }
+        for (final json in (saved['applied'] as List).cast<Json>()) {
+          final id = json['id'] as String;
+          _applied[id] = ToolResult(
+            id,
+            json['name'] as String,
+            json['result'] as Json,
+            isError: json['error'] == true,
+          );
+        }
+      }
+    } catch (error, stack) {
+      // The bill's own lines are saved separately and stay usable.
+      AppLog.error('Read voice items', error.runtimeType, stack);
+    }
+    _changed();
+  }
+
+  // ── Voice ──
+
+  /// Starts a connection. [send] gets `tool.result` and `bill.changed`.
+  /// Everything before it is covered by [state].
+  BillerLink open(void Function(Json) send) {
+    _touched.clear();
+    return _link = BillerLink._(this, send);
+  }
+
+  /// `bill.state`: voice items only, the newest hundred.
+  Json get state {
+    final all = items;
+    return {
+      'type': 'bill.state',
+      'items': [
+        for (final item in all.skip(
+          all.length > _maxState ? all.length - _maxState : 0,
+        ))
+          item.wire,
+      ],
+    };
+  }
+
+  void _receive(int seq, ToolCall call, BillerLink link) {
+    final known =
+        _applied.containsKey(call.callId) ||
+        _queue.any((c) => c.call.callId == call.callId);
+    final match = known || call.name != 'propose_bill'
+        ? Future<BillItems?>.value()
+        : _match(call.arguments);
+    // The write below reports a failure; it must not surface before its turn.
+    match.ignore();
+    final at = _queue.indexWhere((c) => c.seq > seq);
+    _queue.insert(at < 0 ? _queue.length : at, _Call(seq, call, link, match));
+    _pump ??= _run().whenComplete(() => _pump = null);
+  }
+
+  Future<BillItems> _match(Json arguments) async {
+    final ops = readSpokenItems(arguments);
+    return BillItems.match(ops, ItemMatcher(await host.catalog()));
+  }
+
+  Future<void> _run() async {
+    while (_queue.isNotEmpty) {
+      final next = _queue.first;
+      BillItems? match;
+      Object? failure;
+      try {
+        match = await next.match;
+      } catch (error) {
+        failure = error;
+      }
+      if (!identical(_queue.first, next)) continue;
+      _writing = true;
+      final id = next.call.callId;
+      var result = _applied[id];
+      try {
+        if (failure != null) throw failure;
+        result ??= await switch (next.call.name) {
+          'propose_bill' => _propose(id, match!),
+          'set_bill_customer' => _customer(id, next.call.arguments),
+          _ => _correct(id, next.call.arguments),
+        };
+      } on AiInputError catch (error) {
+        result = _remember(
+          ToolResult(id, next.call.name, {
+            'error': _cut(error.reason, 200),
+          }, isError: true),
+        );
+      } catch (error, stack) {
+        AppLog.error('Voice billing', error.runtimeType, stack);
+        // Not remembered: nothing was changed, so it may be tried again.
+        result = ToolResult(id, next.call.name, const {
+          'error': 'The phone could not change the bill',
+        }, isError: true);
+      } finally {
+        _writing = false;
+        _queue.remove(next);
+      }
+      if (next.link._open) {
+        next.link._send({'type': 'tool.result', ...result.json});
+      }
+      _tell();
+    }
+  }
+
+  ToolResult _remember(ToolResult result) {
+    _applied[result.callId] = result;
+    while (_applied.length > _maxApplied) {
+      _applied.remove(_applied.keys.first);
+    }
+    return result;
+  }
+
+  /// Saves, or takes everything back with [revert].
+  Future<void> _save(String callId, void Function() revert) async {
+    _changed();
+    try {
+      await host.save();
+    } catch (_) {
+      _applied.remove(callId);
+      revert();
+      _changed();
+      rethrow;
+    }
+  }
+
+  Future<ToolResult> _propose(String callId, BillItems match) async {
+    if (_next + match.ops.length - 1 > _maxRef) {
+      throw const AiInputError('This bill has too many voice items');
+    }
+    if (match.ops.first.customerName case final name?) {
+      try {
+        await host.customer(name);
+      } catch (error, stack) {
+        // The items are added either way.
+        AppLog.error('Voice customer', error.runtimeType, stack);
+      }
+    }
+    await host.prepare({for (final p in match.lines.values) p.id!});
+    final now = <VoiceItem>[];
+    for (final op in match.ops) {
+      final amount = _thousandths(op.quantity);
+      final product = match.lines[op];
+      final onBill = product != null && host.change(product.id!, amount);
+      final item = VoiceItem(
+        ref: 'v${_next++}',
+        status: onBill
+            ? VoiceStatus.added
+            : product != null || match.similar.containsKey(op)
+            ? VoiceStatus.needsChoice
+            : VoiceStatus.notFound,
+        mention: op.mention,
+        unit: op.unit,
+        names: op.names,
+        thousandths: amount,
+        productId: onBill ? product.id : null,
+        productName: onBill ? product.name : null,
+        productUnit: onBill ? product.unit : null,
+        matches: match.similar[op],
+      );
+      now.add(item);
+      _items[item.ref] = item;
+    }
+    final result = _remember(
+      ToolResult(callId, 'propose_bill', {
+        'items': [for (final item in now) item.wire],
+      }),
+    );
+    await _save(callId, () {
+      for (final item in now) {
+        // Changed by touch meanwhile: it is the merchant's now.
+        if (!identical(_items[item.ref], item)) continue;
+        if (!item.unclear) host.change(item.productId!, -item.thousandths);
+        _items.remove(item.ref);
+      }
+    });
+    final added = [
+      for (final item in now)
+        if (item.status == VoiceStatus.added) item,
+    ];
+    if (added.isNotEmpty) host.added(added);
+    return result;
+  }
+
+  /// A name said without an item. The server is never told whether it is saved.
+  Future<ToolResult> _customer(String callId, Json arguments) async {
+    await host.customer(readSpokenCustomer(arguments));
+    final result = _remember(
+      ToolResult(callId, 'set_bill_customer', const {'status': 'noted'}),
+    );
+    // A name stays on the bill page even when this save fails; the next
+    // change saves it.
+    await _save(callId, () {});
+    return result;
+  }
+
+  Future<ToolResult> _correct(String callId, Json arguments) async {
+    final ask = BillCorrection.read(arguments);
+    final before = _items[ask.ref];
+    ToolResult answer(String status, [String? quantity]) => _remember(
+      ToolResult(callId, 'correct_bill_item', {
+        'ref': ask.ref,
+        'status': status,
+        'quantity': ?quantity,
+      }),
+    );
+    if (before == null || before.status == VoiceStatus.locked) {
+      host.refused(before == null ? VoiceRefusal.unknown : VoiceRefusal.locked);
+      return answer(before == null ? 'unknown_item' : 'locked');
+    }
+    final asked = ask.quantity == null ? 0 : _thousandths(ask.quantity!);
+    final amount = ask.reduce ? before.thousandths - asked : asked;
+    if (amount < 0) {
+      host.refused(VoiceRefusal.tooMuch);
+      return answer('too_much');
+    }
+    final after = amount == 0 ? null : before._with(thousandths: amount);
+    if (!_swap(before, after)) {
+      throw const AiInputError('The bill cannot take this quantity');
+    }
+    final result = after == null
+        ? answer('removed')
+        : answer('changed', after.quantity);
+    await _save(callId, () {
+      if (identical(_items[before.ref], after)) _swap(after, before);
+    });
+    _undo[callId] = (before: before, after: after);
+    host.corrected(callId, before, after);
+    return result;
+  }
+
+  /// Replaces one voice item and moves its line by the difference.
+  bool _swap(VoiceItem? from, VoiceItem? to) {
+    final item = (from ?? to)!;
+    final delta = (to?.thousandths ?? 0) - (from?.thousandths ?? 0);
+    if (!item.unclear && delta != 0 && !host.change(item.productId!, delta)) {
+      return false;
+    }
+    if (to == null) {
+      _items.remove(item.ref);
+    } else {
+      _items[item.ref] = to;
+    }
+    return true;
+  }
+
+  // ── Touch ──
+
+  /// Tells the server what was changed by touch, after any write in progress.
+  void _tell() {
+    final link = _link;
+    if (_writing || link == null || _touched.isEmpty) return;
+    final refs = _touched.toList();
+    _touched.clear();
+    for (var i = 0; i < refs.length; i += _maxBatch) {
+      final batch = refs.skip(i).take(_maxBatch);
+      link._send({
+        'type': 'bill.changed',
+        'changed': [for (final ref in batch) ?_items[ref]?.wire],
+        'removed': [
+          for (final ref in batch)
+            if (!_items.containsKey(ref)) ref,
+        ],
+      });
+    }
+  }
+
+  void _touch(Iterable<String> refs) {
+    _touched.addAll(refs);
+    _changed();
+    _tell();
+  }
+
+  /// The merchant picked [product] for an unclear item. False when the bill
+  /// cannot take it.
+  Future<bool> choose(String ref, Product product) async {
+    if (_items[ref]?.unclear != true) return false;
+    await host.prepare([product.id!]);
+    final item = _items[ref];
+    if (item == null || !item.unclear) return false;
+    final amount = _thousandths(item.spoken.soldAs(product).quantity);
+    if (!host.change(product.id!, amount)) return false;
+    _items[ref] = item._with(
+      status: VoiceStatus.added,
+      thousandths: amount,
+      product: product,
+    );
+    _touch([ref]);
+    await host.save();
+    return true;
+  }
+
+  /// The merchant does not want an unclear item.
+  Future<void> remove(String ref) async {
+    if (_items[ref]?.unclear != true) return;
+    _items.remove(ref);
+    _touch([ref]);
+    await host.save();
+  }
+
+  /// Takes back one spoken correction. False when the item changed since.
+  Future<bool> undo(String callId) async {
+    final change = _undo.remove(callId);
+    if (change == null) return false;
+    final (:before, :after) = change;
+    bool same() => identical(_items[before.ref], after);
+    if (!same()) return false;
+    if (!_swap(after, before)) {
+      if (before.productId case final id?) await host.prepare([id]);
+      if (!same() || !_swap(after, before)) return false;
+    }
+    _touch([before.ref]);
+    await host.save();
+    return true;
+  }
+
+  /// The merchant changed or removed this product's line by hand. Its voice
+  /// items can no longer be changed by voice.
+  void lineEdited(int? productId) {
+    if (productId == null) return;
+    final line = host.lineQuantity(productId);
+    final refs = <String>[];
+    for (final item in items) {
+      if (item.unclear || item.productId != productId) continue;
+      if (line == null) {
+        _items.remove(item.ref);
+      } else {
+        // The contract has room for six digits.
+        final shown = line.clamp(1, 999999999);
+        if (item.status == VoiceStatus.locked && item.thousandths == shown) {
+          continue;
+        }
+        _items[item.ref] = item._with(
+          status: VoiceStatus.locked,
+          thousandths: shown,
+        );
+      }
+      refs.add(item.ref);
+    }
+    if (refs.isNotEmpty) _touch(refs);
+  }
+
+  /// The bill was cleared by hand. The numbering goes on, so no reference is
+  /// used twice. Returns what [restore] needs to undo it.
+  List<VoiceItem> clear() {
+    final gone = items;
+    _items.clear();
+    if (gone.isNotEmpty) _touch([for (final item in gone) item.ref]);
+    return gone;
+  }
+
+  void restore(List<VoiceItem> gone) {
+    for (final item in gone) {
+      _items[item.ref] = item;
+    }
+    if (gone.isNotEmpty) _touch([for (final item in gone) item.ref]);
+  }
+}

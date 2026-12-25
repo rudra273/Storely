@@ -223,12 +223,15 @@ class _BillDetailPageState extends State<_BillDetailPage> {
       case _BillMenuAction.whatsapp:
         widget.onSendWhatsApp(_bill);
       case _BillMenuAction.profit:
-        showModalBottomSheet<void>(
+        showModalBottomSheet<bool>(
           context: context,
           isScrollControlled: true,
           backgroundColor: Colors.transparent,
           builder: (_) => _BillProfitSheet(bill: _bill),
-        );
+        ).then((saved) {
+          // The page holds the old commission until it is read again.
+          if (saved == true && mounted) _load();
+        });
       case _BillMenuAction.history:
         showBillHistory(context, _bill);
       case _BillMenuAction.cancel:
@@ -256,29 +259,31 @@ class _BillDetailPageState extends State<_BillDetailPage> {
                       onSelected: _handleMenu,
                       itemBuilder: (_) => [
                         if (!bill.isCreditNote &&
-                            (!bill.isPaid || cloud.isAdmin))
+                            canDo(
+                              bill.isPaid ? ShopJob.returns : ShopJob.billing,
+                            ))
                           PopupMenuItem(
                             value: _BillMenuAction.paymentStatus,
                             child: Text(
                               bill.isPaid ? l10n.markUnpaid : l10n.markPaid,
                             ),
                           ),
-                        if (cloud.isAdmin && !bill.isCreditNote) ...[
+                        if (cloud.isAdmin && !bill.isCreditNote)
                           PopupMenuItem(
                             value: _BillMenuAction.edit,
                             child: Text(l10n.edit),
                           ),
+                        if (canDo(ShopJob.returns) && !bill.isCreditNote)
                           PopupMenuItem(
                             value: _BillMenuAction.returnItems,
                             child: Text(l10n.returnItems),
                           ),
-                        ],
                         if (!bill.isCreditNote)
                           PopupMenuItem(
                             value: _BillMenuAction.whatsapp,
                             child: Text(l10n.whatsapp),
                           ),
-                        if (cloud.isAdmin && !bill.isCreditNote)
+                        if (canSeeCost && !bill.isCreditNote)
                           PopupMenuItem(
                             value: _BillMenuAction.profit,
                             child: Text(l10n.viewProfit),
@@ -287,12 +292,14 @@ class _BillDetailPageState extends State<_BillDetailPage> {
                           value: _BillMenuAction.history,
                           child: Text(l10n.history),
                         ),
-                        if (cloud.isAdmin)
+                        if (canDo(ShopJob.returns))
                           PopupMenuItem(
                             value: _BillMenuAction.cancel,
                             child: Text(
                               l10n.cancelBill,
-                              style: const TextStyle(color: AppColors.error),
+                              style: TextStyle(
+                                color: AppColors.dangerOf(context),
+                              ),
                             ),
                           ),
                       ],
@@ -398,7 +405,7 @@ class _BillDetailPageState extends State<_BillDetailPage> {
                               itemBuilder: (_, index) {
                                 final payment = _payments[index];
                                 final date = DateFormat.yMMMd(
-                                  l10n.localeName,
+                                  context.dateLocale,
                                 ).format(payment.receivedAt);
                                 return CompactListRow(
                                   title: _localizedPaymentMethod(
@@ -449,7 +456,7 @@ class _BillDetailHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final date = DateFormat.yMMMd(l10n.localeName).format(bill.createdAt);
+    final date = DateFormat.yMMMd(context.dateLocale).format(bill.createdAt);
     final time = MaterialLocalizations.of(
       context,
     ).formatTimeOfDay(TimeOfDay.fromDateTime(bill.createdAt));

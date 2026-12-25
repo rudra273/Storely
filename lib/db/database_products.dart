@@ -93,7 +93,7 @@ mixin DatabaseProducts {
     DateTime? purchaseDate,
     String? godownUuid,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items, ShopJob.purchases);
     final db = await database;
     return db.transaction((txn) async {
       final id = await _insertProductInTransaction(
@@ -200,12 +200,12 @@ mixin DatabaseProducts {
     Product product,
     CheckoutScope scope,
   ) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     return db.transaction((txn) async {
       await _assertCheckoutScope(txn, scope);
-      if (!_canMutateAsAdmin()) {
-        throw StateError('Only a shop owner/admin can add a product.');
+      if (!DatabaseHelper.instance.allows(ShopJob.items)) {
+        throw StateError(jobRefused);
       }
       if (product.shopId.isNotEmpty && product.shopId != scope.shopId) {
         throw StateError('Product belongs to another shop.');
@@ -228,14 +228,12 @@ mixin DatabaseProducts {
     String uuid,
     CheckoutScope scope,
   ) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     return db.transaction((txn) async {
       await _assertCheckoutScope(txn, scope);
-      if (!_canMutateAsAdmin()) {
-        throw StateError(
-          'Only a shop owner/admin can recover a newly added product.',
-        );
+      if (!DatabaseHelper.instance.allows(ShopJob.items)) {
+        throw StateError(jobRefused);
       }
       final rows = await _queryProducts(
         txn,
@@ -430,7 +428,7 @@ mixin DatabaseProducts {
     required double gstPercent,
     required double cessPercent,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final ids = productIds.toSet();
     if (ids.isEmpty) return 0;
     final cleanType = TaxType.clean(taxType);
@@ -495,7 +493,7 @@ mixin DatabaseProducts {
     Product product, {
     DateTime? expectedUpdatedAt,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     return db.transaction((txn) async {
       final existing = product.id == null
@@ -520,7 +518,13 @@ mixin DatabaseProducts {
       }
       final productToUpdate = await _prepareProductForWrite(
         txn,
-        product.copyWith(updatedAt: DateTime.now().toUtc()),
+        product.copyWith(
+          updatedAt: DateTime.now().toUtc(),
+          // Whoever cannot see the cost can never change it.
+          purchasePrice: current == null || DatabaseHelper.instance.seesCost
+              ? null
+              : current.purchasePrice,
+        ),
       );
       await _assertProductCodeAndBarcodeUnique(
         txn,
@@ -582,7 +586,7 @@ mixin DatabaseProducts {
     required DateTime purchaseDate,
     String source = ProductSource.mobile,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.purchases);
     if (product.id == null) throw ArgumentError('Product id is required');
     final db = await database;
     return db.transaction((txn) async {
@@ -609,7 +613,7 @@ mixin DatabaseProducts {
     String? purchaseSupplier,
     PurchaseComposerDraft? composerDraft,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.purchases);
     if (composerDraft != null) {
       await _requirePurchaseDraftAccess();
       commits = [
@@ -622,8 +626,11 @@ mixin DatabaseProducts {
             importRowNumber: line.importRowNumber,
             newProductKey: line.newProductKey,
             duplicateApproved: line.duplicateApproved,
+            bill: line.bill,
           ),
       ];
+      final problem = composerDraft.problem;
+      if (problem != null) throw StateError(problem);
       purchaseDate = composerDraft.date;
       importedRows = composerDraft.importedRows;
       purchaseSupplier = composerDraft.supplier;
@@ -726,6 +733,20 @@ mixin DatabaseProducts {
           usePurchaseSupplier && _normaliseName(purchaseSupplier) != null
           ? await _ensureSupplier(txn, purchaseSupplier!)
           : null;
+      if (composerDraft?.details.invoiceNumber != null &&
+          headerSupplierId != null) {
+        final existing = await _findPurchaseInvoice(
+          txn,
+          shop: composerDraft!.shopId,
+          supplierUuid: await _uuidForId(txn, 'parties', headerSupplierId),
+          supplierName: purchaseSupplier,
+          invoiceNumber: composerDraft.details.invoiceNumber!,
+          date: effectiveDate,
+        );
+        if (existing != null) throw StateError(_duplicateInvoice(existing));
+      }
+      // The bill behind each stock movement, in the order they are written.
+      final billed = <({PurchaseLineBill? bill, bool costIncludesTax})>[];
       var committed = 0;
       for (final commit in commits) {
         var normalized = commit.product.copyWith(
@@ -792,6 +813,8 @@ mixin DatabaseProducts {
               purchasePrice: normalized.purchasePrice,
               purchaseBatchNo: normalized.purchaseBatchNo,
               purchaseExpiry: normalized.purchaseExpiry,
+              sellingPrice: double.tryParse(commit.bill?.newSellingPrice ?? ''),
+              printedMrp: double.tryParse(commit.bill?.newMrp ?? ''),
             );
           }
           final restockProduct = normalized.copyWith(
@@ -844,10 +867,22 @@ mixin DatabaseProducts {
             createdProducts[key] = Product.fromMap(inserted.single);
           }
         }
+        if (normalized.trackStock && normalized.quantity > 0) {
+          billed.add((
+            bill: commit.bill,
+            costIncludesTax: costIncludesTax(normalized),
+          ));
+        }
         committed++;
       }
       if (hasTrackedStock) {
-        await _captureNativePurchase(txn, receiptUuid, effectiveDate);
+        await _captureNativePurchase(
+          txn,
+          receiptUuid,
+          effectiveDate,
+          billed: billed,
+          draft: composerDraft,
+        );
       }
       if (composerDraft != null) {
         await txn.update(
@@ -873,7 +908,7 @@ mixin DatabaseProducts {
     String? note,
     CheckoutScope? expectedScope,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     if (delta.abs() < stockQuantityEpsilon) return;
     final db = await database;
     await db.transaction((txn) async {
@@ -926,7 +961,7 @@ mixin DatabaseProducts {
   /// code (e.g. P3F9A2C1) so barcode labels stay small and scannable.
   /// Returns how many were assigned.
   Future<int> assignShortCodes(Iterable<int> productIds) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     var assigned = 0;
     await db.transaction((txn) async {
@@ -977,7 +1012,7 @@ mixin DatabaseProducts {
   }
 
   Future<int> deleteProduct(int id) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     final now = _nowIso();
     final count = await db.update(
@@ -1001,7 +1036,7 @@ mixin DatabaseProducts {
   }
 
   Future<void> saveCategoryPricing(CategoryPricingSettings settings) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     final name = _normaliseName(settings.name);
     if (name == null) throw ArgumentError('Category name is required');
@@ -1022,13 +1057,13 @@ mixin DatabaseProducts {
   ];
 
   Future<void> addCategoryOption(String name) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items, ShopJob.purchases);
     final db = await database;
     await _ensureCategory(db, name);
   }
 
   Future<void> updateCategoryOption(String oldName, String newName) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     await _updateNameOption(db, 'categories', oldName, newName);
   }
@@ -1036,7 +1071,7 @@ mixin DatabaseProducts {
   /// Deletes a category; its items stay and move to no category. Returns
   /// what [restoreCategory] needs to undo it, or null if there was none.
   Future<CategoryDeletion?> deleteCategoryOption(String name) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     final value = _normaliseName(name);
     if (value == null) return null;
@@ -1089,7 +1124,7 @@ mixin DatabaseProducts {
   /// live one of the same name added since) and puts back the items that
   /// still have no category.
   Future<void> restoreCategory(CategoryDeletion deletion) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     await db.transaction((txn) async {
       final shopId = await _activeShopId(txn);
@@ -1160,7 +1195,7 @@ mixin DatabaseProducts {
 
   /// Adds a supplier party by name (or finds the existing one).
   Future<void> addSupplier(String name) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.purchases);
     final db = await database;
     await _ensureSupplier(db, name);
     notifyDatabaseChanged();
@@ -1292,7 +1327,7 @@ mixin DatabaseProducts {
     List<Product> products, {
     DateTime? purchaseDate,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     final date = purchaseDate ?? DateTime.now();
     final cleanProducts = _productsGroupedByIdentity(
@@ -1354,15 +1389,36 @@ mixin DatabaseProducts {
     });
   }
 
+  /// Adds an item list: stock the shop already has, so not a purchase, as on
+  /// the website. Existing items get the added stock and an average cost, and
+  /// keep every setting the file does not give.
+  ///
+  /// [unpriced] holds the positions of rows without a selling price. A price of
+  /// 0 is one the file does not give: it never replaces or lowers a known one.
+  /// [fileKey] is the file's SHA-256, which also recognises an import on the
+  /// website. [targets] holds the UUID of the item the owner chose for a row.
+  /// [changeUnit] is the owner's answer for each row of [importUnitChanges].
+  /// Without one nothing is saved: 40 pieces must never become 40 kilos.
   Future<ProductImportResult> mergeProducts(
     List<Product> products, {
     DateTime? purchaseDate,
+    Set<int> unpriced = const {},
+    String? fileKey,
+    Map<int, String> targets = const {},
+    Map<int, bool> changeUnit = const {},
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     final date = purchaseDate ?? DateTime.now();
-    final cleanProducts = products.map(_asImportedProduct).toList();
-    final batchKey = _importBatchKey(cleanProducts, date);
+    final seesCost = DatabaseHelper.instance.seesCost;
+    final cleanProducts = [
+      for (final product in products.map(_asImportedProduct))
+        // Whoever cannot see the cost can never change it.
+        seesCost ? product : product.copyWith(purchasePrice: 0),
+    ];
+    final batchKey = fileKey == null
+        ? _importBatchKey(cleanProducts, date)
+        : _itemFileKey(fileKey);
     final rowSetKey = _importRowSetKey(cleanProducts);
 
     return db.transaction((txn) async {
@@ -1373,24 +1429,55 @@ mixin DatabaseProducts {
           : false;
       for (var rowNumber = 0; rowNumber < cleanProducts.length; rowNumber++) {
         final p = cleanProducts[rowNumber];
-        final existing = await _findExistingProductRows(txn, p);
+        final target = targets[rowNumber];
+        final existing = target == null
+            ? await _findExistingProductRows(txn, p)
+            : await _queryProducts(
+                txn,
+                where: 'p.uuid = ?',
+                whereArgs: [target],
+                limit: 1,
+              );
+        if (target != null && existing.isEmpty) {
+          throw StateError(
+            'Item "${p.name}" was removed. Choose another item for this row.',
+          );
+        }
 
         if (existing.isNotEmpty) {
           final existingId = existing.first['id'] as int;
           final current = Product.fromMap(existing.first);
+          final newUnit = _otherUnit(current, p);
+          if (newUnit && !changeUnit.containsKey(rowNumber)) {
+            throw StateError(
+              '"${p.name}" is counted in ${current.unit ?? 'pcs'}, but the list '
+              'also has it in ${p.unit}. Nothing was imported. Use one unit for '
+              'it and try again.',
+            );
+          }
           final merged = await _prepareProductForWrite(
             txn,
-            p.copyWith(
-              id: existingId,
-              uuid: current.uuid,
+            current.copyWith(
+              category: p.category,
+              unit: newUnit
+                  ? (changeUnit[rowNumber]! ? p.unit : null)
+                  : current.unit == null
+                  ? p.unit
+                  : null,
+              hsnCode: p.hsnCode,
+              gstPercent: p.gstPercent,
+              reorderLevel: p.reorderLevel,
+              printedMrp: p.printedMrp,
+              sellingPrice: unpriced.contains(rowNumber) || p.sellingPrice <= 0
+                  ? null
+                  : p.sellingPrice,
               quantity: current.quantity + p.quantity,
-              purchasePrice: weightedAverageCost(
+              purchasePrice: importedCost(
                 onHand: current.quantity,
                 currentCost: current.purchasePrice,
                 added: p.quantity,
                 addedCost: p.purchasePrice,
               ),
-              createdAt: current.createdAt,
             ),
           );
           await txn.update(
@@ -1399,21 +1486,28 @@ mixin DatabaseProducts {
             where: 'id = ?',
             whereArgs: [existingId],
           );
-          await _insertStockMovement(
-            txn,
-            productId: existingId,
-            productUuid: merged.uuid,
-            movementType: StockMovementType.purchase,
-            quantityDelta: p.quantity,
-            unitCost: p.purchasePrice,
-            sourceType: 'import',
-            supplierId: merged.supplierId,
-            importBatchKey: batchKey,
-            importRowNumber: rowNumber + 1,
-            batchNo: p.purchaseBatchNo,
-            expiryDate: p.purchaseExpiry,
-            createdAt: date,
-          );
+          // A service has no stock to add.
+          if (current.trackStock) {
+            await _insertStockMovement(
+              txn,
+              productId: existingId,
+              productUuid: merged.uuid,
+              movementType: StockMovementType.adjustment,
+              reason: 'count',
+              notes: 'Item import',
+              quantityDelta: p.quantity,
+              unitCost: p.purchasePrice > 0
+                  ? p.purchasePrice
+                  : current.purchasePrice,
+              sourceType: 'import',
+              supplierId: merged.supplierId,
+              importBatchKey: batchKey,
+              importRowNumber: rowNumber + 1,
+              batchNo: p.purchaseBatchNo,
+              expiryDate: p.purchaseExpiry,
+              createdAt: date,
+            );
+          }
           await _syncProductQuantityCache(txn, existingId);
           updated++;
         } else {
@@ -1427,7 +1521,9 @@ mixin DatabaseProducts {
             txn,
             productId: id,
             productUuid: writeProduct.uuid,
-            movementType: StockMovementType.purchase,
+            movementType: StockMovementType.adjustment,
+            reason: 'count',
+            notes: 'Item import',
             quantityDelta: p.quantity,
             unitCost: writeProduct.purchasePrice,
             sourceType: 'import',
@@ -1450,6 +1546,46 @@ mixin DatabaseProducts {
         duplicateOnDifferentDate: duplicateOnDifferentDate,
       );
     });
+  }
+
+  static bool _otherUnit(Product item, Product row) =>
+      row.unit != null && !sameUnitName(row.unit, item.unit);
+
+  /// The rows of an item list that count an existing item in another unit, by
+  /// position, with that item. The owner answers each before [mergeProducts].
+  Future<Map<int, Product>> importUnitChanges(List<Product> products) async {
+    final db = await database;
+    final changes = <int, Product>{};
+    for (final (i, row) in products.indexed) {
+      if (row.unit == null) continue;
+      final rows = await _findExistingProductRows(db, row);
+      if (rows.isEmpty) continue;
+      final item = Product.fromMap(rows.first);
+      if (_otherUnit(item, row)) changes[i] = item;
+    }
+    return changes;
+  }
+
+  /// The website's key for the same item file.
+  String _itemFileKey(String fileKey) => 'web:${fileKey.substring(0, 24)}';
+
+  /// Whether this item file was already imported, here or on the website.
+  Future<bool> hasItemImport(String fileKey) async {
+    final db = await database;
+    final rows = await db.query(
+      'stock_movements',
+      columns: ['id'],
+      where:
+          'shop_id = ? AND deleted_at IS NULL '
+          'AND (import_batch_key = ? OR import_batch_key LIKE ?)',
+      whereArgs: [
+        await _activeShopId(db),
+        _itemFileKey(fileKey),
+        '${_itemFileKey(fileKey)}:%',
+      ],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
   }
 
   Future<ProductImportResult> previewImportDuplicate(
@@ -1583,11 +1719,18 @@ mixin DatabaseProducts {
       conflictAlgorithm: ConflictAlgorithm.abort,
     );
     if (productToInsert.quantity > 0) {
+      // Stock the shop already had is not a purchase. The website records it
+      // the same way, so both show the same purchases.
+      final opening = purchaseDocumentUuid == null && importBatchKey == null;
       await _insertStockMovement(
         executor,
         productId: id,
         productUuid: productToInsert.uuid,
-        movementType: StockMovementType.purchase,
+        movementType: opening
+            ? StockMovementType.adjustment
+            : StockMovementType.purchase,
+        reason: opening ? 'count' : null,
+        notes: opening ? 'Opening stock' : null,
         quantityDelta: productToInsert.quantity,
         unitCost: productToInsert.purchasePrice,
         godownUuid: godownUuid,
@@ -1732,6 +1875,7 @@ mixin DatabaseProducts {
     String? sourceDocumentUuid,
     String? importBatchKey,
     int? importRowNumber,
+    String? reason,
     String? notes,
     String? batchNo,
     DateTime? expiryDate,
@@ -1762,6 +1906,7 @@ mixin DatabaseProducts {
       'source_document_uuid': sourceDocumentUuid,
       'import_batch_key': importBatchKey,
       'import_row_number': importRowNumber,
+      'reason': reason,
       'notes': notes,
       'batch_no': _normaliseName(batchNo),
       'expiry_date': expiryDate == null ? null : _dateOnly(expiryDate),

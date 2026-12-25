@@ -33,10 +33,10 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
   PriceBreakdown? _pricing;
   double _lowStockThreshold = 5;
   bool _loading = true;
+  Object? _loadError;
   bool _changed = false;
 
-  bool get _canEdit =>
-      DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+  bool get _canEdit => canDo(ShopJob.items);
 
   @override
   void initState() {
@@ -64,6 +64,7 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
       if (!mounted) return;
       setState(() {
         _product = product;
+        _loadError = null;
         _movements = movements;
         _godownStock = godownStock;
         _pricing = pricing;
@@ -72,9 +73,19 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _loading = false);
+      setState(() {
+        _loading = false;
+        _loadError = error;
+      });
+      // Prices are set by the first load; until then the page says so itself.
+      if (_pricing == null) return;
       _showSnack('Could not load item: ${friendlyError(error)}');
     }
+  }
+
+  Future<void> _retry() {
+    setState(() => _loading = true);
+    return _load();
   }
 
   void _showSnack(String message) {
@@ -141,9 +152,9 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: const Icon(
+        icon: Icon(
           Icons.delete_outline,
-          color: AppColors.error,
+          color: AppColors.dangerOf(context),
           size: 32,
         ),
         title: const Text('Delete item?'),
@@ -231,13 +242,13 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                     value: _delete,
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.delete_outline,
-                        color: AppColors.error,
+                        color: AppColors.dangerOf(context),
                       ),
                       title: Text(
                         context.l10n.delete,
-                        style: const TextStyle(color: AppColors.error),
+                        style: TextStyle(color: AppColors.dangerOf(context)),
                       ),
                     ),
                   ),
@@ -247,6 +258,8 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
         ),
         body: _loading
             ? const AppSkeletonList()
+            : _loadError != null && _pricing == null
+            ? AppErrorState(error: _loadError, onRetry: _retry)
             : ListView(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
                 children: [
@@ -270,7 +283,7 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                   _PricingSummary(
                     product: _product,
                     pricing: _pricing,
-                    showCost: _canEdit,
+                    showCost: canSeeCost,
                   ),
                   _DetailsInfo(product: _product),
                   if (_product.trackStock)
@@ -367,7 +380,9 @@ class _StockPanel extends StatelessWidget {
               children: [
                 Text('In stock', style: AppText.caption.copyWith(color: muted)),
                 const SizedBox(height: AppSpacing.xs),
-                Row(
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       product.quantityLabel,
@@ -377,7 +392,6 @@ class _StockPanel extends StatelessWidget {
                       ),
                     ),
                     if (isOut || isLow) ...[
-                      const SizedBox(width: AppSpacing.sm),
                       StatusPill(
                         label: isOut
                             ? context.l10n.outOfStock
@@ -449,7 +463,9 @@ class _PricingSummary extends StatelessWidget {
       if (showCost)
         _SummaryCell(
           label: 'Purchase price',
-          value: '${_money(product.purchasePrice)}$perUnit',
+          value: product.purchasePrice > 0
+              ? '${_money(product.purchasePrice)}$perUnit'
+              : context.l10n.reportsNoCost,
           note: product.purchaseTaxMode == null
               ? null
               : PriceTaxMode.label(product.purchaseTaxMode).toLowerCase(),
@@ -467,10 +483,17 @@ class _PricingSummary extends StatelessWidget {
           label: 'Profit per unit',
           value: _money(profit),
           note: margin == null ? null : '${margin.toStringAsFixed(1)}% margin',
-          valueColor: profit < 0 ? AppColors.error : null,
+          valueColor: profit < 0 ? AppColors.dangerOf(context) : null,
         ),
     ];
     final rows = <Widget>[];
+    if (AppText.isLarge(context)) {
+      for (final cell in cells) {
+        if (rows.isNotEmpty) rows.add(const SizedBox(height: AppSpacing.lg));
+        rows.add(cell);
+      }
+      cells.clear();
+    }
     for (var i = 0; i < cells.length; i += 2) {
       if (i > 0) rows.add(const SizedBox(height: AppSpacing.lg));
       rows.add(
@@ -527,8 +550,6 @@ class _SummaryCell extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: AppText.subtitle.copyWith(
             color: valueColor ?? AppColors.labelOf(context),
           ),
@@ -736,7 +757,7 @@ class _GodownStockSection extends StatelessWidget {
                     key: ValueKey('godown-stock-${entry.godown.name}'),
                     style: AppText.subtitle.copyWith(
                       color: entry.quantity < -stockQuantityEpsilon
-                          ? AppColors.error
+                          ? AppColors.dangerOf(context)
                           : AppColors.labelOf(context),
                     ),
                   ),

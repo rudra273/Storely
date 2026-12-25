@@ -14,10 +14,12 @@ import '../models/bill.dart';
 import '../models/home_dashboard_period.dart';
 import '../models/shop_profile.dart';
 import 'analytics_screen.dart';
+import 'products_screen.dart' show openNewPurchaseFlow;
 import 'qr_sheet_screen.dart';
 import 'notifications_screen.dart';
 import 'bills_screen.dart';
 import 'expenses_screen.dart';
+import 'purchase_history_screen.dart';
 import 'reports_screens.dart' show DayBookScreen;
 import 'store/store_profile_screen.dart';
 import 'store_screen.dart' show openBusinesses;
@@ -25,6 +27,7 @@ import 'ai/storely_ai.dart';
 import 'premium/premium_promo_sheet.dart';
 import '../services/sync_status.dart';
 import 'onboarding/language_screen.dart';
+import 'shared/app_status_widgets.dart';
 import 'shared/sync_status_widgets.dart';
 import 'shared/bill_quick_sheet.dart';
 import '../services/needs_action.dart';
@@ -32,6 +35,8 @@ import '../services/home_search.dart';
 import '../services/cloud_service.dart';
 import '../services/home_section_prefs.dart';
 import '../utils/money.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 part 'home/home_dashboard_widgets.dart';
 part 'home/home_header.dart';
@@ -92,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   (String?, CloudMembership, String?, String?) _searchIdentity(
     CloudState state,
-  ) => (state.user?.id, state.membership, state.shopRole, state.config?.url);
+  ) => (state.user?.id, state.membership, state.access, state.config?.url);
 
   void _onCloudSearchScopeChanged() {
     final identity = _searchIdentity(CloudService.instance.state.value);
@@ -168,9 +173,7 @@ class _HomeScreenState extends State<HomeScreen> {
           shopId: scope.shopId,
           current: dates.current,
           previous: dates.previous,
-          includeProfit:
-              CloudService.instance.state.value.isAdmin &&
-              (db.isAdminMutationAllowed?.call() ?? true),
+          includeProfit: canDo(ShopJob.reports),
         ),
         NeedsAction.loadCount(),
         db.getBillSettings(),
@@ -252,9 +255,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final period = HomeSectionPrefs.instance.period;
     final showItemSetup =
-        !_hasFirstProduct &&
-        !_hasSavedOriginalInvoice &&
-        (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true);
+        !_hasFirstProduct && !_hasSavedOriginalInvoice && canDo(ShopJob.items);
 
     final shopTitle = (_shopName?.trim().isNotEmpty ?? false)
         ? _shopName!.trim()
@@ -342,6 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ]
                       : [
+                          const AppStatusNotices(),
                           _SalesHero(
                             period: period,
                             dataPeriod: _loadedPeriod,
@@ -359,40 +361,48 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(height: AppSpacing.md),
                             _FirstItemGuide(onAddProduct: widget.onAddProduct),
                           ],
-                          if (widget.onCreateBill != null &&
+                          if (canDo(ShopJob.billing) &&
+                              widget.onCreateBill != null &&
                               _loaded &&
                               _hasFirstProduct &&
                               !_hasSavedOriginalInvoice) ...[
                             const SizedBox(height: AppSpacing.md),
                             _FirstBillGuide(onCreateBill: widget.onCreateBill!),
                           ],
-                          const SizedBox(height: AppSpacing.md),
-                          _AssistBar(
-                            onTap: storelyAiEnabled ? _quickBill : _showAiPromo,
-                          ),
+                          if (canDo(ShopJob.billing)) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            _AssistBar(
+                              onTap: storelyAiEnabled
+                                  ? _quickBill
+                                  : _showAiPromo,
+                            ),
+                          ],
                           const SizedBox(height: AppSpacing.lg),
                           _QuickActionsSection(
                             onInvoices: _openBills,
-                            onAddProduct: showItemSetup
+                            onAddProduct: showItemSetup || !canDo(ShopJob.items)
                                 ? null
                                 : widget.onAddProduct,
-                            onExpenses: _openExpenses,
-                            onDayBook: _openDayBook,
-                            onReports: _openReports,
+                            onPurchase: canDo(ShopJob.purchases)
+                                ? _openPurchases
+                                : null,
+                            onExpenses: canDo(ShopJob.expenses, ShopJob.reports)
+                                ? _openExpenses
+                                : null,
+                            onDayBook: canDo(ShopJob.reports)
+                                ? _openDayBook
+                                : null,
+                            onReports: canDo(ShopJob.reports)
+                                ? _openReports
+                                : null,
                             onQrSheet: _openQrSheet,
                           ),
-                          if (!HomeSectionPrefs.instance.aiBannerHidden) ...[
-                            const SizedBox(height: AppSpacing.xl),
-                            _AiBanner(
-                              onTap: storelyAiEnabled
-                                  ? () => openStorelyAi(
-                                      context,
-                                      start: AiStart.voice,
-                                    )
-                                  : _showAiPromo,
-                              onDismiss: _hideAiBanner,
-                            ),
-                          ],
+                          const SizedBox(height: AppSpacing.xl),
+                          ValueListenableBuilder<CloudState>(
+                            valueListenable: CloudService.instance.state,
+                            builder: (context, cloud, _) =>
+                                PromoBanners(banners: _banners(cloud)),
+                          ),
                           const SizedBox(height: AppSpacing.xxl),
                           SectionHeader(
                             title: context.l10n.homeLatestBills,
@@ -420,6 +430,59 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// Supplier bill from a photo, questions to Storely AI, and Premium for the
+  /// owner of a Free shop. Voice bills start from the Biller row.
+  List<Widget> _banners(CloudState cloud) {
+    final l10n = context.l10n;
+    PromoBanner ai({
+      required String key,
+      required PromoPicture picture,
+      required String title,
+      required String action,
+      required VoidCallback onTap,
+    }) => PromoBanner(
+      key: ValueKey(key),
+      picture: picture,
+      ai: true,
+      mark: const StorelyAiMark(size: 18),
+      label: l10n.homeStorelyAi,
+      title: title,
+      action: storelyAiEnabled ? action : l10n.homePreview,
+      onTap: storelyAiEnabled ? onTap : _showAiPromo,
+    );
+    return [
+      if (canDo(ShopJob.purchases))
+        ai(
+          key: 'home-photo-banner',
+          picture: PromoPicture.photo,
+          title: l10n.bannerPhotoTitle,
+          action: l10n.bannerPhotoAction,
+          onTap: _photoPurchase,
+        ),
+      ai(
+        key: 'home-ask-banner',
+        picture: PromoPicture.ask,
+        title: l10n.bannerAskTitle,
+        action: l10n.bannerAskAction,
+        onTap: _openAssistHelp,
+      ),
+      if (cloud.isSignedIn &&
+          cloud.shopRole == 'owner' &&
+          cloud.plan?.premium == false)
+        PromoBanner(
+          key: const ValueKey('home-premium-banner'),
+          picture: PromoPicture.premium,
+          label: l10n.storePremium,
+          title: l10n.bannerPremiumTitle,
+          action: l10n.moreSeePremium,
+          onTap: () => showPremiumPromo(
+            context,
+            promo: PremiumPromoContext.forCloud(cloud),
+          ),
+        ),
+    ];
+  }
+
   /// Without Storely AI in this build, its entry points open the Premium
   /// pop-up in the AI context.
   void _showAiPromo() {
@@ -444,24 +507,6 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     openStorelyAi(context);
-  }
-
-  void _hideAiBanner() {
-    final prefs = HomeSectionPrefs.instance;
-    unawaited(prefs.setAiBannerHidden(true));
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.homeAiBannerHidden),
-          // An action keeps a snackbar up until tapped; let it time out.
-          persist: false,
-          action: SnackBarAction(
-            label: context.l10n.undo,
-            onPressed: () => unawaited(prefs.setAiBannerHidden(false)),
-          ),
-        ),
-      );
   }
 
   /// Shop name ▾: "Your businesses" sheet. The open business opens its
@@ -544,6 +589,19 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       MaterialPageRoute<void>(builder: (_) => const DayBookScreen()),
     );
+  }
+
+  Future<void> _openPurchases() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const PurchaseHistoryScreen()),
+    );
+    if (mounted) _loadData();
+  }
+
+  Future<void> _photoPurchase() async {
+    await openNewPurchaseFlow(context, withAi: true);
+    if (mounted) _loadData();
   }
 
   void _openExpenses() {

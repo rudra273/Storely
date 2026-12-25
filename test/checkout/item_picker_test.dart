@@ -3,12 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storely/l10n/app_localizations.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/ai/item_picker.dart';
 import 'package:storely/services/ai/ai_speaker.dart';
-import 'package:storely/services/ai/assist.dart';
+import 'package:storely/services/ai/ai_messages.dart';
 import 'package:storely/services/ai/item_match.dart';
 
 void main() {
@@ -36,12 +35,11 @@ void main() {
     ),
     Product(id: 4, name: 'Sugar', unit: 'kg', sellingPrice: 45, quantity: 50),
   ]);
-  const soap = AssistAdd('a', 'sabun', 'pc', 2, names: ['soap']);
-  const unknown = AssistAdd('b', 'xyzzy', 'catalog', 1);
+  const soap = SpokenItem('a', 'sabun', 'pc', 2, names: ['soap']);
+  const unknown = SpokenItem('b', 'xyzzy', 'catalog', 1);
   final spoken = <MethodCall>[];
 
-  setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+  setUp(() {
     spoken.clear();
     TestWidgetsFlutterBinding.ensureInitialized();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -49,14 +47,12 @@ void main() {
           spoken.add(call);
           return call.method == 'speak' ? true : null;
         });
-    await AiSpeaker.instance.turn(false);
-    spoken.clear();
   });
 
-  late Future<Map<AssistAdd, Product>> result;
+  late Future<Map<SpokenItem, Product>> result;
   Future<void> open(
     WidgetTester tester,
-    List<AssistAdd> ask, {
+    List<SpokenItem> ask, {
     double scale = 1,
     String locale = 'en',
   }) async {
@@ -75,7 +71,6 @@ void main() {
           body: Builder(
             builder: (context) => Column(
               children: [
-                const AiSpeakerButton(),
                 const TextField(key: ValueKey('composer')),
                 TextButton(
                   onPressed: () {
@@ -106,6 +101,7 @@ void main() {
     await tester.tap(find.text('Lifebuoy Soap'));
     await tester.pumpAndSettle();
     expect((await result)[soap]!.id, 2);
+    // It never speaks, so the microphone cannot hear it.
     expect(spoken.where((c) => c.method == 'speak'), isEmpty);
   });
 
@@ -137,23 +133,6 @@ void main() {
     expect((await result).keys, [unknown]);
   });
 
-  testWidgets('the speaker talks only after it is switched on', (tester) async {
-    await open(tester, const []);
-    await tester.tap(find.byKey(const ValueKey('ai-speaker')));
-    await tester.pumpAndSettle();
-    expect(spoken.last.arguments['text'], 'Spoken replies are on');
-    await tester.tap(find.byKey(const ValueKey('ai-speaker')));
-    await tester.pumpAndSettle();
-    spoken.clear();
-    await AiSpeaker.instance.say('hello');
-    expect(spoken, isEmpty);
-    await AiSpeaker.instance.turn(true);
-    await AiSpeaker.instance.say('साबुन');
-    expect(spoken.last.arguments['language'], 'hi');
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool('storely_ai_speaker'), isTrue);
-  });
-
   testWidgets('a chat reply is read only when Listen is tapped', (
     tester,
   ) async {
@@ -175,8 +154,6 @@ void main() {
       ),
     );
     expect(spoken, isEmpty);
-    // The New Bill switch is off; Listen still works.
-    expect(AiSpeaker.instance.value, isFalse);
     await tester.tap(find.byTooltip('Listen'));
     await tester.pump();
     expect(spoken.single.arguments['text'], 'Sales are ₹60');

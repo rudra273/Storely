@@ -26,11 +26,22 @@ class Gstr1Export {
   final List<Bill> bills;
   final List<Bill> cancelled;
 
-  Gstr1Export({required this.shop, required List<Bill> bills})
-    : bills = bills.where((b) => b.deletedAt == null).toList(),
-      cancelled = bills.where((b) => b.deletedAt != null).toList();
+  /// Items' HSN codes today: used for a line billed before its item had one.
+  final Map<int, String> itemHsn;
+
+  Gstr1Export({
+    required this.shop,
+    required List<Bill> bills,
+    this.itemHsn = const {},
+  }) : bills = bills.where((b) => b.deletedAt == null).toList(),
+       cancelled = bills.where((b) => b.deletedAt != null).toList();
 
   String get _shopState => gstStateCode(shop.gstin) ?? '';
+
+  static String hsnOf(BillItem item, Map<int, String> itemHsn) {
+    final billed = (item.hsnCodeSnapshot ?? '').trim();
+    return billed.isNotEmpty ? billed : itemHsn[item.productId] ?? '';
+  }
 
   static final _date = DateFormat('dd-MMM-yyyy');
 
@@ -200,7 +211,7 @@ class Gstr1Export {
     final descriptions = <String, String>{};
     for (final b in bills.where((b) => _registered(b) == b2b)) {
       for (final i in b.items) {
-        final code = (i.hsnCodeSnapshot ?? '').trim();
+        final code = hsnOf(i, itemHsn);
         final uqc = uqcFor(i.unit);
         final rate = i.gstPercentSnapshot ?? 0;
         final key = (code, uqc, rate);
@@ -282,7 +293,12 @@ class Gstr1Export {
           _invoices,
           cancelled.where((b) => !b.isCreditNote).toList(),
         ),
-      if (_creditNotes.isNotEmpty) range('Credit Note', _creditNotes, const []),
+      if (_creditNotes.isNotEmpty || cancelled.any((b) => b.isCreditNote))
+        range(
+          'Credit Note',
+          _creditNotes,
+          cancelled.where((b) => b.isCreditNote).toList(),
+        ),
     ];
   }
 
@@ -313,7 +329,7 @@ class Gstr1Export {
     'docs': docs(),
   };
 
-  static String _safeText(Object? value) {
+  static String safeText(Object? value) {
     final text = '${value ?? ''}';
     if (text.isNotEmpty &&
         const {'=', '+', '-', '@', '\t', '\r'}.contains(text[0])) {
@@ -332,7 +348,7 @@ class Gstr1Export {
           for (final cell in row)
             cell is num
                 ? xl.DoubleCellValue(cell.toDouble())
-                : xl.TextCellValue(_safeText(cell)),
+                : xl.TextCellValue(safeText(cell)),
         ]);
       }
     }

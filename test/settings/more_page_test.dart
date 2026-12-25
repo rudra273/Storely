@@ -4,7 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/shop_profile.dart';
-import 'package:storely/screens/bills_screen.dart';
+import 'package:storely/screens/more/calculator_screen.dart';
+import 'package:storely/screens/more/website_request_screen.dart';
 import 'package:storely/screens/store_screen.dart';
 import 'package:storely/screens/store/backup_sheet.dart';
 import 'package:storely/services/cloud/cloud_backend.dart';
@@ -91,7 +92,13 @@ void main() {
       ),
     );
     await mount(tester);
-    expect(find.text('Sharma General Store'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('store-hero')),
+        matching: find.text('Sharma General Store'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('owner@test.invalid'), findsWidgets);
     expect(find.byKey(const ValueKey('store-free-plan')), findsOneWidget);
     expect(find.byKey(const ValueKey('store-see-premium')), findsOneWidget);
@@ -130,6 +137,7 @@ void main() {
     );
     await mount(tester);
     expect(find.byKey(const ValueKey('store-gstin-missing')), findsOneWidget);
+    expect(find.text('17% complete'), findsOneWidget);
     await unmount(tester);
   });
 
@@ -139,25 +147,70 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('My business opens the existing screens; Categories is gone', (
-    tester,
-  ) async {
+  testWidgets('a complete shop profile shows no progress', (tester) async {
+    await tester.runAsync(() async {
+      await db.saveShopProfile(
+        ShopProfile(
+          name: 'Sharma General Store',
+          phone: '9000000001',
+          address: 'MG Road',
+          city: 'Cuttack',
+          businessTypes: const ['retailer'],
+          gstScheme: GstScheme.unregistered,
+        ),
+      );
+    });
+    await mount(tester);
+    // Only the logo is missing.
+    expect(find.text('80% complete'), findsOneWidget);
+    expect(find.text('Add logo'), findsOneWidget);
+    await unmount(tester);
+
+    await tester.runAsync(
+      () async => db.saveBillSettings(
+        (await db.getBillSettings()).copyWith(
+          shopLogoBase64:
+              'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        ),
+      ),
+    );
+    await mount(tester);
+    expect(find.byKey(const ValueKey('store-profile-progress')), findsNothing);
+    expect(find.byKey(const ValueKey('store-edit-shop')), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('My business has the shop tools and cards', (tester) async {
+    await tester.runAsync(
+      () => db.saveShopProfile(ShopProfile(name: 'Sharma General Store')),
+    );
     await mount(tester);
     for (final key in const [
-      'more-bills',
-      'more-reports',
-      'more-day-book',
-      'more-expenses',
-      'store-purchases',
-      'more-labels',
+      'more-whatsapp',
+      'more-website',
+      'more-staff',
+      'more-web',
+      'more-refer',
+      'more-calculator',
+      'more-card-banner',
     ]) {
       expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
     }
+    // Home already has these.
+    expect(find.byKey(const ValueKey('more-bills')), findsNothing);
+    expect(find.text('Purchases'), findsNothing);
     expect(find.text('Categories'), findsNothing);
-    expect(find.text('Low-stock alert'), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('more-bills')));
-    await waitForWidget(tester, find.byType(BillsScreen));
+    // The website form starts with the shop's own name.
+    await tester.tap(find.byKey(const ValueKey('more-website')));
+    await waitForWidget(tester, find.byType(WebsiteRequestScreen));
+    await tester.pumpAndSettle();
+    expect(find.text('Sharma General Store'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('more-calculator')));
+    await waitForWidget(tester, find.byType(CalculatorScreen));
     await tester.binding.handlePopRoute();
     await settleIo(tester);
     await unmount(tester);
@@ -179,8 +232,29 @@ void main() {
     });
     cloud.state.value = signedIn(null);
     await mount(tester);
-    expect(find.text('Sharma General Store'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('store-hero')),
+        matching: find.text('Sharma General Store'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     await unmount(tester);
   });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('My business fits a small phone at text size $scale', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await mount(tester);
+      tester.view.physicalSize = const Size(320, 2400);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Business calculator'), findsOneWidget);
+      await unmount(tester);
+    });
+  }
 }

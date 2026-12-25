@@ -60,6 +60,10 @@ class ProblemReport {
     if (cloud.error != null) buffer.writeln('Sync error: ${cloud.error}');
     final status = SyncStatus.instance;
     buffer.writeln('Waiting to upload: ${status.pendingTotal}');
+    for (final MapEntry(key: job, value: tables)
+        in status.waitingForJob.entries) {
+      buffer.writeln('  needs the job ${job.name}: ${tables.join(', ')}');
+    }
     for (final c in status.conflicts.take(20)) {
       buffer.writeln('  not synced: ${c.table}: ${c.message}');
     }

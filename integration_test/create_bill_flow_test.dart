@@ -18,7 +18,6 @@ import 'package:storely/services/api/http_client_factory.dart';
 import 'package:storely/services/api/token_store.dart';
 import 'package:storely/services/app_settings_service.dart';
 import 'package:storely/services/home_section_prefs.dart';
-import 'package:storely/services/kpi_prefs.dart';
 import 'package:storely/services/sync/cloud_sync_engine.dart';
 import 'package:storely/theme/app_theme.dart';
 import 'package:storely/utils/test_keys.dart';
@@ -143,7 +142,6 @@ void main() {
       await AppSettingsService.instance.load();
       await AppSettingsService.instance.setBillingSearchFirst(true);
       await HomeSectionPrefs.instance.load();
-      await KpiPrefs.instance.load();
       await db.saveShopProfile(
         ShopProfile(
           name: 'Corner Shop',

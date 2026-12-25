@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:printing/printing.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -16,6 +17,8 @@ import '../utils/money.dart';
 import '../utils/statement_pdf_generator.dart';
 import 'shared/record_payment_dialog.dart';
 import 'supplier_payments_screen.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 part 'parties/party_detail_screen.dart';
 part 'parties/party_form_screen.dart';
@@ -38,10 +41,14 @@ class _PartiesScreenState extends State<PartiesScreen> {
   List<PartySummary> _parties = const [];
   PartySettings _settings = const PartySettings();
   bool _loading = true;
+  Object? _loadError;
 
   /// The open tab: [PartyType.customer] or [PartyType.supplier].
   String _type = PartyType.customer;
   String? _category;
+
+  /// Unpaid amount on bills with no saved customer.
+  double _walkInDues = 0;
 
   /// Balance chip: everyone, those with money due, or settled.
   _PartyBalanceFilter _balance = _PartyBalanceFilter.all;
@@ -49,8 +56,12 @@ class _PartiesScreenState extends State<PartiesScreen> {
   /// The add button shows its label until the list scrolls down.
   bool _fabExtended = true;
 
-  bool get _canEdit =>
+  bool get _canEditSettings =>
       DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+
+  /// Suppliers belong to Purchases; customers to the owner and admins.
+  bool get _canEdit =>
+      _type == PartyType.supplier ? canDo(ShopJob.purchases) : _canEditSettings;
 
   @override
   void initState() {
@@ -80,22 +91,35 @@ class _PartiesScreenState extends State<PartiesScreen> {
       final db = DatabaseHelper.instance;
       final parties = await db.getPartySummaries();
       final settings = await db.getPartySettings();
+      final walkInDues = await db.walkInDues();
       if (!mounted) return;
       setState(() {
         _parties = parties;
+        _walkInDues = walkInDues;
         _settings = settings;
         if (!settings.categories.contains(_category)) _category = null;
+        _loadError = null;
         _loading = false;
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _loading = false);
+      setState(() {
+        _loading = false;
+        _loadError = error;
+      });
+      // The page itself says so when it has nothing to show.
+      if (_parties.isEmpty) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Could not load parties: ${friendlyError(error)}'),
         ),
       );
     }
+  }
+
+  Future<void> _retry() {
+    setState(() => _loading = true);
+    return _load();
   }
 
   /// Money due in the open tab's direction: what a customer owes you, or
@@ -215,7 +239,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
           ],
         ),
         actions: [
-          if (_canEdit)
+          if (_canEditSettings)
             IconButton(
               key: const ValueKey('parties-settings'),
               tooltip: l10n.partiesSettings,
@@ -227,7 +251,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
       ),
       // No default scale-and-turn when the button appears.
       floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
-      floatingActionButton: _canEdit
+      floatingActionButton: _canEdit && !_loading && _parties.isNotEmpty
           ? AppExtendedFab(
               label: customers
                   ? l10n.partiesAddCustomer
@@ -240,11 +264,19 @@ class _PartiesScreenState extends State<PartiesScreen> {
           : null,
       body: _loading
           ? const AppSkeletonList()
+          : _parties.isEmpty && _loadError != null
+          ? AppErrorState(error: _loadError, onRetry: _retry)
           : _parties.isEmpty
           ? AppEmptyState(
-              icon: Icons.people_outline_rounded,
+              art: AppArts.parties,
               title: l10n.partiesEmptyTitle,
               message: l10n.partiesEmptyMessage,
+              actionKey: const ValueKey('parties-create'),
+              actionLabel: customers
+                  ? l10n.partiesAddCustomer
+                  : l10n.partiesAddSupplier,
+              actionIcon: Icons.person_add_alt_1_rounded,
+              onAction: _canEdit ? _create : null,
             )
           : NotificationListener<UserScrollNotification>(
               onNotification: (n) {
@@ -288,6 +320,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
                           customers: customers,
                           amount: owedTotal,
                           count: owing.length,
+                          walkIn: customers ? _walkInDues : 0,
                         ),
                       ],
                     ),
@@ -343,7 +376,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: AppEmptyState(
-                        icon: Icons.search_off_rounded,
+                        art: AppArts.search,
                         title: l10n.partiesNoneHere,
                         message: query.isNotEmpty
                             ? l10n.partiesNoMatch(query)

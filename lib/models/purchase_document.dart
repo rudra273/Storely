@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:uuid/uuid.dart';
+
 import '../utils/decimal_text.dart';
 
 /// Four-place stock decimals, allowing only insignificant double representation drift.
@@ -73,6 +75,9 @@ class PurchaseDocumentItem {
   final String returnedQuantity;
   final String returnableQuantity;
 
+  /// How the supplier billed the line, when it was more than quantity and cost.
+  final String? billedLabel;
+
   const PurchaseDocumentItem({
     required this.uuid,
     required this.movementUuid,
@@ -87,7 +92,33 @@ class PurchaseDocumentItem {
     this.lineNumber,
     this.returnedQuantity = '0',
     required this.returnableQuantity,
+    this.billedLabel,
   });
+
+  static String? _billed(Map<String, dynamic> json) {
+    String? decimal(String key) {
+      final value = json[key]?.toString();
+      if (value == null) return null;
+      final plain = normalizePurchaseDecimal(value);
+      return plain == '0' ? null : plain;
+    }
+
+    final free = decimal('free_quantity');
+    final rate = decimal('rate');
+    final pack = decimal('pack_size');
+    final gst = decimal('gst_percent');
+    final discount = decimal('line_discount');
+    final parts = [
+      if (rate != null)
+        'Billed at ${purchaseMoney(rate)}'
+            '${pack == null ? '' : ' per ${json['pack_name'] ?? 'pack'} of $pack'}',
+      if (gst != null)
+        '${json['rate_includes_tax'] == true ? 'with' : 'before'} $gst% GST',
+      if (discount != null) '${purchaseMoney(discount)} off',
+      if (free != null) '$free free',
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
 
   factory PurchaseDocumentItem.fromJson(Map<String, dynamic> json) {
     final quantity = json['quantity'] as String;
@@ -107,6 +138,7 @@ class PurchaseDocumentItem {
       lineNumber: (json['line_number'] as num?)?.toInt(),
       returnedQuantity: normalizePurchaseDecimal(returned),
       returnableQuantity: normalizePurchaseDecimal(returnable),
+      billedLabel: _billed(json),
     );
   }
 
@@ -186,6 +218,10 @@ class PurchaseReturnRecord {
   final String reason;
   final String subtotal;
   final String taxAmount;
+
+  /// The goods' share of the purchase's discount less its round-off, so it can
+  /// be a little below zero. Zero on returns made before it was recorded.
+  final String discountAmount;
   final String total;
   final String payableCredit;
   final String refundAmount;
@@ -203,6 +239,7 @@ class PurchaseReturnRecord {
     required this.reason,
     required this.subtotal,
     required this.taxAmount,
+    this.discountAmount = '0',
     required this.total,
     required this.payableCredit,
     required this.refundAmount,
@@ -223,6 +260,10 @@ class PurchaseReturnRecord {
         subtotal: normalizePurchaseDecimal(json['subtotal']?.toString() ?? '0'),
         taxAmount: normalizePurchaseDecimal(
           json['tax_amount']?.toString() ?? '0',
+        ),
+        discountAmount: normalizeDecimalText(
+          json['discount_amount']?.toString() ?? '0',
+          scale: 4,
         ),
         total: normalizePurchaseDecimal(json['total']?.toString() ?? '0'),
         payableCredit: normalizePurchaseDecimal(
@@ -251,6 +292,7 @@ class PurchaseReturnRecord {
     'reason': reason,
     'subtotal': subtotal,
     'tax_amount': taxAmount,
+    'discount_amount': discountAmount,
     'total': total,
     'payable_credit': payableCredit,
     'refund_amount': refundAmount,
@@ -334,9 +376,15 @@ class PurchaseDocument {
   String? get total => _json['total'] as String?;
   String? get paidAmount => _json['paid_amount'] as String?;
   String? get balanceDue => _json['balance_due'] as String?;
+
+  /// Paid while entering the bill on this phone; gone once the bill has synced
+  /// and carries its [payments].
+  String? get paidNow => _json['paid_now'] as String?;
+  String? get paidNowMethod => _json['payment_method'] as String?;
   String get taxAmount => _json['tax_amount'] as String? ?? '0';
   String get chargesAmount => _json['charges_amount'] as String? ?? '0';
   String get discountAmount => _json['discount_amount'] as String? ?? '0';
+  String get roundOff => _json['round_off'] as String? ?? '0';
   String? get dueDate => _json['due_date'] as String?;
   String? get invoiceNumber => _json['invoice_number'] as String?;
   String? get notes => _json['notes'] as String?;
@@ -362,6 +410,64 @@ class PurchaseDocument {
   List<PurchaseDocumentItem> get lineItems => [
     for (final row in items) PurchaseDocumentItem.fromJson(row),
   ];
+
+  /// GST that sits inside the cost of [line], in paise. Items whose cost is kept
+  /// with GST leave it out of [taxAmount], so it is read from the bill line.
+  static BigInt _taxInCost(Map<String, dynamic> line) {
+    BigInt four(Object? value) => decimalScaledInteger(
+      normalizePurchaseDecimal(value?.toString() ?? '0'),
+      scale: 4,
+    );
+    BigInt round(BigInt value, BigInt by) =>
+        (value * BigInt.two + by) ~/ (by * BigInt.two);
+    final hundred = BigInt.from(100);
+    final tax = four(line['line_tax']) ~/ hundred;
+    final pack = line['pack_size'] == null
+        ? BigInt.from(10000)
+        : four(line['pack_size']);
+    if (tax == BigInt.zero || line['rate'] == null || pack == BigInt.zero) {
+      return BigInt.zero;
+    }
+    final paid = four(line['quantity']) - four(line['free_quantity']);
+    final billed =
+        round(paid * four(line['rate']), pack * hundred) -
+        four(line['line_discount']) ~/ hundred;
+    final before = line['rate_includes_tax'] == true ? billed - tax : billed;
+    final amount = four(line['amount']) ~/ hundred;
+    // The stored amount is one or the other, give or take split paise.
+    return (amount - before - tax).abs() < (amount - before).abs()
+        ? tax
+        : BigInt.zero;
+  }
+
+  /// All GST on the bill: [taxAmount] and what is inside the items' cost.
+  String get gstTotal => purchaseCentsText(
+    items.fold(
+      decimalScaledInteger(normalizePurchaseDecimal(taxAmount), scale: 4) ~/
+          BigInt.from(100),
+      (sum, line) => sum + _taxInCost(line),
+    ),
+  );
+
+  /// All GST on goods sent back in [entry], the part inside their cost included.
+  String returnGst(PurchaseReturnRecord entry) {
+    final lines = {for (final line in items) line['uuid']: line};
+    var paise =
+        decimalScaledInteger(entry.taxAmount, scale: 4) ~/ BigInt.from(100);
+    for (final item in entry.items) {
+      final line = lines[item.purchaseItemUuid];
+      if (line == null) continue;
+      final bought = decimalScaledInteger(
+        normalizePurchaseDecimal(line['quantity'] as String),
+        scale: 4,
+      );
+      if (bought == BigInt.zero) continue;
+      final share =
+          _taxInCost(line) * decimalScaledInteger(item.quantity, scale: 4);
+      paise += (share * BigInt.two + bought) ~/ (bought * BigInt.two);
+    }
+    return purchaseCentsText(paise);
+  }
 
   bool get isReversed => reversedAt != null && reversedAt!.trim().isNotEmpty;
   bool get isNotRecorded => paymentStatus == 'not_recorded';
@@ -430,3 +536,19 @@ class PurchaseDocument {
     return jsonEncode(canonical(this)) == jsonEncode(canonical(other));
   }
 }
+
+/// Names one return. Sending the same return again after a lost reply gives the
+/// same key, even after the app restarts, so the server records it once. When
+/// the first one shows on the purchase, an identical later return is a new one.
+String purchaseReturnRequestKey(
+  PurchaseDocument purchase,
+  Map<String, Object?> payload,
+) => const Uuid().v5(
+  Namespace.url.value,
+  jsonEncode([
+    'purchase-return',
+    purchase.uuid,
+    purchase.returns.length,
+    payload,
+  ]),
+);

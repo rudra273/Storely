@@ -2,6 +2,7 @@ import 'sync_status.dart';
 import 'sync/sync_coordinator.dart';
 import 'sync/live_sync.dart';
 import 'app_log.dart';
+import 'app_status_service.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -12,6 +13,7 @@ import 'auth/mobile_access.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter/foundation.dart' show listEquals, setEquals;
 import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:http/http.dart' show ClientException;
@@ -22,6 +24,7 @@ import '../config/cloud_defaults.dart';
 import '../db/account_partitions.dart';
 import '../db/database_helper.dart';
 import '../models/bill.dart';
+import '../models/shop_job.dart';
 import 'api/api_client.dart';
 import 'api/http_client_factory.dart';
 import 'api/token_store.dart';
@@ -317,6 +320,10 @@ class CloudState {
   /// or null when not logged in / not yet resolved.
   final String? shopRole;
 
+  /// What the owner lets this staff member do, as the server last said; null
+  /// when it did not say (an older server, or not known yet).
+  final Set<ShopJob>? shopJobs;
+
   /// The shop's plan and cloud usage after the last sync (null until known).
   final CloudPlan? plan;
 
@@ -354,6 +361,7 @@ class CloudState {
     this.message,
     this.error,
     this.shopRole,
+    this.shopJobs,
     this.plan,
     this.heldProducts = 0,
     this.heldBills = 0,
@@ -391,18 +399,29 @@ class CloudState {
       shopRole == 'owner' ||
       shopRole == 'admin';
 
+  /// Whether this person may do [job]. Everything for whoever is [isAdmin].
+  bool can(ShopJob job) => jobs.contains(job);
+
+  Set<ShopJob> get jobs => isAdmin ? ShopJob.all : jobsFor(shopRole, shopJobs);
+
+  /// Changes when the person's role or jobs do.
+  String get access => '$shopRole ${ShopJob.names(jobs).join(' ')}';
+
+  /// Cost price and profit: whoever buys stock or reads the reports.
+  bool get seesCost => can(ShopJob.purchases) || can(ShopJob.reports);
+
   /// True when the device is signed into a cloud shop and can use cross-device
   /// draft handoff. Local-only mode always returns false.
   bool get canUseDraftHandoff =>
       isConfigured && isSignedIn && membership == CloudMembership.member;
 
-  /// True when the device is signed into a cloud shop as an owner or admin and
-  /// can invoke online purchase/supplier mutations.
-  bool get isCloudLinkedAdmin =>
+  /// True when the device is signed into a cloud shop and this person may
+  /// invoke online purchase/supplier mutations.
+  bool get isCloudLinkedBuyer =>
       isConfigured &&
       isSignedIn &&
       membership == CloudMembership.member &&
-      isAdmin;
+      can(ShopJob.purchases);
 
   CloudState copyWith({
     CloudConfig? config,
@@ -421,6 +440,8 @@ class CloudState {
     bool clearError = false,
     String? shopRole,
     bool clearShopRole = false,
+    Set<ShopJob>? shopJobs,
+    bool clearShopJobs = false,
     CloudPlan? plan,
     bool clearPlan = false,
     int? heldProducts,
@@ -446,6 +467,15 @@ class CloudState {
       message: clearMessage ? null : message ?? this.message,
       error: clearError ? null : error ?? this.error,
       shopRole: clearShopRole ? null : shopRole ?? this.shopRole,
+      // Jobs belong to the role they came with.
+      shopJobs:
+          clearShopRole ||
+              clearShopJobs ||
+              (shopJobs == null &&
+                  shopRole != null &&
+                  shopRole != this.shopRole)
+          ? null
+          : shopJobs ?? this.shopJobs,
       plan: clearPlan ? null : plan ?? this.plan,
       heldProducts: heldProducts ?? this.heldProducts,
       heldBills: heldBills ?? this.heldBills,
@@ -573,12 +603,20 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     await mobileAccess.check(
       api,
       shop,
-      granted: (role) {
+      granted: (role, jobs) {
         if (_stateShopId != shop || actor.id != _partitionUser) return;
-        state.value = state.value.copyWith(
+        final before = state.value;
+        state.value = before.copyWith(
           membership: CloudMembership.member,
           shopRole: role,
+          shopJobs: jobs,
+          clearShopJobs: jobs == null,
         );
+        // Other records to see, or fewer: the next sync sorts them out.
+        if (before.shopRole != null &&
+            !setEquals(before.jobs, state.value.jobs)) {
+          unawaited(syncNow(reason: 'Staff jobs changed'));
+        }
       },
       removed: () async {
         _live.stop();
@@ -659,6 +697,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   static const _anonKeyKey = 'storely_cloud_anon_key';
   static const _modeKey = 'storely_cloud_backend_mode';
   static const _apiUserKey = 'storely_api_last_user';
+  static const _accountNameKey = 'storely_account_name';
   static const _accessKey = 'storely_last_shop_access';
 
   final state = ValueNotifier<CloudState>(const CloudState());
@@ -724,6 +763,14 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       }
     };
     DatabaseHelper.instance.isAdminMutationAllowed = canManage;
+    DatabaseHelper.instance.isJobAllowed = (job) =>
+        state.value.can(job) &&
+        // Billing keeps its own check ([_authorizeCheckout]).
+        (job == ShopJob.billing ||
+            !mobileAccess.active ||
+            mobileAccess.status.value == AccessCheck.open) &&
+        // Buying works out the new cost from the old one.
+        (job != ShopJob.purchases || !_viewWaiting);
     DatabaseHelper.instance.isPremiumShop = () => state.value.plan?.premium;
     DatabaseHelper.instance.auditActor = () => state.value.user?.email;
     if (!_rememberingAccess) {
@@ -734,6 +781,9 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     await retireLegacyCloudSettings(prefs);
     final mode = _readMode(prefs);
     _stateShopId = await DatabaseHelper.instance.currentShopId();
+    _viewWaiting = await DatabaseHelper.instance.isMemberViewWaiting(
+      _stateShopId!,
+    );
     final lastSync = await DatabaseHelper.instance.getCloudSyncState(
       lastSyncKey(_stateShopId!),
     );
@@ -1017,11 +1067,13 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     final entry = {
       'membership': current.membership.name,
       'role': current.shopRole,
+      if (current.shopJobs case final jobs?) 'jobs': ShopJob.names(jobs),
     };
     final previous = shops[shopId];
     if (previous is Map &&
         previous['membership'] == entry['membership'] &&
-        previous['role'] == entry['role']) {
+        previous['role'] == entry['role'] &&
+        listEquals(previous['jobs'] as List?, entry['jobs'] as List?)) {
       return;
     }
     shops[shopId] = entry;
@@ -1061,6 +1113,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       state.value = state.value.copyWith(
         membership: membership,
         shopRole: entry['role'] as String?,
+        shopJobs: ShopJob.parse(entry['jobs']),
       );
     } on Object {
       /* A damaged cache is ignored; the next sync sets the real access. */
@@ -1737,6 +1790,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     final database = DatabaseHelper.instance;
     final previous = await database.currentShopId();
     if (previous == shopId) return;
+    Set<ShopJob>? jobs;
     final actor = accountApi?.user;
     if (actor != null && !mobileAccess.owns(shopId)) {
       final shops = await _requireBackend().listBusinesses();
@@ -1749,6 +1803,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         throw StateError('This business is unavailable.');
       }
       role = target.role;
+      jobs = target.jobs;
     } else if (actor != null) {
       role = 'owner';
     }
@@ -1786,7 +1841,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       }
       if (mobileAccess.active) mobileAccess.suspend();
       await database.switchShop(shopId);
-      _resetShopState(shopId, role: role);
+      _resetShopState(shopId, role: role, jobs: jobs);
     } catch (_) {
       if (mobileAccess.active) openWorkspace();
       rethrow;
@@ -1822,13 +1877,15 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   }
 
   /// Clears what [state] knew about the previous business.
-  void _resetShopState(String shopId, {String? role}) {
+  void _resetShopState(String shopId, {String? role, Set<ShopJob>? jobs}) {
     _stateShopId = shopId;
     final signedIn = state.value.isSignedIn;
     state.value = state.value.copyWith(
       membership: signedIn ? CloudMembership.member : CloudMembership.unknown,
       shopRole: role,
       clearShopRole: role == null,
+      shopJobs: jobs,
+      clearShopJobs: jobs == null,
       clearPlan: true,
       firstSyncChoicePending: false,
       clearLastSyncedAt: true,
@@ -1846,6 +1903,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     final database = DatabaseHelper.instance;
     final shopId = await database.currentShopId();
     _stateShopId = shopId;
+    _viewWaiting = await database.isMemberViewWaiting(shopId);
     final lastSync = await database.getCloudSyncState(lastSyncKey(shopId));
     state.value = state.value.copyWith(
       lastSyncedAt: lastSync == null ? null : DateTime.tryParse(lastSync),
@@ -1855,7 +1913,10 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       // Offline: the role last confirmed for this business, if any.
       final cached = (_accessCache?['shops'] as Map?)?[shopId];
       if (cached is Map && cached['role'] is String) {
-        state.value = state.value.copyWith(shopRole: cached['role'] as String);
+        state.value = state.value.copyWith(
+          shopRole: cached['role'] as String,
+          shopJobs: ShopJob.parse(cached['jobs']),
+        );
       }
     }
     // Display preferences are kept per business and person.
@@ -2033,7 +2094,11 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
 
   /// Invite a person to the current shop by email. They sign up themselves and
   /// are linked on their first sync. Owner/admin only.
-  Future<void> inviteMember(String email, String role) async {
+  Future<void> inviteMember(
+    String email,
+    String role, {
+    Set<ShopJob>? jobs,
+  }) async {
     final backend = _requireBackend();
     if (backend.currentUser == null) throw StateError('Log in first.');
     final normalizedEmail = email.trim().toLowerCase();
@@ -2044,6 +2109,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       await DatabaseHelper.instance.currentShopId(),
       normalizedEmail,
       role,
+      jobs: jobs,
     );
   }
 
@@ -2056,13 +2122,17 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   Future<List<ShopInvite>> listPendingInvites() async => _requireBackend()
       .listPendingInvites(await DatabaseHelper.instance.currentShopId());
 
-  /// Change a member's role. Cannot target owners. Owner/admin.
-  Future<void> changeMemberRole(String userId, String role) async =>
-      _requireBackend().changeMemberRole(
-        await DatabaseHelper.instance.currentShopId(),
-        userId,
-        role,
-      );
+  /// Change a member's role, jobs or both. Cannot target owners. Owner only.
+  Future<void> changeMember(
+    String userId, {
+    String? role,
+    Set<ShopJob>? jobs,
+  }) async => _requireBackend().changeMember(
+    await DatabaseHelper.instance.currentShopId(),
+    userId,
+    role: role,
+    jobs: jobs,
+  );
 
   /// Remove a member from the shop. Cannot remove owners.
   Future<void> removeMember(String userId) async => _requireBackend()
@@ -2084,6 +2154,11 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
 
   @visibleForTesting
   Future<void> settleSyncForTesting() => _quietSync();
+
+  /// What a restart without internet does for the signed-in person.
+  @visibleForTesting
+  Future<void> restoreAccessForTesting() =>
+      _restoreAccess(state.value.user?.id);
 
   @visibleForTesting
   void setBackendForTesting(CloudBackend? backend) {
@@ -2372,6 +2447,15 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     return ops.previewPurchaseTerms(shopId, payload);
   }
 
+  Future<Map<String, dynamic>> previewPurchaseReturn(
+    String receiptUuid,
+    Map<String, Object?> payload,
+  ) async {
+    final ops = _requirePurchaseOperationsBackend();
+    final shopId = await DatabaseHelper.instance.currentShopId();
+    return ops.previewPurchaseReturn(shopId, receiptUuid, payload);
+  }
+
   Future<Map<String, dynamic>> createPurchaseReturn(
     String receiptUuid,
     Map<String, Object?> payload,
@@ -2496,6 +2580,8 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     if (backend == null || backend.currentUser == null || _switching) {
       return;
     }
+    // This version must be updated first. Records wait on the phone.
+    if (AppStatusService.instance.pausesSync) return;
     final preferenceUser = backend.currentUser!.id;
     if (mobileAccess.active &&
         mobileAccess.status.value != AccessCheck.open &&
@@ -2538,6 +2624,8 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         backend: backend.sync,
         database: DatabaseHelper.instance,
         knownIsAdmin: isAdmin ?? knownIsAdmin,
+        jobs: state.value.jobs,
+        mayMissCosts: _viewWaiting || !state.value.isAdmin,
         prepareUserData: (restoring) async {
           if (backend.currentUser?.id != preferenceUser) {
             throw StateError('Account changed during preference sync.');
@@ -2555,6 +2643,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
           }
         },
       );
+      await _alignMemberView();
       var result = await engine().sync(firstSyncMode: firstSyncMode);
 
       if (result.needsRegistration) {
@@ -2597,7 +2686,8 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       // Fetch the user's role and plan after sync completes.
       final shopId = await DatabaseHelper.instance.currentShopId();
       _stateShopId = shopId;
-      final role = await backend.fetchRole(shopId);
+      final access = await backend.fetchAccess(shopId);
+      final role = access?.role;
       final plan = await backend.fetchPlan(shopId);
       if (role != null && backend.currentUser?.id == preferenceUser) {
         await mobileAccess.remember(preferenceUser, shopId, role);
@@ -2657,6 +2747,8 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         firstSyncChoicePending: false,
         lastSyncedAt: result.syncedAt,
         shopRole: role,
+        shopJobs: access?.jobs,
+        clearShopJobs: access != null && access.jobs == null,
         plan: plan,
         heldProducts: heldProducts,
         heldBills: heldBills,
@@ -2668,6 +2760,11 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
             : 'Cloud sync complete',
         clearError: true,
       );
+      await _memberViewArrived();
+      if (await _alignMemberView()) {
+        // Jobs were added while this ran: read again with the new view.
+        unawaited(syncNow(reason: 'Staff jobs changed'));
+      }
     } catch (error, stack) {
       if (error is ShopOwnedElsewhere) {
         // Final, not a fault: remembered for this shop, so the timers, resume
@@ -2709,13 +2806,15 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
       if (error is ApiException &&
           (error.code == 'premium_required' ||
               error.code == 'shop_suspended')) {
-        final role = await backend.fetchRole(
+        final access = await backend.fetchAccess(
           await DatabaseHelper.instance.currentShopId(),
         );
-        if (role != null) {
+        if (access != null) {
           state.value = state.value.copyWith(
             membership: CloudMembership.member,
-            shopRole: role,
+            shopRole: access.role,
+            shopJobs: access.jobs,
+            clearShopJobs: access.jobs == null,
           );
         }
       }
@@ -2725,6 +2824,38 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
         error: error.toString(),
       );
     }
+  }
+
+  /// Keeps only the costs, purchases and expenses this person's jobs show.
+  /// Runs with sync, never beside it. True when records must be read again.
+  Future<bool> _alignMemberView() async {
+    final db = DatabaseHelper.instance;
+    final shop = await db.currentShopId();
+    final now = state.value;
+    // Nothing is touched until this server has said which jobs apply.
+    if (now.membership != CloudMembership.member ||
+        now.shopRole == null ||
+        now.shopJobs == null && !now.isAdmin) {
+      return false;
+    }
+    final gained = await db.alignMemberView(
+      shop,
+      full: now.isAdmin,
+      cost: now.seesCost,
+      purchases: now.can(ShopJob.purchases),
+      expenses: now.can(ShopJob.expenses) || now.can(ShopJob.reports),
+    );
+    _viewWaiting = await db.isMemberViewWaiting(shop);
+    return gained;
+  }
+
+  /// See [StaffCache.isMemberViewWaiting].
+  bool _viewWaiting = false;
+
+  Future<void> _memberViewArrived() async {
+    final db = DatabaseHelper.instance;
+    await db.memberViewArrived(await db.currentShopId());
+    _viewWaiting = false;
   }
 
   CloudBackend _requireBackend() {
@@ -2862,7 +2993,72 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     }
   }
 
+  /// The signed-in person's own name, or null when they have not given one.
+  /// Kept apart from [ApiClient.user]: a running sync checks that object's
+  /// identity, so renaming must not replace it.
+  final accountName = ValueNotifier<String?>(null);
+  int _nameEdits = 0;
+
+  Future<void> _setAccountName(String userId, String? name) async {
+    final clean = name?.trim() ?? '';
+    accountName.value = clean.isEmpty ? null : clean;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _accountNameKey,
+      jsonEncode({'id': userId, 'name': clean}),
+    );
+  }
+
+  /// Reads the name from the server (best effort: offline keeps the last one).
+  Future<void> refreshAccountName() async {
+    final api = accountApi;
+    final id = api?.user?.id;
+    if (api == null || id == null) return;
+    final edits = _nameEdits;
+    try {
+      final me = await api.getJson('/v1/me', expectedUserId: id);
+      if (edits != _nameEdits || accountApi?.user?.id != id) return;
+      await _setAccountName(id, me['full_name']?.toString());
+    } on Object catch (error, stack) {
+      AppLog.error('Load account name', error, stack);
+    }
+  }
+
+  /// Saves the person's own name on their account; blank removes it.
+  Future<void> saveAccountName(String name) async {
+    final api = accountApi;
+    final id = api?.user?.id;
+    if (api == null || id == null) throw StateError('Log in first.');
+    _nameEdits++;
+    final clean = name.trim();
+    final me = await api.patchJson('/v1/me', {
+      'full_name': clean.isEmpty ? null : clean,
+    });
+    _nameEdits++;
+    if (accountApi?.user?.id != id) return;
+    await _setAccountName(id, me['full_name']?.toString());
+  }
+
+  Future<void> _restoreAccountName(CloudUser? user) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (user == null) {
+      accountName.value = null;
+      await prefs.remove(_accountNameKey);
+      return;
+    }
+    final fresh = accountApi?.user?.fullName;
+    if (fresh != null) return _setAccountName(user.id, fresh);
+    try {
+      final saved = jsonDecode(prefs.getString(_accountNameKey) ?? '{}') as Map;
+      final name = saved['id'] == user.id ? saved['name'] : null;
+      accountName.value = name is String && name.isNotEmpty ? name : null;
+    } on Object {
+      accountName.value = null;
+    }
+  }
+
   Future<void> _rememberApiUser(CloudUser? user) async {
+    await _restoreAccountName(user);
     final prefs = await SharedPreferences.getInstance();
     if (user == null) {
       await prefs.remove(_apiUserKey);

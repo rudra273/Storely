@@ -76,12 +76,17 @@ class AppColors {
   static const onHeroMuted = ink700;
 
   // ---------------------------------------------------------------------------
-  // Storely AI promo banner only. Nowhere else.
+  // Storely AI only: its promo banners and Storely Biller. Nowhere else.
   // ---------------------------------------------------------------------------
 
   static const aiViolet = Color(0xFF5B3FD0);
   static const aiGradientStart = Color(0xFFF3F0FF);
   static const aiGradientEnd = Color(0xFFE9E6FF);
+  static const aiVioletDark = Color(0xFFA99BFF);
+  static const aiSoft = Color(0xFFF3F0FF);
+  static const aiSoftDark = Color(0xFF2A2447);
+  static const aiAvatar = [Color(0xFF7D60F5), Color(0xFF4E33C0)];
+  static const aiAvatarDark = [Color(0xFF9A85FF), Color(0xFF6A4DE0)];
 
   // ---------------------------------------------------------------------------
   // Neutrals & surface hierarchy (Google cool grey)
@@ -187,6 +192,13 @@ class AppColors {
       ? const [heroStartDark, heroEndDark]
       : const [heroStart, heroEnd];
 
+  static Color aiVioletOf(BuildContext context) =>
+      _pick(context, aiViolet, aiVioletDark);
+  static Color aiSoftOf(BuildContext context) =>
+      _pick(context, aiSoft, aiSoftDark);
+  static List<Color> aiAvatarOf(BuildContext context) =>
+      isDark(context) ? aiAvatarDark : aiAvatar;
+
   static Color backgroundOf(BuildContext context) =>
       _pick(context, background, backgroundDark);
   static Color surfaceOf(BuildContext context) =>
@@ -211,6 +223,15 @@ class AppColors {
 
   static Color separatorOf(BuildContext context) =>
       _pick(context, separator, separatorDark);
+
+  /// Colours of the My business cards, one per tool.
+  static const toolGreen = Color(0xFF1FAF5A);
+  static const toolBlue = Color(0xFF2F7BF6);
+  static const toolViolet = Color(0xFF7C5CF5);
+  static const toolTeal = Color(0xFF0E9F9A);
+  static const toolPink = Color(0xFFF0477A);
+  static const toolOrange = Color(0xFFF2811D);
+
   static Color cardBorderOf(BuildContext context) =>
       _pick(context, cardBorder, cardBorderDark);
 

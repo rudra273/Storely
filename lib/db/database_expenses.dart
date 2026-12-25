@@ -28,7 +28,7 @@ mixin DatabaseExpenses {
 
   /// Adds or (with [Expense.id]) edits an expense. Owner/admin only.
   Future<void> saveExpense(Expense expense) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.expenses);
     if (expense.amount <= 0) throw ArgumentError('Amount must be above zero');
     final db = await database;
     final now = _nowIso();
@@ -61,7 +61,7 @@ mixin DatabaseExpenses {
   }
 
   Future<void> deleteExpense(int id) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.expenses);
     final db = await database;
     final now = _nowIso();
     await db.update(

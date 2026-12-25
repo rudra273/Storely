@@ -69,6 +69,7 @@ void main() {
         await tap(tester, terms);
         expect(find.byType(TermsScreen), findsOneWidget);
         expect(find.text('Free and Premium'), findsOneWidget);
+        expect(find.text('Storely AI'), findsOneWidget);
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         check(tester);
@@ -81,6 +82,8 @@ void main() {
         expect(text, contains('180 days'));
         expect(text, contains('same installation'));
         expect(text, contains('You can decline'));
+        expect(text, contains('4. Storely AI\n'));
+        expect(text, contains('Google (Gemini) and OpenAI'));
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         check(tester);
@@ -103,7 +106,7 @@ void main() {
     await tap(tester, policy);
     expect(
       tester.widget<SelectableText>(find.byType(SelectableText)).data,
-      contains('180 दिनों'),
+      allOf(contains('180 दिनों'), contains('4. Storely AI\n')),
     );
     expect(tester.takeException(), isNull);
   });

@@ -45,6 +45,7 @@ void main() {
       ('copies', SettingsSearchTarget.billSettings),
       ('numbering', SettingsSearchTarget.billSettings),
       ('prefix', SettingsSearchTarget.billSettings),
+      ('bill settings', SettingsSearchTarget.billSettings),
       ('बिल सेटिंग्स', SettingsSearchTarget.billSettings),
       ('printer', SettingsSearchTarget.printer),
       ('usb', SettingsSearchTarget.printer),
@@ -158,7 +159,7 @@ void main() {
       await tester.pump();
       expect(label('Tax & pricing'), findsOneWidget);
       expect(label('Low-stock alert'), findsNothing);
-      expect(label('Bill Settings'), findsNothing);
+      expect(label('Invoice design & number'), findsNothing);
       expect(label('Billing'), findsNothing);
       await tester.tap(label('Tax & pricing'));
       await waitForWidget(tester, find.byType(ItemSettingsScreen));
@@ -176,7 +177,7 @@ void main() {
       expect(label('Inventory'), findsNothing);
       await tester.enterText(search, '');
       await tester.pump();
-      expect(label('Bill Settings'), findsOneWidget);
+      expect(label('Invoice design & number'), findsOneWidget);
       expect(label('Low-stock alert'), findsNothing);
       // No plan from the server: the hero shows the Free plan box.
       expect(label('Free plan'), findsOneWidget);
@@ -205,7 +206,7 @@ void main() {
       await tester.enterText(search, 'members');
       await tester.pump();
       expect(label('No matching settings'), findsOneWidget);
-      expect(label('Team Members'), findsNothing);
+      expect(label('Staff'), findsNothing);
       cloud.state.value = cloud.state.value.copyWith(
         phase: CloudSyncPhase.syncing,
       );
@@ -216,7 +217,7 @@ void main() {
       expect(tester.widget<TextField>(search).controller!.text, isEmpty);
       await tester.enterText(search, 'members');
       await tester.pump();
-      expect(label('Team Members'), findsOneWidget);
+      expect(label('Staff'), findsOneWidget);
       expect(label('Cloud Backup & Sync'), findsNothing);
       await tester.enterText(search, '');
       await tester.pump();
@@ -292,23 +293,16 @@ void main() {
       await tester.pump();
       await tester.tap(label(hindi.storeAppSettings));
       await waitForWidget(tester, label(hindi.storeLock));
-      final appearance = label(hindi.storeAppearanceLanguage.toUpperCase());
-      final security = label(hindi.storeSecurity.toUpperCase());
-      expect(appearance, findsOneWidget);
-      expect(security, findsOneWidget);
-      expect(
-        tester.getTopLeft(appearance).dy,
-        lessThan(tester.getTopLeft(label(hindi.storeTheme)).dy),
-      );
-      expect(
-        // More has its own Language row now; this is the one in the sheet.
-        tester.getTopLeft(label(hindi.language).last).dy,
-        lessThan(tester.getTopLeft(security).dy),
-      );
-      expect(
-        tester.getTopLeft(security).dy,
-        lessThan(tester.getTopLeft(label(hindi.storeLock)).dy),
-      );
+      final top = [
+        for (final text in [
+          hindi.storeTheme,
+          hindi.language,
+          hindi.storeSecurity,
+          hindi.storeLock,
+        ])
+          tester.getTopLeft(label(text)).dy,
+      ];
+      expect(top, [...top]..sort());
       expect(label(hindi.prTitle), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();

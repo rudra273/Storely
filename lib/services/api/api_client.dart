@@ -470,6 +470,7 @@ class ApiClient {
     bool auth = true,
     String? idempotencyKey,
     String? expectedUserId,
+    Duration? timeout,
   }) => auth
       ? _authed(
           'POST',
@@ -477,6 +478,7 @@ class ApiClient {
           body,
           idempotencyKey: idempotencyKey,
           expectedUserId: expectedUserId,
+          timeout: timeout,
         )
       : _request('POST', path, body, idempotencyKey: idempotencyKey);
 
@@ -495,6 +497,7 @@ class ApiClient {
     Object? body, {
     String? idempotencyKey,
     String? expectedUserId,
+    Duration? timeout,
   }) async {
     void checkActor() {
       if (expectedUserId != null && _user?.id != expectedUserId) {
@@ -513,6 +516,7 @@ class ApiClient {
         auth: true,
         idempotencyKey: idempotencyKey,
         expectedUserId: expectedUserId,
+        timeout: timeout,
       );
       checkActor();
       return result;
@@ -546,7 +550,9 @@ class ApiClient {
     bool auth = false,
     String? idempotencyKey,
     String? expectedUserId,
+    Duration? timeout,
   }) async {
+    final wait = timeout ?? this.timeout;
     if (expectedUserId != null && !_tokenBelongsTo(expectedUserId)) {
       throw StateError(
         'The access token does not match the requested account.',
@@ -572,7 +578,7 @@ class ApiClient {
     // Retry a read once with the same credentials. Never replay mutations here.
     http.StreamedResponse streamed;
     try {
-      streamed = await _http.send(request).timeout(timeout);
+      streamed = await _http.send(request).timeout(wait);
     } on http.ClientException {
       if (method != 'GET' ||
           body != null ||
@@ -584,9 +590,9 @@ class ApiClient {
       }
       final retry = http.Request(method, request.url)
         ..headers.addAll(request.headers);
-      streamed = await _http.send(retry).timeout(timeout);
+      streamed = await _http.send(retry).timeout(wait);
     }
-    final response = await http.Response.fromStream(streamed).timeout(timeout);
+    final response = await http.Response.fromStream(streamed).timeout(wait);
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (response.bodyBytes.isEmpty) return const {};
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));

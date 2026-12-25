@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import '../../models/product.dart';
-import 'assist.dart';
+import 'ai_messages.dart';
 
 /// What the catalog holds for one requested item.
 class ItemMatch {
@@ -36,7 +36,7 @@ class ItemMatcher {
   /// Same words, so it competes with an exact name.
   static const _same = 2.95;
 
-  ItemMatch find(AssistAdd op, {int limit = 20}) {
+  ItemMatch find(SpokenItem op, {int limit = 20}) {
     final phrases = [
       for (final phrase in {op.mention, ...op.names})
         if (_words(phrase) case final words when words.isNotEmpty) words,
@@ -78,7 +78,7 @@ class ItemMatcher {
 
   /// Items for text the merchant types while choosing.
   List<Product> search(String text) {
-    final found = find(AssistAdd('search', text, 'catalog', 1)).options;
+    final found = find(SpokenItem('search', text, 'catalog', 1)).options;
     if (found.isNotEmpty) return found;
     final part = itemName(text);
     return [

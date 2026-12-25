@@ -12,6 +12,7 @@ import '../models/bill.dart';
 import '../models/bill_filters.dart';
 import '../models/bill_settings.dart';
 import '../models/bill_totals.dart';
+import '../models/ca_records.dart';
 import '../models/checkout_settlement.dart';
 import '../models/native_sale_posting.dart';
 import '../models/sale_quantity.dart';
@@ -25,12 +26,16 @@ import '../models/held_bill.dart';
 import '../models/home_dashboard_period.dart';
 import '../models/product.dart';
 import '../models/product_purchase.dart';
+import '../models/purchase_bill.dart';
 import '../models/purchase_document.dart';
 import '../models/purchase_composer_draft.dart';
+import '../models/report_period.dart';
 import '../utils/money.dart';
 import '../utils/decimal_text.dart';
+import '../utils/units.dart';
 import '../models/pricing.dart';
 import '../models/low_stock_threshold.dart';
+import '../models/shop_job.dart';
 import '../models/shop_profile.dart';
 
 part 'database_schema.dart';
@@ -49,6 +54,8 @@ part 'shop_cache.dart';
 part 'database_kpi.dart';
 part 'database_expenses.dart';
 part 'database_reports.dart';
+part 'database_report_overview.dart';
+part 'database_ca_files.dart';
 part 'database_audit.dart';
 
 const _uuid = Uuid();
@@ -86,6 +93,8 @@ class DatabaseHelper
         DatabaseKpi,
         DatabaseExpenses,
         DatabaseReports,
+        DatabaseReportOverview,
+        DatabaseCaFiles,
         DatabaseAudit {
   static final DatabaseHelper instance = DatabaseHelper._init();
   static Database? _database;
@@ -180,6 +189,25 @@ class DatabaseHelper
   /// true when the current user may perform catalog/settings writes. Defaults to
   /// true (local-only / no cloud guard installed).
   bool Function()? isAdminMutationAllowed;
+
+  /// Whether this person has [ShopJob]. Null (no cloud guard installed) means
+  /// the jobs follow [isAdminMutationAllowed].
+  bool Function(ShopJob job)? isJobAllowed;
+
+  /// True when this person may do any of [job] or the others.
+  bool allows(ShopJob job, [ShopJob? or]) {
+    bool one(ShopJob job) {
+      final check = isJobAllowed;
+      if (check != null) return check(job);
+      return ShopJob.usual.contains(job) ||
+          (isAdminMutationAllowed?.call() ?? true);
+    }
+
+    return one(job) || or != null && one(or);
+  }
+
+  /// True when this person may see cost price and profit.
+  bool get seesCost => allows(ShopJob.purchases, ShopJob.reports);
 
   /// Whether the open shop is on Premium; null while the phone does not know
   /// yet (e.g. offline since the app opened). Set by the cloud service.
@@ -357,6 +385,7 @@ class DatabaseHelper
         'party_item_prices',
         'parties',
         'godowns',
+        'biller_drafts',
       ]) {
         await txn.delete(table, where: 'shop_id = ?', whereArgs: [current]);
       }
@@ -387,6 +416,23 @@ Future<void> _requireAdminMutation() async {
   final guard = DatabaseHelper.instance.assertAdminMutation;
   if (guard != null) await guard();
 }
+
+/// Refuses a write unless this person has [job] or [or].
+Future<void> _requireJob(ShopJob job, [ShopJob? or]) async {
+  final db = DatabaseHelper.instance;
+  if (db.isJobAllowed == null) return _requireAdminMutation();
+  if (!db.allows(job, or)) throw StateError(jobRefused);
+}
+
+/// Refuses a new bill or payment from staff without the billing job.
+void _requireBilling() {
+  if (!DatabaseHelper.instance.allows(ShopJob.billing)) {
+    throw StateError(jobRefused);
+  }
+}
+
+/// Shown when a staff member reaches something they have no job for.
+const jobRefused = 'Ask the shop owner to allow this for you.';
 
 /// True when the current user may perform admin-only catalog/settings writes.
 /// Used by implicit, load-time recomputes that must NOT crash for staff users

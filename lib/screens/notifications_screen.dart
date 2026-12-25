@@ -120,7 +120,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
         _reload();
       }
     } finally {
@@ -157,7 +157,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           final items = snapshot.items;
           if (items.isEmpty) {
             return const AppEmptyState(
-              icon: Icons.task_alt_rounded,
+              art: AppArts.done,
               title: 'All caught up',
               message:
                   'Overdue dues, expiring stock, sync problems and backup '
@@ -178,7 +178,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   children: [
                     LeadingIconChip(
                       icon: _icon(item.kind),
-                      color: AppColors.error,
+                      color: AppColors.dangerOf(context),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(

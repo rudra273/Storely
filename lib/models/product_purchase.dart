@@ -1,4 +1,5 @@
 import 'product.dart';
+import 'purchase_bill.dart';
 
 class StockMovementType {
   static const purchase = 'purchase';
@@ -27,6 +28,24 @@ double weightedAverageCost({
   final cost = (existing * currentCost + added * addedCost) / total;
   return (cost * 10000).roundToDouble() / 10000;
 }
+
+/// The cost of an item after an item list adds [added] to its stock. A cost of
+/// 0 is one nobody gave: it neither replaces a known cost nor pulls it down.
+double importedCost({
+  required double onHand,
+  required double currentCost,
+  required double added,
+  required double addedCost,
+}) => addedCost <= 0
+    ? currentCost
+    : currentCost <= 0
+    ? addedCost
+    : weightedAverageCost(
+        onHand: onHand,
+        currentCost: currentCost,
+        added: added,
+        addedCost: addedCost,
+      );
 
 class StockMovement {
   final int? id;
@@ -154,6 +173,7 @@ class ProductPurchaseCommit {
   final int? importRowNumber;
   final String? newProductKey;
   final bool duplicateApproved;
+  final PurchaseLineBill? bill;
 
   const ProductPurchaseCommit({
     required this.product,
@@ -163,5 +183,6 @@ class ProductPurchaseCommit {
     this.importRowNumber,
     this.newProductKey,
     this.duplicateApproved = false,
+    this.bill,
   });
 }

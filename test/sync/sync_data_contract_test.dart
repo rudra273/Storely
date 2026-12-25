@@ -32,6 +32,8 @@ void main() {
         'supplier_payment_queue',
         'checkout_acceptances',
         'checkout_draft_state',
+        // Device only: an unfinished Storely Biller bill.
+        'biller_drafts',
         'native_billing_commands',
       },
       reason:
@@ -324,6 +326,8 @@ void main() {
         'supplier_payment_queue',
         'checkout_acceptances',
         'checkout_draft_state',
+        // Device only: an unfinished Storely Biller bill.
+        'biller_drafts',
         'native_billing_commands',
       ],
       'server_managed_public_tables': {

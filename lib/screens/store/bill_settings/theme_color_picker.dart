@@ -31,8 +31,8 @@ class ThemeColorPicker extends StatelessWidget {
     final l10n = context.l10n;
     final isCustom = value != null && InvoiceThemeColors.byHex(value) == null;
     return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         ChoiceChip(
@@ -91,23 +91,30 @@ class _Swatch extends StatelessWidget {
         label: label,
         child: InkResponse(
           onTap: onTap,
-          radius: 22,
-          child: Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: selected
-                    ? AppColors.labelOf(context)
-                    : AppColors.separatorOf(context),
-                width: selected ? 2 : 1,
+          radius: 26,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xs + 1),
+            child: Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: selected
+                      ? AppColors.labelOf(context)
+                      : AppColors.separatorOf(context),
+                  width: selected ? 2 : 1,
+                ),
               ),
+              child: selected
+                  ? const Icon(
+                      Icons.check_rounded,
+                      size: 18,
+                      color: Colors.white,
+                    )
+                  : null,
             ),
-            child: selected
-                ? const Icon(Icons.check_rounded, size: 18, color: Colors.white)
-                : null,
           ),
         ),
       ),

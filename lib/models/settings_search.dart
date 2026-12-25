@@ -9,10 +9,10 @@ enum SettingsSearchTarget {
     'दुकान की जानकारी दुकान का नाम स्टोर प्रोफ़ाइल पता शहर पिनकोड राज्य फ़ोन ईमेल जीएसटी पैन',
   ),
   billSettings(
-    'billing invoice layout logo footer signature number paper size '
+    'bill settings billing invoice layout logo footer signature number paper size '
     'template design theme colour color copies duplicate triplicate '
     'numbering invoice number prefix thermal receipt style '
-    'बिलिंग इनवॉइस चालान नंबर लोगो फ़ुटर हस्ताक्षर डिज़ाइन पेपर आकार रसीद की शैली',
+    'बिल सेटिंग्स बिलिंग इनवॉइस चालान नंबर लोगो फ़ुटर हस्ताक्षर डिज़ाइन पेपर आकार रसीद की शैली',
   ),
   printer(
     'printing thermal bluetooth usb otg 58 mm 80 mm paper test print '
@@ -27,7 +27,6 @@ enum SettingsSearchTarget {
     'टैक्स जीएसटी टैक्स मोड श्रेणी इकाई कीमत मूल्य दर',
   ),
   categories('catalog category कैटलॉग श्रेणी सामान'),
-  purchases('catalog purchase returns stock-in खरीद आपूर्तिकर्ता वापसी'),
   lowStock(
     'catalog low stock threshold inventory warning कम भंडार स्टॉक सीमा न्यूनतम स्टॉक',
   ),
@@ -39,7 +38,10 @@ enum SettingsSearchTarget {
     'data & security theme appearance dark light language lock security '
     'थीम भाषा डार्क लाइट लॉक सुरक्षा',
   ),
-  account('account sign in login premium subscription खाता लॉगिन प्रीमियम'),
+  account(
+    'account sign in login log out logout premium subscription your name '
+    'delete account remove data खाता लॉगिन लॉगआउट प्रीमियम नाम',
+  ),
   signIn('account sign in login premium subscription खाता लॉगिन प्रीमियम'),
   cloudSync('account cloud backup sync synchronization खाता क्लाउड बैकअप सिंक'),
   businesses(
@@ -69,7 +71,6 @@ enum SettingsSearchTarget {
     reminders => l10n.reminders,
     taxPricing => l10n.storeTaxPricing,
     categories => l10n.storeCategories,
-    purchases => l10n.storePurchases,
     lowStock => l10n.storeLowStock,
     audit => l10n.storeAudit,
     backup => l10n.storeBackup,
@@ -99,6 +100,7 @@ enum SettingsSearchTarget {
       target: [
         ...target._labels(lookupAppLocalizations(const Locale('en'))),
         ...target._labels(lookupAppLocalizations(const Locale('hi'))),
+        ...target._labels(lookupAppLocalizations(hinglishLocale)),
         target.aliases,
       ].join(' ').toLowerCase(),
   };

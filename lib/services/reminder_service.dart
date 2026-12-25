@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show Color, Locale, TimeOfDay;
+import 'package:flutter/material.dart' show Color, TimeOfDay;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../db/database_helper.dart';
+import '../models/shop_job.dart';
 import '../l10n/l10n.dart';
 import '../models/bill_totals.dart' show roundMoney;
 import '../utils/money.dart';
@@ -399,18 +400,15 @@ class ReminderService {
 
   static AppLocalizations _localizations() {
     final chosen = AppSettingsService.instance.locale;
-    final phone = PlatformDispatcher.instance.locale.languageCode;
-    return lookupAppLocalizations(
-      chosen ?? Locale(phone == 'hi' ? 'hi' : 'en'),
-    );
+    final phone = AppLanguage.forPhone(PlatformDispatcher.instance.locale);
+    return lookupAppLocalizations(chosen ?? phone.locale!);
   }
 
   static Future<ReminderFacts> _loadFacts() async {
     final db = DatabaseHelper.instance;
     final settings = await ReminderSettings.load();
     final cloud = CloudService.instance.state.value;
-    final canSeeDues =
-        cloud.isAdmin && (db.isAdminMutationAllowed?.call() ?? true);
+    final canSeeDues = cloud.can(ShopJob.reports) && db.allows(ShopJob.reports);
     int? dueCustomers;
     var dueAmount = 0.0;
     if (canSeeDues && settings[ReminderKind.dues].enabled) {

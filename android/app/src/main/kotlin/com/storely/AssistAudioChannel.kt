@@ -10,6 +10,7 @@ import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.media.ToneGenerator
 import android.os.Handler
 import android.os.Looper
 import io.flutter.plugin.common.BinaryMessenger
@@ -50,7 +51,7 @@ internal class AssistAudioChannel(
                         return@setMethodCallHandler
                     }
                     "start" -> start()
-                    "pauseMic" -> active?.pauseMic()
+                    "chime" -> chime()
                     "stop" -> stop()
                     else -> {
                         result.notImplemented()
@@ -60,7 +61,8 @@ internal class AssistAudioChannel(
                 result.success(null)
             } catch (_: Exception) {
                 if (pending === result) pending = null
-                stop()
+                // Without the sound, the item on screen is enough.
+                if (call.method != "chime") stop()
                 result.error("audio_unavailable", "Audio unavailable", null)
             }
         }
@@ -74,6 +76,14 @@ internal class AssistAudioChannel(
     private fun granted() =
         activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
+
+    /** A short, quiet sound when an item goes on the bill. The mic stays open. */
+    private var tone: ToneGenerator? = null
+
+    private fun chime() {
+        val player = tone ?: ToneGenerator(AudioManager.STREAM_MUSIC, 55).also { tone = it }
+        player.startTone(ToneGenerator.TONE_PROP_ACK, 120)
+    }
 
     private fun start() {
         check(active == null && activity.hasWindowFocus() && granted())
@@ -99,6 +109,8 @@ internal class AssistAudioChannel(
 
     fun dispose() {
         stop()
+        tone?.release()
+        tone = null
         permissionResult(false)
         channel.setMethodCallHandler(null)
     }

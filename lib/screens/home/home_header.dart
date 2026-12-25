@@ -266,10 +266,7 @@ class _HomeMenuSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     void choose(VoidCallback action) => Navigator.of(context).pop(action);
-    final language = switch (Localizations.localeOf(context).languageCode) {
-      'hi' => 'हिन्दी',
-      _ => 'English',
-    };
+    final language = Localizations.localeOf(context).nativeName;
     final settings = onShopSettings;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -294,7 +291,7 @@ class _HomeMenuSheet extends StatelessWidget {
                   ? (
                       Icons.cloud_upload_outlined,
                       AppColors.warningOf(context),
-                      l10n.homeSyncWaiting(status.pendingTotal),
+                      syncWaitingText(l10n, status.pendingTotal),
                     )
                   : (
                       Icons.cloud_done_outlined,

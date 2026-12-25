@@ -21,7 +21,7 @@ Decisions already made, still in force:
 - Two-factor is only for developer accounts, to open the developer console.
   Shop owners and staff never see it (decided 15 Dec 2026).
 - Production rules from release 1.0.0 (closed testing, Dec 2026): every schema change
-  is a migration. The `0001_initial` files are frozen, and no database with
+  is a migration. One release has one migration (storelyapi `docs/MIGRATIONS.md`), and no database with
   users' data is wiped. Details are in `CLAUDE.md`.
 
 Reference docs, kept on purpose:
@@ -30,8 +30,9 @@ Reference docs, kept on purpose:
 |---|---|
 | [Mobile access architecture](docs/mobile-access-architecture.md) | Sessions, storage, offline operation and backups |
 | [UI/README.md](UI/README.md) | Android screen reviews, defects and design research |
-| [Storely Assist orchestration](docs/AI_ORCHESTRATION.md) | Shared AI contracts, parallel assignments, acceptance fixtures and rollout for all three repositories |
-| [Android AI implementation](docs/AI_IMPLEMENTATION.md) | Flutter billing, local search, voice, reports and photo review |
+| [AI chat contract](docs/AI_CHAT_CONTRACT.md) | How Storely AI chat works today |
+| [AI upgrade plan](docs/upgrade_ai.md) | Shared design for the Analyst and Biller agents; built on `dev`, not released |
+| [AI agents contract](docs/ai-contract/README.md) | Messages, tools and shared test cases for the upgrade; built on `dev`, not released |
 | `docs/android-logo.md` | Brand colours |
 | `docs/google-sign-in-setup.md` | Google sign-in setup |
 | `docs/DATA_MODEL_PARITY.md` | Phone ↔ cloud data mapping |
@@ -121,9 +122,15 @@ From the 4 Dec billing redesign. Phase 1 (item picker) is built.
 
 ## 6. Purchases
 
-- **Duplicate imports across devices.** The web and Android don't share import
-  fingerprints. An unsynced second device can import the same supplier file
-  twice. This needs shared parsing and a server-side check before posting.
+- **Duplicate bills from an unsynced phone.** The web and Android share a file key,
+  and one supplier bill number counts once in a financial year. A phone that has not
+  synced yet checks only its own purchases, so the server finds the repeat later,
+  after that phone's stock is already added.
+- **Correct a saved purchase** (bill number, date, notes) without reversing it.
+- **Freight and bill discount in item cost.** Today they change what is owed only.
+- **Bill photo** kept with the purchase.
+- **Input GST report** (GSTR-2, credit, reverse charge). Line GST is saved already.
+- **Last five prices** of an item from each supplier.
 
 ## 7. Invoices and printing
 
@@ -154,7 +161,7 @@ exist in the app, API or web.
   - customer PO number/date;
   - e-way bill / IRN fields;
   - settlement discount/write-off;
-  - free quantity;
+  - free quantity on sales;
   - last-five-prices hint;
   - transport fields;
   - loyalty points.
@@ -190,3 +197,21 @@ exist in the app, API or web.
 - **Staff:** configurable permissions per staff member (beyond owner/admin/staff).
 - **Languages:** more app languages after Hindi (Marathi, Tamil, Telugu,
   Bengali, Odia).
+
+## 9. Storely AI
+
+Chat, voice billing and the admin page are built. The agent redesign, stored chat
+data, model choice, unused model routes and shop questions on the web are in the
+[AI upgrade plan](docs/upgrade_ai.md). Not built, and not covered there:
+
+- **Bill photos to purchases, and any Excel or CSV file** (Android, then web): the design is in
+  the [AI upgrade plan](docs/upgrade_ai.md#storely-stocker-photo-and-file-import), built on Android and waiting for the test with real bills and files.
+- **Money budget for AI.** Questions and spoken turns are limited; spend is not.
+- **Admin panel:** phase 3 of the [admin panel plan](docs/admin-panel-plan.md): crash reports,
+  alert emails and a view-only login.
+- **Admin page:** one-step policy rollback, a provider test call, and a second
+  provider (OpenRouter was planned).
+- **Shared test scenarios.** Only F01 (a mixed-language bill) has a shared fixture.
+  Check coverage and fill gaps for: lost replies and retries, phone-only records,
+  the last free trial raced by two devices and at midnight, role changes mid-session,
+  report figures, provider failure and stop, and microphone refusal.

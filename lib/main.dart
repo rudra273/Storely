@@ -16,12 +16,13 @@ import 'screens/onboarding/language_screen.dart';
 import 'screens/onboarding/account_check_screen.dart';
 import 'screens/onboarding/login_screen.dart';
 import 'screens/reminder_host.dart';
+import 'screens/shared/app_status_widgets.dart';
 import 'services/app_settings_service.dart';
+import 'services/app_status_service.dart';
 import 'services/cloud_service.dart';
 import 'services/auth/mobile_access.dart';
 import 'services/home_section_prefs.dart';
 import 'services/thermal/thermal_printer_service.dart';
-import 'services/kpi_prefs.dart';
 import 'services/sync_status.dart';
 import 'services/reminder_service.dart';
 import 'services/app_log.dart';
@@ -58,7 +59,7 @@ Future<void> _start() async {
     await DatabaseHelper.instance.database;
     await AppSettingsService.instance.load();
     await HomeSectionPrefs.instance.load();
-    await KpiPrefs.instance.load();
+    await AppStatusService.instance.load();
     try {
       await CloudService.instance.initialize();
     } catch (error, stack) {
@@ -95,7 +96,7 @@ class StorelyApp extends StatelessWidget {
         themeMode: AppSettingsService.instance.themeMode,
         locale: AppSettingsService.instance.locale,
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         navigatorKey: _navigatorKey,
         // App Lock sits above the Navigator so it covers every screen.
         builder: (context, child) => AppLockGate(
@@ -252,14 +253,14 @@ class _AppGateState extends State<AppGate> {
       _GateStage.loading => Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       ),
-      _GateStage.language => LanguageScreen(onContinue: _decide),
+      _GateStage.language => LanguageScreen(welcome: true, onContinue: _decide),
       _GateStage.login => LoginScreen(
         onSignedIn: ({required joinedShop}) => _decide(),
       ),
       _GateStage.accountCheck => const AccountCheckScreen(),
       _GateStage.app => KeyedSubtree(
         key: ValueKey('business-${CloudService.instance.shopGeneration.value}'),
-        child: const ReminderHost(child: AppShell()),
+        child: const ReminderHost(child: AppStatusHost(child: AppShell())),
       ),
     };
   }

@@ -43,11 +43,14 @@ class StatusPill extends StatelessWidget {
             Icon(icon, size: 12, color: fg),
             const SizedBox(width: 3),
           ],
-          Text(
-            label,
-            style: AppText.caption2.copyWith(
-              color: fg,
-              fontFeatures: AppText.tabular,
+          // Wraps in a narrow card instead of running past its edge.
+          Flexible(
+            child: Text(
+              label,
+              style: AppText.caption2.copyWith(
+                color: fg,
+                fontFeatures: AppText.tabular,
+              ),
             ),
           ),
         ],

@@ -228,6 +228,68 @@ void main() {
       await unmountScanScreen(tester);
     });
 
+    testWidgets('switching party-wise prices in Billing settings reprices the '
+        'open bill', (tester) async {
+      final product = await seedProductWithDraft(tester, price: 118);
+      final party = (await tester.runAsync(() async {
+        final party = await db.saveParty(Party(name: 'Kiran Stores'));
+        await db.setPartyItemPrice(party.id!, product.id!, 100);
+        return party;
+      }))!;
+      await mountScanScreen(tester);
+      await tapVisible(tester, find.byKey(const ValueKey('bill-party-bar')));
+      await tapVisible(
+        tester,
+        find.byKey(ValueKey('party-customer-${party.uuid}')),
+      );
+      Future<void> flip({required bool to}) async {
+        await tapVisible(
+          tester,
+          find.byKey(const ValueKey('checkout-more-menu')),
+        );
+        await tapVisible(
+          tester,
+          find.byKey(const ValueKey('checkout-settings')),
+        );
+        await tapVisible(
+          tester,
+          find.byKey(const ValueKey('billing-setting-party-price')),
+        );
+        final saved = await tester.runAsync(db.getItemSettings);
+        expect(saved!.partyWisePrice, to);
+        await tester.pageBack();
+        await settleIo(tester);
+      }
+
+      await flip(to: true);
+      expect(find.text("Customer's prices applied to 1 item."), findsOneWidget);
+      await flip(to: false);
+      expect(find.text('Normal prices restored for 1 item.'), findsOneWidget);
+      await unmountScanScreen(tester);
+    });
+
+    testWidgets('staff see the party-wise price switch but cannot change it', (
+      tester,
+    ) async {
+      final allowed = db.isAdminMutationAllowed;
+      addTearDown(() => db.isAdminMutationAllowed = allowed);
+      await seedProductWithDraft(tester);
+      db.isAdminMutationAllowed = () => false;
+      await mountScanScreen(tester);
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('checkout-more-menu')),
+      );
+      await tapVisible(tester, find.byKey(const ValueKey('checkout-settings')));
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('billing-setting-party-price')),
+      );
+      final saved = await tester.runAsync(db.getItemSettings);
+      expect(saved!.partyWisePrice, isFalse);
+      await unmountScanScreen(tester);
+    });
+
     testWidgets('selecting a new party drops the former party link', (
       tester,
     ) async {
@@ -970,14 +1032,26 @@ void main() {
         }
       });
 
-      await tester.pumpWidget(const MaterialApp(home: DayBookScreen()));
+      await tester.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DayBookScreen(),
+        ),
+      );
       await settleIo(tester);
 
-      expect(find.text('Received · Cash'), findsOneWidget);
-      expect(find.text('Received · UPI'), findsOneWidget);
-      expect(find.text('Received · Card'), findsOneWidget);
-      expect(find.text('Received · Bank transfer'), findsOneWidget);
-      expect(find.text('Received · Online'), findsOneWidget);
+      // The card for money that came in names every method with its amount.
+      for (final label in ['Cash', 'UPI', 'Card', 'Bank transfer', 'Online']) {
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('day-book-in')),
+            matching: find.textContaining('$label ₹100'),
+          ),
+          findsOneWidget,
+          reason: label,
+        );
+      }
     });
   });
 }

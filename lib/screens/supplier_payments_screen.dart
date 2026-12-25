@@ -2,11 +2,17 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import 'package:intl/intl.dart';
+
 import '../db/database_helper.dart';
+import '../l10n/l10n.dart';
 import '../models/purchase_document.dart';
 import '../models/party.dart';
 import '../services/cloud_service.dart';
 import '../theme/app_theme.dart';
+import 'purchases/purchase_widgets.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 class SupplierPaymentsScreen extends StatefulWidget {
   final Party supplier;
@@ -39,7 +45,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
 
   bool get _isCloudLinked =>
       widget.isCloudLinkedOverride ??
-      CloudService.instance.state.value.isCloudLinkedAdmin;
+      CloudService.instance.state.value.isCloudLinkedBuyer;
 
   @override
   void initState() {
@@ -84,16 +90,12 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
       _reference.clear();
       _notes.clear();
       setState(_reload);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Payment saved on this device. Sync to confirm it with the shop.',
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.spaySaved)));
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = friendlyError(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -110,7 +112,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
       setState(_reload);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = friendlyError(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -123,26 +125,24 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Reverse supplier payment'),
+          title: Text(context.l10n.spayReverseTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Reversing restores the balance due on the allocated purchase receipts.',
-              ),
+              Text(context.l10n.spayReverseBody),
               const SizedBox(height: 12),
               if (dialogError != null) ...[
                 Text(
                   dialogError!,
-                  style: const TextStyle(color: AppColors.error),
+                  style: TextStyle(color: AppColors.dangerOf(context)),
                 ),
                 const SizedBox(height: 8),
               ],
               TextField(
                 controller: reasonController,
-                decoration: const InputDecoration(
-                  labelText: 'Reversal reason (min 3 characters)',
+                decoration: InputDecoration(
+                  labelText: context.l10n.purReverseReason,
                 ),
               ),
             ],
@@ -150,21 +150,20 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () {
                 final text = reasonController.text.trim();
                 if (text.length < 3) {
                   setDialogState(
-                    () => dialogError =
-                        'Enter a reason of at least 3 characters.',
+                    () => dialogError = context.l10n.purReasonShort,
                   );
                   return;
                 }
                 Navigator.of(context).pop(text);
               },
-              child: const Text('Reverse payment'),
+              child: Text(context.l10n.spayReverseAction),
             ),
           ],
         ),
@@ -185,12 +184,12 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
       );
       if (!mounted) return;
       setState(_reload);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Supplier payment reversed.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.spayReversed)));
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = friendlyError(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -217,14 +216,11 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
   }
 
   String _formatSyncFreshness(DateTime? lastSyncedAt) {
-    if (lastSyncedAt == null) return 'Not synced yet';
+    if (lastSyncedAt == null) return context.l10n.spayNotSynced;
     final local = lastSyncedAt.toLocal();
-    final y = local.year.toString().padLeft(4, '0');
-    final m = local.month.toString().padLeft(2, '0');
-    final d = local.day.toString().padLeft(2, '0');
-    final hh = local.hour.toString().padLeft(2, '0');
-    final mm = local.minute.toString().padLeft(2, '0');
-    return 'Last synced: $y-$m-$d $hh:$mm';
+    return context.l10n.spayLastSynced(
+      DateFormat('d MMM yyyy, h:mm a', context.dateLocale).format(local),
+    );
   }
 
   Widget _queueStatusBadge(BuildContext context, Map<String, Object?> row) {
@@ -237,20 +233,24 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
         commandState == 'conflict';
     final (String label, Color bg, Color fg) = isFailed
         ? (
-            'Needs attention / Failed',
+            context.l10n.spayFailed,
             scheme.errorContainer,
             scheme.onErrorContainer,
           )
         : syncState == 'synced'
-        ? ('Confirmed', scheme.primaryContainer, scheme.onPrimaryContainer)
+        ? (
+            context.l10n.spayConfirmed,
+            scheme.primaryContainer,
+            scheme.onPrimaryContainer,
+          )
         : syncState == 'local'
         ? (
-            'Local only',
+            context.l10n.spayLocal,
             scheme.surfaceContainerHighest,
             scheme.onSurfaceVariant,
           )
         : (
-            'Pending sync',
+            context.l10n.spayPending,
             scheme.tertiaryContainer,
             scheme.onTertiaryContainer,
           );
@@ -272,16 +272,16 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
     valueListenable: CloudService.instance.state,
     builder: (context, _, _) => Scaffold(
       appBar: navyAppBar(title: widget.supplier.name),
-      body: !(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)
-          ? const Center(child: Text('Supplier payments require admin access.'))
+      body: !canDo(ShopJob.purchases)
+          ? Center(child: Text(context.l10n.spayNoAccess))
           : FutureBuilder<Map<String, dynamic>>(
               future: _statement,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return Center(
-                    child: Text(
-                      'Could not load supplier payments: ${snapshot.error}',
-                    ),
+                  return AppErrorState(
+                    title: context.l10n.spayLoadFailed,
+                    error: snapshot.error,
+                    onRetry: () => setState(_reload),
                   );
                 }
                 if (!snapshot.hasData) {
@@ -302,216 +302,273 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                 final confirmedPayments = _confirmedPaymentsFromReceipts(
                   receipts,
                 );
-                final colorScheme = Theme.of(context).colorScheme;
 
                 return ListView(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   children: [
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Confirmed balance: ${purchaseMoney(summary.confirmedBalance)}',
-                              style: Theme.of(context).textTheme.titleLarge,
+                    AppCard(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            context.l10n.spayYouOwe,
+                            style: AppText.subheadline.copyWith(
+                              color: AppColors.secondaryLabelOf(context),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Pending on this device: ${purchaseMoney(summary.pendingPaymentsTotal)}',
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(
-                                    color: summary.hasPendingPayments
-                                        ? colorScheme.tertiary
-                                        : null,
-                                    fontWeight: summary.hasPendingPayments
-                                        ? FontWeight.w600
-                                        : null,
-                                  ),
+                          ),
+                          Text(
+                            purchaseMoney(summary.projectedBalance),
+                            style: AppText.title1.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: AppText.tabular,
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Projected balance after sync: ${purchaseMoney(summary.projectedBalance)}',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              _formatSyncFreshness(summary.lastSyncedAt),
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            if (summary.unrecordedReceiptsCount > 0) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                '${summary.unrecordedReceiptsCount} purchase(s) have unrecorded payment terms and are excluded from dues.',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
-                            if (summary.failedPaymentsCount > 0) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                '${summary.failedPaymentsCount} queued payment(s) need attention.',
-                                style: TextStyle(
-                                  color: colorScheme.error,
-                                  fontWeight: FontWeight.w600,
+                          ),
+                          if (summary.hasPendingPayments) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: StatusPill(
+                                label: context.l10n.spayWaiting(
+                                  purchaseMoney(summary.pendingPaymentsTotal),
                                 ),
+                                variant: PillVariant.warning,
                               ),
-                            ],
+                            ),
                           ],
-                        ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            _formatSyncFreshness(summary.lastSyncedAt),
+                            style: AppText.footnote.copyWith(
+                              color: AppColors.secondaryLabelOf(context),
+                            ),
+                          ),
+                          if (summary.unrecordedReceiptsCount > 0) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              context.l10n.spayUnrecorded(
+                                summary.unrecordedReceiptsCount,
+                              ),
+                              style: AppText.footnote.copyWith(
+                                color: AppColors.secondaryLabelOf(context),
+                              ),
+                            ),
+                          ],
+                          if (summary.failedPaymentsCount > 0) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              context.l10n.spayFailedCount(
+                                summary.failedPaymentsCount,
+                              ),
+                              style: AppText.footnote.copyWith(
+                                color: AppColors.dangerOf(context),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     if (receipts.isNotEmpty) ...[
                       Text(
-                        'Purchase receipts',
+                        context.l10n.spayReceipts,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      for (final receipt in receipts)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            '${receipt.date} · ${receipt.invoiceNumber ?? 'Purchase'}',
-                          ),
-                          subtitle: Text(
-                            receipt.isReversed
-                                ? 'Reversed'
-                                : receipt.paymentStatus,
-                          ),
-                          trailing: Text(
-                            receipt.isReversed
-                                ? 'Reversed'
-                                : receipt.balanceDue == null
-                                ? 'Not recorded'
-                                : purchaseMoney(receipt.balanceDue!),
-                          ),
+                      const SizedBox(height: AppSpacing.sm),
+                      AppCard(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
                         ),
+                        child: Column(
+                          children: [
+                            for (final receipt in receipts)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  '${purchaseDayText(context, receipt.date)} · ${receipt.invoiceNumber ?? context.l10n.purOne}',
+                                ),
+                                subtitle: Text(
+                                  receipt.isReversed
+                                      ? context.l10n.purReversed
+                                      : purchasePaymentStatus(
+                                          context,
+                                          receipt,
+                                        ).label,
+                                ),
+                                trailing: Text(
+                                  receipt.isReversed
+                                      ? context.l10n.purReversed
+                                      : receipt.balanceDue == null
+                                      ? context.l10n.spayNotRecorded
+                                      : purchaseMoney(receipt.balanceDue!),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ],
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.lg),
                     Text(
-                      'Record payment',
+                      context.l10n.recordPayment,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 4),
                       Text(
                         _error!,
-                        style: const TextStyle(color: AppColors.error),
+                        style: TextStyle(color: AppColors.dangerOf(context)),
                       ),
                     ],
-                    DropdownButtonFormField<String?>(
-                      initialValue: effectiveSelection,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Allocation',
-                      ),
-                      items: [
-                        const DropdownMenuItem<String?>(
-                          value: null,
-                          child: Text('Oldest unpaid bills (FIFO)'),
-                        ),
-                        for (final receipt in openReceipts)
-                          DropdownMenuItem<String?>(
-                            value: receipt.uuid,
-                            child: Text(
-                              '${receipt.date} · ${receipt.invoiceNumber ?? 'Purchase'} (${purchaseMoney(receipt.balanceDue!)})',
-                              overflow: TextOverflow.ellipsis,
+                    const SizedBox(height: AppSpacing.md),
+                    AppCard(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextField(
+                            controller: _amount,
+                            enabled: !_busy,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: context.l10n.spayAmount,
                             ),
                           ),
-                      ],
-                      onChanged: _busy
-                          ? null
-                          : (value) =>
-                                setState(() => _selectedPurchaseUuid = value),
-                    ),
-                    TextField(
-                      controller: _amount,
-                      enabled: !_busy,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+                          const SizedBox(height: AppSpacing.md),
+                          DropdownButtonFormField<String?>(
+                            initialValue: effectiveSelection,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.spayAllocation,
+                            ),
+                            items: [
+                              DropdownMenuItem<String?>(
+                                value: null,
+                                child: Text(context.l10n.spayFifo),
+                              ),
+                              for (final receipt in openReceipts)
+                                DropdownMenuItem<String?>(
+                                  value: receipt.uuid,
+                                  child: Text(
+                                    '${purchaseDayText(context, receipt.date)} · ${receipt.invoiceNumber ?? context.l10n.purOne} (${purchaseMoney(receipt.balanceDue!)})',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                            ],
+                            onChanged: _busy
+                                ? null
+                                : (value) => setState(
+                                    () => _selectedPurchaseUuid = value,
+                                  ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          DropdownButtonFormField<String>(
+                            initialValue: _method,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.purPayMethod,
+                            ),
+                            items: [
+                              DropdownMenuItem(
+                                value: 'cash',
+                                child: Text(context.l10n.cash),
+                              ),
+                              DropdownMenuItem(
+                                value: 'upi',
+                                child: Text(context.l10n.paymentUpi),
+                              ),
+                              DropdownMenuItem(
+                                value: 'card',
+                                child: Text(context.l10n.cardPayment),
+                              ),
+                              DropdownMenuItem(
+                                value: 'bank_transfer',
+                                child: Text(context.l10n.bankPayment),
+                              ),
+                              DropdownMenuItem(
+                                value: 'online',
+                                child: Text(context.l10n.purOnline),
+                              ),
+                            ],
+                            onChanged: _busy
+                                ? null
+                                : (value) => setState(() => _method = value!),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: OutlinedButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () async {
+                                      final date = await showDatePicker(
+                                        context: context,
+                                        initialDate: _date,
+                                        firstDate: DateTime(2000),
+                                        lastDate: DateTime.now(),
+                                      );
+                                      if (!mounted || date == null) return;
+                                      setState(() => _date = date);
+                                    },
+                              icon: const Icon(Icons.event_outlined, size: 20),
+                              label: Text(purchaseDay(context, _date)),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          TextField(
+                            controller: _reference,
+                            enabled: !_busy,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.spayReference,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          TextField(
+                            controller: _notes,
+                            enabled: !_busy,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.billNotesOptional,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          FilledButton(
+                            onPressed: _busy ? null : _save,
+                            child: Text(context.l10n.spaySave),
+                          ),
+                        ],
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Amount (₹)',
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    if (queue.isNotEmpty)
+                      OutlinedButton(
+                        onPressed: _busy ? null : _sync,
+                        child: Text(context.l10n.spaySync),
                       ),
-                    ),
-                    DropdownButtonFormField<String>(
-                      initialValue: _method,
-                      decoration: const InputDecoration(
-                        labelText: 'Payment method',
-                      ),
-                      items: const [
-                        DropdownMenuItem(value: 'cash', child: Text('Cash')),
-                        DropdownMenuItem(value: 'upi', child: Text('UPI')),
-                        DropdownMenuItem(value: 'card', child: Text('Card')),
-                        DropdownMenuItem(
-                          value: 'bank_transfer',
-                          child: Text('Bank transfer'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'online',
-                          child: Text('Online'),
-                        ),
-                      ],
-                      onChanged: _busy
-                          ? null
-                          : (value) => setState(() => _method = value!),
-                    ),
-                    TextField(
-                      controller: _reference,
-                      enabled: !_busy,
-                      decoration: const InputDecoration(
-                        labelText: 'Reference (optional)',
-                      ),
-                    ),
-                    TextField(
-                      controller: _notes,
-                      enabled: !_busy,
-                      decoration: const InputDecoration(
-                        labelText: 'Notes (optional)',
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: _busy
-                          ? null
-                          : () async {
-                              final date = await showDatePicker(
-                                context: context,
-                                initialDate: _date,
-                                firstDate: DateTime(2000),
-                                lastDate: DateTime.now(),
-                              );
-                              if (!mounted || date == null) return;
-                              setState(() => _date = date);
-                            },
-                      child: Text('Payment date: ${_day(_date)}'),
-                    ),
-                    FilledButton(
-                      onPressed: _busy ? null : _save,
-                      child: const Text('Save payment on this device'),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton(
-                      onPressed: _busy ? null : _sync,
-                      child: const Text('Sync payments'),
-                    ),
                     if (confirmedPayments.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.lg),
                       Text(
-                        'Confirmed server payments',
+                        context.l10n.spayConfirmedList,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       for (final payment in confirmedPayments)
                         Card(
                           child: ListTile(
                             title: Text(
-                              '${purchaseMoney(payment['amount'].toString())} · ${payment['payment_method'] ?? ''}',
+                              '${purchaseMoney(payment['amount'].toString())} · ${supplierMethodLabel(context, payment['payment_method'] as String?)}',
                             ),
                             subtitle: Text(
                               [
-                                payment['payment_date']?.toString() ?? '',
+                                purchaseDayText(
+                                  context,
+                                  payment['payment_date']?.toString() ?? '',
+                                ),
                                 if (payment['reference'] != null &&
                                     payment['reference'].toString().isNotEmpty)
-                                  'Ref: ${payment['reference']}',
+                                  context.l10n.spayRef(
+                                    '${payment['reference']}',
+                                  ),
                                 if (payment['notes'] != null &&
                                     payment['notes'].toString().isNotEmpty)
                                   payment['notes'].toString(),
@@ -525,10 +582,10 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                                         : () => _reverseConfirmedPayment(
                                             payment['uuid'].toString(),
                                           ),
-                                    child: const Text('Reverse'),
+                                    child: Text(context.l10n.spayReverse),
                                   )
                                 : payment['reversed_at'] != null
-                                ? const Text('Reversed')
+                                ? Text(context.l10n.purReversed)
                                 : null,
                           ),
                         ),
@@ -536,7 +593,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                     if (queue.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.lg),
                       Text(
-                        'Device payment queue',
+                        context.l10n.spayQueue,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       for (final row in queue)
@@ -548,13 +605,14 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                           final ref = payload['reference']?.toString();
                           final notes = payload['notes']?.toString();
                           return Card(
+                            margin: const EdgeInsets.only(top: AppSpacing.sm),
                             child: ListTile(
                               title: Row(
                                 children: [
                                   Expanded(
                                     child: Text(
                                       amountStr != null
-                                          ? '${purchaseMoney(amountStr)} · ${payload['payment_date'] ?? ''}'
+                                          ? '${purchaseMoney(amountStr)} · ${purchaseDayText(context, '${payload['payment_date'] ?? ''}')}'
                                           : row['created_at'].toString(),
                                     ),
                                   ),
@@ -564,12 +622,14 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                               subtitle: Text(
                                 row['last_error']?.toString() ??
                                     [
-                                      payload['payment_method']?.toString() ??
-                                          '',
+                                      supplierMethodLabel(
+                                        context,
+                                        payload['payment_method'] as String?,
+                                      ),
                                       if (payload['purchase_uuid'] != null)
-                                        'Specific invoice',
+                                        context.l10n.spayOneInvoice,
                                       if (ref != null && ref.isNotEmpty)
-                                        'Ref: $ref',
+                                        context.l10n.spayRef(ref),
                                       if (notes != null && notes.isNotEmpty)
                                         notes,
                                     ].where((s) => s.isNotEmpty).join(' · '),

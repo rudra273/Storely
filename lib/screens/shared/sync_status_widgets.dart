@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../db/database_helper.dart';
+import '../../l10n/l10n.dart';
+import '../../services/app_status_service.dart';
 import '../../services/cloud_service.dart';
 import '../../services/sync/cloud_sync_engine.dart';
 import '../../services/sync_status.dart';
 import '../../theme/app_theme.dart';
+import '../job_gate.dart';
 
 /// Header icon for cloud sync: done, uploading, waiting or problem.
 /// Hidden when the phone is not signed in to cloud.
@@ -29,12 +32,16 @@ class SyncStatusIcon extends StatelessWidget {
             final (icon, tint, tip) = cloud.isSyncing
                 ? (Icons.cloud_sync_outlined, color, 'Syncing…')
                 : cloud.error != null || status.conflicts.isNotEmpty
-                ? (Icons.cloud_off_outlined, AppColors.error, 'Sync problem')
+                ? (
+                    Icons.cloud_off_outlined,
+                    AppColors.dangerOf(context),
+                    'Sync problem',
+                  )
                 : status.pendingTotal > 0
                 ? (
                     Icons.cloud_upload_outlined,
                     AppColors.warningOf(context),
-                    '${status.pendingTotal} changes waiting to sync',
+                    syncWaitingText(context.l10n, status.pendingTotal),
                   )
                 : (Icons.cloud_done_outlined, color, 'All synced');
             return IconButton(
@@ -124,7 +131,7 @@ class _SyncStatusSheet extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
       }
     }
   }
@@ -140,6 +147,8 @@ class _SyncStatusSheet extends StatelessWidget {
           final last = cloud.lastSyncedAt;
           final headline = cloud.isSyncing
               ? 'Syncing…'
+              : AppStatusService.instance.pausesSync
+              ? context.l10n.updateSyncPaused
               : cloud.error != null
               ? 'Could not sync'
               : status.pendingTotal > 0
@@ -168,7 +177,9 @@ class _SyncStatusSheet extends StatelessWidget {
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       cloud.error!,
-                      style: AppText.caption.copyWith(color: AppColors.error),
+                      style: AppText.caption.copyWith(
+                        color: AppColors.dangerOf(context),
+                      ),
                     ),
                   ],
                   if (status.pending.isNotEmpty) ...[
@@ -186,12 +197,30 @@ class _SyncStatusSheet extends StatelessWidget {
                           ],
                         ),
                       ),
+                    for (final MapEntry(key: job, value: tables)
+                        in status.waitingForJob.entries)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xs),
+                        child: Text(
+                          context.l10n.syncAskOwner(
+                            {
+                              for (final t in tables) SyncStatus.label(t),
+                            }.join(', '),
+                            shopJobName(context.l10n, job),
+                          ),
+                          style: AppText.caption.copyWith(
+                            color: AppColors.warningOf(context),
+                          ),
+                        ),
+                      ),
                   ],
                   if (status.conflicts.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.md),
                     Text(
                       '${status.conflicts.length} change(s) could not sync',
-                      style: AppText.label.copyWith(color: AppColors.error),
+                      style: AppText.label.copyWith(
+                        color: AppColors.dangerOf(context),
+                      ),
                     ),
                     Text(
                       'They stay on this phone and are retried on every '
@@ -203,9 +232,9 @@ class _SyncStatusSheet extends StatelessWidget {
                       ListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(
+                        leading: Icon(
                           Icons.error_outline_rounded,
-                          color: AppColors.error,
+                          color: AppColors.dangerOf(context),
                         ),
                         title: Text(SyncStatus.label(c.table)),
                         subtitle: Text(c.message),
@@ -355,7 +384,7 @@ class _NativeSaleReconciliationDialogState
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _loadError = error.toString();
+        _loadError = friendlyError(error);
         _loading = false;
       });
     }
@@ -418,7 +447,7 @@ class _NativeSaleReconciliationDialogState
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _submitError = error.toString();
+        _submitError = friendlyError(error);
         _submitting = false;
       });
     }
@@ -470,7 +499,7 @@ class _NativeSaleReconciliationDialogState
         title: Text(title),
         content: Text(
           _loadError ?? 'Could not inspect this reserved invoice.',
-          style: AppText.caption.copyWith(color: AppColors.error),
+          style: AppText.caption.copyWith(color: AppColors.dangerOf(context)),
         ),
         actions: [
           TextButton(
@@ -506,7 +535,9 @@ class _NativeSaleReconciliationDialogState
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   'Stock shortages',
-                  style: AppText.label.copyWith(color: AppColors.error),
+                  style: AppText.label.copyWith(
+                    color: AppColors.dangerOf(context),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 for (final item in report.stockShortages)
@@ -546,7 +577,9 @@ class _NativeSaleReconciliationDialogState
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   'Identity conflicts',
-                  style: AppText.label.copyWith(color: AppColors.error),
+                  style: AppText.label.copyWith(
+                    color: AppColors.dangerOf(context),
+                  ),
                 ),
                 for (final msg in report.identityConflicts)
                   Text('• $msg', style: AppText.caption),
@@ -555,7 +588,9 @@ class _NativeSaleReconciliationDialogState
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   'Blocking issues',
-                  style: AppText.label.copyWith(color: AppColors.error),
+                  style: AppText.label.copyWith(
+                    color: AppColors.dangerOf(context),
+                  ),
                 ),
                 for (final msg in report.blockingReasons)
                   Text('• $msg', style: AppText.caption),
@@ -634,7 +669,9 @@ class _NativeSaleReconciliationDialogState
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   _submitError!,
-                  style: AppText.caption.copyWith(color: AppColors.error),
+                  style: AppText.caption.copyWith(
+                    color: AppColors.dangerOf(context),
+                  ),
                 ),
               ],
             ],

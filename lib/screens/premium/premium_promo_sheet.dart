@@ -21,7 +21,10 @@ enum PremiumPromoContext {
   /// A second phone was blocked. Ready, but nothing opens it yet.
   phone,
   held,
-  businesses;
+  businesses,
+
+  /// Sharing a Premium business card design.
+  cards;
 
   /// The context for an upgrade from the free plan's usage: records held on
   /// the phone first, then a full item or bill limit, else general.
@@ -106,16 +109,16 @@ class _PremiumPromoSheetState extends State<PremiumPromoSheet> {
       PremiumPromoContext.phone => l10n.promoChipPhone,
       PremiumPromoContext.held => l10n.promoChipHeld,
       PremiumPromoContext.businesses => l10n.promoBusinesses,
+      PremiumPromoContext.cards => l10n.promoChipCards,
     };
   }
 
   (String, String) _headline(AppLocalizations l10n) {
     final plan = CloudService.instance.state.value.plan;
     return switch (widget.promo) {
-      PremiumPromoContext.general || PremiumPromoContext.businesses => (
-        l10n.promoGeneral1,
-        l10n.promoGeneral2,
-      ),
+      PremiumPromoContext.general ||
+      PremiumPromoContext.businesses ||
+      PremiumPromoContext.cards => (l10n.promoGeneral1, l10n.promoGeneral2),
       PremiumPromoContext.ai => (l10n.promoAi1, l10n.promoAi2),
       PremiumPromoContext.items => (l10n.promoItems1, l10n.promoItems2),
       PremiumPromoContext.bills => (

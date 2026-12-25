@@ -11,14 +11,19 @@ class GodownsScreen extends StatefulWidget {
 class _GodownsScreenState extends State<GodownsScreen> {
   List<Godown> _godowns = const [];
   bool _loading = true;
+  Object? _loadError;
 
-  bool get _canEdit =>
-      DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+  bool get _canEdit => canDo(ShopJob.items);
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  Future<void> _retry() {
+    setState(() => _loading = true);
+    return _load();
   }
 
   Future<void> _load() async {
@@ -27,12 +32,15 @@ class _GodownsScreenState extends State<GodownsScreen> {
       if (!mounted) return;
       setState(() {
         _godowns = godowns;
+        _loadError = null;
         _loading = false;
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _loading = false);
-      _showSnack('Could not load godowns: ${friendlyError(error)}');
+      setState(() {
+        _loading = false;
+        _loadError = error;
+      });
     }
   }
 
@@ -103,6 +111,8 @@ class _GodownsScreenState extends State<GodownsScreen> {
       appBar: AppBar(title: const Text('Godowns')),
       body: _loading
           ? const AppSkeletonList()
+          : _loadError != null
+          ? AppErrorState(error: _loadError, onRetry: _retry)
           : ListView.separated(
               padding: const EdgeInsets.only(bottom: 96),
               itemCount: _godowns.length + 1,
@@ -199,7 +209,7 @@ class _GodownRow extends StatelessWidget {
                     value: onDelete,
                     child: Text(
                       context.l10n.delete,
-                      style: const TextStyle(color: AppColors.error),
+                      style: TextStyle(color: AppColors.dangerOf(context)),
                     ),
                   ),
                 ],

@@ -150,6 +150,7 @@ void main() {
       PremiumPromoContext.phone: (en.promoChipPhone, en.promoPhone1),
       PremiumPromoContext.held: (en.promoChipHeld, en.promoHeld1),
       PremiumPromoContext.businesses: (en.promoBusinesses, en.promoGeneral1),
+      PremiumPromoContext.cards: (en.promoChipCards, en.promoGeneral1),
     };
     for (final MapEntry(key: promo, value: (chip, headline)) in cases.entries) {
       await pumpOpener(tester, promo);

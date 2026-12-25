@@ -10,6 +10,7 @@ class CompactListRow extends StatelessWidget {
   final Widget? leading;
   final String title;
   final String? subtitle;
+  final Color? subtitleColor;
   final Widget? trailing;
   final VoidCallback? onTap;
 
@@ -18,6 +19,7 @@ class CompactListRow extends StatelessWidget {
     this.leading,
     required this.title,
     this.subtitle,
+    this.subtitleColor,
     this.trailing,
     this.onTap,
   });
@@ -59,7 +61,9 @@ class CompactListRow extends StatelessWidget {
                         Text(
                           subtitle!,
                           style: AppText.subheadline.copyWith(
-                            color: AppColors.secondaryLabelOf(context),
+                            color:
+                                subtitleColor ??
+                                AppColors.secondaryLabelOf(context),
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,

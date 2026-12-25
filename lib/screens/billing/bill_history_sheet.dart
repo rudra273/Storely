@@ -35,7 +35,9 @@ class _BillHistorySheet extends StatelessWidget {
             if (!entries.any((e) => e.action == AuditAction.created))
               _HistoryRow(
                 icon: Icons.receipt_long_outlined,
-                title: bill.isCreditNote ? 'Credit note created' : 'Bill created',
+                title: bill.isCreditNote
+                    ? 'Credit note created'
+                    : 'Bill created',
                 details: rupees(bill.totalAmount),
                 when: format.format(bill.createdAt),
               ),
@@ -88,7 +90,7 @@ class _HistoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = warning
-        ? AppColors.error
+        ? AppColors.dangerOf(context)
         : AppColors.secondaryLabelOf(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),

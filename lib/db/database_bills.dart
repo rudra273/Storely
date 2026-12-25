@@ -63,6 +63,7 @@ mixin DatabaseBills {
     required List<BillItem> items,
     CheckoutCart? expectedCart,
   }) async {
+    _requireBilling();
     await DatabaseHelper.instance.authorizeCheckout?.call(expectedShopId);
     if (attemptId.isEmpty || bill.uuid.isEmpty) {
       throw ArgumentError('Missing checkout identity');
@@ -192,6 +193,11 @@ mixin DatabaseBills {
           where: 'cart_uuid = ?',
           whereArgs: [cart['uuid']],
         );
+        await _writeBillerDraft(
+          txn,
+          CheckoutScope(expectedShopId, expectedOwner, originDeviceId),
+          const {},
+        );
       }
       await txn.update(
         'held_bills',
@@ -296,6 +302,7 @@ mixin DatabaseBills {
   }
 
   Future<int> insertBill(Bill bill, List<BillItem> items) async {
+    _requireBilling();
     final db = await database;
     await DatabaseHelper.instance.authorizeCheckout?.call(
       await _activeShopId(db),
@@ -788,6 +795,12 @@ mixin DatabaseBills {
 
   Future<void> deleteHeldBill(int id) async {
     final db = await database;
+    await db.delete(
+      'biller_drafts',
+      where:
+          "cart_uuid <> '' AND cart_uuid = (SELECT uuid FROM held_bills WHERE id = ?)",
+      whereArgs: [id],
+    );
     final now = _nowIso();
     await db.update(
       'held_bills',
@@ -805,21 +818,14 @@ mixin DatabaseBills {
     notifyDatabaseChanged();
   }
 
+  /// Saves the open bill. [biller] is what voice added to it, written in the
+  /// same transaction; left out it stays as it is, unless the bill is emptied.
   Future<CheckoutCart?> saveCartDraft(
     List<BillItem> items, {
     CheckoutScope? expectedScope,
     CheckoutCart? expectedCart,
-    List<String> assistOps = const [],
-    Map<String, dynamic>? assistParty,
+    Map<String, dynamic>? biller,
   }) async {
-    if (assistOps.isNotEmpty &&
-        (expectedScope == null ||
-            items.isEmpty ||
-            assistOps.toSet().length != assistOps.length)) {
-      throw ArgumentError(
-        'Assist needs unique edits and a scoped nonempty cart.',
-      );
-    }
     final db = await database;
     final shopId = expectedScope?.shopId ?? await _activeShopId(db);
     final device =
@@ -867,6 +873,15 @@ mixin DatabaseBills {
             'Recover the pending checkout before changing or discarding its cart.',
           );
         }
+      }
+      final voice =
+          biller ?? (items.isEmpty ? const <String, dynamic>{} : null);
+      if (voice != null) {
+        await _writeBillerDraft(
+          txn,
+          CheckoutScope(shopId, owner, device),
+          voice,
+        );
       }
       final now = _nowIso();
       if (items.isEmpty) {
@@ -941,37 +956,6 @@ mixin DatabaseBills {
             expectedScope.owner ?? 'local',
           ],
         );
-        if (assistOps.isNotEmpty) {
-          // Commit the replay guard in the same transaction as the cart.
-          // Any duplicate rolls back the entire proposal, including new lines.
-          final current = await _checkoutCart(
-            txn,
-            updated.single,
-            expectedScope,
-          );
-          final ops = (current.state['assist_ops'] as List? ?? [])
-              .cast<String>();
-          if (current.state['pending'] != null ||
-              current.state['reviewed_items'] != null ||
-              current.state['reviewed_context'] != null ||
-              assistOps.any(ops.contains)) {
-            throw StateError('This proposal cannot edit the current draft.');
-          }
-          await txn.insert('checkout_draft_state', {
-            'cart_uuid': current.cart.uuid,
-            'shop_id': expectedScope.shopId,
-            'owner': expectedScope.owner,
-            'device_id': expectedScope.deviceId,
-            'revision': current.revision == 0 ? 1 : current.revision,
-            'payload': jsonEncode({
-              ...current.state,
-              'version': 1,
-              if (assistParty != null)
-                'raw': {...?current.state['raw'] as Map?, ...assistParty},
-              'assist_ops': [...ops, ...assistOps],
-            }),
-          }, conflictAlgorithm: ConflictAlgorithm.replace);
-        }
         return _checkoutCart(txn, updated.single, expectedScope);
       }
       return null;
@@ -1051,7 +1035,7 @@ mixin DatabaseBills {
     String? reason,
     DateTime? createdAt,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.returns);
     if (quantities.values.any(
       (quantity) => saleQuantityThousandths(quantity.toString()) == null,
     )) {
@@ -1505,7 +1489,7 @@ mixin DatabaseBills {
   }
 
   Future<int> cancelBill(int id, {required String reason}) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.returns);
     final db = await database;
     return db.transaction((txn) async {
       final rows = await txn.query(
@@ -1697,9 +1681,13 @@ mixin DatabaseBills {
     String? paymentMethod,
     String? paymentReference,
   }) async {
-    // Marking unpaid voids every recorded payment on the bill, so it is an
-    // admin-only correction like cancelling a bill.
-    if (!isPaid) await _requireAdminMutation();
+    // Marking unpaid voids every recorded payment on the bill, so it is a
+    // correction like cancelling a bill.
+    if (isPaid) {
+      _requireBilling();
+    } else {
+      await _requireJob(ShopJob.returns);
+    }
     final db = await database;
     return db.transaction((txn) async {
       final rows = await txn.query(
@@ -1783,6 +1771,7 @@ mixin DatabaseBills {
     String? notes,
     DateTime? receivedAt,
   }) async {
+    _requireBilling();
     if (amount <= 0) throw ArgumentError('Payment amount must be positive');
     final db = await database;
     return db.transaction((txn) async {
@@ -1852,6 +1841,7 @@ mixin DatabaseBills {
     String? paymentReference,
     DateTime? receivedAt,
   }) async {
+    _requireBilling();
     if (amount <= 0) throw ArgumentError('Payment amount must be positive');
     if (billIds.isEmpty) return 0;
     final db = await database;
@@ -2227,7 +2217,7 @@ mixin DatabaseBills {
       if (++attempts > 100000) {
         throw StateError(
           'Could not find a free bill number. Check the bill number pattern '
-          'in Bill Settings.',
+          'in Invoice design & number.',
         );
       }
       sequence++;

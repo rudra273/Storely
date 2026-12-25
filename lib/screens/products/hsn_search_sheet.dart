@@ -379,7 +379,9 @@ class _RateCard extends StatelessWidget {
           else
             Text(
               l10n.hsnRateNotAllowed,
-              style: AppText.caption.copyWith(color: AppColors.error),
+              style: AppText.caption.copyWith(
+                color: AppColors.dangerOf(context),
+              ),
             ),
         ],
       ),

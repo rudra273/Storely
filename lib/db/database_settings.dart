@@ -346,14 +346,14 @@ mixin DatabaseSettings {
   }
 
   Future<void> addUnitOption(String name) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items, ShopJob.purchases);
     final db = await database;
     await _ensureUnit(db, name);
     notifyDatabaseChanged();
   }
 
   Future<void> deleteUnitOption(String name) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     final value = _normaliseName(name);
     if (value == null) return;

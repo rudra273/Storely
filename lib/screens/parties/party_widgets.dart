@@ -1,17 +1,24 @@
 part of '../parties_screen.dart';
 
-/// "To Collect" (green) or "To Pay" (red) for a signed balance.
+/// Words and colour for a signed balance, the same as in the Parties list:
+/// to collect is red, to pay is blue, settled is green.
 ({String label, Color color}) _balanceTone(
   BuildContext context,
   double balance,
 ) {
   if (balance > 0.005) {
-    return (label: 'To Collect', color: AppColors.successOf(context));
+    return (
+      label: context.l10n.partiesToCollect,
+      color: AppColors.dangerOf(context),
+    );
   }
   if (balance < -0.005) {
-    return (label: 'To Pay', color: AppColors.dangerOf(context));
+    return (label: context.l10n.partiesToPay, color: AppColors.infoOf(context));
   }
-  return (label: 'Settled', color: AppColors.secondaryLabelOf(context));
+  return (
+    label: context.l10n.partiesSettled,
+    color: AppColors.successOf(context),
+  );
 }
 
 /// Customers / Suppliers toggle with counts: a white track with a hairline;
@@ -106,30 +113,41 @@ class _PartySegment extends StatelessWidget {
 }
 
 /// Tinted money summary for the open tab (design §7.3): "You will collect"
-/// in coral for customers, "You will pay" in blue for suppliers.
+/// in coral for customers, "You will pay" in blue for suppliers, and a calm
+/// green "All settled" when nothing is due.
 class _PartySummaryCard extends StatelessWidget {
   final bool customers;
   final double amount;
   final int count;
+
+  /// Owed on bills with no saved customer; not in [amount].
+  final double walkIn;
 
   const _PartySummaryCard({
     super.key,
     required this.customers,
     required this.amount,
     required this.count,
+    required this.walkIn,
   });
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tone = customers
+    final hasWalkIn = walkIn > 0.005;
+    final settled = count == 0 && !hasWalkIn;
+    final tone = settled
+        ? AppColors.successOf(context)
+        : customers
         ? AppColors.dangerOf(context)
         : AppColors.infoOf(context);
     final muted = AppColors.secondaryLabelOf(context);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: customers
+        color: settled
+            ? AppColors.successSoftOf(context)
+            : customers
             ? AppColors.dangerSoftOf(context)
             : AppColors.infoSoftOf(context),
         borderRadius: BorderRadius.circular(16),
@@ -145,7 +163,11 @@ class _PartySummaryCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(
-              customers ? Icons.south_west_rounded : Icons.north_east_rounded,
+              settled
+                  ? Icons.check_rounded
+                  : customers
+                  ? Icons.south_west_rounded
+                  : Icons.north_east_rounded,
               color: tone,
               size: 22,
             ),
@@ -156,28 +178,39 @@ class _PartySummaryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (!settled) ...[
+                  Text(
+                    customers
+                        ? l10n.partiesYouWillCollect
+                        : l10n.partiesYouWillPay,
+                    style: AppText.footnote.copyWith(color: muted),
+                  ),
+                  const SizedBox(height: 2),
+                ],
                 Text(
-                  customers
-                      ? l10n.partiesYouWillCollect
-                      : l10n.partiesYouWillPay,
-                  style: AppText.footnote.copyWith(color: muted),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  _wholeRupees(amount),
+                  settled
+                      ? l10n.partiesAllSettled
+                      : _wholeRupees(amount + walkIn),
                   style: AppText.title2.copyWith(
-                    color: tone,
+                    color: settled ? AppColors.labelOf(context) : tone,
                     fontWeight: FontWeight.w700,
                     fontFeatures: AppText.tabular,
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  customers
-                      ? l10n.partiesFromCustomers(count)
-                      : l10n.partiesToSuppliers(count),
-                  style: AppText.footnote.copyWith(color: muted),
-                ),
+                if (count > 0 || settled)
+                  Text(
+                    customers
+                        ? l10n.partiesFromCustomers(count)
+                        : l10n.partiesToSuppliers(count),
+                    style: AppText.footnote.copyWith(color: muted),
+                  ),
+                if (hasWalkIn)
+                  Text(
+                    l10n.partiesWalkInDues(_wholeRupees(walkIn)),
+                    key: const ValueKey('parties-walk-in-dues'),
+                    style: AppText.footnote.copyWith(color: muted),
+                  ),
               ],
             ),
           ),
@@ -312,32 +345,6 @@ class _PartyInitials extends StatelessWidget {
           color: AppColors.labelOf(context),
           fontWeight: FontWeight.w700,
         ),
-      ),
-    );
-  }
-}
-
-class _PartyAvatar extends StatelessWidget {
-  final Party party;
-
-  const _PartyAvatar({required this.party});
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = party.isSupplier
-        ? AppColors.iconSurfaceOf(context)
-        : AppColors.accentSoftOf(context);
-    final fg = party.isSupplier
-        ? AppColors.iconGlyphOf(context)
-        : AppColors.onAccentSoftOf(context);
-    return Container(
-      width: 38,
-      height: 38,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: bg, borderRadius: AppRadius.mdRadius),
-      child: Text(
-        party.name.isEmpty ? '?' : party.name.characters.first.toUpperCase(),
-        style: AppText.headline.copyWith(color: fg),
       ),
     );
   }

@@ -18,7 +18,7 @@ void main() {
     Future<void> check() => access.check(
       api,
       'store',
-      granted: (_) {},
+      granted: (_, _) {},
       removed: () async {
         removed++;
       },

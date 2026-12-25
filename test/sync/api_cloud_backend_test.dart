@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:storely/models/shop_job.dart';
 import 'package:storely/services/api/api_client.dart';
 import 'package:storely/services/api/token_store.dart';
 import 'package:storely/services/cloud/api_cloud_backend.dart';
@@ -359,7 +360,7 @@ void main() {
               http.Response('', 204));
         await h.backend.signIn('a@b.com', 'pw');
         await h.backend.inviteMember('s1', 'new@x.in', 'staff');
-        await h.backend.changeMemberRole('s1', 'u2', 'admin');
+        await h.backend.changeMember('s1', 'u2', role: 'admin');
         await h.backend.removeMember('s1', 'u2');
         await h.backend.revokeInvite('s1', 'i1');
         expect(h.bodies['POST /v1/shops/s1/invites'], {
@@ -367,6 +368,21 @@ void main() {
           'role': 'staff',
         });
         expect(h.bodies['PATCH /v1/shops/s1/members/u2'], {'role': 'admin'});
+        await h.backend.changeMember('s1', 'u2', jobs: {});
+        expect(h.bodies['PATCH /v1/shops/s1/members/u2'], {
+          'permissions': <String>[],
+        });
+        await h.backend.inviteMember(
+          's1',
+          'new@x.in',
+          'staff',
+          jobs: {ShopJob.reports, ShopJob.billing},
+        );
+        expect(h.bodies['POST /v1/shops/s1/invites'], {
+          'email': 'new@x.in',
+          'role': 'staff',
+          'permissions': ['billing', 'reports'],
+        });
         expect(h.calls.where((c) => c.startsWith('DELETE')), hasLength(2));
       },
     );

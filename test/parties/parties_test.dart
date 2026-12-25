@@ -91,6 +91,14 @@ void main() {
       expect(customers.map((p) => p.phone), contains('919123456789'));
     });
 
+    test('walk-in dues leave out saved customers and paid bills', () async {
+      expect(await db.walkInDues(), 0);
+      await sell('9876543210', 300); // saved as a customer
+      await sell('', 200);
+      await sell('', 50, paid: true);
+      expect(await db.walkInDues(), 200);
+    });
+
     test('balance is the opening balance plus unpaid bills', () async {
       final asha = await db.saveParty(
         Party(name: 'Asha', phone: '9876543210', openingBalance: 100),
@@ -308,6 +316,18 @@ void main() {
         expect(find.text('Add supplier'), findsOneWidget);
       },
     );
+
+    testWidgets('an unpaid walk-in bill is money to collect', (tester) async {
+      await tester.runAsync(() async {
+        await db.saveParty(Party(name: 'Ravi'));
+        await sell('', 200);
+      });
+      await pump(tester, const PartiesScreen());
+      expect(find.text('All settled'), findsNothing);
+      expect(find.text('Nobody owes you'), findsNothing);
+      expect(find.text('₹200'), findsOneWidget);
+      expect(find.text('₹200 on bills with no saved customer'), findsOneWidget);
+    });
 
     testWidgets('creates a supplier with an opening balance to pay', (
       tester,

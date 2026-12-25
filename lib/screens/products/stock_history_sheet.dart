@@ -166,7 +166,9 @@ class _StockMovementRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final positive = movement.quantityDelta >= 0;
-    final color = positive ? AppColors.success : AppColors.error;
+    final color = positive
+        ? AppColors.successOf(context)
+        : AppColors.dangerOf(context);
     final muted = AppColors.secondaryLabelOf(context);
     final subtitle = [
       _formatFullDate(movement.createdAt),

@@ -42,7 +42,7 @@ class _BackupSheetState extends State<BackupSheet> {
       setState(() => _lastBackup = last);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _message = 'Backup failed: $error');
+      setState(() => _message = 'Backup failed: ${friendlyError(error)}');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -52,7 +52,7 @@ class _BackupSheetState extends State<BackupSheet> {
     try {
       await widget.assertWorkspace?.call();
     } catch (error) {
-      if (mounted) setState(() => _message = error.toString());
+      if (mounted) setState(() => _message = friendlyError(error));
       return;
     }
     final picked = await FilePicker.pickFiles(
@@ -113,7 +113,7 @@ class _BackupSheetState extends State<BackupSheet> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _message = 'Restore failed: $error';
+        _message = 'Restore failed: ${friendlyError(error)}';
       });
     }
   }
@@ -141,7 +141,7 @@ class _BackupSheetState extends State<BackupSheet> {
                   ? 'No manual backup yet. Unsynced records can be lost with this phone.'
                   : 'Last backup ${DateFormat('dd MMM yyyy, hh:mm a').format(last)}',
               style: AppText.caption.copyWith(
-                color: stale ? AppColors.error : null,
+                color: stale ? AppColors.dangerOf(context) : null,
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -181,7 +181,9 @@ class _BackupSheetState extends State<BackupSheet> {
               const SizedBox(height: AppSpacing.md),
               Text(
                 _message!,
-                style: AppText.caption.copyWith(color: AppColors.error),
+                style: AppText.caption.copyWith(
+                  color: AppColors.dangerOf(context),
+                ),
               ),
             ],
           ],

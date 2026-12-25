@@ -15,6 +15,9 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
   ItemSettings _settings = const ItemSettings();
   int _categoryCount = 0;
   bool _loading = true;
+
+  /// Set when loading failed; the page then offers only to try again.
+  Object? _loadError;
   bool _savingTax = false;
   GlobalPricingSettings _pricing = const GlobalPricingSettings();
   String _defaultBillTaxMode = BillSettings.taxModeInclusive;
@@ -29,6 +32,11 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
     _load();
   }
 
+  Future<void> _retry() {
+    setState(() => _loading = true);
+    return _load();
+  }
+
   Future<void> _load() async {
     final db = DatabaseHelper.instance;
     try {
@@ -40,6 +48,7 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
       if (!mounted) return;
       setState(() {
         _settings = settings;
+        _loadError = null;
         _pricing = pricing;
         _defaultBillTaxMode = billSettings.defaultTaxMode;
         _categoryCount = categories.length;
@@ -48,8 +57,10 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _loading = false);
-      _showSnack(context.l10n.isgCouldNotLoad(friendlyError(error)));
+      setState(() {
+        _loading = false;
+        _loadError = error;
+      });
     }
   }
 
@@ -172,6 +183,14 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
     if (mounted) setState(() => _categoryCount = names.length);
   }
 
+  /// The Items list reloads when this screen closes.
+  Future<void> _addItems({bool withAi = false}) async {
+    final changed = withAi
+        ? await _ProductsScreenState._addItemsWithAi(context)
+        : await _ProductsScreenState._importItems(context);
+    if (changed && mounted) await _load();
+  }
+
   Future<void> _pickDefaultRate() async {
     final current = _pricing.defaultGstPercent;
     final rate = await showModalBottomSheet<double>(
@@ -227,6 +246,8 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
       appBar: AppBar(title: Text(l10n.itemsSettings)),
       body: _loading
           ? const AppSkeletonList()
+          : _loadError != null
+          ? AppErrorState(error: _loadError, onRetry: _retry)
           : ListView(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
@@ -268,6 +289,28 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
                     ),
                   ],
                 ),
+                if (canDo(ShopJob.items)) ...[
+                  _SettingsHeader(l10n.isgAddItems),
+                  _GroupCard(
+                    children: [
+                      if (storelyAiEnabled)
+                        _IsRow(
+                          key: const ValueKey('item-settings-ai'),
+                          leading: const StorelyAiMark(size: 40),
+                          title: l10n.itemsAddWithAi,
+                          subtitle: l10n.itemsAddWithAiHint,
+                          onTap: () => _addItems(withAi: true),
+                        ),
+                      _IsRow(
+                        key: const ValueKey('item-settings-import'),
+                        icon: Icons.upload_file_outlined,
+                        title: l10n.itemsImport,
+                        subtitle: l10n.itemsImportHint,
+                        onTap: _addItems,
+                      ),
+                    ],
+                  ),
+                ],
                 _SettingsHeader(l10n.isgStock),
                 _GroupCard(
                   children: [
@@ -461,7 +504,10 @@ class _SettingsHeader extends StatelessWidget {
 /// A settings row: 40 dp tonal icon tile, title, grey subtitle, then a
 /// trailing widget. The whole row is the touch target.
 class _IsRowShell extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+
+  /// In place of the icon tile.
+  final Widget? leading;
   final String title;
   final String? subtitle;
   final Widget trailing;
@@ -469,6 +515,7 @@ class _IsRowShell extends StatelessWidget {
 
   const _IsRowShell({
     required this.icon,
+    this.leading,
     required this.title,
     required this.subtitle,
     required this.trailing,
@@ -487,16 +534,21 @@ class _IsRowShell extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
           child: Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.fillOf(context),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, size: 20, color: AppColors.labelOf(context)),
-              ),
+              leading ??
+                  Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.fillOf(context),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      icon,
+                      size: 20,
+                      color: AppColors.labelOf(context),
+                    ),
+                  ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -526,7 +578,8 @@ class _IsRowShell extends StatelessWidget {
 
 /// Row that opens something: optional value text, then a chevron.
 class _IsRow extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final Widget? leading;
   final String title;
   final String? subtitle;
   final String? value;
@@ -534,7 +587,8 @@ class _IsRow extends StatelessWidget {
 
   const _IsRow({
     super.key,
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.title,
     this.subtitle,
     this.value,
@@ -547,6 +601,7 @@ class _IsRow extends StatelessWidget {
     final text = value;
     return _IsRowShell(
       icon: icon,
+      leading: leading,
       title: title,
       subtitle: subtitle,
       onTap: onTap,
@@ -781,9 +836,9 @@ class _UnitsScreen extends StatefulWidget {
 class _UnitsScreenState extends State<_UnitsScreen> {
   List<String> _custom = const [];
   bool _loading = true;
+  Object? _loadError;
 
-  bool get _canEdit =>
-      DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+  bool get _canEdit => canDo(ShopJob.items);
 
   @override
   void initState() {
@@ -792,14 +847,39 @@ class _UnitsScreenState extends State<_UnitsScreen> {
   }
 
   Future<void> _load() async {
-    final units = await DatabaseHelper.instance.getUnits();
-    if (!mounted) return;
-    setState(() {
-      _custom = units
-          .where((unit) => !Product.presetUnits.contains(unit))
-          .toList();
-      _loading = false;
-    });
+    try {
+      final units = await DatabaseHelper.instance.getUnits();
+      if (!mounted) return;
+      setState(() {
+        _custom = units
+            .where((unit) => !Product.presetUnits.contains(unit))
+            .toList();
+        _loadError = null;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loadError = error;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _retry() {
+    setState(() => _loading = true);
+    return _load();
+  }
+
+  Future<void> _delete(String unit) async {
+    final sure = await confirmLoss(
+      context,
+      title: context.l10n.askFieldTitle(unit),
+      body: context.l10n.askUnitBody,
+      action: context.l10n.delete,
+    );
+    if (!sure || !mounted) return;
+    await _apply(() => DatabaseHelper.instance.deleteUnitOption(unit));
   }
 
   Future<void> _apply(Future<void> Function() change) async {
@@ -832,6 +912,8 @@ class _UnitsScreenState extends State<_UnitsScreen> {
       appBar: AppBar(title: const Text('Units')),
       body: _loading
           ? const AppSkeletonList()
+          : _loadError != null
+          ? AppErrorState(error: _loadError, onRetry: _retry)
           : ListView(
               padding: const EdgeInsets.only(bottom: 96),
               children: [
@@ -857,11 +939,7 @@ class _UnitsScreenState extends State<_UnitsScreen> {
                         ? IconButton(
                             tooltip: context.l10n.delete,
                             icon: const Icon(Icons.delete_outline_rounded),
-                            onPressed: () => _apply(
-                              () => DatabaseHelper.instance.deleteUnitOption(
-                                unit,
-                              ),
-                            ),
+                            onPressed: () => _delete(unit),
                           )
                         : null,
                   ),

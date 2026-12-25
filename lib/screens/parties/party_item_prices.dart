@@ -14,6 +14,7 @@ class PartyItemPricesScreen extends StatefulWidget {
 class _PartyItemPricesScreenState extends State<PartyItemPricesScreen> {
   List<PartyItemPrice> _prices = const [];
   bool _loading = true;
+  Object? _loadError;
 
   bool get _canEdit =>
       DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
@@ -32,12 +33,15 @@ class _PartyItemPricesScreenState extends State<PartyItemPricesScreen> {
       if (!mounted) return;
       setState(() {
         _prices = prices;
+        _loadError = null;
         _loading = false;
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _loading = false);
-      _showSnack('Could not load item prices: ${friendlyError(error)}');
+      setState(() {
+        _loading = false;
+        _loadError = error;
+      });
     }
   }
 
@@ -45,6 +49,21 @@ class _PartyItemPricesScreenState extends State<PartyItemPricesScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _retry() {
+    setState(() => _loading = true);
+    return _load();
+  }
+
+  Future<void> _remove(PartyItemPrice item) async {
+    final sure = await confirmLoss(
+      context,
+      title: context.l10n.askPriceTitle,
+      body: context.l10n.askPriceBody(widget.party.name, item.productName),
+      action: context.l10n.askPriceAction,
+    );
+    if (sure && mounted) await _set(item.productId, null);
   }
 
   Future<void> _set(int productId, double? price) async {
@@ -110,7 +129,7 @@ class _PartyItemPricesScreenState extends State<PartyItemPricesScreen> {
       backgroundColor: AppColors.surfaceOf(context),
       appBar: AppBar(title: Text('Prices for ${widget.party.name}')),
       floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
-      floatingActionButton: _canEdit
+      floatingActionButton: _canEdit && _loadError == null
           ? FloatingActionButton.extended(
               key: const ValueKey('party-item-price-add'),
               onPressed: _add,
@@ -120,6 +139,8 @@ class _PartyItemPricesScreenState extends State<PartyItemPricesScreen> {
           : null,
       body: _loading
           ? const AppSkeletonList()
+          : _loadError != null
+          ? AppErrorState(error: _loadError, onRetry: _retry)
           : _prices.isEmpty
           ? AppEmptyState(
               icon: Icons.price_change_outlined,
@@ -156,7 +177,7 @@ class _PartyItemPricesScreenState extends State<PartyItemPricesScreen> {
                         IconButton(
                           tooltip: 'Remove price',
                           icon: const Icon(Icons.close_rounded),
-                          onPressed: () => _set(item.productId, null),
+                          onPressed: () => _remove(item),
                         )
                       else
                         const SizedBox(width: AppSpacing.lg),

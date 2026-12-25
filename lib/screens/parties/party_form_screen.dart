@@ -71,14 +71,70 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
     _notes,
   ];
 
+  late final String _saved;
+
+  /// Everything typed or picked, except the extra fields, which load later.
+  /// A new party's type alone is not worth a question.
+  String get _entered => [
+    for (final field in [
+      _name,
+      _phone,
+      _gstin,
+      _pan,
+      _billing,
+      _shipping,
+      _opening,
+      _creditDays,
+      _creditLimit,
+      _email,
+      _notes,
+    ])
+      field.text,
+    _category,
+    if (_editing != null) ...[_openingToCollect, _sameShipping],
+  ].join('\u0000');
+
+  bool get _hasEdits =>
+      _entered != _saved ||
+      _customFields.entries.any(
+        (field) =>
+            field.value.text != (_editing?.customFields[field.key] ?? ''),
+      );
+
+  Future<void> _requestClose() async {
+    if (_saving) return;
+    if (_hasEdits) {
+      final leave = await confirmLoss(
+        context,
+        title: context.l10n.askLeaveTitle,
+        body: context.l10n.askPartyLeave,
+        action: context.l10n.discard,
+        keep: context.l10n.bsKeepEditing,
+      );
+      if (!leave || !mounted) return;
+    }
+    Navigator.pop(context);
+  }
+
   @override
   void initState() {
     super.initState();
+    _saved = _entered;
     _loadSettings();
   }
 
   Future<void> _loadSettings() async {
-    final settings = await DatabaseHelper.instance.getPartySettings();
+    final PartySettings settings;
+    try {
+      settings = await DatabaseHelper.instance.getPartySettings();
+    } catch (error) {
+      // The party can still be saved; its category and extra fields are kept.
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _settings = settings;
@@ -198,226 +254,239 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
     final moneyFormat = [
       FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
     ];
-    return Scaffold(
-      backgroundColor: AppColors.surfaceOf(context),
-      appBar: AppBar(
-        title: Text(_editing == null ? 'Create Party' : 'Edit Party'),
-      ),
-      body: Form(
-        key: _form,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.xxxl,
-          ),
-          children: [
-            SegmentedButton<String>(
-              key: const ValueKey('party-type'),
-              segments: [
-                for (final type in PartyType.values)
-                  ButtonSegment(
-                    value: type,
-                    label: Text(PartyType.label(type)),
-                  ),
-              ],
-              selected: {_type},
-              // Fixed once saved: bills and purchases are linked to it.
-              onSelectionChanged: _editing == null
-                  ? (value) => _setType(value.single)
-                  : null,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _requestClose();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.surfaceOf(context),
+        appBar: AppBar(
+          title: Text(_editing == null ? 'Create Party' : 'Edit Party'),
+        ),
+        body: Form(
+          key: _form,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.xxxl,
             ),
-            gap,
-            TextFormField(
-              key: const ValueKey('party-name'),
-              controller: _name,
-              autofocus: _editing == null,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Party Name *'),
-              validator: _required,
-            ),
-            gap,
-            TextFormField(
-              key: const ValueKey('party-phone'),
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Mobile Number'),
-              validator: _phoneCheck,
-            ),
-            if (_settings.categories.isNotEmpty) ...[
-              gap,
-              DropdownButtonFormField<String?>(
-                key: const ValueKey('party-category'),
-                initialValue: _settings.categories.contains(_category)
-                    ? _category
-                    : null,
-                decoration: const InputDecoration(labelText: 'Party Category'),
-                items: [
-                  const DropdownMenuItem(value: null, child: Text('None')),
-                  for (final name in _settings.categories)
-                    DropdownMenuItem(value: name, child: Text(name)),
+            children: [
+              SegmentedButton<String>(
+                key: const ValueKey('party-type'),
+                segments: [
+                  for (final type in PartyType.values)
+                    ButtonSegment(
+                      value: type,
+                      label: Text(PartyType.label(type)),
+                    ),
                 ],
-                onChanged: (value) => setState(() => _category = value),
+                selected: {_type},
+                // Fixed once saved: bills and purchases are linked to it.
+                // Staff who buy add suppliers only.
+                onSelectionChanged:
+                    _editing == null &&
+                        (DatabaseHelper.instance.isAdminMutationAllowed
+                                ?.call() ??
+                            true)
+                    ? (value) => _setType(value.single)
+                    : null,
               ),
-            ],
-            const _FormSection('GST & address'),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    key: const ValueKey('party-gstin'),
-                    controller: _gstin,
-                    textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(labelText: 'GSTIN'),
-                    validator: _gstinCheck,
+              gap,
+              TextFormField(
+                key: const ValueKey('party-name'),
+                controller: _name,
+                autofocus: _editing == null,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(labelText: 'Party Name *'),
+                validator: _required,
+              ),
+              gap,
+              TextFormField(
+                key: const ValueKey('party-phone'),
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(labelText: 'Mobile Number'),
+                validator: _phoneCheck,
+              ),
+              if (_settings.categories.isNotEmpty) ...[
+                gap,
+                DropdownButtonFormField<String?>(
+                  key: const ValueKey('party-category'),
+                  initialValue: _settings.categories.contains(_category)
+                      ? _category
+                      : null,
+                  decoration: const InputDecoration(
+                    labelText: 'Party Category',
                   ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: TextFormField(
-                    key: const ValueKey('party-pan'),
-                    controller: _pan,
-                    textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(labelText: 'PAN'),
-                    validator: _panCheck,
-                  ),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('None')),
+                    for (final name in _settings.categories)
+                      DropdownMenuItem(value: name, child: Text(name)),
+                  ],
+                  onChanged: (value) => setState(() => _category = value),
                 ),
               ],
-            ),
-            gap,
-            TextFormField(
-              key: const ValueKey('party-billing-address'),
-              controller: _billing,
-              minLines: 1,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Billing Address'),
-            ),
-            CheckboxListTile(
-              key: const ValueKey('party-same-shipping'),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              title: const Text('Shipping address same as billing'),
-              value: _sameShipping,
-              onChanged: (value) => setState(() => _sameShipping = value!),
-            ),
-            if (!_sameShipping)
+              const _FormSection('GST & address'),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      key: const ValueKey('party-gstin'),
+                      controller: _gstin,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: const InputDecoration(labelText: 'GSTIN'),
+                      validator: _gstinCheck,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: TextFormField(
+                      key: const ValueKey('party-pan'),
+                      controller: _pan,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: const InputDecoration(labelText: 'PAN'),
+                      validator: _panCheck,
+                    ),
+                  ),
+                ],
+              ),
+              gap,
               TextFormField(
-                key: const ValueKey('party-shipping-address'),
-                controller: _shipping,
+                key: const ValueKey('party-billing-address'),
+                controller: _billing,
                 minLines: 1,
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Shipping Address',
-                ),
+                decoration: const InputDecoration(labelText: 'Billing Address'),
               ),
-            const _FormSection('Balance & credit'),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    key: const ValueKey('party-opening-balance'),
-                    controller: _opening,
-                    keyboardType: money,
-                    inputFormatters: moneyFormat,
-                    decoration: const InputDecoration(
-                      labelText: 'Opening Balance',
-                      prefixText: '₹ ',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                SegmentedButton<bool>(
-                  key: const ValueKey('party-opening-direction'),
-                  showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: true, label: Text('To Collect')),
-                    ButtonSegment(value: false, label: Text('To Pay')),
-                  ],
-                  selected: {_openingToCollect},
-                  onSelectionChanged: (value) =>
-                      setState(() => _openingToCollect = value.single),
-                ),
-              ],
-            ),
-            gap,
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    key: const ValueKey('party-credit-days'),
-                    controller: _creditDays,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(
-                      labelText: 'Credit Period',
-                      suffixText: 'days',
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: TextFormField(
-                    key: const ValueKey('party-credit-limit'),
-                    controller: _creditLimit,
-                    keyboardType: money,
-                    inputFormatters: moneyFormat,
-                    decoration: const InputDecoration(
-                      labelText: 'Credit Limit',
-                      prefixText: '₹ ',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const _FormSection('More'),
-            TextFormField(
-              key: const ValueKey('party-email'),
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email'),
-            ),
-            gap,
-            TextFormField(
-              key: const ValueKey('party-notes'),
-              controller: _notes,
-              minLines: 1,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Notes'),
-            ),
-            for (final field in _settings.customFields)
-              if (_customFields[field.id] case final controller?) ...[
-                gap,
+              CheckboxListTile(
+                key: const ValueKey('party-same-shipping'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: const Text('Shipping address same as billing'),
+                value: _sameShipping,
+                onChanged: (value) => setState(() => _sameShipping = value!),
+              ),
+              if (!_sameShipping)
                 TextFormField(
-                  key: ValueKey('party-custom-${field.id}'),
-                  controller: controller,
+                  key: const ValueKey('party-shipping-address'),
+                  controller: _shipping,
+                  minLines: 1,
+                  maxLines: 3,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(labelText: field.name),
+                  decoration: const InputDecoration(
+                    labelText: 'Shipping Address',
+                  ),
                 ),
-              ],
-          ],
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.sm,
-            AppSpacing.lg,
-            AppSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
+              const _FormSection('Balance & credit'),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      key: const ValueKey('party-opening-balance'),
+                      controller: _opening,
+                      keyboardType: money,
+                      inputFormatters: moneyFormat,
+                      decoration: const InputDecoration(
+                        labelText: 'Opening Balance',
+                        prefixText: '₹ ',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  SegmentedButton<bool>(
+                    key: const ValueKey('party-opening-direction'),
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('To Collect')),
+                      ButtonSegment(value: false, label: Text('To Pay')),
+                    ],
+                    selected: {_openingToCollect},
+                    onSelectionChanged: (value) =>
+                        setState(() => _openingToCollect = value.single),
+                  ),
+                ],
+              ),
+              gap,
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      key: const ValueKey('party-credit-days'),
+                      controller: _creditDays,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: const InputDecoration(
+                        labelText: 'Credit Period',
+                        suffixText: 'days',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: TextFormField(
+                      key: const ValueKey('party-credit-limit'),
+                      controller: _creditLimit,
+                      keyboardType: money,
+                      inputFormatters: moneyFormat,
+                      decoration: const InputDecoration(
+                        labelText: 'Credit Limit',
+                        prefixText: '₹ ',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const _FormSection('More'),
+              TextFormField(
+                key: const ValueKey('party-email'),
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(labelText: 'Email'),
+              ),
+              gap,
+              TextFormField(
+                key: const ValueKey('party-notes'),
+                controller: _notes,
+                minLines: 1,
+                maxLines: 3,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'Notes'),
+              ),
+              for (final field in _settings.customFields)
+                if (_customFields[field.id] case final controller?) ...[
+                  gap,
+                  TextFormField(
+                    key: ValueKey('party-custom-${field.id}'),
+                    controller: controller,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(labelText: field.name),
+                  ),
+                ],
+            ],
           ),
-          child: FilledButton(
-            key: const ValueKey('party-save'),
-            onPressed: _saving ? null : _save,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
             ),
-            child: Text(_saving ? 'Saving…' : 'Save Party'),
+            child: FilledButton(
+              key: const ValueKey('party-save'),
+              onPressed: _saving ? null : _save,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              child: Text(_saving ? 'Saving…' : 'Save Party'),
+            ),
           ),
         ),
       ),

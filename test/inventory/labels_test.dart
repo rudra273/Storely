@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/product.dart';
-import 'package:storely/screens/kpi_widgets.dart';
 import 'package:storely/screens/products_screen.dart';
 import 'package:storely/screens/qr_sheet_screen.dart';
 import 'package:storely/theme/app_theme.dart';
@@ -181,67 +180,46 @@ void main() {
     },
   );
 
-  testWidgets(
-    'KpiSectionHeader and ItemDetailsScreen fit at 360dp without overflow',
-    (tester) async {
-      final product = (await tester.runAsync(() async {
-        final id = await db.insertProduct(
-          Product(
-            name: 'Fortune Sunflower Oil 1L',
-            sellingPrice: 155,
-            purchasePrice: 130,
-            quantity: 10,
-            gstPercent: 5,
-          ),
-        );
-        return db.getProductById(id);
-      }))!;
-
-      tester.view.physicalSize = const Size(360, 780);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: StorelyTheme.light(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
-            body: Column(
-              children: [
-                KpiSectionHeader(
-                  emoji: '📦',
-                  title: 'Inventory & Stock Intelligence',
-                ),
-              ],
-            ),
-          ),
+  testWidgets('ItemDetailsScreen fits at 360dp without overflow', (
+    tester,
+  ) async {
+    final product = (await tester.runAsync(() async {
+      final id = await db.insertProduct(
+        Product(
+          name: 'Fortune Sunflower Oil 1L',
+          sellingPrice: 155,
+          purchasePrice: 130,
+          quantity: 10,
+          gstPercent: 5,
         ),
       );
-      await tester.pump();
-      expect(tester.takeException(), isNull);
+      return db.getProductById(id);
+    }))!;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: StorelyTheme.light(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: ItemDetailsScreen(
-            product: product,
-            categories: const ['Oil'],
-            units: const ['pcs', 'ltr'],
-            scanBarcode: (_) async => null,
-          ),
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: StorelyTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ItemDetailsScreen(
+          product: product,
+          categories: const ['Oil'],
+          units: const ['pcs', 'ltr'],
+          scanBarcode: (_) async => null,
         ),
-      );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 50)),
-      );
-      await tester.pump();
-      expect(tester.takeException(), isNull);
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
 
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump();
-    },
-  );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
 }

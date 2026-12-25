@@ -120,7 +120,7 @@ class _HeldBillsSheetState extends State<_HeldBillsSheet> {
       if (!mounted) return;
       setState(() {
         _loadingHandoffs = false;
-        _handoffMessage = error.toString().replaceFirst('Bad state: ', '');
+        _handoffMessage = friendlyError(error);
       });
     }
   }
@@ -147,7 +147,7 @@ class _HeldBillsSheetState extends State<_HeldBillsSheet> {
       if (!mounted) return;
       setState(() {
         _busyHandoffId = null;
-        _handoffMessage = error.toString().replaceFirst('Bad state: ', '');
+        _handoffMessage = friendlyError(error);
       });
     }
   }
@@ -155,6 +155,13 @@ class _HeldBillsSheetState extends State<_HeldBillsSheet> {
   Future<void> _discardHandoff(DraftHandoff handoff) async {
     final discarder = widget.onDiscardCloudHandoff;
     if (discarder == null || _busyHandoffId != null) return;
+    final sure = await confirmLoss(
+      context,
+      title: context.l10n.askHandoffTitle,
+      body: context.l10n.askHeldBody(handoff.label),
+      action: context.l10n.discard,
+    );
+    if (!sure || !mounted || _busyHandoffId != null) return;
     setState(() {
       _busyHandoffId = handoff.uuid;
       _handoffMessage = null;
@@ -179,7 +186,7 @@ class _HeldBillsSheetState extends State<_HeldBillsSheet> {
       if (!mounted) return;
       setState(() {
         _busyHandoffId = null;
-        _handoffMessage = error.toString().replaceFirst('Bad state: ', '');
+        _handoffMessage = friendlyError(error);
       });
     }
   }
@@ -370,6 +377,13 @@ class _HeldBillsSheetState extends State<_HeldBillsSheet> {
                             tooltip: 'Delete held bill',
                             icon: const Icon(Icons.delete_outline_rounded),
                             onPressed: () async {
+                              final sure = await confirmLoss(
+                                context,
+                                title: context.l10n.askHeldTitle,
+                                body: context.l10n.askHeldBody(bill.label),
+                                action: context.l10n.delete,
+                              );
+                              if (!sure || !mounted) return;
                               try {
                                 await widget.onDelete(bill);
                                 if (mounted) {
@@ -384,7 +398,7 @@ class _HeldBillsSheetState extends State<_HeldBillsSheet> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                      'Could not delete this cart: $error',
+                                      'Could not delete this cart: ${friendlyError(error)}',
                                     ),
                                   ),
                                 );

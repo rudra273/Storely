@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:storely/l10n/app_localizations.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/purchase_document.dart';
 import 'package:storely/models/party.dart';
@@ -206,6 +207,17 @@ void main() {
         expect(doc.returns, hasLength(1));
         expect(doc.returns.first.returnNumber, 'DN/2627/0001');
         expect(doc.returns.first.items.single.quantity, '2');
+        // Not sent for older returns; a little below zero after a round-off.
+        expect(doc.returns.first.discountAmount, '0');
+        final rounded = PurchaseReturnRecord.fromJson({
+          ...doc.returns.first.toJson(),
+          'discount_amount': '-0.40',
+        });
+        expect(rounded.discountAmount, '-0.4');
+        expect(
+          PurchaseReturnRecord.fromJson(rounded.toJson()).discountAmount,
+          '-0.4',
+        );
         expect(doc.lineItems.single.returnedQuantity, '2');
         expect(doc.lineItems.single.returnableQuantity, '8');
 
@@ -315,6 +327,7 @@ void main() {
         'payment_status': 'unpaid',
       });
       await backend.previewPurchaseTerms('s1', {'subtotal': '100.00'});
+      await backend.previewPurchaseReturn('s1', 'r1', {'items': const []});
       await backend.createPurchaseReturn('s1', 'r1', {'reason': 'Damaged'});
       await backend.reverseSupplierPayment(
         's1',
@@ -337,6 +350,7 @@ void main() {
         'POST /v1/shops/s1/purchase-receipts/r1/reverse',
         'POST /v1/shops/s1/purchase-receipts/r1/payment-terms',
         'POST /v1/shops/s1/purchase-receipts/preview',
+        'POST /v1/shops/s1/purchase-receipts/r1/returns/preview',
         'POST /v1/shops/s1/purchase-receipts/r1/returns',
         'POST /v1/shops/s1/suppliers/sup1/payments/pay1/reverse',
         'GET /v1/shops/s1/suppliers/sup1/statement',
@@ -512,6 +526,8 @@ void main() {
 
         await tester.pumpWidget(
           const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: PurchaseHistoryScreen(isCloudLinkedOverride: true),
           ),
         );
@@ -562,7 +578,7 @@ void main() {
     );
 
     testWidgets(
-      'SupplierPaymentsScreen displays D08 confirmed/pending/projected balances and D07 allocation selector',
+      'SupplierPaymentsScreen shows what is owed after waiting payments and the bill selector',
       (tester) async {
         final supplierUuid = 'sup-ui-2';
         await tester.runAsync(() async {
@@ -606,6 +622,8 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: SupplierPaymentsScreen(
               supplier: Party(
                 type: PartyType.supplier,
@@ -619,7 +637,7 @@ void main() {
         );
         for (
           var i = 0;
-          i < 20 && find.textContaining('Confirmed balance').evaluate().isEmpty;
+          i < 20 && find.text('You owe').evaluate().isEmpty;
           i++
         ) {
           await tester.runAsync(
@@ -628,13 +646,9 @@ void main() {
           await tester.pump();
         }
 
-        expect(find.text('Confirmed balance: ₹100.00'), findsOneWidget);
-        expect(find.text('Pending on this device: ₹30.00'), findsOneWidget);
-        expect(
-          find.text('Projected balance after sync: ₹70.00'),
-          findsOneWidget,
-        );
-        expect(find.text('Oldest unpaid bills (FIFO)'), findsOneWidget);
+        expect(find.text('₹70.00'), findsOneWidget);
+        expect(find.text('₹30.00 paid, waiting to sync'), findsOneWidget);
+        expect(find.text('Oldest unpaid bill first'), findsOneWidget);
         expect(find.text('Reference (optional)'), findsOneWidget);
         expect(find.text('Notes (optional)'), findsOneWidget);
         expect(tester.takeException(), isNull);

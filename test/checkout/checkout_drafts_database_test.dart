@@ -38,36 +38,6 @@ void main() {
   });
   tearDown(disposeTestDatabase);
 
-  test('Assist replay after reopen rolls back all changed lines', () async {
-    final accepted = (await db.saveCartDraft(
-      [
-        ...cart.cart.items,
-        BillItem(productName: 'Milk', quantity: 2, sellingPriceSnapshot: 10),
-      ],
-      expectedScope: scope,
-      expectedCart: cart,
-      assistOps: ['op1'],
-      assistParty: {'name': 'Ramesh'},
-    ))!;
-    await db.close();
-    final reopened = (await db.loadCheckoutCart(scope))!;
-    expect(reopened.state['assist_ops'], ['op1']);
-    await expectLater(
-      db.saveCartDraft(
-        cart.cart.items,
-        expectedScope: scope,
-        expectedCart: reopened,
-        assistOps: ['op1', 'op2'],
-        assistParty: {'name': 'Different'},
-      ),
-      throwsStateError,
-    );
-    final untouched = (await db.loadCheckoutCart(scope))!;
-    expect(untouched.revision, accepted.revision);
-    expect(untouched.cart.items.length, 2);
-    expect(untouched.state['raw']['name'], 'Ramesh');
-    expect(untouched.state['assist_ops'], ['op1']);
-  });
   test(
     'legacy cart has no metadata and raw invalid text survives reopen exactly',
     () async {
@@ -280,7 +250,7 @@ void main() {
       await sql.execute('PRAGMA user_version = 27');
       await db.close();
       expect((await db.loadCheckoutCart(scope))!.state, isEmpty);
-      expect((await db.database).getVersion(), completion(31));
+      expect((await db.database).getVersion(), completion(33));
     },
   );
   test(

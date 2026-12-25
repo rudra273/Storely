@@ -7,7 +7,6 @@ import 'package:storely/screens/ai/storely_ai.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/l10n.dart';
@@ -15,75 +14,13 @@ import 'package:storely/models/bill.dart';
 import 'package:storely/models/bill_settings.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/scan_screen.dart';
-import 'package:storely/services/ai/assist.dart';
-import 'package:storely/services/api/api_client.dart';
-import 'package:storely/services/api/token_store.dart';
-import 'package:storely/services/cloud/api_cloud_backend.dart';
+import 'package:storely/services/ai/ai_messages.dart';
 import 'package:storely/services/cloud_service.dart';
 import 'package:storely/utils/test_keys.dart';
 
+import '../support/fake_cloud.dart';
 import '../support/test_database.dart';
 import '../support/widget_io.dart';
-
-http.Response _json(Object body, [int status = 200]) => http.Response(
-  jsonEncode(body),
-  status,
-  headers: {'content-type': 'application/json'},
-);
-
-http.Response _failure(int status, String code, String message) => _json({
-  'error': {'code': code, 'message': message},
-}, status);
-
-const _tokens = {
-  'access_token': 'tok-1',
-  'refresh_token': 'ref-1',
-  'expires_in': 900,
-};
-const _me = {'id': 'u1', 'email': 'owner@shop.test', 'email_verified': true};
-
-class _HandoffServerHarness {
-  final calls = <String>[];
-  final bodies = <String, Object?>{};
-  final routes = <String, FutureOr<http.Response> Function(http.Request)>{};
-  late final ApiClient api;
-  late final ApiCloudBackend backend;
-
-  _HandoffServerHarness({String deviceLabel = 'Counter Phone'}) {
-    routes['POST /v1/auth/login'] = (_) => _json(_tokens);
-    routes['GET /v1/me'] = (_) => _json(_me);
-    api = ApiClient(
-      baseUrl: Uri.parse('https://api.test'),
-      httpClient: MockClient((request) async {
-        final key = '${request.method} ${request.url.path}';
-        calls.add(key);
-        bodies[key] = request.body.isEmpty ? null : jsonDecode(request.body);
-        final handler = routes[key];
-        if (handler == null) {
-          return _failure(404, 'not_found', 'no route $key');
-        }
-        return handler(request);
-      }),
-      tokens: MemoryTokenStore(),
-    );
-    backend = ApiCloudBackend(api, deviceLabel: deviceLabel);
-  }
-
-  Future<void> signIn() async {
-    final user = await backend.signIn('owner@shop.test', 'pw');
-    CloudService.instance.setBackendForTesting(backend);
-    CloudService.instance.state.value = CloudState(
-      config: const CloudConfig.api('https://api.test'),
-      user: user,
-      membership: CloudMembership.member,
-      shopRole: 'owner',
-    );
-  }
-
-  void dispose() {
-    api.dispose();
-  }
-}
 
 Future<void> _openScanScreen(
   WidgetTester tester, {
@@ -116,7 +53,9 @@ void main() {
     originalCloudState = CloudService.instance.state.value;
     CloudService.instance.setBackendForTesting(null);
     CloudService.instance.state.value = const CloudState();
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      'storely_ai_notice.${cloudUser['id']}': 1,
+    });
     await resetTestDatabase('draft-handoff-test.db');
     await db.saveBillSettings(BillSettings());
   });
@@ -131,14 +70,14 @@ void main() {
   group('CloudService draft handoff API client', () {
     test('publish, list, claim, 409 conflict, and discard', () async {
       final shopId = await db.currentShopId();
-      final harness = _HandoffServerHarness(deviceLabel: 'Cashier Phone');
+      final harness = FakeCloud(deviceLabel: 'Cashier Phone');
       addTearDown(harness.dispose);
       await harness.signIn();
 
       var claimedOnce = false;
       harness.routes['POST /v1/shops/$shopId/draft-handoffs'] = (request) {
         final body = jsonDecode(request.body) as Map<String, dynamic>;
-        return _json({
+        return jsonReply({
           'uuid': 'h-1',
           'source_device_label': body['source_device_label'],
           'label': body['label'],
@@ -151,22 +90,23 @@ void main() {
           'created_at': '2026-11-27T10:00:00Z',
         }, 201);
       };
-      harness.routes['GET /v1/shops/$shopId/draft-handoffs'] = (_) => _json({
-        'items': [
-          {
-            'uuid': 'h-1',
-            'source_device_label': 'Web POS',
-            'label': 'Walk-in cart',
-            'item_count': 2,
-            'status': 'available',
-            'created_at': '2026-11-27T10:00:00Z',
-          },
-        ],
-      });
+      harness.routes['GET /v1/shops/$shopId/draft-handoffs'] = (_) =>
+          jsonReply({
+            'items': [
+              {
+                'uuid': 'h-1',
+                'source_device_label': 'Web POS',
+                'label': 'Walk-in cart',
+                'item_count': 2,
+                'status': 'available',
+                'created_at': '2026-11-27T10:00:00Z',
+              },
+            ],
+          });
       harness.routes['POST /v1/shops/$shopId/draft-handoffs/h-1/claim'] =
           (request) {
             if (claimedOnce) {
-              return _failure(
+              return failureReply(
                 409,
                 'draft_already_claimed',
                 'Draft handoff already claimed',
@@ -174,7 +114,7 @@ void main() {
             }
             claimedOnce = true;
             final body = jsonDecode(request.body) as Map<String, dynamic>;
-            return _json({
+            return jsonReply({
               'uuid': 'h-1',
               'source_device_label': 'Web POS',
               'label': 'Walk-in cart',
@@ -200,7 +140,7 @@ void main() {
       harness.routes['DELETE /v1/shops/$shopId/draft-handoffs/h-2'] = (_) =>
           http.Response('', 204);
       harness.routes['DELETE /v1/shops/$shopId/draft-handoffs/h-1'] = (_) =>
-          _failure(409, 'draft_already_claimed', 'Already claimed');
+          failureReply(409, 'draft_already_claimed', 'Already claimed');
 
       final published = await CloudService.instance.publishDraftHandoff(
         label: 'Counter cart',
@@ -263,26 +203,25 @@ void main() {
     for (final mode in ['online', 'offline', 'limit', 'large']) {
       testWidgets('full screen and $mode state', (tester) async {
         FlutterSecureStorage.setMockInitialValues({});
-        final harness = _HandoffServerHarness();
+        final harness = FakeCloud();
         addTearDown(harness.dispose);
-        harness.routes['POST /v1/auth/login'] = (_) => _json({
-          ..._tokens,
+        harness.routes['POST /v1/auth/login'] = (_) => jsonReply({
+          ...cloudTokens,
           'access_token':
-              'test.${base64Url.encode(utf8.encode(jsonEncode({'sub': _me['id']})))}.test',
+              'test.${base64Url.encode(utf8.encode(jsonEncode({'sub': cloudUser['id']})))}.test',
         });
         await tester.runAsync(harness.signIn);
         final shop = await tester.runAsync(db.currentShopId);
         harness.routes['GET /v1/shops/$shop/ai/access'] = (_) {
           if (mode == 'offline') throw const SocketException('offline');
-          return _json({
-            'modes': ['text', 'voice'],
-            'features': ['help', 'bill', 'chat'],
-            'remaining': mode == 'limit' ? 0 : null,
-            'questions_left': mode == 'limit' ? 0 : 12,
-            'voice_left': 3,
-            'reset_at': '2030-01-01T00:00:00Z',
-            'contract_version': 1,
-          });
+          return jsonReply(
+            aiAccessReply(
+              analyst: mode != 'limit',
+              questions: mode == 'limit' ? 0 : 12,
+              chats: 1,
+              reason: mode == 'limit' ? 'ai_daily_limit' : null,
+            ),
+          );
         };
         // One pipeline for typed text and suggestions: the model asks for a
         // tool, the phone runs it, the model answers with its card.
@@ -292,19 +231,21 @@ void main() {
         var capacity = false;
         harness.routes['POST /v1/shops/$shop/ai/chat'] = (request) async {
           if (mode == 'limit') {
-            return _failure(429, 'ai_daily_limit', 'used');
+            return failureReply(429, 'ai_daily_limit', 'used');
           }
-          if (capacity) return _failure(429, 'ai_capacity', 'full');
+          if (capacity) return failureReply(429, 'ai_capacity', 'full');
           final body = jsonDecode(request.body) as Map<String, dynamic>;
           final echo = {
+            'v': 3,
+            'access': aiAccessReply(chats: 1),
             'conversation_id': body['conversation_id'],
             'turn_id': body['turn_id'],
             'step': body['step'],
           };
           if (body['step'] == 0) {
-            messages.add(body['message'] as String);
-            final week = body['message'] == 'Explain my week';
-            return _json({
+            messages.add(body['question'] as String);
+            final week = body['question'] == 'Explain my week';
+            return jsonReply({
               ...echo,
               'status': 'tool_calls',
               'tool_calls': [
@@ -325,21 +266,23 @@ void main() {
                       }
                     : {'call_id': 's', 'name': 'low_stock', 'arguments': {}},
               ],
-              'history': [
-                {'type': 'user_input', 'content': body['message']},
+              'append': [
+                {'type': 'question', 'text': body['question']},
               ],
             });
           }
           final result = (body['tool_results'] as List).single as Map;
-          expect(result['is_error'], isFalse);
+          expect(result.containsKey('is_error'), isFalse);
           await writing?.future;
-          if (broken) return _failure(503, 'ai_unavailable', 'down');
-          return _json({
+          if (broken) return failureReply(503, 'ai_unavailable', 'down');
+          return jsonReply({
             ...echo,
             'status': 'answer',
             'answer': 'Here is what I found.',
             'cards': [result['call_id']],
-            'history': body['history'],
+            'append': [
+              {'type': 'answer', 'text': 'Here is what I found.'},
+            ],
           });
         };
         tester.view.physicalSize = const Size(390, 844);
@@ -429,35 +372,32 @@ void main() {
       tester,
     ) async {
       FlutterSecureStorage.setMockInitialValues({});
-      final harness = _HandoffServerHarness();
+      final harness = FakeCloud();
       addTearDown(harness.dispose);
-      harness.routes['POST /v1/auth/login'] = (_) => _json({
-        ..._tokens,
+      harness.routes['POST /v1/auth/login'] = (_) => jsonReply({
+        ...cloudTokens,
         'access_token':
-            'test.${base64Url.encode(utf8.encode(jsonEncode({'sub': _me['id']})))}.test',
+            'test.${base64Url.encode(utf8.encode(jsonEncode({'sub': cloudUser['id']})))}.test',
       });
       await tester.runAsync(harness.signIn);
       final shop = await tester.runAsync(db.currentShopId);
-      harness.routes['GET /v1/shops/$shop/ai/access'] = (_) => _json({
-        'modes': ['text'],
-        'features': ['help', 'bill', 'chat'],
-        'questions_left': 12,
-        'reset_at': '2030-01-01T00:00:00Z',
-        'contract_version': 1,
-      });
+      harness.routes['GET /v1/shops/$shop/ai/access'] = (_) =>
+          jsonReply(aiAccessReply());
       // Like the server, answers one question of a conversation at a time.
       final sent = <String>[];
       final slow = Completer<void>();
       var open = 0;
       harness.routes['POST /v1/shops/$shop/ai/chat'] = (request) async {
         final body = jsonDecode(request.body) as Map<String, dynamic>;
-        sent.add('${body['message']} ${body['step']}');
-        if (open > 0) return _failure(429, 'ai_throttled', 'busy');
+        sent.add('${body['question']} ${body['step']}');
+        if (open > 0) return failureReply(429, 'ai_throttled', 'busy');
         open++;
-        final first = body['message'] == 'First question';
+        final first = body['question'] == 'First question';
         if (first) await slow.future;
         open--;
-        return _json({
+        return jsonReply({
+          'v': 3,
+          'access': aiAccessReply(),
           'conversation_id': body['conversation_id'],
           'turn_id': body['turn_id'],
           'step': body['step'],
@@ -466,10 +406,12 @@ void main() {
             'tool_calls': [
               {'call_id': 's', 'name': 'low_stock', 'arguments': {}},
             ]
-          else
+          else ...{
             'answer': 'Second answer.',
-          'history': [
-            {'type': 'user_input', 'content': body['message']},
+            'cards': <String>[],
+          },
+          'append': [
+            {'type': 'question', 'text': body['question']},
           ],
         });
       };
@@ -524,7 +466,7 @@ void main() {
   testWidgets('A chat bill draft opens in checkout with no AI session', (
     tester,
   ) async {
-    final harness = _HandoffServerHarness();
+    final harness = FakeCloud();
     addTearDown(harness.dispose);
     await tester.runAsync(harness.signIn);
     final (scope, sugar) = (await tester.runAsync(() async {
@@ -534,13 +476,6 @@ void main() {
       return (await db.captureCheckoutScope(), await db.getProductById(id));
     }))!;
     final cart = await tester.runAsync(() => db.loadCheckoutCart(scope));
-    final session = AssistSession(
-      cart?.cart.uuid,
-      (cart?.revision ?? 0).toString(),
-      CloudService.instance.accountApi!.user!.id,
-      scope.shopId,
-      scope.deviceId,
-    );
     tester.view.physicalSize = const Size(1000, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -550,9 +485,13 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: ScanScreen(
-          aiDraft: (
-            session: session,
-            lines: {const AssistAdd('op-1', 'chini', 'kg', 2): sugar!},
+          aiDraft: AiDraft(
+            cart: cart?.cart.uuid,
+            revision: cart?.revision ?? 0,
+            actor: CloudService.instance.accountApi!.user!.id,
+            shop: scope.shopId,
+            device: scope.deviceId,
+            lines: {const SpokenItem('op-1', 'chini', 'kg', 2): sugar!},
           ),
         ),
       ),
@@ -577,7 +516,7 @@ void main() {
     testWidgets('Voice floats below Add Item (populated: $populated)', (
       tester,
     ) async {
-      final harness = _HandoffServerHarness();
+      final harness = FakeCloud();
       addTearDown(harness.dispose);
       await tester.runAsync(harness.signIn);
       await _openScanScreen(
@@ -665,16 +604,16 @@ void main() {
       'Send to another device publishes cart + metadata and clears local cart',
       (tester) async {
         final shopId = (await tester.runAsync(db.currentShopId))!;
-        final harness = _HandoffServerHarness(deviceLabel: 'Front Phone');
+        final harness = FakeCloud(deviceLabel: 'Front Phone');
         addTearDown(harness.dispose);
         await tester.runAsync(harness.signIn);
 
         Map<String, dynamic>? publishedBody;
         harness.routes['GET /v1/shops/$shopId/draft-handoffs'] = (_) =>
-            _json({'items': []});
+            jsonReply({'items': []});
         harness.routes['POST /v1/shops/$shopId/draft-handoffs'] = (request) {
           publishedBody = jsonDecode(request.body) as Map<String, dynamic>;
-          return _json({
+          return jsonReply({
             'uuid': 'h-pub-1',
             'source_device_label': publishedBody!['source_device_label'],
             'label': publishedBody!['label'],
@@ -751,7 +690,7 @@ void main() {
         final shopId = setup.shopId;
         final productId = setup.productId;
 
-        final harness = _HandoffServerHarness(deviceLabel: 'Billing Phone');
+        final harness = FakeCloud(deviceLabel: 'Billing Phone');
         addTearDown(harness.dispose);
         await tester.runAsync(harness.signIn);
 
@@ -783,11 +722,11 @@ void main() {
         ];
 
         harness.routes['GET /v1/shops/$shopId/draft-handoffs'] = (_) =>
-            _json({'items': List<Map<String, dynamic>>.from(available)});
+            jsonReply({'items': List<Map<String, dynamic>>.from(available)});
         harness.routes['POST /v1/shops/$shopId/draft-handoffs/h-conflict/claim'] =
             (_) {
               available.removeWhere((row) => row['uuid'] == 'h-conflict');
-              return _failure(
+              return failureReply(
                 409,
                 'draft_already_claimed',
                 'Already claimed on another device',
@@ -801,7 +740,7 @@ void main() {
         harness.routes['POST /v1/shops/$shopId/draft-handoffs/h-claim/claim'] =
             (_) {
               available.removeWhere((row) => row['uuid'] == 'h-claim');
-              return _json({
+              return jsonReply({
                 'uuid': 'h-claim',
                 'source_device_label': 'Web Desk',
                 'label': 'Active Cart',
@@ -851,6 +790,10 @@ void main() {
         await tester.tap(
           find.byKey(const ValueKey('handoff-discard-h-discard')),
         );
+        await settleIo(tester);
+        // Nothing goes until the person agrees.
+        expect(find.text('Old Cart'), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('confirm-loss')));
         await settleIo(tester);
         expect(find.text('Old Cart'), findsNothing);
 

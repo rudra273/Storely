@@ -223,9 +223,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
     } else if (widget.initialState.isNotEmpty) {
       // Flat metadata format published by the web client's draft handoff.
       final flat = widget.initialState;
-      final customer = flat['customer'] is Map
-          ? flat['customer'] as Map
-          : flat;
+      final customer = flat['customer'] is Map ? flat['customer'] as Map : flat;
       String? str(Object? v) =>
           v is String ? v : (v is num ? v.toString() : null);
       void fill(TextEditingController c, Object? v) {
@@ -353,7 +351,8 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
             setState(() {
               _rawWrites--;
               _persisting = _rawWrites > 0;
-              _draftError = 'Could not keep checkout entries: $error';
+              _draftError =
+                  'Could not keep checkout entries: ${friendlyError(error)}';
             });
           },
         );
@@ -421,9 +420,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
     if (date == null || DateUtils.isSameDay(date, DateTime.now())) {
       return context.l10n.billToday;
     }
-    return DateFormat.yMMMd(
-      Localizations.localeOf(context).toLanguageTag(),
-    ).format(date);
+    return DateFormat.yMMMd(context.dateLocale).format(date);
   }
 
   Future<void> _submit(double total, {bool startNew = false}) async {
@@ -1777,7 +1774,7 @@ class _BillCheckoutSheetState extends State<_BillCheckoutSheet> {
                             });
                           } catch (error) {
                             if (mounted) {
-                              _showCheckoutError(error.toString());
+                              _showCheckoutError(friendlyError(error));
                             }
                           } finally {
                             if (mounted) {

@@ -227,7 +227,7 @@ class _StockAdjustSheetState extends State<_StockAdjustSheet> {
               key: const ValueKey('stock-adjust-preview'),
               style: AppText.caption.copyWith(
                 color: selected.quantity + delta < -stockQuantityEpsilon
-                    ? AppColors.error
+                    ? AppColors.dangerOf(context)
                     : muted,
               ),
             ),

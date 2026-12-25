@@ -90,9 +90,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addItems => 'Add items';
 
   @override
-  String get completeBill => 'Complete bill';
-
-  @override
   String get holdBill => 'Hold bill';
 
   @override
@@ -367,10 +364,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Try billing straight away. Delete them any time.';
 
   @override
-  String get bsTitle => 'Bill Settings';
+  String get bsTitle => 'Invoice design & number';
 
   @override
-  String get bsSave => 'Save Bill Settings';
+  String get bsSave => 'Save invoice settings';
 
   @override
   String get bsSaving => 'Saving...';
@@ -393,7 +390,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bsDiscardTitle => 'Discard changes?';
 
   @override
-  String get bsDiscardBody => 'Your bill settings changes are not saved yet.';
+  String get bsDiscardBody =>
+      'Your invoice settings changes are not saved yet.';
 
   @override
   String get bsKeepEditing => 'Keep editing';
@@ -731,7 +729,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ioHint =>
-      'For this bill only. Your saved bill settings don\'t change.';
+      'For this bill only. Your saved invoice settings don\'t change.';
 
   @override
   String get ioPaper => 'Paper';
@@ -825,7 +823,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prStyleHint =>
-      'Saved in Bill Settings, so every device prints the same style.';
+      'Saved in Invoice design & number, so every device prints the same style.';
 
   @override
   String get prStyleSaved => 'Receipt style saved.';
@@ -1008,9 +1006,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeNoShopName => 'No store name';
 
   @override
-  String get storeEditShopRestricted => 'Only admin or owner can edit';
-
-  @override
   String get storeRoleOwner => 'Owner';
 
   @override
@@ -1094,9 +1089,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeTheme => 'Theme';
 
   @override
-  String get storeThemeHint => 'Use system, light, or dark mode.';
-
-  @override
   String get storeThemeSystem => 'System';
 
   @override
@@ -1104,9 +1096,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeThemeDark => 'Dark';
-
-  @override
-  String get storeLanguageAuto => 'Auto';
 
   @override
   String get storeLock => 'App Lock';
@@ -1179,7 +1168,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get storeMembers => 'Team Members';
+  String get storeMembers => 'Staff';
 
   @override
   String get storeReportProblem => 'Report a problem';
@@ -1221,7 +1210,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeHelpIntro =>
-      'Store is where you set the business rules used by products, bills, and sync.';
+      'More is where you set the business rules used by products, bills, and sync.';
 
   @override
   String get storeHelpSetup => 'Before daily use';
@@ -1243,7 +1232,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeHelpInvoice =>
-      'Bill Settings controls invoice numbering, logo, signature, footer, and visible bill fields.';
+      'Invoice design & number controls invoice numbering, logo, signature, footer, and visible bill fields.';
 
   @override
   String get storeHelpStock =>
@@ -1307,7 +1296,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billsHelpSettings =>
-      'Bill settings in Store control invoice title, numbering, logo, signature, and visible fields.';
+      'Invoice design & number in More controls invoice title, numbering, logo, signature, and visible fields.';
 
   @override
   String get billsHelpAfter => 'After saving';
@@ -1414,7 +1403,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeQaAddItem => 'Add item';
 
   @override
-  String get homeQaAddExpense => 'Add expense';
+  String get homeQaAddItemHint => 'Name, price and stock';
 
   @override
   String get homeQaDayBook => 'Day book';
@@ -1432,7 +1421,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeWalkInCustomer => 'Walk-in customer';
 
   @override
-  String get homeAssistAsk => 'Quick bill';
+  String get homeAssistTitle => 'Speak, I’ll bill';
 
   @override
   String get homeAssistExample1 => '“Ramesh ke liye 2 aloo”';
@@ -1450,26 +1439,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeStorelyAi => 'Storely AI';
 
   @override
-  String get homeBillByVoice => 'Bill by voice';
-
-  @override
   String get homePreview => 'Preview';
 
   @override
   String get homeAssistPreviewLabel =>
-      'Storely Assist. Speak or type a bill. Preview';
-
-  @override
-  String get homeAiBannerPreviewLabel => 'Storely AI: Bill by voice. Preview';
-
-  @override
-  String get homeAiBannerLabel => 'Start a bill by voice';
+      'Storely AI: Speak or type a bill. Preview';
 
   @override
   String get homeHideBanner => 'Hide';
 
   @override
-  String get homeAiBannerHidden => 'Banner hidden.';
+  String get bannerHidden => 'Banner hidden.';
+
+  @override
+  String get bannerPhotoTitle => 'Add a supplier bill from a photo';
+
+  @override
+  String get bannerPhotoAction => 'Scan a bill';
+
+  @override
+  String get bannerAskTitle => 'Ask about your shop';
+
+  @override
+  String get bannerAskAction => '“Who owes me money?”';
+
+  @override
+  String get bannerPremiumTitle => 'Keep every bill safe';
+
+  @override
+  String get bannerStaffLabel => 'Your staff';
+
+  @override
+  String get bannerStaffTitle => 'Let your staff make bills too';
+
+  @override
+  String get bannerStaffAction => 'Add staff';
 
   @override
   String get homeYourBusinesses => 'Your businesses';
@@ -2198,7 +2202,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardLanguageHint =>
-      'अपनी भाषा चुनें. You can change it later in Store settings.';
+      'अपनी भाषा चुनें. You can change it later in More → App settings.';
 
   @override
   String get loginSubtitle =>
@@ -2227,7 +2231,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinBusinessStep1 =>
-      'Ask the owner to invite your Gmail address from Store → Team Members.';
+      'Ask the owner to invite your Gmail address from More → Staff.';
 
   @override
   String get joinBusinessStep2 =>
@@ -2238,7 +2242,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String joinNoInviteBody(String email) {
-    return 'There is no invitation for $email. Ask the owner to invite this Gmail address from Store → Team Members, then try again.';
+    return 'There is no invitation for $email. Ask the owner to invite this Gmail address from More → Staff, then try again.';
   }
 
   @override
@@ -2358,7 +2362,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizPickBody =>
-      'Your account has more than one business. Choose the one to open on this phone. You can switch later in Store, Businesses.';
+      'Your account has more than one business. Choose the one to open on this phone. You can switch later in More → Store Profile.';
 
   @override
   String get bizInvitations => 'Invitations';
@@ -2602,6 +2606,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemsExportHint => 'Your full item list';
 
   @override
+  String get itemsImport => 'Import from Excel or CSV';
+
+  @override
+  String get itemsImportHint => 'Adds items and the stock you already have';
+
+  @override
+  String get itemsAddWithAi => 'Add using AI';
+
+  @override
+  String get itemsAddWithAiHint => 'From a photo or file of your items';
+
+  @override
+  String get stockerTakePhoto => 'Take a photo';
+
+  @override
+  String get stockerChoosePhotos => 'Choose photos';
+
+  @override
+  String get stockerFile => 'Excel or CSV file';
+
+  @override
+  String get stockerBillPhotoHint => 'A supplier bill, one photo for each page';
+
+  @override
+  String get stockerBillFileHint => 'A supplier’s bill saved as a file';
+
+  @override
+  String get stockerListPhotoHint =>
+      'An item list or price list, printed or handwritten';
+
+  @override
+  String get stockerListFileHint => 'Any item list, such as one from Tally';
+
+  @override
+  String stockerReadsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reads left today',
+      one: '1 read left today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockerChecking => 'Checking today’s reads…';
+
+  @override
+  String get stockerNoPhotos =>
+      'No photo can be read now. A file can still be added.';
+
+  @override
+  String get isgAddItems => 'Add items';
+
+  @override
   String get itemsSelect => 'Select items';
 
   @override
@@ -2817,10 +2876,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreFooter => 'Made for Indian shops';
-
-  @override
-  String get moreGstinMissing =>
-      'GSTIN not added · Add it to print tax invoices';
 
   @override
   String get moreEditShop => 'Edit shop';
@@ -3102,17 +3157,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String accPending(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count changes waiting to sync',
-      one: '1 change waiting to sync',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get accOffline => 'Offline · billing still works';
 
   @override
@@ -3358,6 +3402,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get termsRecords =>
       'Only enter information you have permission to use and share. Check invoices, stock, tax settings and reports before relying on them or sharing them with customers.';
+
+  @override
+  String get termsAiTitle => 'Storely AI';
+
+  @override
+  String get termsAi =>
+      'Storely AI is optional and has daily limits. It can make mistakes and is not tax, legal or financial advice. Check every item, quantity, price, total and answer before you save, bill or act on it. Only send voice, photos and files you have permission to share.';
 
   @override
   String get termsPrivacyTitle => 'Your privacy';
@@ -3661,115 +3712,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Preview unavailable. The bill is saved, and you can still print or share it.';
 
   @override
-  String get assistBilling => 'Add items with Assist';
-
-  @override
-  String get assistHelp => 'Ask about Storely';
-
-  @override
-  String get assistManual => 'Assist unavailable. Continue manually.';
-
-  @override
-  String get assistPrompt => 'Add 2 packs milk and 1 kg rice';
-
-  @override
-  String get assistAllowance => 'Trials left today';
-
-  @override
-  String get assistReset => 'Renews at midnight IST';
-
-  @override
-  String get assistMiss => 'No matching item and unit';
-
-  @override
-  String get assistApply => 'Add selected items';
+  String get assistManual => 'Storely AI is unavailable. Continue manually.';
 
   @override
   String get assistSkip => 'Skip';
 
   @override
-  String get assistSend => 'Send';
-
-  @override
-  String get assistPending =>
-      'Items saved. Acknowledgement pending. Check the bill before retrying.';
-
-  @override
-  String get assistStock => 'Insufficient stock';
-
-  @override
-  String get assistHelpHint => 'For item entry, open Assist in Create Bill.';
-
-  @override
-  String get assistSignIn => 'Sign in to use Storely Assist.';
-
-  @override
-  String get assistDisclosure =>
-      'When you tap Send, Storely sends your text to Google Gemini. Leave out personal details, passwords and payment information.';
-
-  @override
-  String get assistUnsupportedBill =>
-      'No items added. Try a customer name, item and quantity.';
-
-  @override
-  String get assistUnsupportedHelp =>
-      'Try asking about a Storely feature without including personal details.';
-
-  @override
-  String get assistUnavailableBill =>
-      'Assist is unavailable. Your bill is unchanged. Continue manually.';
-
-  @override
-  String get assistLimit =>
-      'Daily limit reached. Try again after midnight IST.';
-
-  @override
-  String get assistVoiceNotice =>
-      'Voice sends audio to Google Gemini. Avoid private details. Exact matches go into your draft automatically. You choose when items are similar. Listening resumes until you stop.';
+  String get assistSignIn => 'Sign in to use Storely AI.';
 
   @override
   String get assistVoiceDenied => 'Allow microphone access to speak a bill.';
-
-  @override
-  String get assistVoiceStopped =>
-      'Voice stopped. Check the draft before trying again.';
-
-  @override
-  String get assistVoiceWaiting => 'Please wait…';
-
-  @override
-  String get assistVoiceListening => 'Listening in English, Hindi or Hinglish…';
-
-  @override
-  String get assistVoiceWarning => 'Listening ends in a few seconds';
-
-  @override
-  String get assistVoiceStart => 'Start voice billing';
-
-  @override
-  String get assistVoiceStop => 'Stop voice';
-
-  @override
-  String get assistVoiceInterrupt => 'Skip reply';
-
-  @override
-  String get assistVoiceMute => 'Toggle spoken replies';
-
-  @override
-  String get assistVoiceReply => 'Assist is replying';
-
-  @override
-  String get assistChooseCustomer =>
-      'Choose the customer on the bill, then try again.';
-
-  @override
-  String get assistMicSearching => 'Searching your items';
-
-  @override
-  String get assistMicChoose => 'Choose an item';
-
-  @override
-  String get assistVoiceAdded => 'Added to this draft';
 
   @override
   String get assistWhich => 'Which one?';
@@ -3805,53 +3757,3079 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assistListenStop => 'Stop reading';
 
   @override
-  String get assistSpeakerOn => 'Spoken replies are on';
-
-  @override
-  String get assistSpeakerOff => 'Spoken replies are off';
-
-  @override
-  String get assistSpeakerTurnOn => 'Turn on spoken replies';
-
-  @override
-  String get assistSpeakerTurnOff => 'Turn off spoken replies';
-
-  @override
-  String get assistSpeakerSilent =>
-      'Spoken replies are on. Turn up the media volume to hear them.';
-
-  @override
   String get assistSpeakerMissing =>
       'This phone has no voice for this language. Add one in your phone’s text-to-speech settings.';
 
   @override
-  String get assistNoSpeech =>
+  String get aiNoticeTitle => 'Before you use Storely AI';
+
+  @override
+  String get aiNoticeProviders =>
+      'Storely AI uses models from Google and OpenAI. Either company may process what you send, whichever plan you have.';
+
+  @override
+  String get aiNoticeAnalyst =>
+      'Storely Analyst sends your question, recent messages of the same chat, and only the shop results needed to answer. These can include customer and supplier names, phone numbers, sales and balances.';
+
+  @override
+  String get aiNoticeBiller =>
+      'Storely Biller sends sound from the microphone while it is on, and the names and quantities of the items you added by voice. It never sends the prices or totals on your bill.';
+
+  @override
+  String get aiNoticeSpeech =>
+      'The mic in chat uses your phone’s Android speech service, which may process the sound online. You see the text before you send it.';
+
+  @override
+  String get aiNoticeControl =>
+      'Storely AI never saves a bill. Leave out passwords and payment details.';
+
+  @override
+  String get aiNoticeStocker =>
+      'To read a photo or a file, Storely Stocker sends the photos you choose, or the first 15 rows of the file. They can show a supplier’s name, GSTIN, items, rates and amounts.';
+
+  @override
+  String get aiNoticeStockerKept =>
+      'Storely keeps no copy of the photos or rows on its server. The items, customers and prices saved in your shop are not sent.';
+
+  @override
+  String get aiNoticeStockerControl =>
+      'Storely Stocker can read wrongly. Check every item, quantity and price. Nothing changes until you save.';
+
+  @override
+  String get aiNoticeAgree => 'Agree and continue';
+
+  @override
+  String get aiNoticeLater => 'Not now';
+
+  @override
+  String get aiMicSpeak => 'Speak your question';
+
+  @override
+  String get aiMicFinish => 'Finish speaking';
+
+  @override
+  String get aiMicListening => 'Listening…';
+
+  @override
+  String get aiMicDenied => 'Allow microphone access to speak a question.';
+
+  @override
+  String get aiMicNoSpeech =>
       'I couldn’t hear you. Tap the mic and speak close to the phone.';
 
   @override
-  String get assistNotCaught =>
-      'I didn’t catch an item. Tap the mic and say the item name.';
+  String get aiMicOffline =>
+      'Speech recognition needs internet on this phone. You can still type.';
 
   @override
-  String get assistVoiceEnded =>
-      'Voice switched off after a while. Tap the mic to continue.';
+  String get aiMicLanguage =>
+      'This phone can’t recognise this language. Add it in your phone’s speech settings, or type.';
 
   @override
-  String get assistVoiceBusy =>
-      'Voice is busy right now. Try again in a minute.';
+  String get aiMicUnavailable =>
+      'Speech recognition stopped. Try again, or type your question.';
 
   @override
-  String assistSayAdded(String items) {
-    return '$items added';
+  String get billingSettings => 'Billing settings';
+
+  @override
+  String get billingSettingsVoice => 'Voice';
+
+  @override
+  String get billingSettingsPrinting => 'Printing';
+
+  @override
+  String get billingLanguages => 'Voice billing languages';
+
+  @override
+  String get billingLanguagesTitle => 'Which languages do you bill in?';
+
+  @override
+  String get billingLanguagesHint =>
+      'English is always on. Choose up to 2 more. You can change this in App settings.';
+
+  @override
+  String get billerStart => 'Start voice billing';
+
+  @override
+  String get billerStop => 'Turn off the mic';
+
+  @override
+  String get billerOffline =>
+      'Voice disconnected. Your items are safe. Tap the mic to continue.';
+
+  @override
+  String get billerEndedSilence =>
+      'The mic turned off because nobody was speaking.';
+
+  @override
+  String get billerEndedLimit =>
+      'Today’s voice time is used. It renews at midnight IST. Your items are still on the bill.';
+
+  @override
+  String get billerEndedAccess =>
+      'Voice billing is no longer available for your account.';
+
+  @override
+  String get billerEndedReplaced =>
+      'Voice billing started on another device, so the mic turned off here.';
+
+  @override
+  String get billerCapacity =>
+      'Voice billing has reached today’s limit for all shops. Add items by hand.';
+
+  @override
+  String get billerBusy => 'Voice billing is busy. Try again in a minute.';
+
+  @override
+  String get billerFailed =>
+      'Voice billing stopped. Check the bill, then tap the mic to continue.';
+
+  @override
+  String get billerUnavailable =>
+      'Voice billing is unavailable. Add items by hand.';
+
+  @override
+  String get billerLocked => 'You changed this item by hand. Fix it by touch.';
+
+  @override
+  String get billerTooMuch =>
+      'That is more than you added by voice. Fix it by touch.';
+
+  @override
+  String get billerUnknown =>
+      'Couldn’t find the item to change. Fix it by touch.';
+
+  @override
+  String get billerChoose => 'Choose item';
+
+  @override
+  String get billerNotFound => 'Not found. Tap to search.';
+
+  @override
+  String get billerRemove => 'Remove';
+
+  @override
+  String get billerReview => 'Review items';
+
+  @override
+  String get billerCheckBill =>
+      'Check the bill for typed amounts before using voice.';
+
+  @override
+  String billerWarning(int seconds) {
+    return 'Voice time ends in $seconds seconds';
   }
 
   @override
-  String assistSayWhich(String said) {
-    return 'Which $said?';
+  String billerRemoved(String name) {
+    return '$name removed';
   }
 
   @override
-  String assistSayMissing(String said) {
-    return '$said not found. Please choose an item.';
+  String get avatar => 'Avatar';
+
+  @override
+  String get avatarTitle => 'Choose avatar';
+
+  @override
+  String get avatarHint => 'It listens and fills your bill';
+
+  @override
+  String get avatarDefault => 'Default';
+
+  @override
+  String get avatarBillBot => 'Bill bot';
+
+  @override
+  String get avatarFoldedBill => 'Folded bill';
+
+  @override
+  String get avatarDot => 'Dot';
+
+  @override
+  String get avatarPaperBag => 'Paper bag';
+
+  @override
+  String get billerStateOff => 'Off';
+
+  @override
+  String get billerStateListening => 'Listening';
+
+  @override
+  String get billerStateWorking => 'AI is working';
+
+  @override
+  String get billerStateOffline => 'No network';
+
+  @override
+  String get billerItemsSafe => 'Items are safe';
+
+  @override
+  String billerAdded(String name) {
+    return '$name added';
   }
+
+  @override
+  String billerAddedCount(int count) {
+    return '$count items added';
+  }
+
+  @override
+  String billerUpdated(String name) {
+    return '$name updated';
+  }
+
+  @override
+  String get billerPartyAdded => 'Party added';
+
+  @override
+  String billerWhich(String item) {
+    return 'Which $item?';
+  }
+
+  @override
+  String billerMatches(String count) {
+    return '$count items · Tap';
+  }
+
+  @override
+  String billerPerUnit(String unit) {
+    return 'per $unit';
+  }
+
+  @override
+  String get billerNoStock => 'Out of stock';
+
+  @override
+  String get manual => 'Manual';
+
+  @override
+  String get manualVoice => 'Voice';
+
+  @override
+  String get manualVoiceIntro => 'Speak, and it fills the bill for you.';
+
+  @override
+  String get manualStart => 'Start';
+
+  @override
+  String get manualStart1 => 'Tap the mic once';
+
+  @override
+  String get manualStart2 => 'Say the items';
+
+  @override
+  String get manualStart3 => 'Tap again to stop';
+
+  @override
+  String get manualSay => 'What you can say';
+
+  @override
+  String get manualSayAdd => 'Adds items';
+
+  @override
+  String get manualSayChange => 'Changes the quantity';
+
+  @override
+  String get manualSayReduce => 'Takes some away';
+
+  @override
+  String get manualSayRemove => 'Removes the item';
+
+  @override
+  String get manualSayParty => 'Sets the party';
+
+  @override
+  String get manualMic => 'What the mic shows';
+
+  @override
+  String get manualMicOff => 'Tap to start';
+
+  @override
+  String get manualMicListening => 'It moves with your voice';
+
+  @override
+  String get manualMicWorking => 'You can keep talking';
+
+  @override
+  String get manualMicOffline => 'Your items are safe';
+
+  @override
+  String get manualGood => 'Good to know';
+
+  @override
+  String get manualNoSave => 'It never saves a bill';
+
+  @override
+  String get manualNoSaveHint => 'Check the bill, then tap Bill.';
+
+  @override
+  String get manualUnclear => 'Not sure which item?';
+
+  @override
+  String get manualUnclearHint => 'It asks you to choose from a list.';
+
+  @override
+  String get manualWrong => 'Wrong change?';
+
+  @override
+  String get manualWrongHint =>
+      'Tap Undo. If you changed an item by hand, fix it by touch.';
+
+  @override
+  String get manualAvatar => 'Change the avatar';
+
+  @override
+  String get manualDaily => 'Daily voice time';
+
+  @override
+  String get manualDailyHint => 'The mic also turns off when nobody speaks.';
+
+  @override
+  String get manualPrivacy => 'Your privacy';
+
+  @override
+  String get manualPrivacyHint =>
+      'Sound goes to Google or OpenAI only while the mic is on. Prices and totals are never sent.';
+
+  @override
+  String get manualLanguage => 'Language';
+
+  @override
+  String get manualLanguageHint => 'English and up to 2 more';
+
+  @override
+  String get manualSpeak => 'Speak';
+
+  @override
+  String get manualSpeakHint => 'Tap the mic and say the items.';
+
+  @override
+  String get manualScan => 'Scan';
+
+  @override
+  String get manualScanHint => 'Reads Storely labels and barcodes.';
+
+  @override
+  String get manualChange => 'Change items';
+
+  @override
+  String get manualQuantity => 'Use − and +';
+
+  @override
+  String get manualQuantityHint => 'Change the quantity on the item.';
+
+  @override
+  String get manualDeleteHint => 'Takes the item off the bill.';
+
+  @override
+  String get manualStock => 'Stock';
+
+  @override
+  String get manualOversell => 'Selling more than your stock?';
+
+  @override
+  String get manualOversellHint =>
+      'You see a warning. Stock then goes below zero.';
+
+  @override
+  String get manualFinish => 'Finish the bill';
+
+  @override
+  String get manualFinish1 => 'Tap Bill';
+
+  @override
+  String get manualFinish2 => 'Add party, discount, payment';
+
+  @override
+  String get manualFinish3 => 'Save the bill';
+
+  @override
+  String get manualBefore => 'Before you save';
+
+  @override
+  String get manualDraft => 'You can still change everything';
+
+  @override
+  String get manualDraftHint => 'It is only a draft.';
+
+  @override
+  String manualHoldHint(String path) {
+    return '$path keeps it for later.';
+  }
+
+  @override
+  String get manualAfter => 'After you save';
+
+  @override
+  String get manualFixed => 'Price and GST stay the same';
+
+  @override
+  String get manualFixedHint => 'Even if you change the item later.';
+
+  @override
+  String get manualMistake => 'Made a mistake?';
+
+  @override
+  String get manualMistakeHint =>
+      'Cancel the bill, then duplicate it as a new one.';
+
+  @override
+  String billerUnclearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items need a choice',
+      one: '1 item needs a choice',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billerReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count spoken items are not on the bill yet. Choose or remove them first.',
+      one: '1 spoken item is not on the bill yet. Choose or remove it first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String partySaid(String name) {
+    return 'You said “$name”. Who is it?';
+  }
+
+  @override
+  String partyCreate(String name) {
+    return 'Create new party “$name”';
+  }
+
+  @override
+  String partyUseName(String name) {
+    return 'Use “$name” on this bill';
+  }
+
+  @override
+  String partySeeAll(int count) {
+    return 'See all $count';
+  }
+
+  @override
+  String get partyCreateFailed =>
+      'Could not create the party. Tap the party box to add it.';
+
+  @override
+  String get partiesAllSettled => 'All settled';
+
+  @override
+  String get dayBookCameIn => 'Came in';
+
+  @override
+  String get dayBookWentOut => 'Went out';
+
+  @override
+  String get dayBookCash => 'Cash for the day';
+
+  @override
+  String get dayBookCashHint =>
+      'Cash received, less cash refunds, cash expenses and cash paid to suppliers.';
+
+  @override
+  String get dayBookSales => 'Sales (bills)';
+
+  @override
+  String get dayBookEmpty => 'Nothing recorded on this day';
+
+  @override
+  String get dayBookPrevious => 'Previous day';
+
+  @override
+  String get dayBookNext => 'Next day';
+
+  @override
+  String dayBookBill(String number) {
+    return 'Bill $number';
+  }
+
+  @override
+  String dayBookCreditNote(String number) {
+    return 'Credit note $number';
+  }
+
+  @override
+  String dayBookPartPaid(String amount) {
+    return '$amount due';
+  }
+
+  @override
+  String get dayBookExpense => 'Expense';
+
+  @override
+  String get reportsSales => 'Sales';
+
+  @override
+  String get reportsReceived => 'Received';
+
+  @override
+  String get reportsAll => 'All reports';
+
+  @override
+  String get reportsExplainWeek => 'Explain my week';
+
+  @override
+  String get reportsProfitLoss => 'Profit & loss';
+
+  @override
+  String get reportsDues => 'Dues ageing';
+
+  @override
+  String get reportsStock => 'Stock value';
+
+  @override
+  String get reportsExpiring => 'Expiring';
+
+  @override
+  String get reportsTax => 'Tax summary';
+
+  @override
+  String get moreGetWebsite => 'Get a website';
+
+  @override
+  String get moreStaff => 'Staff';
+
+  @override
+  String get moreWeb => 'Storely on web';
+
+  @override
+  String get moreRefer => 'Refer a friend';
+
+  @override
+  String moreReferText(String link) {
+    return 'I use Storely to make bills and manage stock in my shop. Try it: $link';
+  }
+
+  @override
+  String get cardTitle => 'Business card';
+
+  @override
+  String get cardBannerTitle => 'Make your business card';
+
+  @override
+  String get cardBannerHint => 'Pick a design and share it';
+
+  @override
+  String get cardChoose => 'Choose a design';
+
+  @override
+  String cardDesign(int number) {
+    return 'Card design $number';
+  }
+
+  @override
+  String get cardShare => 'Share card';
+
+  @override
+  String get cardShareFailed => 'Could not share the card. Try again.';
+
+  @override
+  String get cardMissingDetails =>
+      'Add your phone and address in the shop profile to show them here.';
+
+  @override
+  String get calcTitle => 'Business calculator';
+
+  @override
+  String get calcSum => 'Sum';
+
+  @override
+  String get calcGst => 'GST';
+
+  @override
+  String get calcProfit => 'Profit';
+
+  @override
+  String get calcClear => 'Clear';
+
+  @override
+  String get calcDelete => 'Delete last';
+
+  @override
+  String get calcAmount => 'Amount';
+
+  @override
+  String get calcGstIncluded => 'Amount already includes GST';
+
+  @override
+  String get calcBeforeGst => 'Before GST';
+
+  @override
+  String get calcWithGst => 'With GST';
+
+  @override
+  String get calcCost => 'Cost price';
+
+  @override
+  String get calcPrice => 'Selling price';
+
+  @override
+  String get calcMargin => 'Margin on selling price';
+
+  @override
+  String get calcMarkup => 'Markup on cost';
+
+  @override
+  String get waTitle => 'WhatsApp marketing';
+
+  @override
+  String get waMessage => 'Message';
+
+  @override
+  String waNameHint(String name) {
+    return '$name becomes each customer’s name.';
+  }
+
+  @override
+  String get waShareGroup => 'Share to a group or status';
+
+  @override
+  String get waCustomers => 'Send to customers';
+
+  @override
+  String get waHow =>
+      'WhatsApp opens with the message ready. You press send there.';
+
+  @override
+  String waAway(int days) {
+    return 'Not seen in $days days';
+  }
+
+  @override
+  String get waNobody => 'No customers here';
+
+  @override
+  String get waNobodyHint =>
+      'Add phone numbers to your customers to message them.';
+
+  @override
+  String get waSend => 'Send';
+
+  @override
+  String get waOpened => 'Opened';
+
+  @override
+  String get waOffer => 'Offer';
+
+  @override
+  String get waNewStock => 'New stock';
+
+  @override
+  String get waFestival => 'Festival';
+
+  @override
+  String get waThanks => 'Thank you';
+
+  @override
+  String waOfferText(String name, String shop) {
+    return 'Namaste $name,\n\nThere is a special offer at $shop this week. Visit us soon!';
+  }
+
+  @override
+  String waNewStockText(String name, String shop) {
+    return 'Namaste $name,\n\nNew stock has arrived at $shop. Come and have a look!';
+  }
+
+  @override
+  String waFestivalText(String name, String shop) {
+    return 'Namaste $name,\n\nWarm festival wishes to you and your family from $shop!';
+  }
+
+  @override
+  String waThanksText(String name, String shop) {
+    return 'Namaste $name,\n\nThank you for shopping at $shop. See you again soon!';
+  }
+
+  @override
+  String get onboardWelcome => 'Welcome to Storely';
+
+  @override
+  String get reportsLoadFailed => 'Could not load this report';
+
+  @override
+  String get reportsThisMonth => 'This month';
+
+  @override
+  String get reportsThisYear => 'This year';
+
+  @override
+  String get reportsPickDates => 'Pick dates';
+
+  @override
+  String get reportsVsBefore => 'vs the days before';
+
+  @override
+  String reportsMostSales(String when) {
+    return 'Most sales: $when';
+  }
+
+  @override
+  String get reportsProfit => 'Profit';
+
+  @override
+  String get reportsAfterExpenses => 'After expenses';
+
+  @override
+  String get reportsBeforeExpenses => 'Before expenses';
+
+  @override
+  String get reportsProfitPartial => 'Leaves out items with no cost price';
+
+  @override
+  String get reportsCollect => 'To collect';
+
+  @override
+  String reportsOverdue(String amount) {
+    return '$amount older than 30 days';
+  }
+
+  @override
+  String reportsCustomerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count customers',
+      one: '1 customer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportsPay => 'To pay';
+
+  @override
+  String reportsSupplierCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count suppliers',
+      one: '1 supplier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportsLowStock => 'Low stock items';
+
+  @override
+  String reportsSoldOut(int count) {
+    return '$count sold out';
+  }
+
+  @override
+  String get reportsReturns => 'Returns';
+
+  @override
+  String reportsReturnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count returns',
+      one: '1 return',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportsAverageBill => 'Average bill';
+
+  @override
+  String reportsPurchasesUnrecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count purchases have no payment details, so you may owe more.',
+      one: '1 purchase has no payment details, so you may owe more.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportsItemSales => 'Item sales';
+
+  @override
+  String get reportsCustomerSales => 'Customer sales';
+
+  @override
+  String get reportsBillProfit => 'Bill-wise profit';
+
+  @override
+  String get reportsSupplierDues => 'Supplier dues';
+
+  @override
+  String get reportsNoSales => 'No sales in these dates';
+
+  @override
+  String get reportsNoSupplierDues => 'You owe nothing to suppliers';
+
+  @override
+  String get reportsBySales => 'Most sales';
+
+  @override
+  String get reportsByQuantity => 'Most sold';
+
+  @override
+  String get reportsByProfit => 'Most profit';
+
+  @override
+  String get reportsItemsSold => 'Different items sold';
+
+  @override
+  String get reportsNoCost => 'No cost price';
+
+  @override
+  String reportsProfitAmount(String amount) {
+    return 'Profit $amount';
+  }
+
+  @override
+  String partiesWalkInDues(String amount) {
+    return '$amount on bills with no saved customer';
+  }
+
+  @override
+  String get reportsStockAdded => 'Stock added';
+
+  @override
+  String get reportsNoBill => 'No supplier bill';
+
+  @override
+  String get cardSharePremium => 'Get Premium to share';
+
+  @override
+  String get cardPremiumHint =>
+      'This is a Premium design. You can preview it, and share it with Premium.';
+
+  @override
+  String get cardPremium => 'Premium';
+
+  @override
+  String get promoChipCards => 'Premium card designs';
+
+  @override
+  String moreWebFailed(String link) {
+    return 'Could not open the browser. Go to $link on your computer.';
+  }
+
+  @override
+  String get webReqTitle => 'Get a website';
+
+  @override
+  String get webReqHeading => 'A website for your shop';
+
+  @override
+  String get webReqIntro =>
+      'Tell us what you need. We will contact you about the design and price.';
+
+  @override
+  String get webReqShop => 'Shop name';
+
+  @override
+  String get webReqPhone => 'Phone number';
+
+  @override
+  String get webReqCity => 'City';
+
+  @override
+  String get webReqSells => 'What do you sell?';
+
+  @override
+  String get webReqNeeds => 'What should it do?';
+
+  @override
+  String get webReqNeedItems => 'Show my items';
+
+  @override
+  String get webReqNeedOrders => 'Take orders';
+
+  @override
+  String get webReqNeedContact => 'Contact and map';
+
+  @override
+  String get webReqNeedUnsure => 'Not sure yet';
+
+  @override
+  String get webReqNote => 'Anything else?';
+
+  @override
+  String get webReqRequired => 'Please fill this in';
+
+  @override
+  String get webReqPhoneInvalid => 'Enter a valid phone number';
+
+  @override
+  String get webReqSend => 'Send by email';
+
+  @override
+  String get webReqHow =>
+      'Your email app opens with these details ready. You press send there.';
+
+  @override
+  String webReqNoMail(String email) {
+    return 'No email app found. Details copied. Send them to $email.';
+  }
+
+  @override
+  String moreHi(String name) {
+    return 'Hi, $name 👋';
+  }
+
+  @override
+  String moreProfileDone(int percent) {
+    return '$percent% complete';
+  }
+
+  @override
+  String get moreAddGstin => 'Add GSTIN';
+
+  @override
+  String get moreAddPhone => 'Add phone';
+
+  @override
+  String get moreAddAddress => 'Add address';
+
+  @override
+  String get moreAddType => 'Add business type';
+
+  @override
+  String get moreAddLogo => 'Add logo';
+
+  @override
+  String get appSettingsHint => 'Theme, language, app lock';
+
+  @override
+  String get languageSamePhone => 'Same as phone';
+
+  @override
+  String get accDetails => 'Your details';
+
+  @override
+  String get accYourName => 'Your name';
+
+  @override
+  String get accNameHint => 'Optional. Not shown on bills';
+
+  @override
+  String get accDeleteSub => 'Deletes your account and its cloud copy for good';
+
+  @override
+  String get expAdd => 'Add expense';
+
+  @override
+  String get expEdit => 'Edit expense';
+
+  @override
+  String get expSpent => 'Spent this month';
+
+  @override
+  String expSpentIn(String month) {
+    return 'Spent in $month';
+  }
+
+  @override
+  String get expPrevMonth => 'Previous month';
+
+  @override
+  String get expNextMonth => 'Next month';
+
+  @override
+  String get expAll => 'All expenses';
+
+  @override
+  String get expShowAll => 'Show all';
+
+  @override
+  String get expEmpty => 'No expenses this month';
+
+  @override
+  String get expEmptyHint =>
+      'Add rent, salary, tea or transport to see your real profit.';
+
+  @override
+  String get expDeleteTitle => 'Delete expense?';
+
+  @override
+  String expDeleteBody(String category, String amount) {
+    return 'Remove this $category expense of $amount?';
+  }
+
+  @override
+  String get expDeleted => 'Expense deleted';
+
+  @override
+  String get expLoadFailed => 'Expenses could not be loaded';
+
+  @override
+  String expDeleteFailed(String error) {
+    return 'Could not delete: $error';
+  }
+
+  @override
+  String get expAmount => 'Amount';
+
+  @override
+  String get expAmountNeeded => 'Enter an amount';
+
+  @override
+  String get expWhatFor => 'What was it for?';
+
+  @override
+  String get expPaidBy => 'Paid by';
+
+  @override
+  String get expBank => 'Bank';
+
+  @override
+  String get expYesterday => 'Yesterday';
+
+  @override
+  String get expAddNote => 'Add a note';
+
+  @override
+  String get expNote => 'Note (optional)';
+
+  @override
+  String get expSaving => 'Saving…';
+
+  @override
+  String get expSave => 'Save expense';
+
+  @override
+  String get expCatRent => 'Rent';
+
+  @override
+  String get expCatSalary => 'Salary';
+
+  @override
+  String get expCatElectricity => 'Electricity';
+
+  @override
+  String get expCatTransport => 'Transport';
+
+  @override
+  String get expCatTea => 'Tea & snacks';
+
+  @override
+  String get expCatRepairs => 'Repairs';
+
+  @override
+  String get expCatPhone => 'Phone & internet';
+
+  @override
+  String get expCatOther => 'Other';
+
+  @override
+  String get purNew => 'New purchase';
+
+  @override
+  String get purOwnersOnly =>
+      'Purchase history is available to owners and admins.';
+
+  @override
+  String get purLoadFailed => 'Purchases could not be loaded';
+
+  @override
+  String get purEmpty => 'No purchases yet';
+
+  @override
+  String get purEmptyHint =>
+      'Enter a supplier bill to add its stock and keep track of what you owe.';
+
+  @override
+  String get purSearch => 'Supplier, bill number or item';
+
+  @override
+  String get purClearSearch => 'Clear search';
+
+  @override
+  String get purNothing => 'Nothing here';
+
+  @override
+  String get purNothingHint => 'Try another search or filter.';
+
+  @override
+  String get purNoSupplier => 'No supplier';
+
+  @override
+  String get purFilterAll => 'All';
+
+  @override
+  String get purFilterToPay => 'To pay';
+
+  @override
+  String get purFilterOverdue => 'Overdue';
+
+  @override
+  String get purReturned => 'Returned';
+
+  @override
+  String get purSuppliersToPay => 'Suppliers to pay';
+
+  @override
+  String get purPay => 'Pay';
+
+  @override
+  String get purView => 'View';
+
+  @override
+  String purPayTo(String name) {
+    return 'Pay $name';
+  }
+
+  @override
+  String purViewWho(String name) {
+    return 'View $name';
+  }
+
+  @override
+  String purDaysLate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days late',
+      one: '1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String purDueOn(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get purNoDueDate => 'No due date';
+
+  @override
+  String get purBoughtMonth => 'Bought this month';
+
+  @override
+  String get purAll => 'All purchases';
+
+  @override
+  String purBillNo(String number) {
+    return 'Bill $number';
+  }
+
+  @override
+  String purLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String get purSyncReview => 'Sync needs review';
+
+  @override
+  String get purSyncWaiting => 'Waiting to sync';
+
+  @override
+  String get purOnline => 'Online';
+
+  @override
+  String get purReversed => 'Reversed';
+
+  @override
+  String purOverdueDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Overdue $count days',
+      one: 'Overdue 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purPartPaid => 'Part paid';
+
+  @override
+  String get purNotNoted => 'Payment not noted';
+
+  @override
+  String get purErrPayments =>
+      'Cannot reverse this purchase while supplier payments are recorded against it. Reverse those payments first.';
+
+  @override
+  String get purErrStockUsed =>
+      'Cannot complete this action because some of the received stock has already been sold or adjusted.';
+
+  @override
+  String get purErrReturns =>
+      'Cannot reverse this purchase because purchase returns (debit notes) have already been recorded against it.';
+
+  @override
+  String get purErrReversed => 'This purchase has already been reversed.';
+
+  @override
+  String get purErrRefund =>
+      'Select a refund method because the return exceeds the remaining balance due.';
+
+  @override
+  String get purTerms => 'Record payment terms';
+
+  @override
+  String get purTaxField => 'GST / Tax (₹)';
+
+  @override
+  String get purOtherCharges => 'Other charges (₹)';
+
+  @override
+  String get purDiscountField => 'Discount (₹)';
+
+  @override
+  String get purRoundOffField => 'Round-off (₹)';
+
+  @override
+  String get purRoundOffHelp =>
+      'Use a minus sign when the bill was rounded down.';
+
+  @override
+  String get purPayStatus => 'Payment status';
+
+  @override
+  String get purPaidNowAmount => 'Amount paid now (₹)';
+
+  @override
+  String get purPayMethod => 'Payment method';
+
+  @override
+  String get purSetDue => 'Set due date (optional)';
+
+  @override
+  String purDueDate(String date) {
+    return 'Due date: $date';
+  }
+
+  @override
+  String get purBadAmounts => 'Enter valid amounts with up to two decimals.';
+
+  @override
+  String get purBadPartial => 'Enter a valid partial payment amount.';
+
+  @override
+  String get purSaveTerms => 'Save terms';
+
+  @override
+  String get purTermsSaved => 'Payment terms recorded.';
+
+  @override
+  String get purReturnTitle => 'Return items (Debit note)';
+
+  @override
+  String purReturnable(String quantity, String cost) {
+    return 'Returnable: $quantity · $cost';
+  }
+
+  @override
+  String get purReturnQty => 'Return qty';
+
+  @override
+  String get purReason => 'Reason (min 3 characters)';
+
+  @override
+  String get purTaxCredit => 'Tax / GST credit (₹, optional)';
+
+  @override
+  String get purReturnTotal => 'Return total';
+
+  @override
+  String get purRefundDue => 'Refund due from supplier';
+
+  @override
+  String get purRefundMethod => 'Refund method';
+
+  @override
+  String get purReasonShort => 'Enter a reason of at least 3 characters.';
+
+  @override
+  String purBadQty(String name) {
+    return 'Invalid quantity for $name.';
+  }
+
+  @override
+  String purQtyOver(String name, String limit) {
+    return 'Return qty for $name exceeds $limit.';
+  }
+
+  @override
+  String get purReturnNone => 'Enter a return quantity for at least one item.';
+
+  @override
+  String get purBadTax => 'Enter a valid tax amount.';
+
+  @override
+  String get purRecordReturn => 'Record return';
+
+  @override
+  String get purReturnSaved => 'Purchase return recorded.';
+
+  @override
+  String get purReverse => 'Reverse purchase';
+
+  @override
+  String get purReverseBody =>
+      'Reversing removes the received stock and excludes this purchase from supplier dues.';
+
+  @override
+  String get purReverseReason => 'Reversal reason (min 3 characters)';
+
+  @override
+  String get purReverseDone => 'Purchase reversed.';
+
+  @override
+  String get purOne => 'Purchase';
+
+  @override
+  String get purReversedTitle => 'Reversed purchase';
+
+  @override
+  String purReasonIs(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String purReversedOn(String date) {
+    return 'Reversed on $date';
+  }
+
+  @override
+  String get purPaySupplier => 'Pay supplier';
+
+  @override
+  String get purReturnItems => 'Return items';
+
+  @override
+  String get purNotNotedHint =>
+      'Payment is not noted, so this bill is left out of what you owe.';
+
+  @override
+  String get purSignInHint =>
+      'Sign in to sync this shop to record payment terms, return items or reverse a purchase.';
+
+  @override
+  String get purFreight => 'Freight';
+
+  @override
+  String get purRoundOff => 'Round-off';
+
+  @override
+  String purItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purPayments => 'Payments';
+
+  @override
+  String get purDebitNote => 'Debit note';
+
+  @override
+  String purReturnNo(String number) {
+    return 'Return $number';
+  }
+
+  @override
+  String get purTakenOff => 'Taken off what you owe';
+
+  @override
+  String purRefundBy(String method) {
+    return 'Refund · $method';
+  }
+
+  @override
+  String purPaidAmount(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String purYouOwe(String amount) {
+    return 'You owe $amount';
+  }
+
+  @override
+  String get purAllPaid => 'Nothing left to pay';
+
+  @override
+  String purPayBy(String date) {
+    return 'Pay by $date';
+  }
+
+  @override
+  String purBatch(String number) {
+    return 'Batch $number';
+  }
+
+  @override
+  String purExpires(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String purCountReturned(String quantity) {
+    return '$quantity returned';
+  }
+
+  @override
+  String get spayNoAccess => 'Supplier payments require admin access.';
+
+  @override
+  String get spayLoadFailed => 'Could not load supplier payments';
+
+  @override
+  String get spaySaved =>
+      'Payment saved on this device. Sync to confirm it with the shop.';
+
+  @override
+  String get spayReverseTitle => 'Reverse supplier payment';
+
+  @override
+  String get spayReverseBody =>
+      'Reversing restores the balance due on the allocated purchase receipts.';
+
+  @override
+  String get spayReverseAction => 'Reverse payment';
+
+  @override
+  String get spayReversed => 'Supplier payment reversed.';
+
+  @override
+  String get spayNotSynced => 'Not synced yet';
+
+  @override
+  String spayLastSynced(String time) {
+    return 'Last synced: $time';
+  }
+
+  @override
+  String get spayFailed => 'Needs attention / Failed';
+
+  @override
+  String get spayConfirmed => 'Confirmed';
+
+  @override
+  String get spayLocal => 'Local only';
+
+  @override
+  String get spayPending => 'Pending sync';
+
+  @override
+  String spayBalance(String amount) {
+    return 'Confirmed balance: $amount';
+  }
+
+  @override
+  String spayPendingHere(String amount) {
+    return 'Pending on this device: $amount';
+  }
+
+  @override
+  String spayProjected(String amount) {
+    return 'Projected balance after sync: $amount';
+  }
+
+  @override
+  String spayUnrecorded(int count) {
+    return '$count purchase(s) have unrecorded payment terms and are excluded from dues.';
+  }
+
+  @override
+  String spayFailedCount(int count) {
+    return '$count queued payment(s) need attention.';
+  }
+
+  @override
+  String get spayReceipts => 'Bills';
+
+  @override
+  String get spayNotRecorded => 'Not recorded';
+
+  @override
+  String get spayAllocation => 'For which bill?';
+
+  @override
+  String get spayFifo => 'Oldest unpaid bill first';
+
+  @override
+  String get spayAmount => 'Amount (₹)';
+
+  @override
+  String get spayReference => 'Reference (optional)';
+
+  @override
+  String spayDate(String date) {
+    return 'Payment date: $date';
+  }
+
+  @override
+  String get spaySave => 'Save payment';
+
+  @override
+  String get spaySync => 'Sync payments';
+
+  @override
+  String get spayConfirmedList => 'Confirmed server payments';
+
+  @override
+  String spayRef(String reference) {
+    return 'Ref: $reference';
+  }
+
+  @override
+  String get spayReverse => 'Reverse';
+
+  @override
+  String get spayQueue => 'Payments waiting to sync';
+
+  @override
+  String get spayOneInvoice => 'Specific invoice';
+
+  @override
+  String npDecimals(int places) {
+    return 'Enter a number with up to $places decimal places';
+  }
+
+  @override
+  String npPercentOf(String amount) {
+    return 'Of $amount, the items with GST';
+  }
+
+  @override
+  String npPercentOff(String amount, String total) {
+    return '$amount off $total';
+  }
+
+  @override
+  String get npDiscountPercent => 'Discount (%)';
+
+  @override
+  String get npMax100 => 'Enter 100 or less';
+
+  @override
+  String get npPercent => 'Percent (%)';
+
+  @override
+  String get npRupees => 'Rupees (₹)';
+
+  @override
+  String get npUnfinished => 'Unfinished purchases';
+
+  @override
+  String get npStartNew => 'Start a new purchase';
+
+  @override
+  String get npAddNewSupplier => 'Add a new supplier';
+
+  @override
+  String npAddNamed(String name) {
+    return 'Add “$name”';
+  }
+
+  @override
+  String get npWhoFrom => 'Who is this bill from?';
+
+  @override
+  String get npSearchSuppliers => 'Search suppliers';
+
+  @override
+  String get npCashPurchase => 'Cash purchase, nothing to pay later';
+
+  @override
+  String npMaxLines(int count) {
+    return 'A purchase can have up to $count lines.';
+  }
+
+  @override
+  String get npOwnersOnly => 'Purchases are available to owners and admins';
+
+  @override
+  String get npDraftKept => 'Your draft is preserved.';
+
+  @override
+  String get npItemSearch => 'Name, code or barcode';
+
+  @override
+  String npFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get npRunningLow => 'Running low';
+
+  @override
+  String get npNewItem => 'New item';
+
+  @override
+  String get npNoMatch => 'No items match';
+
+  @override
+  String get npNoMatchHint =>
+      'Only items that keep stock show here. Add it as a new item if it is not in your shop yet.';
+
+  @override
+  String get npAddNewItem => 'Add new item';
+
+  @override
+  String npOnBill(String items) {
+    return '$items on this bill';
+  }
+
+  @override
+  String npPacksFree(String quantity) {
+    return '$quantity free';
+  }
+
+  @override
+  String npPackEach(String quantity) {
+    return '$quantity each';
+  }
+
+  @override
+  String npPercentOffLine(String percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String npAmountOffLine(String amount) {
+    return '$amount off';
+  }
+
+  @override
+  String npInclGst(String rate) {
+    return 'incl. $rate% GST';
+  }
+
+  @override
+  String npPlusGst(String rate) {
+    return '+ $rate% GST';
+  }
+
+  @override
+  String get npNoCost => 'No cost yet';
+
+  @override
+  String npLastCost(String amount) {
+    return 'Last cost $amount';
+  }
+
+  @override
+  String npStock(String quantity) {
+    return 'stock $quantity';
+  }
+
+  @override
+  String npCameIn(String name, String size) {
+    return 'Came in $name of $size. Tap to use';
+  }
+
+  @override
+  String get npPacks => 'packs';
+
+  @override
+  String get npPack => 'pack';
+
+  @override
+  String get npAdd => 'Add';
+
+  @override
+  String npLines(int count) {
+    return '$count lines';
+  }
+
+  @override
+  String npOneLess(String name) {
+    return 'One less $name';
+  }
+
+  @override
+  String npOneMore(String name) {
+    return 'One more $name';
+  }
+
+  @override
+  String get npQtyPositive => 'Enter a quantity greater than zero';
+
+  @override
+  String get npBadCost => 'Enter a valid cost';
+
+  @override
+  String npAdds(String quantity, String cost, String mode, String total) {
+    return 'Adds $quantity at $cost each$mode. Line total $total.';
+  }
+
+  @override
+  String get npModeWith => '(with GST)';
+
+  @override
+  String get npModeBefore => '(before GST)';
+
+  @override
+  String npCostUp(String percent, String amount) {
+    return 'Cost up $percent% from $amount.';
+  }
+
+  @override
+  String npCostDown(String percent, String amount) {
+    return 'Cost down $percent% from $amount.';
+  }
+
+  @override
+  String get npCostsOwners =>
+      'Purchase costs are available to owners and admins only.';
+
+  @override
+  String npInStock(String quantity) {
+    return 'In stock $quantity';
+  }
+
+  @override
+  String npLastCostSmall(String amount) {
+    return 'last cost $amount';
+  }
+
+  @override
+  String npCheckBill(String fields) {
+    return 'Check against the bill: $fields';
+  }
+
+  @override
+  String npQuantity(String unit) {
+    return 'Quantity ($unit)';
+  }
+
+  @override
+  String npCostPer(String unit) {
+    return 'Cost per $unit';
+  }
+
+  @override
+  String get npGstField => 'GST % on this item (optional)';
+
+  @override
+  String get npGstRate => 'Use a GST rate such as 5, 12, 18 or 28';
+
+  @override
+  String get npCostIs => 'The cost above is';
+
+  @override
+  String get npWithGst => 'With GST';
+
+  @override
+  String get npBeforeGst => 'Before GST';
+
+  @override
+  String get npBoxTitle => 'Box, free items and discount';
+
+  @override
+  String npLastPack(String name, String size) {
+    return 'Bought last time in $name of $size. Use this';
+  }
+
+  @override
+  String npPerPack(String unit) {
+    return '$unit in one box or pack';
+  }
+
+  @override
+  String npPerPackHelp(String unit) {
+    return 'Fill this when the bill counts boxes. Stock still counts $unit.';
+  }
+
+  @override
+  String get npPackName => 'Pack name, such as Box';
+
+  @override
+  String get npFree => 'Free quantity';
+
+  @override
+  String get npFreeHelp => 'For 10 + 1 free, enter 10 above and 1 here.';
+
+  @override
+  String npLineDiscount(String unit) {
+    return 'Discount on this line ($unit)';
+  }
+
+  @override
+  String get npNewPriceTitle => 'New selling price or MRP';
+
+  @override
+  String get npNewPrice => 'New selling price (₹)';
+
+  @override
+  String npNowKeeps(String amount) {
+    return 'Now $amount. Blank keeps it.';
+  }
+
+  @override
+  String get npNewMrp => 'New MRP (₹)';
+
+  @override
+  String get npNoMrp => 'No MRP saved yet.';
+
+  @override
+  String get npBatchTitle => 'Batch and expiry (optional)';
+
+  @override
+  String get npBatchNo => 'Batch number';
+
+  @override
+  String get npChooseExpiry => 'Choose expiry date';
+
+  @override
+  String get npClearExpiry => 'Clear expiry';
+
+  @override
+  String get npAddToPurchase => 'Add to purchase';
+
+  @override
+  String get npUpdateLine => 'Update line';
+
+  @override
+  String get npAddAgain => 'Add again at another cost or batch';
+
+  @override
+  String get npLeaveTitle => 'Leave without saving recent edits?';
+
+  @override
+  String get npLeaveBody =>
+      'Your previously saved draft is preserved. Recent edits could not be saved.';
+
+  @override
+  String get npLeave => 'Leave';
+
+  @override
+  String get npBillDiscount => 'Discount on the whole bill';
+
+  @override
+  String npMakeIt(String amount) {
+    return 'Make it $amount';
+  }
+
+  @override
+  String get npHowMuchPaid => 'How much did you pay?';
+
+  @override
+  String get npPaidNow => 'Paid now (₹)';
+
+  @override
+  String get npPaidNowNeeded => 'Enter the amount paid now';
+
+  @override
+  String npRemoved(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String get npTooManySplit =>
+      'Use up to 200 purchase rows. Split this file first.';
+
+  @override
+  String get npTooMany => 'Use up to 200 purchase rows.';
+
+  @override
+  String get npMaybeSaved => 'This bill may already be saved';
+
+  @override
+  String get npPhotosBefore => 'These photos were added to a purchase before.';
+
+  @override
+  String npBeforeFrom(String supplier, String date, String amount) {
+    return 'You have a purchase from $supplier dated $date for $amount.';
+  }
+
+  @override
+  String get npThisSupplier => 'this supplier';
+
+  @override
+  String get npAddAnyway => 'Add anyway';
+
+  @override
+  String get npDoNotAdd => 'Do not add';
+
+  @override
+  String get npDiscardTitle => 'Discard purchase draft?';
+
+  @override
+  String get npDiscardBody =>
+      'Remove the saved draft and all staged lines? Stock has not changed.';
+
+  @override
+  String get npKeepDraft => 'Keep draft';
+
+  @override
+  String npSaved(String items) {
+    return 'Purchase saved · $items';
+  }
+
+  @override
+  String get npDiscardDraft => 'Discard draft';
+
+  @override
+  String get npSaving => 'Saving purchase…';
+
+  @override
+  String get npStockHint => 'Stock changes only when you save the purchase.';
+
+  @override
+  String get npSaveNew => 'Save & new';
+
+  @override
+  String npWillOwe(String amount) {
+    return 'You will owe $amount';
+  }
+
+  @override
+  String get npPaidFull => 'Paid in full';
+
+  @override
+  String get npSavingDraft => 'Saving draft…';
+
+  @override
+  String get npDraftSaved => 'Draft saved on this phone';
+
+  @override
+  String npDraftFailed(String error) {
+    return 'Draft not saved: $error';
+  }
+
+  @override
+  String get npTryAgain => 'Try saving again';
+
+  @override
+  String get npChooseSupplier => 'Choose supplier';
+
+  @override
+  String npOweAlready(String amount) {
+    return 'You owe $amount already';
+  }
+
+  @override
+  String get npBillNumber => 'Bill number';
+
+  @override
+  String get npAddNumber => 'Add number';
+
+  @override
+  String get npSupplierBillNo => 'Supplier bill number';
+
+  @override
+  String get npBillNoHelp =>
+      'Storely stops the same bill from being saved twice.';
+
+  @override
+  String get npScanItem => 'Scan an item';
+
+  @override
+  String get npImportFile => 'Import file';
+
+  @override
+  String get npGstTyped => 'GST (typed)';
+
+  @override
+  String get npGstOnBill => 'GST on this bill';
+
+  @override
+  String get npGstAmount => 'GST (₹)';
+
+  @override
+  String npGstBlank(String amount) {
+    return 'Blank uses the GST of the items: $amount';
+  }
+
+  @override
+  String get npGstLeaveOut => 'Leave out GST already inside the item costs.';
+
+  @override
+  String get npFreightTitle => 'Freight and other charges';
+
+  @override
+  String get npCharges => 'Charges (₹)';
+
+  @override
+  String npDiscountPct(String percent) {
+    return 'Discount ($percent%)';
+  }
+
+  @override
+  String npItemsBeforeGst(String items) {
+    return '$items before GST';
+  }
+
+  @override
+  String get npPrintedTitle => 'Total printed on the bill';
+
+  @override
+  String get npPrintedField => 'Printed total (₹)';
+
+  @override
+  String get npPrintedHelp => 'Storely checks that the purchase comes to this.';
+
+  @override
+  String get npNotYet => 'Not yet';
+
+  @override
+  String get npPartOfIt => 'Part of it';
+
+  @override
+  String get npInFull => 'In full';
+
+  @override
+  String get npHavePaid => 'Have you paid?';
+
+  @override
+  String get npUntilChoose =>
+      'Until you choose, this bill is left out of what you owe.';
+
+  @override
+  String get npRestBy => 'Pay the rest by';
+
+  @override
+  String get npNote => 'Note';
+
+  @override
+  String get npNoteField => 'Note for this purchase';
+
+  @override
+  String npDays(int count) {
+    return '$count days';
+  }
+
+  @override
+  String get npPickDate => 'Pick a date';
+
+  @override
+  String get npClearDue => 'Clear due date';
+
+  @override
+  String get npNewToShop => 'New to your shop';
+
+  @override
+  String npFileRow(String number) {
+    return 'File row $number';
+  }
+
+  @override
+  String npCheck(String fields) {
+    return 'Check: $fields';
+  }
+
+  @override
+  String npLineDetails(String name) {
+    return 'GST, box and discount of $name';
+  }
+
+  @override
+  String npRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get npCheckPrinted => 'Check against the printed total';
+
+  @override
+  String npMoreThan(String difference, String total) {
+    return '$difference more than the printed $total';
+  }
+
+  @override
+  String npLessThan(String difference, String total) {
+    return '$difference less than the printed $total';
+  }
+
+  @override
+  String get npMatches => 'Matches the printed total';
+
+  @override
+  String npPutRoundOff(String amount) {
+    return 'Put $amount in round-off';
+  }
+
+  @override
+  String pbCheckDetails(String fields) {
+    return 'Check these bill details: $fields.';
+  }
+
+  @override
+  String pbCheckLine(String name, String fields) {
+    return 'Check $name: $fields.';
+  }
+
+  @override
+  String get pbDiscountOver => 'The discount is more than the bill amount.';
+
+  @override
+  String get pbRoundOffBig =>
+      'The round-off is too large. Check the item rates.';
+
+  @override
+  String pbMismatch(String printed, String total) {
+    return 'The bill says $printed but this comes to $total. Check the items, GST, charges, discount and round-off.';
+  }
+
+  @override
+  String get pbNeedSupplier => 'Choose a supplier to record payment.';
+
+  @override
+  String get pbNeedPaid => 'Enter the amount paid now.';
+
+  @override
+  String get pbPaidCovers =>
+      'The amount paid covers the bill. Choose Paid in full.';
+
+  @override
+  String get pbDueEarly => 'The due date is before the purchase date.';
+
+  @override
+  String get pfBillNumber => 'bill number';
+
+  @override
+  String get pfBillDate => 'bill date';
+
+  @override
+  String get pfFreight => 'freight';
+
+  @override
+  String get pfRoundOff => 'round-off';
+
+  @override
+  String get pfPrinted => 'printed total';
+
+  @override
+  String get pfFree => 'free quantity';
+
+  @override
+  String get pfPackSize => 'how many in one box or pack';
+
+  @override
+  String get pfBatch => 'batch';
+
+  @override
+  String get pfExpiry => 'expiry';
+
+  @override
+  String get pfQuantity => 'quantity';
+
+  @override
+  String get pfRate => 'rate';
+
+  @override
+  String get pfDiscount => 'discount';
+
+  @override
+  String get brWhich => 'Which item is this?';
+
+  @override
+  String get brNeedName => 'Enter the item name';
+
+  @override
+  String get brNameTaken =>
+      'You already have an item with this name. Tap Change to choose it.';
+
+  @override
+  String get brNeedPrice => 'Enter the selling price';
+
+  @override
+  String get brNeedUnit => 'Enter the unit';
+
+  @override
+  String get brNeedPack => 'Say how many are in one';
+
+  @override
+  String get brLeaveTitle => 'Leave this bill?';
+
+  @override
+  String get brLeaveBody =>
+      'Nothing was added. To use this bill later, its photo has to be read again.';
+
+  @override
+  String get brStay => 'Stay';
+
+  @override
+  String get brTitle => 'Check the items';
+
+  @override
+  String brWaiting(int count) {
+    return '$count still to answer';
+  }
+
+  @override
+  String brAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count items to the purchase',
+      one: 'Add 1 item to the purchase',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get brIntro =>
+      'Storely Stocker can read a bill wrongly. Say which item each line is. Storely then checks the amounts and marks what you should look at.';
+
+  @override
+  String brFrom(String name) {
+    return 'Bill from “$name”';
+  }
+
+  @override
+  String brOnPurchase(String name) {
+    return 'Supplier on this purchase: $name';
+  }
+
+  @override
+  String brAddSupplier(String name) {
+    return 'Add “$name” as a new supplier';
+  }
+
+  @override
+  String brShowAll(int count) {
+    return 'Show all $count lines';
+  }
+
+  @override
+  String get brOnBill => 'On the bill';
+
+  @override
+  String get brNoName => 'Name not readable';
+
+  @override
+  String get brLeftOut => 'Left out of this purchase';
+
+  @override
+  String brYourItem(String name) {
+    return 'Your item: $name';
+  }
+
+  @override
+  String get brNewForShop => 'New item for your shop';
+
+  @override
+  String get brItemName => 'Item name';
+
+  @override
+  String get brSameNew => 'Same new item as above';
+
+  @override
+  String get brPrice => 'Selling price (₹)';
+
+  @override
+  String get brUnit => 'Unit, such as pcs or kg';
+
+  @override
+  String brInOne(String unit, String pack) {
+    return '$unit in one $pack';
+  }
+
+  @override
+  String brInOneHelp(String unit) {
+    return 'Stock counts $unit. Enter 1 if the bill counts $unit too.';
+  }
+
+  @override
+  String get brChange => 'Change';
+
+  @override
+  String get brAnother => 'Another item';
+
+  @override
+  String get brPutBack => 'Put back';
+
+  @override
+  String get brLeaveOut => 'Leave out';
+
+  @override
+  String get brSearch => 'Search your items';
+
+  @override
+  String brNewNamed(String name) {
+    return 'New item “$name”';
+  }
+
+  @override
+  String get irRowLimit =>
+      'Row number exceeds 2020. Split the file or exclude this row.';
+
+  @override
+  String irExclude(String problem) {
+    return '$problem Exclude this row or fix the file.';
+  }
+
+  @override
+  String get irConflict =>
+      'Code and barcode point to different products. Fix the file or exclude this row.';
+
+  @override
+  String get irChoose => 'Choose an existing product or create a new product.';
+
+  @override
+  String get irTracked => 'Choose a tracked product.';
+
+  @override
+  String get irDiffers =>
+      'Code or barcode differs from this product. Correct the file or create a different product.';
+
+  @override
+  String irConvert(String unit) {
+    return 'Convert quantity to $unit in the file before importing.';
+  }
+
+  @override
+  String get irBelongs =>
+      'This code or barcode already belongs to a product. Select it or fix the file.';
+
+  @override
+  String get irNumbers =>
+      'Enter a positive quantity and a non-negative unit cost.';
+
+  @override
+  String get irDecimals =>
+      'Use non-negative numbers with up to four decimal places.';
+
+  @override
+  String get irCreate => 'Create new product';
+
+  @override
+  String irExisting(String name, String code) {
+    return 'Existing: $name · $code';
+  }
+
+  @override
+  String get irNoCode => 'no code';
+
+  @override
+  String irSameAs(int number, String name) {
+    return 'Same new product as row $number: $name';
+  }
+
+  @override
+  String irLinked(String name) {
+    return 'Linked product: $name';
+  }
+
+  @override
+  String get irSelectOne => 'Select at least one valid row.';
+
+  @override
+  String irReviewRow(int number) {
+    return 'Review row $number before adding.';
+  }
+
+  @override
+  String get irConfirmRepeat => 'Confirm that this is an intentional repeat.';
+
+  @override
+  String get irIdentical =>
+      'Rows linked to one new product must have identical product details. Fix the file or choose separate products.';
+
+  @override
+  String get irTitle => 'Review purchase file';
+
+  @override
+  String get irOwners => 'Purchase review is available to owners and admins.';
+
+  @override
+  String get irIntro =>
+      'Review every row. Name matches need your choice. Existing products keep their pricing rules.';
+
+  @override
+  String get irRemember =>
+      'Your choices are saved after you add the reviewed rows. Storely remembers which item each supplier name means.';
+
+  @override
+  String get irMaybe => 'This file may already be recorded';
+
+  @override
+  String get irMaybeHint => 'Confirm only if this is another real purchase.';
+
+  @override
+  String irRow(int number, String name) {
+    return 'Row $number: $name';
+  }
+
+  @override
+  String get irInvalid => 'Invalid row';
+
+  @override
+  String get irIncluded => 'Included';
+
+  @override
+  String get irExcluded => 'Excluded';
+
+  @override
+  String get irMatch => 'Product match';
+
+  @override
+  String get irChooseHint => 'Choose a product';
+
+  @override
+  String get irUnitCost => 'Unit cost';
+
+  @override
+  String irLineTotal(String amount) {
+    return 'Line total: $amount';
+  }
+
+  @override
+  String irBatch(String number) {
+    return 'Batch: $number';
+  }
+
+  @override
+  String irExpiry(String date) {
+    return 'Expiry: $date';
+  }
+
+  @override
+  String get irAdd => 'Add reviewed rows';
+
+  @override
+  String get errGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get errNetwork =>
+      'Could not connect. Check your internet and try again.';
+
+  @override
+  String get askHeldTitle => 'Delete held bill?';
+
+  @override
+  String askHeldBody(String name) {
+    return '“$name” and its items will be lost.';
+  }
+
+  @override
+  String get askHandoffTitle => 'Discard this cart?';
+
+  @override
+  String get askInviteTitle => 'Cancel this invite?';
+
+  @override
+  String askInviteBody(String email) {
+    return '$email will not be able to join your shop with it.';
+  }
+
+  @override
+  String get askInviteKeep => 'Keep invite';
+
+  @override
+  String get askInviteAction => 'Cancel invite';
+
+  @override
+  String askFieldTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get askFieldBody =>
+      'What you filled in this field will no longer show for any party.';
+
+  @override
+  String get askPriceTitle => 'Remove this price?';
+
+  @override
+  String askPriceBody(String party, String item) {
+    return '$party will be billed the normal price for $item.';
+  }
+
+  @override
+  String get askPriceAction => 'Remove';
+
+  @override
+  String get askUnitBody => 'You can add this unit again later.';
+
+  @override
+  String get askLeaveTitle => 'Discard changes?';
+
+  @override
+  String get askPartyLeave =>
+      'What you entered for this party is not saved yet.';
+
+  @override
+  String get inviteBadEmail =>
+      'Enter a full email address, such as name@gmail.com';
+
+  @override
+  String get spayYouOwe => 'You owe';
+
+  @override
+  String spayWaiting(String amount) {
+    return '$amount paid, waiting to sync';
+  }
+
+  @override
+  String profitTitle(String bill) {
+    return '$bill Profit';
+  }
+
+  @override
+  String get profitSales => 'Sales (after discount)';
+
+  @override
+  String get profitCost => 'Cost';
+
+  @override
+  String get profitGross => 'Gross Profit';
+
+  @override
+  String get profitLoss => 'Loss';
+
+  @override
+  String get profitNet => 'Net Profit';
+
+  @override
+  String get profitNetLoss => 'Net Loss';
+
+  @override
+  String get profitCommissionPercent => 'Partner Commission %';
+
+  @override
+  String get profitCommission => 'Commission Payable';
+
+  @override
+  String get profitSave => 'Save Commission';
+
+  @override
+  String get profitSaved => 'Commission saved for this bill';
+
+  @override
+  String get aboutTagline => 'Bills, stock and dues for your shop';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutGoodToKnow => 'Good to know';
+
+  @override
+  String get aboutOffline => 'Owners can make bills without internet.';
+
+  @override
+  String get aboutBackup =>
+      'Free backs up 100 items and 500 bills online. Premium backs up more.';
+
+  @override
+  String get aboutData => 'Your shop data stays yours.';
+
+  @override
+  String partyBalanceAfter(String amount) {
+    return 'Bal $amount';
+  }
+
+  @override
+  String get labelsTitle => 'Labels per item';
+
+  @override
+  String labelsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count labels',
+      one: '1 label',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0 · tap to choose items and copies';
+  }
+
+  @override
+  String labelsCopiesOf(String item) {
+    return 'Labels for $item';
+  }
+
+  @override
+  String get labelsSearch => 'Search items';
+
+  @override
+  String get labelsOneEach => '1 each';
+
+  @override
+  String get labelsMatchStock => 'Match stock';
+
+  @override
+  String get labelsNone => 'None';
+
+  @override
+  String get labelsFewer => 'Fewer';
+
+  @override
+  String get labelsMore => 'More';
+
+  @override
+  String labelsInStock(String quantity) {
+    return 'In stock: $quantity';
+  }
+
+  @override
+  String get labelsDone => 'Done';
+
+  @override
+  String staffPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more waiting to join',
+      one: '1 more waiting to join',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffHeroHint => 'They bill from their own phones';
+
+  @override
+  String get staffManagers => 'Owner and admins';
+
+  @override
+  String get staffNone =>
+      'No staff yet. Add the people who make bills in your shop.';
+
+  @override
+  String get staffWaiting => 'Waiting to join';
+
+  @override
+  String staffYou(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String staffSent(String date) {
+    return 'sent $date';
+  }
+
+  @override
+  String staffJoined(String date) {
+    return 'Joined $date';
+  }
+
+  @override
+  String get staffWhatCanDo => 'What can they do?';
+
+  @override
+  String get staffEmailHelp =>
+      'They sign in to Storely with this Google account on their own phone and join your shop.';
+
+  @override
+  String get staffSend => 'Send invitation';
+
+  @override
+  String staffInvited(String email) {
+    return 'Invitation saved for $email';
+  }
+
+  @override
+  String get staffInviteCancelled => 'Invitation cancelled';
+
+  @override
+  String get staffRemoveAction => 'Remove from shop';
+
+  @override
+  String staffRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get staffRemoveBody =>
+      'They can no longer open your shop. Bills they made stay.';
+
+  @override
+  String staffRemoved(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String staffRoleSaved(String name, String role) {
+    return '$name is now $role';
+  }
+
+  @override
+  String get jobAskOwner => 'Ask the shop owner';
+
+  @override
+  String get jobAskOwnerHint =>
+      'This is not part of your work in this shop. The owner can allow it from Staff.';
+
+  @override
+  String get jobBilling => 'Billing';
+
+  @override
+  String get jobBillingHint => 'Make bills, take payments';
+
+  @override
+  String get jobItems => 'Items and stock';
+
+  @override
+  String get jobItemsHint => 'Add and change items';
+
+  @override
+  String get jobPurchases => 'Purchases';
+
+  @override
+  String get jobPurchasesHint => 'Add supplier bills, see cost';
+
+  @override
+  String get jobReturns => 'Returns';
+
+  @override
+  String get jobReturnsHint => 'Cancel bills, take returns';
+
+  @override
+  String get jobExpensesHint => 'Add shop expenses';
+
+  @override
+  String get jobReportsHint => 'See sales and profit';
+
+  @override
+  String staffPersonCan(String name) {
+    return 'What can $name do?';
+  }
+
+  @override
+  String get staffAllowAll => 'Allow all';
+
+  @override
+  String get staffLookUp => 'All staff can look up items and customers.';
+
+  @override
+  String get staffOwnerAllows => 'Only the owner can allow more.';
+
+  @override
+  String get staffTabPeople => 'People';
+
+  @override
+  String get staffTabJobs => 'Who can do what';
+
+  @override
+  String get staffOwnerAll => 'The owner can do everything.';
+
+  @override
+  String get staffTapPerson => 'Tap a person to change what they can do.';
+
+  @override
+  String get staffLeave => 'What you changed on this page is not saved.';
+
+  @override
+  String staffJobsSaved(String name) {
+    return 'Saved what $name can do';
+  }
+
+  @override
+  String get adminCanAll =>
+      'Admins can do everything staff can, change shop settings and add staff.';
+
+  @override
+  String get staffMakeAdmin => 'Make admin';
+
+  @override
+  String staffMakeAdminTitle(String name) {
+    return 'Make $name an admin?';
+  }
+
+  @override
+  String get staffMakeStaff => 'Make staff';
+
+  @override
+  String staffMakeStaffTitle(String name) {
+    return 'Make $name staff?';
+  }
+
+  @override
+  String get staffMakeStaffBody =>
+      'They can then only make bills. You can allow more on their page.';
+
+  @override
+  String get caFilesTitle => 'Files for your CA';
+
+  @override
+  String get caFilesHint => 'GST, sales, purchases and accounts for one month';
+
+  @override
+  String get caFixTitle => 'Fix before you send';
+
+  @override
+  String get caFix => 'Fix';
+
+  @override
+  String caNoHsn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items sold without an HSN code',
+      one: '1 item sold without an HSN code',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caNoGstin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count supplier bills have no GSTIN',
+      one: '1 supplier bill has no GSTIN',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caFixItems => 'Items without an HSN code';
+
+  @override
+  String get caFixSuppliers => 'Suppliers without a GSTIN';
+
+  @override
+  String get caOneOff => 'Typed on a bill, so there is no item to edit';
+
+  @override
+  String get caAllFixed => 'All fixed';
+
+  @override
+  String get caAllFixedHint => 'The files will use the new details.';
+
+  @override
+  String get caMonthOpen =>
+      'This month is not over. The files show it up to today.';
+
+  @override
+  String get caGst => 'GST';
+
+  @override
+  String get caGstOff =>
+      'GST files are for shops on the regular GST scheme. Set yours in More, then Store Profile.';
+
+  @override
+  String get caAccounts => 'Accounts';
+
+  @override
+  String get caOptional => 'If your CA asks';
+
+  @override
+  String get caGstSummary => 'GST summary for GSTR-3B';
+
+  @override
+  String get caGstSummaryHint => 'Excel · tax on sales and purchases';
+
+  @override
+  String get caGstSummarySales => 'Excel · tax on sales';
+
+  @override
+  String get caSales => 'Sales and returns';
+
+  @override
+  String caBills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caReturns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count returns',
+      one: '1 return',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caPurchases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count supplier bills',
+      one: '1 supplier bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caMoney => 'Money in and out';
+
+  @override
+  String get caMoneyHint => 'Excel · cash, UPI, card, bank';
+
+  @override
+  String get caBalances => 'To collect and to pay';
+
+  @override
+  String get caBalancesHint => 'Excel · balance of each party';
+
+  @override
+  String get caStock => 'Closing stock';
+
+  @override
+  String get caStockHint => 'Excel · value at today\'s cost price';
+
+  @override
+  String get caAllBills => 'All bills as PDF';
+
+  @override
+  String caAllBillsHint(String bills) {
+    return 'Larger file · $bills';
+  }
+
+  @override
+  String caShare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Share $count files with your CA',
+      one: 'Share 1 file with your CA',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caPick => 'Choose files to share';
+
+  @override
+  String get caMaking => 'Making the files…';
+
+  @override
+  String caFailed(String error) {
+    return 'Could not make the files: $error';
+  }
+
+  @override
+  String get caNoPurchases =>
+      'Supplier bills and payments are left out, because your work here does not include purchases.';
+
+  @override
+  String get purReturnGstAuto => 'Leave empty to use the GST from the bill.';
+
+  @override
+  String get purReturnWorking => 'Working out the total…';
+
+  @override
+  String get purReturnItemsValue => 'Items value';
+
+  @override
+  String get purReturnDiscount => 'Discount and round-off';
+
+  @override
+  String get dayBookSuppliers => 'Suppliers';
+
+  @override
+  String get dayBookSupplierPaid => 'Paid to supplier';
+
+  @override
+  String get dayBookSupplierRefund => 'Refund from supplier';
+
+  @override
+  String get dayBookNoSuppliers =>
+      'Money paid to suppliers is not counted here, because your work does not include purchases.';
+
+  @override
+  String syncWaitingJob(int count, String job) {
+    return '$count waiting to sync. Ask the owner to turn on $job for you.';
+  }
+
+  @override
+  String syncAskOwner(String records, String job) {
+    return '$records: ask the owner to turn on $job for you. They stay on this phone and upload after that.';
+  }
+
+  @override
+  String get caCess =>
+      'Some bills this month have cess. The GSTR-1 file leaves cess out, so ask your CA to add it. The GST summary shows it.';
+
+  @override
+  String get updateAskTitle => 'A new Storely is ready';
+
+  @override
+  String get updateMustTitle => 'Please update Storely';
+
+  @override
+  String get updateMustDetail =>
+      'You can keep making bills. They stay on this phone and sync after you update.';
+
+  @override
+  String get updateAction => 'Update';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateKeepBilling => 'Keep billing for now';
+
+  @override
+  String get updateSyncPaused => 'Update Storely to sync again';
+
+  @override
+  String get updateOpenFailed =>
+      'Could not open the Play Store. Open it and search for Storely.';
+
+  @override
+  String get appMaintenance =>
+      'Storely is under maintenance. You can keep billing.';
+
+  @override
+  String get appNoticeClose => 'Close notice';
 }

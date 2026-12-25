@@ -188,7 +188,9 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
                     Text(
                       _message!,
                       textAlign: TextAlign.center,
-                      style: AppText.caption.copyWith(color: AppColors.error),
+                      style: AppText.caption.copyWith(
+                        color: AppColors.dangerOf(context),
+                      ),
                     ),
                   ],
                   const SizedBox(height: AppSpacing.lg),

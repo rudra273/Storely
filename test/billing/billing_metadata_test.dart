@@ -52,7 +52,7 @@ void main() {
       final upgraded = await helper.database;
       expect(
         (await upgraded.rawQuery('PRAGMA user_version')).single.values.first,
-        31,
+        33,
       );
       final cols = (await upgraded.rawQuery(
         'PRAGMA table_info(bills)',
@@ -149,7 +149,7 @@ void main() {
       await tester.pump();
       expect(find.text('Next invoice number must be 1 or more'), findsNothing);
 
-      await _tapVisible(tester, find.text('Save Bill Settings'));
+      await _tapVisible(tester, find.text('Save invoice settings'));
       await settleIo(tester);
 
       final series = await tester.runAsync(

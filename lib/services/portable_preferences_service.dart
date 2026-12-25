@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../db/database_helper.dart';
 import 'app_settings_service.dart';
 import 'home_section_prefs.dart';
-import 'kpi_prefs.dart';
 import 'portable_preference_keys.dart';
 
 class _PreferenceProjection {
@@ -23,6 +22,7 @@ class PortablePreferencesService {
   static const _localKey = 'portable_local_choices_v1';
   static const _historyKey = 'portable_cloud_history_v1';
   static const _pendingKey = 'portable_pending_choices_v1';
+  static const _hinglishKey = 'portable_hinglish_scopes_v1';
   static Future<void> _tail = Future<void>.value();
   static Future<void> _ready = Future<void>.value();
   static _PreferenceProjection? _projection;
@@ -44,7 +44,9 @@ class PortablePreferencesService {
   static Future<void> ready() => _ready;
 
   static bool _valid(String key, Object? value) => switch (key) {
-    'app_language' => {'system', 'en', 'hi'}.contains(value),
+    'app_language' => AppLanguage.values.any(
+      (language) => language.storageValue == value,
+    ),
     'app_theme_preference' => {'system', 'light', 'dark'}.contains(value),
     'home_unpaid_sort' => {'newest', 'oldest', 'highest'}.contains(value),
     'billing_search_first' ||
@@ -52,6 +54,7 @@ class PortablePreferencesService {
     'home_attention_hidden' => value is bool,
     'home_unpaid_count' ||
     'home_attention_count' => value is int && value >= 1 && value <= 1000000,
+    // Reports has no KPI picker now; older versions still sync this.
     'analytics_enabled_kpis' =>
       value is List &&
           value.length <= 100 &&
@@ -91,13 +94,46 @@ class PortablePreferencesService {
     String shop,
     String user,
   ) {
-    final data = _pending(prefs)[jsonEncode([shop, user])];
+    final data = _pending(prefs)[_scopeKey(shop, user)];
     return data is Map
         ? {
             for (final key in portablePreferenceKeys)
               if (_valid(key, data[key])) key: data[key] as Object,
           }
         : {};
+  }
+
+  static String _scopeKey(String shop, String user) => jsonEncode([shop, user]);
+
+  /// Saves one choice in the table that syncs. The API accepts only system, en
+  /// and hi as a language, so Hinglish is backed up as Hindi and this phone
+  /// remembers that the account reads it in English letters.
+  static Future<void> _saveRow(
+    String key,
+    Object value, {
+    required String shop,
+    required String user,
+    bool onlyIfMissing = false,
+  }) async {
+    final hinglish =
+        key == 'app_language' && value == AppLanguage.hinglish.storageValue;
+    await DatabaseHelper.instance.savePortablePreferenceForScope(
+      key,
+      jsonEncode(hinglish ? AppLanguage.hindi.storageValue : value),
+      shopId: shop,
+      userId: user,
+      onlyIfMissing: onlyIfMissing,
+    );
+    if (key == 'app_language') await _markHinglish(shop, user, hinglish);
+  }
+
+  static Future<void> _markHinglish(String shop, String user, bool on) async {
+    final prefs = await SharedPreferences.getInstance();
+    final scopes = {...?prefs.getStringList(_hinglishKey)};
+    final scope = _scopeKey(shop, user);
+    if (on ? scopes.add(scope) : scopes.remove(scope)) {
+      await prefs.setStringList(_hinglishKey, scopes.toList());
+    }
   }
 
   static Future<void> _initialize() async {
@@ -177,7 +213,6 @@ class PortablePreferencesService {
   static Future<void> _reload() async {
     await AppSettingsService.instance.reload();
     await HomeSectionPrefs.instance.reload();
-    await KpiPrefs.instance.reload();
   }
 
   /// Auth events may change the visible profile, never checkout ownership.
@@ -225,14 +260,8 @@ class PortablePreferencesService {
       if (_authUser != null && scope.user != auth) {
         throw StateError('Preference account changed before saving.');
       }
-      final db = DatabaseHelper.instance;
       if (scope.bound) {
-        await db.savePortablePreferenceForScope(
-          key,
-          jsonEncode(snapshot),
-          shopId: scope.shop,
-          userId: scope.user!,
-        );
+        await _saveRow(key, snapshot, shop: scope.shop, user: scope.user!);
       } else {
         final prefs = await SharedPreferences.getInstance();
         if (scope.user == null) {
@@ -242,7 +271,7 @@ class PortablePreferencesService {
           );
         } else {
           final pending = _pending(prefs);
-          pending[jsonEncode([scope.shop, scope.user])] = {
+          pending[_scopeKey(scope.shop, scope.user!)] = {
             ..._pendingValues(prefs, scope.shop, scope.user!),
             key: snapshot,
           };
@@ -275,11 +304,11 @@ class PortablePreferencesService {
         await db.bindCloudUserData(userId, bindPreferences: adopting);
         if (adopting) {
           for (final entry in _local(prefs).entries) {
-            await db.savePortablePreferenceForScope(
+            await _saveRow(
               entry.key,
-              jsonEncode(entry.value),
-              shopId: shop,
-              userId: userId,
+              entry.value,
+              shop: shop,
+              user: userId,
               onlyIfMissing: true,
             );
           }
@@ -312,6 +341,18 @@ class PortablePreferencesService {
       } on Object {
         /* A malformed private value projects the native default. */
       }
+    }
+    final language = values['app_language'];
+    if (language == AppLanguage.hindi.storageValue) {
+      final scopes = (await SharedPreferences.getInstance()).getStringList(
+        _hinglishKey,
+      );
+      if (scopes?.contains(_scopeKey(scope.shop, scope.user!)) ?? false) {
+        values['app_language'] = AppLanguage.hinglish.storageValue;
+      }
+    } else if (language != null) {
+      // Another language was picked on another phone.
+      await _markHinglish(scope.shop, scope.user!, false);
     }
     if (_authUser != null && _authUser!() != scope.user) return;
     await _project(values);

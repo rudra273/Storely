@@ -31,16 +31,39 @@ flutter build apk --debug --dart-define-from-file=dart_define.json
   non-https address stops at start-up instead of running. `STORELY_DEV_CA_B64` must
   not be set (it is for debug builds against the local stack only).
 
+## Version
+
+`pubspec.yaml` holds it. The AI release is `1.1.0+9`; earlier builds used numbers up to
+`+8`. Play refuses a build number it already has, so raise it for every upload. Update the
+Release Notes text in `lib/screens/about_app_screen.dart` with the version.
+
 ## Storely AI
 
-A release leaves Storely AI out: no AI buttons, no voice, and no microphone
-permission. Debug builds include it. To ship it, set `STORELY_AI=true` in the
-environment or `dart_define.json`; the script prints which one it built. Before that:
+A release leaves Storely AI out unless asked: no AI buttons, no voice, and no microphone
+permission. Debug builds include it. It has three helpers: Storely Analyst (chat), Storely
+Biller (voice billing) and Storely Stocker (purchase bills, item lists and files).
 
-- the production database has migration `0002`, the server has its Gemini key, and AI
-  is switched on in the admin page;
-- the privacy policy and the Play data safety form cover the microphone, and text,
-  voice and photos sent to Google Gemini.
+Release in this order: **server, then website, then app**.
+
+1. **Server** (storelyapi, `docs/DEPLOYMENT.md`):
+   - Stop AI at `/platform/ai` first. Migration `0003` clears AI content stored by earlier
+     versions, and an old server that is still running could store some again.
+   - Migrate production from `0002` to `0003` (AI agents, purchases, staff jobs and the admin panel, in one step)
+     before the new server code starts. The `migrate-production` CI job does this on `main`. While CI is paused, run `scripts/migrate-prod.sh` in storelyapi instead.
+   - Set `STORELY_GEMINI_API_KEY`, from a project with billing on. On Google's unpaid quota
+     Google may use the content to improve its products and people may read it. `STORELY_OPENAI_API_KEY` is optional: without it Gemini
+     answers alone. Biller also needs `STORELY_AI_VOICE_ENABLED=true`.
+   - Deploy, check `/health/ready`, then set the daily limits and publish the AI policy at
+     `/platform/ai`. That page is also the switch that turns AI off for everyone. After a
+     policy with voice seconds is published, a server from before `0003` cannot read it.
+2. **Website** (storelyweb): deploy it with the same privacy policy and terms as the app.
+   The hosted policy must be live before the app is sent for review.
+3. **App**: set `STORELY_AI=true` in the environment or `dart_define.json` and run
+   `scripts/build-release.sh`. It prints `Storely AI in this release: true`.
+
+Before uploading, try all three helpers on a real phone against production, and update the
+Play listing and data safety form from `marketing/play-store/ai-release/listing.md`. The
+privacy policy names Google and OpenAI even when only one key is set.
 
 ## Obfuscation and crash symbols
 

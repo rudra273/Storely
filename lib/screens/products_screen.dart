@@ -6,9 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../theme/app_theme.dart';
 import '../utils/test_keys.dart';
+import '../config/features.dart';
 import '../db/database_helper.dart';
 import '../models/godown.dart';
 import '../models/bill_settings.dart';
@@ -16,24 +18,45 @@ import '../models/item_settings.dart';
 import '../models/low_stock_threshold.dart';
 import '../models/product.dart';
 import '../models/product_purchase.dart';
+import '../models/purchase_bill.dart';
 import '../models/purchase_document.dart';
 import '../models/purchase_composer_draft.dart';
 import '../models/purchase_import_review.dart';
+import '../models/party.dart';
 import '../models/pricing.dart';
 import '../utils/csv_importer.dart';
+import '../utils/decimal_text.dart';
+import '../utils/units.dart';
 import '../services/product_export.dart';
 import '../services/cloud_service.dart';
+import '../services/import_memory.dart';
+import '../services/thermal/thermal_printer_service.dart';
+import 'ai/billing_languages.dart';
+import 'ai/stocker.dart';
+import 'ai/stocker_columns_page.dart';
+import 'ai/stocker_items_page.dart';
+import 'ai/stocker_photo_page.dart';
+import '../services/ai/ai_messages.dart' show aiQuantity;
+import '../services/ai/bill_photo.dart';
+import 'purchases/bill_photo_review.dart';
+import 'purchases/purchase_widgets.dart';
 import 'qr_sheet_screen.dart';
 import 'shared/tax_selector.dart';
+import 'store/printer_setup_screen.dart';
 import '../utils/money.dart';
 import '../services/home_search.dart';
 
 import 'products/hsn_search_sheet.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 part 'products/product_models.dart';
 part 'products/product_formatters.dart';
 part 'products/product_filter_widgets.dart';
 part 'products/new_purchase_screen.dart';
+part 'products/purchase_item_picker.dart';
 part 'products/purchase_restock_sheet.dart';
+part 'products/purchase_supplier_picker.dart';
+part 'products/purchase_bill_sheet.dart';
 part 'products/purchase_import_review.dart';
 part 'products/product_editor_widgets.dart';
 part 'products/product_import_widgets.dart';
@@ -46,6 +69,7 @@ part 'products/bulk_actions_screen.dart';
 part 'products/item_details_screen.dart';
 part 'products/stock_transfer_sheet.dart';
 part 'products/godowns_screen.dart';
+part 'products/billing_settings_screen.dart';
 part 'products/item_settings_screen.dart';
 part 'products/items_list_widgets.dart';
 part 'products/items_filter_sheets.dart';
@@ -76,8 +100,12 @@ Future<Product?> showCheckoutQuickAdd(
 }
 
 /// Opens the standalone New Purchase flow from Purchases (decoupled from Items).
-Future<void> openNewPurchaseFlow(BuildContext context) =>
-    _ProductsScreenState.openNewPurchaseFlow(context);
+Future<void> openNewPurchaseFlow(BuildContext context, {bool withAi = false}) =>
+    _ProductsScreenState.openNewPurchaseFlow(context, withAi: withAi);
+
+/// Opens the camera to read a barcode; null when closed without one.
+Future<String?> scanItemBarcode(BuildContext context) =>
+    _ProductsScreenState._scanBarcodeValue(context);
 
 class ProductsScreen extends StatefulWidget {
   final String? initialProductUuid;
@@ -117,6 +145,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   final Set<String> _selectedSuppliers = {};
   final Set<int> _selectedProductIds = {};
   bool _isLoading = true;
+  Object? _loadError;
   final _searchCtrl = TextEditingController();
 
   /// Selection mode opened from ⋮ before anything is picked.
@@ -243,7 +272,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Future<void> _loadProducts() async {
     if (!mounted) return;
     // Only the first load shows a skeleton; reloads swap the list quietly.
-    if (_allProducts.isEmpty) setState(() => _isLoading = true);
+    if (_allProducts.isEmpty) {
+      setState(() {
+        _isLoading = true;
+        _loadError = null;
+      });
+    }
     final db = DatabaseHelper.instance;
     try {
       if (widget.searchScope != null &&
@@ -276,6 +310,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       if (!mounted) return;
       setState(() {
         _allProducts = products;
+        _loadError = null;
         _categories = categories;
         _suppliers = suppliers;
         _units = units;
@@ -310,10 +345,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
       // Never leave the screen stuck on the loading spinner: clear the loading
       // flags and surface the failure instead of swallowing it.
       if (!mounted) return;
-      setState(() => _isLoading = false);
+      setState(() {
+        _isLoading = false;
+        _loadError = e;
+      });
+      // The page itself says so when it has nothing to show. A search opened
+      // from Home still needs its own message (the shop changed).
+      if (_allProducts.isEmpty && widget.searchScope == null) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not load items: $e'),
+          content: Text('Could not load items: ${friendlyError(e)}'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -485,6 +526,24 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 () => _openLabels(_allProducts),
               ),
             ],
+            if (canDo(ShopJob.items)) ...[
+              if (storelyAiEnabled)
+                AppSheetOption(
+                  key: const ValueKey('items-menu-ai'),
+                  leading: const StorelyAiMark(size: 44),
+                  title: l10n.itemsAddWithAi,
+                  subtitle: l10n.itemsAddWithAiHint,
+                  onTap: () =>
+                      Navigator.of(sheet).pop(() => _add(withAi: true)),
+                ),
+              row(
+                'items-menu-import',
+                Icons.upload_file_outlined,
+                l10n.itemsImport,
+                _add,
+                subtitle: l10n.itemsImportHint,
+              ),
+            ],
             row(
               'items-menu-help',
               Icons.info_outline_rounded,
@@ -531,9 +590,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: const Icon(
+        icon: Icon(
           Icons.delete_outline,
-          color: AppColors.error,
+          color: AppColors.dangerOf(context),
           size: 34,
         ),
         title: const Text('Delete Selected Items'),
@@ -582,10 +641,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   // ── CSV/Excel Import ──
   /// Picks a file and parses it into products. Shows a loading spinner over
-  /// [dialogContext]. Returns null on cancel/empty/error.
+  /// [dialogContext]. Returns null on cancel/empty/error. With [stocker], the
+  /// owner can choose the columns when our own rules do not know the headings.
   static Future<ImportParseResult?> _pickAndParseImportFile(
-    BuildContext dialogContext,
-  ) async {
+    BuildContext dialogContext, {
+    bool itemList = false,
+    Stocker? stocker,
+  }) async {
     final ctx = dialogContext;
     final result = await FilePicker.pickFiles(
       type: FileType.custom,
@@ -597,6 +659,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final file = result.files.first;
 
     // Show loading
+    var loading = ctx.mounted;
+    void closeLoading() {
+      if (loading && ctx.mounted) Navigator.pop(ctx);
+      loading = false;
+    }
+
     if (ctx.mounted) {
       showDialog(
         context: ctx,
@@ -611,14 +679,33 @@ class _ProductsScreenState extends State<ProductsScreen> {
           (file.path != null
               ? await File(file.path!).readAsBytes()
               : throw Exception('Could not read the selected file'));
-      final parsed = await CsvImporter.parseBytesDetailed(
-        bytes,
-        fileName: file.name,
-        extension: file.extension,
-      );
-
-      if (ctx.mounted) Navigator.pop(ctx); // dismiss loading
-      if (!ctx.mounted) return null;
+      final ImportParseResult parsed;
+      if (stocker == null) {
+        parsed = await CsvImporter.parseBytesDetailed(
+          bytes,
+          fileName: file.name,
+          extension: file.extension,
+          itemList: itemList,
+        );
+        if (!ctx.mounted) return null;
+        closeLoading();
+      } else {
+        final table = await CsvImporter.readFile(
+          bytes,
+          fileName: file.name,
+          extension: file.extension,
+          itemList: itemList,
+        );
+        if (table.width == 0) throw Exception('File is empty');
+        final shopId = await DatabaseHelper.instance.currentShopId();
+        if (!ctx.mounted) return null;
+        closeLoading();
+        final columns =
+            CsvImporter.findColumns(table) ??
+            await chooseFileColumns(ctx, table, stocker, shopId);
+        if (columns == null || !ctx.mounted) return null;
+        parsed = CsvImporter.parseColumns(table, columns);
+      }
 
       if (parsed.products.isEmpty && parsed.errors.isEmpty) {
         ScaffoldMessenger.of(
@@ -628,21 +715,150 @@ class _ProductsScreenState extends State<ProductsScreen> {
       }
       return parsed;
     } catch (e) {
-      if (ctx.mounted) {
-        Navigator.pop(ctx); // dismiss loading
-        _showImportErrorDialog(ctx, e);
-      }
+      closeLoading();
+      if (ctx.mounted) _showImportErrorDialog(ctx, e);
       return null;
     }
   }
 
+  /// Adds items and the stock the shop already has. A supplier's bill goes
+  /// through New purchase instead, so nothing here counts as bought.
+  /// True when items may have changed.
+  static Future<bool> _importItems(
+    BuildContext context, {
+    Stocker? stocker,
+  }) async {
+    final read = await _pickAndParseImportFile(
+      context,
+      itemList: true,
+      stocker: stocker,
+    );
+    if (read == null || !context.mounted) return false;
+    final db = DatabaseHelper.instance;
+    try {
+      final others = await db.importUnitChanges(read.products);
+      if (!context.mounted) return false;
+      var answers = const <int, ImportUnitAnswer>{};
+      if (others.isNotEmpty) {
+        final chosen = await Navigator.of(context)
+            .push<Map<int, ImportUnitAnswer>>(
+              MaterialPageRoute(
+                builder: (_) =>
+                    ImportUnitsPage(rows: read.products, items: others),
+              ),
+            );
+        if (chosen == null || !context.mounted) return false;
+        answers = chosen;
+      }
+      final left = {
+        for (final MapEntry(:key, :value) in answers.entries)
+          if (value == ImportUnitAnswer.leaveOut) key,
+      };
+      final parsed = read.without(left);
+      final kept = [
+        for (var i = 0; i < read.products.length; i++)
+          if (!left.contains(i)) i,
+      ];
+      final memory = ImportMemory(await db.currentShopId());
+      final fileKey = parsed.fileKey!;
+      final repeated =
+          await db.hasItemImport(fileKey) || await memory.wasSaved([fileKey]);
+      if (!context.mounted) return false;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (_) => ItemImportDialog(parsed: parsed, repeated: repeated),
+      );
+      if (confirmed != true || !context.mounted) return false;
+      final result = await db.mergeProducts(
+        parsed.products,
+        fileKey: fileKey,
+        unpriced: {
+          for (final (i, row) in parsed.rows.indexed)
+            if (!row.priced) i,
+        },
+        changeUnit: {
+          for (final (i, was) in kept.indexed)
+            if (answers[was] case final answer?)
+              i: answer == ImportUnitAnswer.change,
+        },
+      );
+      await memory.keepSaved([fileKey]);
+      if (context.mounted) _showItemsAdded(context, result);
+      return true;
+    } catch (error) {
+      if (context.mounted) _showImportErrorDialog(context, error);
+      return false;
+    }
+  }
+
+  /// "Add using AI" for items: photos or a file of an item list, checked by
+  /// the owner. True when items may have changed.
+  static Future<bool> _addItemsWithAi(BuildContext context) async {
+    try {
+      final db = DatabaseHelper.instance;
+      final shopId = await db.currentShopId();
+      if (!context.mounted) return false;
+      final stocker = Stocker.of(shopId);
+      final from = await showStockerSheet(context, stocker, purchase: false);
+      if (from == null || !context.mounted) return false;
+      if (from == 'file') return await _importItems(context, stocker: stocker);
+      final read = await readStockerPhotos(
+        context,
+        stocker,
+        bill: false,
+        from: from,
+      );
+      if (read == null) return false;
+      final catalog = await db.getAllProducts();
+      if (!context.mounted) return false;
+      final result = await Navigator.of(context).push<ProductImportResult>(
+        MaterialPageRoute(
+          builder: (_) => StockerItemsPage(
+            reading: read.items!,
+            catalog: catalog,
+            shopId: shopId,
+            photos: read.photosKey,
+          ),
+        ),
+      );
+      if (result == null) return false;
+      if (context.mounted) _showItemsAdded(context, result);
+      return true;
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
+      }
+      return false;
+    }
+  }
+
+  static void _showItemsAdded(
+    BuildContext context,
+    ProductImportResult result,
+  ) => ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text('${result.added} added, ${result.updated} updated')),
+  );
+
+  Future<void> _add({bool withAi = false}) async {
+    final changed = withAi
+        ? await _addItemsWithAi(context)
+        : await _importItems(context);
+    if (changed && mounted) await _loadProducts();
+  }
+
   static void _showImportErrorDialog(BuildContext context, Object error) {
     if (!context.mounted) return;
-    final message = error.toString().replaceFirst('Exception: ', '');
+    final message = friendlyError(error);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.error_outline, color: AppColors.error, size: 36),
+        icon: Icon(
+          Icons.error_outline,
+          color: AppColors.dangerOf(context),
+          size: 36,
+        ),
         title: const Text('Import Failed'),
         content: Text(message),
         actions: [
@@ -666,12 +882,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
       );
     } catch (error) {
       messenger.showSnackBar(
-        SnackBar(content: Text('Could not export: $error')),
+        SnackBar(content: Text('Could not export: ${friendlyError(error)}')),
       );
     }
   }
 
   Future<void> _showQuickAdd() async {
+    if (!canDo(ShopJob.items)) return showAskOwner(context);
     await Navigator.of(context).push<Object?>(
       MaterialPageRoute<Object?>(
         builder: (_) => ItemFormScreen(
@@ -852,7 +1069,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       context,
       title: 'Items Help',
       intro:
-          'Manage your item catalog, pricing, GST/cess, barcodes, and opening stock here. Record supplier purchases from Store → Purchases.',
+          'Manage your item catalog, pricing, GST/cess, barcodes, and opening stock here. Record supplier purchases from Home → Purchases.',
       sections: const [
         AppInfoSection(
           title: 'Find and manage items',
@@ -878,54 +1095,22 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   // Purchase drafts are device-local and resume automatically on this shop.
-  static Future<void> openNewPurchaseFlow(BuildContext context) async {
+  /// [withAi] opens "Add using AI" at once.
+  static Future<void> openNewPurchaseFlow(
+    BuildContext context, {
+    bool withAi = false,
+  }) async {
+    if (!canDo(ShopJob.purchases)) return showAskOwner(context);
     try {
-      final db = DatabaseHelper.instance;
-      final draft = await db.openPurchaseDraft();
-      final catalog = await db.getAllProducts();
-      final suppliers = await db.getSupplierNames();
-      final categories = await db.getCategories();
-      final units = await db.getUnits();
-      if (!context.mounted) return;
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => NewPurchaseScreen(
-            initialDraft: draft,
-            catalog: List<Product>.from(catalog),
-            suppliers: List<String>.from(suppliers),
-            scanBarcode: _scanBarcodeValue,
-            addSupplier: () async {
-              final value = await _showAddOptionDialog(context, 'Supplier');
-              if (value == null) return null;
-              await db.addSupplier(value);
-              if (!suppliers.contains(value)) suppliers.add(value);
-              return value;
-            },
-            addProduct: (names, date, supplier) => _showPurchaseLineEditor(
-              context,
-              catalog: catalog,
-              categories: categories,
-              units: units,
-              initialPurchaseDate: date,
-              initialSupplier: supplier,
-              stagedNames: names,
-            ),
-            editProduct: (line, names, date, supplier) =>
-                _showPurchaseLineEditor(
-                  context,
-                  catalog: catalog,
-                  categories: categories,
-                  units: units,
-                  product: line.product,
-                  initialPurchaseDate: date,
-                  initialSupplier: supplier,
-                  stagedNames: names,
-                ),
-            pickAndParseImport: _pickAndParseImportFile,
-            commitBatch: _commitPurchaseBatch,
-          ),
-        ),
-      );
+      // "Save & new" goes straight on to an empty purchase.
+      for (var first = true; ; first = false) {
+        final another = await _composePurchase(
+          context,
+          offerDrafts: first,
+          withAi: withAi && first,
+        );
+        if (!another || !context.mounted) return;
+      }
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(
@@ -933,6 +1118,96 @@ class _ProductsScreenState extends State<ProductsScreen> {
         ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
       }
     }
+  }
+
+  /// One purchase. True when the owner wants to enter the next one.
+  static Future<bool> _composePurchase(
+    BuildContext context, {
+    required bool offerDrafts,
+    bool withAi = false,
+  }) async {
+    final db = DatabaseHelper.instance;
+    final drafts = offerDrafts
+        ? await db.getPurchaseDrafts()
+        : const <PurchaseComposerDraft>[];
+    if (!context.mounted) return false;
+    ({PurchaseComposerDraft? draft})? choice = (draft: null);
+    if (drafts.isNotEmpty) {
+      choice = await showModalBottomSheet<({PurchaseComposerDraft? draft})>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => PurchaseDraftPicker(drafts: drafts),
+      );
+      if (choice == null) return false;
+    }
+    final draft = choice.draft ?? await db.openPurchaseDraft(another: true);
+    final memory = await db.getPurchaseMemory();
+    final shop = await db.getShopProfile();
+    final catalog = await db.getAllProducts();
+    final suppliers = await db.getSupplierNames();
+    final gstins = {
+      for (final party in await db.getParties(type: PartyType.supplier))
+        ?party.gstin: party.name,
+    };
+    final categories = await db.getCategories();
+    final units = await db.getUnits();
+    final lowStock = await db.getLowStockThreshold();
+    if (!context.mounted) return false;
+    final another = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => NewPurchaseScreen(
+          initialDraft: draft,
+          catalog: List<Product>.from(catalog),
+          suppliers: List<String>.from(suppliers),
+          scanBarcode: _scanBarcodeValue,
+          addSupplier: (typed) async {
+            final value =
+                _normaliseOptionName(typed) ??
+                await _showAddOptionDialog(context, 'Supplier');
+            if (value == null) return null;
+            await db.addSupplier(value);
+            if (!suppliers.contains(value)) suppliers.add(value);
+            return value;
+          },
+          addProduct: (names, date, supplier) => _showPurchaseLineEditor(
+            context,
+            catalog: catalog,
+            categories: categories,
+            units: units,
+            initialPurchaseDate: date,
+            initialSupplier: supplier,
+            stagedNames: names,
+          ),
+          editProduct: (line, names, date, supplier) => _showPurchaseLineEditor(
+            context,
+            catalog: catalog,
+            categories: categories,
+            units: units,
+            product: line.product,
+            initialPurchaseDate: date,
+            initialSupplier: supplier,
+            stagedNames: names,
+          ),
+          pickAndParseImport: _pickAndParseImportFile,
+          commitBatch: _commitPurchaseBatch,
+          memory: memory,
+          gstRegistered: shop?.gstRegistered,
+          lowStockThreshold: lowStock,
+          supplierGstins: gstins,
+          stocker: storelyAiEnabled ? Stocker.of : null,
+          importWithAi: (context, stocker) =>
+              _pickAndParseImportFile(context, stocker: stocker),
+          startWithAi: withAi,
+          supplierDues: () async => {
+            for (final supplier in await db.getPartySummaries(
+              type: PartyType.supplier,
+            ))
+              supplier.party.name.toLowerCase(): supplier.toPay,
+          },
+        ),
+      ),
+    );
+    return another ?? false;
   }
 
   /// Confirm the saved snapshot; draft revision and posting guard are checked
@@ -1853,7 +2128,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   @override
   Widget build(BuildContext context) {
     if (widget.searchScope != null &&
-        !(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)) {
+        !canDo(ShopJob.items, ShopJob.purchases)) {
       return Scaffold(
         appBar: navyAppBar(title: 'Item'),
         body: const Center(child: Text('Return to Home and search again.')),
@@ -1926,12 +2201,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     tooltip: l10n.itemsPrintLabels,
                     icon: const Icon(Icons.sell_outlined),
                   ),
-                  IconButton(
-                    key: const ValueKey('items-delete-selected'),
-                    onPressed: count == 0 ? null : _deleteSelectedProducts,
-                    tooltip: l10n.delete,
-                    icon: const Icon(Icons.delete_outline_rounded),
-                  ),
+                  if (canDo(ShopJob.items))
+                    IconButton(
+                      key: const ValueKey('items-delete-selected'),
+                      onPressed: count == 0 ? null : _deleteSelectedProducts,
+                      tooltip: l10n.delete,
+                      icon: const Icon(Icons.delete_outline_rounded),
+                    ),
                   const SizedBox(width: AppSpacing.xs),
                 ],
               )
@@ -1970,6 +2246,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
         floatingActionButton:
             !selecting &&
+                canDo(ShopJob.items) &&
                 widget.isActiveMainTab &&
                 !_isLoading &&
                 _allProducts.isNotEmpty
@@ -1983,6 +2260,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
             : null,
         body: _isLoading
             ? const AppSkeletonList()
+            : _allProducts.isEmpty && _loadError != null
+            ? AppErrorState(error: _loadError, onRetry: _loadProducts)
             : _allProducts.isEmpty
             ? _buildEmpty()
             : _buildContent(),
@@ -1993,12 +2272,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Widget _buildEmpty() {
     final l10n = context.l10n;
     return AppEmptyState(
-      icon: Icons.inventory_2_outlined,
+      art: AppArts.items,
       title: l10n.itemsEmptyTitle,
       message: l10n.itemsEmptyMessage,
-      actionLabel: widget.isActiveMainTab ? l10n.itemsAddFirst : null,
+      actionLabel: widget.isActiveMainTab && canDo(ShopJob.items)
+          ? l10n.itemsAddFirst
+          : null,
       actionIcon: Icons.add_rounded,
-      onAction: widget.isActiveMainTab ? _showQuickAdd : null,
+      onAction: widget.isActiveMainTab && canDo(ShopJob.items)
+          ? _showQuickAdd
+          : null,
     );
   }
 
@@ -2083,7 +2366,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         Expanded(
           child: _filtered.isEmpty
               ? AppEmptyState(
-                  icon: Icons.search_off_rounded,
+                  art: AppArts.search,
                   title: 'No matching items',
                   message: _activeFilterCount > 0
                       ? 'Try removing a filter.'

@@ -222,7 +222,11 @@ icon + one sentence + one action. Examples: "Add GSTIN to print tax invoices",
   week"** in Reports.
 - Every AI result is a *draft* the owner confirms. AI never saves a bill or
   changes stock on its own.
-- Spark icon + "Assist" label is the only AI branding. No robot faces.
+- AI branding is the Storely AI mark and wordmark (`storely-ai-logo.svg`),
+  plus the spark on the Assist bar. No robot faces.
+- Questions and chat happen on the full-screen **Storely AI page** (see §8),
+  not in bottom sheets. The Assist bar and the bill-search mic stay as they
+  are: both start a voice bill inside New Bill.
 
 ## 8. Screen blueprints
 
@@ -516,6 +520,159 @@ Premium, Staff & roles, and S4 → Get Premium open it too.
   shop* are stacked as plain lines (yellow icon, white 12.5 sp, 4 dp gap),
   with no pills. Padding is 10/14. Height drops from about 124 dp to about
   80 dp. At 200 % text the wordmark wraps above the lines.
+
+### Storely AI page (added 21 Dec 2026)
+
+A full-screen page replaces the old AI bottom sheets ("Your week, explained"
+and "Ask about your shop"). The page is for asking questions and getting
+work done by chat.
+
+**Unchanged.** The Home Assist bar and the mic in New Bill's search keep
+their current behaviour: they start a voice bill inside New Bill. The
+New Bill long-press "Speak a bill" option is also unchanged.
+
+**How to open it**
+
+| From | Opens |
+|---|---|
+| Home AI banner ("Bill by voice") | The AI page, already listening |
+| More → Storely Assist → Ask about your shop | The AI page, empty |
+| More → Bill from a paper slip | The photo sheet (take or choose a photo) |
+| Reports → Explain my week | The AI page, with "Explain my week" already asked |
+
+Until AI launches, these entry points keep opening the Premium pop-up in the
+AI context, as they do now.
+
+**Layout.** The bottom nav is hidden, as in New Bill. From top to bottom:
+
+- **App bar** (white):
+  - back;
+  - the Storely AI wordmark;
+  - Conversations (clock icon);
+  - New chat (pencil icon);
+  - ⋮ menu.
+- **Chat area** on the grey canvas.
+- **Composer**, docked at the bottom on white with a top hairline:
+  - left: a 48 dp `+` button (tonal circle) that adds a photo;
+  - middle: a tonal pill field, "Ask anything", that grows to 5 lines;
+  - right: a 48 dp **yellow mic**, which turns into an **ink send button with
+    a yellow arrow** as soon as there is text. Enter sends.
+- **Follow-up chips** sit above the composer after each answer. There are
+  2–3 of them, in the same language as the answer.
+
+**Empty state**
+
+- A 56 dp Storely AI mark.
+- The heading "Namaste! How can I help today?".
+- One line: "I know ‹shop›'s sales, stock, customers and bills."
+- Three language pills: English · हिंदी · Hinglish.
+- Four white suggestion cards in a 2 × 2 grid (one column at large text). Each
+  has a yellow-100 icon tile, a question and a small category label:
+  - Sales: "Aaj kitni sale hui?"
+  - Stock: "Which items are running low?"
+  - Dues: "Who owes me money?"
+  - Make a bill: "Ramesh ka bill: 2 kg chini, 1 Amul butter, 3 Maggi"
+- A chip row: "सबसे ज़्यादा क्या बिका?", "Explain my week", and "Read a paper
+  bill" with a camera icon.
+- **Recent**: the last two conversations, with "See all".
+
+**Messages**
+
+- **The owner's message** is right-aligned on yellow-100, with radius
+  20/20/6/20.
+  - A spoken message adds "🎤 Spoken · Hinglish" underneath.
+  - A photo shows as a 176 dp thumbnail.
+- **The answer** has no bubble. It has, in order:
+  - a 24 dp mark with "Storely AI";
+  - one or two plain sentences with the key numbers in bold;
+  - one white **result card**;
+  - up to two action buttons;
+  - copy, share on WhatsApp and ⋮. ⋮ offers "This was helpful" and
+    "Something is wrong".
+- **Thinking** shows a small spinner and a step that names the work, for
+  example "Adding up today's bills…" or "Checking stock on 18 items…". Below
+  it are three yellow shimmer lines. There is no typing dots animation.
+- **Language.** The answer follows the language of the question: English,
+  हिंदी, or Hinglish in Latin script. The ⋮ menu can fix it to one language.
+
+**Result cards.** Every card uses real shop numbers and the same components as
+the rest of the app.
+
+| Asked | Card | Actions |
+|---|---|---|
+| Sales today | The amount, ▲/▼ against yesterday, hourly bars marked with the busiest hour, a Cash/UPI/Card stack, and "Not yet paid ₹… · Bills ›" | Open Reports |
+| What sold most | A top-5 list: rank, item tile, quantity and amount | none |
+| Low stock | Item rows with the stock pill and a suggested order quantity | **Send order list** (pick a supplier, then WhatsApp opens) · See in Items (Low stock filter) |
+| Dues | Total, then the top 5 customers: amount in ink plus "To collect" in coral; "No payment in N days" only when over 30 days | **Remind N on WhatsApp**: a sheet lists the names and the message, then WhatsApp opens for each |
+| Make a bill (typed or spoken) | A draft receipt marked "Not saved": quantity, item, "heard/from ‘…’", amount and total | **Open in New Bill**: fills the draft and the party, and the owner saves it there. Note: "I never save a bill on my own." |
+| Paper bill photo | The supplier and date, the lines read from the photo, and any unsure line in orange ("Is ‘Fortune tel 1L’ this item? Change item"), then the total | **Save as purchase**: a confirm sheet states the stock and the amount owed, with Undo after saving · Open supplier |
+| Explain my week | Four numbered points | Open Reports |
+
+**Rule.** Storely AI never saves, sends or changes anything by itself. Every
+action that writes data or sends a message goes through a button the owner
+taps, and through a confirm sheet when the action reaches outside the app
+(WhatsApp) or changes stock or money.
+
+**Voice in the composer**
+
+- Tapping the mic swaps the composer for a listening panel:
+  - a red dot with "Listening · Hindi, English or both";
+  - a live waveform;
+  - the live transcript in 17 sp semibold;
+  - × to cancel and an ink send button to finish early;
+  - the line "Stops when you stop talking".
+- Listening ends by itself after a pause and sends the message.
+- System Back cancels listening first.
+- With reduce motion on, the waveform holds still.
+
+**Photos.** `+` opens a sheet with "Take a photo" and "Choose from gallery",
+headed "A paper bill, a supplier bill or an item pack. I'll read it and show
+you before anything is saved."
+
+**Conversations page**
+
+- An app bar with back and "Conversations".
+- A white search field.
+- Day groups (Today / Yesterday / a date), each a white card of rows. A row
+  has an icon tile, a title made from the first question, the question as a
+  preview, the time, and ⋮ (Rename / Delete, with Undo).
+- The footer reads "Conversations are saved with this shop on your account."
+- Tapping a row reopens the chat.
+- New chat starts empty, and the toast says the old chat is in
+  Conversations.
+
+**Plan limits** (the Premium facts are unchanged)
+
+- Free shows a quiet line under the composer, "1 free AI task left today ·
+  Premium".
+- When the task is used, the answer is a yellow-50 card:
+  - "Today's free AI task is used";
+  - "Free includes 1 AI task a day. It resets at midnight. Billing, items and
+    reports keep working as usual.";
+  - **See Premium**, which opens the Premium pop-up in the AI context.
+- Premium shows no counter. Never write "unlimited AI".
+
+**Offline.** The answer is a white card: "No internet right now. Storely AI
+needs internet. Bills, items and parties still work offline. [Try again]".
+The question stays in the chat.
+
+**⋮ menu**
+
+- Reply in: Same language as my question / English / हिंदी / Hinglish.
+- What Storely AI can see: only this shop's bills, items and parties.
+- Free only: "Free: 1 AI task a day".
+
+**Large text.** Suggestion cards become one column, the composer field
+wraps, card rows wrap instead of truncating amounts, and follow-up chips
+scroll sideways.
+
+**Open questions**
+
+- How long conversations are kept, and whether staff can see the owner's
+  chats.
+- Whether each follow-up counts as a new AI task on Free.
+- Whether to add a permanent Storely AI button on Home (for example in the
+  app bar) for owners who have dismissed the banner.
 
 ### New Bill (billing mode)
 Party chip (Walk-in by default), search with mic + barcode, frequent items

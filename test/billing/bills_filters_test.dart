@@ -254,7 +254,7 @@ void main() {
 
     await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
-    expect(find.text('Bill Settings'), findsOneWidget);
+    expect(find.text('Invoice design & number'), findsOneWidget);
     expect(find.text('Bills Help'), findsOneWidget);
   });
 

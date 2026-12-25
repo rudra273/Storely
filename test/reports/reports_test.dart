@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/bill.dart';
@@ -5,6 +7,7 @@ import 'package:storely/models/bill_totals.dart';
 import 'package:storely/models/expense.dart';
 import 'package:storely/models/pricing.dart';
 import 'package:storely/models/product.dart';
+import 'package:storely/models/shop_job.dart';
 
 import '../support/test_database.dart';
 
@@ -105,6 +108,98 @@ void main() {
     expect(book.netCash, closeTo(115, 0.01));
   });
 
+  test('day book counts supplier payments and refunds', () async {
+    await scenario();
+    final sql = await db.database;
+    await sql.insert('purchase_documents', {
+      'uuid': 'p1',
+      'shop_id': await db.currentShopId(),
+      'origin': 'web',
+      'sync_state': 'synced',
+      'created_at': '${today()}T10:00:00',
+      'purchase_date': today(),
+      'payload': jsonEncode({
+        'uuid': 'p1',
+        'purchase_date': today(),
+        'created_at': '${today()}T10:00:00',
+        'supplier_name': 'Gupta',
+        'subtotal': '100.00',
+        'items': [
+          {
+            'uuid': 'l',
+            'movement_uuid': 'm',
+            'product_uuid': 'x',
+            'product_name': 'Rice',
+            'quantity': '1',
+            'unit_cost': '100',
+            'amount': '100.00',
+          },
+        ],
+        'payments': [
+          for (final (id, day, method, amount) in [
+            ('a', today(), 'cash', '60.00'),
+            ('b', today(), 'upi', '40.00'),
+            ('c', '2020-01-01', 'cash', '999.00'),
+          ])
+            {
+              'uuid': id,
+              'payment_date': day,
+              'payment_method': method,
+              'amount': amount,
+            },
+        ],
+        'returns': [
+          {
+            'uuid': 'r',
+            'return_date': today(),
+            'refund_amount': '10.00',
+            'refund_method': 'cash',
+          },
+        ],
+      }),
+    });
+    var book = await db.dayBook(today());
+    expect(book.totalExpenses, 700);
+    expect(book.paidToSuppliers, 100);
+    expect(book.wentOut, 800);
+    expect(book.cameIn, closeTo(book.collected + 10, 0.001));
+    // 115 as above, less 60 in cash, plus the 10 back.
+    expect(book.netCash, closeTo(65, 0.001));
+
+    db.isJobAllowed = (job) => job != ShopJob.purchases;
+    addTearDown(() => db.isJobAllowed = null);
+    book = await db.dayBook(today());
+    expect(book.suppliersHidden, isTrue);
+    expect(book.wentOut, 700);
+    expect(book.netCash, closeTo(115, 0.001));
+  });
+
+  test('a bill cancelled later leaves the earlier stock whole', () async {
+    final id = await product();
+    final sql = await db.database;
+    await sql.update('stock_movements', {'created_at': '2026-10-01T10:00:00'});
+    final sold = await sell(id, createdAt: DateTime(2026, 10, 5));
+    final kept = await sell(id, createdAt: DateTime(2026, 10, 6));
+    // Partly returned, the return cancelled, then the bill itself.
+    final note = await db.createCreditNote(
+      billId: sold.id!,
+      quantities: {sold.items.single.uuid: 1},
+      settlement: DatabaseBills.creditNoteSettleRefund,
+    );
+    Future<double> held([String? asOf]) async =>
+        (await db.stockValuation(asOf: asOf)).single.quantity;
+    expect(await held('2026-10-31'), 4);
+    await db.cancelBill(note, reason: 'Mistake');
+    await db.cancelBill(sold.id!, reason: 'Mistake');
+    expect(await held('2026-10-31'), 7);
+    expect(await held('2026-10-05'), 10);
+    final now = (await db.getProductById(id))!.quantity;
+    expect(now, 7);
+    expect(await held(), now);
+    expect(await held(today()), now);
+    expect(kept.items.single.quantity, 3);
+  });
+
   test('P&L is net of returns and expenses, ex-GST', () async {
     await scenario();
     final pl = await db.profitAndLoss(from: today(), to: today());
@@ -147,7 +242,7 @@ void main() {
     expect(rows.single.igst, 0);
   });
 
-  test('purchase register lists stock received with cost', () async {
+  test('purchase register lists stock bought, not opening stock', () async {
     final id = await product(); // 10 opening stock at 100
     final rice = (await db.getProductById(id))!;
     await db.restockProduct(
@@ -156,11 +251,11 @@ void main() {
       purchaseDate: DateTime.now(),
     );
     final rows = await db.purchaseRegister(from: today(), to: today());
-    expect(rows, hasLength(2));
-    final restock = rows.firstWhere((r) => r.batchNo == 'R7');
+    final restock = rows.single;
+    expect(restock.batchNo, 'R7');
     expect(restock.quantity, 5);
     expect(restock.unitCost, 110);
     expect(restock.amount, 550);
-    expect(rows.fold<double>(0, (s, r) => s + r.amount), 1550);
+    expect(restock.fromBill, isFalse);
   });
 }

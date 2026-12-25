@@ -27,7 +27,6 @@
   "searchItems": "Search items...",
   "notifications": "Notifications",
   "addItems": "Add items",
-  "completeBill": "Complete bill",
   "holdBill": "Hold bill",
   "discard": "Discard",
   "undo": "Undo",
@@ -129,8 +128,8 @@
   "continueLabel": "Continue",
   "addSampleProducts": "Add a few sample items",
   "sampleProductsHint": "Try billing straight away. Delete them any time.",
-  "bsTitle": "Bill Settings",
-  "bsSave": "Save Bill Settings",
+  "bsTitle": "Invoice design & number",
+  "bsSave": "Save invoice settings",
   "bsSaving": "Saving...",
   "bsPreview": "Preview",
   "bsFullScreen": "Full screen",
@@ -147,7 +146,7 @@
     }
   },
   "bsDiscardTitle": "Discard changes?",
-  "bsDiscardBody": "Your bill settings changes are not saved yet.",
+  "bsDiscardBody": "Your invoice settings changes are not saved yet.",
   "bsKeepEditing": "Keep editing",
   "bsImageTooLarge": "Image must be below 400 KB",
   "bsDesign": "Design",
@@ -271,7 +270,7 @@
   "bsCopyLabelsHint": "Original for Recipient, Duplicate for Transporter, Triplicate for Supplier. Shown when you print 2 or 3 copies.",
   "ioButton": "Invoice options",
   "ioTitle": "Invoice options",
-  "ioHint": "For this bill only. Your saved bill settings don't change.",
+  "ioHint": "For this bill only. Your saved invoice settings don't change.",
   "ioPaper": "Paper",
   "ioDesign": "Design",
   "ioCopies": "Copies",
@@ -310,7 +309,7 @@
   "prPaper58": "58 mm (2\")",
   "prPaper80": "80 mm (3\")",
   "prStyle": "Receipt style",
-  "prStyleHint": "Saved in Bill Settings, so every device prints the same style.",
+  "prStyleHint": "Saved in Invoice design & number, so every device prints the same style.",
   "prStyleSaved": "Receipt style saved.",
   "prStyleFailed": "Could not save the receipt style.",
   "prTest": "Test print",
@@ -420,7 +419,6 @@
   "billNotesOptional": "Notes (optional)",
   "storeShopProfile": "Store Profile",
   "storeNoShopName": "No store name",
-  "storeEditShopRestricted": "Only admin or owner can edit",
   "storeRoleOwner": "Owner",
   "storeRoleAdmin": "Admin",
   "storeRoleStaff": "Staff",
@@ -447,11 +445,9 @@
   "storeAppearanceLanguage": "Appearance & language",
   "storeSecurity": "Security",
   "storeTheme": "Theme",
-  "storeThemeHint": "Use system, light, or dark mode.",
   "storeThemeSystem": "System",
   "storeThemeLight": "Light",
   "storeThemeDark": "Dark",
-  "storeLanguageAuto": "Auto",
   "storeLock": "App Lock",
   "storeLockActiveHint": "Fingerprint or device lock is required.",
   "storeLockInactiveHint": "Use fingerprint, PIN, pattern, or passcode.",
@@ -499,7 +495,7 @@
       }
     }
   },
-  "storeMembers": "Team Members",
+  "storeMembers": "Staff",
   "storeReportProblem": "Report a problem",
   "storeReportProblemHint": "Send app details and recent errors to support",
   "storeReportNote": "What happened? (optional)",
@@ -512,13 +508,13 @@
   "storeNoMatches": "No matching settings",
   "storeScopeChanged": "Shop changed. Search settings again.",
   "storeHelp": "Store Help",
-  "storeHelpIntro": "Store is where you set the business rules used by products, bills, and sync.",
+  "storeHelpIntro": "More is where you set the business rules used by products, bills, and sync.",
   "storeHelpSetup": "Before daily use",
   "storeHelpProfile": "Fill Store Profile first so bills show the right business details.",
   "storeHelpSuppliers": "Add suppliers in Parties before purchases for supplier-wise stock history.",
   "storeHelpPricing": "Open Tax & pricing to set category GST and units.",
   "storeHelpSettings": "Settings",
-  "storeHelpInvoice": "Bill Settings controls invoice numbering, logo, signature, footer, and visible bill fields.",
+  "storeHelpInvoice": "Invoice design & number controls invoice numbering, logo, signature, footer, and visible bill fields.",
   "storeHelpStock": "Low-stock alert controls the stock warning threshold.",
   "storeHelpSync": "Cloud Sync is optional and should be configured only by the shop owner or admin.",
   "storePrinterFallback": "Printer",
@@ -537,7 +533,7 @@
   "billsHelpEntry": "Use Create Bill / Invoice to search or scan item labels.",
   "billsHelpDraft": "Until Generate Bill, the billing screen is an editable draft.",
   "billsHelpPrices": "Products added to a bill use price snapshots so old bills do not change when product prices change later.",
-  "billsHelpSettings": "Bill settings in Store control invoice title, numbering, logo, signature, and visible fields.",
+  "billsHelpSettings": "Invoice design & number in More controls invoice title, numbering, logo, signature, and visible fields.",
   "billsHelpAfter": "After saving",
   "billsHelpLocked": "Final bills keep their saved amounts, GST, items, and customer details.",
   "billsHelpCorrection": "For mistakes, cancel the old bill with a reason and duplicate it as a new bill.",
@@ -588,25 +584,30 @@
   "homeShopSettings": "Shop settings",
   "homeQaRecordPayment": "Invoices",
   "homeQaAddItem": "Add item",
-  "homeQaAddExpense": "Add expense",
+  "homeQaAddItemHint": "Name, price and stock",
   "homeQaDayBook": "Day book",
   "homeQaBarcodeLabels": "Labels",
   "homeLatestBills": "Latest bills",
   "homeNoBillsYet": "No bills yet. Your newest bills show here.",
   "homeWalkInCustomer": "Walk-in customer",
-  "homeAssistAsk": "Quick bill",
+  "homeAssistTitle": "Speak, I’ll bill",
   "homeAssistExample1": "“Ramesh ke liye 2 aloo”",
   "homeAssistExample2": "“Add 1 kg rice”",
   "homeAssistExample3": "“दो पैकेट दूध”",
   "homeAssistLabel": "Start a bill by voice",
   "homeStorelyAi": "Storely AI",
-  "homeBillByVoice": "Bill by voice",
   "homePreview": "Preview",
-  "homeAssistPreviewLabel": "Storely Assist. Speak or type a bill. Preview",
-  "homeAiBannerPreviewLabel": "Storely AI: Bill by voice. Preview",
-  "homeAiBannerLabel": "Start a bill by voice",
+  "homeAssistPreviewLabel": "Storely AI: Speak or type a bill. Preview",
   "homeHideBanner": "Hide",
-  "homeAiBannerHidden": "Banner hidden.",
+  "bannerHidden": "Banner hidden.",
+  "bannerPhotoTitle": "Add a supplier bill from a photo",
+  "bannerPhotoAction": "Scan a bill",
+  "bannerAskTitle": "Ask about your shop",
+  "bannerAskAction": "“Who owes me money?”",
+  "bannerPremiumTitle": "Keep every bill safe",
+  "bannerStaffLabel": "Your staff",
+  "bannerStaffTitle": "Let your staff make bills too",
+  "bannerStaffAction": "Add staff",
   "homeYourBusinesses": "Your businesses",
   "homeAddBusiness": "Add a business",
   "homeAddBusinessHint": "Run another shop from the same phone",
@@ -982,7 +983,7 @@
   "homeFirstBillTitle": "Create your first bill",
   "homeFirstBillDetail": "Pick your items, take the payment, then share or print the bill.",
   "onboardLanguageTitle": "Choose your language",
-  "onboardLanguageHint": "अपनी भाषा चुनें. You can change it later in Store settings.",
+  "onboardLanguageHint": "अपनी भाषा चुनें. You can change it later in More → App settings.",
   "loginSubtitle": "Log in to start billing. Bills stay on your phone and work offline.",
   "loginWithGoogle": "Continue with Google",
   "loginJoinBusiness": "Join a business",
@@ -990,10 +991,10 @@
   "loginGoogleUnavailable": "Google login did not work on this phone. Check Google Play services and try again.",
   "loginFailed": "Could not log in. Check your internet and try again.",
   "joinBusinessTitle": "Join a business as staff",
-  "joinBusinessStep1": "Ask the owner to invite your Gmail address from Store → Team Members.",
+  "joinBusinessStep1": "Ask the owner to invite your Gmail address from More → Staff.",
   "joinBusinessStep2": "Then continue with that Google account here. You join their business automatically.",
   "joinNoInviteTitle": "No invitation yet",
-  "joinNoInviteBody": "There is no invitation for {email}. Ask the owner to invite this Gmail address from Store → Team Members, then try again.",
+  "joinNoInviteBody": "There is no invitation for {email}. Ask the owner to invite this Gmail address from More → Staff, then try again.",
   "joinTryAgain": "Try again",
   "joinStillNoInvite": "Still no invitation for this address.",
   "joinUseAnotherAccount": "Use another Google account",
@@ -1035,7 +1036,7 @@
   "bizPlanPremium": "Premium",
   "bizPlanFree": "Free plan",
   "bizPickTitle": "Which business?",
-  "bizPickBody": "Your account has more than one business. Choose the one to open on this phone. You can switch later in Store, Businesses.",
+  "bizPickBody": "Your account has more than one business. Choose the one to open on this phone. You can switch later in More → Store Profile.",
   "bizInvitations": "Invitations",
   "bizOpening": "Opening the business…",
   "bizDone": "Done",
@@ -1164,6 +1165,28 @@
   "itemsExportExcel": "Export to Excel",
   "itemsExportCsv": "Export to CSV",
   "itemsExportHint": "Your full item list",
+  "itemsImport": "Import from Excel or CSV",
+  "itemsImportHint": "Adds items and the stock you already have",
+  "itemsAddWithAi": "Add using AI",
+  "itemsAddWithAiHint": "From a photo or file of your items",
+  "stockerTakePhoto": "Take a photo",
+  "stockerChoosePhotos": "Choose photos",
+  "stockerFile": "Excel or CSV file",
+  "stockerBillPhotoHint": "A supplier bill, one photo for each page",
+  "stockerBillFileHint": "A supplier’s bill saved as a file",
+  "stockerListPhotoHint": "An item list or price list, printed or handwritten",
+  "stockerListFileHint": "Any item list, such as one from Tally",
+  "stockerReadsLeft": "{count, plural, =1{1 read left today} other{{count} reads left today}}",
+  "@stockerReadsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockerChecking": "Checking today’s reads…",
+  "stockerNoPhotos": "No photo can be read now. A file can still be added.",
+  "isgAddItems": "Add items",
   "itemsSelect": "Select items",
   "itemsSelectHint": "Print labels or delete. Tip: long-press an item.",
   "itemsPrintLabels": "Print barcode labels",
@@ -1266,7 +1289,6 @@
   "moreBillsBackedUp": "Bills backed up",
   "moreOfflineNote": "Owners can bill offline. Records above the cloud limit stay on this phone.",
   "moreFooter": "Made for Indian shops",
-  "moreGstinMissing": "GSTIN not added · Add it to print tax invoices",
   "moreEditShop": "Edit shop",
   "morePremiumActive": "Active",
   "isgLists": "Lists",
@@ -1466,14 +1488,6 @@
       }
     }
   },
-  "accPending": "{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}",
-  "@accPending": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "accOffline": "Offline · billing still works",
   "accSignOut": "Log out",
   "accSignOutSub": "Your data stays on this phone",
@@ -1614,6 +1628,8 @@
   "termsOffline": "Owners can bill offline after setup. Staff and admins need internet access. Changing phones does not transfer unsynced records. Back up your own records before clearing data, uninstalling or changing phones. Keep backups private.",
   "termsRecordsTitle": "Business records",
   "termsRecords": "Only enter information you have permission to use and share. Check invoices, stock, tax settings and reports before relying on them or sharing them with customers.",
+  "termsAiTitle": "Storely AI",
+  "termsAi": "Storely AI is optional and has daily limits. It can make mistakes and is not tax, legal or financial advice. Check every item, quantity, price, total and answer before you save, bill or act on it. Only send voice, photos and files you have permission to share.",
   "termsPrivacyTitle": "Your privacy",
   "termsPrivacy": "The Privacy Policy explains how Storely uses your data. Sharing account switching analytics is optional. You can use Storely without agreeing to analytics.",
   "termsHelpTitle": "Contact Storely",
@@ -1772,40 +1788,10 @@
   "billEditItemsConfirm": "Cancel and edit",
   "billPrintReceipt": "Receipt printer",
   "billPreviewFailed": "Preview unavailable. The bill is saved, and you can still print or share it.",
-  "assistBilling": "Add items with Assist",
-  "assistHelp": "Ask about Storely",
-  "assistManual": "Assist unavailable. Continue manually.",
-  "assistPrompt": "Add 2 packs milk and 1 kg rice",
-  "assistAllowance": "Trials left today",
-  "assistReset": "Renews at midnight IST",
-  "assistMiss": "No matching item and unit",
-  "assistApply": "Add selected items",
+  "assistManual": "Storely AI is unavailable. Continue manually.",
   "assistSkip": "Skip",
-  "assistSend": "Send",
-  "assistPending": "Items saved. Acknowledgement pending. Check the bill before retrying.",
-  "assistStock": "Insufficient stock",
-  "assistHelpHint": "For item entry, open Assist in Create Bill.",
-  "assistSignIn": "Sign in to use Storely Assist.",
-  "assistDisclosure": "When you tap Send, Storely sends your text to Google Gemini. Leave out personal details, passwords and payment information.",
-  "assistUnsupportedBill": "No items added. Try a customer name, item and quantity.",
-  "assistUnsupportedHelp": "Try asking about a Storely feature without including personal details.",
-  "assistUnavailableBill": "Assist is unavailable. Your bill is unchanged. Continue manually.",
-  "assistLimit": "Daily limit reached. Try again after midnight IST.",
-  "assistVoiceNotice": "Voice sends audio to Google Gemini. Avoid private details. Exact matches go into your draft automatically. You choose when items are similar. Listening resumes until you stop.",
+  "assistSignIn": "Sign in to use Storely AI.",
   "assistVoiceDenied": "Allow microphone access to speak a bill.",
-  "assistVoiceStopped": "Voice stopped. Check the draft before trying again.",
-  "assistVoiceWaiting": "Please wait…",
-  "assistVoiceListening": "Listening in English, Hindi or Hinglish…",
-  "assistVoiceWarning": "Listening ends in a few seconds",
-  "assistVoiceStart": "Start voice billing",
-  "assistVoiceStop": "Stop voice",
-  "assistVoiceInterrupt": "Skip reply",
-  "assistVoiceMute": "Toggle spoken replies",
-  "assistVoiceReply": "Assist is replying",
-  "assistChooseCustomer": "Choose the customer on the bill, then try again.",
-  "assistMicSearching": "Searching your items",
-  "assistMicChoose": "Choose an item",
-  "assistVoiceAdded": "Added to this draft",
   "assistWhich": "Which one?",
   "assistNoMatch": "Not in your items by this name",
   "assistPickSearch": "Search your items",
@@ -1842,38 +1828,2099 @@
   },
   "assistListen": "Listen",
   "assistListenStop": "Stop reading",
-  "assistSpeakerOn": "Spoken replies are on",
-  "assistSpeakerOff": "Spoken replies are off",
-  "assistSpeakerTurnOn": "Turn on spoken replies",
-  "assistSpeakerTurnOff": "Turn off spoken replies",
-  "assistSpeakerSilent": "Spoken replies are on. Turn up the media volume to hear them.",
   "assistSpeakerMissing": "This phone has no voice for this language. Add one in your phone’s text-to-speech settings.",
-  "assistNoSpeech": "I couldn’t hear you. Tap the mic and speak close to the phone.",
-  "assistNotCaught": "I didn’t catch an item. Tap the mic and say the item name.",
-  "assistVoiceEnded": "Voice switched off after a while. Tap the mic to continue.",
-  "assistVoiceBusy": "Voice is busy right now. Try again in a minute.",
-  "assistSayAdded": "{items} added",
-  "@assistSayAdded": {
+  "aiNoticeTitle": "Before you use Storely AI",
+  "aiNoticeProviders": "Storely AI uses models from Google and OpenAI. Either company may process what you send, whichever plan you have.",
+  "aiNoticeAnalyst": "Storely Analyst sends your question, recent messages of the same chat, and only the shop results needed to answer. These can include customer and supplier names, phone numbers, sales and balances.",
+  "aiNoticeBiller": "Storely Biller sends sound from the microphone while it is on, and the names and quantities of the items you added by voice. It never sends the prices or totals on your bill.",
+  "aiNoticeSpeech": "The mic in chat uses your phone’s Android speech service, which may process the sound online. You see the text before you send it.",
+  "aiNoticeControl": "Storely AI never saves a bill. Leave out passwords and payment details.",
+  "aiNoticeStocker": "To read a photo or a file, Storely Stocker sends the photos you choose, or the first 15 rows of the file. They can show a supplier’s name, GSTIN, items, rates and amounts.",
+  "aiNoticeStockerKept": "Storely keeps no copy of the photos or rows on its server. The items, customers and prices saved in your shop are not sent.",
+  "aiNoticeStockerControl": "Storely Stocker can read wrongly. Check every item, quantity and price. Nothing changes until you save.",
+  "aiNoticeAgree": "Agree and continue",
+  "aiNoticeLater": "Not now",
+  "aiMicSpeak": "Speak your question",
+  "aiMicFinish": "Finish speaking",
+  "aiMicListening": "Listening…",
+  "aiMicDenied": "Allow microphone access to speak a question.",
+  "aiMicNoSpeech": "I couldn’t hear you. Tap the mic and speak close to the phone.",
+  "aiMicOffline": "Speech recognition needs internet on this phone. You can still type.",
+  "aiMicLanguage": "This phone can’t recognise this language. Add it in your phone’s speech settings, or type.",
+  "aiMicUnavailable": "Speech recognition stopped. Try again, or type your question.",
+  "billingSettings": "Billing settings",
+  "billingSettingsVoice": "Voice",
+  "billingSettingsPrinting": "Printing",
+  "billingLanguages": "Voice billing languages",
+  "billingLanguagesTitle": "Which languages do you bill in?",
+  "billingLanguagesHint": "English is always on. Choose up to 2 more. You can change this in App settings.",
+  "billerStart": "Start voice billing",
+  "billerStop": "Turn off the mic",
+  "billerOffline": "Voice disconnected. Your items are safe. Tap the mic to continue.",
+  "billerEndedSilence": "The mic turned off because nobody was speaking.",
+  "billerEndedLimit": "Today’s voice time is used. It renews at midnight IST. Your items are still on the bill.",
+  "billerEndedAccess": "Voice billing is no longer available for your account.",
+  "billerEndedReplaced": "Voice billing started on another device, so the mic turned off here.",
+  "billerCapacity": "Voice billing has reached today’s limit for all shops. Add items by hand.",
+  "billerBusy": "Voice billing is busy. Try again in a minute.",
+  "billerFailed": "Voice billing stopped. Check the bill, then tap the mic to continue.",
+  "billerUnavailable": "Voice billing is unavailable. Add items by hand.",
+  "billerLocked": "You changed this item by hand. Fix it by touch.",
+  "billerTooMuch": "That is more than you added by voice. Fix it by touch.",
+  "billerUnknown": "Couldn’t find the item to change. Fix it by touch.",
+  "billerChoose": "Choose item",
+  "billerNotFound": "Not found. Tap to search.",
+  "billerRemove": "Remove",
+  "billerReview": "Review items",
+  "billerCheckBill": "Check the bill for typed amounts before using voice.",
+  "billerWarning": "Voice time ends in {seconds} seconds",
+  "@billerWarning": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "billerRemoved": "{name} removed",
+  "@billerRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "avatar": "Avatar",
+  "avatarTitle": "Choose avatar",
+  "avatarHint": "It listens and fills your bill",
+  "avatarDefault": "Default",
+  "avatarBillBot": "Bill bot",
+  "avatarFoldedBill": "Folded bill",
+  "avatarDot": "Dot",
+  "avatarPaperBag": "Paper bag",
+  "billerStateOff": "Off",
+  "billerStateListening": "Listening",
+  "billerStateWorking": "AI is working",
+  "billerStateOffline": "No network",
+  "billerItemsSafe": "Items are safe",
+  "billerAdded": "{name} added",
+  "@billerAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billerAddedCount": "{count} items added",
+  "@billerAddedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billerUpdated": "{name} updated",
+  "@billerUpdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billerPartyAdded": "Party added",
+  "billerWhich": "Which {item}?",
+  "@billerWhich": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "billerMatches": "{count} items · Tap",
+  "@billerMatches": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "billerPerUnit": "per {unit}",
+  "@billerPerUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "billerNoStock": "Out of stock",
+  "manual": "Manual",
+  "manualVoice": "Voice",
+  "manualVoiceIntro": "Speak, and it fills the bill for you.",
+  "manualStart": "Start",
+  "manualStart1": "Tap the mic once",
+  "manualStart2": "Say the items",
+  "manualStart3": "Tap again to stop",
+  "manualSay": "What you can say",
+  "manualSayAdd": "Adds items",
+  "manualSayChange": "Changes the quantity",
+  "manualSayReduce": "Takes some away",
+  "manualSayRemove": "Removes the item",
+  "manualSayParty": "Sets the party",
+  "manualMic": "What the mic shows",
+  "manualMicOff": "Tap to start",
+  "manualMicListening": "It moves with your voice",
+  "manualMicWorking": "You can keep talking",
+  "manualMicOffline": "Your items are safe",
+  "manualGood": "Good to know",
+  "manualNoSave": "It never saves a bill",
+  "manualNoSaveHint": "Check the bill, then tap Bill.",
+  "manualUnclear": "Not sure which item?",
+  "manualUnclearHint": "It asks you to choose from a list.",
+  "manualWrong": "Wrong change?",
+  "manualWrongHint": "Tap Undo. If you changed an item by hand, fix it by touch.",
+  "manualAvatar": "Change the avatar",
+  "manualDaily": "Daily voice time",
+  "manualDailyHint": "The mic also turns off when nobody speaks.",
+  "manualPrivacy": "Your privacy",
+  "manualPrivacyHint": "Sound goes to Google or OpenAI only while the mic is on. Prices and totals are never sent.",
+  "manualLanguage": "Language",
+  "manualLanguageHint": "English and up to 2 more",
+  "manualSpeak": "Speak",
+  "manualSpeakHint": "Tap the mic and say the items.",
+  "manualScan": "Scan",
+  "manualScanHint": "Reads Storely labels and barcodes.",
+  "manualChange": "Change items",
+  "manualQuantity": "Use − and +",
+  "manualQuantityHint": "Change the quantity on the item.",
+  "manualDeleteHint": "Takes the item off the bill.",
+  "manualStock": "Stock",
+  "manualOversell": "Selling more than your stock?",
+  "manualOversellHint": "You see a warning. Stock then goes below zero.",
+  "manualFinish": "Finish the bill",
+  "manualFinish1": "Tap Bill",
+  "manualFinish2": "Add party, discount, payment",
+  "manualFinish3": "Save the bill",
+  "manualBefore": "Before you save",
+  "manualDraft": "You can still change everything",
+  "manualDraftHint": "It is only a draft.",
+  "manualHoldHint": "{path} keeps it for later.",
+  "@manualHoldHint": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "manualAfter": "After you save",
+  "manualFixed": "Price and GST stay the same",
+  "manualFixedHint": "Even if you change the item later.",
+  "manualMistake": "Made a mistake?",
+  "manualMistakeHint": "Cancel the bill, then duplicate it as a new one.",
+  "billerUnclearCount": "{count, plural, =1{1 item needs a choice} other{{count} items need a choice}}",
+  "@billerUnclearCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billerReminder": "{count, plural, =1{1 spoken item is not on the bill yet. Choose or remove it first.} other{{count} spoken items are not on the bill yet. Choose or remove them first.}}",
+  "@billerReminder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partySaid": "You said “{name}”. Who is it?",
+  "@partySaid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partyCreate": "Create new party “{name}”",
+  "@partyCreate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partyUseName": "Use “{name}” on this bill",
+  "@partyUseName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partySeeAll": "See all {count}",
+  "@partySeeAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partyCreateFailed": "Could not create the party. Tap the party box to add it.",
+  "partiesAllSettled": "All settled",
+  "dayBookCameIn": "Came in",
+  "dayBookWentOut": "Went out",
+  "dayBookCash": "Cash for the day",
+  "dayBookCashHint": "Cash received, less cash refunds, cash expenses and cash paid to suppliers.",
+  "dayBookSales": "Sales (bills)",
+  "dayBookEmpty": "Nothing recorded on this day",
+  "dayBookPrevious": "Previous day",
+  "dayBookNext": "Next day",
+  "dayBookBill": "Bill {number}",
+  "@dayBookBill": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "dayBookCreditNote": "Credit note {number}",
+  "@dayBookCreditNote": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "dayBookPartPaid": "{amount} due",
+  "@dayBookPartPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dayBookExpense": "Expense",
+  "reportsSales": "Sales",
+  "reportsReceived": "Received",
+  "reportsAll": "All reports",
+  "reportsExplainWeek": "Explain my week",
+  "reportsProfitLoss": "Profit & loss",
+  "reportsDues": "Dues ageing",
+  "reportsStock": "Stock value",
+  "reportsExpiring": "Expiring",
+  "reportsTax": "Tax summary",
+  "moreGetWebsite": "Get a website",
+  "moreStaff": "Staff",
+  "moreWeb": "Storely on web",
+  "moreRefer": "Refer a friend",
+  "moreReferText": "I use Storely to make bills and manage stock in my shop. Try it: {link}",
+  "@moreReferText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "cardTitle": "Business card",
+  "cardBannerTitle": "Make your business card",
+  "cardBannerHint": "Pick a design and share it",
+  "cardChoose": "Choose a design",
+  "cardDesign": "Card design {number}",
+  "@cardDesign": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "cardShare": "Share card",
+  "cardShareFailed": "Could not share the card. Try again.",
+  "cardMissingDetails": "Add your phone and address in the shop profile to show them here.",
+  "calcTitle": "Business calculator",
+  "calcSum": "Sum",
+  "calcGst": "GST",
+  "calcProfit": "Profit",
+  "calcClear": "Clear",
+  "calcDelete": "Delete last",
+  "calcAmount": "Amount",
+  "calcGstIncluded": "Amount already includes GST",
+  "calcBeforeGst": "Before GST",
+  "calcWithGst": "With GST",
+  "calcCost": "Cost price",
+  "calcPrice": "Selling price",
+  "calcMargin": "Margin on selling price",
+  "calcMarkup": "Markup on cost",
+  "waTitle": "WhatsApp marketing",
+  "waMessage": "Message",
+  "waNameHint": "{name} becomes each customer’s name.",
+  "@waNameHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "waShareGroup": "Share to a group or status",
+  "waCustomers": "Send to customers",
+  "waHow": "WhatsApp opens with the message ready. You press send there.",
+  "waAway": "Not seen in {days} days",
+  "@waAway": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "waNobody": "No customers here",
+  "waNobodyHint": "Add phone numbers to your customers to message them.",
+  "waSend": "Send",
+  "waOpened": "Opened",
+  "waOffer": "Offer",
+  "waNewStock": "New stock",
+  "waFestival": "Festival",
+  "waThanks": "Thank you",
+  "waOfferText": "Namaste {name},\n\nThere is a special offer at {shop} this week. Visit us soon!",
+  "@waOfferText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "waNewStockText": "Namaste {name},\n\nNew stock has arrived at {shop}. Come and have a look!",
+  "@waNewStockText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "waFestivalText": "Namaste {name},\n\nWarm festival wishes to you and your family from {shop}!",
+  "@waFestivalText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "waThanksText": "Namaste {name},\n\nThank you for shopping at {shop}. See you again soon!",
+  "@waThanksText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardWelcome": "Welcome to Storely",
+  "reportsLoadFailed": "Could not load this report",
+  "reportsThisMonth": "This month",
+  "reportsThisYear": "This year",
+  "reportsPickDates": "Pick dates",
+  "reportsVsBefore": "vs the days before",
+  "reportsMostSales": "Most sales: {when}",
+  "@reportsMostSales": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsProfit": "Profit",
+  "reportsAfterExpenses": "After expenses",
+  "reportsBeforeExpenses": "Before expenses",
+  "reportsProfitPartial": "Leaves out items with no cost price",
+  "reportsCollect": "To collect",
+  "reportsOverdue": "{amount} older than 30 days",
+  "@reportsOverdue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsCustomerCount": "{count, plural, =1{1 customer} other{{count} customers}}",
+  "@reportsCustomerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsPay": "To pay",
+  "reportsSupplierCount": "{count, plural, =1{1 supplier} other{{count} suppliers}}",
+  "@reportsSupplierCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsLowStock": "Low stock items",
+  "reportsSoldOut": "{count} sold out",
+  "@reportsSoldOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsReturns": "Returns",
+  "reportsReturnCount": "{count, plural, =1{1 return} other{{count} returns}}",
+  "@reportsReturnCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsAverageBill": "Average bill",
+  "reportsPurchasesUnrecorded": "{count, plural, =1{1 purchase has no payment details, so you may owe more.} other{{count} purchases have no payment details, so you may owe more.}}",
+  "@reportsPurchasesUnrecorded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsItemSales": "Item sales",
+  "reportsCustomerSales": "Customer sales",
+  "reportsBillProfit": "Bill-wise profit",
+  "reportsSupplierDues": "Supplier dues",
+  "reportsNoSales": "No sales in these dates",
+  "reportsNoSupplierDues": "You owe nothing to suppliers",
+  "reportsBySales": "Most sales",
+  "reportsByQuantity": "Most sold",
+  "reportsByProfit": "Most profit",
+  "reportsItemsSold": "Different items sold",
+  "reportsNoCost": "No cost price",
+  "reportsProfitAmount": "Profit {amount}",
+  "@reportsProfitAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesWalkInDues": "{amount} on bills with no saved customer",
+  "@partiesWalkInDues": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsStockAdded": "Stock added",
+  "reportsNoBill": "No supplier bill",
+  "cardSharePremium": "Get Premium to share",
+  "cardPremiumHint": "This is a Premium design. You can preview it, and share it with Premium.",
+  "cardPremium": "Premium",
+  "promoChipCards": "Premium card designs",
+  "moreWebFailed": "Could not open the browser. Go to {link} on your computer.",
+  "@moreWebFailed": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "webReqTitle": "Get a website",
+  "webReqHeading": "A website for your shop",
+  "webReqIntro": "Tell us what you need. We will contact you about the design and price.",
+  "webReqShop": "Shop name",
+  "webReqPhone": "Phone number",
+  "webReqCity": "City",
+  "webReqSells": "What do you sell?",
+  "webReqNeeds": "What should it do?",
+  "webReqNeedItems": "Show my items",
+  "webReqNeedOrders": "Take orders",
+  "webReqNeedContact": "Contact and map",
+  "webReqNeedUnsure": "Not sure yet",
+  "webReqNote": "Anything else?",
+  "webReqRequired": "Please fill this in",
+  "webReqPhoneInvalid": "Enter a valid phone number",
+  "webReqSend": "Send by email",
+  "webReqHow": "Your email app opens with these details ready. You press send there.",
+  "webReqNoMail": "No email app found. Details copied. Send them to {email}.",
+  "@webReqNoMail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "moreHi": "Hi, {name} 👋",
+  "@moreHi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moreProfileDone": "{percent}% complete",
+  "@moreProfileDone": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "moreAddGstin": "Add GSTIN",
+  "moreAddPhone": "Add phone",
+  "moreAddAddress": "Add address",
+  "moreAddType": "Add business type",
+  "moreAddLogo": "Add logo",
+  "appSettingsHint": "Theme, language, app lock",
+  "languageSamePhone": "Same as phone",
+  "accDetails": "Your details",
+  "accYourName": "Your name",
+  "accNameHint": "Optional. Not shown on bills",
+  "accDeleteSub": "Deletes your account and its cloud copy for good",
+  "expAdd": "Add expense",
+  "expEdit": "Edit expense",
+  "expSpent": "Spent this month",
+  "expSpentIn": "Spent in {month}",
+  "@expSpentIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "expPrevMonth": "Previous month",
+  "expNextMonth": "Next month",
+  "expAll": "All expenses",
+  "expShowAll": "Show all",
+  "expEmpty": "No expenses this month",
+  "expEmptyHint": "Add rent, salary, tea or transport to see your real profit.",
+  "expDeleteTitle": "Delete expense?",
+  "expDeleteBody": "Remove this {category} expense of {amount}?",
+  "@expDeleteBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expDeleted": "Expense deleted",
+  "expLoadFailed": "Expenses could not be loaded",
+  "expDeleteFailed": "Could not delete: {error}",
+  "@expDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "expAmount": "Amount",
+  "expAmountNeeded": "Enter an amount",
+  "expWhatFor": "What was it for?",
+  "expPaidBy": "Paid by",
+  "expBank": "Bank",
+  "expYesterday": "Yesterday",
+  "expAddNote": "Add a note",
+  "expNote": "Note (optional)",
+  "expSaving": "Saving…",
+  "expSave": "Save expense",
+  "expCatRent": "Rent",
+  "expCatSalary": "Salary",
+  "expCatElectricity": "Electricity",
+  "expCatTransport": "Transport",
+  "expCatTea": "Tea & snacks",
+  "expCatRepairs": "Repairs",
+  "expCatPhone": "Phone & internet",
+  "expCatOther": "Other",
+  "purNew": "New purchase",
+  "purOwnersOnly": "Purchase history is available to owners and admins.",
+  "purLoadFailed": "Purchases could not be loaded",
+  "purEmpty": "No purchases yet",
+  "purEmptyHint": "Enter a supplier bill to add its stock and keep track of what you owe.",
+  "purSearch": "Supplier, bill number or item",
+  "purClearSearch": "Clear search",
+  "purNothing": "Nothing here",
+  "purNothingHint": "Try another search or filter.",
+  "purNoSupplier": "No supplier",
+  "purFilterAll": "All",
+  "purFilterToPay": "To pay",
+  "purFilterOverdue": "Overdue",
+  "purReturned": "Returned",
+  "purSuppliersToPay": "Suppliers to pay",
+  "purPay": "Pay",
+  "purView": "View",
+  "purPayTo": "Pay {name}",
+  "@purPayTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "purViewWho": "View {name}",
+  "@purViewWho": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "purDaysLate": "{count, plural, =1{1 day late} other{{count} days late}}",
+  "@purDaysLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purDueOn": "Due {date}",
+  "@purDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purNoDueDate": "No due date",
+  "purBoughtMonth": "Bought this month",
+  "purAll": "All purchases",
+  "purBillNo": "Bill {number}",
+  "@purBillNo": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "purLeft": "{amount} left",
+  "@purLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purSyncReview": "Sync needs review",
+  "purSyncWaiting": "Waiting to sync",
+  "purOnline": "Online",
+  "purReversed": "Reversed",
+  "purOverdueDays": "{count, plural, =1{Overdue 1 day} other{Overdue {count} days}}",
+  "@purOverdueDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purPartPaid": "Part paid",
+  "purNotNoted": "Payment not noted",
+  "purErrPayments": "Cannot reverse this purchase while supplier payments are recorded against it. Reverse those payments first.",
+  "purErrStockUsed": "Cannot complete this action because some of the received stock has already been sold or adjusted.",
+  "purErrReturns": "Cannot reverse this purchase because purchase returns (debit notes) have already been recorded against it.",
+  "purErrReversed": "This purchase has already been reversed.",
+  "purErrRefund": "Select a refund method because the return exceeds the remaining balance due.",
+  "purTerms": "Record payment terms",
+  "purTaxField": "GST / Tax (₹)",
+  "purOtherCharges": "Other charges (₹)",
+  "purDiscountField": "Discount (₹)",
+  "purRoundOffField": "Round-off (₹)",
+  "purRoundOffHelp": "Use a minus sign when the bill was rounded down.",
+  "purPayStatus": "Payment status",
+  "purPaidNowAmount": "Amount paid now (₹)",
+  "purPayMethod": "Payment method",
+  "purSetDue": "Set due date (optional)",
+  "purDueDate": "Due date: {date}",
+  "@purDueDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purBadAmounts": "Enter valid amounts with up to two decimals.",
+  "purBadPartial": "Enter a valid partial payment amount.",
+  "purSaveTerms": "Save terms",
+  "purTermsSaved": "Payment terms recorded.",
+  "purReturnTitle": "Return items (Debit note)",
+  "purReturnable": "Returnable: {quantity} · {cost}",
+  "@purReturnable": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "purReturnQty": "Return qty",
+  "purReason": "Reason (min 3 characters)",
+  "purTaxCredit": "Tax / GST credit (₹, optional)",
+  "purReturnTotal": "Return total",
+  "purRefundDue": "Refund due from supplier",
+  "purRefundMethod": "Refund method",
+  "purReasonShort": "Enter a reason of at least 3 characters.",
+  "purBadQty": "Invalid quantity for {name}.",
+  "@purBadQty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "purQtyOver": "Return qty for {name} exceeds {limit}.",
+  "@purQtyOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "purReturnNone": "Enter a return quantity for at least one item.",
+  "purBadTax": "Enter a valid tax amount.",
+  "purRecordReturn": "Record return",
+  "purReturnSaved": "Purchase return recorded.",
+  "purReverse": "Reverse purchase",
+  "purReverseBody": "Reversing removes the received stock and excludes this purchase from supplier dues.",
+  "purReverseReason": "Reversal reason (min 3 characters)",
+  "purReverseDone": "Purchase reversed.",
+  "purOne": "Purchase",
+  "purReversedTitle": "Reversed purchase",
+  "purReasonIs": "Reason: {reason}",
+  "@purReasonIs": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "purReversedOn": "Reversed on {date}",
+  "@purReversedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purPaySupplier": "Pay supplier",
+  "purReturnItems": "Return items",
+  "purNotNotedHint": "Payment is not noted, so this bill is left out of what you owe.",
+  "purSignInHint": "Sign in to sync this shop to record payment terms, return items or reverse a purchase.",
+  "purFreight": "Freight",
+  "purRoundOff": "Round-off",
+  "purItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@purItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purPayments": "Payments",
+  "purDebitNote": "Debit note",
+  "purReturnNo": "Return {number}",
+  "@purReturnNo": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "purTakenOff": "Taken off what you owe",
+  "purRefundBy": "Refund · {method}",
+  "@purRefundBy": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "purPaidAmount": "Paid {amount}",
+  "@purPaidAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purYouOwe": "You owe {amount}",
+  "@purYouOwe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purAllPaid": "Nothing left to pay",
+  "purPayBy": "Pay by {date}",
+  "@purPayBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purBatch": "Batch {number}",
+  "@purBatch": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "purExpires": "Expires {date}",
+  "@purExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purCountReturned": "{quantity} returned",
+  "@purCountReturned": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "spayNoAccess": "Supplier payments require admin access.",
+  "spayLoadFailed": "Could not load supplier payments",
+  "spaySaved": "Payment saved on this device. Sync to confirm it with the shop.",
+  "spayReverseTitle": "Reverse supplier payment",
+  "spayReverseBody": "Reversing restores the balance due on the allocated purchase receipts.",
+  "spayReverseAction": "Reverse payment",
+  "spayReversed": "Supplier payment reversed.",
+  "spayNotSynced": "Not synced yet",
+  "spayLastSynced": "Last synced: {time}",
+  "@spayLastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "spayFailed": "Needs attention / Failed",
+  "spayConfirmed": "Confirmed",
+  "spayLocal": "Local only",
+  "spayPending": "Pending sync",
+  "spayBalance": "Confirmed balance: {amount}",
+  "@spayBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "spayPendingHere": "Pending on this device: {amount}",
+  "@spayPendingHere": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "spayProjected": "Projected balance after sync: {amount}",
+  "@spayProjected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "spayUnrecorded": "{count} purchase(s) have unrecorded payment terms and are excluded from dues.",
+  "@spayUnrecorded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "spayFailedCount": "{count} queued payment(s) need attention.",
+  "@spayFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "spayReceipts": "Bills",
+  "spayNotRecorded": "Not recorded",
+  "spayAllocation": "For which bill?",
+  "spayFifo": "Oldest unpaid bill first",
+  "spayAmount": "Amount (₹)",
+  "spayReference": "Reference (optional)",
+  "spayDate": "Payment date: {date}",
+  "@spayDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "spaySave": "Save payment",
+  "spaySync": "Sync payments",
+  "spayConfirmedList": "Confirmed server payments",
+  "spayRef": "Ref: {reference}",
+  "@spayRef": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "spayReverse": "Reverse",
+  "spayQueue": "Payments waiting to sync",
+  "spayOneInvoice": "Specific invoice",
+  "npDecimals": "Enter a number with up to {places} decimal places",
+  "@npDecimals": {
+    "placeholders": {
+      "places": {
+        "type": "int"
+      }
+    }
+  },
+  "npPercentOf": "Of {amount}, the items with GST",
+  "@npPercentOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npPercentOff": "{amount} off {total}",
+  "@npPercentOff": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "npDiscountPercent": "Discount (%)",
+  "npMax100": "Enter 100 or less",
+  "npPercent": "Percent (%)",
+  "npRupees": "Rupees (₹)",
+  "npUnfinished": "Unfinished purchases",
+  "npStartNew": "Start a new purchase",
+  "npAddNewSupplier": "Add a new supplier",
+  "npAddNamed": "Add “{name}”",
+  "@npAddNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npWhoFrom": "Who is this bill from?",
+  "npSearchSuppliers": "Search suppliers",
+  "npCashPurchase": "Cash purchase, nothing to pay later",
+  "npMaxLines": "A purchase can have up to {count} lines.",
+  "@npMaxLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "npOwnersOnly": "Purchases are available to owners and admins",
+  "npDraftKept": "Your draft is preserved.",
+  "npItemSearch": "Name, code or barcode",
+  "npFrom": "From {name}",
+  "@npFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npRunningLow": "Running low",
+  "npNewItem": "New item",
+  "npNoMatch": "No items match",
+  "npNoMatchHint": "Only items that keep stock show here. Add it as a new item if it is not in your shop yet.",
+  "npAddNewItem": "Add new item",
+  "npOnBill": "{items} on this bill",
+  "@npOnBill": {
     "placeholders": {
       "items": {
         "type": "String"
       }
     }
   },
-  "assistSayWhich": "Which {said}?",
-  "@assistSayWhich": {
+  "npPacksFree": "{quantity} free",
+  "@npPacksFree": {
     "placeholders": {
-      "said": {
+      "quantity": {
         "type": "String"
       }
     }
   },
-  "assistSayMissing": "{said} not found. Please choose an item.",
-  "@assistSayMissing": {
+  "npPackEach": "{quantity} each",
+  "@npPackEach": {
     "placeholders": {
-      "said": {
+      "quantity": {
         "type": "String"
       }
     }
-  }
+  },
+  "npPercentOffLine": "{percent}% off",
+  "@npPercentOffLine": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "npAmountOffLine": "{amount} off",
+  "@npAmountOffLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npInclGst": "incl. {rate}% GST",
+  "@npInclGst": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "npPlusGst": "+ {rate}% GST",
+  "@npPlusGst": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "npNoCost": "No cost yet",
+  "npLastCost": "Last cost {amount}",
+  "@npLastCost": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npStock": "stock {quantity}",
+  "@npStock": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "npCameIn": "Came in {name} of {size}. Tap to use",
+  "@npCameIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "npPacks": "packs",
+  "npPack": "pack",
+  "npAdd": "Add",
+  "npLines": "{count} lines",
+  "@npLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "npOneLess": "One less {name}",
+  "@npOneLess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npOneMore": "One more {name}",
+  "@npOneMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npQtyPositive": "Enter a quantity greater than zero",
+  "npBadCost": "Enter a valid cost",
+  "npAdds": "Adds {quantity} at {cost} each{mode}. Line total {total}.",
+  "@npAdds": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "npModeWith": "(with GST)",
+  "npModeBefore": "(before GST)",
+  "npCostUp": "Cost up {percent}% from {amount}.",
+  "@npCostUp": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npCostDown": "Cost down {percent}% from {amount}.",
+  "@npCostDown": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npCostsOwners": "Purchase costs are available to owners and admins only.",
+  "npInStock": "In stock {quantity}",
+  "@npInStock": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "npLastCostSmall": "last cost {amount}",
+  "@npLastCostSmall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npCheckBill": "Check against the bill: {fields}",
+  "@npCheckBill": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "npQuantity": "Quantity ({unit})",
+  "@npQuantity": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "npCostPer": "Cost per {unit}",
+  "@npCostPer": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "npGstField": "GST % on this item (optional)",
+  "npGstRate": "Use a GST rate such as 5, 12, 18 or 28",
+  "npCostIs": "The cost above is",
+  "npWithGst": "With GST",
+  "npBeforeGst": "Before GST",
+  "npBoxTitle": "Box, free items and discount",
+  "npLastPack": "Bought last time in {name} of {size}. Use this",
+  "@npLastPack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "npPerPack": "{unit} in one box or pack",
+  "@npPerPack": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "npPerPackHelp": "Fill this when the bill counts boxes. Stock still counts {unit}.",
+  "@npPerPackHelp": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "npPackName": "Pack name, such as Box",
+  "npFree": "Free quantity",
+  "npFreeHelp": "For 10 + 1 free, enter 10 above and 1 here.",
+  "npLineDiscount": "Discount on this line ({unit})",
+  "@npLineDiscount": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "npNewPriceTitle": "New selling price or MRP",
+  "npNewPrice": "New selling price (₹)",
+  "npNowKeeps": "Now {amount}. Blank keeps it.",
+  "@npNowKeeps": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npNewMrp": "New MRP (₹)",
+  "npNoMrp": "No MRP saved yet.",
+  "npBatchTitle": "Batch and expiry (optional)",
+  "npBatchNo": "Batch number",
+  "npChooseExpiry": "Choose expiry date",
+  "npClearExpiry": "Clear expiry",
+  "npAddToPurchase": "Add to purchase",
+  "npUpdateLine": "Update line",
+  "npAddAgain": "Add again at another cost or batch",
+  "npLeaveTitle": "Leave without saving recent edits?",
+  "npLeaveBody": "Your previously saved draft is preserved. Recent edits could not be saved.",
+  "npLeave": "Leave",
+  "npBillDiscount": "Discount on the whole bill",
+  "npMakeIt": "Make it {amount}",
+  "@npMakeIt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npHowMuchPaid": "How much did you pay?",
+  "npPaidNow": "Paid now (₹)",
+  "npPaidNowNeeded": "Enter the amount paid now",
+  "npRemoved": "{name} removed",
+  "@npRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npTooManySplit": "Use up to 200 purchase rows. Split this file first.",
+  "npTooMany": "Use up to 200 purchase rows.",
+  "npMaybeSaved": "This bill may already be saved",
+  "npPhotosBefore": "These photos were added to a purchase before.",
+  "npBeforeFrom": "You have a purchase from {supplier} dated {date} for {amount}.",
+  "@npBeforeFrom": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npThisSupplier": "this supplier",
+  "npAddAnyway": "Add anyway",
+  "npDoNotAdd": "Do not add",
+  "npDiscardTitle": "Discard purchase draft?",
+  "npDiscardBody": "Remove the saved draft and all staged lines? Stock has not changed.",
+  "npKeepDraft": "Keep draft",
+  "npSaved": "Purchase saved · {items}",
+  "@npSaved": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "npDiscardDraft": "Discard draft",
+  "npSaving": "Saving purchase…",
+  "npStockHint": "Stock changes only when you save the purchase.",
+  "npSaveNew": "Save & new",
+  "npWillOwe": "You will owe {amount}",
+  "@npWillOwe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npPaidFull": "Paid in full",
+  "npSavingDraft": "Saving draft…",
+  "npDraftSaved": "Draft saved on this phone",
+  "npDraftFailed": "Draft not saved: {error}",
+  "@npDraftFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "npTryAgain": "Try saving again",
+  "npChooseSupplier": "Choose supplier",
+  "npOweAlready": "You owe {amount} already",
+  "@npOweAlready": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npBillNumber": "Bill number",
+  "npAddNumber": "Add number",
+  "npSupplierBillNo": "Supplier bill number",
+  "npBillNoHelp": "Storely stops the same bill from being saved twice.",
+  "npScanItem": "Scan an item",
+  "npImportFile": "Import file",
+  "npGstTyped": "GST (typed)",
+  "npGstOnBill": "GST on this bill",
+  "npGstAmount": "GST (₹)",
+  "npGstBlank": "Blank uses the GST of the items: {amount}",
+  "@npGstBlank": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npGstLeaveOut": "Leave out GST already inside the item costs.",
+  "npFreightTitle": "Freight and other charges",
+  "npCharges": "Charges (₹)",
+  "npDiscountPct": "Discount ({percent}%)",
+  "@npDiscountPct": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "npItemsBeforeGst": "{items} before GST",
+  "@npItemsBeforeGst": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "npPrintedTitle": "Total printed on the bill",
+  "npPrintedField": "Printed total (₹)",
+  "npPrintedHelp": "Storely checks that the purchase comes to this.",
+  "npNotYet": "Not yet",
+  "npPartOfIt": "Part of it",
+  "npInFull": "In full",
+  "npHavePaid": "Have you paid?",
+  "npUntilChoose": "Until you choose, this bill is left out of what you owe.",
+  "npRestBy": "Pay the rest by",
+  "npNote": "Note",
+  "npNoteField": "Note for this purchase",
+  "npDays": "{count} days",
+  "@npDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "npPickDate": "Pick a date",
+  "npClearDue": "Clear due date",
+  "npNewToShop": "New to your shop",
+  "npFileRow": "File row {number}",
+  "@npFileRow": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "npCheck": "Check: {fields}",
+  "@npCheck": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "npLineDetails": "GST, box and discount of {name}",
+  "@npLineDetails": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npRemove": "Remove {name}",
+  "@npRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npCheckPrinted": "Check against the printed total",
+  "npMoreThan": "{difference} more than the printed {total}",
+  "@npMoreThan": {
+    "placeholders": {
+      "difference": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "npLessThan": "{difference} less than the printed {total}",
+  "@npLessThan": {
+    "placeholders": {
+      "difference": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "npMatches": "Matches the printed total",
+  "npPutRoundOff": "Put {amount} in round-off",
+  "@npPutRoundOff": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pbCheckDetails": "Check these bill details: {fields}.",
+  "@pbCheckDetails": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "pbCheckLine": "Check {name}: {fields}.",
+  "@pbCheckLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "pbDiscountOver": "The discount is more than the bill amount.",
+  "pbRoundOffBig": "The round-off is too large. Check the item rates.",
+  "pbMismatch": "The bill says {printed} but this comes to {total}. Check the items, GST, charges, discount and round-off.",
+  "@pbMismatch": {
+    "placeholders": {
+      "printed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pbNeedSupplier": "Choose a supplier to record payment.",
+  "pbNeedPaid": "Enter the amount paid now.",
+  "pbPaidCovers": "The amount paid covers the bill. Choose Paid in full.",
+  "pbDueEarly": "The due date is before the purchase date.",
+  "pfBillNumber": "bill number",
+  "pfBillDate": "bill date",
+  "pfFreight": "freight",
+  "pfRoundOff": "round-off",
+  "pfPrinted": "printed total",
+  "pfFree": "free quantity",
+  "pfPackSize": "how many in one box or pack",
+  "pfBatch": "batch",
+  "pfExpiry": "expiry",
+  "pfQuantity": "quantity",
+  "pfRate": "rate",
+  "pfDiscount": "discount",
+  "brWhich": "Which item is this?",
+  "brNeedName": "Enter the item name",
+  "brNameTaken": "You already have an item with this name. Tap Change to choose it.",
+  "brNeedPrice": "Enter the selling price",
+  "brNeedUnit": "Enter the unit",
+  "brNeedPack": "Say how many are in one",
+  "brLeaveTitle": "Leave this bill?",
+  "brLeaveBody": "Nothing was added. To use this bill later, its photo has to be read again.",
+  "brStay": "Stay",
+  "brTitle": "Check the items",
+  "brWaiting": "{count} still to answer",
+  "@brWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brAdd": "{count, plural, =1{Add 1 item to the purchase} other{Add {count} items to the purchase}}",
+  "@brAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brIntro": "Storely Stocker can read a bill wrongly. Say which item each line is. Storely then checks the amounts and marks what you should look at.",
+  "brFrom": "Bill from “{name}”",
+  "@brFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "brOnPurchase": "Supplier on this purchase: {name}",
+  "@brOnPurchase": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "brAddSupplier": "Add “{name}” as a new supplier",
+  "@brAddSupplier": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "brShowAll": "Show all {count} lines",
+  "@brShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brOnBill": "On the bill",
+  "brNoName": "Name not readable",
+  "brLeftOut": "Left out of this purchase",
+  "brYourItem": "Your item: {name}",
+  "@brYourItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "brNewForShop": "New item for your shop",
+  "brItemName": "Item name",
+  "brSameNew": "Same new item as above",
+  "brPrice": "Selling price (₹)",
+  "brUnit": "Unit, such as pcs or kg",
+  "brInOne": "{unit} in one {pack}",
+  "@brInOne": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "pack": {
+        "type": "String"
+      }
+    }
+  },
+  "brInOneHelp": "Stock counts {unit}. Enter 1 if the bill counts {unit} too.",
+  "@brInOneHelp": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "brChange": "Change",
+  "brAnother": "Another item",
+  "brPutBack": "Put back",
+  "brLeaveOut": "Leave out",
+  "brSearch": "Search your items",
+  "brNewNamed": "New item “{name}”",
+  "@brNewNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "irRowLimit": "Row number exceeds 2020. Split the file or exclude this row.",
+  "irExclude": "{problem} Exclude this row or fix the file.",
+  "@irExclude": {
+    "placeholders": {
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "irConflict": "Code and barcode point to different products. Fix the file or exclude this row.",
+  "irChoose": "Choose an existing product or create a new product.",
+  "irTracked": "Choose a tracked product.",
+  "irDiffers": "Code or barcode differs from this product. Correct the file or create a different product.",
+  "irConvert": "Convert quantity to {unit} in the file before importing.",
+  "@irConvert": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "irBelongs": "This code or barcode already belongs to a product. Select it or fix the file.",
+  "irNumbers": "Enter a positive quantity and a non-negative unit cost.",
+  "irDecimals": "Use non-negative numbers with up to four decimal places.",
+  "irCreate": "Create new product",
+  "irExisting": "Existing: {name} · {code}",
+  "@irExisting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "irNoCode": "no code",
+  "irSameAs": "Same new product as row {number}: {name}",
+  "@irSameAs": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "irLinked": "Linked product: {name}",
+  "@irLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "irSelectOne": "Select at least one valid row.",
+  "irReviewRow": "Review row {number} before adding.",
+  "@irReviewRow": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "irConfirmRepeat": "Confirm that this is an intentional repeat.",
+  "irIdentical": "Rows linked to one new product must have identical product details. Fix the file or choose separate products.",
+  "irTitle": "Review purchase file",
+  "irOwners": "Purchase review is available to owners and admins.",
+  "irIntro": "Review every row. Name matches need your choice. Existing products keep their pricing rules.",
+  "irRemember": "Your choices are saved after you add the reviewed rows. Storely remembers which item each supplier name means.",
+  "irMaybe": "This file may already be recorded",
+  "irMaybeHint": "Confirm only if this is another real purchase.",
+  "irRow": "Row {number}: {name}",
+  "@irRow": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "irInvalid": "Invalid row",
+  "irIncluded": "Included",
+  "irExcluded": "Excluded",
+  "irMatch": "Product match",
+  "irChooseHint": "Choose a product",
+  "irUnitCost": "Unit cost",
+  "irLineTotal": "Line total: {amount}",
+  "@irLineTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irBatch": "Batch: {number}",
+  "@irBatch": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "irExpiry": "Expiry: {date}",
+  "@irExpiry": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "irAdd": "Add reviewed rows",
+  "errGeneric": "Something went wrong. Please try again.",
+  "errNetwork": "Could not connect. Check your internet and try again.",
+  "askHeldTitle": "Delete held bill?",
+  "askHeldBody": "“{name}” and its items will be lost.",
+  "@askHeldBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "askHandoffTitle": "Discard this cart?",
+  "askInviteTitle": "Cancel this invite?",
+  "askInviteBody": "{email} will not be able to join your shop with it.",
+  "@askInviteBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "askInviteKeep": "Keep invite",
+  "askInviteAction": "Cancel invite",
+  "askFieldTitle": "Delete “{name}”?",
+  "@askFieldTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "askFieldBody": "What you filled in this field will no longer show for any party.",
+  "askPriceTitle": "Remove this price?",
+  "askPriceBody": "{party} will be billed the normal price for {item}.",
+  "@askPriceBody": {
+    "placeholders": {
+      "party": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "askPriceAction": "Remove",
+  "askUnitBody": "You can add this unit again later.",
+  "askLeaveTitle": "Discard changes?",
+  "askPartyLeave": "What you entered for this party is not saved yet.",
+  "inviteBadEmail": "Enter a full email address, such as name@gmail.com",
+  "spayYouOwe": "You owe",
+  "spayWaiting": "{amount} paid, waiting to sync",
+  "@spayWaiting": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "profitTitle": "{bill} Profit",
+  "@profitTitle": {
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "profitSales": "Sales (after discount)",
+  "profitCost": "Cost",
+  "profitGross": "Gross Profit",
+  "profitLoss": "Loss",
+  "profitNet": "Net Profit",
+  "profitNetLoss": "Net Loss",
+  "profitCommissionPercent": "Partner Commission %",
+  "profitCommission": "Commission Payable",
+  "profitSave": "Save Commission",
+  "profitSaved": "Commission saved for this bill",
+  "aboutTagline": "Bills, stock and dues for your shop",
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutGoodToKnow": "Good to know",
+  "aboutOffline": "Owners can make bills without internet.",
+  "aboutBackup": "Free backs up 100 items and 500 bills online. Premium backs up more.",
+  "aboutData": "Your shop data stays yours.",
+  "partyBalanceAfter": "Bal {amount}",
+  "@partyBalanceAfter": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsTitle": "Labels per item",
+  "labelsCount": "{count, plural, =1{1 label} other{{count} labels}}",
+  "@labelsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@labelsItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsPages": "{count, plural, =1{1 page} other{{count} pages}} · tap to choose items and copies",
+  "@labelsPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsCopiesOf": "Labels for {item}",
+  "@labelsCopiesOf": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsSearch": "Search items",
+  "labelsOneEach": "1 each",
+  "labelsMatchStock": "Match stock",
+  "labelsNone": "None",
+  "labelsFewer": "Fewer",
+  "labelsMore": "More",
+  "labelsInStock": "In stock: {quantity}",
+  "@labelsInStock": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsDone": "Done",
+  "staffPeople": "{count, plural, =1{1 person} other{{count} people}}",
+  "@staffPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffWaitingCount": "{count, plural, =1{1 more waiting to join} other{{count} more waiting to join}}",
+  "@staffWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffHeroHint": "They bill from their own phones",
+  "staffManagers": "Owner and admins",
+  "staffNone": "No staff yet. Add the people who make bills in your shop.",
+  "staffWaiting": "Waiting to join",
+  "staffYou": "{name} (you)",
+  "@staffYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffSent": "sent {date}",
+  "@staffSent": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffJoined": "Joined {date}",
+  "@staffJoined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffWhatCanDo": "What can they do?",
+  "staffEmailHelp": "They sign in to Storely with this Google account on their own phone and join your shop.",
+  "staffSend": "Send invitation",
+  "staffInvited": "Invitation saved for {email}",
+  "@staffInvited": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "staffInviteCancelled": "Invitation cancelled",
+  "staffRemoveAction": "Remove from shop",
+  "staffRemoveTitle": "Remove {name}?",
+  "@staffRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRemoveBody": "They can no longer open your shop. Bills they made stay.",
+  "staffRemoved": "{name} removed",
+  "@staffRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRoleSaved": "{name} is now {role}",
+  "@staffRoleSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "jobAskOwner": "Ask the shop owner",
+  "jobAskOwnerHint": "This is not part of your work in this shop. The owner can allow it from Staff.",
+  "jobBilling": "Billing",
+  "jobBillingHint": "Make bills, take payments",
+  "jobItems": "Items and stock",
+  "jobItemsHint": "Add and change items",
+  "jobPurchases": "Purchases",
+  "jobPurchasesHint": "Add supplier bills, see cost",
+  "jobReturns": "Returns",
+  "jobReturnsHint": "Cancel bills, take returns",
+  "jobExpensesHint": "Add shop expenses",
+  "jobReportsHint": "See sales and profit",
+  "staffPersonCan": "What can {name} do?",
+  "@staffPersonCan": {"placeholders": {"name": {"type": "String"}}},
+  "staffAllowAll": "Allow all",
+  "staffLookUp": "All staff can look up items and customers.",
+  "staffOwnerAllows": "Only the owner can allow more.",
+  "staffTabPeople": "People",
+  "staffTabJobs": "Who can do what",
+  "staffOwnerAll": "The owner can do everything.",
+  "staffTapPerson": "Tap a person to change what they can do.",
+  "staffLeave": "What you changed on this page is not saved.",
+  "staffJobsSaved": "Saved what {name} can do",
+  "@staffJobsSaved": {"placeholders": {"name": {"type": "String"}}},
+  "adminCanAll": "Admins can do everything staff can, change shop settings and add staff.",
+  "staffMakeAdmin": "Make admin",
+  "staffMakeAdminTitle": "Make {name} an admin?",
+  "@staffMakeAdminTitle": {"placeholders": {"name": {"type": "String"}}},
+  "staffMakeStaff": "Make staff",
+  "staffMakeStaffTitle": "Make {name} staff?",
+  "@staffMakeStaffTitle": {"placeholders": {"name": {"type": "String"}}},
+  "staffMakeStaffBody": "They can then only make bills. You can allow more on their page.",
+  "caFilesTitle": "Files for your CA",
+  "caFilesHint": "GST, sales, purchases and accounts for one month",
+  "caFixTitle": "Fix before you send",
+  "caFix": "Fix",
+  "caNoHsn": "{count, plural, =1{1 item sold without an HSN code} other{{count} items sold without an HSN code}}",
+  "@caNoHsn": {"placeholders": {"count": {"type": "int"}}},
+  "caNoGstin": "{count, plural, =1{1 supplier bill has no GSTIN} other{{count} supplier bills have no GSTIN}}",
+  "@caNoGstin": {"placeholders": {"count": {"type": "int"}}},
+  "caFixItems": "Items without an HSN code",
+  "caFixSuppliers": "Suppliers without a GSTIN",
+  "caOneOff": "Typed on a bill, so there is no item to edit",
+  "caAllFixed": "All fixed",
+  "caAllFixedHint": "The files will use the new details.",
+  "caMonthOpen": "This month is not over. The files show it up to today.",
+  "caGst": "GST",
+  "caGstOff": "GST files are for shops on the regular GST scheme. Set yours in More, then Store Profile.",
+  "caAccounts": "Accounts",
+  "caOptional": "If your CA asks",
+  "caGstSummary": "GST summary for GSTR-3B",
+  "caGstSummaryHint": "Excel · tax on sales and purchases",
+  "caGstSummarySales": "Excel · tax on sales",
+  "caSales": "Sales and returns",
+  "caBills": "{count, plural, =1{1 bill} other{{count} bills}}",
+  "@caBills": {"placeholders": {"count": {"type": "int"}}},
+  "caReturns": "{count, plural, =1{1 return} other{{count} returns}}",
+  "@caReturns": {"placeholders": {"count": {"type": "int"}}},
+  "caPurchases": "{count, plural, =1{1 supplier bill} other{{count} supplier bills}}",
+  "@caPurchases": {"placeholders": {"count": {"type": "int"}}},
+  "caExpenses": "{count, plural, =1{1 expense} other{{count} expenses}}",
+  "@caExpenses": {"placeholders": {"count": {"type": "int"}}},
+  "caMoney": "Money in and out",
+  "caMoneyHint": "Excel · cash, UPI, card, bank",
+  "caBalances": "To collect and to pay",
+  "caBalancesHint": "Excel · balance of each party",
+  "caStock": "Closing stock",
+  "caStockHint": "Excel · value at today's cost price",
+  "caAllBills": "All bills as PDF",
+  "caAllBillsHint": "Larger file · {bills}",
+  "@caAllBillsHint": {"placeholders": {"bills": {"type": "String"}}},
+  "caShare": "{count, plural, =1{Share 1 file with your CA} other{Share {count} files with your CA}}",
+  "@caShare": {"placeholders": {"count": {"type": "int"}}},
+  "caPick": "Choose files to share",
+  "caMaking": "Making the files…",
+  "caFailed": "Could not make the files: {error}",
+  "@caFailed": {"placeholders": {"error": {"type": "String"}}},
+  "caNoPurchases": "Supplier bills and payments are left out, because your work here does not include purchases.",
+  "purReturnGstAuto": "Leave empty to use the GST from the bill.",
+  "purReturnWorking": "Working out the total…",
+  "purReturnItemsValue": "Items value",
+  "purReturnDiscount": "Discount and round-off",
+  "dayBookSuppliers": "Suppliers",
+  "dayBookSupplierPaid": "Paid to supplier",
+  "dayBookSupplierRefund": "Refund from supplier",
+  "dayBookNoSuppliers": "Money paid to suppliers is not counted here, because your work does not include purchases.",
+  "syncWaitingJob": "{count} waiting to sync. Ask the owner to turn on {job} for you.",
+  "@syncWaitingJob": {"placeholders": {"count": {"type": "int"}, "job": {"type": "String"}}},
+  "syncAskOwner": "{records}: ask the owner to turn on {job} for you. They stay on this phone and upload after that.",
+  "@syncAskOwner": {"placeholders": {"records": {"type": "String"}, "job": {"type": "String"}}},
+  "caCess": "Some bills this month have cess. The GSTR-1 file leaves cess out, so ask your CA to add it. The GST summary shows it.",
+  "updateAskTitle": "A new Storely is ready",
+  "updateMustTitle": "Please update Storely",
+  "updateMustDetail": "You can keep making bills. They stay on this phone and sync after you update.",
+  "updateAction": "Update",
+  "updateLater": "Later",
+  "updateKeepBilling": "Keep billing for now",
+  "updateSyncPaused": "Update Storely to sync again",
+  "updateOpenFailed": "Could not open the Play Store. Open it and search for Storely.",
+  "appMaintenance": "Storely is under maintenance. You can keep billing.",
+  "appNoticeClose": "Close notice"
 }

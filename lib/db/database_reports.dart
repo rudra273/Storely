@@ -12,11 +12,19 @@ class DayBook {
   final Map<String, double> paymentsByMethod;
   final List<Expense> expenses;
 
+  /// Paid to suppliers (negative) and refunded by them (positive) that day.
+  final List<CaMoneyEntry> supplierMoney;
+
+  /// This person may not see purchases, so [supplierMoney] is left out.
+  final bool suppliersHidden;
+
   const DayBook({
     required this.day,
     required this.bills,
     required this.paymentsByMethod,
     required this.expenses,
+    this.supplierMoney = const [],
+    this.suppliersHidden = false,
   });
 
   double get sales =>
@@ -29,9 +37,26 @@ class DayBook {
       .fold(0.0, (sum, e) => sum + e.amount);
   double get totalExpenses => expenses.fold(0.0, (sum, e) => sum + e.amount);
 
-  /// How much the cash drawer changed: cash in less cash refunds and cash
-  /// expenses.
-  double get netCash => roundMoney(cashReceived - cashExpenses);
+  double get paidToSuppliers => supplierMoney
+      .where((e) => e.amount < 0)
+      .fold(0.0, (sum, e) => sum - e.amount);
+  double get supplierRefunds => supplierMoney
+      .where((e) => e.amount > 0)
+      .fold(0.0, (sum, e) => sum + e.amount);
+
+  /// All money received that day, and all money paid out.
+  double get cameIn => roundMoney(collected + supplierRefunds);
+  double get wentOut => roundMoney(totalExpenses + paidToSuppliers);
+
+  /// How much the cash drawer changed: cash in less cash refunds, cash
+  /// expenses and cash paid to suppliers.
+  double get netCash => roundMoney(
+    cashReceived -
+        cashExpenses +
+        supplierMoney
+            .where((e) => e.method == 'cash')
+            .fold(0.0, (sum, e) => sum + e.amount),
+  );
 }
 
 /// Profit and loss for a period, net of returns. Sales and cost exclude GST.
@@ -130,6 +155,9 @@ class PurchaseRow {
   final DateTime? expiry;
   final bool imported;
 
+  /// From a supplier bill. False for stock added straight to an item.
+  final bool fromBill;
+
   const PurchaseRow({
     required this.date,
     required this.productName,
@@ -140,6 +168,7 @@ class PurchaseRow {
     required this.batchNo,
     required this.expiry,
     required this.imported,
+    required this.fromBill,
   });
 
   double get amount => roundMoney(quantity * unitCost);
@@ -203,6 +232,8 @@ mixin DatabaseReports {
       [shopId, day],
     );
     final expenses = await getExpenses(from: day, to: day);
+    final helper = DatabaseHelper.instance;
+    final seesSuppliers = helper.allows(ShopJob.purchases);
     return DayBook(
       day: day,
       bills: bills,
@@ -211,6 +242,10 @@ mixin DatabaseReports {
           row['method'] as String: (row['amount'] as num).toDouble(),
       },
       expenses: expenses,
+      supplierMoney: seesSuppliers
+          ? await helper._supplierMoney(db, shopId, day, day)
+          : const [],
+      suppliersHidden: !seesSuppliers,
     );
   }
 
@@ -384,10 +419,7 @@ mixin DatabaseReports {
       ..sort((a, b) => b.total.compareTo(a.total));
   }
 
-  Future<Set<String>> _reversedPurchaseUuids(
-    Database db,
-    String shopId,
-  ) async {
+  Future<Set<String>> _reversedPurchaseUuids(Database db, String shopId) async {
     final rows = await db.query(
       'purchase_documents',
       columns: ['uuid', 'payload'],
@@ -446,7 +478,10 @@ mixin DatabaseReports {
           'source_document_uuid',
         ],
         where:
-            "product_id = ? AND deleted_at IS NULL AND movement_type = 'purchase'",
+            // Opening stock can carry an expiry date without being a purchase.
+            "product_id = ? AND deleted_at IS NULL AND (movement_type = 'purchase' "
+            "OR (movement_type = 'adjustment' AND quantity_delta > 0 "
+            "AND expiry_date IS NOT NULL))",
         whereArgs: [p['id']],
         orderBy: 'created_at DESC, id DESC',
       );
@@ -474,8 +509,8 @@ mixin DatabaseReports {
     return result..sort((a, b) => a.expiry.compareTo(b.expiry));
   }
 
-  /// Stock received in [from]..[to], newest first. Opening stock entered
-  /// with a new product counts as a purchase.
+  /// Stock bought in [from]..[to], newest first. Opening stock is not a
+  /// purchase; items added before that rule may still be listed.
   Future<List<PurchaseRow>> purchaseRegister({
     required String from,
     required String to,
@@ -488,6 +523,7 @@ mixin DatabaseReports {
       '''
       SELECT m.created_at, m.quantity_delta, m.unit_cost, m.batch_no,
              m.expiry_date, m.source_type, m.source_document_uuid,
+             m.source_document_type,
              p.name, u.name AS unit, s.name AS supplier
       FROM stock_movements m
       JOIN products p ON p.id = m.product_id
@@ -503,16 +539,21 @@ mixin DatabaseReports {
       for (final r in rows)
         if (!reversedPurchases.contains(r['source_document_uuid']))
           PurchaseRow(
-          date: DateTime.parse(r['created_at'] as String),
-          productName: r['name'] as String,
-          unit: r['unit'] as String?,
-          supplier: r['supplier'] as String?,
-          quantity: (r['quantity_delta'] as num).toDouble(),
-          unitCost: (r['unit_cost'] as num?)?.toDouble() ?? 0,
-          batchNo: r['batch_no'] as String?,
-          expiry: DateTime.tryParse(r['expiry_date']?.toString() ?? ''),
-          imported: r['source_type'] == 'import',
-        ),
+            date: DateTime.parse(r['created_at'] as String),
+            productName: r['name'] as String,
+            unit: r['unit'] as String?,
+            supplier: r['supplier'] as String?,
+            quantity: (r['quantity_delta'] as num).toDouble(),
+            unitCost: (r['unit_cost'] as num?)?.toDouble() ?? 0,
+            batchNo: r['batch_no'] as String?,
+            expiry: DateTime.tryParse(r['expiry_date']?.toString() ?? ''),
+            imported: r['source_type'] == 'import',
+            // Entered on a phone, or on the web.
+            fromBill: const {
+              'native_purchase',
+              'purchase_receipt',
+            }.contains(r['source_document_type']),
+          ),
     ];
   }
 
@@ -572,27 +613,44 @@ mixin DatabaseReports {
     ];
   }
 
-  /// Tracked products with stock, highest cost value first.
-  Future<List<StockValueRow>> stockValuation() async {
+  /// Tracked products with stock, highest cost value first. With [asOf]
+  /// (yyyy-MM-dd), the stock held at the end of that day, at today's prices.
+  /// A bill cancelled after that day counts as never made: its sale and the
+  /// stock it gave back are both left out.
+  Future<List<StockValueRow>> stockValuation({String? asOf}) async {
     final db = await database;
     return db.transaction((txn) async {
       final shopId = await _activeShopId(txn);
       final pricing = await _getGlobalPricingSettingsFromExecutor(txn);
       final rows = await txn.rawQuery(
         '''
-      SELECT p.*, c.name AS category_name, u.name AS unit_name
+      SELECT p.*, c.name AS category_name, u.name AS unit_name,
+             ${asOf == null ? '0' : '''
+             COALESCE((SELECT SUM(m.quantity_delta) FROM stock_movements m
+               WHERE m.product_id = p.id AND m.deleted_at IS NULL
+                 AND (substr(m.created_at, 1, 10) > ?
+                   OR m.source_document_uuid IN (
+                     SELECT v.source_document_uuid FROM stock_movements v
+                     WHERE v.shop_id = p.shop_id AND v.deleted_at IS NULL
+                       AND v.movement_type = '${StockMovementType.voidSale}'
+                       AND substr(v.created_at, 1, 10) > ?))), 0)
+             '''} AS moved_later
       FROM products p
       LEFT JOIN categories c ON c.id = p.category_id
       LEFT JOIN units u ON u.id = p.unit_id
       WHERE p.shop_id = ? AND p.deleted_at IS NULL AND p.track_stock = 1
-        AND p.quantity_cache <> 0
+        AND ABS(p.quantity_cache - moved_later) > 0.00005
     ''',
-        [shopId],
+        [?asOf, ?asOf, shopId],
       );
       return rows.map((row) {
         final product = Product.fromMap(row);
         final price = PricingCalculator.resolveProductPrice(product, pricing);
-        final quantity = _reportDecimal(product.quantity);
+        final later = (row['moved_later'] as num).toDouble();
+        final held = later == 0
+            ? product.quantity
+            : double.parse((product.quantity - later).toStringAsFixed(4));
+        final quantity = _reportDecimal(held);
         final purchase = _reportDecimal(price.purchasePrice);
         // Unregistered shops pay purchase GST as part of the cost.
         final gst = _reportDecimal(price.gstRegistered ? 0 : price.gstPercent);
@@ -604,7 +662,7 @@ mixin DatabaseReports {
           name: product.name,
           category: product.category,
           unit: product.unit,
-          quantity: product.quantity,
+          quantity: held,
           costValue: _reportAmount(
             quantity.$1 * costNumerator,
             quantity.$2 * costDivisor,

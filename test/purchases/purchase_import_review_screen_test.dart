@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:storely/l10n/app_localizations.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/models/purchase_import_review.dart';
 import 'package:storely/screens/products_screen.dart';
@@ -19,6 +20,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         navigatorKey: nav,
         home: const Scaffold(body: Text('Home')),
       ),
@@ -201,6 +204,38 @@ void main() {
     await tester.pumpAndSettle();
     expect((await result)!.duplicateApproved, true);
   });
+  testWidgets('another name of the same unit is fine, another unit is not', (
+    tester,
+  ) async {
+    Product row(String code, String unit) => Product(
+      name: code,
+      productCode: code,
+      quantity: 2,
+      purchasePrice: 3,
+      unit: unit,
+      source: ProductSource.imported,
+    );
+    Product own(int id, String code, String unit) => Product(
+      id: id,
+      uuid: code,
+      name: code,
+      productCode: code,
+      quantity: 1,
+      unit: unit,
+    );
+    final rows = [row('R1', 'Kgs'), row('S1', 'Pcs')];
+    await open(
+      tester,
+      ImportParseResult(
+        rows,
+        const [],
+        rows: [for (final (i, p) in rows.indexed) ImportProductRow(i + 2, p)],
+      ),
+      catalog: [own(1, 'R1', 'kg'), own(2, 'S1', 'box')],
+    );
+    expect(find.textContaining('Convert quantity to kg'), findsNothing);
+    expect(find.textContaining('Convert quantity to box'), findsOneWidget);
+  });
   testWidgets(
     'narrow review displays long product and unit names without overflow',
     (tester) async {
@@ -217,6 +252,8 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: PurchaseImportReviewScreen(
             parsed: ImportParseResult(
               [p],

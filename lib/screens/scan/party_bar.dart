@@ -112,15 +112,76 @@ Map<String, dynamic> _customerPartyFields(PartySummary customer) => {
   'billType': customer.party.gstin != null ? Bill.typeB2b : Bill.typeB2c,
 };
 
+/// A saved party to tap: name, phone and balance.
+class _PartyTile extends StatelessWidget {
+  final PartySummary party;
+  final VoidCallback? onTap;
+
+  const _PartyTile({super.key, required this.party, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: const Icon(Icons.person_outline_rounded),
+    title: Text(party.party.name),
+    subtitle: party.party.phone == null ? null : Text(party.party.phone!),
+    trailing: Text(
+      rupees(party.balance),
+      semanticsLabel:
+          '${context.l10n.billPartyBalance} ${rupees(party.balance)}',
+    ),
+    onTap: onTap,
+  );
+}
+
+/// Shown when no saved party has this name. Nothing is made until it is
+/// tapped.
+class _CreatePartyTile extends StatelessWidget {
+  final String name;
+
+  /// Staff cannot save parties: the name then goes on this bill only.
+  final bool canSave;
+  final VoidCallback? onTap;
+
+  const _CreatePartyTile({
+    super.key,
+    required this.name,
+    required this.canSave,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: const Icon(Icons.person_add_alt_1_outlined),
+    title: Text(
+      canSave
+          ? context.l10n.partyCreate(name)
+          : context.l10n.partyUseName(name),
+    ),
+    onTap: onTap,
+  );
+}
+
 /// Pick a saved customer, search, add a new one (name + phone, saved with the
 /// bill), or go back to walk-in. Pops the checkout raw fields to apply.
 class _PartyPickerSheet extends StatefulWidget {
   final Future<List<PartySummary>> Function(String) searchCustomers;
   final String currentName;
 
+  /// Makes a party with this name and returns its checkout raw fields.
+  final Future<Map<String, dynamic>> Function(String) createParty;
+
+  /// Whether [createParty] saves the party (staff cannot).
+  final bool canSave;
+  final String initialSearch;
+
   const _PartyPickerSheet({
     required this.searchCustomers,
     required this.currentName,
+    required this.createParty,
+    required this.canSave,
+    this.initialSearch = '',
   });
 
   @override
@@ -128,17 +189,20 @@ class _PartyPickerSheet extends StatefulWidget {
 }
 
 class _PartyPickerSheetState extends State<_PartyPickerSheet> {
-  final _searchController = TextEditingController();
+  late final _searchController = TextEditingController(
+    text: widget.initialSearch,
+  );
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController(text: '+91 ');
   late Future<List<PartySummary>> _matches;
   bool _adding = false;
+  bool _creating = false;
   String? _nameError;
 
   @override
   void initState() {
     super.initState();
-    _matches = widget.searchCustomers('');
+    _matches = widget.searchCustomers(widget.initialSearch);
     _searchController.addListener(_search);
   }
 
@@ -154,6 +218,24 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
     setState(() {
       _matches = widget.searchCustomers(_searchController.text.trim());
     });
+  }
+
+  /// A name is saved at once. A phone number still needs a name.
+  Future<void> _create(String query) async {
+    if (!RegExp(r'\p{L}', unicode: true).hasMatch(query)) {
+      return _startAdding();
+    }
+    setState(() => _creating = true);
+    try {
+      final fields = await widget.createParty(query);
+      if (mounted) Navigator.pop(context, fields);
+    } catch (error, stack) {
+      AppLog.error('Create party', error.runtimeType, stack);
+      if (!mounted) return;
+      setState(() => _creating = false);
+      // The form says what is missing.
+      _startAdding();
+    }
   }
 
   void _startAdding() {
@@ -271,6 +353,17 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
                     return const LinearProgressIndicator();
                   }
                   final matches = snapshot.data ?? const [];
+                  final query = Party.cleanText(_searchController.text);
+                  if (!snapshot.hasError && matches.isEmpty && query != null) {
+                    return SingleChildScrollView(
+                      child: _CreatePartyTile(
+                        key: const ValueKey('party-create-typed'),
+                        name: query,
+                        canSave: widget.canSave,
+                        onTap: _creating ? null : () => _create(query),
+                      ),
+                    );
+                  }
                   if (snapshot.hasError || matches.isEmpty) {
                     return Padding(
                       padding: const EdgeInsets.all(AppSpacing.md),
@@ -287,19 +380,9 @@ class _PartyPickerSheetState extends State<_PartyPickerSheet> {
                     itemCount: matches.length,
                     itemBuilder: (_, index) {
                       final customer = matches[index];
-                      return ListTile(
+                      return _PartyTile(
                         key: ValueKey('party-customer-${customer.party.uuid}'),
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.person_outline_rounded),
-                        title: Text(customer.party.name),
-                        subtitle: customer.party.phone == null
-                            ? null
-                            : Text(customer.party.phone!),
-                        trailing: Text(
-                          rupees(customer.balance),
-                          semanticsLabel:
-                              '${l10n.billPartyBalance} ${rupees(customer.balance)}',
-                        ),
+                        party: customer,
                         onTap: () => Navigator.pop(
                           context,
                           _customerPartyFields(customer),

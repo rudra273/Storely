@@ -5,8 +5,8 @@ import 'package:storely/models/bill_totals.dart';
 import 'package:storely/models/party.dart';
 import 'package:storely/models/pricing.dart';
 import 'package:storely/models/product.dart';
-import 'package:storely/services/ai/assist.dart';
-import 'package:storely/services/ai/assist_tools.dart';
+import 'package:storely/services/ai/ai_messages.dart';
+import 'package:storely/services/ai/ai_tools.dart';
 
 import '../support/test_database.dart';
 
@@ -113,7 +113,7 @@ void main() {
   }
 
   Future<ToolResult> call(String name, Json args, {bool admin = true}) async =>
-      (await AssistTools(
+      (await AiTools(
         db,
         scope,
         admin: admin,
@@ -287,7 +287,7 @@ void main() {
   });
 
   test('propose_bill matches the catalog and never saves anything', () async {
-    final tools = AssistTools(db, scope, admin: false);
+    final tools = AiTools(db, scope, admin: false);
     final before = await db.getBillsBetween('2000-01-01', '2100-01-01');
     final matched = await tools.run(
       const ToolCall('c1', 'propose_bill', {
@@ -332,7 +332,7 @@ void main() {
   });
 
   test('a changed shop stops a tool before it reads', () async {
-    final tools = AssistTools(
+    final tools = AiTools(
       db,
       scope,
       admin: true,

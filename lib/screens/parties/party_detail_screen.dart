@@ -21,10 +21,12 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
   /// The customer's own item prices; null when party-wise prices are off.
   List<PartyItemPrice>? _itemPrices;
   bool _loading = true;
+  Object? _loadError;
   bool _busy = false;
 
-  bool get _canEdit =>
-      DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+  bool get _canEdit => _summary?.party.isSupplier ?? false
+      ? canDo(ShopJob.purchases)
+      : DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
 
   @override
   void initState() {
@@ -57,13 +59,24 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
         _bills = bills;
         _settings = settings;
         _itemPrices = itemPrices;
+        _loadError = null;
         _loading = false;
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _loading = false);
+      setState(() {
+        _loading = false;
+        _loadError = error;
+      });
+      // The page itself says so when it has nothing to show.
+      if (_summary == null) return;
       _toast('Could not load party: ${friendlyError(error)}');
     }
+  }
+
+  Future<void> _retry() {
+    setState(() => _loading = true);
+    return _load();
   }
 
   void _toast(String message) {
@@ -253,7 +266,7 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
                   value: _delete,
                   child: Text(
                     context.l10n.delete,
-                    style: const TextStyle(color: AppColors.error),
+                    style: TextStyle(color: AppColors.dangerOf(context)),
                   ),
                 ),
               ],
@@ -261,7 +274,9 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
           ],
         ],
       ),
-      body: _loading || summary == null
+      body: !_loading && summary == null && _loadError != null
+          ? AppErrorState(error: _loadError, onRetry: _retry)
+          : _loading || summary == null
           ? const AppSkeletonList()
           : RefreshIndicator(
               onRefresh: _load,
@@ -327,7 +342,10 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
                     )
                   else
                     for (final entry in _statement.reversed)
-                      _StatementRow(entry: entry),
+                      _StatementRow(
+                        entry: entry,
+                        supplier: summary.party.isSupplier,
+                      ),
                 ],
               ),
             ),
@@ -363,7 +381,7 @@ class _PartyHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              _PartyAvatar(party: party),
+              _PartyInitials(name: party.name),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -398,7 +416,7 @@ class _PartyHeader extends StatelessWidget {
                 Expanded(
                   child: Text(
                     tone.label,
-                    style: AppText.subtitle.copyWith(color: muted),
+                    style: AppText.subtitle.copyWith(color: tone.color),
                   ),
                 ),
                 Text(
@@ -447,7 +465,7 @@ class _PartyActions extends StatelessWidget {
               ),
           ]
         : [
-            if (canEdit)
+            if (canDo(ShopJob.billing))
               (
                 key: 'party-record-payment',
                 icon: Icons.payments_outlined,
@@ -514,13 +532,22 @@ class _PartyActions extends StatelessWidget {
 
 class _StatementRow extends StatelessWidget {
   final PartyStatementEntry entry;
+  final bool supplier;
 
-  const _StatementRow({required this.entry});
+  const _StatementRow({required this.entry, required this.supplier});
 
   @override
   Widget build(BuildContext context) {
     final muted = AppColors.secondaryLabelOf(context);
-    final date = MaterialLocalizations.of(context).formatMediumDate(entry.date);
+    final date = DateFormat(
+      'd MMM yyyy',
+      context.dateLocale,
+    ).format(entry.date);
+    // A supplier's statement counts what the shop owes, so a purchase adds.
+    final change = supplier ? -entry.amount : entry.amount;
+    final balance = supplier ? -entry.balanceAfter : entry.balanceAfter;
+    // Titles come from the database helper; only payments that settle are green.
+    final isPayment = entry.title.startsWith('Payment') && change < 0;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       title: Text(entry.title, style: AppText.body),
@@ -533,13 +560,15 @@ class _StatementRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
-            '${entry.amount >= 0 ? '+' : '−'}${rupees(entry.amount.abs())}',
+            '${change >= 0 ? '+' : '−'}${rupees(entry.amount.abs())}',
             style: AppText.subtitle.copyWith(
-              color: entry.amount >= 0 ? AppColors.success : AppColors.error,
+              color: isPayment
+                  ? AppColors.successOf(context)
+                  : AppColors.labelOf(context),
             ),
           ),
           Text(
-            'Bal ${rupees(entry.balanceAfter)}',
+            context.l10n.partyBalanceAfter(rupees(balance)),
             style: AppText.caption.copyWith(color: muted),
           ),
         ],

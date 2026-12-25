@@ -12,7 +12,9 @@ export 'app_radius.dart';
 export 'app_shadows.dart';
 export 'app_text.dart';
 export 'widgets/app_card.dart';
+export 'widgets/app_confirm.dart';
 export 'widgets/compact_list_row.dart';
+export 'widgets/sliver_list_card.dart';
 export 'widgets/section_header.dart';
 export 'widgets/status_pill.dart';
 export 'widgets/app_screen_header.dart';
@@ -24,6 +26,9 @@ export 'widgets/app_search_bar.dart';
 export 'widgets/app_filter_chip.dart';
 export 'widgets/app_extended_fab.dart';
 export 'widgets/storely_ai_logo.dart';
+export 'widgets/app_picture.dart';
+export 'widgets/app_art.dart';
+export 'widgets/promo_banner.dart';
 
 class StorelyTheme {
   /// Filled red button for confirming a delete or discard.

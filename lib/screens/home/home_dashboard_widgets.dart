@@ -718,10 +718,7 @@ String _billMeta(BuildContext context, Bill bill) {
       ? MaterialLocalizations.of(
           context,
         ).formatTimeOfDay(TimeOfDay.fromDateTime(at))
-      : DateFormat(
-          'd MMM',
-          Localizations.localeOf(context).toString(),
-        ).format(at);
+      : DateFormat('d MMM', context.dateLocale).format(at);
   final l10n = context.l10n;
   final method = bill.paidAmount.abs() > 0.005
       ? switch (bill.paymentMethod) {
@@ -800,20 +797,32 @@ class _BillAvatar extends StatelessWidget {
   }
 }
 
-/// A row of quick actions that scrolls sideways (design: 80 dp wide items,
-/// a 56 dp white tile with a hairline border, a two-line label under it).
-/// The row runs to the screen edges so a cut-off item hints at scrolling.
+typedef _QuickAction = ({
+  String id,
+  AppPictures picture,
+  String label,
+  VoidCallback onTap,
+});
+
+/// Quick actions: a grid, three per row (two at large text), and Add item as
+/// a full-width row. Staff have no Purchases, so Add item joins their grid.
 class _QuickActionsSection extends StatelessWidget {
   final VoidCallback onInvoices;
   final VoidCallback? onAddProduct;
-  final VoidCallback onExpenses;
-  final VoidCallback onDayBook;
-  final VoidCallback onReports;
+
+  /// Null for staff, who do not see purchase costs.
+  final VoidCallback? onPurchase;
+
+  /// Null when the person's jobs leave them out.
+  final VoidCallback? onExpenses;
+  final VoidCallback? onDayBook;
+  final VoidCallback? onReports;
   final VoidCallback onQrSheet;
 
   const _QuickActionsSection({
     required this.onInvoices,
     required this.onAddProduct,
+    required this.onPurchase,
     required this.onExpenses,
     required this.onDayBook,
     required this.onReports,
@@ -823,143 +832,131 @@ class _QuickActionsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final actions = [
+    final add = onAddProduct;
+    final purchase = onPurchase;
+    final actions = <_QuickAction>[
       (
-        'btn_quick_invoices',
-        Icons.receipt_long_outlined,
-        l10n.homeQaRecordPayment,
-        onInvoices,
+        id: 'btn_quick_invoices',
+        picture: AppPictures.bills,
+        label: l10n.homeQaRecordPayment,
+        onTap: onInvoices,
       ),
-      if (onAddProduct case final add?)
+      if (purchase != null)
         (
-          TestKeys.homeAddProductBtn,
-          Icons.add_rounded,
-          l10n.homeQaAddItem,
-          add,
+          id: 'btn_quick_purchase',
+          picture: AppPictures.purchases,
+          label: l10n.storePurchases,
+          onTap: purchase,
+        )
+      else if (add != null)
+        (
+          id: TestKeys.homeAddProductBtn,
+          picture: AppPictures.addItem,
+          label: l10n.homeQaAddItem,
+          onTap: add,
+        ),
+      if (onExpenses case final open?)
+        (
+          id: 'btn_quick_expenses',
+          picture: AppPictures.expenses,
+          label: l10n.expenses,
+          onTap: open,
+        ),
+      if (onDayBook case final open?)
+        (
+          id: 'btn_quick_day_book',
+          picture: AppPictures.dayBook,
+          label: l10n.homeQaDayBook,
+          onTap: open,
+        ),
+      if (onReports case final open?)
+        (
+          id: 'btn_quick_reports',
+          picture: AppPictures.reports,
+          label: l10n.reports,
+          onTap: open,
         ),
       (
-        'btn_quick_expenses',
-        Icons.currency_rupee_rounded,
-        l10n.homeQaAddExpense,
-        onExpenses,
-      ),
-      (
-        'btn_quick_day_book',
-        Icons.menu_book_outlined,
-        l10n.homeQaDayBook,
-        onDayBook,
-      ),
-      ('btn_quick_reports', Icons.bar_chart_rounded, l10n.reports, onReports),
-      (
-        'btn_quick_labels',
-        Icons.sell_outlined,
-        l10n.homeQaBarcodeLabels,
-        onQrSheet,
+        id: 'btn_quick_labels',
+        picture: AppPictures.labels,
+        label: l10n.homeQaBarcodeLabels,
+        onTap: onQrSheet,
       ),
     ];
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    // Tile, gaps and up to two label lines at the phone's text size.
-    final labelLine = MediaQuery.textScalerOf(context).scale(12.5) * 1.25;
-    final height = AppSpacing.xs * 2 + 56 + AppSpacing.sm + labelLine * 2 + 2;
-    return SizedBox(
-      height: height,
-      child: OverflowBox(
-        minWidth: screenWidth,
-        maxWidth: screenWidth,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final (i, (id, icon, label, onTap)) in actions.indexed) ...[
-                if (i > 0) const SizedBox(width: AppSpacing.sm),
-                _QuickActionTile(
-                  id: id,
-                  icon: icon,
-                  label: label,
-                  onTap: onTap,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
+    final addRow = add != null && purchase != null
+        ? _AddItemRow(onTap: add)
+        : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _QuickActionGrid(actions: actions),
+        if (addRow != null) ...[const SizedBox(height: AppSpacing.md), addRow],
+      ],
     );
   }
 }
 
-class _QuickActionTile extends StatefulWidget {
-  final String id;
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
+class _QuickActionGrid extends StatelessWidget {
+  final List<_QuickAction> actions;
 
-  const _QuickActionTile({
-    required this.id,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  State<_QuickActionTile> createState() => _QuickActionTileState();
-}
-
-class _QuickActionTileState extends State<_QuickActionTile> {
-  bool _pressed = false;
-
-  void _setPressed(bool value) {
-    if (_pressed != value) setState(() => _pressed = value);
-  }
+  const _QuickActionGrid({required this.actions});
 
   @override
   Widget build(BuildContext context) {
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 150);
+    final perRow = AppText.isLarge(context) ? 2 : 3;
+    return Column(
+      children: [
+        for (var i = 0; i < actions.length; i += perRow) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.md),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var j = i; j < i + perRow; j++) ...[
+                  if (j > i) const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: j < actions.length
+                        ? _QuickActionTile(action: actions[j])
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// A button: 3D picture over its label on a plain tile, without a border.
+class _QuickActionTile extends StatelessWidget {
+  final _QuickAction action;
+
+  const _QuickActionTile({required this.action});
+
+  @override
+  Widget build(BuildContext context) {
     return TestKeys.tag(
-      widget.id,
-      GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        onTapDown: (_) => _setPressed(true),
-        onTapUp: (_) => _setPressed(false),
-        onTapCancel: () => _setPressed(false),
-        child: ExcludeSemantics(
-          child: SizedBox(
-            width: 80,
+      action.id,
+      Material(
+        color: AppColors.surfaceOf(context),
+        borderRadius: AppRadius.heroInsetRadius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: action.onTap,
+          child: ExcludeSemantics(
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xs,
+                vertical: 10,
+              ),
               child: Column(
                 children: [
-                  AnimatedScale(
-                    scale: _pressed ? 0.92 : 1,
-                    duration: duration,
-                    curve: _heroEase,
-                    child: AnimatedContainer(
-                      duration: duration,
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: _pressed
-                            ? AppColors.accentSoftOf(context)
-                            : AppColors.surfaceOf(context),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: AppColors.separatorOf(context),
-                        ),
-                      ),
-                      child: Icon(
-                        widget.icon,
-                        size: 24,
-                        color: AppColors.labelOf(context),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
+                  AppPicture(action.picture, size: 44),
+                  const SizedBox(height: 6),
                   Text(
-                    widget.label,
+                    action.label,
                     style: AppText.label.copyWith(
                       height: 1.25,
                       color: AppColors.labelOf(context),
@@ -974,7 +971,79 @@ class _QuickActionTileState extends State<_QuickActionTile> {
           ),
         ),
       ),
-      label: widget.label,
+      label: action.label,
+      button: true,
+    );
+  }
+}
+
+/// Add item as a full-width yellow row.
+class _AddItemRow extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _AddItemRow({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return TestKeys.tag(
+      TestKeys.homeAddProductBtn,
+      Material(
+        color: AppColors.accentSoftOf(context),
+        borderRadius: AppRadius.heroInsetRadius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  const AppPicture(AppPictures.addItem, size: 44),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.homeQaAddItem,
+                          style: AppText.headline.copyWith(
+                            color: AppColors.labelOf(context),
+                          ),
+                        ),
+                        Text(
+                          l10n.homeQaAddItemHint,
+                          style: AppText.footnote.copyWith(
+                            color: AppColors.secondaryLabelOf(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: const BoxDecoration(
+                      color: AppColors.yellow500,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.add_rounded,
+                      size: 24,
+                      color: AppColors.ink900,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+      label: l10n.homeQaAddItem,
       button: true,
     );
   }

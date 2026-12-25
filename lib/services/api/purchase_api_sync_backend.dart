@@ -111,6 +111,16 @@ class PurchaseApiSyncBackend extends ApiSyncBackend
   ) => api.postJson('/v1/shops/$shopId/purchase-receipts/preview', payload);
 
   @override
+  Future<Map<String, dynamic>> previewPurchaseReturn(
+    String shopId,
+    String receiptUuid,
+    Map<String, Object?> payload,
+  ) => api.postJson(
+    '/v1/shops/$shopId/purchase-receipts/$receiptUuid/returns/preview',
+    payload,
+  );
+
+  @override
   Future<Map<String, dynamic>> createPurchaseReturn(
     String shopId,
     String receiptUuid,
@@ -157,6 +167,20 @@ class PurchaseApiSyncBackend extends ApiSyncBackend
         'items',
       ])
         key: receipt[key],
+      // Sent only when the bill has them, so an older server still accepts a
+      // plain purchase.
+      for (final key in [
+        'tax_amount',
+        'charges_amount',
+        'discount_amount',
+        'round_off',
+        'printed_total',
+        'due_date',
+        'paid_now',
+        'payment_method',
+        'file_keys',
+      ])
+        if (receipt[key] != null) key: receipt[key],
     };
     try {
       return await api.postJson(

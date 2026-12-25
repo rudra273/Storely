@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/product.dart';
+import 'package:storely/models/purchase_bill.dart';
 import 'package:storely/models/purchase_composer_draft.dart';
 
 import '../support/test_database.dart';
@@ -74,6 +75,93 @@ void main() {
       expect(await db.hasLocalBusinessDataForCloud(), true);
     },
   );
+
+  test('an empty draft left behind opens with today\'s date', () async {
+    final fresh = await db.openPurchaseDraft();
+    final old = DateTime(2020, 12, 28);
+    await db.savePurchaseDraft(fresh.copyWith(date: old));
+    for (final another in [false, true]) {
+      final opened = await db.openPurchaseDraft(another: another);
+      expect(opened.uuid, fresh.uuid);
+      expect(opened.date, fresh.date);
+    }
+    // A draft with something on it keeps the date it was given.
+    final kept = await db.savePurchaseDraft(
+      (await db.openPurchaseDraft()).copyWith(date: old, supplier: 'A'),
+    );
+    expect((await db.openPurchaseDraft()).date, old);
+    expect(kept.date, old);
+  });
+
+  group('GST of a new item', () {
+    PurchaseDraftLine tea({double cost = 100, double? gst = 18}) =>
+        PurchaseDraftLine(
+          product: Product(
+            name: 'Tea',
+            quantity: 10,
+            purchasePrice: cost,
+            gstPercent: gst,
+          ),
+          quantityAdded: 10,
+        );
+    BigInt total(PurchaseDraftLine line) => PurchaseBillTotals.of([
+      (product: line.product, quantity: line.quantityAdded, bill: line.bill),
+    ], const PurchaseBillDetails()).total;
+
+    test('is added to the bill, or taken out of a cost typed with it', () {
+      final before = withItemGst(tea(), rateIncludesTax: false);
+      expect(before.product.purchasePrice, 100);
+      expect(total(before), BigInt.from(118000));
+      final within = withItemGst(tea(), rateIncludesTax: true);
+      expect(within.product.purchasePrice, 84.746);
+      expect(total(within), BigInt.from(100000));
+      expect(withItemGst(tea(gst: null), rateIncludesTax: true).bill, isNull);
+    });
+
+    test('is not asked of a line that brings no stock', () {
+      final none = PurchaseDraftLine(product: tea().product, quantityAdded: 0);
+      expect(withItemGst(none, rateIncludesTax: false).bill, isNull);
+      expect(
+        afterItemForm(tea(), none, typedWithGst: false).bill!.isPriced,
+        isFalse,
+      );
+    });
+
+    test('an edit that leaves quantity and cost keeps the bill line', () {
+      final read = purchaseLineOf(
+        tea().product,
+        const PurchaseLineBill(
+          quantity: '10',
+          freeQuantity: '2',
+          rate: '110',
+          discount: '100',
+          gstPercent: '18',
+        ),
+        restock: false,
+      );
+      expect(total(read), BigInt.from(118000));
+      PurchaseDraftLine edit(Product product, {double? quantity}) =>
+          afterItemForm(
+            read,
+            PurchaseDraftLine(
+              product: product,
+              quantityAdded: quantity ?? read.quantityAdded,
+            ),
+            typedWithGst: false,
+          );
+      final priced = edit(read.product.copyWith(sellingPrice: 150));
+      expect(priced.bill!.toJson(), read.bill!.toJson());
+      expect(priced.product.sellingPrice, 150);
+      expect(total(priced), BigInt.from(118000));
+      final five = edit(read.product.copyWith(gstPercent: 5));
+      expect(five.bill!.freeQuantity, '2');
+      expect(total(five), BigInt.from(105000));
+      // A new cost replaces the printed line but never drops its GST.
+      final recosted = edit(read.product.copyWith(purchasePrice: 50));
+      expect(recosted.bill!.freeQuantity, isNull);
+      expect(total(recosted), BigInt.from(70800));
+    });
+  });
 
   test('stale saves and discard cannot overwrite a newer draft', () async {
     final old = await db.openPurchaseDraft();

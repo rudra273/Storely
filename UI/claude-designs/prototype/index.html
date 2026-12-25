@@ -447,6 +447,78 @@ svg.i.fill{fill:currentColor;stroke:none}
   *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
 }
 :focus-visible{outline:3px solid var(--b7);outline-offset:2px;border-radius:8px}
+/* ---------- Storely AI page (full screen) ---------- */
+.aihead .title{display:flex;align-items:center}
+.aihead .aiword{font-size:calc(17px*var(--ts))}
+.aiscroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px 12px;scrollbar-width:none}
+.aiscroll::-webkit-scrollbar{display:none}
+.aiempty{padding:28px 4px 4px}
+.aiempty h2{margin:16px 0 6px}
+.aiempty .langs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.aiempty .langs span{font-size:calc(12.5px*var(--ts));font-weight:600;background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--ink7)}
+.sugg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.bigtext .sugg{grid-template-columns:1fr}
+.sugg button{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:12px;min-height:118px;transition:transform .12s}
+.sugg button:active{transform:scale(.97);background:var(--y50)}
+.sugg .si{width:36px;height:36px;border-radius:11px;background:var(--y100);display:grid;place-items:center}
+.sugg .q{font-size:calc(14.5px*var(--ts));line-height:1.35;font-weight:600}
+.sugg .k{font-size:calc(11.5px*var(--ts));font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink5);margin-top:auto}
+.recent{margin-top:26px}
+.msgs{display:flex;flex-direction:column;gap:20px;padding:16px 0 4px}
+.um{align-self:flex-end;max-width:84%;display:flex;flex-direction:column;align-items:flex-end;gap:4px;animation:slideIn .25s var(--ease) both}
+.ub{background:var(--y100);color:var(--ink);border-radius:20px 20px 6px 20px;padding:10px 14px;font-size:calc(15.5px*var(--ts));line-height:1.45}
+.umeta{display:flex;gap:4px;align-items:center;color:var(--ink5)}
+.uphoto{width:176px;border-radius:18px 18px 6px 18px;overflow:hidden;border:1px solid var(--line);background:#fff;display:block}
+.am{display:flex;flex-direction:column;gap:12px;animation:slideIn .3s var(--ease) both}
+.ah{display:flex;align-items:center;gap:8px}
+.atext{font-size:calc(15.5px*var(--ts));line-height:1.5}
+.atext b{font-weight:700}
+.aicard{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.aicard .hd{padding:14px 16px 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.aicard .bd{padding:0 16px 14px}
+.aicard .row{padding:10px 16px;min-height:60px}
+.aicard .bars{height:52px;margin-top:12px}
+.aicard .aft{border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ins{display:flex;gap:12px;padding:12px 16px;align-items:flex-start}
+.ins + .ins{border-top:1px solid var(--line)}
+.ins .n{width:26px;height:26px;border-radius:8px;background:var(--y100);display:grid;place-items:center;font-weight:700;font-size:calc(13px*var(--ts));flex:none}
+.rcpt .ln{display:flex;gap:10px;align-items:flex-start;padding:10px 16px}
+.rcpt .ln + .ln{border-top:1px dashed var(--line)}
+.rcpt .q{min-width:30px;font-weight:700}
+.aacts{display:flex;gap:8px;flex-wrap:wrap}
+.aacts .btn{flex:none}
+.afoot{display:flex;margin:-8px 0 0 -12px;color:var(--ink5)}
+.afoot .ibtn{width:44px;height:44px}
+.aithink .ln{height:14px;border-radius:6px;margin:8px 0}
+.aithink .stepl{display:flex;align-items:center;gap:8px;color:var(--ink7)}
+.aithink .dotl{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--y100);border-top-color:var(--ink);animation:spin .8s linear infinite}
+.ainote{background:var(--y50);border:1px solid var(--y100);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.ainote.off{background:#fff;border-color:var(--line)}
+.aicomp{flex:none;background:#fff;border-top:1px solid var(--line);padding:8px 12px 22px;position:relative;z-index:2}
+.aicomp .chips{margin:0 -12px;padding:2px 12px 10px}
+.cbar{display:flex;align-items:flex-end;gap:8px}
+.cplus{width:48px;height:48px;border-radius:50%;background:var(--tonal);display:grid;place-items:center;flex:none}
+.cfield{flex:1;min-width:0;min-height:48px;background:var(--tonal);border-radius:24px;display:flex;align-items:center;padding:0 16px;border:1.5px solid transparent;transition:border-color .15s,background .15s}
+.cfield:focus-within{background:#fff;border-color:var(--ink)}
+.cfield textarea{width:100%;border:0;outline:0;background:transparent;resize:none;font:inherit;font-size:calc(16px*var(--ts));line-height:1.4;padding:12px 0;max-height:132px;display:block}
+.cfield textarea::placeholder{color:var(--ink5)}
+.cgo{width:48px;height:48px;border-radius:50%;background:var(--y500);color:var(--ink);display:grid;place-items:center;flex:none;transition:background .15s,transform .12s}
+.cgo:active{transform:scale(.92)}
+.cgo.send{background:var(--ink);color:var(--y500)}
+.quota{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;text-align:center}
+.quota button{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:2px;min-height:32px}
+.listen{display:flex;flex-direction:column;gap:6px;padding:4px 0 0}
+.listen .lt{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--ink7)}
+.listen .lt i{width:8px;height:8px;border-radius:50%;background:var(--c7);animation:blink 1s steps(1) infinite}
+.wave{display:flex;align-items:center;justify-content:center;gap:4px;height:40px}
+.wave i{width:4px;height:8px;border-radius:2px;background:var(--ink);animation:wv .7s ease-in-out infinite alternate}
+@keyframes wv{from{height:6px}to{height:32px}}
+.ltx{text-align:center;font-size:calc(17px*var(--ts));line-height:1.45;font-weight:600;min-height:50px;padding:0 8px}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lrow .cplus{background:var(--tonal)}
+.lrow .t-cap{flex:1;text-align:center}
+.rm .wave i{animation:none;height:18px}
+.slipph{display:block;width:100%;height:auto}
 </style>
 </head>
 <body>
@@ -647,7 +719,7 @@ const AUTH={signedIn:true,name:'Rakesh Sharma',email:'rakesh.sharma@gmail.com',s
 const S={tab:'home',stack:[],billing:false,billView:'cart',draft:{party:null,lines:[]},lastBill:null,range:'today',itemF:'all',itemQ:'',itemCats:new Set(),itemFl:{type:'all',sup:'any',date:'any',sort:'new'},pSeg:'c',pF:'all',billF:'all',banner:true,aiBanner:true,rm:false,big:false,seq:249,heroShown:false,assistIdx:0};
 const phone=document.getElementById('phone'), vp=document.getElementById('vp');
 const route=()=>!AUTH.signedIn?{name:AUTH.legacy==='offline'?'connectOnce':'login'}:S.billing?{name:'newbill'}:S.stack.length?S.stack[S.stack.length-1]:{name:S.tab};
-const NONAV=['login','connectOnce','shopElsewhere'];
+const NONAV=['login','connectOnce','shopElsewhere','ai','aiHistory'];
 let cur=null;
 
 function render(kind){
@@ -686,6 +758,7 @@ function go(name,p){ S.stack.push({name,p}); render('push'); }
 function back(){
   if(promoOpen){ ACT.promoClose(); return true; }
   if(sheetOpen){ closeSheet(); return true; }
+  if(typeof AI!=='undefined'&&AI.listening&&route().name==='ai'){ ACT.aiStop(); return true; }
   if(S.billing){
     if(S.billView==='done'){ S.billView='cart'; }
     S.billing=false; render('down');
@@ -803,7 +876,7 @@ SCREENS.home={
      ${[['wallet','Record payment','recordPick'],['plus','Add item','go','createItem'],['rupee','Add expense','expense'],['book','Day book','go','reports'],['chart','Reports','go','reports'],['tag','Barcode labels','toast','Pick items to print barcode labels']].map(([i,l,a,arg])=>`<button data-act="${a}" ${arg?`data-arg="${arg}"`:''}><span class="q">${ic(i)}</span>${l}</button>`).join('')}
    </div></section>
 
-   ${S.aiBanner?`<section class="sect"><div class="aib" role="button" tabindex="0" data-act="voiceFromHome" aria-label="Storely AI: Bill by voice. Preview.">
+   ${S.aiBanner?`<section class="sect"><div class="aib" role="button" tabindex="0" data-act="aiOpen" data-arg="voice" aria-label="Storely AI: Bill by voice. Opens Storely AI.">
      <div style="flex:1;min-width:0">
        <div class="al t-lb" style="display:flex;align-items:center">${AIWORD(20)}</div>
        <div class="ttl t-tl bb">Bill by voice</div>
@@ -1486,7 +1559,7 @@ SCREENS.more={
 
    <section class="sect"><div class="shead"><h2 class="t-tm" style="display:flex;gap:8px;align-items:center">${ic('spark','s20')}Storely Assist</h2><span class="tag preview">Preview</span></div>
     <div class="card">
-     ${[['mic','Speak a bill','Say items in Hindi or English','voiceFromHome','Try'],['camera','Add items by photo','Point at a pack, Assist fills the details','photoAI','Try'],['file','Bill from a paper slip','Photograph a handwritten bill to make it digital','toast:Coming in a later update','Soon'],['bulb','Ask about your shop','“Which items made the most money this month?”','explain','Try']].map(([i,t,s,a,c])=>{const [act,arg]=a.split(':');return `<button class="row" data-act="${act}" ${arg?`data-arg="${arg}"`:''}><span class="av" style="background:var(--y50)">${ic(i,'s20')}</span><div class="mid"><div class="t-bl b">${t}</div><div class="t-cap mut" style="white-space:normal">${s}</div></div><span class="tag ${c==='Soon'?'neutral':'dark'}">${c}</span></button>`;}).join('')}
+     ${[['mic','Speak a bill','Say items in Hindi or English','voiceFromHome','Try'],['camera','Add items by photo','Point at a pack, Assist fills the details','photoAI','Try'],['file','Bill from a paper slip','Photograph a handwritten bill to make it digital','aiAttach','Try'],['bulb','Ask about your shop','“Which items made the most money this month?”','aiOpen','Open']].map(([i,t,s,a,c])=>{const [act,arg]=a.split(':');return `<button class="row" data-act="${act}" ${arg?`data-arg="${arg}"`:''}><span class="av" style="background:var(--y50)">${ic(i,'s20')}</span><div class="mid"><div class="t-bl b">${t}</div><div class="t-cap mut" style="white-space:normal">${s}</div></div><span class="tag ${c==='Soon'?'neutral':'dark'}">${c}</span></button>`;}).join('')}
     </div>
    </section>
 
@@ -1559,8 +1632,197 @@ ACT.disp=()=>openSheet(`<h2>Display & accessibility</h2>
   <div class="tog" style="border:0;padding:14px 0;display:flex;justify-content:space-between;align-items:center;border-radius:0"><span class="t-bl"><b>Larger text</b><br><span class="t-cap mut">Bigger numbers and labels</span></span><button class="sw ${S.big?'on':''}" data-act="tBig" role="switch" aria-checked="${S.big}"></button></div>`);
 ACT.tRm=(a,el)=>{ setRm(!S.rm); el.classList.toggle('on',S.rm); };
 ACT.tBig=(a,el)=>{ setBig(!S.big); el.classList.toggle('on',S.big); };
-ACT.explain=()=>{ openSheet(`<div style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">Your week, explained</h2><span class="tag preview">${ic('spark','s16')}Preview</span></div><div id="ex" style="margin-top:12px"><div class="shimmer" style="height:18px;border-radius:6px;margin:8px 0"></div><div class="shimmer" style="height:18px;border-radius:6px;margin:8px 0;width:80%"></div><div class="shimmer" style="height:18px;border-radius:6px;margin:8px 0;width:60%"></div></div>`,
-  s=>later(()=>{ s.querySelector('#ex').innerHTML=`<div class="parsed">${[['Sales are up 8%','₹64,380 this week. Saturday evening was your busiest 2 hours.'],['Staples did the heavy lifting','Atta, rice and dal made 46% of sales.'],['₹9,850 is stuck with 3 customers','All 30+ days. Reminders usually bring back half within a week.'],['Order Toor Dal and Fortune Oil','Both run out before Friday at this pace.']].map(([t,d],k)=>`<div class="p" style="animation-delay:${k*120}ms;align-items:flex-start">${ic('spark','s18')}<div><div class="t-bm b">${t}</div><div class="t-cap sec">${d}</div></div></div>`).join('')}</div><p class="t-cap mut" style="margin-top:12px">Assist reads only this shop’s data on your account.</p>`; },1500)); };
+
+/* =========================================================
+   STORELY AI (full-screen assistant page)
+   Replaces the old "Ask about your shop" / "Explain my week" sheets.
+   The Home Assist bar and the New Bill mic are unchanged: they still
+   start a voice bill inside New Bill.
+   ========================================================= */
+const SLIP=[[5,6,'Fortune tel 1L',true],[1,4,'Ashirvad atta 5kg'],[9,10,'Chini 1kg'],[8,5,'Toor dal'],[2,12,'Tata namak'],[7,6,'Red label 250']];
+const slipCost=id=>Math.round(item(id).price*0.88/100)*100, slipTotal=()=>SLIP.reduce((s,[id,q])=>s+slipCost(id)*q,0);
+const AI={msgs:[],conv:null,listening:false,plan:'premium',left:1,offline:false,busy:false,lang:'same'};
+const AI_SUGG=[
+ ['chart','Aaj kitni sale hui?','Sales'],
+ ['box','Which items are running low?','Stock'],
+ ['users','Who owes me money?','Dues'],
+ ['receiptPlus','Ramesh ka bill: 2 kg chini, 1 Amul butter, 3 Maggi','Make a bill'],
+];
+const AI_MORE=['सबसे ज़्यादा क्या बिका?','Explain my week','Is hafte ka hisaab'];
+const AI_HIST=[
+ {id:'h1',when:'Today',time:'11:20 AM',icon:'box',title:'Low stock this week',q:'Kya kya khatam hone wala hai?',k:'low'},
+ {id:'h2',when:'Today',time:'9:05 AM',icon:'chart',title:'Yesterday’s sales',q:'Kal kitni sale hui?',k:'sales'},
+ {id:'h3',when:'Yesterday',time:'7:48 PM',icon:'camera',title:'Paper bill from Gupta Wholesale',q:'',k:'slip',photo:true},
+ {id:'h4',when:'Yesterday',time:'1:10 PM',icon:'users',title:'Ramesh ka udhaar',q:'Ramesh ka kitna baaki hai?',k:'dues'},
+ {id:'h5',when:'14 Dec',time:'8:30 PM',icon:'bulb',title:'Explain my week',q:'Explain my week',k:'week'},
+ {id:'h6',when:'12 Dec',time:'6:02 PM',icon:'chart',title:'सबसे ज़्यादा क्या बिका?',q:'सबसे ज़्यादा क्या बिका?',k:'top'},
+];
+const aiLang=t=>/[\u0900-\u097F]/.test(t)?'hi':/\b(aaj|kal|kitni|kitna|hui|ka|ki|ke|hai|kya|bana|baaki|udhaar|khatam|hafte|hisaab|wala|sabse|zyada|chini)\b/i.test(t)?'hl':'en';
+function aiKind(t){ const s=t.toLowerCase();
+  if(/week|hafte|hafta|hisaab/.test(s)) return 'week';
+  if(/sabse|bika|बिका|top|best|fastest|sells/.test(s)) return 'top';
+  if(/low|khatam|running|stock|order/.test(s)) return 'low';
+  if(/owe|udhaar|baaki|due|collect/.test(s)) return 'dues';
+  if(/bill|chini|maggi|butter/.test(s)) return 'bill';
+  if(/sale|bikri|kitni|sold|sell/.test(s)) return 'sales';
+  return 'help'; }
+const AI_STEPS={sales:'Adding up today’s bills…',low:'Checking stock on 18 items…',dues:'Looking at customer balances…',bill:'Matching items and prices…',slip:'Reading the paper bill…',week:'Comparing this week with last week…',top:'Counting what sold today…',help:'Thinking…'};
+
+/* ---------- rich replies ---------- */
+function aiReply(k,lang,voice){
+  if(k==='sales'){ const d=todayStats(); const up=d.delta>=0; const max=Math.max(...d.bars,1); const pct=v=>d.recv?v/d.recv*100:0;
+    const text={en:`So far today you’ve sold <b>${inr(d.total)}</b> in <b>${d.count} bills</b>, ${Math.abs(d.delta)}% ${up?'more':'less'} than yesterday at this time.`,
+      hl:`Aaj ab tak <b>${inr(d.total)}</b> ki sale hui, <b>${d.count} bills</b> mein. Kal se ${Math.abs(d.delta)}% ${up?'zyada':'kam'}.`,
+      hi:`आज अब तक <b>${inr(d.total)}</b> की बिक्री हुई, <b>${d.count} बिल</b> में।`}[lang];
+    const card=`<div class="aicard"><div class="hd"><span class="t-lb sec">Today · till 6:42 PM</span><span class="tag ${up?'paid':'due'} num">${up?'▲':'▼'} ${Math.abs(d.delta)}%</span></div>
+      <div class="bd"><div class="t-h num">${inr(d.total)}</div>
+      <div class="bars" aria-hidden="true">${d.bars.map((v,i)=>`<i class="${i===d.now?'now':''}" style="height:${Math.max(6,v/max*100)}%"></i>`).join('')}</div>
+      <div class="t-cap mut" style="display:flex;justify-content:space-between;margin-top:4px"><span>8 AM</span><span>Busiest: 5–6 PM</span><span>8 PM</span></div>
+      <div class="stack" style="margin-top:12px" aria-hidden="true"><i style="width:${pct(d.m.Cash)}%;background:var(--ink)"></i><i style="width:${pct(d.m.UPI)}%;background:var(--y500)"></i><i style="width:${pct(d.m.Card)}%;background:var(--ink3)"></i></div>
+      <div class="leg t-cap num sec"><span><i style="background:var(--ink)"></i>Cash ${inr(d.m.Cash)}</span><span><i style="background:var(--y500)"></i>UPI ${inr(d.m.UPI)}</span><span><i style="background:var(--ink3)"></i>Card ${inr(d.m.Card)}</span></div></div>
+      <div class="aft"><span class="t-bm">Not yet paid <b class="coral num">${inr(d.total-d.recv)}</b></span><button class="link" data-act="aiGo" data-arg="unpaid">Bills ${ic('chevR','s16')}</button></div></div>`;
+    return {text,card,acts:`<button class="btn sm ton" data-act="aiGo" data-arg="reports">${ic('chart','s18')}Open Reports</button>`,follow:['सबसे ज़्यादा क्या बिका?','Is hafte ka hisaab','Who owes me money?']}; }
+  if(k==='top'){ const m={}; BILLS.filter(b=>b.day==='Today'&&!b.cancelled).forEach(b=>b.lines.forEach(l=>{ m[l.id]=m[l.id]||{q:0,amt:0}; m[l.id].q+=l.q; m[l.id].amt+=l.q*l.p; }));
+    const top=Object.entries(m).map(([id,v])=>({it:item(+id),...v})).sort((a,b)=>b.q-a.q).slice(0,5); const t=top[0];
+    const text={hi:`आज सबसे ज़्यादा <b>${esc(t.it.name)}</b> बिका, <b>${t.q} पैकेट</b>। पैसे के हिसाब से <b>बासमती चावल</b> सबसे आगे है।`,
+      hl:`Aaj sabse zyada <b>${esc(t.it.name)}</b> biki, <b>${t.q} packets</b>.`,en:`<b>${esc(t.it.name)}</b> sold the most today: <b>${t.q} packs</b>.`}[lang];
+    const card=`<div class="aicard"><div class="hd"><span class="t-lb sec">${lang==='hi'?'आज · मात्रा के हिसाब से':'Today · by quantity'}</span></div>${top.map((x,i)=>`<div class="row"><span class="t-bm bb num mut" style="width:16px">${i+1}</span>${itemTile(x.it,36)}<div class="mid"><div class="t-bm b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.it.name)}</div><div class="t-cap mut num">${x.q} sold</div></div><div class="t-bm bb num">${inr(x.amt)}</div></div>`).join('')}</div>`;
+    return {text,card,acts:'',follow:['Which items are running low?','Aaj kitni sale hui?']}; }
+  if(k==='low'){ const l=ITEMS.filter(i=>i.stock<=i.low).sort((a,b)=>a.stock-b.stock); const out=l.filter(i=>i.stock<=0).length;
+    const text={en:`<b>${l.length} items</b> are low and <b>${out}</b> are already out of stock. At this week’s pace, Toor Dal and Amul Butter run out before Friday.`,
+      hl:`<b>${l.length} items</b> kam hain, <b>${out}</b> khatam ho chuke hain. Toor Dal aur Amul Butter Friday se pehle khatam ho jayenge.`,
+      hi:`<b>${l.length} सामान</b> कम हैं, <b>${out}</b> खत्म हो चुके हैं।`}[lang];
+    const card=`<div class="aicard">${l.map(it=>`<div class="row">${itemTile(it,36)}<div class="mid"><div class="t-bm b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.name)}</div><div style="margin-top:2px">${stockPill(it)}</div></div><div class="end"><span class="t-cap mut">Order</span><span class="t-bm bb num">${Math.max(it.low*2-it.stock,5)}</span></div></div>`).join('')}</div>`;
+    return {text,card,acts:`<button class="btn sm dark" data-act="aiOrder">${ic('wa','s18')}Send order list</button><button class="btn sm ton" data-act="aiGo" data-arg="lowItems">See in Items</button>`,follow:['सबसे ज़्यादा क्या बिका?','Who owes me money?']}; }
+  if(k==='dues'){ const l=PARTIES.filter(p=>p.t==='c'&&bal(p)>0).sort((a,b)=>bal(b)-bal(a)); const tot=l.reduce((s,p)=>s+bal(p),0); const old=l.filter(p=>dueDays(p)>30);
+    const text={en:`Customers owe you <b>${inr(tot)}</b>. <b>${old.length} of them</b> haven’t paid anything in over 30 days.`,
+      hl:`Customers se <b>${inr(tot)}</b> lena baaki hai. <b>${old.length} log</b> 30 din se zyada se nahi aaye.`,
+      hi:`ग्राहकों से <b>${inr(tot)}</b> लेना बाकी है।`}[lang];
+    const card=`<div class="aicard"><div class="hd"><span class="t-lb sec">${l.length} customers</span><span class="t-bm bb num">${inr(tot)}</span></div>${l.slice(0,5).map(p=>`<button class="row" data-act="aiGo" data-arg="party:${p.id}"><span class="av round" style="background:${tint(p.name)};width:36px;height:36px">${initials(p.name)}</span><div class="mid"><div class="t-bm b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div>${dueDays(p)>30?`<div class="t-cap mut">No payment in ${dueDays(p)} days</div>`:''}</div><div class="end"><span class="t-bm bb num">${inr(bal(p))}</span><span class="t-cap b coral">To collect</span></div></button>`).join('')}${l.length>5?`<div class="aft"><span class="t-cap mut">+${l.length-5} more</span><button class="link" data-act="aiGo" data-arg="parties">All parties ${ic('chevR','s16')}</button></div>`:''}</div>`;
+    return {text,card,acts:`<button class="btn sm dark" data-act="aiRemind">${ic('wa','s18')}Remind ${old.length} on WhatsApp</button>`,follow:['Which items are running low?','Explain my week']}; }
+  if(k==='bill'){ const L=voice?[[9,2,'do kilo chini'],[3,1,'ek Amul butter'],[6,3,'teen Maggi']]:[[9,2,'2 kg chini'],[3,1,'1 Amul butter'],[6,3,'3 Maggi']]; const tot=L.reduce((s,[id,q])=>s+item(id).price*q,0);
+    const text={en:`Here’s a draft bill for <b>Ramesh Patel</b>. Check it, then open it in New Bill to save.`,hl:`<b>Ramesh Patel</b> ka draft bill taiyaar hai. Check karke New Bill mein save karein.`,hi:`<b>रमेश पटेल</b> का ड्राफ़्ट बिल तैयार है।`}[lang];
+    const card=`<div class="aicard rcpt"><div class="hd"><span class="t-lb sec">Draft bill · Ramesh Patel</span><span class="tag neutral">Not saved</span></div>${L.map(([id,q,h])=>`<div class="ln"><span class="q num t-bm">${q}×</span><div style="flex:1;min-width:0"><div class="t-bm b">${esc(item(id).name)}</div><div class="t-cap mut">${voice?'heard':'from'} “${h}”</div></div><span class="t-bm bb num">${inr(item(id).price*q)}</span></div>`).join('')}<div class="aft"><span class="t-bm b">Total</span><span class="t-tm bb num">${inr(tot)}</span></div></div>`;
+    return {text,card,acts:`<button class="btn sm pri" data-act="aiBill">${ic('receiptPlus','s18')}Open in New Bill</button>`,note:'I never save a bill on my own.',follow:['Ramesh ka kitna baaki hai?','Aaj kitni sale hui?']}; }
+  if(k==='slip'){ const L=SLIP, cost=slipCost, tot=slipTotal();
+    const text=`I read <b>6 items</b> from Gupta Wholesale’s bill, <b>${inr(tot)}</b> in all. One line needs a quick check.`;
+    const card=`<div class="aicard rcpt"><div class="hd"><span class="t-lb sec">Gupta Wholesale · 20 Dec</span><span class="tag neutral">Not saved</span></div>${L.map(([id,q,h,chk])=>`<div class="ln"><span class="q num t-bm">${q}×</span><div style="flex:1;min-width:0"><div class="t-bm b">${esc(item(id).name)}</div><div class="t-cap ${chk?'orange b':'mut'}">${chk?`Is “${h}” this item? `:`read “${h}”`}</div>${chk?`<button class="link t-cap" style="margin:0;padding:6px 0" data-act="toast" data-arg="Pick the right item from your list">Change item</button>`:''}</div><span class="t-bm bb num">${inr(cost(id)*q)}</span></div>`).join('')}<div class="aft"><span class="t-bm b">Total</span><span class="t-tm bb num">${inr(tot)}</span></div></div>`;
+    return {text,card,acts:`<button class="btn sm pri" data-act="aiPurchase">${ic('truck','s18')}Save as purchase</button><button class="btn sm ton" data-act="aiGo" data-arg="supplier">Open Gupta Wholesale</button>`,note:'Saving adds the stock and the amount to pay Gupta Wholesale.',follow:['Gupta Wholesale ko kitna dena hai?','Which items are running low?']}; }
+  if(k==='week'){ const I=[['Sales are up 8%','₹64,380 this week. Saturday evening was your busiest 2 hours.'],['Staples did the heavy lifting','Atta, rice and dal made 46% of sales.'],['₹9,850 is with 3 customers for 30+ days','Reminders usually bring back about half within a week.'],['Order Toor Dal and Fortune Oil','Both run out before Friday at this pace.']];
+    return {text:'Here’s your week in four points.',card:`<div class="aicard">${I.map(([t,d],i)=>`<div class="ins"><span class="n">${i+1}</span><div><div class="t-bm b">${t}</div><div class="t-cap sec" style="margin-top:2px">${d}</div></div></div>`).join('')}</div>`,
+      acts:`<button class="btn sm ton" data-act="aiGo" data-arg="reports">${ic('chart','s18')}Open Reports</button>`,follow:['Who owes me money?','Which items are running low?']}; }
+  if(k==='limit') return {text:'',card:`<div class="ainote">${AIMARK(32)}<div class="t-tm">Today’s free AI task is used</div><div class="t-bm sec">Free includes 1 AI task a day. It resets at midnight. Billing, items and reports keep working as usual.</div><div class="aacts"><button class="btn sm pri" data-act="plans" data-arg="ai">${ic('crown','s18')}See Premium</button></div></div>`,acts:'',follow:[]};
+  if(k==='offline') return {text:'',card:`<div class="ainote off"><span class="av" style="background:var(--tonal)">${ic('cloudOff','s20')}</span><div class="t-tm">No internet right now</div><div class="t-bm sec">Storely AI needs internet. Bills, items and parties still work offline.</div><div class="aacts"><button class="btn sm ton" data-act="aiRetry">Try again</button></div></div>`,acts:'',follow:[]};
+  return {text:'I can answer questions about your <b>sales, stock, customers and bills</b>, make a draft bill from what you say, and read a paper bill from a photo. Ask in English, हिंदी or Hinglish.',card:'',acts:`<button class="btn sm ton" data-act="aiAttach">${ic('camera','s18')}Read a paper bill</button>`,follow:AI_SUGG.slice(0,3).map(s=>s[1])}; }
+
+/* ---------- message HTML ---------- */
+const SLIP_SVG=`<svg class="slipph" viewBox="0 0 176 210" aria-label="Photo of a handwritten bill"><rect width="176" height="210" fill="#C9B79C"/><rect x="18" y="12" width="140" height="190" rx="3" fill="#FFFDF4" transform="rotate(-3 88 107)"/><g transform="rotate(-3 88 107)" stroke="#2D3A8C" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".85"><path d="M36 34h70M36 44h44"/>${[64,82,100,118,136,154].map(y=>`<path d="M36 ${y}h${46+((y*7)%30)}M126 ${y}h18"/>`).join('')}<path d="M36 178h40M116 178h28" stroke-width="3"/></g></svg>`;
+function aiMsgHTML(m,i){
+  if(m.r==='u') return `<div class="um">${m.photo?`<span class="uphoto">${SLIP_SVG}</span>`:''}${m.text?`<div class="ub">${esc(m.text)}</div>`:''}${m.voice?`<span class="umeta t-cap">${ic('mic','s16')}Spoken · Hinglish</span>`:''}</div>`;
+  if(m.k==='think') return `<div class="am aithink" aria-live="polite"><div class="ah">${AIMARK(24)}<span class="t-lb">Storely AI</span></div><div class="stepl t-bm"><span class="dotl"></span>${AI_STEPS[m.step]||'Thinking…'}</div><div><div class="ln shimmer"></div><div class="ln shimmer" style="width:78%"></div><div class="ln shimmer" style="width:52%"></div></div></div>`;
+  const r=aiReply(m.k,m.lang||'en',m.voice);
+  return `<div class="am" aria-live="polite"><div class="ah">${AIMARK(24)}<span class="t-lb">Storely AI</span></div>${r.text?`<div class="atext">${r.text}</div>`:''}${r.card}${r.acts?`<div class="aacts">${r.acts}</div>`:''}${r.note?`<div class="t-cap mut">${r.note}</div>`:''}
+    ${['limit','offline'].includes(m.k)?'':`<div class="afoot"><button class="ibtn" data-act="toast" data-arg="Answer copied" aria-label="Copy answer">${ic('copy','s20')}</button><button class="ibtn" data-act="toast" data-arg="Share opens with this answer as text" aria-label="Share answer">${ic('wa','s20')}</button><button class="ibtn" data-act="aiMsgMore" aria-label="More options for this answer">${ic('more','s20')}</button></div>`}</div>`; }
+function aiFollow(){ const last=[...AI.msgs].reverse().find(m=>m.r==='a'&&m.k!=='think'); if(!last) return []; return aiReply(last.k,last.lang||'en').follow||[]; }
+function aiComposer(){
+  if(AI.listening) return `<div class="aicomp"><div class="listen"><div class="lt t-cap b"><i></i>Listening · Hindi, English or both</div><div class="wave" aria-hidden="true">${Array.from({length:15},(_,i)=>`<i style="animation-delay:${(i*97)%700}ms"></i>`).join('')}</div><div class="ltx" id="ltx"><span class="caret"></span></div>
+    <div class="lrow"><button class="cplus" data-act="aiStop" aria-label="Cancel">${ic('x','s20')}</button><span class="t-cap mut">Stops when you stop talking</span><button class="cgo send" data-act="aiVoiceDone" aria-label="Send now">${ic('send','s20')}</button></div></div></div>`;
+  const f=AI.msgs.length&&!AI.busy?aiFollow():[];
+  return `<div class="aicomp">${f.length?`<div class="chips" aria-label="Suggested questions">${f.map(q=>`<button class="chip" data-act="aiAsk" data-arg="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:''}
+    <div class="cbar"><button class="cplus" data-act="aiAttach" aria-label="Add a photo">${ic('plus','s20')}</button><label class="cfield"><textarea id="aiq" rows="1" placeholder="Ask anything" aria-label="Message Storely AI" enterkeyhint="send"></textarea></label><button class="cgo" id="aiGo" data-act="aiMic" aria-label="Speak">${ic('mic','s20')}</button></div>
+    ${AI.plan==='free'?`<div class="quota t-cap mut">${AI.left?`${AI.left} free AI task left today`:'Free AI task used today'} · <button data-act="plans" data-arg="ai">Premium</button></div>`:''}</div>`; }
+
+SCREENS.ai={
+ note:'<b>Storely AI (full screen).</b> Replaces the old AI bottom sheets. Opens from the Home AI banner, More → Storely AI, and Reports → Explain my week. Ask by typing, by voice (Hindi, English or Hinglish) or with a photo. Answers are short sentences plus a card with real numbers and one or two actions. Storely AI never saves a bill, sends a message or changes stock without the owner tapping a button. The Home Assist bar and the New Bill mic are unchanged.',
+ render(){
+  const head=`<header class="appbar back aihead"><button class="ibtn" data-act="back" aria-label="Back">${ic('back')}</button><div class="title">${AIWORD(26)}</div>
+    <button class="ibtn" data-act="go" data-arg="aiHistory" aria-label="Conversations">${ic('clock')}</button><button class="ibtn" data-act="aiNew" aria-label="New chat">${ic('edit')}</button><button class="ibtn" data-act="aiMenu" aria-label="More options">${ic('more')}</button></header>`;
+  const body=AI.msgs.length?`<div class="msgs">${AI.msgs.map(aiMsgHTML).join('')}</div>`:`<div class="aiempty">${AIMARK(56)}<h2 class="t-h">Namaste! How can I help today?</h2><p class="t-bm sec">I know Sharma General Store’s sales, stock, customers and bills.</p>
+    <div class="langs"><span>English</span><span>हिंदी</span><span>Hinglish</span></div>
+    <div class="sugg">${AI_SUGG.map(([i,q,k])=>`<button data-act="aiAsk" data-arg="${esc(q)}"><span class="si">${ic(i,'s20')}</span><span class="q">${esc(q)}</span><span class="k">${k}</span></button>`).join('')}</div>
+    <div class="chips" style="margin-top:10px">${AI_MORE.map(q=>`<button class="chip" data-act="aiAsk" data-arg="${esc(q)}">${esc(q)}</button>`).join('')}<button class="chip" data-act="aiAttach">${ic('camera','s16')}Read a paper bill</button></div>
+    <section class="recent"><div class="shead"><h2 class="t-tm">Recent</h2><button class="link" data-act="go" data-arg="aiHistory">See all ${ic('chevR','s16')}</button></div>
+    <div class="card">${AI_HIST.slice(0,2).map(aiHistRow).join('')}</div></section></div>`;
+  return `${head}<div class="aiscroll" id="aiScroll">${body}</div>${aiComposer()}`; },
+ mount(el){ aiWire(el); aiBottom(el,false); }
+};
+function aiHistRow(h,grouped){ return `<button class="row" data-act="aiOpenConv" data-arg="${h.id}"><span class="av" style="background:var(--y50)">${ic(h.icon,'s20')}</span><div class="mid"><div class="t-bl b">${esc(h.title)}</div><div class="t-cap mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h.photo?'Photo of a paper bill':esc(h.q)}</div></div><span class="t-cap mut">${grouped||h.when==='Today'?h.time:h.when}</span></button>`; }
+function aiWire(el){ const t=el.querySelector('#aiq'), g=el.querySelector('#aiGo'); if(!t) return;
+  const upd=()=>{ t.style.height='auto'; t.style.height=Math.min(t.scrollHeight,132)+'px'; const has=t.value.trim().length>0; g.classList.toggle('send',has); g.dataset.act=has?'aiSend':'aiMic'; g.setAttribute('aria-label',has?'Send':'Speak'); g.innerHTML=ic(has?'send':'mic','s20'); };
+  t.addEventListener('input',upd); t.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); ACT.aiSend(); } }); }
+function aiBottom(el,smooth){ const s=(el||cur).querySelector('#aiScroll'); if(s&&AI.msgs.length) s.scrollTo({top:s.scrollHeight,behavior:smooth&&!S.rm?'smooth':'auto'}); }
+function aiRefresh(){ if(route().name!=='ai') return; const keep=cur.querySelector('#aiq'); const v=keep?keep.value:''; cur.innerHTML=SCREENS.ai.render(); wireScreen(cur); aiWire(cur); const t=cur.querySelector('#aiq'); if(t&&v){ t.value=v; t.dispatchEvent(new Event('input')); } aiBottom(cur,true); }
+
+/* ---------- actions ---------- */
+function aiAsk(text,{voice=false,photo=false,k=null}={}){
+  if(AI.busy) return;
+  const kind=k||aiKind(text), lang=AI.lang==='same'?aiLang(text):AI.lang;
+  AI.msgs.push({r:'u',text,voice,photo});
+  let out=kind;
+  if(AI.offline) out='offline';
+  else if(AI.plan==='free'){ if(AI.left<=0) out='limit'; else AI.left--; }
+  if(out==='limit'||out==='offline'){ AI.msgs.push({r:'a',k:out,lang}); aiRefresh(); return; }
+  AI.busy=true; AI.msgs.push({r:'a',k:'think',step:kind}); aiRefresh();
+  later(()=>{ AI.msgs.pop(); AI.msgs.push({r:'a',k:kind,lang,voice}); AI.busy=false; aiRefresh(); },1400); }
+ACT.aiOpen=a=>{ if(sheetOpen) closeSheet(); if(S.billing){ S.billing=false; }
+  if(route().name!=='ai') go('ai');
+  if(a==='voice') setTimeout(()=>ACT.aiMic(),S.rm?50:420);
+  else if(a==='week') setTimeout(()=>aiAsk('Explain my week'),S.rm?50:420); };
+ACT.aiAsk=a=>aiAsk(a);
+ACT.aiSend=()=>{ const t=cur.querySelector('#aiq'); const v=t&&t.value.trim(); if(!v) return; t.value=''; aiAsk(v); };
+ACT.aiNew=()=>{ if(!AI.msgs.length){ toast('This is already a new chat'); return; } AI.msgs=[]; AI.busy=false; timers.forEach(clearTimeout); timers=[]; aiRefresh(); toast('Started a new chat. The last one is in Conversations.'); };
+ACT.aiMic=()=>{ AI.listening=true; aiRefresh(); const TX='Ramesh ke liye do kilo chini, ek Amul butter aur teen Maggi'; let i=0;
+  const step=()=>{ const x=cur.querySelector('#ltx'); if(!x||!AI.listening) return; i++; x.innerHTML='“'+esc(TX.slice(0,i))+'”<span class="caret"></span>'; if(i<TX.length) later(step,S.rm?0:40); else later(()=>{ if(AI.listening) ACT.aiVoiceDone(); },900); };
+  later(step,600); };
+ACT.aiStop=()=>{ AI.listening=false; timers.forEach(clearTimeout); timers=[]; aiRefresh(); };
+ACT.aiVoiceDone=()=>{ if(!AI.listening) return; AI.listening=false; timers.forEach(clearTimeout); timers=[]; aiAsk('Ramesh ke liye do kilo chini, ek Amul butter aur teen Maggi',{voice:true,k:'bill'}); };
+ACT.aiAttach=()=>openSheet(`<h2>Add a photo</h2><p class="t-bm sec">A paper bill, a supplier bill or an item pack. I’ll read it and show you before anything is saved.</p>
+  <button class="opt" data-act="aiPhoto"><span class="oi">${ic('camera')}</span><span style="flex:1"><span class="t-bl b" style="display:block">Take a photo</span><span class="t-cap mut">Keep the whole bill inside the frame</span></span></button>
+  <button class="opt" data-act="aiPhoto"><span class="oi">${ic('file')}</span><span style="flex:1"><span class="t-bl b" style="display:block">Choose from gallery</span><span class="t-cap mut">Photos and screenshots</span></span></button>`);
+ACT.aiPhoto=()=>{ closeSheet(); if(route().name!=='ai') go('ai'); setTimeout(()=>aiAsk('',{photo:true,k:'slip'}),S.rm?50:320); };
+ACT.aiOpenConv=a=>{ const h=AI_HIST.find(x=>x.id===a); if(!h) return; AI.msgs=[{r:'u',text:h.q,photo:!!h.photo},{r:'a',k:h.k,lang:aiLang(h.q||'')}]; AI.busy=false;
+  if(route().name==='aiHistory'){ S.stack.pop(); render('pop'); } else aiRefresh(); };
+ACT.aiRetry=()=>{ AI.offline=false; const lastU=[...AI.msgs].reverse().find(m=>m.r==='u'); AI.msgs.pop(); AI.msgs.pop(); if(lastU) aiAsk(lastU.text,{voice:lastU.voice,photo:lastU.photo,k:lastU.photo?'slip':null}); };
+ACT.aiBill=()=>{ S.draft={party:'c1',lines:[[9,2],[3,1],[6,3]].map(([id,q])=>({id,q,p:item(id).price}))}; openBilling(); toast('Draft opened in New Bill. Check and save.'); };
+ACT.aiPurchase=()=>openSheet(`<h2>Save this purchase?</h2><p class="t-bm sec">Adds ${SLIP.reduce((s,l)=>s+l[1],0)} units to stock and ${inr(slipTotal())} to what you owe Gupta Wholesale.</p><div class="bstack"><button class="btn pri block" data-act="aiPurchaseOk">Save purchase</button><button class="btn ton block" data-act="close">Cancel</button></div>`);
+ACT.aiPurchaseOk=()=>{ closeSheet(); toast('Purchase saved. Stock updated.','Undo',()=>toast('Purchase removed')); };
+ACT.aiRemind=()=>{ const old=PARTIES.filter(p=>p.t==='c'&&bal(p)>0&&dueDays(p)>30);
+  openSheet(`<h2>Send ${old.length} reminders?</h2><p class="t-bm sec">WhatsApp opens for each customer with this message. You press send.</p>
+  <div class="acsum">${old.map(p=>`<div class="l"><span class="av round" style="background:${tint(p.name)};width:32px;height:32px;font-size:13px">${initials(p.name)}</span><span style="flex:1">${esc(p.name)}</span><b class="num">${inr(bal(p))}</b></div>`).join('')}</div>
+  <div class="card" style="margin-top:12px;padding:12px 14px;background:var(--g0);border:0" ><div class="t-cap b green" style="margin-bottom:4px">Message</div><div class="t-bm">Namaste ${esc(old[0].name.split(' ')[0])} ji, Sharma General Store mein aapka ${inr(bal(old[0]))} baaki hai. UPI se bhej sakte hain. Dhanyavaad!</div></div>
+  <div class="bstack"><button class="btn pri block" data-act="aiRemindOk">${ic('wa','s20')}Open WhatsApp</button><button class="btn ton block" data-act="close">Not now</button></div>`); };
+ACT.aiRemindOk=()=>{ closeSheet(); toast('WhatsApp opens for each customer in turn'); };
+ACT.aiOrder=()=>openSheet(`<h2>Send order list</h2><p class="t-bm sec">Pick a supplier. WhatsApp opens with the list; you press send.</p>
+  ${PARTIES.filter(p=>p.t==='s').map(p=>`<button class="opt" data-act="aiOrderOk" data-arg="${esc(p.name)}"><span class="av round" style="background:${tint(p.name)}">${initials(p.name)}</span><span style="flex:1"><span class="t-bl b" style="display:block">${esc(p.name)}</span><span class="t-cap mut">${p.ph}</span></span></button>`).join('')}`);
+ACT.aiOrderOk=a=>{ closeSheet(); toast('WhatsApp opens with the order list for '+a); };
+ACT.aiGo=a=>{ const [n,p]=a.split(':');
+  if(n==='reports') go('reports'); else if(n==='unpaid'){ S.billF='due'; go('bills'); } else if(n==='parties'){ setTab('parties'); }
+  else if(n==='party') go('party',p); else if(n==='supplier') go('party','s1');
+  else if(n==='lowItems'){ S.itemF='low'; setTab('items'); } };
+ACT.aiMsgMore=()=>openSheet(`<h2>This answer</h2>
+  <button class="opt" data-act="toast" data-arg="Thanks. This helps Storely AI get better."><span class="oi">${ic('check')}</span><span class="t-bl b">This was helpful</span></button>
+  <button class="opt" data-act="toast" data-arg="Thanks. We’ll look at this answer."><span class="oi">${ic('alert')}</span><span style="flex:1"><span class="t-bl b" style="display:block">Something is wrong</span><span class="t-cap mut">Wrong number, wrong item or wrong language</span></span></button>`);
+ACT.aiMenu=()=>openSheet(`<h2>Storely AI</h2>
+  <div class="sgl" style="margin-top:8px">Reply in</div>${[['same','Same language as my question'],['en','English'],['hi','हिंदी'],['hl','Hinglish']].map(([k,t])=>`<button class="opt" data-act="aiLangSet" data-arg="${k}" style="min-height:52px"><span class="t-bl" style="flex:1">${t}</span><span class="radio ${AI.lang===k?'on':''}"></span></button>`).join('')}
+  <div class="sgl">About</div>
+  <button class="opt" data-act="toast" data-arg="Storely AI reads only this shop’s data on your account"><span class="oi">${ic('shield')}</span><span style="flex:1"><span class="t-bl b" style="display:block">What Storely AI can see</span><span class="t-cap mut">Only this shop’s bills, items and parties</span></span></button>
+  ${AI.plan==='free'?`<button class="opt" data-act="plans" data-arg="ai"><span class="oi">${ic('crown')}</span><span style="flex:1"><span class="t-bl b" style="display:block">Free: 1 AI task a day</span><span class="t-cap mut">Premium gives much more every day</span></span></button>`:''}`);
+ACT.aiLangSet=a=>{ AI.lang=a; closeSheet(); toast(a==='same'?'Replies match your question’s language':'Replies in '+{en:'English',hi:'हिंदी',hl:'Hinglish'}[a]); };
+
+SCREENS.aiHistory={
+ note:'<b>Conversations.</b> Past chats grouped by day, newest first, with search. Tap to continue a chat. ⋮ renames or deletes, with Undo.',
+ render(){ const groups=[...new Set(AI_HIST.map(h=>h.when))];
+  return `${appbar('Conversations',{backBtn:true})}<div class="content" style="padding-bottom:32px">
+   <div class="search soft" style="margin-top:4px">${ic('search','s20 mut')}<input placeholder="Search conversations" aria-label="Search conversations" id="hq"></div>
+   <div id="hl">${groups.map(g=>`<div class="sgl">${g}</div><div class="card">${AI_HIST.filter(h=>h.when===g).map(h=>`<div style="display:flex;align-items:center" class="hrw">${aiHistRow(h,true).replace('class="row"','class="row" style="flex:1;min-width:0"')}<button class="ibtn" data-act="aiHistMore" data-arg="${h.id}" aria-label="Options for ${esc(h.title)}">${ic('more','s20')}</button></div>`).join('<div style="border-top:1px solid var(--line)"></div>')}</div>`).join('')}</div>
+   <p class="t-cap mut" style="text-align:center;margin-top:20px">Conversations are saved with this shop on your account.</p></div>`; },
+ mount(el){ const q=el.querySelector('#hq'); q&&q.addEventListener('input',()=>{ const v=q.value.toLowerCase(); el.querySelectorAll('.hrw').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(v)?'':'none'); }); }
+};
+ACT.aiHistMore=a=>{ const h=AI_HIST.find(x=>x.id===a); openSheet(`<h2 style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(h.title)}</h2>
+  <button class="opt" data-act="toast" data-arg="Rename: type a new title"><span class="oi">${ic('edit')}</span><span class="t-bl b">Rename</span></button>
+  <button class="opt" data-act="aiHistDel" data-arg="${a}"><span class="oi" style="background:var(--c0);color:var(--c7)">${ic('trash')}</span><span class="t-bl b coral">Delete</span></button>`); };
+ACT.aiHistDel=a=>{ const i=AI_HIST.findIndex(x=>x.id===a); const [h]=AI_HIST.splice(i,1); closeSheet(); refresh(); toast('Conversation deleted','Undo',()=>{ AI_HIST.splice(i,0,h); refresh(); }); };
+ACT.explain=()=>ACT.aiOpen('week');
 
 /* =========================================================
    BILLS HISTORY + BILL DETAIL + REPORTS
@@ -1621,7 +1883,7 @@ SCREENS.reports={
     <div style="display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:14px">${d.bars.map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end"><i style="display:block;width:100%;height:${v/max*100}%;background:${i===2?'var(--y500)':'var(--y100)'};border-radius:6px 6px 2px 2px;animation:grow .5s var(--ease) both;animation-delay:${i*40}ms;transform-origin:bottom"></i><span class="t-cap mut">${days[i]}</span></div>`).join('')}</div>
    </div>
    <div class="tiles" style="grid-template-columns:1fr 1fr">${[['Money received',inr(d.recv),'green'],['Not yet paid',inr(d.total-d.recv),'coral'],['Average bill',inr(Math.round(d.total/d.count)),''],['Profit (est.)',inr(Math.round(d.total*0.14)),'']].map(([l,v,c])=>`<div class="card tile" style="min-height:auto"><span class="t-cap sec">${l}</span><span class="t-tl bb num ${c}">${v}</span></div>`).join('')}</div>
-   <button class="card row" style="margin-top:12px;background:var(--ink);color:#fff;border:0" data-act="explain"><span class="av" style="background:var(--y500)">${ic('spark','s20')}</span><div class="mid"><div class="t-bl b">Explain my week</div><div class="t-cap" style="opacity:.7">Assist summarises what changed and why</div></div><span class="tag preview">Preview</span></button>
+   <button class="card row" style="margin-top:12px;background:var(--ink);color:#fff;border:0" data-act="explain"><span class="av" style="background:var(--y500)">${ic('spark','s20')}</span><div class="mid"><div class="t-bl b">Explain my week</div><div class="t-cap" style="opacity:.7">Opens Storely AI with this week’s summary</div></div>${ic('chevR','s20')}</button>
    <section class="sect"><div class="shead"><h2 class="t-tm">Top sellers</h2></div><div class="card">${top.map(([id,n,v])=>`<div class="row">${itemTile(item(id))}<div class="mid t-bl b">${n}</div><div class="t-bm bb num">${inr(v)}</div></div>`).join('')}</div></section>
    <section class="sect"><div class="shead"><h2 class="t-tm">More reports</h2></div><div class="card">${['Day book · cash in drawer','Profit & loss','Who owes how long','Stock summary','GST summary (GSTR-1)'].map(t=>`<button class="row" data-act="toast" data-arg="${t}"><div class="mid t-bl">${t}</div>${ic('chevR','s20 mut')}</button>`).join('')}</div></section>
   </div>`; }
@@ -1662,7 +1924,7 @@ const JUMPS=[['Home',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';r
  ['Shop elsewhere (R1)',()=>{acctReset({elsewhere:true,pending:0,email:'sharmastore.billing@gmail.com',name:'Sharma Store',shop:'Shop 1'});go('shopElsewhere');}],
  ['Login · saved data',()=>{acctReset({});AUTH.saved=['rakesh.sharma@gmail.com'];AUTH.signedIn=false;render('fade');}],
  ['Login · old shop (S6)',()=>{acctReset({});AUTH.legacy='never';AUTH.signedIn=false;render('fade');}],
- ['Login · offline (S7)',()=>{acctReset({});AUTH.legacy='offline';AUTH.signedIn=false;AUTH.email='rakesh.sharma@gmail.com';render('fade');}]];
+ ['Login · offline (S7)',()=>{acctReset({});AUTH.legacy='offline';AUTH.signedIn=false;AUTH.email='rakesh.sharma@gmail.com';render('fade');}],['Storely AI',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';AI.msgs=[];AI.plan='premium';AI.offline=false;AI.listening=false;render(null);go('ai');}],['AI · chat',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';AI.plan='premium';AI.offline=false;AI.listening=false;AI.msgs=[{r:'u',text:'Aaj kitni sale hui?'},{r:'a',k:'sales',lang:'hl'},{r:'u',text:'Who owes me money?'},{r:'a',k:'dues',lang:'en'}];render(null);go('ai');}],['AI · voice bill',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';AI.msgs=[];AI.plan='premium';AI.offline=false;render(null);ACT.aiOpen('voice');}],['AI · paper bill',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';AI.msgs=[];AI.plan='premium';AI.offline=false;render(null);go('ai');setTimeout(()=>ACT.aiPhoto(),S.rm?50:420);}],['AI · Free limit',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';AI.msgs=[];AI.plan='free';AI.left=1;AI.offline=false;render(null);go('ai');}],['AI · offline',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';AI.msgs=[];AI.plan='premium';AI.offline=true;render(null);go('ai');}],['AI · conversations',()=>{closeSheet();S.billing=false;S.stack=[];S.tab='home';render(null);go('ai');setTimeout(()=>go('aiHistory'),S.rm?50:350);}]];
 function acctReset(o){ closeSheet(); sheetLocked=false; backedUp=false; Object.assign(AUTH,{signedIn:true,name:'Rakesh Sharma',email:'rakesh.sharma@gmail.com',shop:'Sharma General Store',pending:12,held:0,online:true,elsewhere:false,saved:[],legacy:null,lastSync:'2 min ago'},o); S.billing=false; S.stack=[]; S.sel=null; S.tab='more'; render('fade'); if(!AUTH.legacy&&AUTH.signedIn) setTimeout(()=>{ const c=cur.querySelector('.content'); const a=[...cur.querySelectorAll('.sect .t-tm')].find(h=>h.textContent==='Account'); if(c&&a) c.scrollTop=a.closest('.sect').offsetTop-70; },60); }
 document.getElementById('jump').innerHTML=JUMPS.map((j,i)=>`<button data-j="${i}">${j[0]}</button>`).join('');
 document.getElementById('jump').onclick=e=>{ const b=e.target.closest('[data-j]'); if(b) JUMPS[+b.dataset.j][1](); };

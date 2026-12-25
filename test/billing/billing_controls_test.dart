@@ -247,7 +247,7 @@ void main() {
       final upgraded = await helper.database;
       expect(
         (await upgraded.rawQuery('PRAGMA user_version')).single.values.first,
-        31,
+        33,
       );
       final settings = await helper.getBillSettings();
       expect(settings.defaultTaxMode, BillSettings.taxModeInclusive);

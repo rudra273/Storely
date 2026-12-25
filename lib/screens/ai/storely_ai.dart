@@ -10,32 +10,29 @@ import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 import '../../db/database_helper.dart';
 import '../../l10n/l10n.dart';
-import '../../models/product.dart';
-import '../../models/purchase_composer_draft.dart';
 import '../../services/ai/ai_speaker.dart';
-import '../../services/ai/assist.dart';
-import '../../services/ai/assist_tools.dart';
-import '../../services/ai/assist_voice.dart';
+import '../../services/ai/ai_dictation.dart';
+import '../../services/ai/ai_messages.dart';
+import '../../services/ai/ai_tools.dart';
 import '../../services/ai/item_match.dart';
 import '../../services/api/api_client.dart';
 import '../../services/cloud_service.dart';
 import '../../services/home_search.dart';
 import '../../theme/app_theme.dart';
-import '../../utils/money.dart';
 import '../analytics_screen.dart';
-import '../assist_sheet.dart' show voiceFailure;
 import '../bills_screen.dart';
 import '../premium/premium_promo_sheet.dart';
 import '../products_screen.dart';
 import '../scan_screen.dart';
+import 'ai_notice.dart';
 import 'item_picker.dart';
-import 'living_mic.dart';
+import '../job_gate.dart';
+import '../../models/shop_job.dart';
 
 part 'chat_widgets.dart';
 part 'conversations.dart';
-part 'shop_answers.dart';
 
-enum AiStart { chat, voice, photo, week }
+enum AiStart { chat, photo, week }
 
 void openStorelyAi(BuildContext context, {AiStart start = AiStart.chat}) {
   if (CloudService.instance.accountApi?.user == null) {
@@ -57,7 +54,6 @@ class StorelyAiPage extends StatefulWidget {
   State<StorelyAiPage> createState() => _Chat();
 }
 
-typedef _Draft = ({AssistSession session, Map<AssistAdd, Product> lines});
 const _languages = {
   'auto': 'Same language as my question',
   'en': 'English',
@@ -83,22 +79,22 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
   final input = TextEditingController();
   final scroll = ScrollController();
   final chats = <_Thread>[];
-  final drafts = <String, _Draft>{};
+  final drafts = <String, AiDraft>{};
   final choices = <String, BillItems>{};
   final speaker = AiSpeaker.instance;
-  final photos = <String, Uint8List>{};
 
-  /// The mic between and after voice turns: connecting, adding or not heard.
-  MicMood? tail;
-  Timer? _tailEnd;
+  /// Set while the merchant speaks a question into the message box.
+  AiDictation? dictation;
+
+  /// This phone has speech recognition. Without it the mic is hidden.
+  bool hears = false;
   _Thread chat = _Thread();
   String shop = 'your shop', language = 'auto', key = '', step = '';
   late CheckoutScope scope;
-  late AssistClient client;
-  AssistAccess? access;
-  AssistVoice? voice;
+  late AiClient client;
+  AiAccess? access;
   bool loading = true, working = false, failed = false;
-  bool get busy => working || voice != null;
+  bool get busy => working || dictation != null;
 
   /// Set while a typed question is answered. Completing it stops the question.
   Completer<void>? asking;
@@ -107,7 +103,9 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
   /// server refuses a second question in a conversation until then.
   Future<void> running = Future.value();
   Future<void> writes = Future.value();
-  bool get admin => CloudService.instance.state.value.isAdmin;
+
+  /// Hears the shop's figures: owners, admins and staff who read reports.
+  bool get admin => canDo(ShopJob.reports);
   @override
   void initState() {
     super.initState();
@@ -119,7 +117,7 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
     try {
       final api = CloudService.instance.accountApi!;
       scope = await db.captureCheckoutScope();
-      client = AssistClient(api, api.user!.id, scope.shopId);
+      client = AiClient(api, api.user!.id, scope.shopId);
       key =
           'storely.ai.1.${client.actor}.${scope.shopId}.${admin ? 'admin' : 'staff'}';
       shop = await db.getShopName() ?? shop;
@@ -127,8 +125,12 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
       if (value != null) {
         final data = jsonDecode(value) as Json;
         language = data['language'] as String;
-        chats.addAll((data['chats'] as List).cast<Json>().map(_Thread.read));
+        final saved = (data['chats'] as List).cast<Json>();
+        chats.addAll(saved.map(_Thread.read));
+        // Model memory saved by the previous version is converted once.
+        if (saved.any((c) => c.containsKey('history'))) save();
       }
+      hears = await AiDictation.available();
       await check();
       setState(() => loading = false);
       unawaited(refresh());
@@ -139,8 +141,6 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
           await ask(_week);
         case AiStart.photo:
           await attach();
-        case AiStart.voice:
-          await listen();
       }
     } catch (_) {
       if (mounted) {
@@ -203,9 +203,8 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
   });
   @override
   void dispose() {
-    _tailEnd?.cancel();
     WidgetsBinding.instance.removeObserver(this);
-    voice?.stop();
+    dictation?.cancel();
     unawaited(speaker.stop());
     input.dispose();
     scroll.dispose();
@@ -222,31 +221,16 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
 
   void cancel() {
     unawaited(speaker.stop());
-    voice?.stop();
-    _tailEnd?.cancel();
-    if (voice != null || tail != null) {
-      update(() {
-        voice = null;
-        tail = null;
-      });
-    }
+    final d = dictation;
+    if (d == null) return;
+    d.cancel();
+    update(() => dictation = null);
   }
 
   /// Ends the wait for a typed question. Its late answer is ignored.
   void stop() {
     final halt = asking;
     if (halt != null && !halt.isCompleted) halt.complete();
-  }
-
-  /// Shows how the voice turn ended, then gives the text field back.
-  void rest(MicMood? mood) {
-    if (!mounted || tail == null) return;
-    _tailEnd?.cancel();
-    update(() => tail = mood);
-    if (mood == null) return;
-    _tailEnd = Timer(LivingMic.hold, () {
-      if (mounted) update(() => tail = null);
-    });
   }
 
   void select(_Thread c) {
@@ -285,11 +269,7 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
       chats.remove(chat);
       chats.insert(0, chat);
       working = true;
-      step = switch (kind) {
-        'bill' => 'Matching your items…',
-        'photo' => 'Reading the paper bill…',
-        _ => 'Thinking…',
-      };
+      step = 'Thinking…';
     });
     bottom();
     return m;
@@ -317,16 +297,24 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
       ? 'hi'
       : 'en';
 
-  /// Chat skips the zero-remaining check: a conversation that already holds
-  /// today's task may continue, and the server decides.
-  Future<void> permit(String feature, {bool precheck = true}) async {
+  /// Asks the server what is allowed now, and shows the AI notice when this
+  /// account has not agreed to the current one. A chat that already used
+  /// today's trial may continue: the server decides.
+  Future<void> permit() async {
     await check();
-    access = await client.access();
+    final a = access = await client.access();
     await check();
-    if (precheck && access!.remaining == 0) {
-      throw const ApiException(429, 'ai_daily_limit', '');
+    if (!a.analyst && a.reason != 'ai_daily_limit') {
+      throw ApiException(503, a.reason ?? 'ai_unavailable', '');
     }
-    if (!access!.features.contains(feature)) throw StateError('Unavailable');
+    if (!mounted) throw const _Stopped();
+    final agreed = await confirmAiNotice(
+      context,
+      actor: client.actor,
+      version: a.noticeVersion,
+    );
+    if (!agreed) throw const _Stopped();
+    await check();
   }
 
   Json problem(Object e) {
@@ -335,11 +323,7 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
       return {
         'kind': 'limit',
         'premium': a?.premium ?? false,
-        'limit': a?.voiceLeft == 0 && (a?.questionsLeft ?? 0) > 0
-            ? 'voice'
-            : (a?.questionsLeft ?? 0) > 0
-            ? 'chat'
-            : 'questions',
+        'limit': (a?.questionsLeft ?? 0) > 0 ? 'chat' : 'questions',
       };
     }
     if (e is SocketException ||
@@ -350,9 +334,7 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
     }
     return {
       'kind': 'error',
-      'answer': e is VoicePermissionDenied || e is NoSpeechHeard
-          ? voiceFailure(context.l10n, e)
-          : e is ApiException && e.code == 'ai_invalid_task'
+      'answer': e is ApiException && e.code == 'ai_invalid_task'
           ? 'I could not finish that. Please ask again in other words.'
           : e is ApiException && e.code == 'ai_capacity'
           ? 'Storely AI has reached today’s limit for all shops. It resets at midnight IST. Billing, items and reports keep working.'
@@ -362,54 +344,17 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
     };
   }
 
-  Future<AssistSession> session() async {
+  /// [bill] as a draft for New Bill, tied to the bill that is open now.
+  Future<AiDraft> draft(BillItems bill) async {
     final cart = await db.loadCheckoutCart(scope);
-    return AssistSession(
-      cart?.cart.uuid,
-      (cart?.revision ?? 0).toString(),
-      client.actor,
-      scope.shopId,
-      scope.deviceId,
+    return AiDraft(
+      cart: cart?.cart.uuid,
+      revision: cart?.revision ?? 0,
+      actor: client.actor,
+      shop: scope.shopId,
+      device: scope.deviceId,
+      lines: bill.lines,
     );
-  }
-
-  Future<Json> preview(
-    Json m,
-    AssistSession session,
-    List<AssistAdd> ops,
-  ) async {
-    final matcher = ItemMatcher(
-      await db.listCheckoutProducts(scope, limit: null),
-    );
-    await check();
-    var bill = BillItems.match(ops, matcher);
-    if (bill.ask.isNotEmpty && mounted) {
-      if (tail != null) update(() => tail = MicMood.choosing);
-      bill = bill.pick(
-        await chooseItems(context, matcher, bill.ask, speak: false),
-      );
-      if (tail != null && mounted) update(() => tail = MicMood.searching);
-      await check();
-    }
-    final skipped = bill.ask;
-    if (bill.lines.isEmpty) {
-      session.settle(session.localCart, session.revision, {
-        for (final op in ops) op.id: 'needs_choice',
-      });
-      await session.flush(client);
-    } else {
-      // The receipt covers every item once the draft opens in New Bill.
-      session.skipped.addAll([for (final op in skipped) op.id]);
-      drafts[m['id']] = (session: session, lines: bill.lines);
-    }
-    return {
-      ...bill.card(),
-      'answer': bill.lines.isEmpty
-          ? 'No item chosen, so there is nothing to add. Tap the mic to try again.'
-          : skipped.isEmpty
-          ? 'Review this draft. I never save a bill on my own.'
-          : 'Review this draft. Skipped: ${skipped.map((o) => o.mention).join(', ')}.',
-    };
   }
 
   /// Lets the merchant pick the unclear items of a chat draft. What they pick
@@ -423,19 +368,14 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
         await db.listCheckoutProducts(scope, limit: null),
       );
       if (!mounted) return;
-      final picked = await chooseItems(
-        context,
-        matcher,
-        bill.ask,
-        speak: false,
-      );
+      final picked = await chooseItems(context, matcher, bill.ask);
       if (picked.isEmpty) return;
       await check();
       final next = bill.pick(picked);
-      final s = await session();
+      final ready = await draft(next);
       await check();
       update(() {
-        drafts[id] = (session: s, lines: next.lines);
+        drafts[id] = ready;
         if (next.ask.isEmpty) {
           choices.remove(id);
         } else {
@@ -476,14 +416,20 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
     Future<ChatTurnResult> answer() async {
       await previous;
       await live();
-      await permit('chat', precheck: false);
+      await permit();
       await live();
       return runChatTurn(
         client: client,
-        tools: AssistTools(db, scope, admin: admin, check: live),
+        tools: AiTools(
+          db,
+          scope,
+          admin: admin,
+          jobs: CloudService.instance.state.value.jobs,
+          check: live,
+        ),
         conversationId: thread.id,
         locale: language,
-        message: q,
+        question: q,
         history: thread.history,
         onStep: (label) {
           if (!halt.isCompleted) update(() => step = label);
@@ -507,16 +453,14 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
         halt.future.then<ChatTurnResult>((_) => throw const _Stopped()),
       ]);
       await live();
-      if (result.allowance case final a?) update(() => access = a);
+      update(() => access = result.access);
       if (result.bills.isNotEmpty) {
-        final s = await session();
-        await live();
         for (final e in result.bills.entries) {
           final bill = e.value;
+          final ready = await draft(bill);
+          await live();
           if (bill.ask.isNotEmpty) choices[e.key] = bill;
-          if (bill.lines.isNotEmpty) {
-            drafts[e.key] = (session: s, lines: bill.lines);
-          }
+          if (bill.lines.isNotEmpty) drafts[e.key] = ready;
         }
       }
       thread.history = result.history;
@@ -551,158 +495,79 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> listen() async {
+  /// Writes what the merchant says into the message box. They can correct it;
+  /// nothing is sent until they tap Send.
+  Future<void> dictate() async {
     if (busy) return;
     FocusManager.instance.primaryFocus?.unfocus();
     unawaited(speaker.stop());
-    update(() {
-      _tailEnd?.cancel();
-      tail = MicMood.waiting;
-      working = true;
-      step = 'Connecting to voice billing…';
-    });
+    final spoken = AiDictation.recognizer(
+      language,
+      Localizations.localeOf(context).languageCode,
+    );
+    final d = AiDictation();
+    update(() => dictation = d);
+    String? problem;
     try {
-      await permit('bill');
-      if (!access!.voice) throw StateError('No voice');
-      final s = await session();
+      final a = access ??= await client.access();
       await check();
       if (!mounted) return;
-      final spoken = language == 'auto' ? 'hinglish' : language;
-      if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
-          ModalRoute.of(context)?.isCurrent != true) {
-        update(() {
-          working = false;
-          tail = null;
-        });
-        return;
-      }
-      late AssistVoice v;
-      v = AssistVoice(
-        client,
-        s,
-        check,
-        (ops) async {
-          if (!mounted || voice != v) return false;
-          final q = v.transcript.trim();
-          update(() {
-            voice = null;
-            tail = MicMood.searching;
-          });
-          final m = begin(q.isEmpty ? 'Voice bill' : q, 'bill')
-            ..['spoken'] = true
-            ..['lang'] = spoken;
-          try {
-            final result = await preview(m, s, ops);
-            await check();
-            finish(m, result);
-            rest(drafts.containsKey(m['id']) ? MicMood.adding : null);
-          } catch (e) {
-            if (mounted) finish(m, problem(e));
-            rest(null);
-          }
-          return false;
-        },
-        () {
-          if (voice == v) {
-            update(() {
-              if (v.stopped) voice = null;
-            });
-          }
-        },
-        (e) {
-          if (!mounted || voice != v) return;
-          update(() {
-            voice = null;
-            tail = MicMood.missed;
-          });
-          final m = begin(
-            v.transcript.isEmpty ? 'Voice bill' : v.transcript,
-            'bill',
-          );
-          final failed = problem(e);
-          finish(m, {
-            ...failed,
-            // Say what happened to the voice, not to a typed question.
-            if (failed['kind'] == 'error') ...{
-              'answer': voiceFailure(context.l10n, e),
-              'voice_failed': true,
-            },
-          });
-          rest(MicMood.missed);
+      final agreed = await confirmAiNotice(
+        context,
+        actor: client.actor,
+        version: a.noticeVersion,
+      );
+      if (!agreed || !mounted || dictation != d) return;
+      final words = await d.listen(
+        spoken,
+        onWords: (words) {
+          if (mounted && dictation == d) write(words);
         },
       );
-      update(() {
-        working = false;
-        voice = v;
-        tail = null;
-      });
-      await v.run(spoken);
-    } catch (e) {
-      if (mounted) finish(begin('Voice bill', 'bill'), problem(e));
-      rest(null);
+      await check();
+      if (words != null && dictation == d) write(words);
+    } on DictationProblem catch (e) {
+      if (!mounted) return;
+      final l = context.l10n;
+      problem = switch (e) {
+        DictationProblem.permission => l.aiMicDenied,
+        DictationProblem.noSpeech => l.aiMicNoSpeech,
+        DictationProblem.offline => l.aiMicOffline,
+        DictationProblem.language => l.aiMicLanguage,
+        DictationProblem.unavailable => l.aiMicUnavailable,
+      };
+    } catch (_) {
+      if (!mounted) return;
+      problem = context.l10n.aiMicUnavailable;
+    } finally {
+      if (mounted && dictation == d) update(() => dictation = null);
     }
+    if (problem != null) toast(problem);
   }
 
+  void write(String words) {
+    final text = words.length > 1000 ? words.substring(0, 1000) : words;
+    input.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  /// Supplier bills are read in New Purchase, where they are checked and saved.
   Future<void> attach() async {
     if (busy) return;
-    final mode = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.all(18),
-              child: Text(
-                'A paper bill, a supplier bill or an item pack. I’ll show you the text before anything is saved.',
-              ),
-            ),
-            for (final (id, label, icon) in [
-              ('camera', 'Take a photo', Icons.photo_camera_outlined),
-              ('gallery', 'Choose from gallery', Icons.photo_library_outlined),
-            ])
-              ListTile(
-                leading: Icon(icon),
-                title: Text(label),
-                onTap: () => Navigator.pop(ctx, id),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (!mounted || mode == null) return;
-    final m = begin('Photo of a paper bill', 'photo');
-    try {
-      await permit('help');
-      final result = await const MethodChannel(
-        'storely/ai/photo',
-      ).invokeMapMethod<String, dynamic>(mode);
-      await check();
-      if (result == null) {
-        update(() {
-          chat.messages.remove(m);
-          if (chat.messages.isEmpty) chats.remove(chat);
-          working = false;
-        });
-        return;
-      }
-      if (result['preview'] case final Uint8List bytes) photos[m['id']] = bytes;
-      final text = (result['text'] as String).trim();
-      finish(m, {
-        'answer': text.isEmpty
-            ? 'No text found. Try a clearer photo.'
-            : 'Check the text and prices before entering the purchase.',
-        ...paperBillPreview(text),
-      });
-    } catch (e) {
-      if (mounted) finish(m, problem(e));
+    if (!canDo(ShopJob.purchases)) {
+      toast(context.l10n.jobAskOwnerHint);
+      return;
     }
+    unawaited(speaker.stop());
+    await openNewPurchaseFlow(context, withAi: true);
+    if (mounted) unawaited(refresh());
   }
 
   @override
   Widget build(BuildContext context) => PopScope(
-    canPop: voice == null,
+    canPop: dictation == null,
     onPopInvokedWithResult: (did, _) {
       if (!did) cancel();
     },

@@ -1,30 +1,43 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:sqflite/sqflite.dart' show DatabaseException;
 
 import '../../l10n/l10n.dart';
+import '../../services/app_settings_service.dart';
 
 import '../app_colors.dart';
 import '../app_radius.dart';
 import '../app_spacing.dart';
 import '../app_text.dart';
+import 'app_art.dart';
 
 /// Centered "nothing here yet" message with an optional primary action.
 class AppEmptyState extends StatelessWidget {
+  /// The drawing on top; without one, [icon] in a small box.
+  final AppArts? art;
   final IconData icon;
   final String title;
   final String? message;
   final String? actionLabel;
   final IconData? actionIcon;
   final VoidCallback? onAction;
+  final Key? actionKey;
   final Widget? secondaryAction;
 
   const AppEmptyState({
     super.key,
-    required this.icon,
+    this.art,
+    this.icon = Icons.inbox_outlined,
     required this.title,
     this.message,
     this.actionLabel,
     this.actionIcon,
     this.onAction,
+    this.actionKey,
     this.secondaryAction,
   });
 
@@ -36,20 +49,23 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceOf(context),
-                borderRadius: AppRadius.lgRadius,
-                border: Border.all(color: AppColors.cardBorderOf(context)),
+            if (art != null)
+              AppArt(art!)
+            else
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceOf(context),
+                  borderRadius: AppRadius.lgRadius,
+                  border: Border.all(color: AppColors.cardBorderOf(context)),
+                ),
+                child: Icon(
+                  icon,
+                  size: 26,
+                  color: AppColors.secondaryLabelOf(context),
+                ),
               ),
-              child: Icon(
-                icon,
-                size: 26,
-                color: AppColors.secondaryLabelOf(context),
-              ),
-            ),
             const SizedBox(height: AppSpacing.md + 2),
             Text(
               title,
@@ -72,6 +88,7 @@ class AppEmptyState extends StatelessWidget {
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.lg),
               FilledButton.icon(
+                key: actionKey,
                 onPressed: onAction,
                 icon: Icon(actionIcon ?? Icons.add_rounded, size: 18),
                 label: Text(actionLabel!),
@@ -190,13 +207,48 @@ class AppSkeletonList extends StatelessWidget {
   }
 }
 
-/// Short user-facing text for an exception in a snackbar.
+/// Short user-facing text for an exception. Messages the app wrote are kept;
+/// technical ones become a plain sentence in the app's language.
 String friendlyError(Object error) {
-  final text = error.toString().replaceFirst(
-    RegExp(
-      r'^(Exception|StateError|Bad state|Invalid argument\(s\)|ArgumentError):\s*',
-    ),
-    '',
-  );
+  final String text;
+  switch (error) {
+    // Dart's own "No element" and "Too many elements" mean nothing to a shop.
+    case StateError(:final message)
+        when !const {'No element', 'Too many elements'}.contains(message):
+      text = message;
+    case RangeError():
+      return _technical(error, (l10n) => l10n.errGeneric);
+    case ArgumentError(:final message?):
+      text = '$message';
+    // Parsers set the source; the app's own checks do not.
+    case FormatException(:final message, source: null):
+      text = message;
+    case FileSystemException():
+      return _technical(error, (l10n) => l10n.errGeneric);
+    case IOException() || TimeoutException() || http.ClientException():
+      return _technical(error, (l10n) => l10n.errNetwork);
+    case Error() ||
+        FormatException() ||
+        DatabaseException() ||
+        PlatformException() ||
+        MissingPluginException():
+      return _technical(error, (l10n) => l10n.errGeneric);
+    default:
+      text = error.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
+  }
   return text.length > 160 ? '${text.substring(0, 157)}…' : text;
+}
+
+String _technical(Object error, String Function(AppLocalizations) message) {
+  debugPrint('Shown as a plain message: $error');
+  final locale =
+      AppSettingsService.instance.locale ??
+      WidgetsBinding.instance.platformDispatcher.locale;
+  return message(
+    lookupAppLocalizations(
+      AppLocalizations.delegate.isSupported(locale)
+          ? locale
+          : const Locale('en'),
+    ),
+  );
 }

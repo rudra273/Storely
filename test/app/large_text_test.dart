@@ -68,6 +68,7 @@ void main() {
     'Parties': () => const PartiesScreen(),
     'Store': () => const StoreScreen(),
     'Item settings': () => const ItemSettingsScreen(),
+    'Billing settings': () => const BillingSettingsScreen(),
     'Categories': () => const CategoriesScreen(),
     'Bottom bar (Home, draft)': () => Scaffold(
       bottomNavigationBar: StorelyNavBar(
@@ -218,7 +219,10 @@ void main() {
           if (entry.key == 'Store') {
             await waitForIo(
               tester,
-              () => find.byType(CircularProgressIndicator).evaluate().isEmpty,
+              () => find
+                  .byKey(const ValueKey('store-hero'))
+                  .evaluate()
+                  .isNotEmpty,
               reason: 'Store settings should finish loading',
             );
           }
@@ -230,7 +234,7 @@ void main() {
     }
   }
 
-  for (final locale in const [Locale('en'), Locale('hi')]) {
+  for (final locale in const [Locale('en'), Locale('hi'), hinglishLocale]) {
     testWidgets('Start a bill sheet fits at 200 % text ($locale)', (
       tester,
     ) async {

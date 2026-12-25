@@ -18,7 +18,6 @@ import 'package:storely/services/api/token_store.dart';
 import 'package:storely/services/app_settings_service.dart';
 import 'package:storely/services/cloud_service.dart';
 import 'package:storely/services/home_section_prefs.dart';
-import 'package:storely/services/kpi_prefs.dart';
 import 'package:storely/services/portable_preference_keys.dart';
 import 'package:storely/services/sync/cloud_sync_engine.dart';
 import 'package:storely/services/sync_status.dart';
@@ -155,10 +154,6 @@ Future<void> populateFullShop() async {
   await HomeSectionPrefs.instance.setUnpaidHidden(true);
   await HomeSectionPrefs.instance.setAttentionCount(9);
   await HomeSectionPrefs.instance.setAttentionHidden(true);
-  await KpiPrefs.instance.setEnabled(
-    kpiCatalogue.first.id,
-    !kpiCatalogue.first.defaultOn,
-  );
   final prefs = await SharedPreferences.getInstance();
   await prefs.setBool('app_lock_enabled', true);
   await prefs.setString('printer_mac', 'AA:BB:CC:DD:EE:FF');

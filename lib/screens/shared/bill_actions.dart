@@ -135,7 +135,11 @@ class _CancelBillDialogState extends State<_CancelBillDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
-      icon: Icon(Icons.block_rounded, color: AppColors.error, size: 32),
+      icon: Icon(
+        Icons.block_rounded,
+        color: AppColors.dangerOf(context),
+        size: 32,
+      ),
       title: Text(l10n.cancelBill),
       content: Column(
         mainAxisSize: MainAxisSize.min,

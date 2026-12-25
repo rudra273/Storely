@@ -6,6 +6,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/models/party.dart';
+import 'package:storely/models/purchase_bill.dart';
 import 'package:storely/models/product_purchase.dart';
 import 'package:storely/models/purchase_document.dart';
 import 'package:storely/services/sync/cloud_sync_engine.dart';
@@ -835,6 +836,67 @@ void main() {
       expect((await db.getPurchaseDocuments()).single.syncState, 'local');
     },
   );
+
+  test('start fresh is refused while a supplier payment waits', () async {
+    await db.saveParty(Party(type: PartyType.supplier, name: 'Gupta'));
+    final supplier = (await db.getParties(type: PartyType.supplier)).single;
+    final shop = await db.currentShopId();
+    await (await db.database).insert('supplier_payment_queue', {
+      'request_key': 'waiting-payment',
+      'shop_id': shop,
+      'supplier_uuid': supplier.uuid,
+      'payload': '{"amount":"5.00"}',
+      'sync_state': 'pending',
+      'command_state': 'ready',
+      'created_at': '2026-10-01T10:00:00',
+    });
+    final server = ReceiptServer()..memberShopId = shop;
+    await expectLater(
+      CloudSyncEngine(
+        backend: server,
+        database: db,
+        knownIsAdmin: true,
+      ).sync(firstSyncMode: FirstSyncMode.startFresh),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('Upload existing data'),
+        ),
+      ),
+    );
+    expect(await db.pendingSupplierPayments(), hasLength(1));
+  });
+
+  test('text longer than the server takes is cut on the purchase', () async {
+    final long = '😀${'क' * 300}';
+    final product = Product(
+      name: long,
+      purchasePrice: 10,
+      quantity: 1,
+      unit: 'u' * 40,
+    );
+    await db.commitProductPurchaseBatch(
+      [ProductPurchaseCommit(product: product, quantityAdded: 1)],
+      purchaseDate: DateTime(2026, 10, 1),
+      usePurchaseSupplier: true,
+      purchaseSupplier: long,
+    );
+    final saved = (await db.getPurchaseDocuments()).single.toJson();
+    int length(Object? text) => (text as String).runes.length;
+    expect(length(saved['supplier_name']), 120);
+    final line = (saved['items'] as List).single as Map;
+    expect(length(line['product_name']), 200);
+    expect(length(line['unit_name']), 30);
+    // The item keeps its own name.
+    expect((await db.getAllProducts()).single.name, long);
+    expect(
+      PurchaseLineBill(
+        supplierItemName: long,
+      ).documentFields(costIncludesTax: false)['supplier_item_name'],
+      purchaseText(long, 200),
+    );
+  });
 
   test('permission changes preserve queued documents and hide costs', () async {
     await purchase();

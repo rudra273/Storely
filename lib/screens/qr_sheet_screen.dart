@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:printing/printing.dart';
 
 import '../db/database_helper.dart';
+import '../l10n/l10n.dart';
 import '../models/product.dart';
-import '../services/cloud_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/pdf_generator.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 /// Print product labels: choose products and copies, A4 sheet or a thermal
 /// label roll, QR code or barcode.
@@ -94,9 +97,7 @@ class _QrSheetScreenState extends State<QrSheetScreen> {
     final missingCodes = _codeType == PdfGenerator.codeTypeBarcode
         ? _withoutCode.length
         : 0;
-    final canAssignCodes =
-        CloudService.instance.state.value.isAdmin &&
-        (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true);
+    final canAssignCodes = canDo(ShopJob.items);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -127,11 +128,10 @@ class _QrSheetScreenState extends State<QrSheetScreen> {
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.checklist_rounded),
                         title: Text(
-                          '$_labelCount labels · ${requests.length} products',
+                          '${context.l10n.labelsCount(_labelCount)} · ${context.l10n.labelsItems(requests.length)}',
                         ),
                         subtitle: Text(
-                          '$pages ${pages == 1 ? 'page' : 'pages'} · tap to '
-                          'choose products and copies',
+                          context.l10n.labelsPages(pages),
                           style: AppText.caption,
                         ),
                         trailing: const Icon(Icons.chevron_right_rounded),
@@ -306,12 +306,14 @@ class _CopiesSheet extends StatefulWidget {
 }
 
 class _CopiesSheetState extends State<_CopiesSheet> {
+  static const _maxCopies = 500;
+
   late final Map<int, int> _copies = widget.copies;
   String _query = '';
 
   void _setAll(int Function(Product p) count) => setState(() {
     for (final p in widget.products) {
-      if (p.id != null) _copies[p.id!] = count(p).clamp(0, 500);
+      if (p.id != null) _copies[p.id!] = count(p).clamp(0, _maxCopies);
     }
   });
 
@@ -340,12 +342,12 @@ class _CopiesSheetState extends State<_CopiesSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Labels per product', style: AppText.title),
+              Text(context.l10n.labelsTitle, style: AppText.title),
               const SizedBox(height: AppSpacing.sm),
               TextField(
-                decoration: const InputDecoration(
-                  hintText: 'Search products',
-                  prefixIcon: Icon(Icons.search_rounded),
+                decoration: InputDecoration(
+                  hintText: context.l10n.labelsSearch,
+                  prefixIcon: const Icon(Icons.search_rounded),
                 ),
                 onChanged: (v) => setState(() => _query = v),
               ),
@@ -353,11 +355,11 @@ class _CopiesSheetState extends State<_CopiesSheet> {
                 spacing: AppSpacing.sm,
                 children: [
                   ActionChip(
-                    label: const Text('1 each'),
+                    label: Text(context.l10n.labelsOneEach),
                     onPressed: () => _setAll((_) => 1),
                   ),
                   ActionChip(
-                    label: const Text('Match stock'),
+                    label: Text(context.l10n.labelsMatchStock),
                     onPressed: () => _setAll(
                       (p) => p.trackStock && p.quantity > 0
                           ? p.quantity.ceil()
@@ -365,7 +367,7 @@ class _CopiesSheetState extends State<_CopiesSheet> {
                     ),
                   ),
                   ActionChip(
-                    label: const Text('None'),
+                    label: Text(context.l10n.labelsNone),
                     onPressed: () => _setAll((_) => 0),
                   ),
                 ],
@@ -380,31 +382,37 @@ class _CopiesSheetState extends State<_CopiesSheet> {
                       contentPadding: EdgeInsets.zero,
                       title: Text(p.name),
                       subtitle: Text(
-                        p.trackStock ? 'In stock: ${p.quantityLabel}' : '',
+                        p.trackStock
+                            ? context.l10n.labelsInStock(p.quantityLabel)
+                            : '',
                         style: AppText.caption,
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
-                            tooltip: 'Fewer',
+                            tooltip: context.l10n.labelsFewer,
                             onPressed: n > 0
                                 ? () => setState(() => _copies[p.id!] = n - 1)
                                 : null,
                             icon: const Icon(Icons.remove_circle_outline),
                           ),
                           SizedBox(
-                            width: 28,
-                            child: Text(
-                              '$n',
-                              textAlign: TextAlign.center,
-                              style: AppText.subtitle,
+                            width: 60,
+                            child: _CopiesField(
+                              key: ValueKey('copies-${p.id}'),
+                              label: context.l10n.labelsCopiesOf(p.name),
+                              value: n,
+                              max: _maxCopies,
+                              onChanged: (v) =>
+                                  setState(() => _copies[p.id!] = v),
                             ),
                           ),
                           IconButton(
-                            tooltip: 'More',
-                            onPressed: () =>
-                                setState(() => _copies[p.id!] = n + 1),
+                            tooltip: context.l10n.labelsMore,
+                            onPressed: n < _maxCopies
+                                ? () => setState(() => _copies[p.id!] = n + 1)
+                                : null,
                             icon: const Icon(Icons.add_circle_outline),
                           ),
                         ],
@@ -415,7 +423,7 @@ class _CopiesSheetState extends State<_CopiesSheet> {
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, _copies),
-                child: const Text('Done'),
+                child: Text(context.l10n.labelsDone),
               ),
               const SizedBox(height: AppSpacing.sm),
             ],
@@ -424,4 +432,73 @@ class _CopiesSheetState extends State<_CopiesSheet> {
       ),
     );
   }
+}
+
+/// A label count that can be typed. Buttons elsewhere may change [value]; the
+/// text follows, except while it already says the same number (or is empty,
+/// which counts as 0).
+class _CopiesField extends StatefulWidget {
+  final String label;
+  final int value;
+  final int max;
+  final ValueChanged<int> onChanged;
+
+  const _CopiesField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.max,
+    required this.onChanged,
+  });
+
+  @override
+  State<_CopiesField> createState() => _CopiesFieldState();
+}
+
+class _CopiesFieldState extends State<_CopiesField> {
+  late final _controller = TextEditingController(text: '${widget.value}');
+
+  @override
+  void didUpdateWidget(_CopiesField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if ((int.tryParse(_controller.text) ?? 0) == widget.value) return;
+    final text = '${widget.value}';
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: widget.label,
+    child: TextField(
+      controller: _controller,
+      textAlign: TextAlign.center,
+      keyboardType: TextInputType.number,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(3),
+      ],
+      style: AppText.subtitle,
+      decoration: const InputDecoration(
+        isDense: true,
+        constraints: BoxConstraints(minHeight: 48),
+        contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+      ),
+      // Typing replaces the old number instead of adding digits to it.
+      onTap: () => _controller.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _controller.text.length,
+      ),
+      onChanged: (text) =>
+          widget.onChanged((int.tryParse(text) ?? 0).clamp(0, widget.max)),
+    ),
+  );
 }

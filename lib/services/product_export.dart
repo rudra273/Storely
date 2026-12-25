@@ -6,6 +6,7 @@ import 'package:excel/excel.dart' as xl;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../db/database_helper.dart';
 import '../models/product.dart';
 
 enum ExportFormat { csv, xlsx }
@@ -54,7 +55,8 @@ class ProductExport {
         p.hsnCode ?? '',
         p.gstPercent ?? '',
         p.cessPercent == 0 ? '' : _num(p.cessPercent),
-        _num(p.purchasePrice),
+        // Blank for whoever may not see costs.
+        DatabaseHelper.instance.seesCost ? _num(p.purchasePrice) : '',
         _num(p.sellingPrice),
         p.printedMrp == null ? '' : _num(p.printedMrp!),
         p.trackStock ? _num(p.quantity) : '',
@@ -64,8 +66,7 @@ class ProductExport {
 
   static String toCsv(List<Product> products) =>
       '\uFEFF${const ListToCsvConverter().convert([
-        for (final row in rows(products))
-          [for (final cell in row) cell is num ? cell : _safeText(cell)],
+        for (final row in rows(products)) [for (final cell in row) cell is num ? cell : _safeText(cell)],
       ])}';
 
   static Uint8List toXlsx(List<Product> products) {

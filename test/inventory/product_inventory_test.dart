@@ -51,8 +51,7 @@ void main() {
         ], purchaseDate: secondDate);
 
         final products = await db.getAllProducts();
-        final summaries = await db.getProductPurchaseSummaries();
-        final rows = await _purchaseRows();
+        final rows = await _stockRows();
 
         expect(first.added, 1);
         expect(first.updated, 0);
@@ -64,9 +63,134 @@ void main() {
           products.single.purchasePrice,
           closeTo(303.3333, 0.001),
         ); // weighted average
-        expect(rows, hasLength(2));
-        expect(summaries[products.single.id]!.lastPurchaseDate, secondDate);
-        expect(summaries[products.single.id]!.lastPurchasePrice, 310);
+        expect(rows.map((row) => row['movement_type']), [
+          'adjustment',
+          'adjustment',
+        ]);
+        expect(rows.map((row) => row['notes']).toSet(), {'Item import'});
+        // Stock the shop already had is not a purchase.
+        expect(await _purchaseRows(), isEmpty);
+        expect(await db.getPurchaseDocuments(), isEmpty);
+      },
+    );
+
+    test('item import keeps settings the file does not give', () async {
+      await db.insertProduct(
+        Product(
+          name: 'Soap',
+          itemCode: 'S1',
+          mrp: 45,
+          purchasePrice: 30,
+          quantity: 2,
+          category: 'Bath',
+          gstPercent: 18,
+          purchaseTaxMode: PriceTaxMode.withTax,
+        ),
+      );
+      const fileKey =
+          'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+      expect(await db.hasItemImport(fileKey), isFalse);
+      await db.mergeProducts(
+        [Product(name: 'soap', mrp: 36, purchasePrice: 36, quantity: 4)],
+        unpriced: {0},
+        fileKey: fileKey,
+      );
+
+      final soap = (await db.getAllProducts()).single;
+      expect(soap.name, 'Soap');
+      expect(soap.quantity, 6);
+      expect(soap.purchasePrice, 34);
+      expect(soap.sellingPrice, 45);
+      expect(soap.category, 'Bath');
+      expect(soap.gstPercent, 18);
+      expect(soap.purchaseTaxMode, PriceTaxMode.withTax);
+      expect(await db.hasItemImport(fileKey), isTrue);
+    });
+
+    test('a price the list does not give never changes the item', () async {
+      Future<Product> soap() async => (await db.getAllProducts()).single;
+      await db.insertProduct(
+        Product(
+          name: 'Soap',
+          sellingPrice: 45,
+          purchasePrice: 30,
+          quantity: 10,
+          unit: 'pcs',
+          hsnCode: '3401',
+          gstPercent: 18,
+          printedMrp: 50,
+        ),
+      );
+      // Stock without a cost: the average stays, and the stock is worth it.
+      await db.mergeProducts([
+        Product(name: 'Soap', sellingPrice: 0, purchasePrice: 0, quantity: 5),
+      ]);
+      var item = await soap();
+      expect((item.quantity, item.purchasePrice), (15, 30));
+      expect((item.sellingPrice, item.printedMrp), (45, 50));
+      expect((item.gstPercent, item.hsnCode, item.unit), (18, '3401', 'pcs'));
+      expect((await _stockRows()).last['unit_cost'], 30);
+
+      // Prices alone: no stock movement, and no new cost for old stock.
+      final before = (await _stockRows()).length;
+      await db.mergeProducts([
+        Product(name: 'Soap', sellingPrice: 48, purchasePrice: 36, quantity: 0),
+      ]);
+      item = await soap();
+      expect((item.quantity, item.purchasePrice), (15, 30));
+      expect(item.sellingPrice, 48);
+      expect(await _stockRows(), hasLength(before));
+    });
+
+    test('an unknown cost does not pull a later one down', () async {
+      await db.mergeProducts([
+        Product(name: 'Tea', sellingPrice: 60, purchasePrice: 0, quantity: 10),
+      ]);
+      expect((await db.getAllProducts()).single.purchasePrice, 0);
+      await db.mergeProducts([
+        Product(name: 'Tea', sellingPrice: 0, purchasePrice: 40, quantity: 5),
+      ]);
+      final tea = (await db.getAllProducts()).single;
+      expect((tea.purchasePrice, tea.quantity, tea.sellingPrice), (40, 15, 60));
+    });
+
+    test(
+      'a row goes to the item the owner chose, or nothing is saved',
+      () async {
+        await db.insertProduct(
+          Product(
+            name: 'Tata Salt 1kg',
+            sellingPrice: 28,
+            quantity: 0,
+            purchasePrice: 20,
+          ),
+        );
+        final salt = (await db.getAllProducts()).single;
+        final rows = [
+          Product(
+            name: 'Namak',
+            sellingPrice: 30,
+            quantity: 0,
+            purchasePrice: 0,
+          ),
+          Product(
+            name: 'Rice',
+            sellingPrice: 52,
+            quantity: 0,
+            purchasePrice: 0,
+          ),
+        ];
+        await expectLater(
+          db.mergeProducts(rows, targets: {1: 'gone'}),
+          throwsStateError,
+        );
+        expect((await db.getAllProducts()).single.sellingPrice, 28);
+        final result = await db.mergeProducts(rows, targets: {0: salt.uuid});
+        expect((result.added, result.updated), (1, 1));
+        final items = {for (final p in await db.getAllProducts()) p.name: p};
+        expect(items.keys, unorderedEquals(['Tata Salt 1kg', 'Rice']));
+        expect(items['Tata Salt 1kg']!.sellingPrice, 30);
+        expect(await _stockRows(), isEmpty);
       },
     );
 
@@ -108,8 +232,59 @@ void main() {
       expect(second.possibleDuplicate, isTrue);
     });
 
+    test('an import never changes a unit without an answer', () async {
+      Product row(String? unit, {double quantity = 5}) => Product(
+        name: 'Rice',
+        sellingPrice: 60,
+        purchasePrice: 50,
+        quantity: quantity,
+        unit: unit,
+      );
+      Future<Product> rice() async => (await db.getAllProducts()).single;
+      await db.mergeProducts([row('kg', quantity: 12)]);
+
+      // Another name of the same unit, or no unit, asks nothing.
+      expect(await db.importUnitChanges([row('Kgs'), row(null)]), isEmpty);
+      await db.mergeProducts([row('Kgs', quantity: 1)]);
+      expect((await rice()).unit, 'kg');
+      expect((await rice()).quantity, 13);
+
+      // Grams, a dozen and pieces are other units, and nothing is half saved.
+      final asked = await db.importUnitChanges([
+        row('kg'),
+        row('g'),
+        row('pcs'),
+      ]);
+      expect(asked.keys, [1, 2]);
+      await expectLater(
+        db.mergeProducts([
+          Product(name: 'New', sellingPrice: 1, quantity: 1),
+          row('pcs'),
+        ]),
+        throwsStateError,
+      );
+      expect((await rice()).quantity, 13);
+
+      await db.mergeProducts([row('pcs')], changeUnit: {0: false});
+      expect((await rice()).unit, 'kg');
+      await db.mergeProducts([row('pcs')], changeUnit: {0: true});
+      expect((await rice()).unit, 'pcs');
+      expect((await rice()).quantity, 23);
+    });
+
+    test('a file with one new item in two units is refused', () async {
+      await expectLater(
+        db.mergeProducts([
+          Product(name: 'Oil', sellingPrice: 9, quantity: 1, unit: 'l'),
+          Product(name: 'Oil', sellingPrice: 9, quantity: 4, unit: 'pcs'),
+        ]),
+        throwsStateError,
+      );
+      expect(await db.getAllProducts(), isEmpty);
+    });
+
     test(
-      'duplicate rows in one import retain row-level purchase movements',
+      'duplicate rows in one import keep one stock movement per row',
       () async {
         final result = await db.mergeProducts([
           Product(
@@ -129,7 +304,7 @@ void main() {
         ], purchaseDate: DateTime(2026, 4, 25));
 
         final products = await db.getAllProducts();
-        final rows = await _purchaseRows();
+        final rows = await _stockRows();
 
         expect(result.added, 1);
         expect(products.single.quantity, 15);
@@ -146,12 +321,23 @@ void main() {
     test('purchase date filter returns products bought on that date', () async {
       final firstDate = DateTime(2026, 4, 20);
       final secondDate = DateTime(2026, 4, 25);
-      await db.mergeProducts([
-        Product(name: 'Item A', mrp: 10, purchasePrice: 8, quantity: 2),
-        Product(name: 'Item B', mrp: 20, purchasePrice: 15, quantity: 3),
+      ProductPurchaseCommit bought(Product product, {Product? restock}) =>
+          ProductPurchaseCommit(
+            product: product,
+            quantityAdded: product.quantity,
+            restockTarget: restock,
+          );
+      await db.commitProductPurchaseBatch([
+        bought(Product(name: 'Item A', mrp: 10, purchasePrice: 8, quantity: 2)),
+        bought(
+          Product(name: 'Item B', mrp: 20, purchasePrice: 15, quantity: 3),
+        ),
       ], purchaseDate: firstDate);
-      await db.mergeProducts([
-        Product(name: 'Item B', mrp: 21, purchasePrice: 16, quantity: 4),
+      final itemB = (await db.getAllProducts()).singleWhere(
+        (p) => p.name == 'Item B',
+      );
+      await db.commitProductPurchaseBatch([
+        bought(itemB.copyWith(purchasePrice: 16, quantity: 4), restock: itemB),
       ], purchaseDate: secondDate);
 
       final products = await db.getAllProducts();
@@ -237,12 +423,9 @@ void main() {
       await db.updateProduct(product!.copyWith(name: 'Renamed', quantity: 7));
 
       final updated = await db.getProductById(productId);
-      final adjustments = (await _stockRows())
-          .where((row) => row['movement_type'] == StockMovementType.adjustment)
-          .toList();
       expect(updated!.name, 'Renamed');
       expect(updated.quantity, 10);
-      expect(adjustments, isEmpty);
+      expect((await _stockRows()).single['notes'], 'Opening stock');
     });
 
     test(
@@ -382,7 +565,7 @@ void main() {
     });
 
     test(
-      'replace import keeps purchase history and records a stocktake delta',
+      'replace import keeps stock history and records a stocktake delta',
       () async {
         await db.insertProduct(
           Product(name: 'Replace Me', mrp: 50, purchasePrice: 40, quantity: 10),
@@ -398,25 +581,35 @@ void main() {
         final stockRows = await _stockRows();
 
         expect(products.single.quantity, 3);
-        expect(summaries[products.single.id]!.totalPurchased, 10);
-        expect(rows, hasLength(1));
-        expect(rows.single['quantity_delta'], 10);
+        // Opening stock is kept in the history, but it was not bought.
+        expect(summaries, isEmpty);
+        expect(rows, isEmpty);
         expect(stockRows, hasLength(2));
+        expect(stockRows.first['movement_type'], 'adjustment');
+        expect(stockRows.first['notes'], 'Opening stock');
+        expect(stockRows.first['quantity_delta'], 10);
         expect(stockRows.last['movement_type'], 'stocktake');
         expect(stockRows.last['quantity_delta'], -7);
       },
     );
 
     test('purchase movements retain supplier for analytics', () async {
-      await db.mergeProducts([
-        Product(
-          name: 'Supplier Item',
-          mrp: 100,
-          purchasePrice: 80,
-          quantity: 4,
-          supplier: 'Acme',
-        ),
-      ], purchaseDate: DateTime(2026, 4, 25));
+      await db.commitProductPurchaseBatch(
+        [
+          ProductPurchaseCommit(
+            product: Product(
+              name: 'Supplier Item',
+              mrp: 100,
+              purchasePrice: 80,
+              quantity: 4,
+            ),
+            quantityAdded: 4,
+          ),
+        ],
+        purchaseDate: DateTime(2026, 4, 25),
+        usePurchaseSupplier: true,
+        purchaseSupplier: 'Acme',
+      );
 
       final rows = await db.kpiTopSuppliers();
 
@@ -522,6 +715,7 @@ void main() {
       final movements = await db.getStockMovementsForProduct(id);
       final adjustments = movements
           .where((m) => m.movementType == StockMovementType.adjustment)
+          .where((m) => m.notes != 'Opening stock')
           .toList();
       expect(adjustments.map((m) => m.quantityDelta).toSet(), {-2, 1});
       expect(adjustments.map((m) => m.notes).toSet(), {

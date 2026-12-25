@@ -10,6 +10,8 @@ import '../../services/dues_reminder.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/money.dart';
 import 'record_payment_dialog.dart';
+import '../job_gate.dart';
+import '../../models/shop_job.dart';
 
 /// A bill at a glance with the usual follow-ups: record a payment, send a
 /// WhatsApp reminder, share the PDF. Returns true when something changed.
@@ -134,7 +136,7 @@ class _BillQuickSheetState extends State<_BillQuickSheet> {
             _Row('Paid', rupees(bill.paidAmount)),
             _Row('Balance due', rupees(bill.balanceDue), bold: true),
             const SizedBox(height: AppSpacing.lg),
-            if (bill.balanceDue > 0.005)
+            if (bill.balanceDue > 0.005 && canDo(ShopJob.billing))
               FilledButton.icon(
                 key: const ValueKey('quick-record-payment'),
                 onPressed: _busy ? null : _recordPayment,
