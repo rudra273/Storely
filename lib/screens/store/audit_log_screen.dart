@@ -134,7 +134,8 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
             ),
           ),
           Expanded(
-            child: _loading
+            // Keep the last rows while a new search loads, so typing does not flash.
+            child: _loading && _entries.isEmpty
                 ? const Center(child: CircularProgressIndicator())
                 : _loadError != null
                 ? AppErrorState(error: _loadError, onRetry: _load)
@@ -207,7 +208,9 @@ class _AuditEntryCard extends StatelessWidget {
       'stock' => 'Stock',
       _ => entry.entityType,
     };
-    final accent = isWarning ? AppColors.error : AppColors.tintOf(context);
+    final accent = isWarning
+        ? AppColors.dangerOf(context)
+        : AppColors.tintOf(context);
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
@@ -233,7 +236,7 @@ class _AuditEntryCard extends StatelessWidget {
                       child: Text(
                         entry.label,
                         style: AppText.subtitle.copyWith(
-                          color: isWarning ? AppColors.error : null,
+                          color: isWarning ? AppColors.dangerOf(context) : null,
                         ),
                       ),
                     ),

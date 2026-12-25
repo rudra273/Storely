@@ -133,7 +133,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
               if (dialogError != null) ...[
                 Text(
                   dialogError!,
-                  style: const TextStyle(color: AppColors.error),
+                  style: TextStyle(color: AppColors.dangerOf(context)),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -300,73 +300,71 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                 final confirmedPayments = _confirmedPaymentsFromReceipts(
                   receipts,
                 );
-                final colorScheme = Theme.of(context).colorScheme;
 
                 return ListView(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   children: [
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.l10n.spayBalance(
-                                purchaseMoney(summary.confirmedBalance),
-                              ),
-                              style: Theme.of(context).textTheme.titleLarge,
+                    AppCard(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            context.l10n.spayYouOwe,
+                            style: AppText.subheadline.copyWith(
+                              color: AppColors.secondaryLabelOf(context),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              context.l10n.spayPendingHere(
-                                purchaseMoney(summary.pendingPaymentsTotal),
-                              ),
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(
-                                    color: summary.hasPendingPayments
-                                        ? colorScheme.tertiary
-                                        : null,
-                                    fontWeight: summary.hasPendingPayments
-                                        ? FontWeight.w600
-                                        : null,
-                                  ),
+                          ),
+                          Text(
+                            purchaseMoney(summary.projectedBalance),
+                            style: AppText.title1.copyWith(
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: AppText.tabular,
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              context.l10n.spayProjected(
-                                purchaseMoney(summary.projectedBalance),
-                              ),
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              _formatSyncFreshness(summary.lastSyncedAt),
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            if (summary.unrecordedReceiptsCount > 0) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                context.l10n.spayUnrecorded(
-                                  summary.unrecordedReceiptsCount,
+                          ),
+                          if (summary.hasPendingPayments) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: StatusPill(
+                                label: context.l10n.spayWaiting(
+                                  purchaseMoney(summary.pendingPaymentsTotal),
                                 ),
-                                style: Theme.of(context).textTheme.bodySmall,
+                                variant: PillVariant.warning,
                               ),
-                            ],
-                            if (summary.failedPaymentsCount > 0) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                context.l10n.spayFailedCount(
-                                  summary.failedPaymentsCount,
-                                ),
-                                style: TextStyle(
-                                  color: colorScheme.error,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
+                            ),
                           ],
-                        ),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            _formatSyncFreshness(summary.lastSyncedAt),
+                            style: AppText.footnote.copyWith(
+                              color: AppColors.secondaryLabelOf(context),
+                            ),
+                          ),
+                          if (summary.unrecordedReceiptsCount > 0) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              context.l10n.spayUnrecorded(
+                                summary.unrecordedReceiptsCount,
+                              ),
+                              style: AppText.footnote.copyWith(
+                                color: AppColors.secondaryLabelOf(context),
+                              ),
+                            ),
+                          ],
+                          if (summary.failedPaymentsCount > 0) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              context.l10n.spayFailedCount(
+                                summary.failedPaymentsCount,
+                              ),
+                              style: AppText.footnote.copyWith(
+                                color: AppColors.dangerOf(context),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -375,27 +373,40 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                         context.l10n.spayReceipts,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      for (final receipt in receipts)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            '${purchaseDayText(context, receipt.date)} · ${receipt.invoiceNumber ?? context.l10n.purOne}',
-                          ),
-                          subtitle: Text(
-                            receipt.isReversed
-                                ? context.l10n.purReversed
-                                : purchasePaymentStatus(context, receipt).label,
-                          ),
-                          trailing: Text(
-                            receipt.isReversed
-                                ? context.l10n.purReversed
-                                : receipt.balanceDue == null
-                                ? context.l10n.spayNotRecorded
-                                : purchaseMoney(receipt.balanceDue!),
-                          ),
+                      const SizedBox(height: AppSpacing.sm),
+                      AppCard(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
                         ),
+                        child: Column(
+                          children: [
+                            for (final receipt in receipts)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  '${purchaseDayText(context, receipt.date)} · ${receipt.invoiceNumber ?? context.l10n.purOne}',
+                                ),
+                                subtitle: Text(
+                                  receipt.isReversed
+                                      ? context.l10n.purReversed
+                                      : purchasePaymentStatus(
+                                          context,
+                                          receipt,
+                                        ).label,
+                                ),
+                                trailing: Text(
+                                  receipt.isReversed
+                                      ? context.l10n.purReversed
+                                      : receipt.balanceDue == null
+                                      ? context.l10n.spayNotRecorded
+                                      : purchaseMoney(receipt.balanceDue!),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ],
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.lg),
                     Text(
                       context.l10n.recordPayment,
                       style: Theme.of(context).textTheme.titleMedium,
@@ -404,115 +415,135 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                       const SizedBox(height: 4),
                       Text(
                         _error!,
-                        style: const TextStyle(color: AppColors.error),
+                        style: TextStyle(color: AppColors.dangerOf(context)),
                       ),
                     ],
-                    DropdownButtonFormField<String?>(
-                      initialValue: effectiveSelection,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.spayAllocation,
-                      ),
-                      items: [
-                        DropdownMenuItem<String?>(
-                          value: null,
-                          child: Text(context.l10n.spayFifo),
-                        ),
-                        for (final receipt in openReceipts)
-                          DropdownMenuItem<String?>(
-                            value: receipt.uuid,
-                            child: Text(
-                              '${purchaseDayText(context, receipt.date)} · ${receipt.invoiceNumber ?? context.l10n.purOne} (${purchaseMoney(receipt.balanceDue!)})',
-                              overflow: TextOverflow.ellipsis,
+                    const SizedBox(height: AppSpacing.md),
+                    AppCard(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextField(
+                            controller: _amount,
+                            enabled: !_busy,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: context.l10n.spayAmount,
                             ),
                           ),
-                      ],
-                      onChanged: _busy
-                          ? null
-                          : (value) =>
-                                setState(() => _selectedPurchaseUuid = value),
-                    ),
-                    TextField(
-                      controller: _amount,
-                      enabled: !_busy,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+                          const SizedBox(height: AppSpacing.md),
+                          DropdownButtonFormField<String?>(
+                            initialValue: effectiveSelection,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.spayAllocation,
+                            ),
+                            items: [
+                              DropdownMenuItem<String?>(
+                                value: null,
+                                child: Text(context.l10n.spayFifo),
+                              ),
+                              for (final receipt in openReceipts)
+                                DropdownMenuItem<String?>(
+                                  value: receipt.uuid,
+                                  child: Text(
+                                    '${purchaseDayText(context, receipt.date)} · ${receipt.invoiceNumber ?? context.l10n.purOne} (${purchaseMoney(receipt.balanceDue!)})',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                            ],
+                            onChanged: _busy
+                                ? null
+                                : (value) => setState(
+                                    () => _selectedPurchaseUuid = value,
+                                  ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          DropdownButtonFormField<String>(
+                            initialValue: _method,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.purPayMethod,
+                            ),
+                            items: [
+                              DropdownMenuItem(
+                                value: 'cash',
+                                child: Text(context.l10n.cash),
+                              ),
+                              DropdownMenuItem(
+                                value: 'upi',
+                                child: Text(context.l10n.paymentUpi),
+                              ),
+                              DropdownMenuItem(
+                                value: 'card',
+                                child: Text(context.l10n.cardPayment),
+                              ),
+                              DropdownMenuItem(
+                                value: 'bank_transfer',
+                                child: Text(context.l10n.bankPayment),
+                              ),
+                              DropdownMenuItem(
+                                value: 'online',
+                                child: Text(context.l10n.purOnline),
+                              ),
+                            ],
+                            onChanged: _busy
+                                ? null
+                                : (value) => setState(() => _method = value!),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: OutlinedButton.icon(
+                              onPressed: _busy
+                                  ? null
+                                  : () async {
+                                      final date = await showDatePicker(
+                                        context: context,
+                                        initialDate: _date,
+                                        firstDate: DateTime(2000),
+                                        lastDate: DateTime.now(),
+                                      );
+                                      if (!mounted || date == null) return;
+                                      setState(() => _date = date);
+                                    },
+                              icon: const Icon(Icons.event_outlined, size: 20),
+                              label: Text(purchaseDay(context, _date)),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          TextField(
+                            controller: _reference,
+                            enabled: !_busy,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.spayReference,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          TextField(
+                            controller: _notes,
+                            enabled: !_busy,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.billNotesOptional,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          FilledButton(
+                            onPressed: _busy ? null : _save,
+                            child: Text(context.l10n.spaySave),
+                          ),
+                        ],
                       ),
-                      decoration: InputDecoration(
-                        labelText: context.l10n.spayAmount,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    if (queue.isNotEmpty)
+                      OutlinedButton(
+                        onPressed: _busy ? null : _sync,
+                        child: Text(context.l10n.spaySync),
                       ),
-                    ),
-                    DropdownButtonFormField<String>(
-                      initialValue: _method,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.purPayMethod,
-                      ),
-                      items: [
-                        DropdownMenuItem(
-                          value: 'cash',
-                          child: Text(context.l10n.cash),
-                        ),
-                        DropdownMenuItem(
-                          value: 'upi',
-                          child: Text(context.l10n.paymentUpi),
-                        ),
-                        DropdownMenuItem(
-                          value: 'card',
-                          child: Text(context.l10n.cardPayment),
-                        ),
-                        DropdownMenuItem(
-                          value: 'bank_transfer',
-                          child: Text(context.l10n.bankPayment),
-                        ),
-                        DropdownMenuItem(
-                          value: 'online',
-                          child: Text(context.l10n.purOnline),
-                        ),
-                      ],
-                      onChanged: _busy
-                          ? null
-                          : (value) => setState(() => _method = value!),
-                    ),
-                    TextField(
-                      controller: _reference,
-                      enabled: !_busy,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.spayReference,
-                      ),
-                    ),
-                    TextField(
-                      controller: _notes,
-                      enabled: !_busy,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.billNotesOptional,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: _busy
-                          ? null
-                          : () async {
-                              final date = await showDatePicker(
-                                context: context,
-                                initialDate: _date,
-                                firstDate: DateTime(2000),
-                                lastDate: DateTime.now(),
-                              );
-                              if (!mounted || date == null) return;
-                              setState(() => _date = date);
-                            },
-                      child: Text(
-                        context.l10n.spayDate(purchaseDay(context, _date)),
-                      ),
-                    ),
-                    FilledButton(
-                      onPressed: _busy ? null : _save,
-                      child: Text(context.l10n.spaySave),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton(
-                      onPressed: _busy ? null : _sync,
-                      child: Text(context.l10n.spaySync),
-                    ),
                     if (confirmedPayments.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.lg),
                       Text(
@@ -572,6 +603,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                           final ref = payload['reference']?.toString();
                           final notes = payload['notes']?.toString();
                           return Card(
+                            margin: const EdgeInsets.only(top: AppSpacing.sm),
                             child: ListTile(
                               title: Row(
                                 children: [

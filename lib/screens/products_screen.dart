@@ -585,9 +585,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: const Icon(
+        icon: Icon(
           Icons.delete_outline,
-          color: AppColors.error,
+          color: AppColors.dangerOf(context),
           size: 34,
         ),
         title: const Text('Delete Selected Items'),
@@ -849,7 +849,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.error_outline, color: AppColors.error, size: 36),
+        icon: Icon(
+          Icons.error_outline,
+          color: AppColors.dangerOf(context),
+          size: 36,
+        ),
         title: const Text('Import Failed'),
         content: Text(message),
         actions: [
@@ -1059,7 +1063,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       context,
       title: 'Items Help',
       intro:
-          'Manage your item catalog, pricing, GST/cess, barcodes, and opening stock here. Record supplier purchases from Store → Purchases.',
+          'Manage your item catalog, pricing, GST/cess, barcodes, and opening stock here. Record supplier purchases from Home → Purchases.',
       sections: const [
         AppInfoSection(
           title: 'Find and manage items',

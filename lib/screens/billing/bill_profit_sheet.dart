@@ -11,6 +11,7 @@ class _BillProfitSheet extends StatefulWidget {
 class _BillProfitSheetState extends State<_BillProfitSheet> {
   late final TextEditingController _commissionCtrl;
   late double _commissionPercent;
+  String? _saveError;
 
   @override
   void initState() {
@@ -38,19 +39,20 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
         _commissionPercent,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Commission saved for this bill')),
-      );
+      // Close first: a message shown now would sit behind this sheet.
+      final messenger = ScaffoldMessenger.of(context);
+      final saved = context.l10n.profitSaved;
+      Navigator.pop(context, true);
+      messenger.showSnackBar(SnackBar(content: Text(saved)));
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
+      setState(() => _saveError = friendlyError(error));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bill = widget.bill;
     // Sales after discount - GST - cost = profit.
     final revenue = bill.items.fold(0.0, (sum, item) => sum + item.lineAmount);
@@ -60,125 +62,159 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
     final gst = bill.items.fold(0.0, (sum, item) => sum + item.totalGst);
     final net = profit - commission;
 
-    return SafeArea(
-      top: false,
-      child: Container(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
-        ),
-        margin: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          0,
-          AppSpacing.md,
-          AppSpacing.md,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceOf(context),
-          borderRadius: AppRadius.lgRadius,
-          border: Border.all(color: AppColors.cardBorderOf(context)),
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBorderOf(context),
-                    borderRadius: AppRadius.pillRadius,
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: Container(
+          constraints: BoxConstraints(
+            maxHeight:
+                (MediaQuery.sizeOf(context).height -
+                    MediaQuery.viewInsetsOf(context).bottom) *
+                0.9,
+          ),
+          margin: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.md,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceOf(context),
+            borderRadius: AppRadius.lgRadius,
+            border: Border.all(color: AppColors.cardBorderOf(context)),
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.cardBorderOf(context),
+                      borderRadius: AppRadius.pillRadius,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Text('${billDisplayId(bill)} Profit', style: AppText.title),
-              const SizedBox(height: AppSpacing.lg),
-              AppCard(
-                color: AppColors.backgroundOf(context),
-                child: Column(
-                  children: [
-                    _ProfitRow('Sales (after discount)', revenue),
-                    if (gst > 0) _ProfitRow('GST', gst),
-                    _ProfitRow('Cost', cost),
-                    const Divider(height: AppSpacing.lg),
-                    _ProfitRow(
-                      'Gross Profit',
-                      profit,
-                      isBold: true,
-                      color: AppColors.successOf(context),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Row(
-                      children: [
-                        Text(
-                          'Partner Commission %',
-                          style: AppText.caption.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const Spacer(),
-                        SizedBox(
-                          width: 80,
-                          height: 36,
-                          child: TextField(
-                            controller: _commissionCtrl,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            textAlign: TextAlign.center,
-                            style: AppText.subheadline.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                            decoration: InputDecoration(
-                              contentPadding: EdgeInsets.zero,
-                              suffixText: '%',
-                              border: OutlineInputBorder(
-                                borderRadius: AppRadius.smRadius,
-                                borderSide: BorderSide(
-                                  color: AppColors.cardBorderOf(context),
-                                ),
+                const SizedBox(height: AppSpacing.lg),
+                Text(
+                  l10n.profitTitle(billDisplayId(bill)),
+                  style: AppText.title,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppCard(
+                  color: AppColors.backgroundOf(context),
+                  child: Column(
+                    children: [
+                      _ProfitRow(l10n.profitSales, revenue),
+                      if (gst > 0) _ProfitRow('GST', gst),
+                      _ProfitRow(l10n.profitCost, cost),
+                      const Divider(height: AppSpacing.lg),
+                      _ProfitRow(
+                        profit < 0 ? l10n.profitLoss : l10n.profitGross,
+                        profit,
+                        isBold: true,
+                        color: profit < 0
+                            ? AppColors.dangerOf(context)
+                            : AppColors.successOf(context),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.profitCommissionPercent,
+                              style: AppText.caption.copyWith(
+                                fontWeight: FontWeight.w600,
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: AppRadius.smRadius,
-                                borderSide: BorderSide(
-                                  color: AppColors.cardBorderOf(context),
-                                ),
-                              ),
-                              filled: true,
-                              fillColor: AppColors.surfaceOf(context),
                             ),
-                            onChanged: (value) => setState(() {
-                              _commissionPercent = (double.tryParse(value) ?? 0)
-                                  .clamp(0, 100)
-                                  .toDouble();
-                            }),
                           ),
+                          const SizedBox(width: AppSpacing.md),
+                          SizedBox(
+                            width: 80,
+                            child: TextField(
+                              controller: _commissionCtrl,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              textAlign: TextAlign.center,
+                              style: AppText.subheadline.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                              decoration: InputDecoration(
+                                constraints: const BoxConstraints(
+                                  minHeight: 48,
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  vertical: AppSpacing.md,
+                                ),
+                                suffixText: '%',
+                                border: OutlineInputBorder(
+                                  borderRadius: AppRadius.smRadius,
+                                  borderSide: BorderSide(
+                                    color: AppColors.cardBorderOf(context),
+                                  ),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: AppRadius.smRadius,
+                                  borderSide: BorderSide(
+                                    color: AppColors.cardBorderOf(context),
+                                  ),
+                                ),
+                                filled: true,
+                                fillColor: AppColors.surfaceOf(context),
+                              ),
+                              onChanged: (value) => setState(() {
+                                _commissionPercent =
+                                    (double.tryParse(value) ?? 0)
+                                        .clamp(0, 100)
+                                        .toDouble();
+                              }),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (commission > 0) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        _ProfitRow(
+                          l10n.profitCommission,
+                          -commission,
+                          color: AppColors.dangerOf(context),
                         ),
                       ],
-                    ),
-                    if (commission > 0) ...[
-                      const SizedBox(height: AppSpacing.sm),
+                      const Divider(height: AppSpacing.xl),
                       _ProfitRow(
-                        'Commission Payable',
-                        -commission,
-                        color: AppColors.dangerOf(context),
+                        net < 0 ? l10n.profitNetLoss : l10n.profitNet,
+                        net,
+                        isBold: true,
+                        total: true,
+                        color: net < 0 ? AppColors.dangerOf(context) : null,
                       ),
                     ],
-                    const Divider(height: AppSpacing.xl),
-                    _ProfitRow('Net Profit', net, isBold: true, total: true),
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              FilledButton.icon(
-                onPressed: _saveCommission,
-                icon: const Icon(Icons.save_outlined),
-                label: const Text('Save Commission'),
-              ),
-            ],
+                if (_saveError != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    _saveError!,
+                    style: AppText.footnote.copyWith(
+                      color: AppColors.dangerOf(context),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.xl),
+                FilledButton.icon(
+                  onPressed: _saveCommission,
+                  icon: const Icon(Icons.save_outlined),
+                  label: Text(l10n.profitSave),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -210,13 +246,16 @@ class _ProfitRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: (total ? AppText.headline : AppText.subheadline).copyWith(
-              color: color ?? AppColors.secondaryLabelOf(context),
-              fontWeight: isBold ? FontWeight.w600 : FontWeight.w400,
+          Expanded(
+            child: Text(
+              label,
+              style: (total ? AppText.headline : AppText.subheadline).copyWith(
+                color: color ?? AppColors.secondaryLabelOf(context),
+                fontWeight: isBold ? FontWeight.w600 : FontWeight.w400,
+              ),
             ),
           ),
+          const SizedBox(width: AppSpacing.md),
           Text(
             '${value < 0 ? '−' : ''}${rupees(value.abs())}',
             style: (total ? AppText.title3 : AppText.subheadline).copyWith(

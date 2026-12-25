@@ -1170,9 +1170,9 @@ class _LabeledField extends StatelessWidget {
             text: label,
             children: [
               if (required)
-                const TextSpan(
+                TextSpan(
                   text: ' *',
-                  style: TextStyle(color: AppColors.error),
+                  style: TextStyle(color: AppColors.dangerOf(context)),
                 ),
             ],
           ),

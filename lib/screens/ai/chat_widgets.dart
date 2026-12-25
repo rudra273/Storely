@@ -205,13 +205,13 @@ extension _ChatUi on _Chat {
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
+                      horizontal: 14,
+                      vertical: 14,
                     ),
                     child: Text(
                       e.value,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: language == e.key ? _ink : null,
                       ),

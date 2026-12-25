@@ -776,7 +776,7 @@ class ReceivablesScreen extends StatelessWidget {
                             DatabaseReports.ageingBuckets[b],
                             rupees(totals[b]),
                             color: b >= 2 && totals[b] > 0
-                                ? AppColors.error
+                                ? AppColors.dangerOf(context)
                                 : null,
                           ),
                         if (rows.isEmpty)
@@ -802,7 +802,7 @@ class ReceivablesScreen extends StatelessWidget {
                 trailing: Text(
                   rupees(row.total),
                   style: AppText.subtitle.copyWith(
-                    color: oldest >= 2 ? AppColors.error : null,
+                    color: oldest >= 2 ? AppColors.dangerOf(context) : null,
                   ),
                 ),
               );
@@ -975,7 +975,7 @@ class _Gstr1ScreenState extends State<Gstr1Screen> {
                       padding: const EdgeInsets.all(AppSpacing.xxl),
                       child: Text(
                         'GSTR-1 is for shops on the regular GST scheme. Set '
-                        'your GSTIN and scheme in Store → Shop profile.',
+                        'your GSTIN and scheme in More → Store Profile.',
                         textAlign: TextAlign.center,
                         style: AppText.caption,
                       ),
@@ -1189,14 +1189,14 @@ class _ExpiringStockScreenState extends State<ExpiringStockScreen> {
                               '${_qty(b.quantity)} ${b.unit ?? ''}'.trim(),
                               if (b.batchNo != null) 'Batch ${b.batchNo}',
                               expired
-                                  ? 'Expired ${DateFormat('dd MMM').format(b.expiry)}'
+                                  ? 'Expired ${DateFormat('d MMM yyyy', context.dateLocale).format(b.expiry)}'
                                   : daysLeft == 0
                                   ? 'Expires today'
                                   : 'Expires in $daysLeft days',
                             ].join(' · '),
                             style: AppText.caption.copyWith(
                               color: expired || daysLeft <= 7
-                                  ? AppColors.error
+                                  ? AppColors.dangerOf(context)
                                   : null,
                             ),
                           ),
@@ -1437,7 +1437,10 @@ class _PurchaseRegisterScreenState extends State<PurchaseRegisterScreen> {
                       title: Text(r.productName),
                       subtitle: Text(
                         [
-                          DateFormat('dd MMM').format(r.date),
+                          DateFormat(
+                            'd MMM yyyy',
+                            context.dateLocale,
+                          ).format(r.date),
                           '${_qty(r.quantity)} ${r.unit ?? ''} × '
                               '${rupees(r.unitCost)}',
                           ?r.supplier,

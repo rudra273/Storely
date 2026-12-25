@@ -1210,7 +1210,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeHelpIntro =>
-      'Store is where you set the business rules used by products, bills, and sync.';
+      'More is where you set the business rules used by products, bills, and sync.';
 
   @override
   String get storeHelpSetup => 'Before daily use';
@@ -2202,7 +2202,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardLanguageHint =>
-      'अपनी भाषा चुनें. You can change it later in Store settings.';
+      'अपनी भाषा चुनें. You can change it later in More → App settings.';
 
   @override
   String get loginSubtitle =>
@@ -2231,7 +2231,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinBusinessStep1 =>
-      'Ask the owner to invite your Gmail address from Store → Team Members.';
+      'Ask the owner to invite your Gmail address from More → Manage staff.';
 
   @override
   String get joinBusinessStep2 =>
@@ -2242,7 +2242,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String joinNoInviteBody(String email) {
-    return 'There is no invitation for $email. Ask the owner to invite this Gmail address from Store → Team Members, then try again.';
+    return 'There is no invitation for $email. Ask the owner to invite this Gmail address from More → Manage staff, then try again.';
   }
 
   @override
@@ -2362,7 +2362,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizPickBody =>
-      'Your account has more than one business. Choose the one to open on this phone. You can switch later in Store, Businesses.';
+      'Your account has more than one business. Choose the one to open on this phone. You can switch later in More → Store Profile.';
 
   @override
   String get bizInvitations => 'Invitations';
@@ -5271,16 +5271,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get spayReceipts => 'Purchase receipts';
+  String get spayReceipts => 'Bills';
 
   @override
   String get spayNotRecorded => 'Not recorded';
 
   @override
-  String get spayAllocation => 'Allocation';
+  String get spayAllocation => 'For which bill?';
 
   @override
-  String get spayFifo => 'Oldest unpaid bills (FIFO)';
+  String get spayFifo => 'Oldest unpaid bill first';
 
   @override
   String get spayAmount => 'Amount (₹)';
@@ -5294,7 +5294,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get spaySave => 'Save payment on this device';
+  String get spaySave => 'Save payment';
 
   @override
   String get spaySync => 'Sync payments';
@@ -5311,7 +5311,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spayReverse => 'Reverse';
 
   @override
-  String get spayQueue => 'Device payment queue';
+  String get spayQueue => 'Payments waiting to sync';
 
   @override
   String get spayOneInvoice => 'Specific invoice';
@@ -6280,4 +6280,140 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get inviteBadEmail =>
       'Enter a full email address, such as name@gmail.com';
+
+  @override
+  String get spayYouOwe => 'You owe';
+
+  @override
+  String spayWaiting(String amount) {
+    return '$amount paid, waiting to sync';
+  }
+
+  @override
+  String profitTitle(String bill) {
+    return '$bill Profit';
+  }
+
+  @override
+  String get profitSales => 'Sales (after discount)';
+
+  @override
+  String get profitCost => 'Cost';
+
+  @override
+  String get profitGross => 'Gross Profit';
+
+  @override
+  String get profitLoss => 'Loss';
+
+  @override
+  String get profitNet => 'Net Profit';
+
+  @override
+  String get profitNetLoss => 'Net Loss';
+
+  @override
+  String get profitCommissionPercent => 'Partner Commission %';
+
+  @override
+  String get profitCommission => 'Commission Payable';
+
+  @override
+  String get profitSave => 'Save Commission';
+
+  @override
+  String get profitSaved => 'Commission saved for this bill';
+
+  @override
+  String get aboutTagline => 'Bills, stock and dues for your shop';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutGoodToKnow => 'Good to know';
+
+  @override
+  String get aboutOffline => 'Owners can make bills without internet.';
+
+  @override
+  String get aboutBackup =>
+      'Free backs up 100 items and 500 bills online. Premium backs up more.';
+
+  @override
+  String get aboutData => 'Your shop data stays yours.';
+
+  @override
+  String partyBalanceAfter(String amount) {
+    return 'Bal $amount';
+  }
+
+  @override
+  String get labelsTitle => 'Labels per item';
+
+  @override
+  String labelsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count labels',
+      one: '1 label',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0 · tap to choose items and copies';
+  }
+
+  @override
+  String labelsCopiesOf(String item) {
+    return 'Labels for $item';
+  }
+
+  @override
+  String get labelsSearch => 'Search items';
+
+  @override
+  String get labelsOneEach => '1 each';
+
+  @override
+  String get labelsMatchStock => 'Match stock';
+
+  @override
+  String get labelsNone => 'None';
+
+  @override
+  String get labelsFewer => 'Fewer';
+
+  @override
+  String get labelsMore => 'More';
+
+  @override
+  String labelsInStock(String quantity) {
+    return 'In stock: $quantity';
+  }
+
+  @override
+  String get labelsDone => 'Done';
 }

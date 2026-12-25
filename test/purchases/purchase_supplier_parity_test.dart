@@ -565,7 +565,7 @@ void main() {
     );
 
     testWidgets(
-      'SupplierPaymentsScreen displays D08 confirmed/pending/projected balances and D07 allocation selector',
+      'SupplierPaymentsScreen shows what is owed after waiting payments and the bill selector',
       (tester) async {
         final supplierUuid = 'sup-ui-2';
         await tester.runAsync(() async {
@@ -624,7 +624,7 @@ void main() {
         );
         for (
           var i = 0;
-          i < 20 && find.textContaining('Confirmed balance').evaluate().isEmpty;
+          i < 20 && find.text('You owe').evaluate().isEmpty;
           i++
         ) {
           await tester.runAsync(
@@ -633,13 +633,9 @@ void main() {
           await tester.pump();
         }
 
-        expect(find.text('Confirmed balance: ₹100.00'), findsOneWidget);
-        expect(find.text('Pending on this device: ₹30.00'), findsOneWidget);
-        expect(
-          find.text('Projected balance after sync: ₹70.00'),
-          findsOneWidget,
-        );
-        expect(find.text('Oldest unpaid bills (FIFO)'), findsOneWidget);
+        expect(find.text('₹70.00'), findsOneWidget);
+        expect(find.text('₹30.00 paid, waiting to sync'), findsOneWidget);
+        expect(find.text('Oldest unpaid bill first'), findsOneWidget);
         expect(find.text('Reference (optional)'), findsOneWidget);
         expect(find.text('Notes (optional)'), findsOneWidget);
         expect(tester.takeException(), isNull);

@@ -713,14 +713,16 @@ class _CloudStatusMessage extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: isError
-            ? AppColors.error.withValues(alpha: 0.08)
-            : AppColors.success.withValues(alpha: 0.08),
+            ? AppColors.dangerOf(context).withValues(alpha: 0.08)
+            : AppColors.successOf(context).withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         text,
         style: TextStyle(
-          color: isError ? AppColors.error : AppColors.success,
+          color: isError
+              ? AppColors.dangerOf(context)
+              : AppColors.successOf(context),
           fontSize: 12,
           fontWeight: FontWeight.w700,
         ),

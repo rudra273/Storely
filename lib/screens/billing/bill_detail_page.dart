@@ -223,12 +223,15 @@ class _BillDetailPageState extends State<_BillDetailPage> {
       case _BillMenuAction.whatsapp:
         widget.onSendWhatsApp(_bill);
       case _BillMenuAction.profit:
-        showModalBottomSheet<void>(
+        showModalBottomSheet<bool>(
           context: context,
           isScrollControlled: true,
           backgroundColor: Colors.transparent,
           builder: (_) => _BillProfitSheet(bill: _bill),
-        );
+        ).then((saved) {
+          // The page holds the old commission until it is read again.
+          if (saved == true && mounted) _load();
+        });
       case _BillMenuAction.history:
         showBillHistory(context, _bill);
       case _BillMenuAction.cancel:
@@ -292,7 +295,9 @@ class _BillDetailPageState extends State<_BillDetailPage> {
                             value: _BillMenuAction.cancel,
                             child: Text(
                               l10n.cancelBill,
-                              style: const TextStyle(color: AppColors.error),
+                              style: TextStyle(
+                                color: AppColors.dangerOf(context),
+                              ),
                             ),
                           ),
                       ],

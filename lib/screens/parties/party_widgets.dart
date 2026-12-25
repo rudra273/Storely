@@ -1,17 +1,24 @@
 part of '../parties_screen.dart';
 
-/// "To Collect" (green) or "To Pay" (red) for a signed balance.
+/// Words and colour for a signed balance, the same as in the Parties list:
+/// to collect is red, to pay is blue, settled is green.
 ({String label, Color color}) _balanceTone(
   BuildContext context,
   double balance,
 ) {
   if (balance > 0.005) {
-    return (label: 'To Collect', color: AppColors.successOf(context));
+    return (
+      label: context.l10n.partiesToCollect,
+      color: AppColors.dangerOf(context),
+    );
   }
   if (balance < -0.005) {
-    return (label: 'To Pay', color: AppColors.dangerOf(context));
+    return (label: context.l10n.partiesToPay, color: AppColors.infoOf(context));
   }
-  return (label: 'Settled', color: AppColors.secondaryLabelOf(context));
+  return (
+    label: context.l10n.partiesSettled,
+    color: AppColors.successOf(context),
+  );
 }
 
 /// Customers / Suppliers toggle with counts: a white track with a hairline;
@@ -338,32 +345,6 @@ class _PartyInitials extends StatelessWidget {
           color: AppColors.labelOf(context),
           fontWeight: FontWeight.w700,
         ),
-      ),
-    );
-  }
-}
-
-class _PartyAvatar extends StatelessWidget {
-  final Party party;
-
-  const _PartyAvatar({required this.party});
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = party.isSupplier
-        ? AppColors.iconSurfaceOf(context)
-        : AppColors.accentSoftOf(context);
-    final fg = party.isSupplier
-        ? AppColors.iconGlyphOf(context)
-        : AppColors.onAccentSoftOf(context);
-    return Container(
-      width: 38,
-      height: 38,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: bg, borderRadius: AppRadius.mdRadius),
-      child: Text(
-        party.name.isEmpty ? '?' : party.name.characters.first.toUpperCase(),
-        style: AppText.headline.copyWith(color: fg),
       ),
     );
   }

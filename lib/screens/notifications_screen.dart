@@ -178,7 +178,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   children: [
                     LeadingIconChip(
                       icon: _icon(item.kind),
-                      color: AppColors.error,
+                      color: AppColors.dangerOf(context),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(

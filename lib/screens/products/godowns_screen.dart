@@ -210,7 +210,7 @@ class _GodownRow extends StatelessWidget {
                     value: onDelete,
                     child: Text(
                       context.l10n.delete,
-                      style: const TextStyle(color: AppColors.error),
+                      style: TextStyle(color: AppColors.dangerOf(context)),
                     ),
                   ),
                 ],

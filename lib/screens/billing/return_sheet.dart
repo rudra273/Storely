@@ -259,7 +259,9 @@ class _ReturnSheetState extends State<_ReturnSheet> {
               Text(
                 'More than the ${rupees(widget.bill.balanceDue)} due. '
                 'Choose Refund.',
-                style: AppText.caption.copyWith(color: AppColors.error),
+                style: AppText.caption.copyWith(
+                  color: AppColors.dangerOf(context),
+                ),
               ),
             const SizedBox(height: AppSpacing.md),
             FilledButton.icon(

@@ -580,7 +580,7 @@ class _BillLineRow extends StatelessWidget {
                 icon: Icon(
                   Icons.delete_outline_rounded,
                   size: 20,
-                  color: AppColors.error,
+                  color: AppColors.dangerOf(context),
                 ),
               ),
             ],
@@ -588,7 +588,9 @@ class _BillLineRow extends StatelessWidget {
           if (invalidQuantity)
             Text(
               saleQuantityGuidance,
-              style: AppText.caption.copyWith(color: AppColors.error),
+              style: AppText.caption.copyWith(
+                color: AppColors.dangerOf(context),
+              ),
             ),
         ],
       ),

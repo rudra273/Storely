@@ -140,7 +140,7 @@ class _StockerPhotoPageState extends State<StockerPhotoPage> {
       problem = widget.bill
           ? 'This does not look like a supplier bill, so it was not counted. Take a clear photo of the whole bill.'
           : items!.isBill
-          ? 'This is a supplier bill, so nothing was added and it was not counted. Add it in New purchase, from Store → Purchases.'
+          ? 'This is a supplier bill, so nothing was added and it was not counted. Add it in New purchase, from Home → Purchases.'
           : 'This does not look like a list of items, so it was not counted. Take a clear photo of the whole list.';
     } catch (error) {
       problem = stockerProblem(error);

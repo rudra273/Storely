@@ -508,7 +508,7 @@
   "storeNoMatches": "No matching settings",
   "storeScopeChanged": "Shop changed. Search settings again.",
   "storeHelp": "Store Help",
-  "storeHelpIntro": "Store is where you set the business rules used by products, bills, and sync.",
+  "storeHelpIntro": "More is where you set the business rules used by products, bills, and sync.",
   "storeHelpSetup": "Before daily use",
   "storeHelpProfile": "Fill Store Profile first so bills show the right business details.",
   "storeHelpSuppliers": "Add suppliers in Parties before purchases for supplier-wise stock history.",
@@ -983,7 +983,7 @@
   "homeFirstBillTitle": "Create your first bill",
   "homeFirstBillDetail": "Pick your items, take the payment, then share or print the bill.",
   "onboardLanguageTitle": "Choose your language",
-  "onboardLanguageHint": "अपनी भाषा चुनें. You can change it later in Store settings.",
+  "onboardLanguageHint": "अपनी भाषा चुनें. You can change it later in More → App settings.",
   "loginSubtitle": "Log in to start billing. Bills stay on your phone and work offline.",
   "loginWithGoogle": "Continue with Google",
   "loginJoinBusiness": "Join a business",
@@ -991,10 +991,10 @@
   "loginGoogleUnavailable": "Google login did not work on this phone. Check Google Play services and try again.",
   "loginFailed": "Could not log in. Check your internet and try again.",
   "joinBusinessTitle": "Join a business as staff",
-  "joinBusinessStep1": "Ask the owner to invite your Gmail address from Store → Team Members.",
+  "joinBusinessStep1": "Ask the owner to invite your Gmail address from More → Manage staff.",
   "joinBusinessStep2": "Then continue with that Google account here. You join their business automatically.",
   "joinNoInviteTitle": "No invitation yet",
-  "joinNoInviteBody": "There is no invitation for {email}. Ask the owner to invite this Gmail address from Store → Team Members, then try again.",
+  "joinNoInviteBody": "There is no invitation for {email}. Ask the owner to invite this Gmail address from More → Manage staff, then try again.",
   "joinTryAgain": "Try again",
   "joinStillNoInvite": "Still no invitation for this address.",
   "joinUseAnotherAccount": "Use another Google account",
@@ -1036,7 +1036,7 @@
   "bizPlanPremium": "Premium",
   "bizPlanFree": "Free plan",
   "bizPickTitle": "Which business?",
-  "bizPickBody": "Your account has more than one business. Choose the one to open on this phone. You can switch later in Store, Businesses.",
+  "bizPickBody": "Your account has more than one business. Choose the one to open on this phone. You can switch later in More → Store Profile.",
   "bizInvitations": "Invitations",
   "bizOpening": "Opening the business…",
   "bizDone": "Done",
@@ -2779,10 +2779,10 @@
       }
     }
   },
-  "spayReceipts": "Purchase receipts",
+  "spayReceipts": "Bills",
   "spayNotRecorded": "Not recorded",
-  "spayAllocation": "Allocation",
-  "spayFifo": "Oldest unpaid bills (FIFO)",
+  "spayAllocation": "For which bill?",
+  "spayFifo": "Oldest unpaid bill first",
   "spayAmount": "Amount (₹)",
   "spayReference": "Reference (optional)",
   "spayDate": "Payment date: {date}",
@@ -2793,7 +2793,7 @@
       }
     }
   },
-  "spaySave": "Save payment on this device",
+  "spaySave": "Save payment",
   "spaySync": "Sync payments",
   "spayConfirmedList": "Confirmed server payments",
   "spayRef": "Ref: {reference}",
@@ -2805,7 +2805,7 @@
     }
   },
   "spayReverse": "Reverse",
-  "spayQueue": "Device payment queue",
+  "spayQueue": "Payments waiting to sync",
   "spayOneInvoice": "Specific invoice",
   "npDecimals": "Enter a number with up to {places} decimal places",
   "@npDecimals": {
@@ -3662,5 +3662,101 @@
   "askUnitBody": "You can add this unit again later.",
   "askLeaveTitle": "Discard changes?",
   "askPartyLeave": "What you entered for this party is not saved yet.",
-  "inviteBadEmail": "Enter a full email address, such as name@gmail.com"
+  "inviteBadEmail": "Enter a full email address, such as name@gmail.com",
+  "spayYouOwe": "You owe",
+  "spayWaiting": "{amount} paid, waiting to sync",
+  "@spayWaiting": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "profitTitle": "{bill} Profit",
+  "@profitTitle": {
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "profitSales": "Sales (after discount)",
+  "profitCost": "Cost",
+  "profitGross": "Gross Profit",
+  "profitLoss": "Loss",
+  "profitNet": "Net Profit",
+  "profitNetLoss": "Net Loss",
+  "profitCommissionPercent": "Partner Commission %",
+  "profitCommission": "Commission Payable",
+  "profitSave": "Save Commission",
+  "profitSaved": "Commission saved for this bill",
+  "aboutTagline": "Bills, stock and dues for your shop",
+  "aboutVersion": "Version {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutGoodToKnow": "Good to know",
+  "aboutOffline": "Owners can make bills without internet.",
+  "aboutBackup": "Free backs up 100 items and 500 bills online. Premium backs up more.",
+  "aboutData": "Your shop data stays yours.",
+  "partyBalanceAfter": "Bal {amount}",
+  "@partyBalanceAfter": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsTitle": "Labels per item",
+  "labelsCount": "{count, plural, =1{1 label} other{{count} labels}}",
+  "@labelsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@labelsItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsPages": "{count, plural, =1{1 page} other{{count} pages}} · tap to choose items and copies",
+  "@labelsPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsCopiesOf": "Labels for {item}",
+  "@labelsCopiesOf": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsSearch": "Search items",
+  "labelsOneEach": "1 each",
+  "labelsMatchStock": "Match stock",
+  "labelsNone": "None",
+  "labelsFewer": "Fewer",
+  "labelsMore": "More",
+  "labelsInStock": "In stock: {quantity}",
+  "@labelsInStock": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsDone": "Done"
 }

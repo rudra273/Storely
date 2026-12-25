@@ -141,7 +141,7 @@ class _BackupSheetState extends State<BackupSheet> {
                   ? 'No manual backup yet. Unsynced records can be lost with this phone.'
                   : 'Last backup ${DateFormat('dd MMM yyyy, hh:mm a').format(last)}',
               style: AppText.caption.copyWith(
-                color: stale ? AppColors.error : null,
+                color: stale ? AppColors.dangerOf(context) : null,
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -181,7 +181,9 @@ class _BackupSheetState extends State<BackupSheet> {
               const SizedBox(height: AppSpacing.md),
               Text(
                 _message!,
-                style: AppText.caption.copyWith(color: AppColors.error),
+                style: AppText.caption.copyWith(
+                  color: AppColors.dangerOf(context),
+                ),
               ),
             ],
           ],

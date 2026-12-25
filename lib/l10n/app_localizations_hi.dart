@@ -1205,7 +1205,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storeHelpIntro =>
-      'दुकान टैब में सामान, बिल और सिंक की सेटिंग्स तय करें।';
+      '“और” टैब में सामान, बिल और सिंक की सेटिंग्स तय करें।';
 
   @override
   String get storeHelpSetup => 'इस्तेमाल शुरू करने से पहले';
@@ -2192,7 +2192,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onboardLanguageHint =>
-      'Choose your language. इसे बाद में स्टोर सेटिंग में बदल सकते हैं।';
+      'Choose your language. इसे बाद में और → ऐप सेटिंग्स में बदल सकते हैं।';
 
   @override
   String get loginSubtitle =>
@@ -2220,7 +2220,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get joinBusinessStep1 =>
-      'मालिक से कहें कि स्टोर → टीम के सदस्य से आपका Gmail पता आमंत्रित करें।';
+      'मालिक से कहें कि और → स्टाफ़ से आपका Gmail पता आमंत्रित करें।';
 
   @override
   String get joinBusinessStep2 =>
@@ -2231,7 +2231,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String joinNoInviteBody(String email) {
-    return '$email के लिए कोई आमंत्रण नहीं है। मालिक से कहें कि स्टोर → टीम के सदस्य से यह Gmail पता आमंत्रित करें, फिर दोबारा कोशिश करें।';
+    return '$email के लिए कोई आमंत्रण नहीं है। मालिक से कहें कि और → स्टाफ़ से यह Gmail पता आमंत्रित करें, फिर दोबारा कोशिश करें।';
   }
 
   @override
@@ -2351,7 +2351,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get bizPickBody =>
-      'आपके खाते में एक से ज़्यादा व्यवसाय हैं। इस फ़ोन पर खोलने के लिए एक चुनें। बाद में स्टोर, व्यवसाय में बदल सकते हैं।';
+      'आपके खाते में एक से ज़्यादा व्यवसाय हैं। इस फ़ोन पर खोलने के लिए एक चुनें। बाद में और → स्टोर प्रोफ़ाइल में बदल सकते हैं।';
 
   @override
   String get bizInvitations => 'निमंत्रण';
@@ -5225,13 +5225,13 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get spayReceipts => 'खरीद के बिल';
+  String get spayReceipts => 'बिल';
 
   @override
   String get spayNotRecorded => 'नहीं लिखा';
 
   @override
-  String get spayAllocation => 'किस बिल के लिए';
+  String get spayAllocation => 'किस बिल के लिए?';
 
   @override
   String get spayFifo => 'सबसे पुराने बकाया बिल पहले';
@@ -5248,7 +5248,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get spaySave => 'इस फ़ोन पर भुगतान सेव करें';
+  String get spaySave => 'भुगतान सेव करें';
 
   @override
   String get spaySync => 'भुगतान सिंक करें';
@@ -5265,7 +5265,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get spayReverse => 'रद्द करें';
 
   @override
-  String get spayQueue => 'इस फ़ोन के भुगतान';
+  String get spayQueue => 'सिंक होने वाले भुगतान';
 
   @override
   String get spayOneInvoice => 'एक खास बिल';
@@ -6220,6 +6220,142 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get inviteBadEmail => 'पूरा ईमेल डालें, जैसे name@gmail.com';
+
+  @override
+  String get spayYouOwe => 'आपको देने हैं';
+
+  @override
+  String spayWaiting(String amount) {
+    return '$amount का भुगतान सिंक होना बाकी है';
+  }
+
+  @override
+  String profitTitle(String bill) {
+    return '$bill का मुनाफ़ा';
+  }
+
+  @override
+  String get profitSales => 'बिक्री (छूट के बाद)';
+
+  @override
+  String get profitCost => 'लागत';
+
+  @override
+  String get profitGross => 'सकल मुनाफ़ा';
+
+  @override
+  String get profitLoss => 'नुकसान';
+
+  @override
+  String get profitNet => 'शुद्ध मुनाफ़ा';
+
+  @override
+  String get profitNetLoss => 'शुद्ध नुकसान';
+
+  @override
+  String get profitCommissionPercent => 'पार्टनर कमीशन %';
+
+  @override
+  String get profitCommission => 'देना है कमीशन';
+
+  @override
+  String get profitSave => 'कमीशन सेव करें';
+
+  @override
+  String get profitSaved => 'इस बिल का कमीशन सेव हो गया';
+
+  @override
+  String get aboutTagline => 'आपकी दुकान के बिल, स्टॉक और बकाया';
+
+  @override
+  String aboutVersion(String version) {
+    return 'वर्शन $version';
+  }
+
+  @override
+  String get aboutGoodToKnow => 'काम की बातें';
+
+  @override
+  String get aboutOffline => 'मालिक बिना इंटरनेट के भी बिल बना सकते हैं।';
+
+  @override
+  String get aboutBackup =>
+      'फ़्री में 100 सामान और 500 बिल का ऑनलाइन बैकअप होता है। प्रीमियम में इससे ज़्यादा।';
+
+  @override
+  String get aboutData => 'आपकी दुकान का डेटा आपका ही रहता है।';
+
+  @override
+  String partyBalanceAfter(String amount) {
+    return 'बकाया $amount';
+  }
+
+  @override
+  String get labelsTitle => 'हर सामान के लेबल';
+
+  @override
+  String labelsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count लेबल',
+      one: '1 लेबल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सामान',
+      one: '1 सामान',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पेज',
+      one: '1 पेज',
+    );
+    return '$_temp0 · सामान और संख्या चुनने के लिए दबाएँ';
+  }
+
+  @override
+  String labelsCopiesOf(String item) {
+    return '$item के लेबल';
+  }
+
+  @override
+  String get labelsSearch => 'सामान खोजें';
+
+  @override
+  String get labelsOneEach => 'हर एक का 1';
+
+  @override
+  String get labelsMatchStock => 'स्टॉक जितने';
+
+  @override
+  String get labelsNone => 'कोई नहीं';
+
+  @override
+  String get labelsFewer => 'कम करें';
+
+  @override
+  String get labelsMore => 'बढ़ाएँ';
+
+  @override
+  String labelsInStock(String quantity) {
+    return 'स्टॉक में: $quantity';
+  }
+
+  @override
+  String get labelsDone => 'हो गया';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -7419,7 +7555,7 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get storeHelpIntro =>
-      'Items, bills aur sync ke business rules Store mein set hote hain.';
+      'Items, bills aur sync ke business rules More mein set hote hain.';
 
   @override
   String get storeHelpSetup => 'Roz ke kaam se pehle';
@@ -8374,7 +8510,7 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get onboardLanguageHint =>
-      'Choose your language. Ise baad mein Store settings mein badal sakte hain.';
+      'Choose your language. Ise baad mein More → App settings mein badal sakte hain.';
 
   @override
   String get loginSubtitle =>
@@ -8402,7 +8538,7 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get joinBusinessStep1 =>
-      'Owner se kahein ki Store → Team Members se aapke Gmail address ko invite karein.';
+      'Owner se kahein ki More → Staff se aapke Gmail address ko invite karein.';
 
   @override
   String get joinBusinessStep2 =>
@@ -8413,7 +8549,7 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String joinNoInviteBody(String email) {
-    return '$email ke liye koi invitation nahi hai. Owner se kahein ki Store → Team Members se is Gmail address ko invite karein, phir koshish karein.';
+    return '$email ke liye koi invitation nahi hai. Owner se kahein ki More → Staff se is Gmail address ko invite karein, phir koshish karein.';
   }
 
   @override
@@ -8534,7 +8670,7 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get bizPickBody =>
-      'Aapke account mein ek se zyada business hain. Is phone par jo kholna hai use chunein. Baad mein Store, Businesses mein badal sakte hain.';
+      'Aapke account mein ek se zyada business hain. Is phone par jo kholna hai use chunein. Baad mein More → Store Profile mein badal sakte hain.';
 
   @override
   String get bizInvitations => 'Invitations';
@@ -11316,13 +11452,13 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   }
 
   @override
-  String get spayReceipts => 'Kharid ke bills';
+  String get spayReceipts => 'Bills';
 
   @override
   String get spayNotRecorded => 'Nahi likha';
 
   @override
-  String get spayAllocation => 'Kis bill ke liye';
+  String get spayAllocation => 'Kis bill ke liye?';
 
   @override
   String get spayFifo => 'Sabse purane baaki bill pehle';
@@ -11339,7 +11475,7 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   }
 
   @override
-  String get spaySave => 'Is phone par payment save karein';
+  String get spaySave => 'Payment save karein';
 
   @override
   String get spaySync => 'Payment sync karein';
@@ -11356,7 +11492,7 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String get spayReverse => 'Reverse';
 
   @override
-  String get spayQueue => 'Is phone ke payment';
+  String get spayQueue => 'Sync hone wale payments';
 
   @override
   String get spayOneInvoice => 'Ek khaas bill';
@@ -12316,4 +12452,140 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get inviteBadEmail => 'Poora email daalein, jaise name@gmail.com';
+
+  @override
+  String get spayYouOwe => 'Aapko dena hai';
+
+  @override
+  String spayWaiting(String amount) {
+    return '$amount payment sync hona baaki hai';
+  }
+
+  @override
+  String profitTitle(String bill) {
+    return '$bill ka profit';
+  }
+
+  @override
+  String get profitSales => 'Sale (discount ke baad)';
+
+  @override
+  String get profitCost => 'Laagat';
+
+  @override
+  String get profitGross => 'Gross profit';
+
+  @override
+  String get profitLoss => 'Nuksaan';
+
+  @override
+  String get profitNet => 'Net profit';
+
+  @override
+  String get profitNetLoss => 'Net nuksaan';
+
+  @override
+  String get profitCommissionPercent => 'Partner commission %';
+
+  @override
+  String get profitCommission => 'Commission dena hai';
+
+  @override
+  String get profitSave => 'Commission save karein';
+
+  @override
+  String get profitSaved => 'Is bill ka commission save ho gaya';
+
+  @override
+  String get aboutTagline => 'Aapki dukaan ke bill, stock aur baaki';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutGoodToKnow => 'Kaam ki baatein';
+
+  @override
+  String get aboutOffline => 'Owner bina internet ke bhi bill bana sakte hain.';
+
+  @override
+  String get aboutBackup =>
+      'Free mein 100 items aur 500 bills ka online backup hota hai. Premium mein isse zyada.';
+
+  @override
+  String get aboutData => 'Aapki dukaan ka data aapka hi rehta hai.';
+
+  @override
+  String partyBalanceAfter(String amount) {
+    return 'Baaki $amount';
+  }
+
+  @override
+  String get labelsTitle => 'Har item ke labels';
+
+  @override
+  String labelsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count labels',
+      one: '1 label',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String labelsPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0 · items aur copies chunne ke liye tap karein';
+  }
+
+  @override
+  String labelsCopiesOf(String item) {
+    return '$item ke labels';
+  }
+
+  @override
+  String get labelsSearch => 'Items khojein';
+
+  @override
+  String get labelsOneEach => 'Har ek ka 1';
+
+  @override
+  String get labelsMatchStock => 'Stock jitne';
+
+  @override
+  String get labelsNone => 'Koi nahi';
+
+  @override
+  String get labelsFewer => 'Kam karein';
+
+  @override
+  String get labelsMore => 'Badhayein';
+
+  @override
+  String labelsInStock(String quantity) {
+    return 'Stock mein: $quantity';
+  }
+
+  @override
+  String get labelsDone => 'Ho gaya';
 }

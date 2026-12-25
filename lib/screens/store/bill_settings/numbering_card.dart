@@ -86,7 +86,7 @@ class NumberingCard extends StatelessWidget {
                 Text(
                   '${next.length}/${InvoiceNumbering.maxLength}',
                   style: AppText.caption.copyWith(
-                    color: tooLong ? AppColors.error : muted,
+                    color: tooLong ? AppColors.dangerOf(context) : muted,
                   ),
                 ),
               ],
@@ -131,7 +131,7 @@ class NumberingCard extends StatelessWidget {
               Text(
                 problem ?? l10n.bsCustomPattern(pattern),
                 style: AppText.caption.copyWith(
-                  color: problem == null ? muted : AppColors.error,
+                  color: problem == null ? muted : AppColors.dangerOf(context),
                 ),
               ),
               Align(

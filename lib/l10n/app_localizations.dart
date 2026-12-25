@@ -2340,7 +2340,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeHelpIntro.
   ///
   /// In en, this message translates to:
-  /// **'Store is where you set the business rules used by products, bills, and sync.'**
+  /// **'More is where you set the business rules used by products, bills, and sync.'**
   String get storeHelpIntro;
 
   /// No description provided for @storeHelpSetup.
@@ -4074,7 +4074,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardLanguageHint.
   ///
   /// In en, this message translates to:
-  /// **'अपनी भाषा चुनें. You can change it later in Store settings.'**
+  /// **'अपनी भाषा चुनें. You can change it later in More → App settings.'**
   String get onboardLanguageHint;
 
   /// No description provided for @loginSubtitle.
@@ -4122,7 +4122,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinBusinessStep1.
   ///
   /// In en, this message translates to:
-  /// **'Ask the owner to invite your Gmail address from Store → Team Members.'**
+  /// **'Ask the owner to invite your Gmail address from More → Manage staff.'**
   String get joinBusinessStep1;
 
   /// No description provided for @joinBusinessStep2.
@@ -4140,7 +4140,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinNoInviteBody.
   ///
   /// In en, this message translates to:
-  /// **'There is no invitation for {email}. Ask the owner to invite this Gmail address from Store → Team Members, then try again.'**
+  /// **'There is no invitation for {email}. Ask the owner to invite this Gmail address from More → Manage staff, then try again.'**
   String joinNoInviteBody(String email);
 
   /// No description provided for @joinTryAgain.
@@ -4350,7 +4350,7 @@ abstract class AppLocalizations {
   /// No description provided for @bizPickBody.
   ///
   /// In en, this message translates to:
-  /// **'Your account has more than one business. Choose the one to open on this phone. You can switch later in Store, Businesses.'**
+  /// **'Your account has more than one business. Choose the one to open on this phone. You can switch later in More → Store Profile.'**
   String get bizPickBody;
 
   /// No description provided for @bizInvitations.
@@ -9114,7 +9114,7 @@ abstract class AppLocalizations {
   /// No description provided for @spayReceipts.
   ///
   /// In en, this message translates to:
-  /// **'Purchase receipts'**
+  /// **'Bills'**
   String get spayReceipts;
 
   /// No description provided for @spayNotRecorded.
@@ -9126,13 +9126,13 @@ abstract class AppLocalizations {
   /// No description provided for @spayAllocation.
   ///
   /// In en, this message translates to:
-  /// **'Allocation'**
+  /// **'For which bill?'**
   String get spayAllocation;
 
   /// No description provided for @spayFifo.
   ///
   /// In en, this message translates to:
-  /// **'Oldest unpaid bills (FIFO)'**
+  /// **'Oldest unpaid bill first'**
   String get spayFifo;
 
   /// No description provided for @spayAmount.
@@ -9156,7 +9156,7 @@ abstract class AppLocalizations {
   /// No description provided for @spaySave.
   ///
   /// In en, this message translates to:
-  /// **'Save payment on this device'**
+  /// **'Save payment'**
   String get spaySave;
 
   /// No description provided for @spaySync.
@@ -9186,7 +9186,7 @@ abstract class AppLocalizations {
   /// No description provided for @spayQueue.
   ///
   /// In en, this message translates to:
-  /// **'Device payment queue'**
+  /// **'Payments waiting to sync'**
   String get spayQueue;
 
   /// No description provided for @spayOneInvoice.
@@ -10754,6 +10754,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a full email address, such as name@gmail.com'**
   String get inviteBadEmail;
+
+  /// No description provided for @spayYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe'**
+  String get spayYouOwe;
+
+  /// No description provided for @spayWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} paid, waiting to sync'**
+  String spayWaiting(String amount);
+
+  /// No description provided for @profitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{bill} Profit'**
+  String profitTitle(String bill);
+
+  /// No description provided for @profitSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales (after discount)'**
+  String get profitSales;
+
+  /// No description provided for @profitCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get profitCost;
+
+  /// No description provided for @profitGross.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross Profit'**
+  String get profitGross;
+
+  /// No description provided for @profitLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Loss'**
+  String get profitLoss;
+
+  /// No description provided for @profitNet.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Profit'**
+  String get profitNet;
+
+  /// No description provided for @profitNetLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Loss'**
+  String get profitNetLoss;
+
+  /// No description provided for @profitCommissionPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner Commission %'**
+  String get profitCommissionPercent;
+
+  /// No description provided for @profitCommission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission Payable'**
+  String get profitCommission;
+
+  /// No description provided for @profitSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Commission'**
+  String get profitSave;
+
+  /// No description provided for @profitSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission saved for this bill'**
+  String get profitSaved;
+
+  /// No description provided for @aboutTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills, stock and dues for your shop'**
+  String get aboutTagline;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutGoodToKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to know'**
+  String get aboutGoodToKnow;
+
+  /// No description provided for @aboutOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Owners can make bills without internet.'**
+  String get aboutOffline;
+
+  /// No description provided for @aboutBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Free backs up 100 items and 500 bills online. Premium backs up more.'**
+  String get aboutBackup;
+
+  /// No description provided for @aboutData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop data stays yours.'**
+  String get aboutData;
+
+  /// No description provided for @partyBalanceAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Bal {amount}'**
+  String partyBalanceAfter(String amount);
+
+  /// No description provided for @labelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels per item'**
+  String get labelsTitle;
+
+  /// No description provided for @labelsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 label} other{{count} labels}}'**
+  String labelsCount(int count);
+
+  /// No description provided for @labelsItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String labelsItems(int count);
+
+  /// No description provided for @labelsPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}} · tap to choose items and copies'**
+  String labelsPages(int count);
+
+  /// No description provided for @labelsCopiesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels for {item}'**
+  String labelsCopiesOf(String item);
+
+  /// No description provided for @labelsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items'**
+  String get labelsSearch;
+
+  /// No description provided for @labelsOneEach.
+  ///
+  /// In en, this message translates to:
+  /// **'1 each'**
+  String get labelsOneEach;
+
+  /// No description provided for @labelsMatchStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Match stock'**
+  String get labelsMatchStock;
+
+  /// No description provided for @labelsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get labelsNone;
+
+  /// No description provided for @labelsFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer'**
+  String get labelsFewer;
+
+  /// No description provided for @labelsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get labelsMore;
+
+  /// No description provided for @labelsInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock: {quantity}'**
+  String labelsInStock(String quantity);
+
+  /// No description provided for @labelsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get labelsDone;
 }
 
 class _AppLocalizationsDelegate

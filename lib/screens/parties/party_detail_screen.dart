@@ -265,7 +265,7 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
                   value: _delete,
                   child: Text(
                     context.l10n.delete,
-                    style: const TextStyle(color: AppColors.error),
+                    style: TextStyle(color: AppColors.dangerOf(context)),
                   ),
                 ),
               ],
@@ -341,7 +341,10 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
                     )
                   else
                     for (final entry in _statement.reversed)
-                      _StatementRow(entry: entry),
+                      _StatementRow(
+                        entry: entry,
+                        supplier: summary.party.isSupplier,
+                      ),
                 ],
               ),
             ),
@@ -377,7 +380,7 @@ class _PartyHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              _PartyAvatar(party: party),
+              _PartyInitials(name: party.name),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -412,7 +415,7 @@ class _PartyHeader extends StatelessWidget {
                 Expanded(
                   child: Text(
                     tone.label,
-                    style: AppText.subtitle.copyWith(color: muted),
+                    style: AppText.subtitle.copyWith(color: tone.color),
                   ),
                 ),
                 Text(
@@ -528,13 +531,22 @@ class _PartyActions extends StatelessWidget {
 
 class _StatementRow extends StatelessWidget {
   final PartyStatementEntry entry;
+  final bool supplier;
 
-  const _StatementRow({required this.entry});
+  const _StatementRow({required this.entry, required this.supplier});
 
   @override
   Widget build(BuildContext context) {
     final muted = AppColors.secondaryLabelOf(context);
-    final date = MaterialLocalizations.of(context).formatMediumDate(entry.date);
+    final date = DateFormat(
+      'd MMM yyyy',
+      context.dateLocale,
+    ).format(entry.date);
+    // A supplier's statement counts what the shop owes, so a purchase adds.
+    final change = supplier ? -entry.amount : entry.amount;
+    final balance = supplier ? -entry.balanceAfter : entry.balanceAfter;
+    // Titles come from the database helper; only payments that settle are green.
+    final isPayment = entry.title.startsWith('Payment') && change < 0;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       title: Text(entry.title, style: AppText.body),
@@ -547,13 +559,15 @@ class _StatementRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
-            '${entry.amount >= 0 ? '+' : '−'}${rupees(entry.amount.abs())}',
+            '${change >= 0 ? '+' : '−'}${rupees(entry.amount.abs())}',
             style: AppText.subtitle.copyWith(
-              color: entry.amount >= 0 ? AppColors.success : AppColors.error,
+              color: isPayment
+                  ? AppColors.successOf(context)
+                  : AppColors.labelOf(context),
             ),
           ),
           Text(
-            'Bal ${rupees(entry.balanceAfter)}',
+            context.l10n.partyBalanceAfter(rupees(balance)),
             style: AppText.caption.copyWith(color: muted),
           ),
         ],
