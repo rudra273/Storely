@@ -120,8 +120,6 @@
       }
     }
   },
-  "welcomeTitle": "Welcome to Storely",
-  "welcomeCreate": "Add your shop name to get started",
   "startFresh": "Start Fresh",
   "shopName": "Store Name",
   "required": "Required",

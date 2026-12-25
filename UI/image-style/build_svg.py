@@ -1,4 +1,4 @@
-"""Writes the two-tone Storely icons (light + dark) and preview.html.
+"""Writes the two-tone Storely icons (light + dark).
 
 Run: python3 UI/image-style/build_svg.py
 """
@@ -128,38 +128,7 @@ def svg(content, t):
             f'stroke-linejoin="round">{content}</g></svg>\n')
 
 
-HOME = [("bills", "Invoices"), ("add-item", "Add item"), ("purchases", "New purchase"),
-        ("expenses", "Add expense"), ("day-book", "Day book"), ("reports", "Reports"),
-        ("labels", "Labels")]
-MORE = [("bills", "Bills"), ("reports", "Reports"), ("day-book", "Day book"),
-        ("expenses", "Expenses"), ("purchases", "Purchases"), ("labels", "Labels")]
-
-
-def preview():
-    img = lambda n, th: f'<img src="svg/{th}/{n}.svg" alt="">'
-    cols = ""
-    for th in THEMES:
-        home = "".join(f'<div class="q"><i>{img(n, th)}</i>{l}</div>' for n, l in HOME)
-        more = "".join(f'<div class="m">{img(n, th)}<span>{l}</span></div>' for n, l in MORE)
-        big = "".join(img(n, th) for n in icons(THEMES[th]))
-        cols += (f'<section class="{th}"><h2>Home · Quick Actions</h2><div class="home">{home}</div>'
-                 f'<h2>More · My business</h2><div class="more">{more}</div>'
-                 f'<h2>All 8, large</h2><div class="big">{big}</div></section>')
-    return f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>Storely SVG icons</title>
-<meta name="viewport" content="width=device-width"><style>
-*{{box-sizing:border-box}}body{{margin:0;display:flex;flex-wrap:wrap;font:500 13px/1.25 Roboto,system-ui,sans-serif}}
-section{{flex:1 1 380px;padding:20px 16px;min-height:100vh}}h2{{font-size:17px;margin:20px 0 12px}}
-.light{{background:#F8F9FA;color:#16171B;--c:#fff;--b:#E8EAED}}.dark{{background:#0F1115;color:#F9FAFB;--c:#16181D;--b:#2A2E36}}
-.home{{display:flex;flex-wrap:wrap;gap:12px 8px}}.q{{width:80px;text-align:center}}
-.q i{{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 8px;background:var(--c);border:1px solid var(--b);border-radius:18px}}
-.q img{{width:36px;height:36px}}.more{{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}}
-.m{{background:var(--c);border:1px solid var(--b);border-radius:18px;padding:16px 8px;text-align:center;font-size:14px}}
-.m img{{display:block;width:40px;height:40px;margin:0 auto 10px}}.big{{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}}.big img{{width:100%}}
-</style>{cols}</html>"""
-
-
 for name, theme in THEMES.items():
     (OUT / name).mkdir(parents=True, exist_ok=True)
     for icon, content in icons(theme).items():
         (OUT / name / f"{icon}.svg").write_text(svg(content, theme))
-(HERE / "preview.html").write_text(preview())

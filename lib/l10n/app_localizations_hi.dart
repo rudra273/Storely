@@ -339,12 +339,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get placeOfSupplyCode => 'आपूर्ति राज्य कोड';
 
   @override
-  String get welcomeTitle => 'Storely में आपका स्वागत है';
-
-  @override
-  String get welcomeCreate => 'शुरू करने के लिए अपनी दुकान का नाम लिखें';
-
-  @override
   String get startFresh => 'नई शुरुआत';
 
   @override
@@ -7137,12 +7131,6 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get placeOfSupplyCode => 'Place of supply ka state code';
-
-  @override
-  String get welcomeTitle => 'Storely mein aapka swagat hai';
-
-  @override
-  String get welcomeCreate => 'Shuru karne ke liye dukaan ka naam likhein';
 
   @override
   String get startFresh => 'Nayi shuruaat';

@@ -92,10 +92,6 @@ class TestKeys {
   // Scan screen
   static const scanBillBtn = 'btn_scan_bill';
 
-  // Welcome / onboarding
-  static const welcomeShopNameField = 'field_welcome_shop_name';
-  static const welcomeContinueBtn = 'btn_welcome_continue';
-
   /// Build a per-item identifier, e.g. `productRow(42) -> 'product_row_42'`.
   static String productRow(Object id) => 'product_row_$id';
   static String billRow(Object id) => 'bill_row_$id';

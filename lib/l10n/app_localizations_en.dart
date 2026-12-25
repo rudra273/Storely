@@ -339,12 +339,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeOfSupplyCode => 'Place of supply state code';
 
   @override
-  String get welcomeTitle => 'Welcome to Storely';
-
-  @override
-  String get welcomeCreate => 'Add your shop name to get started';
-
-  @override
   String get startFresh => 'Start Fresh';
 
   @override

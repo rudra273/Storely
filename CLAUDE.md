@@ -7,8 +7,8 @@ products and create bills. Local SQLite (`lib/db`) + optional cloud sync
 The UI design system lives in `lib/theme/` (colors, spacing, radius, typography,
 shared widgets). Consume those tokens and shared widgets — do not hand-roll
 `Container` decorations, magic spacing/radius numbers, or one-off card styles.
-See the [current UI audit](UI/README.md) for observations and proposals.
-The design template is pending reference review. Use the semantic
+The [design guide](UI/claude-designs/02-design-profile.md) explains the look; picture
+and logo sources are listed in [UI/README.md](UI/README.md). Use the semantic
 `AppColors.…Of(context)` helpers for light and dark mode and `AppText` for
 typography. See the [logo guide](docs/android-logo.md) for icon assets.
 Screens must fit at 200% text (`test/app/large_text_test.dart`) and keep 48 dp

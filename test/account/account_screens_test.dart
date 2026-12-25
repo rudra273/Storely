@@ -12,7 +12,7 @@ import '../support/test_database.dart';
 import '../support/widget_io.dart';
 
 /// The account screens (design "Account: switch, sign out, remove data";
-/// copy ids from docs/account-switching-plan.md §5): More → Account, R1,
+/// see docs/mobile-access-architecture.md): More → Account, R1,
 /// S6 and S7.
 void main() {
   final db = DatabaseHelper.instance;

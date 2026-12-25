@@ -1,6 +1,6 @@
 # Storely AI upgrade: one standard for every agent
 
-Started 23 Dec 2026. **Steps 1 to 3 are built and on local `dev`. Nothing is released yet** (see Build order).
+Started 23 Dec 2026. **Steps 1 to 3 are built and live on the server and website; the app ships them in 1.1.0** (see Build order).
 
 Storely AI works today. This plan gives its agents one shared structure, designed
 step by step. Each decision is added here as it is made.

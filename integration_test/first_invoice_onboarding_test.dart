@@ -6,7 +6,6 @@ import 'package:sqflite/sqflite.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/main.dart' show AppShell;
 import 'package:storely/screens/reminder_host.dart';
-import 'package:storely/screens/welcome_screen.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/services/app_settings_service.dart';
 import 'package:storely/services/home_section_prefs.dart';
@@ -62,32 +61,20 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      var shopCreated = false;
       try {
         expect(await db.hasCompletedShopSetup(), isFalse);
+        // Sign-in and naming the shop need Google, which cannot run in an
+        // automated test, so start with a named shop.
+        await db.saveShopName('My Shop');
         await tester.pumpWidget(
           MaterialApp(
             theme: StorelyTheme.light(),
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            // Sign-in (Google) cannot run in an automated test, so start at
-            // the create-shop step that follows it, then the app itself.
-            home: StatefulBuilder(
-              builder: (context, setState) => shopCreated
-                  ? const ReminderHost(child: AppShell())
-                  : WelcomeScreen(
-                      onComplete: () => setState(() => shopCreated = true),
-                    ),
-            ),
+            home: const ReminderHost(child: AppShell()),
           ),
         );
-        final shopField = find.descendant(
-          of: find.bySemanticsIdentifier(TestKeys.welcomeShopNameField),
-          matching: find.byType(TextFormField),
-        );
-        await enter(shopField, 'My Shop');
-        await tap(find.bySemanticsIdentifier(TestKeys.welcomeContinueBtn));
         await wait(key('onboarding-add-product'));
         expect(await db.hasCompletedShopSetup(), isTrue);
         expect((await db.getAllProducts()), isEmpty);

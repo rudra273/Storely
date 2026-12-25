@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// One local database file per Storely account on this phone, so one
-/// account never sees another's shops (docs/account-switching-plan.md).
+/// account never sees another's shops (docs/mobile-access-architecture.md).
 ///
 /// The registry lives in SharedPreferences and holds no secrets: which file
 /// belongs to which account, the account in use, and "orphan" files whose

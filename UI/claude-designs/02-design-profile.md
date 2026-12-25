@@ -328,7 +328,7 @@ switch, value or chevron. A whole row is the touch target.
   redesigned.
 
 ### Account: switch, sign out, remove data (added 17 Dec 2026)
-Logic and copy ids (S1–S7, R1, L1, T1) come from `docs/account-switching-plan.md`
+Logic and copy ids (S1–S7, R1, L1, T1) come from the old account switching plan (git history)
 §4–5. Prototype: More → Account; side-panel jumps "Account · …", "Shop elsewhere
 (R1)" and "Login · …".
 
@@ -404,7 +404,7 @@ Logic and copy ids (S1–S7, R1, L1, T1) come from `docs/account-switching-plan.
 
 ### Storely Premium pop-up (added 18 Dec 2026)
 This is a promo sheet in the spirit of Indian telecom and wallet offers (see
-`UI/ref/1000135107.jpeg`), in Storely's own look. It is one component for
+a reference picture), in Storely's own look. It is one component for
 every upgrade entry point. Prototype: side-panel jumps "Premium pop-up",
 "Premium · item limit" and "Premium · staff". More → See Premium, Storely
 Premium, Staff & roles, and S4 → Get Premium open it too.

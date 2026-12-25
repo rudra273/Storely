@@ -735,18 +735,6 @@ abstract class AppLocalizations {
   /// **'Place of supply state code'**
   String get placeOfSupplyCode;
 
-  /// No description provided for @welcomeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome to Storely'**
-  String get welcomeTitle;
-
-  /// No description provided for @welcomeCreate.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your shop name to get started'**
-  String get welcomeCreate;
-
   /// No description provided for @startFresh.
   ///
   /// In en, this message translates to:

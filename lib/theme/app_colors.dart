@@ -69,9 +69,6 @@ class AppColors {
 
   /// Home hero card: flat Storely yellow with ink text, in both themes.
   static const heroStart = yellow500;
-  static const heroEnd = yellow500;
-  static const heroStartDark = yellow500;
-  static const heroEndDark = yellow500;
   static const onHero = ink900;
   static const onHeroMuted = ink700;
 
@@ -187,10 +184,6 @@ class AppColors {
       _pick(context, onBrandGoldSoft, onBrandGoldSoftDark);
   static Color brandGoldBorderOf(BuildContext context) =>
       _pick(context, brandGoldBorder, brandGoldBorderDark);
-
-  static List<Color> heroGradientOf(BuildContext context) => isDark(context)
-      ? const [heroStartDark, heroEndDark]
-      : const [heroStart, heroEnd];
 
   static Color aiVioletOf(BuildContext context) =>
       _pick(context, aiViolet, aiVioletDark);

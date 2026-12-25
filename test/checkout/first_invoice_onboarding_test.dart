@@ -5,7 +5,6 @@ import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/screens/home_screen.dart';
-import 'package:storely/screens/welcome_screen.dart';
 import 'package:storely/l10n/l10n.dart';
 import 'package:storely/utils/test_keys.dart';
 
@@ -167,46 +166,6 @@ void main() {
       await mount(1, showGuide: false);
       await tester.tap(addItem);
       expect(add, 2);
-      await tester.pumpWidget(const SizedBox());
-      await settleIo(tester);
-    },
-  );
-  testWidgets(
-    'fresh local setup retains name on failure and prevents duplicate save submission',
-    (tester) async {
-      var completed = 0;
-      var calls = 0;
-      db.assertAdminMutation = () async {
-        calls++;
-        throw StateError('Fixture cannot save yet');
-      };
-      await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: WelcomeScreen(onComplete: () => completed++),
-        ),
-      );
-      final input = find.descendant(
-        of: find.bySemanticsIdentifier(TestKeys.welcomeShopNameField),
-        matching: find.byType(TextFormField),
-      );
-      await tester.enterText(input, 'My Shop');
-      await tester.tap(find.bySemanticsIdentifier(TestKeys.welcomeContinueBtn));
-      await settleIo(tester);
-      expect(completed, 0);
-      expect(tester.widget<TextFormField>(input).controller!.text, 'My Shop');
-      expect(calls, 1);
-      db.assertAdminMutation = null;
-      await tester.tap(find.bySemanticsIdentifier(TestKeys.welcomeContinueBtn));
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await waitForIo(
-        tester,
-        () => completed == 1,
-        reason: 'Shop setup did not complete',
-      );
-      expect(completed, 1);
-      expect(await tester.runAsync(db.hasCompletedShopSetup), isTrue);
       await tester.pumpWidget(const SizedBox());
       await settleIo(tester);
     },

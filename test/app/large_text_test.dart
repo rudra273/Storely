@@ -25,7 +25,7 @@ import '../support/test_database.dart';
 import '../support/widget_io.dart';
 
 /// The main tabs at 200 % system text on a 390 dp phone, in light and dark:
-/// nothing may overflow (see UI/visual-accessibility.md).
+/// nothing may overflow.
 void main() {
   final db = DatabaseHelper.instance;
 
