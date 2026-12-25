@@ -169,14 +169,27 @@ extension _ChatUi on _Chat {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
       children: [
-        const Text(
-          'Namaste! How can I help today?',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 19,
-            height: 1.2,
-            letterSpacing: -.45,
-          ),
+        Row(
+          children: [
+            AnalystFace(
+              mood: dictation == null
+                  ? AnalystMood.ready
+                  : AnalystMood.listening,
+              size: 52,
+            ),
+            const SizedBox(width: 14),
+            const Expanded(
+              child: Text(
+                'Namaste! How can I help today?',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 19,
+                  height: 1.2,
+                  letterSpacing: -.45,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 6),
         Text(
@@ -490,12 +503,19 @@ extension _ChatUi on _Chat {
           ),
           if (limit || offline || answer != null || early.isNotEmpty) ...[
             const SizedBox(height: 14),
-            const Row(
-              children: [
-                StorelyAiMark(),
-                SizedBox(width: 8),
-                Expanded(child: Text('Storely AI', style: _strong)),
-              ],
+            _AnalystName(
+              limit
+                  ? AnalystMood.limit
+                  : offline
+                  ? AnalystMood.offline
+                  : answer == null
+                  ? AnalystMood.thinking
+                  : choiceId != null
+                  ? AnalystMood.asking
+                  : identical(m, answered)
+                  ? AnalystMood.happy
+                  : AnalystMood.ready,
+              animate: identical(m, chat.messages.last),
             ),
             _gap,
           ],
@@ -853,13 +873,32 @@ extension _ChatUi on _Chat {
 String _questions(int n, {required bool free}) =>
     '$n ${free ? 'free ' : ''}question${n == 1 ? '' : 's'}';
 
+/// Star and its name, above an answer.
+class _AnalystName extends StatelessWidget {
+  final AnalystMood mood;
+  final bool animate;
+  const _AnalystName(this.mood, {this.animate = true});
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      AnalystFace(mood: mood, size: 32, animate: animate),
+      const SizedBox(width: 10),
+      const Expanded(child: Text('Storely Analyst', style: _strong)),
+    ],
+  );
+}
+
 class _Thinking extends StatelessWidget {
   final String step;
-  const _Thinking(this.step);
+
+  /// False when the cards above already show Star.
+  final bool face;
+  const _Thinking(this.step, {required this.face});
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
+      if (face) ...[const _AnalystName(AnalystMood.thinking), _gap],
       Row(
         children: [
           const SizedBox.square(

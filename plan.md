@@ -1,6 +1,6 @@
 # Storely: what is left to build
 
-Updated 18 Dec 2026. This file lists only work that is **not built yet**, across
+Updated 26 Dec 2026. This file lists only work that is **not built yet**, across
 the three projects:
 
 - Mobile app: `Storely` (Flutter)
@@ -44,6 +44,15 @@ Reference docs, kept on purpose:
 | storelyweb `docs/naming.md` | Web wording |
 
 ---
+
+## Bugs to fix
+
+Each bug is checked in the code before it is added. Fix only when the owner says
+so, then delete the line.
+
+| # | Where | Bug | Cause and planned fix |
+|---|---|---|---|
+| | | None open. | |
 
 ## 1. Loose ends from recent work
 

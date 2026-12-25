@@ -29,6 +29,7 @@ import 'item_picker.dart';
 import 'report_sheet.dart';
 import '../job_gate.dart';
 import '../../models/shop_job.dart';
+import 'analyst_face.dart';
 
 part 'chat_widgets.dart';
 part 'conversations.dart';
@@ -82,6 +83,9 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
   final chats = <_Thread>[];
   final drafts = <String, AiDraft>{};
   final choices = <String, BillItems>{};
+
+  /// The question answered last while this page is open; Star hops for it.
+  Json? answered;
   final speaker = AiSpeaker.instance;
 
   /// Messages whose report is on its way to the server.
@@ -468,6 +472,7 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
         }
       }
       thread.history = result.history;
+      answered = m;
       finish(m, {'answer': result.answer, 'cards': result.cards});
       final unclear = result.bills.keys.where(choices.containsKey).firstOrNull;
       if (unclear != null &&
@@ -629,7 +634,11 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
                             padding: const EdgeInsets.all(16),
                             children: [
                               for (final m in chat.messages) message(m),
-                              if (working) _Thinking(step),
+                              if (working)
+                                _Thinking(
+                                  step,
+                                  face: chat.messages.last['early'] == null,
+                                ),
                             ],
                           ),
                   ),

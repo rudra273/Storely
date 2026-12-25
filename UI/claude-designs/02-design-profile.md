@@ -223,7 +223,9 @@ icon + one sentence + one action. Examples: "Add GSTIN to print tax invoices",
 - Every AI result is a *draft* the owner confirms. AI never saves a bill or
   changes stock on its own.
 - AI branding is the Storely AI mark and wordmark (`storely-ai-logo.svg`),
-  plus the spark on the Assist bar. No robot faces.
+  plus the spark on the Assist bar. Storely Analyst has its own face, Star: one
+  yellow spark with eyes (`lib/screens/ai/analyst_face.dart`), in the chat and on
+  the Home button. Biller has its avatars. No robot faces.
 - Questions and chat happen on the full-screen **Storely AI page** (see §8),
   not in bottom sheets. The Assist bar and the bill-search mic stay as they
   are: both start a voice bill inside New Bill.
