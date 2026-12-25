@@ -9,6 +9,7 @@ import 'package:sqflite/sqflite.dart' show Database;
 import 'package:uuid/uuid.dart';
 
 import '../../db/database_helper.dart';
+import '../../models/shop_job.dart';
 import '../../models/bill_totals.dart' show roundMoney;
 import '../../models/party.dart';
 import '../../models/product.dart';
@@ -239,6 +240,10 @@ class AiTools {
   final DatabaseHelper db;
   final CheckoutScope scope;
   final bool admin;
+
+  /// What this person may do; a tool whose records their phone does not hold,
+  /// or whose work they may not do, is refused.
+  final Set<ShopJob> jobs;
   final DateTime Function() now;
 
   /// Throws when the account, shop or role changed since [scope] was captured.
@@ -251,6 +256,7 @@ class AiTools {
     this.db,
     this.scope, {
     required this.admin,
+    this.jobs = ShopJob.all,
     this.resendAfter = const Duration(milliseconds: 500),
     DateTime Function()? now,
     Future<void> Function()? check,
@@ -258,6 +264,12 @@ class AiTools {
        check = check ?? _noCheck;
 
   static Future<void> _noCheck() async {}
+
+  static const _toolJobs = {
+    'supplier_dues': ShopJob.purchases,
+    'purchases_summary': ShopJob.purchases,
+    'propose_bill': ShopJob.billing,
+  };
 
   /// The tools of [agent] that this role may use. Staff never see sales,
   /// balances or profit.
@@ -289,6 +301,9 @@ class AiTools {
     );
     if (!analystTools.contains(call.name)) return error('Unknown tool');
     if (!offered('analyst', admin: admin).contains(call.name)) {
+      return error('Not allowed for this staff role');
+    }
+    if (_toolJobs[call.name] case final job? when !jobs.contains(job)) {
       return error('Not allowed for this staff role');
     }
     try {

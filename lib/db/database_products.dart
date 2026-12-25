@@ -93,7 +93,7 @@ mixin DatabaseProducts {
     DateTime? purchaseDate,
     String? godownUuid,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items, ShopJob.purchases);
     final db = await database;
     return db.transaction((txn) async {
       final id = await _insertProductInTransaction(
@@ -200,12 +200,12 @@ mixin DatabaseProducts {
     Product product,
     CheckoutScope scope,
   ) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     return db.transaction((txn) async {
       await _assertCheckoutScope(txn, scope);
-      if (!_canMutateAsAdmin()) {
-        throw StateError('Only a shop owner/admin can add a product.');
+      if (!DatabaseHelper.instance.allows(ShopJob.items)) {
+        throw StateError(jobRefused);
       }
       if (product.shopId.isNotEmpty && product.shopId != scope.shopId) {
         throw StateError('Product belongs to another shop.');
@@ -228,14 +228,12 @@ mixin DatabaseProducts {
     String uuid,
     CheckoutScope scope,
   ) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     return db.transaction((txn) async {
       await _assertCheckoutScope(txn, scope);
-      if (!_canMutateAsAdmin()) {
-        throw StateError(
-          'Only a shop owner/admin can recover a newly added product.',
-        );
+      if (!DatabaseHelper.instance.allows(ShopJob.items)) {
+        throw StateError(jobRefused);
       }
       final rows = await _queryProducts(
         txn,
@@ -430,7 +428,7 @@ mixin DatabaseProducts {
     required double gstPercent,
     required double cessPercent,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final ids = productIds.toSet();
     if (ids.isEmpty) return 0;
     final cleanType = TaxType.clean(taxType);
@@ -495,7 +493,7 @@ mixin DatabaseProducts {
     Product product, {
     DateTime? expectedUpdatedAt,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     return db.transaction((txn) async {
       final existing = product.id == null
@@ -520,7 +518,13 @@ mixin DatabaseProducts {
       }
       final productToUpdate = await _prepareProductForWrite(
         txn,
-        product.copyWith(updatedAt: DateTime.now().toUtc()),
+        product.copyWith(
+          updatedAt: DateTime.now().toUtc(),
+          // Whoever cannot see the cost can never change it.
+          purchasePrice: current == null || DatabaseHelper.instance.seesCost
+              ? null
+              : current.purchasePrice,
+        ),
       );
       await _assertProductCodeAndBarcodeUnique(
         txn,
@@ -582,7 +586,7 @@ mixin DatabaseProducts {
     required DateTime purchaseDate,
     String source = ProductSource.mobile,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.purchases);
     if (product.id == null) throw ArgumentError('Product id is required');
     final db = await database;
     return db.transaction((txn) async {
@@ -609,7 +613,7 @@ mixin DatabaseProducts {
     String? purchaseSupplier,
     PurchaseComposerDraft? composerDraft,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.purchases);
     if (composerDraft != null) {
       await _requirePurchaseDraftAccess();
       commits = [
@@ -904,7 +908,7 @@ mixin DatabaseProducts {
     String? note,
     CheckoutScope? expectedScope,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     if (delta.abs() < stockQuantityEpsilon) return;
     final db = await database;
     await db.transaction((txn) async {
@@ -957,7 +961,7 @@ mixin DatabaseProducts {
   /// code (e.g. P3F9A2C1) so barcode labels stay small and scannable.
   /// Returns how many were assigned.
   Future<int> assignShortCodes(Iterable<int> productIds) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     var assigned = 0;
     await db.transaction((txn) async {
@@ -1008,7 +1012,7 @@ mixin DatabaseProducts {
   }
 
   Future<int> deleteProduct(int id) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     final now = _nowIso();
     final count = await db.update(
@@ -1032,7 +1036,7 @@ mixin DatabaseProducts {
   }
 
   Future<void> saveCategoryPricing(CategoryPricingSettings settings) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     final name = _normaliseName(settings.name);
     if (name == null) throw ArgumentError('Category name is required');
@@ -1053,13 +1057,13 @@ mixin DatabaseProducts {
   ];
 
   Future<void> addCategoryOption(String name) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items, ShopJob.purchases);
     final db = await database;
     await _ensureCategory(db, name);
   }
 
   Future<void> updateCategoryOption(String oldName, String newName) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     await _updateNameOption(db, 'categories', oldName, newName);
   }
@@ -1067,7 +1071,7 @@ mixin DatabaseProducts {
   /// Deletes a category; its items stay and move to no category. Returns
   /// what [restoreCategory] needs to undo it, or null if there was none.
   Future<CategoryDeletion?> deleteCategoryOption(String name) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     final value = _normaliseName(name);
     if (value == null) return null;
@@ -1120,7 +1124,7 @@ mixin DatabaseProducts {
   /// live one of the same name added since) and puts back the items that
   /// still have no category.
   Future<void> restoreCategory(CategoryDeletion deletion) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     await db.transaction((txn) async {
       final shopId = await _activeShopId(txn);
@@ -1191,7 +1195,7 @@ mixin DatabaseProducts {
 
   /// Adds a supplier party by name (or finds the existing one).
   Future<void> addSupplier(String name) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.purchases);
     final db = await database;
     await _ensureSupplier(db, name);
     notifyDatabaseChanged();
@@ -1323,7 +1327,7 @@ mixin DatabaseProducts {
     List<Product> products, {
     DateTime? purchaseDate,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     final date = purchaseDate ?? DateTime.now();
     final cleanProducts = _productsGroupedByIdentity(
@@ -1403,10 +1407,15 @@ mixin DatabaseProducts {
     Map<int, String> targets = const {},
     Map<int, bool> changeUnit = const {},
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     final date = purchaseDate ?? DateTime.now();
-    final cleanProducts = products.map(_asImportedProduct).toList();
+    final seesCost = DatabaseHelper.instance.seesCost;
+    final cleanProducts = [
+      for (final product in products.map(_asImportedProduct))
+        // Whoever cannot see the cost can never change it.
+        seesCost ? product : product.copyWith(purchasePrice: 0),
+    ];
     final batchKey = fileKey == null
         ? _importBatchKey(cleanProducts, date)
         : _itemFileKey(fileKey);

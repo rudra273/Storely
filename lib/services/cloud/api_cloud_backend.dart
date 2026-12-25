@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import '../../models/shop_job.dart';
 import '../api/api_client.dart';
 import '../api/purchase_api_sync_backend.dart';
 import '../sync/sync_backend.dart';
@@ -222,17 +223,36 @@ class ApiCloudBackend implements CloudBackend {
   @override
   Future<String?> fetchRole(String shopId) async {
     try {
-      return (await api.getJson('/v1/shops/$shopId/role'))['role']?.toString();
+      return (await fetchAccess(shopId))?.role;
     } on Object {
       return null; // the role is a convenience; sync must not fail over it
     }
   }
 
   @override
-  Future<void> inviteMember(String shopId, String email, String role) async {
+  Future<ShopAccess?> fetchAccess(String shopId) async {
+    try {
+      final data = await api.getJson('/v1/shops/$shopId/role');
+      final role = data['role']?.toString();
+      return role == null
+          ? null
+          : ShopAccess(role, ShopJob.parse(data['permissions']));
+    } on Object {
+      return null; // as [fetchRole]
+    }
+  }
+
+  @override
+  Future<void> inviteMember(
+    String shopId,
+    String email,
+    String role, {
+    Set<ShopJob>? jobs,
+  }) async {
     await api.postJson('/v1/shops/$shopId/invites', {
       'email': email,
       'role': role,
+      if (role == 'staff' && jobs != null) 'permissions': ShopJob.names(jobs),
     });
   }
 
@@ -255,12 +275,16 @@ class ApiCloudBackend implements CloudBackend {
   }
 
   @override
-  Future<void> changeMemberRole(
+  Future<void> changeMember(
     String shopId,
-    String userId,
-    String role,
-  ) async {
-    await api.patchJson('/v1/shops/$shopId/members/$userId', {'role': role});
+    String userId, {
+    String? role,
+    Set<ShopJob>? jobs,
+  }) async {
+    await api.patchJson('/v1/shops/$shopId/members/$userId', {
+      'role': ?role,
+      if (jobs != null) 'permissions': ShopJob.names(jobs),
+    });
   }
 
   @override

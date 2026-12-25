@@ -204,7 +204,7 @@ class _PurchaseItemPickerState extends State<PurchaseItemPicker> {
 
   @override
   Widget build(BuildContext context) {
-    if (!(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)) {
+    if (!canDo(ShopJob.purchases)) {
       return Scaffold(
         appBar: AppBar(),
         body: AppEmptyState(

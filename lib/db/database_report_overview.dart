@@ -246,12 +246,14 @@ mixin DatabaseReportOverview {
   Future<int> kpiOutOfStockCount();
   Future<SupplierDues> supplierDues();
 
-  /// The sales card and KPI cards. Pass [includeCosts] only for owners and
-  /// admins: profit, purchases, supplier dues and stock value are null without
-  /// it.
+  /// The sales card and KPI cards. Pass [includeCosts] only for people who may
+  /// see costs: profit, purchases, supplier dues and stock value are null
+  /// without it. Without [includePurchases] (this phone holds no supplier
+  /// bills) purchases and supplier dues are null.
   Future<ReportOverview> reportOverview(
     ReportPeriod period, {
     required bool includeCosts,
+    bool includePurchases = true,
   }) async {
     final db = await database;
     final shopId = await _activeShopId(db);
@@ -287,7 +289,8 @@ mixin DatabaseReportOverview {
       [shopId, period.current.start, period.current.end],
     )).single;
     final dues = await receivablesAgeing();
-    final bought = includeCosts
+    final purchases = includeCosts && includePurchases;
+    final bought = purchases
         ? await _purchaseTotals(period.from, period.to)
         : null;
     return ReportOverview(
@@ -318,14 +321,14 @@ mixin DatabaseReportOverview {
             )
           : null,
       purchases: bought?.bills,
-      previousPurchases: includeCosts
+      previousPurchases: purchases
           ? (await _purchaseTotals(
               period.previousFrom,
               period.previousTo,
             )).bills
           : null,
       stockAdded: bought?.added,
-      toPay: includeCosts ? await supplierDues() : null,
+      toPay: purchases ? await supplierDues() : null,
       stockValue: includeCosts
           ? roundMoney(
               (await stockValuation()).fold(0.0, (s, r) => s + r.costValue),

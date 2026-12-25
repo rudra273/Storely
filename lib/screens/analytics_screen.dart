@@ -6,13 +6,14 @@ import '../db/database_helper.dart';
 import '../l10n/l10n.dart';
 import '../models/checkout_settlement.dart';
 import '../models/report_period.dart';
-import '../services/cloud_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/money.dart';
 import 'ai/storely_ai.dart';
 import 'expenses_screen.dart';
 import 'products_screen.dart';
 import 'reports_screens.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 part 'reports_overview.dart';
 
@@ -29,14 +30,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   ReportRange _range = ReportRange(ReportRangeChoice.today);
   late Future<ReportOverview> _future = _load();
 
-  /// Profit, purchases, supplier dues and stock value: owners and admins only.
-  static bool get _showCosts =>
-      CloudService.instance.state.value.isAdmin &&
-      (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true);
+  static bool get _allowed => canDo(ShopJob.reports);
+
+  /// Purchases and supplier dues: only a phone that holds the supplier bills
+  /// can add them up.
+  static bool get _showPurchases => canDo(ShopJob.purchases);
 
   Future<ReportOverview> _load() => DatabaseHelper.instance.reportOverview(
     _range.period,
-    includeCosts: _showCosts,
+    includeCosts: _allowed,
+    includePurchases: _showPurchases,
   );
 
   void _reload() {
@@ -59,7 +62,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final costs = _showCosts;
+    if (!_allowed) return AskOwnerPage(title: l10n.reports);
+    final purchases = _showPurchases;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: navyAppBar(title: l10n.reports),
@@ -101,7 +105,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     return _Overview(
                       range: _range,
                       data: data,
-                      showCosts: costs,
+                      showCosts: true,
+                      showPurchases: purchases,
                       onOpen: _open,
                     );
                   },
@@ -132,7 +137,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 const SizedBox(height: AppSpacing.xl),
                 Text(l10n.reportsAll, style: AppText.headline),
                 const SizedBox(height: AppSpacing.md),
-                ReportShortcuts(range: _range, showCosts: costs, onOpen: _open),
+                ReportShortcuts(
+                  range: _range,
+                  showCosts: true,
+                  showPurchases: purchases,
+                  onOpen: _open,
+                ),
               ],
             ),
           ),

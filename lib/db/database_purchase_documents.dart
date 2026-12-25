@@ -4,8 +4,8 @@ mixin DatabasePurchaseDocuments {
   Future<Database> get database;
 
   Future<Map<String, dynamic>> supplierAccounting(String supplier) async {
-    if (!_canMutateAsAdmin()) {
-      throw StateError('Supplier payments require admin access.');
+    if (!DatabaseHelper.instance.allows(ShopJob.purchases)) {
+      throw StateError(jobRefused);
     }
     final db = await database;
     return _supplierAccounting(db, await _activeShopId(db), supplier);
@@ -17,12 +17,10 @@ mixin DatabasePurchaseDocuments {
   }
 
   /// What the shop owes each supplier: opening balance plus unpaid purchases,
-  /// as on the supplier's own page. Owner and admin only.
+  /// as on the supplier's own page. Needs the purchases job.
   Future<SupplierDues> supplierDues() async {
-    if (!_canMutateAsAdmin()) {
-      throw StateError(
-        'Supplier dues are available to owners and admins only.',
-      );
+    if (!DatabaseHelper.instance.allows(ShopJob.purchases)) {
+      throw StateError(jobRefused);
     }
     final db = await database;
     final shopId = await _activeShopId(db);
@@ -215,8 +213,8 @@ mixin DatabasePurchaseDocuments {
     String? reference,
     String? notes,
   }) async {
-    if (!_canMutateAsAdmin()) {
-      throw StateError('Supplier payments require admin access.');
+    if (!DatabaseHelper.instance.allows(ShopJob.purchases)) {
+      throw StateError(jobRefused);
     }
     if (!RegExp(r'^\d{1,12}(\.\d{1,2})?$').hasMatch(amount)) {
       throw ArgumentError('Enter an amount with up to two decimal places.');
@@ -395,10 +393,8 @@ mixin DatabasePurchaseDocuments {
     int limit = 50,
     int offset = 0,
   }) async {
-    if (!_canMutateAsAdmin()) {
-      throw StateError(
-        'Purchase costs are available to owners and admins only.',
-      );
+    if (!DatabaseHelper.instance.allows(ShopJob.purchases)) {
+      throw StateError(jobRefused);
     }
     final db = await database;
     final shop = await _activeShopId(db);
@@ -414,10 +410,8 @@ mixin DatabasePurchaseDocuments {
   }
 
   Future<PurchaseDocument?> getPurchaseDocumentByUuid(String uuid) async {
-    if (!_canMutateAsAdmin()) {
-      throw StateError(
-        'Purchase costs are available to owners and admins only.',
-      );
+    if (!DatabaseHelper.instance.allows(ShopJob.purchases)) {
+      throw StateError(jobRefused);
     }
     final db = await database;
     final shop = await _activeShopId(db);
@@ -480,7 +474,9 @@ mixin DatabasePurchaseDocuments {
   /// What earlier purchases teach the next one: which item each supplier's own
   /// name meant, and the pack an item was last bought in.
   Future<PurchaseMemory> getPurchaseMemory() async {
-    if (!_canMutateAsAdmin()) return const PurchaseMemory();
+    if (!DatabaseHelper.instance.allows(ShopJob.purchases)) {
+      return const PurchaseMemory();
+    }
     final db = await database;
     final rows = await db.query(
       'purchase_documents',

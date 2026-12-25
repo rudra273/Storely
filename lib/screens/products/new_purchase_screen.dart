@@ -734,8 +734,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final allowed =
-        DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+    final allowed = canDo(ShopJob.purchases);
     final busy = _saving || _committing;
     return PopScope(
       canPop: !busy && _saveError == null,

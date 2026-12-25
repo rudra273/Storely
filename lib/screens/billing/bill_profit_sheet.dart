@@ -30,6 +30,9 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
     super.dispose();
   }
 
+  /// The commission is the owner's and admins' to set.
+  bool get _canSave => CloudService.instance.state.value.isAdmin;
+
   Future<void> _saveCommission() async {
     final billId = widget.bill.id;
     if (billId == null) return;
@@ -138,6 +141,7 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
                             width: 80,
                             child: TextField(
                               controller: _commissionCtrl,
+                              readOnly: !_canSave,
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                     decimal: true,
@@ -207,12 +211,14 @@ class _BillProfitSheetState extends State<_BillProfitSheet> {
                     ),
                   ),
                 ],
-                const SizedBox(height: AppSpacing.xl),
-                FilledButton.icon(
-                  onPressed: _saveCommission,
-                  icon: const Icon(Icons.save_outlined),
-                  label: Text(l10n.profitSave),
-                ),
+                if (_canSave) ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  FilledButton.icon(
+                    onPressed: _saveCommission,
+                    icon: const Icon(Icons.save_outlined),
+                    label: Text(l10n.profitSave),
+                  ),
+                ],
               ],
             ),
           ),

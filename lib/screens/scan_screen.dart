@@ -42,6 +42,8 @@ import '../utils/checkout_code.dart';
 import 'billing/bill_ready_page.dart';
 import 'billing/invoice_options_sheet.dart';
 import 'products_screen.dart' show BillingSettingsScreen;
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 part 'scan/manual_product_widgets.dart';
 part 'scan/quick_bill_item_sheet.dart';
@@ -75,7 +77,17 @@ class ScanScreen extends StatefulWidget {
     this.focusSearchOnOpen = false,
   });
   @override
-  State<ScanScreen> createState() => _ScanScreenState();
+  State<ScanScreen> createState() =>
+      // Without the job nothing of a bill may start: no draft, camera or mic.
+      // ignore: no_logic_in_create_state
+      canDo(ShopJob.billing) ? _ScanScreenState() : _NoBillingState();
+}
+
+/// New Bill for a staff member who may not make bills.
+class _NoBillingState extends State<ScanScreen> {
+  @override
+  Widget build(BuildContext context) =>
+      AskOwnerPage(title: context.l10n.createBill);
 }
 
 class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {

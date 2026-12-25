@@ -9,6 +9,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/account_partitions.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/product.dart';
+import 'package:storely/models/shop_job.dart';
 import 'package:storely/services/cloud/cloud_backend.dart';
 import 'package:storely/services/cloud_service.dart';
 import 'package:storely/services/sync/sync_backend.dart';
@@ -60,6 +61,13 @@ class _FakeBackend implements CloudBackend {
     if (value is Exception) throw value;
     return value as String?;
   }
+
+  @override
+  Future<ShopAccess?> fetchAccess(String shopId) async =>
+      switch (await fetchRole(shopId)) {
+        final role? => ShopAccess(role),
+        _ => null,
+      };
 
   @override
   Future<void> registerShop(ShopRegistration shop) async {
@@ -235,6 +243,46 @@ void main() {
     await cloud.retryAccountCheck();
     expect(cloud.state.value.accountCheckPending, isFalse);
     expect(await productNames(), isEmpty);
+  });
+
+  test('the jobs of a staff member are remembered while offline', () async {
+    await signIn('user-a');
+    final config = cloud.state.value.config;
+    await cloud.initialize(); // starts remembering, and installs the guards
+    addTearDown(() {
+      db.assertAdminMutation = null;
+      db.isAdminMutationAllowed = null;
+      db.isJobAllowed = null;
+      db.isPremiumShop = null;
+      db.auditActor = null;
+    });
+    cloud.state.value = cloud.state.value.copyWith(config: config);
+    const access = CloudState(
+      membership: CloudMembership.member,
+      shopRole: 'staff',
+      shopJobs: {ShopJob.items, ShopJob.returns},
+    );
+    // A remembered role from before jobs existed means billing only.
+    for (final (jobs, restored) in [
+      (access.shopJobs, access.shopJobs),
+      (<ShopJob>{}, <ShopJob>{}),
+      (null, {ShopJob.billing}),
+    ]) {
+      cloud.state.value = cloud.state.value.copyWith(
+        membership: CloudMembership.member,
+        shopRole: 'staff',
+        shopJobs: jobs,
+        clearShopJobs: jobs == null,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      cloud.state.value = cloud.state.value.copyWith(
+        membership: CloudMembership.unknown,
+        clearShopRole: true,
+      );
+      await cloud.restoreAccessForTesting();
+      expect(cloud.state.value.shopRole, 'staff');
+      expect(cloud.state.value.jobs, restored);
+    }
   });
 
   test('never-synced phone data: the person is asked (S6)', () async {

@@ -4,14 +4,15 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:sqflite/sqflite.dart' show DatabaseException;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'premium_request_screen.dart';
 import '../config/app_links.dart';
-import '../config/features.dart';
 import '../db/database_helper.dart';
 import '../theme/app_theme.dart';
 import '../models/bill_settings.dart';
@@ -24,7 +25,8 @@ import '../models/shop_profile.dart';
 import '../services/app_lock_service.dart';
 import '../services/app_log.dart';
 import '../services/cloud_service.dart';
-import '../services/cloud/cloud_backend.dart' show CloudPlan;
+import '../services/cloud/cloud_backend.dart'
+    show CloudPlan, ShopInvite, ShopMember;
 import '../services/app_settings_service.dart';
 import '../services/thermal/thermal_printer_service.dart';
 import 'store/printer_setup_screen.dart';
@@ -43,22 +45,22 @@ import 'store/bill_settings_screen.dart';
 import 'store/store_profile_screen.dart';
 import 'store/reminders_screen.dart';
 import 'premium/premium_promo_sheet.dart';
-import 'ai/storely_ai.dart';
 import 'more/business_card.dart';
 import 'more/business_card_screen.dart';
 import 'more/calculator_screen.dart';
 import 'more/website_request_screen.dart';
 import 'more/whatsapp_marketing_screen.dart';
 import '../services/reminder_service.dart';
+import '../models/shop_job.dart';
 
 part 'store/store_panels.dart';
 part 'store/account_flows.dart';
 part 'store/account_screen.dart';
-part 'store/members_sheet.dart';
 part 'store/store_action_widgets.dart';
 part 'store/store_dialogs.dart';
 part 'store/app_settings_screen.dart';
 part 'store/businesses_screen.dart';
+part 'store/staff_page.dart';
 
 class StoreScreen extends StatefulWidget {
   final int refreshToken;
@@ -97,7 +99,7 @@ class _StoreScreenState extends State<StoreScreen> {
   }
 
   (String?, CloudMembership, String?, String?) _identity(CloudState state) =>
-      (state.user?.id, state.membership, state.shopRole, state.config?.url);
+      (state.user?.id, state.membership, state.access, state.config?.url);
 
   void _onSettingsSearch() {
     if (mounted) setState(() => _settingsQuery = _settingsSearch.text.trim());
@@ -415,12 +417,7 @@ class _StoreScreenState extends State<StoreScreen> {
       await _openPremium(promo: PremiumPromoContext.staff);
       return;
     }
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => const _MembersSheet(),
-    );
+    await _push(const _StaffPage());
   }
 
   void _hideStaffBanner() {
@@ -690,29 +687,6 @@ class _StoreScreenState extends State<StoreScreen> {
             ),
           ],
         ),
-      if (storelyAiEnabled)
-        _SettingsGroup(
-          title: l10n.homeStorelyAi,
-          entries: [
-            _SettingsSearchEntry(
-              targets: const [],
-              child: _SettingsRow(
-                title: 'Ask about your shop',
-                icon: Icons.auto_awesome_outlined,
-                onTap: () => openStorelyAi(context),
-              ),
-            ),
-            if (canMutate)
-              _SettingsSearchEntry(
-                targets: const [],
-                child: _SettingsRow(
-                  title: 'Bill from a paper slip',
-                  icon: Icons.document_scanner_outlined,
-                  onTap: () => openStorelyAi(context, start: AiStart.photo),
-                ),
-              ),
-          ],
-        ),
       _SettingsGroup(
         title: l10n.storeGroupSettings,
         entries: [
@@ -727,6 +701,12 @@ class _StoreScreenState extends State<StoreScreen> {
               onTap: () => _openSetting(() => _push(const _AccountScreen())),
             ),
           ),
+          if (_showsMembers(cloudState))
+            _settingsRow(
+              SettingsSearchTarget.members,
+              icon: Icons.group_outlined,
+              onTap: _openMembers,
+            ),
           _SettingsSearchEntry(
             targets: const [SettingsSearchTarget.appSettings],
             child: _SettingsRow(
@@ -780,12 +760,6 @@ class _StoreScreenState extends State<StoreScreen> {
             icon: Icons.notifications_active_outlined,
             onTap: _openReminders,
           ),
-          if (_showsMembers(cloudState))
-            _settingsRow(
-              SettingsSearchTarget.members,
-              icon: Icons.group_outlined,
-              onTap: _openMembers,
-            ),
           if (!cloudState.isSignedIn ||
               cloudState.shopRole == 'owner' ||
               cloudState.needsShopRegistration)

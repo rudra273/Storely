@@ -259,29 +259,31 @@ class _BillDetailPageState extends State<_BillDetailPage> {
                       onSelected: _handleMenu,
                       itemBuilder: (_) => [
                         if (!bill.isCreditNote &&
-                            (!bill.isPaid || cloud.isAdmin))
+                            canDo(
+                              bill.isPaid ? ShopJob.returns : ShopJob.billing,
+                            ))
                           PopupMenuItem(
                             value: _BillMenuAction.paymentStatus,
                             child: Text(
                               bill.isPaid ? l10n.markUnpaid : l10n.markPaid,
                             ),
                           ),
-                        if (cloud.isAdmin && !bill.isCreditNote) ...[
+                        if (cloud.isAdmin && !bill.isCreditNote)
                           PopupMenuItem(
                             value: _BillMenuAction.edit,
                             child: Text(l10n.edit),
                           ),
+                        if (canDo(ShopJob.returns) && !bill.isCreditNote)
                           PopupMenuItem(
                             value: _BillMenuAction.returnItems,
                             child: Text(l10n.returnItems),
                           ),
-                        ],
                         if (!bill.isCreditNote)
                           PopupMenuItem(
                             value: _BillMenuAction.whatsapp,
                             child: Text(l10n.whatsapp),
                           ),
-                        if (cloud.isAdmin && !bill.isCreditNote)
+                        if (canSeeCost && !bill.isCreditNote)
                           PopupMenuItem(
                             value: _BillMenuAction.profit,
                             child: Text(l10n.viewProfit),
@@ -290,7 +292,7 @@ class _BillDetailPageState extends State<_BillDetailPage> {
                           value: _BillMenuAction.history,
                           child: Text(l10n.history),
                         ),
-                        if (cloud.isAdmin)
+                        if (canDo(ShopJob.returns))
                           PopupMenuItem(
                             value: _BillMenuAction.cancel,
                             child: Text(

@@ -26,6 +26,8 @@ import '../products_screen.dart';
 import '../scan_screen.dart';
 import 'ai_notice.dart';
 import 'item_picker.dart';
+import '../job_gate.dart';
+import '../../models/shop_job.dart';
 
 part 'chat_widgets.dart';
 part 'conversations.dart';
@@ -101,7 +103,9 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
   /// server refuses a second question in a conversation until then.
   Future<void> running = Future.value();
   Future<void> writes = Future.value();
-  bool get admin => CloudService.instance.state.value.isAdmin;
+
+  /// Hears the shop's figures: owners, admins and staff who read reports.
+  bool get admin => canDo(ShopJob.reports);
   @override
   void initState() {
     super.initState();
@@ -416,7 +420,13 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
       await live();
       return runChatTurn(
         client: client,
-        tools: AiTools(db, scope, admin: admin, check: live),
+        tools: AiTools(
+          db,
+          scope,
+          admin: admin,
+          jobs: CloudService.instance.state.value.jobs,
+          check: live,
+        ),
         conversationId: thread.id,
         locale: language,
         question: q,
@@ -546,8 +556,8 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
   /// Supplier bills are read in New Purchase, where they are checked and saved.
   Future<void> attach() async {
     if (busy) return;
-    if (!admin) {
-      toast('Only the owner or an admin can add purchases.');
+    if (!canDo(ShopJob.purchases)) {
+      toast(context.l10n.jobAskOwnerHint);
       return;
     }
     unawaited(speaker.stop());

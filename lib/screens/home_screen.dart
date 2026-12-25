@@ -34,6 +34,8 @@ import '../services/home_search.dart';
 import '../services/cloud_service.dart';
 import '../services/home_section_prefs.dart';
 import '../utils/money.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 part 'home/home_dashboard_widgets.dart';
 part 'home/home_header.dart';
@@ -94,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   (String?, CloudMembership, String?, String?) _searchIdentity(
     CloudState state,
-  ) => (state.user?.id, state.membership, state.shopRole, state.config?.url);
+  ) => (state.user?.id, state.membership, state.access, state.config?.url);
 
   void _onCloudSearchScopeChanged() {
     final identity = _searchIdentity(CloudService.instance.state.value);
@@ -170,9 +172,7 @@ class _HomeScreenState extends State<HomeScreen> {
           shopId: scope.shopId,
           current: dates.current,
           previous: dates.previous,
-          includeProfit:
-              CloudService.instance.state.value.isAdmin &&
-              (db.isAdminMutationAllowed?.call() ?? true),
+          includeProfit: canDo(ShopJob.reports),
         ),
         NeedsAction.loadCount(),
         db.getBillSettings(),
@@ -254,9 +254,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final period = HomeSectionPrefs.instance.period;
     final showItemSetup =
-        !_hasFirstProduct &&
-        !_hasSavedOriginalInvoice &&
-        (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true);
+        !_hasFirstProduct && !_hasSavedOriginalInvoice && canDo(ShopJob.items);
 
     final shopTitle = (_shopName?.trim().isNotEmpty ?? false)
         ? _shopName!.trim()
@@ -361,32 +359,40 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(height: AppSpacing.md),
                             _FirstItemGuide(onAddProduct: widget.onAddProduct),
                           ],
-                          if (widget.onCreateBill != null &&
+                          if (canDo(ShopJob.billing) &&
+                              widget.onCreateBill != null &&
                               _loaded &&
                               _hasFirstProduct &&
                               !_hasSavedOriginalInvoice) ...[
                             const SizedBox(height: AppSpacing.md),
                             _FirstBillGuide(onCreateBill: widget.onCreateBill!),
                           ],
-                          const SizedBox(height: AppSpacing.md),
-                          _AssistBar(
-                            onTap: storelyAiEnabled ? _quickBill : _showAiPromo,
-                          ),
+                          if (canDo(ShopJob.billing)) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            _AssistBar(
+                              onTap: storelyAiEnabled
+                                  ? _quickBill
+                                  : _showAiPromo,
+                            ),
+                          ],
                           const SizedBox(height: AppSpacing.lg),
                           _QuickActionsSection(
                             onInvoices: _openBills,
-                            onAddProduct: showItemSetup
+                            onAddProduct: showItemSetup || !canDo(ShopJob.items)
                                 ? null
                                 : widget.onAddProduct,
-                            onPurchase:
-                                DatabaseHelper.instance.isAdminMutationAllowed
-                                        ?.call() ??
-                                    true
+                            onPurchase: canDo(ShopJob.purchases)
                                 ? _openPurchases
                                 : null,
-                            onExpenses: _openExpenses,
-                            onDayBook: _openDayBook,
-                            onReports: _openReports,
+                            onExpenses: canDo(ShopJob.expenses, ShopJob.reports)
+                                ? _openExpenses
+                                : null,
+                            onDayBook: canDo(ShopJob.reports)
+                                ? _openDayBook
+                                : null,
+                            onReports: canDo(ShopJob.reports)
+                                ? _openReports
+                                : null,
                             onQrSheet: _openQrSheet,
                           ),
                           const SizedBox(height: AppSpacing.xl),
@@ -443,7 +449,7 @@ class _HomeScreenState extends State<HomeScreen> {
       onTap: storelyAiEnabled ? onTap : _showAiPromo,
     );
     return [
-      if (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)
+      if (canDo(ShopJob.purchases))
         ai(
           key: 'home-photo-banner',
           picture: PromoPicture.photo,

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../models/shop_job.dart';
 import '../api/api_client.dart';
 import 'installation_consent.dart';
 
@@ -90,7 +91,7 @@ class MobileAccess {
   Future<void> check(
     ApiClient api,
     String shop, {
-    required void Function(String role) granted,
+    required void Function(String role, Set<ShopJob>? jobs) granted,
     required Future<void> Function() removed,
   }) async {
     final actor = api.user;
@@ -139,7 +140,7 @@ class MobileAccess {
         return;
       }
       _confirmed = generation;
-      granted(role);
+      granted(role, ShopJob.parse(row['permissions']));
       status.value = AccessCheck.open;
     } on Object {
       if (current() && !owner && status.value != AccessCheck.denied) {

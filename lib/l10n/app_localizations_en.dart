@@ -1168,7 +1168,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get storeMembers => 'Team Members';
+  String get storeMembers => 'Staff';
 
   @override
   String get storeReportProblem => 'Report a problem';
@@ -2231,7 +2231,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinBusinessStep1 =>
-      'Ask the owner to invite your Gmail address from More → Manage staff.';
+      'Ask the owner to invite your Gmail address from More → Staff.';
 
   @override
   String get joinBusinessStep2 =>
@@ -2242,7 +2242,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String joinNoInviteBody(String email) {
-    return 'There is no invitation for $email. Ask the owner to invite this Gmail address from More → Manage staff, then try again.';
+    return 'There is no invitation for $email. Ask the owner to invite this Gmail address from More → Staff, then try again.';
   }
 
   @override
@@ -4310,7 +4310,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreGetWebsite => 'Get a website';
 
   @override
-  String get moreStaff => 'Manage staff';
+  String get moreStaff => 'Staff';
 
   @override
   String get moreWeb => 'Storely on web';
@@ -6416,4 +6416,189 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelsDone => 'Done';
+
+  @override
+  String staffPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more waiting to join',
+      one: '1 more waiting to join',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffHeroHint => 'They bill from their own phones';
+
+  @override
+  String get staffManagers => 'Owner and admins';
+
+  @override
+  String get staffNone =>
+      'No staff yet. Add the people who make bills in your shop.';
+
+  @override
+  String get staffWaiting => 'Waiting to join';
+
+  @override
+  String staffYou(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String staffSent(String date) {
+    return 'sent $date';
+  }
+
+  @override
+  String staffJoined(String date) {
+    return 'Joined $date';
+  }
+
+  @override
+  String get staffWhatCanDo => 'What can they do?';
+
+  @override
+  String get staffEmailHelp =>
+      'They sign in to Storely with this Google account on their own phone and join your shop.';
+
+  @override
+  String get staffSend => 'Send invitation';
+
+  @override
+  String staffInvited(String email) {
+    return 'Invitation saved for $email';
+  }
+
+  @override
+  String get staffInviteCancelled => 'Invitation cancelled';
+
+  @override
+  String get staffRemoveAction => 'Remove from shop';
+
+  @override
+  String staffRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get staffRemoveBody =>
+      'They can no longer open your shop. Bills they made stay.';
+
+  @override
+  String staffRemoved(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String staffRoleSaved(String name, String role) {
+    return '$name is now $role';
+  }
+
+  @override
+  String get jobAskOwner => 'Ask the shop owner';
+
+  @override
+  String get jobAskOwnerHint =>
+      'This is not part of your work in this shop. The owner can allow it from Staff.';
+
+  @override
+  String get jobBilling => 'Billing';
+
+  @override
+  String get jobBillingHint => 'Make bills, take payments';
+
+  @override
+  String get jobItems => 'Items and stock';
+
+  @override
+  String get jobItemsHint => 'Add and change items';
+
+  @override
+  String get jobPurchases => 'Purchases';
+
+  @override
+  String get jobPurchasesHint => 'Add supplier bills, see cost';
+
+  @override
+  String get jobReturns => 'Returns';
+
+  @override
+  String get jobReturnsHint => 'Cancel bills, take returns';
+
+  @override
+  String get jobExpensesHint => 'Add shop expenses';
+
+  @override
+  String get jobReportsHint => 'See sales and profit';
+
+  @override
+  String staffPersonCan(String name) {
+    return 'What can $name do?';
+  }
+
+  @override
+  String get staffAllowAll => 'Allow all';
+
+  @override
+  String get staffLookUp => 'All staff can look up items and customers.';
+
+  @override
+  String get staffOwnerAllows => 'Only the owner can allow more.';
+
+  @override
+  String get staffTabPeople => 'People';
+
+  @override
+  String get staffTabJobs => 'Who can do what';
+
+  @override
+  String get staffOwnerAll => 'The owner can do everything.';
+
+  @override
+  String get staffTapPerson => 'Tap a person to change what they can do.';
+
+  @override
+  String get staffLeave => 'What you changed on this page is not saved.';
+
+  @override
+  String staffJobsSaved(String name) {
+    return 'Saved what $name can do';
+  }
+
+  @override
+  String get adminCanAll =>
+      'Admins can do everything staff can, change shop settings and add staff.';
+
+  @override
+  String get staffMakeAdmin => 'Make admin';
+
+  @override
+  String staffMakeAdminTitle(String name) {
+    return 'Make $name an admin?';
+  }
+
+  @override
+  String get staffMakeStaff => 'Make staff';
+
+  @override
+  String staffMakeStaffTitle(String name) {
+    return 'Make $name staff?';
+  }
+
+  @override
+  String get staffMakeStaffBody =>
+      'They can then only make bills. You can allow more on their page.';
 }

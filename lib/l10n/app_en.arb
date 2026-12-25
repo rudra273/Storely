@@ -495,7 +495,7 @@
       }
     }
   },
-  "storeMembers": "Team Members",
+  "storeMembers": "Staff",
   "storeReportProblem": "Report a problem",
   "storeReportProblemHint": "Send app details and recent errors to support",
   "storeReportNote": "What happened? (optional)",
@@ -991,10 +991,10 @@
   "loginGoogleUnavailable": "Google login did not work on this phone. Check Google Play services and try again.",
   "loginFailed": "Could not log in. Check your internet and try again.",
   "joinBusinessTitle": "Join a business as staff",
-  "joinBusinessStep1": "Ask the owner to invite your Gmail address from More → Manage staff.",
+  "joinBusinessStep1": "Ask the owner to invite your Gmail address from More → Staff.",
   "joinBusinessStep2": "Then continue with that Google account here. You join their business automatically.",
   "joinNoInviteTitle": "No invitation yet",
-  "joinNoInviteBody": "There is no invitation for {email}. Ask the owner to invite this Gmail address from More → Manage staff, then try again.",
+  "joinNoInviteBody": "There is no invitation for {email}. Ask the owner to invite this Gmail address from More → Staff, then try again.",
   "joinTryAgain": "Try again",
   "joinStillNoInvite": "Still no invitation for this address.",
   "joinUseAnotherAccount": "Use another Google account",
@@ -2116,7 +2116,7 @@
   "reportsExpiring": "Expiring",
   "reportsTax": "Tax summary",
   "moreGetWebsite": "Get a website",
-  "moreStaff": "Manage staff",
+  "moreStaff": "Staff",
   "moreWeb": "Storely on web",
   "moreRefer": "Refer a friend",
   "moreReferText": "I use Storely to make bills and manage stock in my shop. Try it: {link}",
@@ -3758,5 +3758,122 @@
       }
     }
   },
-  "labelsDone": "Done"
+  "labelsDone": "Done",
+  "staffPeople": "{count, plural, =1{1 person} other{{count} people}}",
+  "@staffPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffWaitingCount": "{count, plural, =1{1 more waiting to join} other{{count} more waiting to join}}",
+  "@staffWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffHeroHint": "They bill from their own phones",
+  "staffManagers": "Owner and admins",
+  "staffNone": "No staff yet. Add the people who make bills in your shop.",
+  "staffWaiting": "Waiting to join",
+  "staffYou": "{name} (you)",
+  "@staffYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffSent": "sent {date}",
+  "@staffSent": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffJoined": "Joined {date}",
+  "@staffJoined": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffWhatCanDo": "What can they do?",
+  "staffEmailHelp": "They sign in to Storely with this Google account on their own phone and join your shop.",
+  "staffSend": "Send invitation",
+  "staffInvited": "Invitation saved for {email}",
+  "@staffInvited": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "staffInviteCancelled": "Invitation cancelled",
+  "staffRemoveAction": "Remove from shop",
+  "staffRemoveTitle": "Remove {name}?",
+  "@staffRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRemoveBody": "They can no longer open your shop. Bills they made stay.",
+  "staffRemoved": "{name} removed",
+  "@staffRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRoleSaved": "{name} is now {role}",
+  "@staffRoleSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "jobAskOwner": "Ask the shop owner",
+  "jobAskOwnerHint": "This is not part of your work in this shop. The owner can allow it from Staff.",
+  "jobBilling": "Billing",
+  "jobBillingHint": "Make bills, take payments",
+  "jobItems": "Items and stock",
+  "jobItemsHint": "Add and change items",
+  "jobPurchases": "Purchases",
+  "jobPurchasesHint": "Add supplier bills, see cost",
+  "jobReturns": "Returns",
+  "jobReturnsHint": "Cancel bills, take returns",
+  "jobExpensesHint": "Add shop expenses",
+  "jobReportsHint": "See sales and profit",
+  "staffPersonCan": "What can {name} do?",
+  "@staffPersonCan": {"placeholders": {"name": {"type": "String"}}},
+  "staffAllowAll": "Allow all",
+  "staffLookUp": "All staff can look up items and customers.",
+  "staffOwnerAllows": "Only the owner can allow more.",
+  "staffTabPeople": "People",
+  "staffTabJobs": "Who can do what",
+  "staffOwnerAll": "The owner can do everything.",
+  "staffTapPerson": "Tap a person to change what they can do.",
+  "staffLeave": "What you changed on this page is not saved.",
+  "staffJobsSaved": "Saved what {name} can do",
+  "@staffJobsSaved": {"placeholders": {"name": {"type": "String"}}},
+  "adminCanAll": "Admins can do everything staff can, change shop settings and add staff.",
+  "staffMakeAdmin": "Make admin",
+  "staffMakeAdminTitle": "Make {name} an admin?",
+  "@staffMakeAdminTitle": {"placeholders": {"name": {"type": "String"}}},
+  "staffMakeStaff": "Make staff",
+  "staffMakeStaffTitle": "Make {name} staff?",
+  "@staffMakeStaffTitle": {"placeholders": {"name": {"type": "String"}}},
+  "staffMakeStaffBody": "They can then only make bills. You can allow more on their page."
 }

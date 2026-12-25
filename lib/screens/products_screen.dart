@@ -47,6 +47,8 @@ import '../utils/money.dart';
 import '../services/home_search.dart';
 
 import 'products/hsn_search_sheet.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 part 'products/product_models.dart';
 part 'products/product_formatters.dart';
 part 'products/product_filter_widgets.dart';
@@ -520,8 +522,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 () => _openLabels(_allProducts),
               ),
             ],
-            if (DatabaseHelper.instance.isAdminMutationAllowed?.call() ??
-                true) ...[
+            if (canDo(ShopJob.items)) ...[
               if (storelyAiEnabled)
                 AppSheetOption(
                   key: const ValueKey('items-menu-ai'),
@@ -883,6 +884,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Future<void> _showQuickAdd() async {
+    if (!canDo(ShopJob.items)) return showAskOwner(context);
     await Navigator.of(context).push<Object?>(
       MaterialPageRoute<Object?>(
         builder: (_) => ItemFormScreen(
@@ -1094,6 +1096,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
     BuildContext context, {
     bool withAi = false,
   }) async {
+    if (!canDo(ShopJob.purchases)) return showAskOwner(context);
     try {
       // "Save & new" goes straight on to an empty purchase.
       for (var first = true; ; first = false) {
@@ -2121,7 +2124,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   @override
   Widget build(BuildContext context) {
     if (widget.searchScope != null &&
-        !(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)) {
+        !canDo(ShopJob.items, ShopJob.purchases)) {
       return Scaffold(
         appBar: navyAppBar(title: 'Item'),
         body: const Center(child: Text('Return to Home and search again.')),
@@ -2194,12 +2197,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     tooltip: l10n.itemsPrintLabels,
                     icon: const Icon(Icons.sell_outlined),
                   ),
-                  IconButton(
-                    key: const ValueKey('items-delete-selected'),
-                    onPressed: count == 0 ? null : _deleteSelectedProducts,
-                    tooltip: l10n.delete,
-                    icon: const Icon(Icons.delete_outline_rounded),
-                  ),
+                  if (canDo(ShopJob.items))
+                    IconButton(
+                      key: const ValueKey('items-delete-selected'),
+                      onPressed: count == 0 ? null : _deleteSelectedProducts,
+                      tooltip: l10n.delete,
+                      icon: const Icon(Icons.delete_outline_rounded),
+                    ),
                   const SizedBox(width: AppSpacing.xs),
                 ],
               )
@@ -2238,6 +2242,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
         floatingActionButton:
             !selecting &&
+                canDo(ShopJob.items) &&
                 widget.isActiveMainTab &&
                 !_isLoading &&
                 _allProducts.isNotEmpty
@@ -2266,9 +2271,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
       art: AppArts.items,
       title: l10n.itemsEmptyTitle,
       message: l10n.itemsEmptyMessage,
-      actionLabel: widget.isActiveMainTab ? l10n.itemsAddFirst : null,
+      actionLabel: widget.isActiveMainTab && canDo(ShopJob.items)
+          ? l10n.itemsAddFirst
+          : null,
       actionIcon: Icons.add_rounded,
-      onAction: widget.isActiveMainTab ? _showQuickAdd : null,
+      onAction: widget.isActiveMainTab && canDo(ShopJob.items)
+          ? _showQuickAdd
+          : null,
     );
   }
 

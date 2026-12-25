@@ -206,7 +206,7 @@ void main() {
       await tester.enterText(search, 'members');
       await tester.pump();
       expect(label('No matching settings'), findsOneWidget);
-      expect(label('Team Members'), findsNothing);
+      expect(label('Staff'), findsNothing);
       cloud.state.value = cloud.state.value.copyWith(
         phase: CloudSyncPhase.syncing,
       );
@@ -217,7 +217,7 @@ void main() {
       expect(tester.widget<TextField>(search).controller!.text, isEmpty);
       await tester.enterText(search, 'members');
       await tester.pump();
-      expect(label('Team Members'), findsOneWidget);
+      expect(label('Staff'), findsOneWidget);
       expect(label('Cloud Backup & Sync'), findsNothing);
       await tester.enterText(search, '');
       await tester.pump();

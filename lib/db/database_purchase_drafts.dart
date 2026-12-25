@@ -142,8 +142,8 @@ PurchaseComposerDraft _composerFromRow(Map<String, Object?> row) =>
     );
 
 Future<void> _requirePurchaseDraftAccess() async {
-  await _requireAdminMutation();
-  if (!_canMutateAsAdmin()) {
-    throw StateError('Purchases are available to owners and admins only.');
+  await _requireJob(ShopJob.purchases);
+  if (!DatabaseHelper.instance.allows(ShopJob.purchases)) {
+    throw StateError(jobRefused);
   }
 }

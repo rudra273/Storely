@@ -5,9 +5,10 @@ import 'package:printing/printing.dart';
 import '../db/database_helper.dart';
 import '../l10n/l10n.dart';
 import '../models/product.dart';
-import '../services/cloud_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/pdf_generator.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 /// Print product labels: choose products and copies, A4 sheet or a thermal
 /// label roll, QR code or barcode.
@@ -96,9 +97,7 @@ class _QrSheetScreenState extends State<QrSheetScreen> {
     final missingCodes = _codeType == PdfGenerator.codeTypeBarcode
         ? _withoutCode.length
         : 0;
-    final canAssignCodes =
-        CloudService.instance.state.value.isAdmin &&
-        (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true);
+    final canAssignCodes = canDo(ShopJob.items);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,

@@ -2262,7 +2262,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeMembers.
   ///
   /// In en, this message translates to:
-  /// **'Team Members'**
+  /// **'Staff'**
   String get storeMembers;
 
   /// No description provided for @storeReportProblem.
@@ -4122,7 +4122,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinBusinessStep1.
   ///
   /// In en, this message translates to:
-  /// **'Ask the owner to invite your Gmail address from More → Manage staff.'**
+  /// **'Ask the owner to invite your Gmail address from More → Staff.'**
   String get joinBusinessStep1;
 
   /// No description provided for @joinBusinessStep2.
@@ -4140,7 +4140,7 @@ abstract class AppLocalizations {
   /// No description provided for @joinNoInviteBody.
   ///
   /// In en, this message translates to:
-  /// **'There is no invitation for {email}. Ask the owner to invite this Gmail address from More → Manage staff, then try again.'**
+  /// **'There is no invitation for {email}. Ask the owner to invite this Gmail address from More → Staff, then try again.'**
   String joinNoInviteBody(String email);
 
   /// No description provided for @joinTryAgain.
@@ -7530,7 +7530,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreStaff.
   ///
   /// In en, this message translates to:
-  /// **'Manage staff'**
+  /// **'Staff'**
   String get moreStaff;
 
   /// No description provided for @moreWeb.
@@ -10952,6 +10952,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get labelsDone;
+
+  /// No description provided for @staffPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
+  String staffPeople(int count);
+
+  /// No description provided for @staffWaitingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more waiting to join} other{{count} more waiting to join}}'**
+  String staffWaitingCount(int count);
+
+  /// No description provided for @staffHeroHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They bill from their own phones'**
+  String get staffHeroHint;
+
+  /// No description provided for @staffManagers.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner and admins'**
+  String get staffManagers;
+
+  /// No description provided for @staffNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No staff yet. Add the people who make bills in your shop.'**
+  String get staffNone;
+
+  /// No description provided for @staffWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to join'**
+  String get staffWaiting;
+
+  /// No description provided for @staffYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String staffYou(String name);
+
+  /// No description provided for @staffSent.
+  ///
+  /// In en, this message translates to:
+  /// **'sent {date}'**
+  String staffSent(String date);
+
+  /// No description provided for @staffJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined {date}'**
+  String staffJoined(String date);
+
+  /// No description provided for @staffWhatCanDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What can they do?'**
+  String get staffWhatCanDo;
+
+  /// No description provided for @staffEmailHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'They sign in to Storely with this Google account on their own phone and join your shop.'**
+  String get staffEmailHelp;
+
+  /// No description provided for @staffSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitation'**
+  String get staffSend;
+
+  /// No description provided for @staffInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation saved for {email}'**
+  String staffInvited(String email);
+
+  /// No description provided for @staffInviteCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation cancelled'**
+  String get staffInviteCancelled;
+
+  /// No description provided for @staffRemoveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from shop'**
+  String get staffRemoveAction;
+
+  /// No description provided for @staffRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String staffRemoveTitle(String name);
+
+  /// No description provided for @staffRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They can no longer open your shop. Bills they made stay.'**
+  String get staffRemoveBody;
+
+  /// No description provided for @staffRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed'**
+  String staffRemoved(String name);
+
+  /// No description provided for @staffRoleSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now {role}'**
+  String staffRoleSaved(String name, String role);
+
+  /// No description provided for @jobAskOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the shop owner'**
+  String get jobAskOwner;
+
+  /// No description provided for @jobAskOwnerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not part of your work in this shop. The owner can allow it from Staff.'**
+  String get jobAskOwnerHint;
+
+  /// No description provided for @jobBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing'**
+  String get jobBilling;
+
+  /// No description provided for @jobBillingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Make bills, take payments'**
+  String get jobBillingHint;
+
+  /// No description provided for @jobItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items and stock'**
+  String get jobItems;
+
+  /// No description provided for @jobItemsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and change items'**
+  String get jobItemsHint;
+
+  /// No description provided for @jobPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get jobPurchases;
+
+  /// No description provided for @jobPurchasesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add supplier bills, see cost'**
+  String get jobPurchasesHint;
+
+  /// No description provided for @jobReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get jobReturns;
+
+  /// No description provided for @jobReturnsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel bills, take returns'**
+  String get jobReturnsHint;
+
+  /// No description provided for @jobExpensesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add shop expenses'**
+  String get jobExpensesHint;
+
+  /// No description provided for @jobReportsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'See sales and profit'**
+  String get jobReportsHint;
+
+  /// No description provided for @staffPersonCan.
+  ///
+  /// In en, this message translates to:
+  /// **'What can {name} do?'**
+  String staffPersonCan(String name);
+
+  /// No description provided for @staffAllowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow all'**
+  String get staffAllowAll;
+
+  /// No description provided for @staffLookUp.
+  ///
+  /// In en, this message translates to:
+  /// **'All staff can look up items and customers.'**
+  String get staffLookUp;
+
+  /// No description provided for @staffOwnerAllows.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the owner can allow more.'**
+  String get staffOwnerAllows;
+
+  /// No description provided for @staffTabPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get staffTabPeople;
+
+  /// No description provided for @staffTabJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can do what'**
+  String get staffTabJobs;
+
+  /// No description provided for @staffOwnerAll.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner can do everything.'**
+  String get staffOwnerAll;
+
+  /// No description provided for @staffTapPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a person to change what they can do.'**
+  String get staffTapPerson;
+
+  /// No description provided for @staffLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'What you changed on this page is not saved.'**
+  String get staffLeave;
+
+  /// No description provided for @staffJobsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved what {name} can do'**
+  String staffJobsSaved(String name);
+
+  /// No description provided for @adminCanAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins can do everything staff can, change shop settings and add staff.'**
+  String get adminCanAll;
+
+  /// No description provided for @staffMakeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Make admin'**
+  String get staffMakeAdmin;
+
+  /// No description provided for @staffMakeAdminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} an admin?'**
+  String staffMakeAdminTitle(String name);
+
+  /// No description provided for @staffMakeStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Make staff'**
+  String get staffMakeStaff;
+
+  /// No description provided for @staffMakeStaffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} staff?'**
+  String staffMakeStaffTitle(String name);
+
+  /// No description provided for @staffMakeStaffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They can then only make bills. You can allow more on their page.'**
+  String get staffMakeStaffBody;
 }
 
 class _AppLocalizationsDelegate

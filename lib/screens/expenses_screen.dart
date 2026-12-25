@@ -9,6 +9,8 @@ import '../services/cloud_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/money.dart';
 import 'expenses/expense_category.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 /// Shop expenses by month, opened from Home → Workspace. Staff can view;
 /// only the owner or an admin can add, edit or delete.
@@ -138,9 +140,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<CloudState>(
     valueListenable: CloudService.instance.state,
-    builder: (context, cloudState, _) {
-      final canManage = cloudState.isAdmin;
+    builder: (context, _, _) {
+      final canManage = canDo(ShopJob.expenses);
       final l10n = context.l10n;
+      if (!canDo(ShopJob.expenses, ShopJob.reports)) {
+        return AskOwnerPage(title: l10n.expenses);
+      }
       return Scaffold(
         appBar: navyAppBar(title: l10n.expenses),
         floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,

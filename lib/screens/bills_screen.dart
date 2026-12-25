@@ -20,6 +20,8 @@ import 'shared/bill_actions.dart';
 import 'shared/record_payment_dialog.dart';
 import 'store/bill_settings_screen.dart';
 import '../utils/money.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 part 'billing/bill_history_sheet.dart';
 part 'billing/bill_list_widgets.dart';
@@ -490,6 +492,7 @@ class _BillsScreenState extends State<BillsScreen> {
       floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
       floatingActionButton:
           !widget.isActiveMainTab ||
+              !canDo(ShopJob.billing) ||
               _summary == null ||
               _loadFailed ||
               (_summary!.active == 0 && _summary!.cancelled == 0)
@@ -690,7 +693,9 @@ class _BillsScreenState extends State<BillsScreen> {
         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         child: _CancelledBillCard(
           bill: bill,
-          onDuplicate: () => _duplicateBill(bill),
+          onDuplicate: canDo(ShopJob.billing)
+              ? () => _duplicateBill(bill)
+              : null,
         ),
       );
     }
@@ -744,16 +749,20 @@ class _BillsScreenState extends State<BillsScreen> {
     return AppEmptyState(
       art: AppArts.bills,
       title: context.l10n.noBillsYet,
-      message: context.l10n.createFirstBill,
-      secondaryAction: TestKeys.tag(
-        TestKeys.createBillBtn,
-        FilledButton.icon(
-          onPressed: () => _openBillCreator(BillingEntryMode.manual),
-          icon: const Icon(Icons.receipt_long_rounded),
-          label: Text(context.l10n.createBill),
-        ),
-        button: true,
-      ),
+      message: canDo(ShopJob.billing)
+          ? context.l10n.createFirstBill
+          : context.l10n.jobAskOwnerHint,
+      secondaryAction: !canDo(ShopJob.billing)
+          ? null
+          : TestKeys.tag(
+              TestKeys.createBillBtn,
+              FilledButton.icon(
+                onPressed: () => _openBillCreator(BillingEntryMode.manual),
+                icon: const Icon(Icons.receipt_long_rounded),
+                label: Text(context.l10n.createBill),
+              ),
+              button: true,
+            ),
     );
   }
 }

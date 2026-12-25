@@ -127,8 +127,12 @@ void main() {
       signIn('staff', premium: true);
       db.isAdminMutationAllowed = () => false;
       await mount(tester, home(), 'home-ask-banner');
-      expect(find.text('Add item'), findsOneWidget);
-      expect(find.text('Purchases'), findsNothing);
+      expect(find.text('Invoices'), findsOneWidget);
+      expect(find.text('Labels'), findsOneWidget);
+      // Staff see the tiles of their jobs; billing alone has none of these.
+      for (final hidden in ['Add item', 'Purchases', 'Expenses', 'Reports']) {
+        expect(find.text(hidden), findsNothing, reason: hidden);
+      }
       expect(find.text('Name, price and stock'), findsNothing);
       await unmount(tester);
     });

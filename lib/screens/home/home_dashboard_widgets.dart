@@ -812,9 +812,11 @@ class _QuickActionsSection extends StatelessWidget {
 
   /// Null for staff, who do not see purchase costs.
   final VoidCallback? onPurchase;
-  final VoidCallback onExpenses;
-  final VoidCallback onDayBook;
-  final VoidCallback onReports;
+
+  /// Null when the person's jobs leave them out.
+  final VoidCallback? onExpenses;
+  final VoidCallback? onDayBook;
+  final VoidCallback? onReports;
   final VoidCallback onQrSheet;
 
   const _QuickActionsSection({
@@ -853,24 +855,27 @@ class _QuickActionsSection extends StatelessWidget {
           label: l10n.homeQaAddItem,
           onTap: add,
         ),
-      (
-        id: 'btn_quick_expenses',
-        picture: AppPictures.expenses,
-        label: l10n.expenses,
-        onTap: onExpenses,
-      ),
-      (
-        id: 'btn_quick_day_book',
-        picture: AppPictures.dayBook,
-        label: l10n.homeQaDayBook,
-        onTap: onDayBook,
-      ),
-      (
-        id: 'btn_quick_reports',
-        picture: AppPictures.reports,
-        label: l10n.reports,
-        onTap: onReports,
-      ),
+      if (onExpenses case final open?)
+        (
+          id: 'btn_quick_expenses',
+          picture: AppPictures.expenses,
+          label: l10n.expenses,
+          onTap: open,
+        ),
+      if (onDayBook case final open?)
+        (
+          id: 'btn_quick_day_book',
+          picture: AppPictures.dayBook,
+          label: l10n.homeQaDayBook,
+          onTap: open,
+        ),
+      if (onReports case final open?)
+        (
+          id: 'btn_quick_reports',
+          picture: AppPictures.reports,
+          label: l10n.reports,
+          onTap: open,
+        ),
       (
         id: 'btn_quick_labels',
         picture: AppPictures.labels,

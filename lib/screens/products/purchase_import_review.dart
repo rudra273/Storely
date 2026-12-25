@@ -43,8 +43,7 @@ class _PurchaseImportReviewScreenState
     extends State<PurchaseImportReviewScreen> {
   late List<_ImportReviewRow> rows;
   bool approved = false;
-  bool get _allowed =>
-      DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+  bool get _allowed => canDo(ShopJob.purchases);
   String? _norm(String? value) => value?.trim().toLowerCase();
   List<Product> _strong(Product p) => widget.catalog
       .where(

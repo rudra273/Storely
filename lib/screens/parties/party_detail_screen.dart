@@ -24,8 +24,9 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
   Object? _loadError;
   bool _busy = false;
 
-  bool get _canEdit =>
-      DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+  bool get _canEdit => _summary?.party.isSupplier ?? false
+      ? canDo(ShopJob.purchases)
+      : DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
 
   @override
   void initState() {
@@ -464,7 +465,7 @@ class _PartyActions extends StatelessWidget {
               ),
           ]
         : [
-            if (canEdit)
+            if (canDo(ShopJob.billing))
               (
                 key: 'party-record-payment',
                 icon: Icons.payments_outlined,

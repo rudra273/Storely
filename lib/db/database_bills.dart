@@ -63,6 +63,7 @@ mixin DatabaseBills {
     required List<BillItem> items,
     CheckoutCart? expectedCart,
   }) async {
+    _requireBilling();
     await DatabaseHelper.instance.authorizeCheckout?.call(expectedShopId);
     if (attemptId.isEmpty || bill.uuid.isEmpty) {
       throw ArgumentError('Missing checkout identity');
@@ -301,6 +302,7 @@ mixin DatabaseBills {
   }
 
   Future<int> insertBill(Bill bill, List<BillItem> items) async {
+    _requireBilling();
     final db = await database;
     await DatabaseHelper.instance.authorizeCheckout?.call(
       await _activeShopId(db),
@@ -1033,7 +1035,7 @@ mixin DatabaseBills {
     String? reason,
     DateTime? createdAt,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.returns);
     if (quantities.values.any(
       (quantity) => saleQuantityThousandths(quantity.toString()) == null,
     )) {
@@ -1487,7 +1489,7 @@ mixin DatabaseBills {
   }
 
   Future<int> cancelBill(int id, {required String reason}) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.returns);
     final db = await database;
     return db.transaction((txn) async {
       final rows = await txn.query(
@@ -1679,9 +1681,13 @@ mixin DatabaseBills {
     String? paymentMethod,
     String? paymentReference,
   }) async {
-    // Marking unpaid voids every recorded payment on the bill, so it is an
-    // admin-only correction like cancelling a bill.
-    if (!isPaid) await _requireAdminMutation();
+    // Marking unpaid voids every recorded payment on the bill, so it is a
+    // correction like cancelling a bill.
+    if (isPaid) {
+      _requireBilling();
+    } else {
+      await _requireJob(ShopJob.returns);
+    }
     final db = await database;
     return db.transaction((txn) async {
       final rows = await txn.query(
@@ -1765,6 +1771,7 @@ mixin DatabaseBills {
     String? notes,
     DateTime? receivedAt,
   }) async {
+    _requireBilling();
     if (amount <= 0) throw ArgumentError('Payment amount must be positive');
     final db = await database;
     return db.transaction((txn) async {
@@ -1834,6 +1841,7 @@ mixin DatabaseBills {
     String? paymentReference,
     DateTime? receivedAt,
   }) async {
+    _requireBilling();
     if (amount <= 0) throw ArgumentError('Payment amount must be positive');
     if (billIds.isEmpty) return 0;
     final db = await database;

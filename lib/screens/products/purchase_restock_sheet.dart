@@ -207,7 +207,7 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
   }
 
   void _save() {
-    if (!(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)) {
+    if (!canDo(ShopJob.purchases)) {
       return;
     }
     if (!_form.currentState!.validate()) return;
@@ -230,8 +230,7 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      !(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)
+  Widget build(BuildContext context) => !canDo(ShopJob.purchases)
       ? SafeArea(
           child: Padding(
             padding: EdgeInsets.all(24),

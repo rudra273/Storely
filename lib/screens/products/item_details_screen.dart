@@ -36,8 +36,7 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
   Object? _loadError;
   bool _changed = false;
 
-  bool get _canEdit =>
-      DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+  bool get _canEdit => canDo(ShopJob.items);
 
   @override
   void initState() {
@@ -284,7 +283,7 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
                   _PricingSummary(
                     product: _product,
                     pricing: _pricing,
-                    showCost: _canEdit,
+                    showCost: canSeeCost,
                   ),
                   _DetailsInfo(product: _product),
                   if (_product.trackStock)

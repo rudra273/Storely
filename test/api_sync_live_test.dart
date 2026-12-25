@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
@@ -24,6 +25,7 @@ import 'package:storely/models/expense.dart';
 import 'package:storely/models/invoice_numbering.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/models/product_purchase.dart';
+import 'package:storely/models/shop_job.dart';
 import 'package:storely/models/shop_profile.dart';
 import 'package:storely/services/gstr1_export.dart';
 import 'package:storely/services/api/api_client.dart';
@@ -162,10 +164,13 @@ void main() {
     FirstSyncMode? mode,
     int pageSize = CloudSyncEngine.defaultPageSize,
     bool? forceAdmin,
+    Set<ShopJob> jobs = ShopJob.usual,
   }) => CloudSyncEngine(
     backend: ApiSyncBackend(apis[device]!),
     database: db,
     knownIsAdmin: forceAdmin, // null = ask the server, like the app does
+    jobs: jobs,
+    mayMissCosts: !setEquals(jobs, ShopJob.all),
     pageSize: pageSize,
   ).sync(firstSyncMode: mode);
 
@@ -237,12 +242,12 @@ void main() {
     String device,
     String shopId,
     _Account who,
-    String role,
-  ) async {
-    await apis[device]!.postJson('/v1/shops/$shopId/invites', {
-      'email': who.email,
-      'role': role,
-    });
+    String role, {
+    Set<ShopJob>? jobs,
+  }) async {
+    await ApiCloudBackend(
+      apis[device]!,
+    ).inviteMember(shopId, who.email, role, jobs: jobs);
   }
 
   /// A phone joins by invitation: signs in and syncs.
@@ -1589,7 +1594,7 @@ void main() {
     final staff = await newAccount();
     await on('a', () async {
       final shopId = await ownerUploads('a', owner);
-      await invite('a', shopId, staff, 'staff');
+      await invite('a', shopId, staff, 'staff', jobs: {ShopJob.expenses});
     });
     await on('b', () => joins('b', staff));
     await on('a', () async {
@@ -1612,6 +1617,111 @@ void main() {
       await sync('b');
       expect(await db.getExpenses(), isEmpty);
     });
+  }, skip: skip);
+
+  test('staff see costs and expenses only while a job shows them', () async {
+    final owner = await newAccount();
+    final staff = await newAccount();
+    late String shopId;
+    Set<ShopJob> jobs = ShopJob.usual;
+
+    /// As the app does around every sync: ask for the jobs, then keep to them.
+    Future<CloudSyncResult> staffSync() async {
+      final access = await ApiCloudBackend(apis['b']!).fetchAccess(shopId);
+      jobs = access!.jobs!;
+      final cost = jobs.any({ShopJob.purchases, ShopJob.reports}.contains);
+      await db.alignMemberView(
+        shopId,
+        full: false,
+        cost: cost,
+        purchases: jobs.contains(ShopJob.purchases),
+        expenses: jobs.any({ShopJob.expenses, ShopJob.reports}.contains),
+      );
+      return sync('b', jobs: jobs);
+    }
+
+    Future<void> give(Set<ShopJob> wanted) async {
+      final backend = ApiCloudBackend(apis['a']!);
+      final person = (await backend.listMembers(
+        shopId,
+      )).firstWhere((m) => m.role == 'staff');
+      await backend.changeMember(shopId, person.userId, jobs: wanted);
+    }
+
+    await on('a', () async {
+      await addProduct('Rice');
+      await sell('Rice');
+      await db.saveExpense(
+        Expense(date: DateTime(2026, 10, 23), amount: 1500, category: 'Rent'),
+      );
+      shopId = await ownerUploads('a', owner);
+      await invite('a', shopId, staff, 'staff');
+    });
+    late Map<String, dynamic> ownLine;
+    await on('a', () async {
+      ownLine = (await serverRows('a', shopId, 'bill_items')).single;
+      expect((ownLine['cost_snapshot'] as num) > 0, isTrue);
+    });
+
+    // Billing only: no cost, no expenses, and a sale that uploads.
+    await on('b', () async {
+      await joins('b', staff);
+      expect((await productNamed('Rice')).purchasePrice, 0);
+      expect(await db.getExpenses(), isEmpty);
+      await sell('Rice');
+      expect((await staffSync()).conflicts, isEmpty);
+    });
+    // The server worked out the same cost and profit as the owner's phone did.
+    final lines = await serverRows('a', shopId, 'bill_items');
+    expect(lines, hasLength(2));
+    for (final field in const [
+      'purchase_price_snapshot',
+      'cost_snapshot',
+      'profit_snapshot',
+    ]) {
+      expect(
+        (lines.last[field] as num).toDouble(),
+        closeTo((lines.first[field] as num).toDouble(), 0.0001),
+        reason: field,
+      );
+    }
+
+    // Items: renaming on a phone that holds no cost keeps the real one.
+    await give({ShopJob.billing, ShopJob.items});
+    await on('b', () async {
+      await staffSync();
+      db.isAdminMutationAllowed = () => false;
+      db.isJobAllowed = jobs.contains;
+      addTearDown(() {
+        db.isAdminMutationAllowed = null;
+        db.isJobAllowed = null;
+      });
+      final rice = await productNamed('Rice');
+      await db.updateProduct(rice.copyWith(name: 'Basmati'));
+      expect((await staffSync()).conflicts, isEmpty);
+    });
+    var row = (await serverRows('a', shopId, 'products')).single;
+    expect((row['name'], (row['purchase_price'] as num)), ('Basmati', 100));
+
+    // Reports: the costs and expenses arrive on the next sync.
+    await give({ShopJob.billing, ShopJob.reports});
+    await on('b', () async {
+      expect((await staffSync()).conflicts, isEmpty);
+      expect((await productNamed('Basmati')).purchasePrice, 100);
+      expect((await db.getExpenses()).single.amount, 1500);
+    });
+
+    // Taken away again: they leave the phone and nothing changes on the server.
+    await give(ShopJob.usual);
+    await on('b', () async {
+      expect((await staffSync()).conflicts, isEmpty);
+      expect((await productNamed('Basmati')).purchasePrice, 0);
+      expect(await db.getExpenses(), isEmpty);
+      expect(await db.pendingSyncCounts(), isEmpty);
+    });
+    row = (await serverRows('a', shopId, 'products')).single;
+    expect(row['purchase_price'] as num, 100);
+    expect(await serverRows('a', shopId, 'expenses'), hasLength(1));
   }, skip: skip);
 
   test(

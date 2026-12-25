@@ -1006,7 +1006,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeRoleAdmin => 'एडमिन';
 
   @override
-  String get storeRoleStaff => 'कर्मचारी';
+  String get storeRoleStaff => 'स्टाफ़';
 
   @override
   String get storeGstRegular => 'नियमित';
@@ -1163,7 +1163,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get storeMembers => 'टीम के सदस्य';
+  String get storeMembers => 'स्टाफ़';
 
   @override
   String get storeReportProblem => 'समस्या की रिपोर्ट करें';
@@ -6356,6 +6356,191 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get labelsDone => 'हो गया';
+
+  @override
+  String staffPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count लोग',
+      one: '1 व्यक्ति',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count और का जुड़ना बाकी है',
+      one: '1 और का जुड़ना बाकी है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffHeroHint => 'वे अपने फ़ोन से बिल बनाते हैं';
+
+  @override
+  String get staffManagers => 'मालिक और एडमिन';
+
+  @override
+  String get staffNone =>
+      'अभी कोई स्टाफ़ नहीं है। जो लोग आपकी दुकान में बिल बनाते हैं, उन्हें जोड़ें।';
+
+  @override
+  String get staffWaiting => 'जुड़ना बाकी';
+
+  @override
+  String staffYou(String name) {
+    return '$name (आप)';
+  }
+
+  @override
+  String staffSent(String date) {
+    return '$date को भेजा';
+  }
+
+  @override
+  String staffJoined(String date) {
+    return '$date को जुड़े';
+  }
+
+  @override
+  String get staffWhatCanDo => 'वे क्या कर सकते हैं?';
+
+  @override
+  String get staffEmailHelp =>
+      'वे अपने फ़ोन पर इसी Google खाते से Storely में लॉग इन करके आपकी दुकान से जुड़ते हैं।';
+
+  @override
+  String get staffSend => 'न्योता भेजें';
+
+  @override
+  String staffInvited(String email) {
+    return '$email के लिए न्योता सेव हो गया';
+  }
+
+  @override
+  String get staffInviteCancelled => 'न्योता रद्द हो गया';
+
+  @override
+  String get staffRemoveAction => 'दुकान से हटाएँ';
+
+  @override
+  String staffRemoveTitle(String name) {
+    return '$name को हटाएँ?';
+  }
+
+  @override
+  String get staffRemoveBody =>
+      'वे आपकी दुकान नहीं खोल पाएँगे। उनके बनाए बिल बने रहेंगे।';
+
+  @override
+  String staffRemoved(String name) {
+    return '$name को हटा दिया';
+  }
+
+  @override
+  String staffRoleSaved(String name, String role) {
+    return '$name अब $role हैं';
+  }
+
+  @override
+  String get jobAskOwner => 'दुकान मालिक से कहें';
+
+  @override
+  String get jobAskOwnerHint =>
+      'यह इस दुकान में आपके काम में शामिल नहीं है। मालिक इसे स्टाफ़ पेज से चालू कर सकते हैं।';
+
+  @override
+  String get jobBilling => 'बिलिंग';
+
+  @override
+  String get jobBillingHint => 'बिल बनाना, भुगतान लेना';
+
+  @override
+  String get jobItems => 'सामान और स्टॉक';
+
+  @override
+  String get jobItemsHint => 'सामान जोड़ना और बदलना';
+
+  @override
+  String get jobPurchases => 'खरीदारी';
+
+  @override
+  String get jobPurchasesHint => 'सप्लायर के बिल जोड़ना, लागत देखना';
+
+  @override
+  String get jobReturns => 'वापसी';
+
+  @override
+  String get jobReturnsHint => 'बिल रद्द करना, सामान वापस लेना';
+
+  @override
+  String get jobExpensesHint => 'दुकान के खर्च जोड़ना';
+
+  @override
+  String get jobReportsHint => 'बिक्री और मुनाफ़ा देखना';
+
+  @override
+  String staffPersonCan(String name) {
+    return '$name क्या कर सकते हैं?';
+  }
+
+  @override
+  String get staffAllowAll => 'सब चुनें';
+
+  @override
+  String get staffLookUp => 'सारा स्टाफ़ सामान और ग्राहक देख सकता है।';
+
+  @override
+  String get staffOwnerAllows => 'इससे ज़्यादा सिर्फ़ मालिक दे सकते हैं।';
+
+  @override
+  String get staffTabPeople => 'लोग';
+
+  @override
+  String get staffTabJobs => 'कौन क्या कर सकता है';
+
+  @override
+  String get staffOwnerAll => 'मालिक सब कुछ कर सकते हैं।';
+
+  @override
+  String get staffTapPerson => 'किसी का काम बदलने के लिए उनके नाम पर टैप करें।';
+
+  @override
+  String get staffLeave => 'इस पेज पर किए बदलाव सेव नहीं हुए हैं।';
+
+  @override
+  String staffJobsSaved(String name) {
+    return '$name के काम सेव हो गए';
+  }
+
+  @override
+  String get adminCanAll =>
+      'एडमिन स्टाफ़ के सारे काम कर सकते हैं, दुकान की सेटिंग्स बदल सकते हैं और स्टाफ़ जोड़ सकते हैं।';
+
+  @override
+  String get staffMakeAdmin => 'एडमिन बनाएँ';
+
+  @override
+  String staffMakeAdminTitle(String name) {
+    return '$name को एडमिन बनाएँ?';
+  }
+
+  @override
+  String get staffMakeStaff => 'स्टाफ़ बनाएँ';
+
+  @override
+  String staffMakeStaffTitle(String name) {
+    return '$name को स्टाफ़ बनाएँ?';
+  }
+
+  @override
+  String get staffMakeStaffBody =>
+      'फिर वे सिर्फ़ बिल बना सकेंगे। उनके पेज पर आप और काम दे सकते हैं।';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -7512,7 +7697,7 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   }
 
   @override
-  String get storeMembers => 'Team Members';
+  String get storeMembers => 'Staff';
 
   @override
   String get storeReportProblem => 'Problem report karein';
@@ -12588,4 +12773,190 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get labelsDone => 'Ho gaya';
+
+  @override
+  String staffPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count log',
+      one: '1 vyakti',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aur ka judna baaki hai',
+      one: '1 aur ka judna baaki hai',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffHeroHint => 'Woh apne phone se bill banate hain';
+
+  @override
+  String get staffManagers => 'Owner aur admin';
+
+  @override
+  String get staffNone =>
+      'Abhi koi staff nahi hai. Jo log aapki dukaan mein bill banate hain, unhe jodein.';
+
+  @override
+  String get staffWaiting => 'Judna baaki';
+
+  @override
+  String staffYou(String name) {
+    return '$name (aap)';
+  }
+
+  @override
+  String staffSent(String date) {
+    return '$date ko bheja';
+  }
+
+  @override
+  String staffJoined(String date) {
+    return '$date ko jude';
+  }
+
+  @override
+  String get staffWhatCanDo => 'Woh kya kar sakte hain?';
+
+  @override
+  String get staffEmailHelp =>
+      'Woh apne phone par isi Google account se Storely mein login karke aapki dukaan se judte hain.';
+
+  @override
+  String get staffSend => 'Invite bhejein';
+
+  @override
+  String staffInvited(String email) {
+    return '$email ke liye invite save ho gaya';
+  }
+
+  @override
+  String get staffInviteCancelled => 'Invite cancel ho gaya';
+
+  @override
+  String get staffRemoveAction => 'Dukaan se hatayein';
+
+  @override
+  String staffRemoveTitle(String name) {
+    return '$name ko hatayein?';
+  }
+
+  @override
+  String get staffRemoveBody =>
+      'Woh aapki dukaan nahi khol payenge. Unke banaye bills bane rahenge.';
+
+  @override
+  String staffRemoved(String name) {
+    return '$name ko hata diya';
+  }
+
+  @override
+  String staffRoleSaved(String name, String role) {
+    return '$name ab $role hain';
+  }
+
+  @override
+  String get jobAskOwner => 'Dukaan ke owner se kahein';
+
+  @override
+  String get jobAskOwnerHint =>
+      'Yeh is dukaan mein aapke kaam mein shaamil nahi hai. Owner ise Staff page se allow kar sakte hain.';
+
+  @override
+  String get jobBilling => 'Billing';
+
+  @override
+  String get jobBillingHint => 'Bill banana, payment lena';
+
+  @override
+  String get jobItems => 'Items aur stock';
+
+  @override
+  String get jobItemsHint => 'Items jodna aur badalna';
+
+  @override
+  String get jobPurchases => 'Purchases';
+
+  @override
+  String get jobPurchasesHint => 'Supplier ke bill jodna, laagat dekhna';
+
+  @override
+  String get jobReturns => 'Returns';
+
+  @override
+  String get jobReturnsHint => 'Bill cancel karna, returns lena';
+
+  @override
+  String get jobExpensesHint => 'Dukaan ke kharche jodna';
+
+  @override
+  String get jobReportsHint => 'Sales aur profit dekhna';
+
+  @override
+  String staffPersonCan(String name) {
+    return '$name kya kar sakte hain?';
+  }
+
+  @override
+  String get staffAllowAll => 'Sab allow karein';
+
+  @override
+  String get staffLookUp => 'Saara staff items aur customers dekh sakta hai.';
+
+  @override
+  String get staffOwnerAllows => 'Isse zyada sirf owner allow kar sakte hain.';
+
+  @override
+  String get staffTabPeople => 'Log';
+
+  @override
+  String get staffTabJobs => 'Kaun kya kar sakta hai';
+
+  @override
+  String get staffOwnerAll => 'Owner sab kuch kar sakte hain.';
+
+  @override
+  String get staffTapPerson =>
+      'Kisi ka kaam badalne ke liye unke naam par tap karein.';
+
+  @override
+  String get staffLeave => 'Is page par kiye badlav save nahi hue hain.';
+
+  @override
+  String staffJobsSaved(String name) {
+    return '$name ke kaam save ho gaye';
+  }
+
+  @override
+  String get adminCanAll =>
+      'Admin staff ke saare kaam kar sakte hain, dukaan ki settings badal sakte hain aur staff jod sakte hain.';
+
+  @override
+  String get staffMakeAdmin => 'Admin banayein';
+
+  @override
+  String staffMakeAdminTitle(String name) {
+    return '$name ko admin banayein?';
+  }
+
+  @override
+  String get staffMakeStaff => 'Staff banayein';
+
+  @override
+  String staffMakeStaffTitle(String name) {
+    return '$name ko staff banayein?';
+  }
+
+  @override
+  String get staffMakeStaffBody =>
+      'Phir woh sirf bill bana sakenge. Unke page par aap aur kaam de sakte hain.';
 }

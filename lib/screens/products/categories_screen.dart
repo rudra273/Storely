@@ -21,8 +21,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   Object? _loadError;
   bool _fabExtended = true;
 
-  bool get _canEdit =>
-      DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+  bool get _canEdit => canDo(ShopJob.items);
 
   @override
   void initState() {

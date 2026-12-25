@@ -34,6 +34,7 @@ import '../utils/decimal_text.dart';
 import '../utils/units.dart';
 import '../models/pricing.dart';
 import '../models/low_stock_threshold.dart';
+import '../models/shop_job.dart';
 import '../models/shop_profile.dart';
 
 part 'database_schema.dart';
@@ -185,6 +186,25 @@ class DatabaseHelper
   /// true when the current user may perform catalog/settings writes. Defaults to
   /// true (local-only / no cloud guard installed).
   bool Function()? isAdminMutationAllowed;
+
+  /// Whether this person has [ShopJob]. Null (no cloud guard installed) means
+  /// the jobs follow [isAdminMutationAllowed].
+  bool Function(ShopJob job)? isJobAllowed;
+
+  /// True when this person may do any of [job] or the others.
+  bool allows(ShopJob job, [ShopJob? or]) {
+    bool one(ShopJob job) {
+      final check = isJobAllowed;
+      if (check != null) return check(job);
+      return ShopJob.usual.contains(job) ||
+          (isAdminMutationAllowed?.call() ?? true);
+    }
+
+    return one(job) || or != null && one(or);
+  }
+
+  /// True when this person may see cost price and profit.
+  bool get seesCost => allows(ShopJob.purchases, ShopJob.reports);
 
   /// Whether the open shop is on Premium; null while the phone does not know
   /// yet (e.g. offline since the app opened). Set by the cloud service.
@@ -393,6 +413,23 @@ Future<void> _requireAdminMutation() async {
   final guard = DatabaseHelper.instance.assertAdminMutation;
   if (guard != null) await guard();
 }
+
+/// Refuses a write unless this person has [job] or [or].
+Future<void> _requireJob(ShopJob job, [ShopJob? or]) async {
+  final db = DatabaseHelper.instance;
+  if (db.isJobAllowed == null) return _requireAdminMutation();
+  if (!db.allows(job, or)) throw StateError(jobRefused);
+}
+
+/// Refuses a new bill or payment from staff without the billing job.
+void _requireBilling() {
+  if (!DatabaseHelper.instance.allows(ShopJob.billing)) {
+    throw StateError(jobRefused);
+  }
+}
+
+/// Shown when a staff member reaches something they have no job for.
+const jobRefused = 'Ask the shop owner to allow this for you.';
 
 /// True when the current user may perform admin-only catalog/settings writes.
 /// Used by implicit, load-time recomputes that must NOT crash for staff users

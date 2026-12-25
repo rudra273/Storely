@@ -11,6 +11,8 @@ import '../models/party.dart';
 import '../services/cloud_service.dart';
 import '../theme/app_theme.dart';
 import 'purchases/purchase_widgets.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 class SupplierPaymentsScreen extends StatefulWidget {
   final Party supplier;
@@ -43,7 +45,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
 
   bool get _isCloudLinked =>
       widget.isCloudLinkedOverride ??
-      CloudService.instance.state.value.isCloudLinkedAdmin;
+      CloudService.instance.state.value.isCloudLinkedBuyer;
 
   @override
   void initState() {
@@ -270,7 +272,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
     valueListenable: CloudService.instance.state,
     builder: (context, _, _) => Scaffold(
       appBar: navyAppBar(title: widget.supplier.name),
-      body: !(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)
+      body: !canDo(ShopJob.purchases)
           ? Center(child: Text(context.l10n.spayNoAccess))
           : FutureBuilder<Map<String, dynamic>>(
               future: _statement,

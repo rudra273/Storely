@@ -47,12 +47,7 @@ class _ReminderHostState extends State<ReminderHost>
 
   static (String?, CloudMembership, String?, String?) _currentIdentity() {
     final state = CloudService.instance.state.value;
-    return (
-      state.user?.id,
-      state.membership,
-      state.shopRole,
-      state.config?.url,
-    );
+    return (state.user?.id, state.membership, state.access, state.config?.url);
   }
 
   @override

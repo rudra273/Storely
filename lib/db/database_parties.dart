@@ -91,7 +91,7 @@ mixin DatabaseParties {
         ?limit,
       ],
     );
-    final seeSupplierDues = _canMutateAsAdmin();
+    final seeSupplierDues = DatabaseHelper.instance.allows(ShopJob.purchases);
     return [
       for (final row in rows)
         if (Party.fromMap(row) case final party)
@@ -119,7 +119,7 @@ mixin DatabaseParties {
 
   /// Adds or updates [party]. Names are unique per party type.
   Future<Party> saveParty(Party party) async {
-    await _requireAdminMutation();
+    await _requirePartyAccess(party.type);
     if (party.name.length < 2) {
       throw ArgumentError('Party name must have at least 2 characters');
     }
@@ -181,7 +181,8 @@ mixin DatabaseParties {
   /// Removes [id] from lists. Bills and purchases keep their snapshot of the
   /// party's name and details.
   Future<void> deleteParty(int id) async {
-    await _requireAdminMutation();
+    final party = await getParty(id);
+    if (party != null) await _requirePartyAccess(party.type);
     final db = await database;
     final now = _nowIso();
     await db.transaction((txn) async {
@@ -443,7 +444,7 @@ mixin DatabaseParties {
 
   Future<List<({DateTime date, String title, String? ref, double amount})>>
   _supplierStatementLines(DatabaseExecutor db, Party party) async {
-    if (!_canMutateAsAdmin()) return const [];
+    if (!DatabaseHelper.instance.allows(ShopJob.purchases)) return const [];
     final accounting = await _supplierAccounting(
       db,
       await _activeShopId(db),
@@ -522,3 +523,8 @@ Future<int> _ensureParty(
     'updated_at': now,
   });
 }
+
+/// Suppliers belong to whoever buys; customers to the owner and admins.
+Future<void> _requirePartyAccess(String type) => type == PartyType.supplier
+    ? _requireJob(ShopJob.purchases)
+    : _requireAdminMutation();

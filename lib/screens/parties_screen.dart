@@ -17,6 +17,8 @@ import '../utils/money.dart';
 import '../utils/statement_pdf_generator.dart';
 import 'shared/record_payment_dialog.dart';
 import 'supplier_payments_screen.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 part 'parties/party_detail_screen.dart';
 part 'parties/party_form_screen.dart';
@@ -54,8 +56,12 @@ class _PartiesScreenState extends State<PartiesScreen> {
   /// The add button shows its label until the list scrolls down.
   bool _fabExtended = true;
 
-  bool get _canEdit =>
+  bool get _canEditSettings =>
       DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+
+  /// Suppliers belong to Purchases; customers to the owner and admins.
+  bool get _canEdit =>
+      _type == PartyType.supplier ? canDo(ShopJob.purchases) : _canEditSettings;
 
   @override
   void initState() {
@@ -233,7 +239,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
           ],
         ),
         actions: [
-          if (_canEdit)
+          if (_canEditSettings)
             IconButton(
               key: const ValueKey('parties-settings'),
               tooltip: l10n.partiesSettings,

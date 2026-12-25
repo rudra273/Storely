@@ -18,6 +18,8 @@ import '../../services/thermal/thermal_printer_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/money.dart';
 import '../shared/bill_actions.dart';
+import '../job_gate.dart';
+import '../../models/shop_job.dart';
 
 /// How the person left [BillReadyPage].
 sealed class BillReadyResult {
@@ -299,17 +301,18 @@ class _BillReadyPageState extends State<BillReadyPage> {
         actions: [
           ValueListenableBuilder<CloudState>(
             valueListenable: CloudService.instance.state,
-            builder: (context, cloud, _) => cloud.isAdmin && !cancelled
+            builder: (context, cloud, _) => canDo(ShopJob.returns) && !cancelled
                 ? Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _TopAction(
-                        key: const ValueKey('bill-ready-edit'),
-                        icon: Icons.edit_outlined,
-                        label: l10n.edit,
-                        iconOnly: iconOnly,
-                        onPressed: _busy ? null : _edit,
-                      ),
+                      if (cloud.isAdmin)
+                        _TopAction(
+                          key: const ValueKey('bill-ready-edit'),
+                          icon: Icons.edit_outlined,
+                          label: l10n.edit,
+                          iconOnly: iconOnly,
+                          onPressed: _busy ? null : _edit,
+                        ),
                       _TopAction(
                         key: const ValueKey('bill-ready-cancel'),
                         icon: Icons.block_rounded,

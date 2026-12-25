@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../db/database_helper.dart';
 import '../../l10n/l10n.dart';
-import '../../services/cloud_service.dart';
 import '../../services/reminder_service.dart';
 import '../../theme/app_theme.dart';
+import '../job_gate.dart';
+import '../../models/shop_job.dart';
 
 /// Store → Reminders: daily nudges on this phone for sales, dues and stock.
 class RemindersScreen extends StatefulWidget {
@@ -39,9 +39,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
     });
   }
 
-  bool get _canSeeDues =>
-      CloudService.instance.state.value.isAdmin &&
-      (DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true);
+  bool get _canSeeDues => canDo(ShopJob.reports);
 
   Future<void> _run(ReminderKind kind, Future<bool> Function() action) async {
     if (_busy != null) return;

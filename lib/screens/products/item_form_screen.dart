@@ -733,20 +733,22 @@ class _ItemFormScreenState extends State<ItemFormScreen>
             _dirty = true;
           }),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        _PriceWithTaxField(
-          fieldKey: const ValueKey('item-purchase-price'),
-          modeKey: const ValueKey('item-purchase-tax-mode'),
-          label: 'Purchase Price',
-          hint: context.l10n.optional,
-          controller: _costController,
-          taxMode: _purchaseTaxMode,
-          validator: _optionalNumber,
-          onTaxModeChanged: (mode) => setState(() {
-            _purchaseTaxMode = mode;
-            _dirty = true;
-          }),
-        ),
+        if (canSeeCost) ...[
+          const SizedBox(height: AppSpacing.lg),
+          _PriceWithTaxField(
+            fieldKey: const ValueKey('item-purchase-price'),
+            modeKey: const ValueKey('item-purchase-tax-mode'),
+            label: 'Purchase Price',
+            hint: context.l10n.optional,
+            controller: _costController,
+            taxMode: _purchaseTaxMode,
+            validator: _optionalNumber,
+            onTaxModeChanged: (mode) => setState(() {
+              _purchaseTaxMode = mode;
+              _dirty = true;
+            }),
+          ),
+        ],
         const SizedBox(height: AppSpacing.xl),
         TaxSelector(
           value: _tax,

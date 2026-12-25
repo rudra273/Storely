@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../db/database_helper.dart';
+import '../models/shop_job.dart';
 import 'backup_service.dart';
 import 'cloud_service.dart';
 import 'sync_status.dart';
@@ -26,12 +27,7 @@ class NeedsActionWorkspace {
   const NeedsActionWorkspace(this.scope, this.identity);
   static (String?, CloudMembership, String?, String?) currentIdentity() {
     final state = CloudService.instance.state.value;
-    return (
-      state.user?.id,
-      state.membership,
-      state.shopRole,
-      state.config?.url,
-    );
+    return (state.user?.id, state.membership, state.access, state.config?.url);
   }
 
   static Future<NeedsActionWorkspace> capture() async {
@@ -119,8 +115,8 @@ class NeedsAction {
       return await workspace.read(() async {
         final db = DatabaseHelper.instance;
         final overdue =
-            CloudService.instance.state.value.isAdmin &&
-            (db.isAdminMutationAllowed?.call() ?? true) &&
+            CloudService.instance.state.value.can(ShopJob.reports) &&
+            db.allows(ShopJob.reports) &&
             await db.hasOverdueReceivables(asOf: DateTime.now());
         final otherItems = await _loadItems(includeOverdueDetails: false);
         return otherItems.length + (overdue ? 1 : 0);
@@ -137,9 +133,8 @@ class NeedsAction {
     final db = DatabaseHelper.instance;
     final items = <NeedsActionItem>[];
     final cloud = CloudService.instance.state.value;
-    final canReadBusiness =
-        cloud.isAdmin && (db.isAdminMutationAllowed?.call() ?? true);
-    if (canReadBusiness && includeOverdueDetails) {
+    bool can(ShopJob job) => cloud.can(job) && db.allows(job);
+    if (can(ShopJob.reports) && includeOverdueDetails) {
       final ageing = await db.receivablesAgeing();
       final overdue = overdueAgeingRows(ageing);
       if (overdue.isNotEmpty) {
@@ -157,7 +152,7 @@ class NeedsAction {
         );
       }
     }
-    if (canReadBusiness) {
+    if (can(ShopJob.items)) {
       final expiring = await expiringAlertBatches();
       if (expiring.isNotEmpty) {
         final expired = expiring

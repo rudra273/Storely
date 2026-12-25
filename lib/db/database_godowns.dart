@@ -42,7 +42,7 @@ mixin DatabaseGodowns {
   }
 
   Future<Godown> addGodown(String name) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final cleaned = _requireGodownName(name);
     final db = await database;
     final godown = await db.transaction((txn) async {
@@ -66,7 +66,7 @@ mixin DatabaseGodowns {
   }
 
   Future<void> renameGodown(String uuid, String name) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final cleaned = _requireGodownName(name);
     final db = await database;
     await db.transaction((txn) async {
@@ -84,7 +84,7 @@ mixin DatabaseGodowns {
 
   /// Makes [uuid] the godown that sales, purchases and imports use.
   Future<void> setDefaultGodown(String uuid) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     await db.transaction((txn) async {
       final shopId = await _activeShopId(txn);
@@ -108,7 +108,7 @@ mixin DatabaseGodowns {
 
   /// Removes an empty, non-default godown. Its history stays readable.
   Future<void> deleteGodown(String uuid) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     final db = await database;
     await db.transaction((txn) async {
       final shopId = await _activeShopId(txn);
@@ -176,7 +176,7 @@ mixin DatabaseGodowns {
     DateTime? date,
     String? note,
   }) async {
-    await _requireAdminMutation();
+    await _requireJob(ShopJob.items);
     if (fromGodownUuid == toGodownUuid) {
       throw StateError('Pick two different godowns.');
     }

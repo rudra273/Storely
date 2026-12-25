@@ -20,6 +20,8 @@ import '../services/needs_action.dart';
 import 'expenses/expense_category.dart';
 import 'expenses_screen.dart';
 import 'parties_screen.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 part 'report_ranges.dart';
 part 'sales_reports.dart';
@@ -30,12 +32,16 @@ part 'sales_reports.dart';
 class ReportShortcuts extends StatelessWidget {
   final ReportRange range;
   final bool showCosts;
+
+  /// Supplier dues and purchases, for people who may see supplier bills.
+  final bool showPurchases;
   final ValueChanged<Widget> onOpen;
 
   const ReportShortcuts({
     super.key,
     required this.range,
     required this.showCosts,
+    this.showPurchases = true,
     required this.onOpen,
   });
 
@@ -68,11 +74,12 @@ class ReportShortcuts extends StatelessWidget {
         ),
       (AppLineIcons.dues, l10n.reportsDues, const ReceivablesScreen()),
       if (showCosts) ...[
-        (
-          AppLineIcons.supplierDues,
-          l10n.reportsSupplierDues,
-          const SupplierDuesScreen(),
-        ),
+        if (showPurchases)
+          (
+            AppLineIcons.supplierDues,
+            l10n.reportsSupplierDues,
+            const SupplierDuesScreen(),
+          ),
         (AppLineIcons.stock, l10n.reportsStock, const StockValueScreen()),
       ],
       (
@@ -80,7 +87,7 @@ class ReportShortcuts extends StatelessWidget {
         l10n.reportsExpiring,
         const ExpiringStockScreen(),
       ),
-      if (showCosts)
+      if (showCosts && showPurchases)
         (
           AppLineIcons.purchases,
           l10n.storePurchases,
@@ -258,6 +265,7 @@ class _DayBookScreenState extends State<DayBookScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (!canDo(ShopJob.reports)) return AskOwnerPage(title: l10n.moreDayBook);
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: navyAppBar(title: l10n.moreDayBook),

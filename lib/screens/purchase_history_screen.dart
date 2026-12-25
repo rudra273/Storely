@@ -15,6 +15,8 @@ import 'parties_screen.dart' show PartyDetailScreen;
 import 'products_screen.dart' show openNewPurchaseFlow;
 import 'purchases/purchase_widgets.dart';
 import 'supplier_payments_screen.dart';
+import 'job_gate.dart';
+import '../models/shop_job.dart';
 
 class PurchaseHistoryScreen extends StatefulWidget {
   final bool? isCloudLinkedOverride;
@@ -66,8 +68,7 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
     _search.addListener(_searchChanged);
   }
 
-  bool get _allowed =>
-      DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+  bool get _allowed => canDo(ShopJob.purchases);
 
   /// The totals and the search need every purchase.
   Future<_Purchases> _load() async {
@@ -701,7 +702,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
 
   bool get _isCloudLinked =>
       widget.isCloudLinkedOverride ??
-      CloudService.instance.state.value.isCloudLinkedAdmin;
+      CloudService.instance.state.value.isCloudLinkedBuyer;
 
   Future<void> _reloadFromDb() async {
     final fresh = await DatabaseHelper.instance.getPurchaseDocumentByUuid(
@@ -1384,8 +1385,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
     return ValueListenableBuilder(
       valueListenable: CloudService.instance.state,
       builder: (context, _, _) {
-        final allowed =
-            DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+        final allowed = canDo(ShopJob.purchases);
         final isCloudLinked = _isCloudLinked;
         return Scaffold(
           appBar: AppBar(

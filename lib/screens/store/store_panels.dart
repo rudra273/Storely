@@ -28,7 +28,7 @@ class _SectionLabel extends StatelessWidget {
 bool _showsMembers(CloudState state) =>
     state.isConfigured && state.isSignedIn && state.isAdmin;
 
-/// True when the Members sheet can load: the shop is on the cloud.
+/// True when the Staff page can load: the shop is on the cloud.
 bool _membersOnCloud(CloudState state) =>
     state.membership == CloudMembership.member;
 

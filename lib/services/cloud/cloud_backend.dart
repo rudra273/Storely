@@ -1,3 +1,4 @@
+import '../../models/shop_job.dart';
 import '../../models/shop_profile.dart';
 import '../sync/sync_backend.dart';
 
@@ -14,24 +15,47 @@ class ShopMember {
   final String userId;
   final String role;
   final String? email;
+
+  /// The name on their account; null until they have one.
+  final String? name;
+  final Set<ShopJob> jobs;
   final DateTime? joinedAt;
 
   const ShopMember({
     required this.userId,
     required this.role,
     this.email,
+    this.name,
+    this.jobs = ShopJob.usual,
     this.joinedAt,
   });
 
   bool get isOwner => role == 'owner';
+
+  /// Their name, or the email address when there is none.
+  String get displayName {
+    final own = name?.trim() ?? '';
+    return own.isNotEmpty ? own : email ?? userId;
+  }
 
   /// Storely API shape: the email is a plain field.
   factory ShopMember.fromApi(Map<String, dynamic> map) => ShopMember(
     userId: map['user_id']?.toString() ?? '',
     role: map['role']?.toString() ?? 'staff',
     email: map['email']?.toString(),
+    name: map['full_name']?.toString(),
+    jobs: jobsFor(map['role']?.toString(), ShopJob.parse(map['permissions'])),
     joinedAt: DateTime.tryParse(map['created_at']?.toString() ?? ''),
   );
+}
+
+/// The caller's own place in a shop. [jobs] is null when the server is older
+/// than staff jobs.
+class ShopAccess {
+  final String role;
+  final Set<ShopJob>? jobs;
+
+  const ShopAccess(this.role, [this.jobs]);
 }
 
 /// A pending invite to a cloud shop.
@@ -39,12 +63,14 @@ class ShopInvite {
   final String id;
   final String email;
   final String role;
+  final Set<ShopJob> jobs;
   final DateTime? createdAt;
 
   const ShopInvite({
     required this.id,
     required this.email,
     required this.role,
+    this.jobs = ShopJob.usual,
     this.createdAt,
   });
 
@@ -53,6 +79,7 @@ class ShopInvite {
       id: map['id']?.toString() ?? '',
       email: map['email']?.toString() ?? '',
       role: map['role']?.toString() ?? 'staff',
+      jobs: jobsFor(map['role']?.toString(), ShopJob.parse(map['permissions'])),
       createdAt: DateTime.tryParse(map['created_at']?.toString() ?? ''),
     );
   }
@@ -182,6 +209,9 @@ class CloudBusiness {
   /// 'owner', 'admin' or 'staff'.
   final String role;
 
+  /// What a staff member may do there; null when the server did not say.
+  final Set<ShopJob>? jobs;
+
   /// True when the business is on Premium now (its owner's account plan);
   /// null when the server did not say.
   final bool? premium;
@@ -191,6 +221,7 @@ class CloudBusiness {
     required this.shopId,
     required this.name,
     required this.role,
+    this.jobs,
     this.premium,
     required this.isOwner,
   });
@@ -202,6 +233,7 @@ class CloudBusiness {
       shopId: map['shop_id']?.toString() ?? '',
       name: map['name']?.toString() ?? '',
       role: role,
+      jobs: ShopJob.parse(map['permissions']),
       premium: plan == null ? null : plan == 'premium',
       isOwner: map['is_owner'] is bool
           ? map['is_owner'] as bool
@@ -360,13 +392,28 @@ abstract class CloudBackend {
   Future<AccountPlan> fetchAccountPlan();
   Future<String?> fetchRole(String shopId);
 
+  /// The caller's role and jobs in the shop; null when it cannot be read.
+  Future<ShopAccess?> fetchAccess(String shopId);
+
   /// The shop's plan and cloud usage; null when it cannot be read right now.
   Future<CloudPlan?> fetchPlan(String shopId);
 
-  Future<void> inviteMember(String shopId, String email, String role);
+  Future<void> inviteMember(
+    String shopId,
+    String email,
+    String role, {
+    Set<ShopJob>? jobs,
+  });
   Future<List<ShopMember>> listMembers(String shopId);
   Future<List<ShopInvite>> listPendingInvites(String shopId);
-  Future<void> changeMemberRole(String shopId, String userId, String role);
+
+  /// Changes a member's role, jobs or both.
+  Future<void> changeMember(
+    String shopId,
+    String userId, {
+    String? role,
+    Set<ShopJob>? jobs,
+  });
   Future<void> removeMember(String shopId, String userId);
   Future<void> revokeInvite(String shopId, String inviteId);
 

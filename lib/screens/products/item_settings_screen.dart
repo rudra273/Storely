@@ -289,7 +289,7 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
                     ),
                   ],
                 ),
-                if (_canEdit) ...[
+                if (canDo(ShopJob.items)) ...[
                   _SettingsHeader(l10n.isgAddItems),
                   _GroupCard(
                     children: [
@@ -838,8 +838,7 @@ class _UnitsScreenState extends State<_UnitsScreen> {
   bool _loading = true;
   Object? _loadError;
 
-  bool get _canEdit =>
-      DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+  bool get _canEdit => canDo(ShopJob.items);
 
   @override
   void initState() {

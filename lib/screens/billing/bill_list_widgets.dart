@@ -4,7 +4,9 @@ part of '../bills_screen.dart';
 
 class _CancelledBillCard extends StatelessWidget {
   final Bill bill;
-  final VoidCallback onDuplicate;
+
+  /// Null for staff who may not make bills.
+  final VoidCallback? onDuplicate;
 
   const _CancelledBillCard({required this.bill, required this.onDuplicate});
 
@@ -34,12 +36,13 @@ class _CancelledBillCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Wrap(
             children: [
-              _ActionButton(
-                onPressed: onDuplicate,
-                icon: Icons.copy_rounded,
-                label: context.l10n.duplicateAsNew,
-                color: AppColors.tintOf(context),
-              ),
+              if (onDuplicate case final duplicate?)
+                _ActionButton(
+                  onPressed: duplicate,
+                  icon: Icons.copy_rounded,
+                  label: context.l10n.duplicateAsNew,
+                  color: AppColors.tintOf(context),
+                ),
               _ActionButton(
                 onPressed: () => showBillHistory(context, bill),
                 icon: Icons.history_rounded,

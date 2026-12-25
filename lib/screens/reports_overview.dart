@@ -6,12 +6,14 @@ class _Overview extends StatelessWidget {
   final ReportRange range;
   final ReportOverview? data;
   final bool showCosts;
+  final bool showPurchases;
   final ValueChanged<Widget> onOpen;
 
   const _Overview({
     required this.range,
     required this.data,
     required this.showCosts,
+    required this.showPurchases,
     required this.onOpen,
   });
 
@@ -70,7 +72,7 @@ class _Overview extends StatelessWidget {
         noteColor: (d?.overdue ?? 0) > 0.005 ? danger : null,
         onTap: () => onOpen(const ReceivablesScreen()),
       ),
-      if (showCosts)
+      if (showPurchases)
         _KpiCard(
           id: 'pay',
           label: l10n.reportsPay,
@@ -100,12 +102,13 @@ class _Overview extends StatelessWidget {
           value: _money(d?.stockValue),
           onTap: () => onOpen(const StockValueScreen()),
         ),
-        _FigureRow(
-          id: 'purchases',
-          label: l10n.storePurchases,
-          value: _money(d?.purchases),
-          onTap: () => onOpen(const PurchaseRegisterScreen()),
-        ),
+        if (showPurchases)
+          _FigureRow(
+            id: 'purchases',
+            label: l10n.storePurchases,
+            value: _money(d?.purchases),
+            onTap: () => onOpen(const PurchaseRegisterScreen()),
+          ),
         if ((d?.stockAdded ?? 0) > 0.005)
           _FigureRow(
             id: 'stock-added',
@@ -176,7 +179,7 @@ class _Overview extends StatelessWidget {
             ],
           ),
         ),
-        if (showCosts && (toPay?.purchasesWithoutPayment ?? 0) > 0) ...[
+        if (showPurchases && (toPay?.purchasesWithoutPayment ?? 0) > 0) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
             l10n.reportsPurchasesUnrecorded(toPay!.purchasesWithoutPayment),

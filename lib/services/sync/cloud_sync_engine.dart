@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../db/database_helper.dart';
+import '../../models/shop_job.dart';
 import 'native_sale_sync_backend.dart';
 import 'sync_backend.dart';
 import 'purchase_sync_backend.dart';
@@ -97,6 +98,14 @@ class CloudSyncEngine {
   /// skips the is_shop_admin round-trip that can lag behind registration.
   final bool? knownIsAdmin;
 
+  /// What a staff member may do, so their work uploads. Owners and admins
+  /// upload everything.
+  final Set<ShopJob> jobs;
+
+  /// True when item costs on this phone may be blank because its user could
+  /// not see them. A blank cost is then never uploaded.
+  final bool mayMissCosts;
+
   /// Rows per pull page (smaller in tests to exercise paging).
   final int pageSize;
   final Future<void> Function(bool restoring)? prepareUserData;
@@ -107,6 +116,8 @@ class CloudSyncEngine {
     required this.backend,
     required this.database,
     this.knownIsAdmin,
+    this.jobs = ShopJob.usual,
+    this.mayMissCosts = false,
     this.pageSize = defaultPageSize,
     this.prepareUserData,
     this.applyUserData,
@@ -131,6 +142,16 @@ class CloudSyncEngine {
     'expenses',
     'party_item_prices',
     'godowns',
+  };
+
+  /// The jobs that let a staff member upload a table of [_adminManagedTables].
+  static const _jobTables = {
+    'categories': {ShopJob.items, ShopJob.purchases},
+    'units': {ShopJob.items, ShopJob.purchases},
+    'products': {ShopJob.items, ShopJob.purchases},
+    'godowns': {ShopJob.items, ShopJob.purchases},
+    'suppliers': {ShopJob.purchases},
+    'expenses': {ShopJob.expenses},
   };
 
   static String feedKey(String shopId) => 'shared_feed_v1:$shopId';
@@ -321,7 +342,11 @@ class CloudSyncEngine {
     }
 
     for (final table in syncedTables) {
-      if (_adminManagedTables.contains(table) && !canPushAdminTables) continue;
+      if (_adminManagedTables.contains(table) &&
+          !canPushAdminTables &&
+          !(_jobTables[table]?.any(jobs.contains) ?? false)) {
+        continue;
+      }
       if (table == 'audit_log' &&
           saleScope?.owner != null &&
           saleScope!.shopId == shopId) {
@@ -346,7 +371,8 @@ class CloudSyncEngine {
     }
 
     final purchaseBackend = backend;
-    if (canPushAdminTables && purchaseBackend is PurchaseSyncBackend) {
+    if ((canPushAdminTables || jobs.contains(ShopJob.purchases)) &&
+        purchaseBackend is PurchaseSyncBackend) {
       conflicts.addAll(
         await _syncPurchaseDocuments(
           purchaseBackend as PurchaseSyncBackend,
@@ -1219,6 +1245,22 @@ class CloudSyncEngine {
     return conflicts;
   }
 
+  /// An item edited on a phone that did not hold its cost carries a blank one.
+  /// Left out, the server keeps the cost it has.
+  static Map<String, dynamic> _withoutBlankCost(Map<String, dynamic> row) =>
+      (row['purchase_price'] as num? ?? 0) != 0
+      ? row
+      : {
+          for (final MapEntry(:key, :value) in row.entries)
+            if (key != 'purchase_price' &&
+                (value != null ||
+                    !const {
+                      'purchase_tax_mode',
+                      'supplier_uuid',
+                    }.contains(key)))
+              key: value,
+        };
+
   Future<List<SyncConflict>> _push(String table, String shopId) async {
     if (table == 'user_preferences') _assertPreferenceTransport();
     final conflicts = <SyncConflict>[];
@@ -1250,6 +1292,9 @@ class CloudSyncEngine {
         rows = sending;
       }
       if (rows.isEmpty) continue;
+      if (table == 'products' && mayMissCosts) {
+        rows = [for (final row in rows) _withoutBlankCost(row)];
+      }
       if (table == 'user_preferences') _assertPreferenceTransport();
       final chunk = rows;
       try {

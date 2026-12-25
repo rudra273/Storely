@@ -7,8 +7,10 @@ import 'package:storely/models/bill.dart';
 import 'package:storely/models/expense.dart';
 import 'package:storely/models/party.dart';
 import 'package:storely/models/report_period.dart';
+import 'package:storely/models/shop_job.dart';
 import 'package:storely/screens/analytics_screen.dart';
 import 'package:storely/screens/reports_screens.dart';
+import 'package:storely/services/cloud_service.dart';
 import 'package:storely/theme/app_theme.dart';
 
 import '../support/test_database.dart';
@@ -139,31 +141,37 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('staff see no profit, cost or supplier figures', (tester) async {
+  testWidgets('staff with Reports see profit but no supplier figures', (
+    tester,
+  ) async {
     await seed(tester);
+    final cloud = CloudService.instance;
+    final original = cloud.state.value;
+    addTearDown(() {
+      cloud.state.value = original;
+      db.isJobAllowed = null;
+    });
+    cloud.state.value = const CloudState(
+      config: CloudConfig.api('https://test.invalid'),
+      user: CloudUser(id: 's', email: 's@test.invalid'),
+      membership: CloudMembership.member,
+      shopRole: 'staff',
+      shopJobs: {ShopJob.reports},
+    );
     db.isAdminMutationAllowed = () => false;
+    db.isJobAllowed = (job) => cloud.state.value.can(job);
     await mount(tester, const AnalyticsScreen());
     expect(text(tester, 'reports-sales'), '₹1,820.00');
+    expect(key('kpi-profit'), findsOneWidget);
+    // Supplier bills reach a phone only with the Purchases job.
     for (final hidden in [
-      'kpi-profit',
       'kpi-pay',
-      'figure-stock-value',
       'figure-purchases',
-      'figure-expenses',
-      'report-profit',
-      'report-billProfit',
       'report-supplierDues',
-      'report-stock',
       'report-purchases',
     ]) {
       expect(key(hidden), findsNothing, reason: hidden);
     }
-    await tester.tap(key('report-itemSales'));
-    await tester.pump();
-    await settleIo(tester);
-    expect(find.text('Rice'), findsOneWidget);
-    expect(find.textContaining('Profit'), findsNothing);
-    expect(key('order-profit'), findsNothing);
     await unmount(tester);
   });
 

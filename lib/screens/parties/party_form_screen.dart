@@ -285,7 +285,12 @@ class _PartyFormScreenState extends State<PartyFormScreen> {
                 ],
                 selected: {_type},
                 // Fixed once saved: bills and purchases are linked to it.
-                onSelectionChanged: _editing == null
+                // Staff who buy add suppliers only.
+                onSelectionChanged:
+                    _editing == null &&
+                        (DatabaseHelper.instance.isAdminMutationAllowed
+                                ?.call() ??
+                            true)
                     ? (value) => _setType(value.single)
                     : null,
               ),

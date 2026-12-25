@@ -13,8 +13,7 @@ class _GodownsScreenState extends State<GodownsScreen> {
   bool _loading = true;
   Object? _loadError;
 
-  bool get _canEdit =>
-      DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
+  bool get _canEdit => canDo(ShopJob.items);
 
   @override
   void initState() {
