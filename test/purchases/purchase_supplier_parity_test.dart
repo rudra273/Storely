@@ -207,6 +207,17 @@ void main() {
         expect(doc.returns, hasLength(1));
         expect(doc.returns.first.returnNumber, 'DN/2627/0001');
         expect(doc.returns.first.items.single.quantity, '2');
+        // Not sent for older returns; a little below zero after a round-off.
+        expect(doc.returns.first.discountAmount, '0');
+        final rounded = PurchaseReturnRecord.fromJson({
+          ...doc.returns.first.toJson(),
+          'discount_amount': '-0.40',
+        });
+        expect(rounded.discountAmount, '-0.4');
+        expect(
+          PurchaseReturnRecord.fromJson(rounded.toJson()).discountAmount,
+          '-0.4',
+        );
         expect(doc.lineItems.single.returnedQuantity, '2');
         expect(doc.lineItems.single.returnableQuantity, '8');
 
@@ -316,6 +327,7 @@ void main() {
         'payment_status': 'unpaid',
       });
       await backend.previewPurchaseTerms('s1', {'subtotal': '100.00'});
+      await backend.previewPurchaseReturn('s1', 'r1', {'items': const []});
       await backend.createPurchaseReturn('s1', 'r1', {'reason': 'Damaged'});
       await backend.reverseSupplierPayment(
         's1',
@@ -338,6 +350,7 @@ void main() {
         'POST /v1/shops/s1/purchase-receipts/r1/reverse',
         'POST /v1/shops/s1/purchase-receipts/r1/payment-terms',
         'POST /v1/shops/s1/purchase-receipts/preview',
+        'POST /v1/shops/s1/purchase-receipts/r1/returns/preview',
         'POST /v1/shops/s1/purchase-receipts/r1/returns',
         'POST /v1/shops/s1/suppliers/sup1/payments/pay1/reverse',
         'GET /v1/shops/s1/suppliers/sup1/statement',

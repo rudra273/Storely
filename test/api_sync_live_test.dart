@@ -930,6 +930,16 @@ void main() {
           near(book.netCash),
           reason: 'day book $dayText net cash',
         );
+        expect(
+          d(s['came_in']),
+          near(book.cameIn),
+          reason: 'day book $dayText came in',
+        );
+        expect(
+          d(s['went_out']),
+          near(book.wentOut),
+          reason: 'day book $dayText went out',
+        );
       }
 
       // Use the same calendar date even when the server is still on yesterday

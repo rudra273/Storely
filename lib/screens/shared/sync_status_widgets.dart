@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../db/database_helper.dart';
+import '../../l10n/l10n.dart';
 import '../../services/cloud_service.dart';
 import '../../services/sync/cloud_sync_engine.dart';
 import '../../services/sync_status.dart';
 import '../../theme/app_theme.dart';
+import '../job_gate.dart';
 
 /// Header icon for cloud sync: done, uploading, waiting or problem.
 /// Hidden when the phone is not signed in to cloud.
@@ -38,7 +40,7 @@ class SyncStatusIcon extends StatelessWidget {
                 ? (
                     Icons.cloud_upload_outlined,
                     AppColors.warningOf(context),
-                    '${status.pendingTotal} changes waiting to sync',
+                    syncWaitingText(context.l10n, status.pendingTotal),
                   )
                 : (Icons.cloud_done_outlined, color, 'All synced');
             return IconButton(
@@ -190,6 +192,22 @@ class _SyncStatusSheet extends StatelessWidget {
                             Expanded(child: Text(SyncStatus.label(e.key))),
                             Text('${e.value}', style: AppText.subtitle),
                           ],
+                        ),
+                      ),
+                    for (final MapEntry(key: job, value: tables)
+                        in status.waitingForJob.entries)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xs),
+                        child: Text(
+                          context.l10n.syncAskOwner(
+                            {
+                              for (final t in tables) SyncStatus.label(t),
+                            }.join(', '),
+                            shopJobName(context.l10n, job),
+                          ),
+                          style: AppText.caption.copyWith(
+                            color: AppColors.warningOf(context),
+                          ),
                         ),
                       ),
                   ],

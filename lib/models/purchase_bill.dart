@@ -28,6 +28,14 @@ BigInt? purchasePaiseOrNull(String? value) {
   }
 }
 
+/// [value] cut to the [max] characters the server takes on a purchase. A longer
+/// text, as from a bill photo, would have the purchase refused on every sync.
+String? purchaseText(Object? value, int max) {
+  final text = value as String?;
+  if (text == null || text.runes.length <= max) return text;
+  return String.fromCharCodes(text.runes.take(max)).trimRight();
+}
+
 String? _text(Object? value) {
   final text = value?.toString().trim() ?? '';
   return text.isEmpty ? null : text;
@@ -220,7 +228,8 @@ class PurchaseLineBill {
   /// The line fields the server keeps. Empty for a plain quantity and cost.
   Map<String, dynamic> documentFields({required bool costIncludesTax}) {
     final name = {
-      if (supplierItemName != null) 'supplier_item_name': supplierItemName,
+      if (supplierItemName != null)
+        'supplier_item_name': purchaseText(supplierItemName, 200),
     };
     final plain =
         freeQuantity == null &&
@@ -233,7 +242,8 @@ class PurchaseLineBill {
       ...name,
       if (line.freeStock != '0') 'free_quantity': line.freeStock,
       if (packSize != null) 'pack_size': packSize,
-      if (packSize != null && packName != null) 'pack_name': packName,
+      if (packSize != null && packName != null)
+        'pack_name': purchaseText(packName, 30),
       'rate': rate,
       'rate_includes_tax': rateIncludesTax,
       if (discount != null) 'line_discount': discount,

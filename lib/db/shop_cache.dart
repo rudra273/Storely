@@ -42,8 +42,9 @@ const _viewWaiting = 'waiting';
 
 extension StaffCache on DatabaseHelper {
   /// Keeps this phone's copy of [shop] to what a member's jobs show: without
-  /// [cost] the cost and profit go, without [purchases] the supplier bills go,
-  /// without [expenses] the expenses go. Records still waiting to upload are
+  /// [cost] the cost, profit and suppliers go, without [purchases] the supplier bills go,
+  /// without [expenses] the expenses go. The details in the history are for the
+  /// owner and admins. Records still waiting to upload are
   /// left alone until they have. Nothing here is an edit: no upload, no
   /// deletion mark. An owner or admin ([full]) keeps everything.
   ///
@@ -62,6 +63,7 @@ extension StaffCache on DatabaseHelper {
       if (full || cost) 'cost',
       if (full || purchases) 'purchases',
       if (full || expenses) 'expenses',
+      if (full) 'history',
     };
     final held = saved?.split(',').toSet() ?? view;
     final gained = view.any((part) => !held.contains(part));
@@ -115,6 +117,17 @@ extension StaffCache on DatabaseHelper {
           'supplier_id': null,
           'supplier_uuid': null,
         });
+        // Suppliers are purchase-side data. One that a record waiting to
+        // upload still names goes once that record has uploaded.
+        await txn.rawDelete(
+          "DELETE FROM parties WHERE shop_id = ? AND party_type = 'supplier' "
+          'AND sync_dirty = 0 '
+          'AND NOT EXISTS (SELECT 1 FROM products p WHERE p.supplier_id = parties.id) '
+          'AND NOT EXISTS (SELECT 1 FROM stock_movements m WHERE m.supplier_id = parties.id)',
+          [shop],
+        );
+      }
+      if (!view.contains('history')) {
         await blank('audit_log', {'details': null});
       }
       if (!view.contains('purchases')) {

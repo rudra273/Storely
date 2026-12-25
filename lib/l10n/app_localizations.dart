@@ -5625,12 +5625,6 @@ abstract class AppLocalizations {
   /// **'Synced {time}'**
   String accSynced(String time);
 
-  /// No description provided for @accPending.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}'**
-  String accPending(int count);
-
   /// No description provided for @accOffline.
   ///
   /// In en, this message translates to:
@@ -7416,7 +7410,7 @@ abstract class AppLocalizations {
   /// No description provided for @dayBookCashHint.
   ///
   /// In en, this message translates to:
-  /// **'Cash received, less cash refunds and cash expenses.'**
+  /// **'Cash received, less cash refunds, cash expenses and cash paid to suppliers.'**
   String get dayBookCashHint;
 
   /// No description provided for @dayBookSales.
@@ -8784,14 +8778,14 @@ abstract class AppLocalizations {
   /// No description provided for @purReturnTotal.
   ///
   /// In en, this message translates to:
-  /// **'Return total: {amount}'**
-  String purReturnTotal(String amount);
+  /// **'Return total'**
+  String get purReturnTotal;
 
   /// No description provided for @purRefundDue.
   ///
   /// In en, this message translates to:
-  /// **'Refund due from supplier: {amount}'**
-  String purRefundDue(String amount);
+  /// **'Refund due from supplier'**
+  String get purRefundDue;
 
   /// No description provided for @purRefundMethod.
   ///
@@ -11456,6 +11450,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Supplier bills and payments are left out, because your work here does not include purchases.'**
   String get caNoPurchases;
+
+  /// No description provided for @purReturnGstAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the GST from the bill.'**
+  String get purReturnGstAuto;
+
+  /// No description provided for @purReturnWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Working out the total…'**
+  String get purReturnWorking;
+
+  /// No description provided for @purReturnItemsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Items value'**
+  String get purReturnItemsValue;
+
+  /// No description provided for @purReturnDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount and round-off'**
+  String get purReturnDiscount;
+
+  /// No description provided for @dayBookSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers'**
+  String get dayBookSuppliers;
+
+  /// No description provided for @dayBookSupplierPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to supplier'**
+  String get dayBookSupplierPaid;
+
+  /// No description provided for @dayBookSupplierRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund from supplier'**
+  String get dayBookSupplierRefund;
+
+  /// No description provided for @dayBookNoSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Money paid to suppliers is not counted here, because your work does not include purchases.'**
+  String get dayBookNoSuppliers;
+
+  /// No description provided for @syncWaitingJob.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting to sync. Ask the owner to turn on {job} for you.'**
+  String syncWaitingJob(int count, String job);
+
+  /// No description provided for @syncAskOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'{records}: ask the owner to turn on {job} for you. They stay on this phone and upload after that.'**
+  String syncAskOwner(String records, String job);
+
+  /// No description provided for @caCess.
+  ///
+  /// In en, this message translates to:
+  /// **'Some bills this month have cess. The GSTR-1 file leaves cess out, so ask your CA to add it. The GST summary shows it.'**
+  String get caCess;
 }
 
 class _AppLocalizationsDelegate

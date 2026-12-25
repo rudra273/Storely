@@ -6,9 +6,11 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/models/expense.dart';
+import 'package:storely/models/party.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/models/shop_job.dart';
 import 'package:storely/services/sync/cloud_sync_engine.dart';
+import 'package:storely/services/sync_status.dart';
 
 import '../support/fake_sync_backend.dart';
 import '../support/test_database.dart';
@@ -168,6 +170,124 @@ void main() {
     final saved = server.rows('products').single;
     expect(saved['name'], 'Rice 1 kg');
     expect(saved['purchase_price'], 100);
+  });
+
+  test('suppliers leave with the job and return with it', () async {
+    await on('a', () async {
+      await db.saveParty(
+        Party(name: 'Gupta', phone: '9000000001', type: PartyType.supplier),
+      );
+      await db.saveParty(
+        Party(name: 'Asha', phone: '9000000002', type: PartyType.customer),
+      );
+      await sync(admin: true);
+    });
+    Future<List<String>> names() async => [
+      for (final row in await (await db.database).query(
+        'parties',
+        orderBy: 'name',
+      ))
+        row['name'] as String,
+    ];
+    await on('b', () async {
+      await sync();
+      expect(await names(), ['Asha', 'Gupta']);
+      await align(ShopJob.usual);
+      expect(await names(), ['Asha']);
+      expect(await align(ShopJob.all), isTrue);
+      await sync();
+      expect(await names(), ['Asha', 'Gupta']);
+    });
+    expect(server.rows('suppliers').single['deleted_at'], isNull);
+  });
+
+  test('history details are for the owner, whatever the jobs', () async {
+    await on('a', () async {
+      await (await db.database).insert('audit_log', {
+        'uuid': 'audit-1',
+        'shop_id': shop,
+        'entity_type': 'bill',
+        'entity_uuid': 'x',
+        'action': 'edited',
+        'details': 'Total 5 to 6',
+        'created_at': '2026-12-01T10:00:00',
+        'updated_at': '2026-12-01T10:00:00',
+        'sync_dirty': 1,
+      });
+      await sync(admin: true);
+    });
+    Future<Object?> details() async => (await (await db.database).query(
+      'audit_log',
+      where: "uuid = 'audit-1'",
+    )).single['details'];
+    await on('b', () async {
+      await sync();
+      await align(ShopJob.all);
+      expect(await details(), isNull);
+      // Made an admin: the details are read again.
+      expect(await align(ShopJob.all, full: true), isTrue);
+      await sync(admin: true);
+      expect(await details(), 'Total 5 to 6');
+    });
+  });
+
+  test('a new staff phone does not ask for jobs it never needed', () async {
+    await deleteDatabase(p.join(await getDatabasesPath(), 'b.db'));
+    await on('b', () async {
+      db.isJobAllowed = ShopJob.usual.contains;
+      await sync(jobs: ShopJob.usual);
+      await SyncStatus.instance.refresh();
+      expect(SyncStatus.instance.pending, isEmpty);
+      final item = await db.buildBillItemForProduct(await rice());
+      await db.insertBill(
+        Bill(
+          customerName: 'Asha',
+          customerPhone: '9000000002',
+          subtotalAmount: item.subtotal,
+          totalAmount: item.subtotal,
+          itemCount: 1,
+          isPaid: true,
+        ),
+        [item],
+      );
+      await SyncStatus.instance.refresh();
+      expect(SyncStatus.instance.pending['bills'], 1);
+      expect(SyncStatus.instance.waitingForJob, isEmpty);
+    });
+  });
+
+  test('waiting purchases name the job the owner must turn on', () async {
+    await on('b', () async {
+      final sql = await db.database;
+      await sql.insert('purchase_documents', {
+        'uuid': 'p1',
+        'shop_id': shop,
+        'payload': '{}',
+        'origin': 'android',
+        'sync_state': 'pending',
+        'created_at': '2026-12-01T10:00:00',
+        'purchase_date': '2026-12-01',
+      });
+      await sql.update('products', {'sync_dirty': 1});
+      final status = SyncStatus.instance;
+      addTearDown(status.refresh);
+      await status.refresh();
+      expect(status.waitingForJob, isEmpty);
+
+      db.isJobAllowed = ShopJob.usual.contains;
+      await status.refresh();
+      expect(status.pending['purchase_documents'], 1);
+      // Purchases also uploads the items, so only one job is asked for.
+      expect(status.waitingForJob, {
+        ShopJob.purchases: ['purchase_documents', 'products'],
+      });
+
+      db.isJobAllowed = (job) => job != ShopJob.purchases;
+      await status.refresh();
+      expect(status.waitingForJob, {
+        ShopJob.purchases: ['purchase_documents'],
+      });
+    });
   });
 
   test('an unsent expense survives losing the job', () async {

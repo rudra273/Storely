@@ -324,6 +324,20 @@ mixin DatabasePurchaseDocuments {
     );
   }
 
+  /// Whether a payment recorded here may not have reached the cloud yet.
+  Future<bool> hasWaitingSupplierPayments(String shopId) async {
+    final db = await database;
+    final rows = await db.query(
+      'supplier_payment_queue',
+      columns: ['request_key'],
+      where:
+          "shop_id = ? AND sync_state = 'pending' AND command_state IN ('ready','sending','unknown')",
+      whereArgs: [shopId],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
   /// Claim one saved request before any network call. Competing sync engines
   /// cannot both send it, and its payload/id remain unchanged through recovery.
   Future<bool> beginSupplierPaymentAttempt(
@@ -690,8 +704,8 @@ Future<void> _captureNativePurchase(
       'uuid': _newUuid(),
       'movement_uuid': row['uuid'],
       'product_uuid': row['product_uuid'],
-      'product_name': row['product_name'],
-      'unit_name': row['unit_name'],
+      'product_name': purchaseText(row['product_name'], 200),
+      'unit_name': purchaseText(row['unit_name'], 30),
       'quantity': quantity,
       'unit_cost': cost,
       'amount': purchaseCentsText(amount),
@@ -721,9 +735,9 @@ Future<void> _captureNativePurchase(
     'subtotal': purchaseCentsText(subtotal),
     'payment_status': 'not_recorded',
     'supplier_uuid': rows.first['supplier_uuid'],
-    'supplier_name': rows.first['supplier_name'],
-    'invoice_number': details.invoiceNumber,
-    'notes': details.notes,
+    'supplier_name': purchaseText(rows.first['supplier_name'], 120),
+    'invoice_number': purchaseText(details.invoiceNumber, 100),
+    'notes': purchaseText(details.notes, 500),
     if (totals != null) ..._billFields(details, totals),
     'items': items,
   };

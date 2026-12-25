@@ -10,6 +10,7 @@ import 'package:storely/models/bill.dart';
 import 'package:storely/models/expense.dart';
 import 'package:storely/models/party.dart';
 import 'package:storely/models/product.dart';
+import 'package:storely/models/purchase_document.dart';
 import 'package:storely/models/shop_job.dart';
 import 'package:storely/models/shop_profile.dart';
 import 'package:storely/screens/products_screen.dart';
@@ -200,6 +201,88 @@ void main() {
     ]);
   });
 
+  test('GST inside an item cost is on the purchase sheet, less returns', () {
+    PurchaseDocument bill(String amount, Map<String, dynamic> line) =>
+        PurchaseDocument.fromJson({
+          'uuid': 'p',
+          'purchase_date': '2026-10-12',
+          'created_at': '2026-10-12T10:00:00',
+          'subtotal': amount,
+          'total': amount,
+          'items': [
+            {
+              'uuid': 'l',
+              'movement_uuid': 'm',
+              'product_uuid': 'x',
+              'product_name': 'Oil',
+              'quantity': '10',
+              'unit_cost': '118',
+              'amount': amount,
+              'line_tax': '180.00',
+              'gst_percent': '18',
+              ...line,
+            },
+          ],
+          'returns': [
+            {
+              'uuid': 'r',
+              'purchase_uuid': 'p',
+              'return_date': '2026-10-20',
+              'tax_amount': '0.00',
+              'items': [
+                {'purchase_item_uuid': 'l', 'quantity': '2'},
+              ],
+            },
+          ],
+        });
+    final typed = {'rate': '100', 'rate_includes_tax': false};
+    final inside = bill('1180.00', typed);
+    expect(inside.gstTotal, '180.00');
+    expect(inside.returnGst(inside.returns.single), '36.00');
+    expect(
+      bill('1180.00', {'rate': '118', 'rate_includes_tax': true}).gstTotal,
+      '180.00',
+    );
+    // Five boxes of two, one unit of ten free, 80 off.
+    expect(
+      bill('1180.00', {
+        'quantity': '11',
+        'free_quantity': '1',
+        'pack_size': '2',
+        'rate': '216',
+        'line_discount': '80',
+        'rate_includes_tax': false,
+      }).gstTotal,
+      '180.00',
+    );
+    // Cost kept before GST: the bill's own GST amount already has it.
+    expect(bill('1000.00', typed).gstTotal, '0.00');
+
+    final shop = ShopProfile(name: 'S', gstScheme: GstScheme.regular);
+    final month = CaMonth(
+      month: october,
+      today: october,
+      shop: shop,
+      bills: const [],
+      purchases: [inside],
+      purchaseReturns: [
+        (
+          entry: inside.returns.single,
+          gst: inside.returnGst(inside.returns.single),
+        ),
+      ],
+      profit: const ProfitAndLoss(
+        sales: 0,
+        costOfGoods: 0,
+        gstCollected: 0,
+        expensesByCategory: {},
+      ),
+    );
+    final sheet = month.sheets(CaFile.gstSummary);
+    expect(row(sheet, '4 GST on purchases', 'Total').last, 144.0);
+    expect(month.purchasesWithoutGstin, hasLength(1));
+  });
+
   test('GST files agree with each other and keep unknown tax apart', () async {
     await seed();
     final data = await CaMonth.load(october);
@@ -221,6 +304,92 @@ void main() {
     final hsn = data.sheets(CaFile.gstr1)['hsn(b2c)']!;
     expect(hsn, hasLength(2));
     expect(row(data.sheets(CaFile.sales), 'Bills', 'Total')[13], 118.0);
+  });
+
+  test('a return to a supplier adds up, and an adjusted bill reads well', () {
+    final purchase = PurchaseDocument.fromJson({
+      'uuid': 'p',
+      'purchase_date': '2026-10-12',
+      'created_at': '2026-10-12T10:00:00',
+      'subtotal': '1000.00',
+      'tax_amount': '180.00',
+      'discount_amount': '100.00',
+      'items': [
+        {
+          'uuid': 'l',
+          'movement_uuid': 'm',
+          'product_uuid': 'x',
+          'product_name': 'Oil',
+          'quantity': '10',
+          'unit_cost': '100',
+          'amount': '1000.00',
+          'rate': '100',
+          'rate_includes_tax': false,
+          'line_tax': '180.00',
+          'gst_percent': '18',
+        },
+      ],
+      'returns': [
+        {
+          'uuid': 'r',
+          'purchase_uuid': 'p',
+          'return_date': '2026-10-20',
+          'subtotal': '200.00',
+          'tax_amount': '36.00',
+          'discount_amount': '20.00',
+          'total': '216.00',
+          'items': [
+            {'purchase_item_uuid': 'l', 'quantity': '2'},
+          ],
+        },
+      ],
+    });
+    final entry = purchase.returns.single;
+    // The return's own GST, not counted a second time from the bill line.
+    expect(purchase.returnGst(entry), '36.00');
+    Bill adjusted(String number, String type, {double cess = 0}) => Bill(
+      billNumber: number,
+      documentType: type,
+      customerName: 'Asha',
+      cessAmount: cess,
+      totalAmount: 100,
+      paymentMethod: 'credit_note',
+      isPaid: true,
+      itemCount: 1,
+      createdAt: DateTime(2026, 10, 20),
+    );
+    CaMonth month(List<Bill> bills) => CaMonth(
+      month: october,
+      today: october,
+      shop: ShopProfile(name: 'S', gstScheme: GstScheme.regular),
+      bills: bills,
+      purchases: [purchase],
+      purchaseReturns: [(entry: entry, gst: purchase.returnGst(entry))],
+      profit: const ProfitAndLoss(
+        sales: 0,
+        costOfGoods: 0,
+        gstCollected: 0,
+        expensesByCategory: {},
+      ),
+    );
+    final data = month([
+      adjusted('CN/1', Bill.documentCreditNote),
+      adjusted('INV/1', Bill.documentInvoice, cess: 5),
+    ]);
+    expect(
+      row(
+        data.sheets(CaFile.purchases),
+        'Returned to supplier',
+        'Total',
+      ).sublist(2),
+      [200.0, 36.0, 20.0, 216.0],
+    );
+    final bills = data.sheets(CaFile.sales)['Bills']!;
+    final payment = bills.first.indexOf('Payment');
+    expect(bills[1][payment], 'Adjusted on bill');
+    expect(bills[2][payment], 'Credit note');
+    expect(data.hasCess, isTrue);
+    expect(month(const []).hasCess, isFalse);
   });
 
   test('fixing an item or supplier fixes the files, not the bill', () async {
@@ -326,6 +495,20 @@ void main() {
     await tapVisible(tester, key('ca-fix-items'));
     await tapVisible(tester, key('ca-item-$rice'));
     expect(find.byType(ItemFormScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await settleIo(tester);
+  });
+
+  testWidgets('the cess note shows only when a bill has cess', (tester) async {
+    await tester.runAsync(seed);
+    await mount(tester);
+    expect(find.textContaining('have cess'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(
+      () async => (await db.database).update('bills', {'cess_amount': 3.0}),
+    );
+    await mount(tester);
+    expect(find.textContaining('have cess'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await settleIo(tester);
   });

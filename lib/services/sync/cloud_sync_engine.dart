@@ -145,7 +145,7 @@ class CloudSyncEngine {
   };
 
   /// The jobs that let a staff member upload a table of [_adminManagedTables].
-  static const _jobTables = {
+  static const jobTables = {
     'categories': {ShopJob.items, ShopJob.purchases},
     'units': {ShopJob.items, ShopJob.purchases},
     'products': {ShopJob.items, ShopJob.purchases},
@@ -314,6 +314,14 @@ class CloudSyncEngine {
         'Retry the reserved sales and billing commands before starting fresh.',
       );
     }
+    if (firstSync &&
+        firstSyncMode == FirstSyncMode.startFresh &&
+        await database.hasWaitingSupplierPayments(shopId)) {
+      throw StateError(
+        'Payments to suppliers are still waiting to upload. '
+        'Choose "Upload existing data" so they are not lost.',
+      );
+    }
     final saleBackend = backend;
     final saleScope =
         (saleBackend is NativeSaleSyncBackend ||
@@ -344,7 +352,7 @@ class CloudSyncEngine {
     for (final table in syncedTables) {
       if (_adminManagedTables.contains(table) &&
           !canPushAdminTables &&
-          !(_jobTables[table]?.any(jobs.contains) ?? false)) {
+          !(jobTables[table]?.any(jobs.contains) ?? false)) {
         continue;
       }
       if (table == 'audit_log' &&

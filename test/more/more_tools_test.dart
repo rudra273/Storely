@@ -7,6 +7,7 @@ import 'package:storely/l10n/l10n.dart';
 import 'package:storely/models/bill.dart';
 import 'package:storely/models/expense.dart';
 import 'package:storely/models/party.dart';
+import 'package:storely/models/shop_job.dart';
 import 'package:storely/models/shop_profile.dart';
 import 'package:storely/screens/analytics_screen.dart';
 import 'package:storely/screens/expenses_screen.dart';
@@ -111,6 +112,21 @@ void main() {
     expect(find.text('Unpaid'), findsOneWidget);
     expect(find.text('Paid'), findsOneWidget);
     expect(find.text('+₹1,280.00'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('Day book tells staff that supplier money is left out', (
+    tester,
+  ) async {
+    await seed(tester);
+    await mount(tester, const DayBookScreen());
+    expect(key('day-book-no-suppliers'), findsNothing);
+    await unmount(tester);
+    final db = DatabaseHelper.instance;
+    db.isJobAllowed = (job) => job != ShopJob.purchases;
+    addTearDown(() => db.isJobAllowed = null);
+    await mount(tester, const DayBookScreen());
+    expect(key('day-book-no-suppliers'), findsOneWidget);
     await unmount(tester);
   });
 

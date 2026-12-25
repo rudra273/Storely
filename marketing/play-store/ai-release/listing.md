@@ -7,7 +7,7 @@ describing features it does not have.
 **App name**
 
 ```
-Storely: AI Billing & Stock
+Storely
 ```
 
 **Short description**

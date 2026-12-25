@@ -15,6 +15,7 @@ import '../models/bill.dart';
 import '../models/bill_settings.dart';
 import '../models/bill_totals.dart';
 import '../models/ca_records.dart';
+import '../models/checkout_settlement.dart';
 import '../models/expense.dart';
 import '../models/gst_states.dart';
 import '../models/party.dart';
@@ -65,7 +66,9 @@ class CaMonth {
   /// amounts are left out.
   final bool seesPurchases;
   final List<PurchaseDocument> purchases;
-  final List<PurchaseReturnRecord> purchaseReturns;
+
+  /// With all their GST, the part inside an item's cost included.
+  final List<({PurchaseReturnRecord entry, String gst})> purchaseReturns;
 
   /// Stock added straight to an item, without a supplier bill.
   final List<PurchaseRow> stockAdded;
@@ -194,7 +197,7 @@ class CaMonth {
   late final List<PurchaseDocument> purchasesWithoutGstin = [
     if (gstRegistered)
       for (final document in livePurchases)
-        if (_amount(document.taxAmount) > 0.004 && _gstin(document).isEmpty)
+        if (_amount(document.gstTotal) > 0.004 && _gstin(document).isEmpty)
           document,
   ];
 
@@ -212,6 +215,9 @@ class CaMonth {
 
   static double _amount(Object? value) =>
       double.tryParse(value?.toString() ?? '') ?? 0;
+
+  /// GSTR-1 leaves cess out, so the page says so when a bill has any.
+  bool get hasCess => live.any((b) => b.cessAmount.abs() > 0.004);
 
   /// The last day the month's figures cover.
   DateTime get asOf {
@@ -390,24 +396,24 @@ class CaMonth {
       ],
       [
         for (final p in livePurchases)
-          if (_amount(p.taxAmount) > 0.004)
+          if (_amount(p.gstTotal) > 0.004)
             split(
               p.date,
               'Supplier bill',
               p.invoiceNumber ?? '',
               suppliers[p.supplierUuid],
               p.supplier ?? '',
-              _amount(p.taxAmount),
+              _amount(p.gstTotal),
             ),
-        for (final r in purchaseReturns)
-          if (_amount(r.taxAmount) > 0.004)
+        for (final (entry: r, :gst) in purchaseReturns)
+          if (_amount(gst) > 0.004)
             split(
               r.returnDate,
               'Return',
               r.returnNumber,
               suppliers[r.supplierUuid],
               r.supplierName ?? '',
-              -_amount(r.taxAmount),
+              -_amount(gst),
             ),
       ],
       {5, 6, 7, 8, 9},
@@ -463,12 +469,11 @@ class CaMonth {
                     b.cessAmount,
               ),
               b.totalAmount,
-              CaMoneyEntry(
-                date: b.createdAt,
-                method: b.paymentMethod,
-                what: '',
-                amount: 0,
-              ).methodLabel,
+              // No money moved: the return was taken off what the bill owed.
+              if (b.paymentMethod == 'credit_note')
+                b.isCreditNote ? 'Adjusted on bill' : 'Credit note'
+              else
+                paymentMethodLabel(b.paymentMethod),
               b.paidAmount,
               b.balanceDue,
             ],
@@ -593,19 +598,28 @@ class CaMonth {
     ),
     if (purchaseReturns.isNotEmpty)
       'Returned to supplier': _withTotal(
-        ['Date', 'Return number', 'Supplier', 'Items value', 'GST', 'Total'],
         [
-          for (final r in purchaseReturns)
+          'Date',
+          'Return number',
+          'Supplier',
+          'Items value',
+          'GST',
+          'Discount',
+          'Total',
+        ],
+        [
+          for (final (entry: r, gst: _) in purchaseReturns)
             [
               _dateText(r.returnDate),
               r.returnNumber,
               r.supplierName ?? '',
               _amount(r.subtotal),
               _amount(r.taxAmount),
+              _amount(r.discountAmount),
               _amount(r.total),
             ],
         ],
-        {3, 4, 5},
+        {3, 4, 5, 6},
       ),
     if (stockAdded.isNotEmpty)
       'Stock without a bill': _withTotal(

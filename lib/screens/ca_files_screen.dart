@@ -250,6 +250,8 @@ class _CaFilesScreenState extends State<CaFilesScreen> {
         ],
         head(l10n.caGst),
         if (gst.isEmpty) note(l10n.caGstOff) else card(gst),
+        if (data.files.contains(CaFile.gstr1) && data.hasCess)
+          note(l10n.caCess),
         head(l10n.caAccounts),
         card(accounts),
         if (!data.seesPurchases) note(l10n.caNoPurchases),

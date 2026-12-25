@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 import '../db/database_helper.dart';
+import '../models/shop_job.dart';
+import 'sync/cloud_sync_engine.dart';
 
 /// What is waiting to upload and what failed, refreshed after each sync and
 /// after local changes.
@@ -13,6 +15,31 @@ class SyncStatus extends ChangeNotifier {
   List<SyncConflict> conflicts = const [];
 
   int get pendingTotal => pending.values.fold(0, (s, n) => s + n);
+
+  static const _jobTables = {
+    ...CloudSyncEngine.jobTables,
+    'purchase_documents': {ShopJob.purchases},
+    'supplier_payment_queue': {ShopJob.purchases},
+  };
+
+  /// Records waiting for work this person no longer has in the shop, by the job
+  /// the owner must turn on again. They stay here and upload after that.
+  Map<ShopJob, List<String>> get waitingForJob {
+    final result = <ShopJob, List<String>>{};
+    final tables = [
+      for (final table in pending.keys)
+        if (_jobTables[table] case final jobs?
+            when !jobs.any(DatabaseHelper.instance.allows))
+          table,
+    ]..sort((a, b) => _jobTables[a]!.length - _jobTables[b]!.length);
+    for (final table in tables) {
+      final jobs = _jobTables[table]!;
+      // One job that covers several records is asked for once.
+      final job = jobs.firstWhere(result.containsKey, orElse: () => jobs.first);
+      (result[job] ??= []).add(table);
+    }
+    return result;
+  }
 
   int _generation = 0;
 
@@ -52,6 +79,7 @@ class SyncStatus extends ChangeNotifier {
     'bill_payments' => 'Payments',
     'stock_movements' => 'Stock changes',
     'purchase_documents' => 'Purchase documents',
+    'supplier_payment_queue' => 'Supplier payments',
     'native_sale_postings' => 'Invoice posting',
     'native_billing_commands' => 'Billing follow-ups',
     'expenses' => 'Expenses',

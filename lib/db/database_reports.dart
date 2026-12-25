@@ -12,11 +12,19 @@ class DayBook {
   final Map<String, double> paymentsByMethod;
   final List<Expense> expenses;
 
+  /// Paid to suppliers (negative) and refunded by them (positive) that day.
+  final List<CaMoneyEntry> supplierMoney;
+
+  /// This person may not see purchases, so [supplierMoney] is left out.
+  final bool suppliersHidden;
+
   const DayBook({
     required this.day,
     required this.bills,
     required this.paymentsByMethod,
     required this.expenses,
+    this.supplierMoney = const [],
+    this.suppliersHidden = false,
   });
 
   double get sales =>
@@ -29,9 +37,26 @@ class DayBook {
       .fold(0.0, (sum, e) => sum + e.amount);
   double get totalExpenses => expenses.fold(0.0, (sum, e) => sum + e.amount);
 
-  /// How much the cash drawer changed: cash in less cash refunds and cash
-  /// expenses.
-  double get netCash => roundMoney(cashReceived - cashExpenses);
+  double get paidToSuppliers => supplierMoney
+      .where((e) => e.amount < 0)
+      .fold(0.0, (sum, e) => sum - e.amount);
+  double get supplierRefunds => supplierMoney
+      .where((e) => e.amount > 0)
+      .fold(0.0, (sum, e) => sum + e.amount);
+
+  /// All money received that day, and all money paid out.
+  double get cameIn => roundMoney(collected + supplierRefunds);
+  double get wentOut => roundMoney(totalExpenses + paidToSuppliers);
+
+  /// How much the cash drawer changed: cash in less cash refunds, cash
+  /// expenses and cash paid to suppliers.
+  double get netCash => roundMoney(
+    cashReceived -
+        cashExpenses +
+        supplierMoney
+            .where((e) => e.method == 'cash')
+            .fold(0.0, (sum, e) => sum + e.amount),
+  );
 }
 
 /// Profit and loss for a period, net of returns. Sales and cost exclude GST.
@@ -207,6 +232,8 @@ mixin DatabaseReports {
       [shopId, day],
     );
     final expenses = await getExpenses(from: day, to: day);
+    final helper = DatabaseHelper.instance;
+    final seesSuppliers = helper.allows(ShopJob.purchases);
     return DayBook(
       day: day,
       bills: bills,
@@ -215,6 +242,10 @@ mixin DatabaseReports {
           row['method'] as String: (row['amount'] as num).toDouble(),
       },
       expenses: expenses,
+      supplierMoney: seesSuppliers
+          ? await helper._supplierMoney(db, shopId, day, day)
+          : const [],
+      suppliersHidden: !seesSuppliers,
     );
   }
 
@@ -584,6 +615,8 @@ mixin DatabaseReports {
 
   /// Tracked products with stock, highest cost value first. With [asOf]
   /// (yyyy-MM-dd), the stock held at the end of that day, at today's prices.
+  /// A bill cancelled after that day counts as never made: its sale and the
+  /// stock it gave back are both left out.
   Future<List<StockValueRow>> stockValuation({String? asOf}) async {
     final db = await database;
     return db.transaction((txn) async {
@@ -595,7 +628,12 @@ mixin DatabaseReports {
              ${asOf == null ? '0' : '''
              COALESCE((SELECT SUM(m.quantity_delta) FROM stock_movements m
                WHERE m.product_id = p.id AND m.deleted_at IS NULL
-                 AND substr(m.created_at, 1, 10) > ?), 0)
+                 AND (substr(m.created_at, 1, 10) > ?
+                   OR m.source_document_uuid IN (
+                     SELECT v.source_document_uuid FROM stock_movements v
+                     WHERE v.shop_id = p.shop_id AND v.deleted_at IS NULL
+                       AND v.movement_type = '${StockMovementType.voidSale}'
+                       AND substr(v.created_at, 1, 10) > ?))), 0)
              '''} AS moved_later
       FROM products p
       LEFT JOIN categories c ON c.id = p.category_id
@@ -603,7 +641,7 @@ mixin DatabaseReports {
       WHERE p.shop_id = ? AND p.deleted_at IS NULL AND p.track_stock = 1
         AND ABS(p.quantity_cache - moved_later) > 0.00005
     ''',
-        [?asOf, shopId],
+        [?asOf, ?asOf, shopId],
       );
       return rows.map((row) {
         final product = Product.fromMap(row);

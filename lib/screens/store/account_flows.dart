@@ -70,7 +70,10 @@ class _AccountStatusBuilderState extends State<_AccountStatusBuilder> {
     }
     final pending = SyncStatus.instance.pendingTotal - state.heldRecords;
     if (pending > 0) {
-      return _AccountStatus(l10n.accPending(pending), _StatusTone.warning);
+      return _AccountStatus(
+        syncWaitingText(l10n, pending),
+        _StatusTone.warning,
+      );
     }
     final last = state.lastSyncedAt?.toLocal();
     if (last == null) {

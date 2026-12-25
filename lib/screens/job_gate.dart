@@ -4,6 +4,7 @@ import '../db/database_helper.dart';
 import '../l10n/l10n.dart';
 import '../models/shop_job.dart';
 import '../services/cloud_service.dart';
+import '../services/sync_status.dart';
 import '../theme/app_theme.dart';
 
 /// Whether this person may do [job], or [or] when given. Owners, admins and a
@@ -17,6 +18,27 @@ bool canDo(ShopJob job, [ShopJob? or]) {
 
 /// Whether this person may see cost price and profit.
 bool get canSeeCost => canDo(ShopJob.purchases, ShopJob.reports);
+
+String shopJobName(AppLocalizations l10n, ShopJob job) => switch (job) {
+  ShopJob.billing => l10n.jobBilling,
+  ShopJob.items => l10n.jobItems,
+  ShopJob.purchases => l10n.jobPurchases,
+  ShopJob.returns => l10n.jobReturns,
+  ShopJob.expenses => l10n.expenses,
+  ShopJob.reports => l10n.reports,
+};
+
+/// How many changes wait to upload, and the job the owner must turn on first
+/// when some of them wait for one.
+String syncWaitingText(AppLocalizations l10n, int count) {
+  final jobs = SyncStatus.instance.waitingForJob.keys;
+  return jobs.isEmpty
+      ? l10n.homeSyncWaiting(count)
+      : l10n.syncWaitingJob(
+          count,
+          jobs.map((job) => shopJobName(l10n, job)).join(', '),
+        );
+}
 
 /// Tells a staff member that the owner has not given them this work.
 void showAskOwner(BuildContext context) => ScaffoldMessenger.of(context)

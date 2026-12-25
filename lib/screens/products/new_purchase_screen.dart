@@ -376,11 +376,24 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     }
   }
 
+  /// Shops registered for GST type costs before it, others with it in.
+  bool _typedWithGst(Product product) => widget.gstRegistered == null
+      ? costIncludesTax(product)
+      : !widget.gstRegistered!;
+
   Future<void> _addNew() async {
     final line = await widget.addProduct(_names, _date, _supplier);
     if (!mounted || line == null) return;
     if (!_validLine(line)) return;
-    _lines.add(line);
+    _lines.add(
+      withItemGst(
+        line,
+        // Picking an item already in stock fills in its own cost.
+        rateIncludesTax: line.isRestock
+            ? costIncludesTax(line.product)
+            : _typedWithGst(line.product),
+      ),
+    );
     await _persist();
   }
 
@@ -406,17 +419,28 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
           );
     if (!mounted || updated == null) return;
     if (!_validLine(updated)) return;
+    final PurchaseDraftLine priced;
+    try {
+      // The restock sheet returns the whole bill line, the item form does not.
+      priced = updated.bill != null
+          ? updated
+          : afterItemForm(
+              line,
+              updated,
+              typedWithGst: _typedWithGst(updated.product),
+            );
+    } on FormatException catch (error) {
+      _error(error);
+      return;
+    }
     final editedProduct = line.importKey == null
-        ? updated.product
-        : updated.product.copyWith(source: ProductSource.imported);
+        ? priced.product
+        : priced.product.copyWith(source: ProductSource.imported);
     _lines[index] = line.withProduct(
       editedProduct,
-      quantityAdded: updated.quantityAdded,
-      restockTarget: updated.restockTarget,
-      // The item form sets a plain quantity and cost, so they replace the bill's.
-      bill:
-          updated.bill ??
-          PurchaseLineBill(supplierItemName: line.bill?.supplierItemName),
+      quantityAdded: priced.quantityAdded,
+      restockTarget: priced.restockTarget,
+      bill: priced.bill,
     );
     if (line.newProductKey != null) {
       for (var i = 0; i < _lines.length; i++) {
@@ -429,7 +453,14 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
           ..['purchase_price'] = old.product.purchasePrice
           ..['purchase_batch_no'] = old.product.purchaseBatchNo
           ..['purchase_expiry'] = old.product.purchaseExpiry?.toIso8601String();
-        _lines[i] = old.withProduct(PurchaseDraftLine.productFromJson(fields));
+        final other = old.withProduct(
+          PurchaseDraftLine.productFromJson(fields),
+        );
+        _lines[i] = afterItemForm(
+          old,
+          other,
+          typedWithGst: costIncludesTax(other.product),
+        );
       }
     }
     _imports.clear(); // Legacy source batches had no per-row provenance.
@@ -493,33 +524,36 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       if (_lines.length + reviewed.rows.length > 200) {
         throw ArgumentError(context.l10n.npTooMany);
       }
+      final added = <PurchaseDraftLine>[];
       for (final row in reviewed.rows) {
         final p = row.product.copyWith(
           supplier: _supplier,
           clearSupplier: _supplier == null,
         );
         final match = row.existing;
-        _lines.add(
-          PurchaseDraftLine(
-            product: match == null
-                ? p
-                : match.copyWith(
-                    quantity: p.quantity,
-                    purchasePrice: p.purchasePrice,
-                    source: ProductSource.imported,
-                    purchaseBatchNo: p.purchaseBatchNo,
-                    purchaseExpiry: p.purchaseExpiry,
-                  ),
-            quantityAdded: p.quantity,
-            restockTarget: match,
-            importKey: reviewed.fingerprint,
-            importRowNumber: row.number,
-            newProductKey: row.newProductKey,
-            duplicateApproved: reviewed.duplicateApproved,
-            bill: PurchaseLineBill(supplierItemName: row.product.name),
-          ),
+        final line = PurchaseDraftLine(
+          product: match == null
+              ? p
+              : match.copyWith(
+                  quantity: p.quantity,
+                  purchasePrice: p.purchasePrice,
+                  source: ProductSource.imported,
+                  purchaseBatchNo: p.purchaseBatchNo,
+                  purchaseExpiry: p.purchaseExpiry,
+                ),
+          quantityAdded: p.quantity,
+          restockTarget: match,
+          importKey: reviewed.fingerprint,
+          importRowNumber: row.number,
+          newProductKey: row.newProductKey,
+          duplicateApproved: reviewed.duplicateApproved,
+          bill: PurchaseLineBill(supplierItemName: row.product.name),
+        );
+        added.add(
+          withItemGst(line, rateIncludesTax: _typedWithGst(line.product)),
         );
       }
+      _lines.addAll(added);
       _details = _details.withFileKey(parsed.fileKey);
       await _persist();
     } catch (error) {

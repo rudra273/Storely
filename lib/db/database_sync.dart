@@ -610,20 +610,19 @@ mixin DatabaseSync {
       final n = (rows.first['n'] as num).toInt();
       if (n > 0) counts[table] = n;
     }
-    if (DatabaseHelper.instance.allows(ShopJob.purchases)) {
-      final rows = await db.rawQuery(
-        "SELECT COUNT(*) AS n FROM purchase_documents WHERE shop_id = ? AND sync_state IN ('pending','error')",
-        [shopId],
-      );
-      final n = (rows.single['n'] as num).toInt();
-      if (n > 0) counts['purchase_documents'] = n;
-      final payments = await db.rawQuery(
-        "SELECT COUNT(*) AS n FROM supplier_payment_queue WHERE shop_id = ? AND sync_state IN ('pending','error')",
-        [shopId],
-      );
-      final paymentCount = (payments.single['n'] as num).toInt();
-      if (paymentCount > 0) counts['supplier_payment_queue'] = paymentCount;
-    }
+    // Counted without the Purchases job too: the records wait for it here.
+    final rows = await db.rawQuery(
+      "SELECT COUNT(*) AS n FROM purchase_documents WHERE shop_id = ? AND sync_state IN ('pending','error')",
+      [shopId],
+    );
+    final n = (rows.single['n'] as num).toInt();
+    if (n > 0) counts['purchase_documents'] = n;
+    final payments = await db.rawQuery(
+      "SELECT COUNT(*) AS n FROM supplier_payment_queue WHERE shop_id = ? AND sync_state IN ('pending','error')",
+      [shopId],
+    );
+    final paymentCount = (payments.single['n'] as num).toInt();
+    if (paymentCount > 0) counts['supplier_payment_queue'] = paymentCount;
     return counts;
   }
 

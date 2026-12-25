@@ -1488,14 +1488,6 @@
       }
     }
   },
-  "accPending": "{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}",
-  "@accPending": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "accOffline": "Offline · billing still works",
   "accSignOut": "Log out",
   "accSignOutSub": "Your data stays on this phone",
@@ -2076,7 +2068,7 @@
   "dayBookCameIn": "Came in",
   "dayBookWentOut": "Went out",
   "dayBookCash": "Cash for the day",
-  "dayBookCashHint": "Cash received, less cash refunds and cash expenses.",
+  "dayBookCashHint": "Cash received, less cash refunds, cash expenses and cash paid to suppliers.",
   "dayBookSales": "Sales (bills)",
   "dayBookEmpty": "Nothing recorded on this day",
   "dayBookPrevious": "Previous day",
@@ -2574,22 +2566,8 @@
   "purReturnQty": "Return qty",
   "purReason": "Reason (min 3 characters)",
   "purTaxCredit": "Tax / GST credit (₹, optional)",
-  "purReturnTotal": "Return total: {amount}",
-  "@purReturnTotal": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "purRefundDue": "Refund due from supplier: {amount}",
-  "@purRefundDue": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
+  "purReturnTotal": "Return total",
+  "purRefundDue": "Refund due from supplier",
   "purRefundMethod": "Refund method",
   "purReasonShort": "Enter a reason of at least 3 characters.",
   "purBadQty": "Invalid quantity for {name}.",
@@ -3921,5 +3899,18 @@
   "caMaking": "Making the files…",
   "caFailed": "Could not make the files: {error}",
   "@caFailed": {"placeholders": {"error": {"type": "String"}}},
-  "caNoPurchases": "Supplier bills and payments are left out, because your work here does not include purchases."
+  "caNoPurchases": "Supplier bills and payments are left out, because your work here does not include purchases.",
+  "purReturnGstAuto": "Leave empty to use the GST from the bill.",
+  "purReturnWorking": "Working out the total…",
+  "purReturnItemsValue": "Items value",
+  "purReturnDiscount": "Discount and round-off",
+  "dayBookSuppliers": "Suppliers",
+  "dayBookSupplierPaid": "Paid to supplier",
+  "dayBookSupplierRefund": "Refund from supplier",
+  "dayBookNoSuppliers": "Money paid to suppliers is not counted here, because your work does not include purchases.",
+  "syncWaitingJob": "{count} waiting to sync. Ask the owner to turn on {job} for you.",
+  "@syncWaitingJob": {"placeholders": {"count": {"type": "int"}, "job": {"type": "String"}}},
+  "syncAskOwner": "{records}: ask the owner to turn on {job} for you. They stay on this phone and upload after that.",
+  "@syncAskOwner": {"placeholders": {"records": {"type": "String"}, "job": {"type": "String"}}},
+  "caCess": "Some bills this month have cess. The GSTR-1 file leaves cess out, so ask your CA to add it. The GST summary shows it."
 }

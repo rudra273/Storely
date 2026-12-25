@@ -118,6 +118,80 @@ PurchaseDraftLine purchaseLineOf(
   );
 }
 
+String? _itemGst(Product product) =>
+    product.taxType == TaxType.taxable && (product.gstPercent ?? 0) > 0
+    ? purchaseDecimal(product.gstPercent!)
+    : null;
+
+/// [line] with its item's GST put on the bill, for a plain quantity and cost.
+/// [rateIncludesTax] says whether that cost was typed with GST in it.
+PurchaseDraftLine withItemGst(
+  PurchaseDraftLine line, {
+  required bool rateIncludesTax,
+  String? gstPercent,
+}) {
+  final product = line.product;
+  final gst = gstPercent ?? _itemGst(product);
+  // A line without a quantity brings no stock, so it has nothing to tax.
+  if (gst == null || line.quantityAdded <= 0) return line;
+  final bill = PurchaseLineBill(
+    quantity: purchaseDecimal(line.quantityAdded),
+    rate: purchaseDecimal(product.purchasePrice),
+    rateIncludesTax: rateIncludesTax,
+    gstPercent: gst,
+    supplierItemName: line.bill?.supplierItemName,
+  );
+  return _priced(line, bill);
+}
+
+PurchaseDraftLine _priced(PurchaseDraftLine line, PurchaseLineBill bill) {
+  final amounts = bill.amounts(costIncludesTax: costIncludesTax(line.product));
+  return line.withProduct(
+    line.product.copyWith(purchasePrice: double.parse(amounts.unitCost)),
+    bill: bill,
+  );
+}
+
+/// The bill of a new item after its form was edited. The form knows only a
+/// quantity, a cost and the item's GST, so whatever else the bill says (free
+/// goods, boxes, discount) stays until the quantity or cost is changed.
+/// [typedWithGst] says whether this shop types costs with GST in them.
+PurchaseDraftLine afterItemForm(
+  PurchaseDraftLine before,
+  PurchaseDraftLine edited, {
+  required bool typedWithGst,
+}) {
+  final old = before.bill;
+  final gst = _itemGst(edited.product);
+  final gstChanged = gst != _itemGst(before.product);
+  final sameCost = edited.product.purchasePrice == before.product.purchasePrice;
+  if (old != null && old.isPriced && sameCost && edited.quantityAdded > 0) {
+    final bill = gstChanged
+        ? PurchaseLineBill.fromJson({...old.toJson(), 'gst_percent': gst})
+        : old;
+    if (edited.quantityAdded == before.quantityAdded) {
+      return _priced(edited, bill);
+    }
+    if (old.freeQuantity == null &&
+        old.packSize == null &&
+        old.discount == null) {
+      return _priced(
+        edited,
+        bill.withQuantity(purchaseDecimal(edited.quantityAdded)),
+      );
+    }
+  }
+  return withItemGst(
+    edited.withProduct(
+      edited.product,
+      bill: PurchaseLineBill(supplierItemName: old?.supplierItemName),
+    ),
+    // An untouched cost is the item's own; a retyped one is as the shop types.
+    rateIncludesTax: sameCost ? costIncludesTax(edited.product) : typedWithGst,
+    gstPercent: gstChanged ? null : old?.gstPercent,
+  );
+}
+
 class PurchaseComposerDraft {
   final String uuid;
   final String shopId;

@@ -53,6 +53,10 @@ mixin DatabasePurchaseDrafts {
   }) async {
     await _requirePurchaseDraftAccess();
     final db = await database;
+    final today = DateTime.now().toUtc().add(
+      const Duration(hours: 5, minutes: 30),
+    );
+    final date = DateTime(today.year, today.month, today.day);
     return db.transaction((txn) async {
       final shop = await _activeShopId(txn);
       final rows = await txn.query(
@@ -63,16 +67,15 @@ mixin DatabasePurchaseDrafts {
       );
       for (final row in rows) {
         final draft = _composerFromRow(row);
-        if (!another || draft.isEmpty) return draft;
+        // Nothing was entered, so an old date is only left over.
+        if (draft.isEmpty) return draft.copyWith(date: date);
+        if (!another) return draft;
       }
-      final today = DateTime.now().toUtc().add(
-        const Duration(hours: 5, minutes: 30),
-      );
       final draft = PurchaseComposerDraft(
         uuid: _newUuid(),
         shopId: shop,
         revision: 0,
-        date: DateTime(today.year, today.month, today.day),
+        date: date,
       );
       await txn.insert('purchase_drafts', {
         'uuid': draft.uuid,

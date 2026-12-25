@@ -30,11 +30,10 @@ mixin DatabaseCaFiles {
     ];
   }
 
-  /// Purchase returns dated [from]..[to], whenever the goods were bought.
-  Future<List<PurchaseReturnRecord>> purchaseReturnsBetween(
-    String from,
-    String to,
-  ) async {
+  /// Purchase returns dated [from]..[to], whenever the goods were bought, each
+  /// with all its GST.
+  Future<List<({PurchaseReturnRecord entry, String gst})>>
+  purchaseReturnsBetween(String from, String to) async {
     if (!DatabaseHelper.instance.allows(ShopJob.purchases)) {
       throw StateError(jobRefused);
     }
@@ -46,8 +45,9 @@ mixin DatabaseCaFiles {
     return [
       for (final document in documents)
         for (final entry in document.returns)
-          if (_caWithin(entry.returnDate, from, to)) entry,
-    ]..sort((a, b) => a.returnDate.compareTo(b.returnDate));
+          if (_caWithin(entry.returnDate, from, to))
+            (entry: entry, gst: document.returnGst(entry)),
+    ]..sort((a, b) => a.entry.returnDate.compareTo(b.entry.returnDate));
   }
 
   bool _caWithin(String date, String from, String to) {

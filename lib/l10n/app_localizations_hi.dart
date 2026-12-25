@@ -3146,17 +3146,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String accPending(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count बदलाव सिंक होना बाकी',
-      one: '1 बदलाव सिंक होना बाकी',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get accOffline => 'ऑफ़लाइन · बिलिंग चलती रहेगी';
 
   @override
@@ -4234,7 +4223,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dayBookCash => 'दिन का नकद';
 
   @override
-  String get dayBookCashHint => 'मिला नकद, नकद वापसी और नकद खर्च घटाकर।';
+  String get dayBookCashHint =>
+      'मिला नकद, नकद वापसी, नकद खर्च और सप्लायर को दिया नकद घटाकर।';
 
   @override
   String get dayBookSales => 'बिक्री (बिल)';
@@ -5012,14 +5002,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get purTaxCredit => 'टैक्स / GST क्रेडिट (₹, वैकल्पिक)';
 
   @override
-  String purReturnTotal(String amount) {
-    return 'वापसी का कुल: $amount';
-  }
+  String get purReturnTotal => 'वापसी का कुल';
 
   @override
-  String purRefundDue(String amount) {
-    return 'सप्लायर से रिफ़ंड लेना है: $amount';
-  }
+  String get purRefundDue => 'सप्लायर से रिफ़ंड लेना है';
 
   @override
   String get purRefundMethod => 'रिफ़ंड का तरीका';
@@ -6715,6 +6701,45 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get caNoPurchases =>
       'सप्लायर के बिल और भुगतान शामिल नहीं हैं, क्योंकि खरीदारी आपके काम में नहीं है।';
+
+  @override
+  String get purReturnGstAuto => 'खाली छोड़ें तो बिल का GST लगेगा।';
+
+  @override
+  String get purReturnWorking => 'कुल रकम निकाल रहे हैं…';
+
+  @override
+  String get purReturnItemsValue => 'सामान की कीमत';
+
+  @override
+  String get purReturnDiscount => 'छूट और राउंड-ऑफ़';
+
+  @override
+  String get dayBookSuppliers => 'सप्लायर';
+
+  @override
+  String get dayBookSupplierPaid => 'सप्लायर को भुगतान';
+
+  @override
+  String get dayBookSupplierRefund => 'सप्लायर से रिफ़ंड';
+
+  @override
+  String get dayBookNoSuppliers =>
+      'सप्लायर को दिए पैसे यहाँ नहीं गिने गए हैं, क्योंकि खरीदारी आपके काम में नहीं है।';
+
+  @override
+  String syncWaitingJob(int count, String job) {
+    return '$count बदलाव सिंक होने बाकी। मालिक से कहें कि आपके लिए $job चालू करें।';
+  }
+
+  @override
+  String syncAskOwner(String records, String job) {
+    return '$records: मालिक से कहें कि आपके लिए $job चालू करें। तब तक ये इसी फ़ोन पर रहेंगे, फिर अपलोड होंगे।';
+  }
+
+  @override
+  String get caCess =>
+      'इस महीने के कुछ बिलों में सेस है। GSTR-1 फ़ाइल में सेस नहीं आता, इसलिए CA से इसे जोड़ने को कहें। GST सारांश में सेस दिखता है।';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -9789,11 +9814,6 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   }
 
   @override
-  String accPending(int count) {
-    return '$count badlav sync hona baaki';
-  }
-
-  @override
   String get accOffline => 'Offline · billing chalti rahegi';
 
   @override
@@ -10826,7 +10846,7 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get dayBookCashHint =>
-      'Mila cash, cash wapsi aur cash kharch ghatakar.';
+      'Mila cash, cash wapsi, cash kharch aur supplier ko diya cash ghatakar.';
 
   @override
   String get dayBookSales => 'Bikri (bills)';
@@ -11597,14 +11617,10 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   String get purTaxCredit => 'Tax / GST credit (₹, optional)';
 
   @override
-  String purReturnTotal(String amount) {
-    return 'Wapasi ka total: $amount';
-  }
+  String get purReturnTotal => 'Wapasi ka total';
 
   @override
-  String purRefundDue(String amount) {
-    return 'Supplier se refund lena hai: $amount';
-  }
+  String get purRefundDue => 'Supplier se refund lena hai';
 
   @override
   String get purRefundMethod => 'Refund ka tareeka';
@@ -13308,4 +13324,43 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   @override
   String get caNoPurchases =>
       'Supplier ke bill aur payment shaamil nahi hain, kyunki purchases aapke kaam mein nahi hai.';
+
+  @override
+  String get purReturnGstAuto => 'Khaali chhodein to bill ka GST lagega.';
+
+  @override
+  String get purReturnWorking => 'Total nikaal rahe hain…';
+
+  @override
+  String get purReturnItemsValue => 'Items ki value';
+
+  @override
+  String get purReturnDiscount => 'Discount aur round-off';
+
+  @override
+  String get dayBookSuppliers => 'Suppliers';
+
+  @override
+  String get dayBookSupplierPaid => 'Supplier ko payment';
+
+  @override
+  String get dayBookSupplierRefund => 'Supplier se refund';
+
+  @override
+  String get dayBookNoSuppliers =>
+      'Supplier ko diye paise yahan nahi gine gaye, kyunki purchases aapke kaam mein nahi hai.';
+
+  @override
+  String syncWaitingJob(int count, String job) {
+    return '$count badlav sync hona baaki. Owner se kahein ki aapke liye $job chalu karein.';
+  }
+
+  @override
+  String syncAskOwner(String records, String job) {
+    return '$records: owner se kahein ki aapke liye $job chalu karein. Tab tak ye isi phone par rahenge, phir upload honge.';
+  }
+
+  @override
+  String get caCess =>
+      'Is mahine ke kuch bills mein cess hai. GSTR-1 file mein cess nahi aata, isliye CA se ise jodne ko kahein. GST summary mein cess dikhta hai.';
 }

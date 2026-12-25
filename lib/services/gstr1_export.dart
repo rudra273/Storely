@@ -293,7 +293,12 @@ class Gstr1Export {
           _invoices,
           cancelled.where((b) => !b.isCreditNote).toList(),
         ),
-      if (_creditNotes.isNotEmpty) range('Credit Note', _creditNotes, const []),
+      if (_creditNotes.isNotEmpty || cancelled.any((b) => b.isCreditNote))
+        range(
+          'Credit Note',
+          _creditNotes,
+          cancelled.where((b) => b.isCreditNote).toList(),
+        ),
     ];
   }
 

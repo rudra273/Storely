@@ -38,6 +38,7 @@ import 'shared/sync_status_widgets.dart';
 import '../services/sync_status.dart';
 import '../main.dart' show AppGate;
 import 'about_app_screen.dart';
+import 'job_gate.dart';
 import 'privacy_policy_screen.dart';
 import 'products_screen.dart';
 import 'store/audit_log_screen.dart';

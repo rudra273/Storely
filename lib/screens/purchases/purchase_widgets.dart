@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../l10n/l10n.dart';
 import '../../models/purchase_bill.dart';
 import '../../models/purchase_document.dart';
+import '../../services/api/api_client.dart';
 import '../../theme/app_theme.dart';
 
 /// "24 Dec 2026".
@@ -57,6 +58,21 @@ String supplierMethodLabel(BuildContext context, String? method) =>
       'online' => context.l10n.purOnline,
       _ => method ?? '',
     };
+
+/// What went wrong with an online purchase action, in the shop's language.
+String purchaseErrorText(BuildContext context, Object error) {
+  if (error is ApiException) {
+    return switch (error.code) {
+      'payments_recorded' => context.l10n.purErrPayments,
+      'stock_used' => context.l10n.purErrStockUsed,
+      'returns_recorded' => context.l10n.purErrReturns,
+      'purchase_reversed' => context.l10n.purErrReversed,
+      'refund_method_required' => context.l10n.purErrRefund,
+      _ => error.message,
+    };
+  }
+  return friendlyError(error);
+}
 
 /// Whole days past the due date while money is still owed, or 0.
 int purchaseDaysLate(PurchaseDocument purchase, {DateTime? today}) {

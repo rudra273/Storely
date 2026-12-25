@@ -6,13 +6,13 @@ import '../l10n/l10n.dart';
 import '../models/purchase_bill.dart';
 import '../models/purchase_document.dart';
 import '../models/party.dart';
-import '../services/api/api_client.dart';
 import '../services/cloud_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/decimal_text.dart';
 import '../utils/money.dart';
 import 'parties_screen.dart' show PartyDetailScreen;
 import 'products_screen.dart' show openNewPurchaseFlow;
+import 'purchases/purchase_return_sheet.dart';
 import 'purchases/purchase_widgets.dart';
 import 'supplier_payments_screen.dart';
 import 'job_gate.dart';
@@ -665,20 +665,6 @@ String? _syncNote(BuildContext context, String state) => switch (state) {
   _ => context.l10n.purSyncWaiting,
 };
 
-String _friendlyPurchaseError(BuildContext context, Object error) {
-  if (error is ApiException) {
-    return switch (error.code) {
-      'payments_recorded' => context.l10n.purErrPayments,
-      'stock_used' => context.l10n.purErrStockUsed,
-      'returns_recorded' => context.l10n.purErrReturns,
-      'purchase_reversed' => context.l10n.purErrReversed,
-      'refund_method_required' => context.l10n.purErrRefund,
-      _ => error.message,
-    };
-  }
-  return friendlyError(error);
-}
-
 class _PurchaseDetails extends StatefulWidget {
   final PurchaseDocument document;
   final bool? isCloudLinkedOverride;
@@ -992,7 +978,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
       }
     } catch (error) {
       if (mounted) {
-        setState(() => _actionError = _friendlyPurchaseError(context, error));
+        setState(() => _actionError = purchaseErrorText(context, error));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -1000,283 +986,13 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
   }
 
   Future<void> _openReturnItemsSheet() async {
-    final returnableItems = _document.lineItems
-        .where((i) => i.hasReturnableQuantity)
-        .toList();
-    if (returnableItems.isEmpty) return;
-
-    final qtyControllers = {
-      for (final item in returnableItems) item.uuid: TextEditingController(),
-    };
-    final reasonController = TextEditingController();
-    final taxController = TextEditingController(text: '0.00');
-    String refundMethod = 'cash';
-    String? sheetError;
-
-    BigInt balanceDueCents() {
-      if (_document.isNotRecorded || _document.balanceDue == null) {
-        return BigInt.zero;
-      }
-      return decimalScaledInteger(_document.balanceDue!, scale: 2);
-    }
-
-    BigInt computeReturnTotalCents() {
-      var subtotal = BigInt.zero;
-      for (final item in returnableItems) {
-        final raw = qtyControllers[item.uuid]!.text.trim();
-        if (raw.isEmpty) continue;
-        if (!RegExp(r'^\d+(\.\d{1,4})?$').hasMatch(raw)) continue;
-        subtotal += purchaseLineCents(raw, item.unitCost);
-      }
-      final taxRaw = taxController.text.trim();
-      final taxCents = RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(taxRaw)
-          ? decimalScaledInteger(taxRaw, scale: 2)
-          : BigInt.zero;
-      return subtotal + taxCents;
-    }
-
+    if (!_document.hasReturnableItems) return;
     final payload = await showModalBottomSheet<Map<String, Object?>>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          final totalCents = computeReturnTotalCents();
-          final dueCents = balanceDueCents();
-          final needsRefundMethod =
-              !_document.isNotRecorded &&
-              totalCents > dueCents &&
-              totalCents > BigInt.zero;
-          final refundCents = needsRefundMethod
-              ? totalCents - dueCents
-              : BigInt.zero;
-          return Padding(
-            padding: EdgeInsets.only(
-              left: 16,
-              right: 16,
-              top: 16,
-              bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    context.l10n.purReturnTitle,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 8),
-                  if (sheetError != null) ...[
-                    Text(
-                      sheetError!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  for (final item in returnableItems) ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.productName,
-                                style: Theme.of(context).textTheme.titleSmall,
-                              ),
-                              Text(
-                                context.l10n.purReturnable(
-                                  '${item.returnableQuantity} ${item.unitName ?? ''}'
-                                      .trim(),
-                                  purchaseMoney(item.unitCost),
-                                ),
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        SizedBox(
-                          width: 110,
-                          child: TextField(
-                            controller: qtyControllers[item.uuid],
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            decoration: InputDecoration(
-                              labelText: context.l10n.purReturnQty,
-                              isDense: true,
-                            ),
-                            onChanged: (_) => setSheetState(() {}),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  TextField(
-                    controller: reasonController,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.purReason,
-                    ),
-                  ),
-                  TextField(
-                    controller: taxController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: InputDecoration(
-                      labelText: context.l10n.purTaxCredit,
-                    ),
-                    onChanged: (_) => setSheetState(() {}),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    context.l10n.purReturnTotal(
-                      purchaseMoney(purchaseCentsText(totalCents)),
-                    ),
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  if (needsRefundMethod) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      context.l10n.purRefundDue(
-                        purchaseMoney(purchaseCentsText(refundCents)),
-                      ),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    DropdownButtonFormField<String>(
-                      initialValue: refundMethod,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.purRefundMethod,
-                      ),
-                      items: [
-                        DropdownMenuItem(
-                          value: 'cash',
-                          child: Text(context.l10n.cash),
-                        ),
-                        DropdownMenuItem(
-                          value: 'upi',
-                          child: Text(context.l10n.paymentUpi),
-                        ),
-                        DropdownMenuItem(
-                          value: 'card',
-                          child: Text(context.l10n.cardPayment),
-                        ),
-                        DropdownMenuItem(
-                          value: 'bank_transfer',
-                          child: Text(context.l10n.bankPayment),
-                        ),
-                        DropdownMenuItem(
-                          value: 'online',
-                          child: Text(context.l10n.purOnline),
-                        ),
-                      ],
-                      onChanged: (v) =>
-                          setSheetState(() => refundMethod = v ?? 'cash'),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      TextButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: Text(context.l10n.cancel),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton(
-                        onPressed: () {
-                          final reason = reasonController.text.trim();
-                          if (reason.length < 3) {
-                            setSheetState(
-                              () => sheetError = context.l10n.purReasonShort,
-                            );
-                            return;
-                          }
-                          final itemsPayload = <Map<String, Object?>>[];
-                          for (final item in returnableItems) {
-                            final raw = qtyControllers[item.uuid]!.text.trim();
-                            if (raw.isEmpty) continue;
-                            if (!RegExp(r'^\d+(\.\d{1,4})?$').hasMatch(raw)) {
-                              setSheetState(
-                                () => sheetError = context.l10n.purBadQty(
-                                  item.productName,
-                                ),
-                              );
-                              return;
-                            }
-                            final scaled = decimalScaledInteger(raw, scale: 4);
-                            if (scaled <= BigInt.zero) continue;
-                            final maxScaled = decimalScaledInteger(
-                              item.returnableQuantity,
-                              scale: 4,
-                            );
-                            if (scaled > maxScaled) {
-                              setSheetState(
-                                () => sheetError = context.l10n.purQtyOver(
-                                  item.productName,
-                                  item.returnableQuantity,
-                                ),
-                              );
-                              return;
-                            }
-                            itemsPayload.add({
-                              'purchase_item_uuid': item.uuid,
-                              'quantity': normalizePurchaseDecimal(raw),
-                            });
-                          }
-                          if (itemsPayload.isEmpty) {
-                            setSheetState(
-                              () => sheetError = context.l10n.purReturnNone,
-                            );
-                            return;
-                          }
-                          final taxRaw = taxController.text.trim().isEmpty
-                              ? '0.00'
-                              : taxController.text.trim();
-                          if (!RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(taxRaw)) {
-                            setSheetState(
-                              () => sheetError = context.l10n.purBadTax,
-                            );
-                            return;
-                          }
-                          final today = DateTime.now()
-                              .toIso8601String()
-                              .substring(0, 10);
-                          Navigator.of(context).pop(<String, Object?>{
-                            'return_date': today,
-                            'reason': reason,
-                            'tax_amount': taxRaw,
-                            'refund_method': needsRefundMethod
-                                ? refundMethod
-                                : null,
-                            'items': itemsPayload,
-                          });
-                        },
-                        child: Text(context.l10n.purRecordReturn),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
+      useSafeArea: true,
+      builder: (_) => PurchaseReturnSheet(purchase: _document),
     );
-
-    for (final c in qtyControllers.values) {
-      c.dispose();
-    }
-    reasonController.dispose();
-    taxController.dispose();
-
     if (payload == null || !mounted) return;
     setState(() {
       _busy = true;
@@ -1295,7 +1011,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
       }
     } catch (error) {
       if (mounted) {
-        setState(() => _actionError = _friendlyPurchaseError(context, error));
+        setState(() => _actionError = purchaseErrorText(context, error));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -1373,7 +1089,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
       }
     } catch (error) {
       if (mounted) {
-        setState(() => _actionError = _friendlyPurchaseError(context, error));
+        setState(() => _actionError = purchaseErrorText(context, error));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -1588,6 +1304,16 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
             style: _muted,
           ),
         ),
+        if (purchasePaise(ret.taxAmount) > BigInt.zero)
+          BillAmountRow(
+            label: context.l10n.billGstTaxPreview,
+            value: purchaseMoney(ret.taxAmount),
+          ),
+        if (purchasePaise(ret.discountAmount) != BigInt.zero)
+          BillAmountRow(
+            label: context.l10n.purReturnDiscount,
+            value: purchasePaiseMoney(-purchasePaise(ret.discountAmount)),
+          ),
         if (purchasePaise(ret.payableCredit) > BigInt.zero)
           BillAmountRow(
             label: context.l10n.purTakenOff,

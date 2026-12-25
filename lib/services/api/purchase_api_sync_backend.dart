@@ -111,6 +111,16 @@ class PurchaseApiSyncBackend extends ApiSyncBackend
   ) => api.postJson('/v1/shops/$shopId/purchase-receipts/preview', payload);
 
   @override
+  Future<Map<String, dynamic>> previewPurchaseReturn(
+    String shopId,
+    String receiptUuid,
+    Map<String, Object?> payload,
+  ) => api.postJson(
+    '/v1/shops/$shopId/purchase-receipts/$receiptUuid/returns/preview',
+    payload,
+  );
+
+  @override
   Future<Map<String, dynamic>> createPurchaseReturn(
     String shopId,
     String receiptUuid,

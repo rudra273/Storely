@@ -504,14 +504,7 @@ extension _ShopJobText on ShopJob {
     ShopJob.reports => Icons.bar_chart_rounded,
   };
 
-  String title(AppLocalizations l10n) => switch (this) {
-    ShopJob.billing => l10n.jobBilling,
-    ShopJob.items => l10n.jobItems,
-    ShopJob.purchases => l10n.jobPurchases,
-    ShopJob.returns => l10n.jobReturns,
-    ShopJob.expenses => l10n.expenses,
-    ShopJob.reports => l10n.reports,
-  };
+  String title(AppLocalizations l10n) => shopJobName(l10n, this);
 
   String hint(AppLocalizations l10n) => switch (this) {
     ShopJob.billing => l10n.jobBillingHint,

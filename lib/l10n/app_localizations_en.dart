@@ -3157,17 +3157,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String accPending(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count changes waiting to sync',
-      one: '1 change waiting to sync',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get accOffline => 'Offline · billing still works';
 
   @override
@@ -4247,7 +4236,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayBookCashHint =>
-      'Cash received, less cash refunds and cash expenses.';
+      'Cash received, less cash refunds, cash expenses and cash paid to suppliers.';
 
   @override
   String get dayBookSales => 'Sales (bills)';
@@ -5053,14 +5042,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get purTaxCredit => 'Tax / GST credit (₹, optional)';
 
   @override
-  String purReturnTotal(String amount) {
-    return 'Return total: $amount';
-  }
+  String get purReturnTotal => 'Return total';
 
   @override
-  String purRefundDue(String amount) {
-    return 'Refund due from supplier: $amount';
-  }
+  String get purRefundDue => 'Refund due from supplier';
 
   @override
   String get purRefundMethod => 'Refund method';
@@ -6775,4 +6760,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get caNoPurchases =>
       'Supplier bills and payments are left out, because your work here does not include purchases.';
+
+  @override
+  String get purReturnGstAuto => 'Leave empty to use the GST from the bill.';
+
+  @override
+  String get purReturnWorking => 'Working out the total…';
+
+  @override
+  String get purReturnItemsValue => 'Items value';
+
+  @override
+  String get purReturnDiscount => 'Discount and round-off';
+
+  @override
+  String get dayBookSuppliers => 'Suppliers';
+
+  @override
+  String get dayBookSupplierPaid => 'Paid to supplier';
+
+  @override
+  String get dayBookSupplierRefund => 'Refund from supplier';
+
+  @override
+  String get dayBookNoSuppliers =>
+      'Money paid to suppliers is not counted here, because your work does not include purchases.';
+
+  @override
+  String syncWaitingJob(int count, String job) {
+    return '$count waiting to sync. Ask the owner to turn on $job for you.';
+  }
+
+  @override
+  String syncAskOwner(String records, String job) {
+    return '$records: ask the owner to turn on $job for you. They stay on this phone and upload after that.';
+  }
+
+  @override
+  String get caCess =>
+      'Some bills this month have cess. The GSTR-1 file leaves cess out, so ask your CA to add it. The GST summary shows it.';
 }

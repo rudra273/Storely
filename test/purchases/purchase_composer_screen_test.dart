@@ -410,6 +410,50 @@ void main() {
     },
   );
 
+  testWidgets('GST of new and imported items is on the bill, edits included', (
+    tester,
+  ) async {
+    late PurchaseComposerDraft draft;
+    await tester.runAsync(() async {
+      draft = await db.openPurchaseDraft();
+    });
+    Product item(String name, double quantity) => Product(
+      name: name,
+      quantity: quantity,
+      purchasePrice: 100,
+      gstPercent: 18,
+    );
+    await tester.pumpWidget(
+      screen(
+        draft,
+        newLine: PurchaseDraftLine(product: item('Oil', 10), quantityAdded: 10),
+        imported: [item('Soap', 1)],
+        editLine: (line) async => PurchaseDraftLine(
+          product: line.product.copyWith(sellingPrice: 150),
+          quantityAdded: line.quantityAdded,
+        ),
+      ),
+    );
+    Future<PurchaseComposerDraft> saved() async {
+      await tester.pumpAndSettle();
+      await finishSave(tester);
+      return (await tester.runAsync(db.openPurchaseDraft))!;
+    }
+
+    await tester.tap(find.text('New item'));
+    expect((await saved()).totals.total, BigInt.from(118000));
+    await tester.tap(find.text('Oil').first);
+    final edited = await saved();
+    expect(edited.lines.single.product.sellingPrice, 150);
+    expect(edited.totals.total, BigInt.from(118000));
+    await tester.tap(find.text('Import file'));
+    await waitForReview(tester);
+    await tester.tap(find.text('Add reviewed rows'));
+    final imported = await saved();
+    expect(imported.lines, hasLength(2));
+    expect(imported.totals.total, BigInt.from(129800));
+  });
+
   testWidgets(
     'save failure allows deliberate exit and keeps the prior revision',
     (tester) async {

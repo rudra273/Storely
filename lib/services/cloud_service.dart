@@ -2446,6 +2446,15 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     return ops.previewPurchaseTerms(shopId, payload);
   }
 
+  Future<Map<String, dynamic>> previewPurchaseReturn(
+    String receiptUuid,
+    Map<String, Object?> payload,
+  ) async {
+    final ops = _requirePurchaseOperationsBackend();
+    final shopId = await DatabaseHelper.instance.currentShopId();
+    return ops.previewPurchaseReturn(shopId, receiptUuid, payload);
+  }
+
   Future<Map<String, dynamic>> createPurchaseReturn(
     String receiptUuid,
     Map<String, Object?> payload,

@@ -50,6 +50,13 @@ abstract interface class PurchaseOperationsBackend {
     Map<String, Object?> payload,
   );
 
+  /// What a return would come to. Nothing is saved.
+  Future<Map<String, dynamic>> previewPurchaseReturn(
+    String shopId,
+    String receiptUuid,
+    Map<String, Object?> payload,
+  );
+
   Future<Map<String, dynamic>> createPurchaseReturn(
     String shopId,
     String receiptUuid,

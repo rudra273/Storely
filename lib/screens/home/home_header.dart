@@ -291,7 +291,7 @@ class _HomeMenuSheet extends StatelessWidget {
                   ? (
                       Icons.cloud_upload_outlined,
                       AppColors.warningOf(context),
-                      l10n.homeSyncWaiting(status.pendingTotal),
+                      syncWaitingText(l10n, status.pendingTotal),
                     )
                   : (
                       Icons.cloud_done_outlined,

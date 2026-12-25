@@ -124,6 +124,14 @@ void main() {
       1,
     ]);
     expect(docs[2], ['Credit Note', 'CN/2627/0001', 'CN/2627/0002', 2, 0]);
+    // A cancelled credit note used a number too, even when it is the only one.
+    final cancelled = Gstr1Export(
+      shop: shop,
+      bills: [bill('CN/2627/0003', creditNote: true, cancelled: true)],
+    ).docs();
+    expect(cancelled.sublist(1), [
+      ['Credit Note', 'CN/2627/0003', 'CN/2627/0003', 1, 1],
+    ]);
   });
 
   test('workbook has all sheets and units map to UQC', () {

@@ -23,6 +23,7 @@ import 'expenses/expense_category.dart';
 import 'expenses_screen.dart';
 import 'parties_screen.dart';
 import 'products_screen.dart';
+import 'purchases/purchase_widgets.dart' show supplierMethodLabel;
 import 'job_gate.dart';
 import '../models/shop_job.dart';
 
@@ -314,9 +315,12 @@ class _DayBookScreenState extends State<DayBookScreen> {
   }
 }
 
-/// One line of the day: a bill, a credit note or an expense.
+/// One line of the day: a bill, a credit note, an expense or supplier money.
 typedef _DayEntry = ({
   DateTime at,
+
+  /// False when only the day is known.
+  bool timed,
   AppLineIcons icon,
   String title,
   String sub,
@@ -343,6 +347,7 @@ class _DayBookBody extends StatelessWidget {
               : l10n.dayBookBill(number);
           return (
             at: DateTime.parse(b['created_at'] as String),
+            timed: true,
             icon: AppLineIcons.bills,
             title: customer.isEmpty ? document : customer,
             sub: customer.isEmpty ? '' : document,
@@ -353,6 +358,7 @@ class _DayBookBody extends StatelessWidget {
       for (final e in book.expenses)
         (
           at: e.date,
+          timed: true,
           icon: AppLineIcons.expenses,
           title: expenseCategoryLabel(context, e.category),
           sub: [
@@ -361,6 +367,22 @@ class _DayBookBody extends StatelessWidget {
             ?e.notes,
           ].join(' · '),
           amount: -e.amount,
+          due: null,
+        ),
+      for (final e in book.supplierMoney)
+        (
+          at: e.date,
+          timed: false,
+          icon: AppLineIcons.purchases,
+          title: e.party.isEmpty ? l10n.itemsSectionSupplier : e.party,
+          sub: [
+            e.amount < 0
+                ? l10n.dayBookSupplierPaid
+                : l10n.dayBookSupplierRefund,
+            supplierMethodLabel(context, e.method),
+            if (e.reference.isNotEmpty) e.reference,
+          ].join(' · '),
+          amount: e.amount,
           due: null,
         ),
     ]..sort((a, b) => a.at.compareTo(b.at));
@@ -373,12 +395,14 @@ class _DayBookBody extends StatelessWidget {
     final methods = [
       for (final m in book.paymentsByMethod.entries)
         '${paymentMethodLabel(m.key)} ${rupees(m.value)}',
+      if (book.supplierRefunds > 0)
+        '${l10n.dayBookSupplierRefund} ${rupees(book.supplierRefunds)}',
     ].join(' · ');
     final large = AppText.isLarge(context);
     final cameIn = _FlowCard(
       key: const ValueKey('day-book-in'),
       label: l10n.dayBookCameIn,
-      amount: book.collected,
+      amount: book.cameIn,
       detail: methods,
       color: AppColors.successOf(context),
       background: AppColors.successSoftOf(context),
@@ -386,8 +410,11 @@ class _DayBookBody extends StatelessWidget {
     final wentOut = _FlowCard(
       key: const ValueKey('day-book-out'),
       label: l10n.dayBookWentOut,
-      amount: book.totalExpenses,
-      detail: l10n.expenses,
+      amount: book.wentOut,
+      detail: book.paidToSuppliers > 0
+          ? '${l10n.expenses} ${rupees(book.totalExpenses)} · '
+                '${l10n.dayBookSuppliers} ${rupees(book.paidToSuppliers)}'
+          : l10n.expenses,
       color: AppColors.dangerOf(context),
       background: AppColors.dangerSoftOf(context),
     );
@@ -434,6 +461,16 @@ class _DayBookBody extends StatelessWidget {
                   ],
                 ),
               ),
+              if (book.suppliersHidden) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.dayBookNoSuppliers,
+                  key: const ValueKey('day-book-no-suppliers'),
+                  style: AppText.footnote.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
+                  ),
+                ),
+              ],
               const SizedBox(height: AppSpacing.md),
             ],
           ),
@@ -550,7 +587,10 @@ class _DayEntryRow extends StatelessWidget {
               children: [
                 Text(entry.title, style: AppText.subtitle),
                 Text(
-                  [if (entry.sub.isNotEmpty) entry.sub, time].join(' · '),
+                  [
+                    if (entry.sub.isNotEmpty) entry.sub,
+                    if (entry.timed) time,
+                  ].join(' · '),
                   style: AppText.footnote.copyWith(color: muted),
                 ),
               ],
