@@ -3912,5 +3912,15 @@
   "@syncWaitingJob": {"placeholders": {"count": {"type": "int"}, "job": {"type": "String"}}},
   "syncAskOwner": "{records}: ask the owner to turn on {job} for you. They stay on this phone and upload after that.",
   "@syncAskOwner": {"placeholders": {"records": {"type": "String"}, "job": {"type": "String"}}},
-  "caCess": "Some bills this month have cess. The GSTR-1 file leaves cess out, so ask your CA to add it. The GST summary shows it."
+  "caCess": "Some bills this month have cess. The GSTR-1 file leaves cess out, so ask your CA to add it. The GST summary shows it.",
+  "updateAskTitle": "A new Storely is ready",
+  "updateMustTitle": "Please update Storely",
+  "updateMustDetail": "You can keep making bills. They stay on this phone and sync after you update.",
+  "updateAction": "Update",
+  "updateLater": "Later",
+  "updateKeepBilling": "Keep billing for now",
+  "updateSyncPaused": "Update Storely to sync again",
+  "updateOpenFailed": "Could not open the Play Store. Open it and search for Storely.",
+  "appMaintenance": "Storely is under maintenance. You can keep billing.",
+  "appNoticeClose": "Close notice"
 }

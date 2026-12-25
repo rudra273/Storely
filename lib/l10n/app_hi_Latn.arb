@@ -1902,5 +1902,15 @@
   "dayBookNoSuppliers": "Supplier ko diye paise yahan nahi gine gaye, kyunki purchases aapke kaam mein nahi hai.",
   "syncWaitingJob": "{count} badlav sync hona baaki. Owner se kahein ki aapke liye {job} chalu karein.",
   "syncAskOwner": "{records}: owner se kahein ki aapke liye {job} chalu karein. Tab tak ye isi phone par rahenge, phir upload honge.",
-  "caCess": "Is mahine ke kuch bills mein cess hai. GSTR-1 file mein cess nahi aata, isliye CA se ise jodne ko kahein. GST summary mein cess dikhta hai."
+  "caCess": "Is mahine ke kuch bills mein cess hai. GSTR-1 file mein cess nahi aata, isliye CA se ise jodne ko kahein. GST summary mein cess dikhta hai.",
+  "updateAskTitle": "Naya Storely taiyaar hai",
+  "updateMustTitle": "Storely update karein",
+  "updateMustDetail": "Aap bill banate reh sakte hain. Woh is phone par rahenge aur update ke baad sync honge.",
+  "updateAction": "Update",
+  "updateLater": "Baad mein",
+  "updateKeepBilling": "Abhi bill banate rahein",
+  "updateSyncPaused": "Phir se sync karne ke liye Storely update karein",
+  "updateOpenFailed": "Play Store nahi khula. Use kholkar Storely dhoondhein.",
+  "appMaintenance": "Storely ka maintenance chal raha hai. Aap bill banate reh sakte hain.",
+  "appNoticeClose": "Notice band karein"
 }

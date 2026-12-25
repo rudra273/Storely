@@ -6740,6 +6740,39 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get caCess =>
       'इस महीने के कुछ बिलों में सेस है। GSTR-1 फ़ाइल में सेस नहीं आता, इसलिए CA से इसे जोड़ने को कहें। GST सारांश में सेस दिखता है।';
+
+  @override
+  String get updateAskTitle => 'नया Storely तैयार है';
+
+  @override
+  String get updateMustTitle => 'Storely अपडेट करें';
+
+  @override
+  String get updateMustDetail =>
+      'आप बिल बनाते रह सकते हैं। वे इस फ़ोन पर रहेंगे और अपडेट के बाद सिंक होंगे।';
+
+  @override
+  String get updateAction => 'अपडेट';
+
+  @override
+  String get updateLater => 'बाद में';
+
+  @override
+  String get updateKeepBilling => 'अभी बिल बनाते रहें';
+
+  @override
+  String get updateSyncPaused => 'फिर से सिंक करने के लिए Storely अपडेट करें';
+
+  @override
+  String get updateOpenFailed =>
+      'Play Store नहीं खुला। उसे खोलकर Storely खोजें।';
+
+  @override
+  String get appMaintenance =>
+      'Storely की मरम्मत चल रही है। आप बिल बनाते रह सकते हैं।';
+
+  @override
+  String get appNoticeClose => 'सूचना बंद करें';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -13363,4 +13396,38 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   @override
   String get caCess =>
       'Is mahine ke kuch bills mein cess hai. GSTR-1 file mein cess nahi aata, isliye CA se ise jodne ko kahein. GST summary mein cess dikhta hai.';
+
+  @override
+  String get updateAskTitle => 'Naya Storely taiyaar hai';
+
+  @override
+  String get updateMustTitle => 'Storely update karein';
+
+  @override
+  String get updateMustDetail =>
+      'Aap bill banate reh sakte hain. Woh is phone par rahenge aur update ke baad sync honge.';
+
+  @override
+  String get updateAction => 'Update';
+
+  @override
+  String get updateLater => 'Baad mein';
+
+  @override
+  String get updateKeepBilling => 'Abhi bill banate rahein';
+
+  @override
+  String get updateSyncPaused =>
+      'Phir se sync karne ke liye Storely update karein';
+
+  @override
+  String get updateOpenFailed =>
+      'Play Store nahi khula. Use kholkar Storely dhoondhein.';
+
+  @override
+  String get appMaintenance =>
+      'Storely ka maintenance chal raha hai. Aap bill banate reh sakte hain.';
+
+  @override
+  String get appNoticeClose => 'Notice band karein';
 }

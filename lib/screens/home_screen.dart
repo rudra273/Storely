@@ -27,6 +27,7 @@ import 'ai/storely_ai.dart';
 import 'premium/premium_promo_sheet.dart';
 import '../services/sync_status.dart';
 import 'onboarding/language_screen.dart';
+import 'shared/app_status_widgets.dart';
 import 'shared/sync_status_widgets.dart';
 import 'shared/bill_quick_sheet.dart';
 import '../services/needs_action.dart';
@@ -342,6 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ]
                       : [
+                          const AppStatusNotices(),
                           _SalesHero(
                             period: period,
                             dataPeriod: _loadedPeriod,

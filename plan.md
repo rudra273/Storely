@@ -207,6 +207,8 @@ data, model choice, unused model routes and shop questions on the web are in the
 - **Bill photos to purchases, and any Excel or CSV file** (Android, then web): the design is in
   the [AI upgrade plan](docs/upgrade_ai.md#storely-stocker-photo-and-file-import), built on Android and waiting for the test with real bills and files.
 - **Money budget for AI.** Questions and spoken turns are limited; spend is not.
+- **Admin panel:** phase 3 of the [admin panel plan](docs/admin-panel-plan.md): crash reports,
+  alert emails and a view-only login.
 - **Admin page:** one-step policy rollback, a provider test call, and a second
   provider (OpenRouter was planned).
 - **Shared test scenarios.** Only F01 (a mixed-language bill) has a shared fixture.

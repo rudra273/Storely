@@ -89,7 +89,7 @@ Privacy Policy: https://rosmox.com/products/storely/privacy-policy
 Play limits: name 30 characters, short description 80, full description 4000.
 
 - Privacy policy: the app and https://rosmox.com/products/storely/privacy-policy must both
-  show the 24 December 2026 text, with the Storely AI section, before review.
+  show the 25 December 2026 text, with Storely AI and usage counts, before review.
 - Screenshots: add Biller, Analyst and Stocker from the finished app, with a made-up shop.
 - `feature-graphic-ai-1024x500.png`: use as the feature graphic. It shows an older New Bill
   screen, so check it against the app first.
@@ -109,6 +109,11 @@ agrees to the AI notice and uses the helper.
 - The server keeps usage records: account, shop, time, counts and keyed hashes.
 - The mic in Analyst uses the phone's own speech service, not our server.
 - Photos are written again as new JPEGs, so location details are removed.
+
+Also declare, for everyone who signs in (not only AI users):
+
+- Usage counts: days of use, app version and number of Storely AI uses, linked to the account.
+  They are kept 400 days and cannot be turned off. Likely type: app activity (app interactions).
 
 These depend on Google's rules, which were not verified here:
 

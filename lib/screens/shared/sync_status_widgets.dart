@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../db/database_helper.dart';
 import '../../l10n/l10n.dart';
+import '../../services/app_status_service.dart';
 import '../../services/cloud_service.dart';
 import '../../services/sync/cloud_sync_engine.dart';
 import '../../services/sync_status.dart';
@@ -146,6 +147,8 @@ class _SyncStatusSheet extends StatelessWidget {
           final last = cloud.lastSyncedAt;
           final headline = cloud.isSyncing
               ? 'Syncing…'
+              : AppStatusService.instance.pausesSync
+              ? context.l10n.updateSyncPaused
               : cloud.error != null
               ? 'Could not sync'
               : status.pendingTotal > 0

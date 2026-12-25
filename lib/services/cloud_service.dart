@@ -2,6 +2,7 @@ import 'sync_status.dart';
 import 'sync/sync_coordinator.dart';
 import 'sync/live_sync.dart';
 import 'app_log.dart';
+import 'app_status_service.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -2579,6 +2580,8 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
     if (backend == null || backend.currentUser == null || _switching) {
       return;
     }
+    // This version must be updated first. Records wait on the phone.
+    if (AppStatusService.instance.pausesSync) return;
     final preferenceUser = backend.currentUser!.id;
     if (mobileAccess.active &&
         mobileAccess.status.value != AccessCheck.open &&

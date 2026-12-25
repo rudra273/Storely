@@ -10,6 +10,7 @@ import 'package:storely/db/account_partitions.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/models/shop_job.dart';
+import 'package:storely/services/app_status_service.dart';
 import 'package:storely/services/cloud/cloud_backend.dart';
 import 'package:storely/services/cloud_service.dart';
 import 'package:storely/services/sync/sync_backend.dart';
@@ -343,6 +344,27 @@ void main() {
     await cloud.syncNow(reason: 'App resumed');
     expect(server.registerCalls, 1);
     expect(cloud.state.value.shopOwnedElsewhere, isTrue);
+  });
+
+  test('a required update pauses sync, not the shop', () async {
+    await signIn('user-b');
+    network = 'wifi';
+    final before = AppStatusService.instance;
+    addTearDown(() => AppStatusService.instance = before);
+    final app = AppStatusService(version: () async => '1.1.0');
+    await app.load();
+    app.status = const AppStatus(mode: 'must', minVersion: '1.2.0');
+    AppStatusService.instance = app;
+
+    await addProduct('Made while waiting');
+    await cloud.syncNow(reason: 'test');
+    expect(server.registerCalls, 0);
+    expect(cloud.state.value.error, isNull);
+    expect(await productNames(), contains('Made while waiting'));
+
+    app.status = const AppStatus();
+    await cloud.syncNow(reason: 'test');
+    expect(server.registerCalls, 1);
   });
 
   test('signOut with confirmLock signs out when App Lock is off', () async {

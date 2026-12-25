@@ -11516,6 +11516,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some bills this month have cess. The GSTR-1 file leaves cess out, so ask your CA to add it. The GST summary shows it.'**
   String get caCess;
+
+  /// No description provided for @updateAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A new Storely is ready'**
+  String get updateAskTitle;
+
+  /// No description provided for @updateMustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please update Storely'**
+  String get updateMustTitle;
+
+  /// No description provided for @updateMustDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep making bills. They stay on this phone and sync after you update.'**
+  String get updateMustDetail;
+
+  /// No description provided for @updateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateAction;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateKeepBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep billing for now'**
+  String get updateKeepBilling;
+
+  /// No description provided for @updateSyncPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Storely to sync again'**
+  String get updateSyncPaused;
+
+  /// No description provided for @updateOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the Play Store. Open it and search for Storely.'**
+  String get updateOpenFailed;
+
+  /// No description provided for @appMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely is under maintenance. You can keep billing.'**
+  String get appMaintenance;
+
+  /// No description provided for @appNoticeClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close notice'**
+  String get appNoticeClose;
 }
 
 class _AppLocalizationsDelegate

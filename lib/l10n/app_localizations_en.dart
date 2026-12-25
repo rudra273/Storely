@@ -6799,4 +6799,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get caCess =>
       'Some bills this month have cess. The GSTR-1 file leaves cess out, so ask your CA to add it. The GST summary shows it.';
+
+  @override
+  String get updateAskTitle => 'A new Storely is ready';
+
+  @override
+  String get updateMustTitle => 'Please update Storely';
+
+  @override
+  String get updateMustDetail =>
+      'You can keep making bills. They stay on this phone and sync after you update.';
+
+  @override
+  String get updateAction => 'Update';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateKeepBilling => 'Keep billing for now';
+
+  @override
+  String get updateSyncPaused => 'Update Storely to sync again';
+
+  @override
+  String get updateOpenFailed =>
+      'Could not open the Play Store. Open it and search for Storely.';
+
+  @override
+  String get appMaintenance =>
+      'Storely is under maintenance. You can keep billing.';
+
+  @override
+  String get appNoticeClose => 'Close notice';
 }

@@ -16,7 +16,9 @@ import 'screens/onboarding/language_screen.dart';
 import 'screens/onboarding/account_check_screen.dart';
 import 'screens/onboarding/login_screen.dart';
 import 'screens/reminder_host.dart';
+import 'screens/shared/app_status_widgets.dart';
 import 'services/app_settings_service.dart';
+import 'services/app_status_service.dart';
 import 'services/cloud_service.dart';
 import 'services/auth/mobile_access.dart';
 import 'services/home_section_prefs.dart';
@@ -57,6 +59,7 @@ Future<void> _start() async {
     await DatabaseHelper.instance.database;
     await AppSettingsService.instance.load();
     await HomeSectionPrefs.instance.load();
+    await AppStatusService.instance.load();
     try {
       await CloudService.instance.initialize();
     } catch (error, stack) {
@@ -257,7 +260,7 @@ class _AppGateState extends State<AppGate> {
       _GateStage.accountCheck => const AccountCheckScreen(),
       _GateStage.app => KeyedSubtree(
         key: ValueKey('business-${CloudService.instance.shopGeneration.value}'),
-        child: const ReminderHost(child: AppShell()),
+        child: const ReminderHost(child: AppStatusHost(child: AppShell())),
       ),
     };
   }
