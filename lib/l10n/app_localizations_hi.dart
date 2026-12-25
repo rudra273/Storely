@@ -339,12 +339,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get placeOfSupplyCode => 'आपूर्ति राज्य कोड';
 
   @override
-  String get welcomeTitle => 'Storely में आपका स्वागत है';
-
-  @override
-  String get welcomeCreate => 'शुरू करने के लिए अपनी दुकान का नाम लिखें';
-
-  @override
   String get startFresh => 'नई शुरुआत';
 
   @override
@@ -3820,6 +3814,41 @@ class AppLocalizationsHi extends AppLocalizations {
       'आवाज़ पहचानना रुक गया। फिर कोशिश करें, या सवाल टाइप करें।';
 
   @override
+  String get aiReportTitle => 'इस जवाब की रिपोर्ट करें';
+
+  @override
+  String get aiReportWrong => 'गलत जानकारी';
+
+  @override
+  String get aiReportOffensive => 'आपत्तिजनक या नुकसानदेह';
+
+  @override
+  String get aiReportOther => 'कुछ और';
+
+  @override
+  String get aiReportNote => 'और बताएँ (वैकल्पिक)';
+
+  @override
+  String get aiReportSent => 'यह सवाल और जवाब Storely टीम को भेजा जाएगा।';
+
+  @override
+  String get aiReportSend => 'रिपोर्ट भेजें';
+
+  @override
+  String get aiReportThanks => 'धन्यवाद। आपकी रिपोर्ट भेज दी गई।';
+
+  @override
+  String get aiReported => 'रिपोर्ट की गई';
+
+  @override
+  String get aiReportFailed =>
+      'भेजा नहीं जा सका। इंटरनेट जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get aiReportLimit =>
+      'आपने आज कई रिपोर्ट भेजी हैं। कृपया कल फिर कोशिश करें।';
+
+  @override
   String get billingSettings => 'बिलिंग सेटिंग्स';
 
   @override
@@ -7102,12 +7131,6 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get placeOfSupplyCode => 'Place of supply ka state code';
-
-  @override
-  String get welcomeTitle => 'Storely mein aapka swagat hai';
-
-  @override
-  String get welcomeCreate => 'Shuru karne ke liye dukaan ka naam likhein';
 
   @override
   String get startFresh => 'Nayi shuruaat';
@@ -10482,6 +10505,42 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   @override
   String get aiMicUnavailable =>
       'Awaaz pehchanna ruk gaya. Phir koshish karein ya sawaal type karein.';
+
+  @override
+  String get aiReportTitle => 'Is jawab ki report karein';
+
+  @override
+  String get aiReportWrong => 'Galat jaankari';
+
+  @override
+  String get aiReportOffensive => 'Aapattijanak ya nuksaandeh';
+
+  @override
+  String get aiReportOther => 'Kuch aur';
+
+  @override
+  String get aiReportNote => 'Aur batayein (optional)';
+
+  @override
+  String get aiReportSent =>
+      'Yeh sawaal aur jawab Storely team ko bheja jayega.';
+
+  @override
+  String get aiReportSend => 'Report bhejein';
+
+  @override
+  String get aiReportThanks => 'Dhanyavaad. Aapki report bhej di gayi.';
+
+  @override
+  String get aiReported => 'Report ki gayi';
+
+  @override
+  String get aiReportFailed =>
+      'Bheja nahi ja saka. Internet check karke phir koshish karein.';
+
+  @override
+  String get aiReportLimit =>
+      'Aapne aaj kai reports bheji hain. Kripya kal phir koshish karein.';
 
   @override
   String get billingSettings => 'Billing settings';

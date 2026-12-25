@@ -1,6 +1,6 @@
 """Dark-mode copies of 3D icons: lifts charcoal parts, leaves colours alone.
 
-Run after build_compare.py: python3 UI/image-style/build_dark.py
+Run after build_sheets.py: python3 UI/image-style/build_dark.py
 """
 from pathlib import Path
 from PIL import Image

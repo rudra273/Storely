@@ -11,40 +11,6 @@ class AppInfoSection {
   const AppInfoSection({required this.title, required this.points});
 }
 
-class AppInfoAction extends StatelessWidget {
-  final String title;
-  final String? intro;
-  final List<AppInfoSection> sections;
-  final Color? iconColor;
-
-  const AppInfoAction({
-    super.key,
-    required this.title,
-    required this.sections,
-    this.intro,
-    this.iconColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      tooltip:
-          Localizations.of<AppLocalizations>(
-            context,
-            AppLocalizations,
-          )?.helpTooltip ??
-          lookupAppLocalizations(const Locale('en')).helpTooltip,
-      icon: Icon(Icons.info_outline_rounded, color: iconColor),
-      onPressed: () => showAppInfoDialog(
-        context,
-        title: title,
-        intro: intro,
-        sections: sections,
-      ),
-    );
-  }
-}
-
 Future<void> showAppInfoDialog(
   BuildContext context, {
   required String title,

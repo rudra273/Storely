@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).parents[2]
-SRC, OUT = ROOT / "assets/business card", ROOT / "assets/pictures/cards"
+SRC, OUT = ROOT / "UI/image-style/sheets/cards", ROOT / "assets/pictures/cards"
 # Source, app name, and the faint vertical line to hide: the plain area from
 # x0 to x1 is shaded little by little to the colour on the line's other side.
 CARDS = [

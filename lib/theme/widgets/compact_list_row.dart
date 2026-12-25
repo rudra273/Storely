@@ -95,7 +95,7 @@ class CompactListCard extends StatelessWidget {
 
   /// Where separators start, from the card's start edge. Defaults to the
   /// title column of a row with an [AppIconTile]; pass a custom indent for
-  /// rows with a [StatusDot] or no leading widget.
+  /// rows with no leading widget.
   final double separatorIndent;
 
   const CompactListCard({
@@ -284,22 +284,6 @@ class LeadingIconChip extends StatelessWidget {
       danger: _dangerColors.contains(color),
       success: _successColors.contains(color),
       warning: _warningColors.contains(color),
-    );
-  }
-}
-
-/// Dot indicator used for low-stock status.
-class StatusDot extends StatelessWidget {
-  final Color color;
-
-  const StatusDot({super.key, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 8,
-      height: 8,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

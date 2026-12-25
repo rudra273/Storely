@@ -1,7 +1,6 @@
 # Storely mobile access and account storage
 
-Implemented on dev, 18 December 2026. This document supersedes the device and
-session rules in the [account switching design](account-switching-plan.md).
+Implemented on dev, 18 December 2026.
 The API contract and deployment procedure live in the storelyapi repository.
 
 ## What the customer gets

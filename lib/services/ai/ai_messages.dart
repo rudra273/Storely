@@ -126,7 +126,16 @@ class BillerTicket {
   }
 }
 
+/// Why the merchant reports an answer. The names are sent as they are.
+enum ReportReason { wrong, offensive, other }
+
+/// [text] cut to [max] code points, which is how the server counts.
+String cutReportText(String text, int max) => text.runes.length <= max
+    ? text
+    : String.fromCharCodes(text.runes.take(max));
+
 class AiClient {
+  static const maxReportNote = 500;
   final ApiClient api;
   final String actor, shop;
   AiClient(this.api, this.actor, this.shop);
@@ -165,6 +174,25 @@ class AiClient {
   /// One model step of an Analyst question (contract §5.1).
   Future<ChatReply> chat(ChatTurn turn) async =>
       ChatReply.parse(await _send('chat', turn.json), turn);
+
+  /// Emails a bad answer to the Storely team. The server keeps no copy.
+  Future<void> report({
+    required ReportReason reason,
+    required String note,
+    required String question,
+    required String answer,
+  }) {
+    final agent = api.userAgent.split('/');
+    final about = cutReportText(note.trim(), maxReportNote);
+    return _send('reports', {
+      'client': 'android',
+      if (agent.length > 1) 'app_version': cutReportText(agent.last, 40),
+      'reason': reason.name,
+      if (about.isNotEmpty) 'note': about,
+      'question': cutReportText(question, 2000),
+      'answer': cutReportText(answer, 8000),
+    });
+  }
 }
 
 /// The request of one chat step. Built only through [ChatTurn.new], which

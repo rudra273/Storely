@@ -1198,7 +1198,7 @@ class CloudService with WidgetsBindingObserver implements AccountActions {
   // ── Accounts on this phone (one database each) ─────────────────────────
   //
   // Every account that signs in here gets its own local database file, so
-  // one account never sees another's shops (docs/account-switching-plan.md).
+  // one account never sees another's shops (docs/mobile-access-architecture.md).
   // While nobody is signed in an empty "lobby" file is open.
 
   /// The account whose database is open; sync runs only for that account.

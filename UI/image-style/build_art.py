@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from build_review import SCENES, scene
+from scenes import SCENES, scene
 from build_svg import THEMES as ICON_THEMES, icons, svg
 
 OUT = Path(__file__).parents[2] / "assets/pictures/art"

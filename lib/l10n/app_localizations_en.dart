@@ -339,12 +339,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeOfSupplyCode => 'Place of supply state code';
 
   @override
-  String get welcomeTitle => 'Welcome to Storely';
-
-  @override
-  String get welcomeCreate => 'Add your shop name to get started';
-
-  @override
   String get startFresh => 'Start Fresh';
 
   @override
@@ -3828,6 +3822,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiMicUnavailable =>
       'Speech recognition stopped. Try again, or type your question.';
+
+  @override
+  String get aiReportTitle => 'Report this answer';
+
+  @override
+  String get aiReportWrong => 'Wrong information';
+
+  @override
+  String get aiReportOffensive => 'Offensive or harmful';
+
+  @override
+  String get aiReportOther => 'Something else';
+
+  @override
+  String get aiReportNote => 'Tell us more (optional)';
+
+  @override
+  String get aiReportSent =>
+      'This question and answer will be sent to the Storely team.';
+
+  @override
+  String get aiReportSend => 'Send report';
+
+  @override
+  String get aiReportThanks => 'Thank you. Your report was sent.';
+
+  @override
+  String get aiReported => 'Reported';
+
+  @override
+  String get aiReportFailed =>
+      'Could not send. Check your internet and try again.';
+
+  @override
+  String get aiReportLimit =>
+      'You have sent many reports today. Please try again tomorrow.';
 
   @override
   String get billingSettings => 'Billing settings';

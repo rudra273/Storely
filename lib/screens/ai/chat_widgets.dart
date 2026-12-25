@@ -34,6 +34,9 @@ const _strong = TextStyle(
 );
 const _gap = SizedBox(height: 9);
 
+/// Choices of an answer's Feedback menu. [_helpful] is saved with the message.
+const _helpful = 'This was helpful', _report = 'report';
+
 extension _ChatUi on _Chat {
   void menu() => showModalBottomSheet<void>(
     context: context,
@@ -166,14 +169,27 @@ extension _ChatUi on _Chat {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
       children: [
-        const Text(
-          'Namaste! How can I help today?',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 19,
-            height: 1.2,
-            letterSpacing: -.45,
-          ),
+        Row(
+          children: [
+            AnalystFace(
+              mood: dictation == null
+                  ? AnalystMood.ready
+                  : AnalystMood.listening,
+              size: 52,
+            ),
+            const SizedBox(width: 14),
+            const Expanded(
+              child: Text(
+                'Namaste! How can I help today?',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 19,
+                  height: 1.2,
+                  letterSpacing: -.45,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 6),
         Text(
@@ -487,12 +503,19 @@ extension _ChatUi on _Chat {
           ),
           if (limit || offline || answer != null || early.isNotEmpty) ...[
             const SizedBox(height: 14),
-            const Row(
-              children: [
-                StorelyAiMark(),
-                SizedBox(width: 8),
-                Expanded(child: Text('Storely AI', style: _strong)),
-              ],
+            _AnalystName(
+              limit
+                  ? AnalystMood.limit
+                  : offline
+                  ? AnalystMood.offline
+                  : answer == null
+                  ? AnalystMood.thinking
+                  : choiceId != null
+                  ? AnalystMood.asking
+                  : identical(m, answered)
+                  ? AnalystMood.happy
+                  : AnalystMood.ready,
+              animate: identical(m, chat.messages.last),
             ),
             _gap,
           ],
@@ -629,24 +652,90 @@ extension _ChatUi on _Chat {
                 PopupMenuButton<String>(
                   tooltip: 'Feedback',
                   onSelected: (s) {
+                    if (s == _report) {
+                      unawaited(report(m, text));
+                      return;
+                    }
                     update(() => m['feedback'] = s);
                     save();
                     toast('Feedback saved on this device');
                   },
                   itemBuilder: (_) => [
-                    for (final f in ['This was helpful', 'Something is wrong'])
-                      CheckedPopupMenuItem(
-                        value: f,
-                        checked: m['feedback'] == f,
-                        child: Text(f),
+                    CheckedPopupMenuItem(
+                      value: _helpful,
+                      checked: m['feedback'] == _helpful,
+                      child: const Text(_helpful),
+                    ),
+                    PopupMenuItem(
+                      value: _report,
+                      enabled: canReport(m),
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        enabled: canReport(m),
+                        leading: const Icon(Icons.flag_outlined),
+                        titleTextStyle: Theme.of(context).textTheme.labelLarge,
+                        title: Text(context.l10n.aiReportTitle),
                       ),
+                    ),
                   ],
                 ),
+                if (m['reported'] == true)
+                  Flexible(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.flag_rounded,
+                          size: 16,
+                          color: AppColors.secondaryLabelOf(context),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Flexible(
+                          child: Text(
+                            context.l10n.aiReported,
+                            style: AppText.footnote.copyWith(
+                              color: AppColors.secondaryLabelOf(context),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ],
         ],
       ),
+    );
+  }
+
+  bool canReport(Json m) => m['reported'] != true && !reporting.contains(m);
+
+  /// Opens the report sheet for the answer [text] of [m].
+  Future<void> report(Json m, String text) async {
+    if (!mounted || !canReport(m)) return;
+    unawaited(speaker.stop());
+    await showReportSheet(
+      context,
+      send: (reason, note) async {
+        if (!canReport(m)) return;
+        reporting.add(m);
+        try {
+          await check();
+          await client.report(
+            reason: reason,
+            note: note,
+            question: '${m['q'] ?? ''}',
+            answer: text,
+          );
+        } finally {
+          reporting.remove(m);
+        }
+        if (!mounted) return;
+        update(() => m['reported'] = true);
+        save();
+        toast(context.l10n.aiReportThanks);
+      },
     );
   }
 
@@ -784,13 +873,32 @@ extension _ChatUi on _Chat {
 String _questions(int n, {required bool free}) =>
     '$n ${free ? 'free ' : ''}question${n == 1 ? '' : 's'}';
 
+/// Star and its name, above an answer.
+class _AnalystName extends StatelessWidget {
+  final AnalystMood mood;
+  final bool animate;
+  const _AnalystName(this.mood, {this.animate = true});
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      AnalystFace(mood: mood, size: 32, animate: animate),
+      const SizedBox(width: 10),
+      const Expanded(child: Text('Storely Analyst', style: _strong)),
+    ],
+  );
+}
+
 class _Thinking extends StatelessWidget {
   final String step;
-  const _Thinking(this.step);
+
+  /// False when the cards above already show Star.
+  final bool face;
+  const _Thinking(this.step, {required this.face});
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
+      if (face) ...[const _AnalystName(AnalystMood.thinking), _gap],
       Row(
         children: [
           const SizedBox.square(

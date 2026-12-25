@@ -67,7 +67,7 @@ class BackupService {
 
   /// The database file a backup was shared from in this app session. Lets
   /// "Remove this account's data" go ahead when free-plan records over the
-  /// limit would otherwise be lost (docs/account-switching-plan.md, S4).
+  /// limit would otherwise be lost (docs/mobile-access-architecture.md).
   static String? _savedFile;
   static int _revision = 0;
 

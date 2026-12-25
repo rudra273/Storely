@@ -23,6 +23,7 @@ import 'purchase_history_screen.dart';
 import 'reports_screens.dart' show DayBookScreen;
 import 'store/store_profile_screen.dart';
 import 'store_screen.dart' show openBusinesses;
+import 'ai/analyst_face.dart';
 import 'ai/storely_ai.dart';
 import 'premium/premium_promo_sheet.dart';
 import '../services/sync_status.dart';
@@ -313,7 +314,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       key: const ValueKey('home-ai-chat'),
                       tooltip: context.l10n.homeStorelyAi,
                       onPressed: _openAssistHelp,
-                      icon: const StorelyAiMark(size: 28),
+                      icon: const AnalystFace(animate: false),
                     ),
                   _HomeMenuButton(
                     onSyncStatus: () => showSyncStatusSheet(context),

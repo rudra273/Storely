@@ -107,6 +107,9 @@ agrees to the AI notice and uses the helper.
 | Stocker | Up to 5 photos, or up to 15 rows of a file: supplier name, GSTIN, items, rates, amounts | No content |
 
 - The server keeps usage records: account, shop, time, counts and keyed hashes.
+- **Report this answer** (Analyst): only when the user presses Send, the question, the answer and
+  their note are emailed to business@rosmox.com. The server stores none of it; the email is kept in
+  the support inbox. Declare it as optional, for customer support.
 - The mic in Analyst uses the phone's own speech service, not our server.
 - Photos are written again as new JPEGs, so location details are removed.
 
@@ -125,6 +128,5 @@ These depend on Google's rules, which were not verified here:
 - Check in Play Console: whether Google and OpenAI are service providers or the data is
   "shared". This also depends on the terms of the API accounts in use.
 - Check in Play Console: whether each type is optional, and its purpose (app functionality).
-- Check in Play Console: whether the AI-generated content policy applies and asks for a way
-  to report an answer inside the app.
+- AI-generated content policy: the app has **Report this answer** under every Analyst answer.
 - Check in Play Console: whether the content rating form has new questions about AI.

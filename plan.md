@@ -1,6 +1,6 @@
 # Storely: what is left to build
 
-Updated 18 Dec 2026. This file lists only work that is **not built yet**, across
+Updated 26 Dec 2026. This file lists only work that is **not built yet**, across
 the three projects:
 
 - Mobile app: `Storely` (Flutter)
@@ -29,10 +29,10 @@ Reference docs, kept on purpose:
 | Doc | What it is |
 |---|---|
 | [Mobile access architecture](docs/mobile-access-architecture.md) | Sessions, storage, offline operation and backups |
-| [UI/README.md](UI/README.md) | Android screen reviews, defects and design research |
+| [UI/README.md](UI/README.md) | Design guide, logo and 3D picture sources |
 | [AI chat contract](docs/AI_CHAT_CONTRACT.md) | How Storely AI chat works today |
-| [AI upgrade plan](docs/upgrade_ai.md) | Shared design for the Analyst and Biller agents; built on `dev`, not released |
-| [AI agents contract](docs/ai-contract/README.md) | Messages, tools and shared test cases for the upgrade; built on `dev`, not released |
+| [AI upgrade plan](docs/upgrade_ai.md) | Shared design for the Analyst and Biller agents; built and live on the server |
+| [AI agents contract](docs/ai-contract/README.md) | Messages, tools and shared test cases for the upgrade; built and live on the server |
 | `docs/android-logo.md` | Brand colours |
 | `docs/google-sign-in-setup.md` | Google sign-in setup |
 | `docs/DATA_MODEL_PARITY.md` | Phone ↔ cloud data mapping |
@@ -45,6 +45,15 @@ Reference docs, kept on purpose:
 
 ---
 
+## Bugs to fix
+
+Each bug is checked in the code before it is added. Fix only when the owner says
+so, then delete the line.
+
+| # | Where | Bug | Cause and planned fix |
+|---|---|---|---|
+| | | None open. | |
+
 ## 1. Loose ends from recent work
 
 - **e2e `web-requests.cjs`** approves two requests for the same owner. That now
@@ -53,6 +62,11 @@ Reference docs, kept on purpose:
 - **Invites are accepted without asking.** `GET /v1/me` and sign-in join
   pending invites silently. Let the person accept or decline. (Google sign-in
   for an unproven email no longer joins them since F9.)
+- **Delete account keeps this phone's data.** It should offer a backup, then remove the
+  local file. Data kept from an earlier account ("orphan" file) cannot be merged into
+  another account's file; it is only kept.
+- **Sync checks not done yet:** two real phones at once, the app killed mid-sync, a full
+  disk, long offline use, and sustained peak load on one busy shop.
 - **Phone check of multi-business:**
   1. The My business row.
   2. Add a business while free (shows the upgrade sheet).
@@ -207,8 +221,8 @@ data, model choice, unused model routes and shop questions on the web are in the
 - **Bill photos to purchases, and any Excel or CSV file** (Android, then web): the design is in
   the [AI upgrade plan](docs/upgrade_ai.md#storely-stocker-photo-and-file-import), built on Android and waiting for the test with real bills and files.
 - **Money budget for AI.** Questions and spoken turns are limited; spend is not.
-- **Admin panel:** phase 3 of the [admin panel plan](docs/admin-panel-plan.md): crash reports,
-  alert emails and a view-only login.
+- **Admin panel:** app crash reports, alerts by email, and a support login that can look but
+  not change. No business content in the panel, only counts.
 - **Admin page:** one-step policy rollback, a provider test call, and a second
   provider (OpenRouter was planned).
 - **Shared test scenarios.** Only F01 (a mixed-language bill) has a shared fixture.

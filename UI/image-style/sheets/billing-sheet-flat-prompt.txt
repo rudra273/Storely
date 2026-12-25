@@ -1,0 +1,13 @@
+Create a single landscape 3:2 transparent PNG sprite sheet of exactly 8 separate flat colour icons for a shop billing app. Strict grid of FOUR columns and TWO rows, centered on x 12.5%, 37.5%, 62.5%, 87.5%, y 25%, 75%. Keep each icon about 75% of its cell width with generous clear gutters. Consistent scale and optical mass. 
+Modern flat 2D vector illustration, front view, clean chunky geometric shapes with consistent rounded corners, minimal detail legible at 24px. Uniform solid colour fills, one slightly darker flat tone for depth. Dominant warm yellow #FFC21A, pale yellow #FFF1C2, white, charcoal #3E4149. One small green #11784A accent on the check badge. Absolutely no outlines, strokes around objects, 3D, gradients, texture, highlights or shadows.
+Top row left to right:
+1. Pale yellow paper receipt with zigzag bottom and short dark grey lines, overlapping yellow coin with charcoal ₹ and a small green round badge with white check.
+2. Yellow product box with pale packing tape and bold white plus on charcoal round badge.
+3. Small yellow delivery truck side view facing right carrying boxes, charcoal wheels.
+4. Charcoal wallet with a pale yellow banknote sticking out and one yellow coin.
+Bottom row left to right:
+5. Yellow closed account book with charcoal spine and bookmark ribbon.
+6. Three rising yellow chart bars with a small charcoal upward arrow above.
+7. Yellow price tag with simple charcoal barcode stripes and a loop of string.
+8. Two stacked paper invoices with plain grey lines and a yellow header, pale yellow back sheet and white front.
+True transparent background. No text, letters, numbers, logos, tiles, frames, grid lines or shadows. Only printed character allowed is ₹ on coins. Keep the check, plus and arrow as pictorial shapes.

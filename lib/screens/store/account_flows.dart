@@ -1,7 +1,7 @@
 part of '../store_screen.dart';
 
 // More → Account: log out and remove data (copy ids S2–S5 and R1 from
-// docs/account-switching-plan.md §5; no Switch account, decided 18 Dec 2026).
+// docs/mobile-access-architecture.md; no Switch account, decided 18 Dec 2026).
 // The logic is CloudService's: signOut, localAccountDataSummary,
 // removeLocalAccountData. signOut(confirmLock:) and removeLocalAccountData
 // ask for the App Lock themselves, so the UI never prompts for it again.
