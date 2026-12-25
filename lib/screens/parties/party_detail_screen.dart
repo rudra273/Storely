@@ -21,6 +21,7 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
   /// The customer's own item prices; null when party-wise prices are off.
   List<PartyItemPrice>? _itemPrices;
   bool _loading = true;
+  Object? _loadError;
   bool _busy = false;
 
   bool get _canEdit =>
@@ -57,13 +58,24 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
         _bills = bills;
         _settings = settings;
         _itemPrices = itemPrices;
+        _loadError = null;
         _loading = false;
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _loading = false);
+      setState(() {
+        _loading = false;
+        _loadError = error;
+      });
+      // The page itself says so when it has nothing to show.
+      if (_summary == null) return;
       _toast('Could not load party: ${friendlyError(error)}');
     }
+  }
+
+  Future<void> _retry() {
+    setState(() => _loading = true);
+    return _load();
   }
 
   void _toast(String message) {
@@ -261,7 +273,9 @@ class _PartyDetailScreenState extends State<PartyDetailScreen> {
           ],
         ],
       ),
-      body: _loading || summary == null
+      body: !_loading && summary == null && _loadError != null
+          ? AppErrorState(error: _loadError, onRetry: _retry)
+          : _loading || summary == null
           ? const AppSkeletonList()
           : RefreshIndicator(
               onRefresh: _load,

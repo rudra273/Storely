@@ -16,6 +16,10 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
   String? _entityType; // null = All
   String _query = '';
   bool _loading = true;
+  Object? _loadError;
+
+  /// Only the newest search may fill the list.
+  int _request = 0;
   List<AuditEntry> _entries = const [];
 
   static const _filters = <(String?, String, String)>[
@@ -38,16 +42,28 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
   }
 
   Future<void> _load() async {
-    setState(() => _loading = true);
-    final entries = await DatabaseHelper.instance.getShopAuditLog(
-      entityType: _entityType,
-      query: _query,
-    );
-    if (!mounted) return;
+    final request = ++_request;
     setState(() {
-      _entries = entries;
-      _loading = false;
+      _loading = true;
+      _loadError = null;
     });
+    try {
+      final entries = await DatabaseHelper.instance.getShopAuditLog(
+        entityType: _entityType,
+        query: _query,
+      );
+      if (!mounted || request != _request) return;
+      setState(() {
+        _entries = entries;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted || request != _request) return;
+      setState(() {
+        _loadError = error;
+        _loading = false;
+      });
+    }
   }
 
   @override
@@ -120,6 +136,8 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
+                : _loadError != null
+                ? AppErrorState(error: _loadError, onRetry: _load)
                 : _entries.isEmpty
                 ? Center(
                     child: Padding(

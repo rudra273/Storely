@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:storely/l10n/app_localizations.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/purchase_document.dart';
 import 'package:storely/models/party.dart';
@@ -512,6 +513,8 @@ void main() {
 
         await tester.pumpWidget(
           const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: PurchaseHistoryScreen(isCloudLinkedOverride: true),
           ),
         );
@@ -606,6 +609,8 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: SupplierPaymentsScreen(
               supplier: Party(
                 type: PartyType.supplier,

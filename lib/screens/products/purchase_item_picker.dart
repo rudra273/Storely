@@ -102,7 +102,7 @@ class _PurchaseItemPickerState extends State<PurchaseItemPicker> {
     final lines = widget.lines();
     if (index == null) {
       if (lines.length >= PurchaseItemPicker.maxLines) {
-        _say('A purchase can have up to ${PurchaseItemPicker.maxLines} lines.');
+        _say(context.l10n.npMaxLines(PurchaseItemPicker.maxLines));
         return;
       }
       lines.add(line!);
@@ -207,10 +207,10 @@ class _PurchaseItemPickerState extends State<PurchaseItemPicker> {
     if (!(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)) {
       return Scaffold(
         appBar: AppBar(),
-        body: const AppEmptyState(
+        body: AppEmptyState(
           icon: Icons.lock_outline_rounded,
-          title: 'Purchases are available to owners and admins',
-          message: 'Your draft is preserved.',
+          title: context.l10n.npOwnersOnly,
+          message: context.l10n.npDraftKept,
         ),
       );
     }
@@ -235,7 +235,7 @@ class _PurchaseItemPickerState extends State<PurchaseItemPicker> {
       total += _lineTotal(lines[i]);
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Add items')),
+      appBar: AppBar(title: Text(context.l10n.addItems)),
       body: Column(
         children: [
           Padding(
@@ -247,10 +247,10 @@ class _PurchaseItemPickerState extends State<PurchaseItemPicker> {
             ),
             child: AppSearchBar(
               controller: _search,
-              hint: 'Name, code or barcode',
-              clearTooltip: 'Clear search',
+              hint: context.l10n.npItemSearch,
+              clearTooltip: context.l10n.purClearSearch,
               onScan: _scan,
-              scanTooltip: 'Scan barcode',
+              scanTooltip: context.l10n.itemsScanBarcode,
             ),
           ),
           Align(
@@ -262,7 +262,7 @@ class _PurchaseItemPickerState extends State<PurchaseItemPicker> {
                 children: [
                   if (_fromSupplier.isNotEmpty) ...[
                     AppFilterChip(
-                      label: 'From ${widget.supplier}',
+                      label: context.l10n.npFrom(widget.supplier!),
                       selected: _supplierOnly,
                       onTap: () =>
                           setState(() => _supplierOnly = !_supplierOnly),
@@ -270,13 +270,13 @@ class _PurchaseItemPickerState extends State<PurchaseItemPicker> {
                     const SizedBox(width: AppSpacing.sm),
                   ],
                   AppFilterChip(
-                    label: 'Running low',
+                    label: context.l10n.npRunningLow,
                     selected: _lowOnly,
                     onTap: () => setState(() => _lowOnly = !_lowOnly),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   AppFilterChip(
-                    label: 'New item',
+                    label: context.l10n.npNewItem,
                     icon: Icons.add_rounded,
                     selected: false,
                     onTap: _newItem,
@@ -289,10 +289,9 @@ class _PurchaseItemPickerState extends State<PurchaseItemPicker> {
             child: shown.isEmpty
                 ? AppEmptyState(
                     icon: Icons.search_off_rounded,
-                    title: 'No items match',
-                    message:
-                        'Only items that keep stock show here. Add it as a new item if it is not in your shop yet.',
-                    actionLabel: 'Add new item',
+                    title: context.l10n.npNoMatch,
+                    message: context.l10n.npNoMatchHint,
+                    actionLabel: context.l10n.npAddNewItem,
                     onAction: _newItem,
                   )
                 : ListView.separated(
@@ -333,12 +332,13 @@ class _PurchaseItemPickerState extends State<PurchaseItemPicker> {
           ? null
           : _PurchaseFooter(
               title: purchasePaiseMoney(total),
-              subtitle:
-                  '${lines.length} ${lines.length == 1 ? 'item' : 'items'} on this bill',
+              subtitle: context.l10n.npOnBill(
+                context.l10n.purItems(lines.length),
+              ),
               actions: [
                 FilledButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Done'),
+                  child: Text(context.l10n.done),
                 ),
               ],
             ),
@@ -367,7 +367,8 @@ BigInt _lineTotal(PurchaseDraftLine line) {
 }
 
 /// "10 pc × ₹20.00 · 5% GST · 1 free", as the supplier billed it.
-String _lineDetail(PurchaseDraftLine line) {
+String _lineDetail(BuildContext context, PurchaseDraftLine line) {
+  final l10n = context.l10n;
   final bill = line.bill;
   final unit = line.product.unit ?? 'pc';
   if (bill != null && !bill.isPriced && bill.unclear.isNotEmpty) {
@@ -379,18 +380,21 @@ String _lineDetail(PurchaseDraftLine line) {
     return '${purchaseDecimal(line.quantityAdded)} $unit × '
         '${purchaseMoney(purchaseDecimal(line.product.purchasePrice))}';
   }
-  final pack = bill.packSize == null ? unit : bill.packName ?? 'pack';
+  final pack = bill.packSize == null ? unit : bill.packName ?? l10n.npPack;
   final discount = purchasePaise(bill.discount);
   return [
     '${bill.quantity} $pack × ${purchaseMoney(bill.rate!)}',
-    if (bill.packSize != null) '${bill.packSize} $unit each',
-    if (bill.freeQuantity != null) '${bill.freeQuantity} $pack free',
+    if (bill.packSize != null) l10n.npPackEach('${bill.packSize} $unit'),
+    if (bill.freeQuantity != null)
+      l10n.npPacksFree('${bill.freeQuantity} $pack'),
     if (bill.discountPercent != null)
-      '${bill.discountPercent}% off'
+      l10n.npPercentOffLine(bill.discountPercent!)
     else if (discount > BigInt.zero)
-      '${purchasePaiseMoney(discount)} off',
+      l10n.npAmountOffLine(purchasePaiseMoney(discount)),
     if (bill.gstPercent != null)
-      '${bill.rateIncludesTax ? 'incl.' : '+'} ${bill.gstPercent}% GST',
+      bill.rateIncludesTax
+          ? l10n.npInclGst(bill.gstPercent!)
+          : l10n.npPlusGst(bill.gstPercent!),
   ].join(' · ');
 }
 
@@ -423,8 +427,8 @@ class _PurchasePickRow extends StatelessWidget {
     );
     final line = lines.length == 1 ? lines.single : null;
     final cost = _costNotSet(product)
-        ? 'No cost yet'
-        : 'Last cost ${rupees(product.purchasePrice)}';
+        ? context.l10n.npNoCost
+        : context.l10n.npLastCost(rupees(product.purchasePrice));
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -437,7 +441,7 @@ class _PurchasePickRow extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs / 2),
         if (line != null)
           Text(
-            '${_lineDetail(line)}\n${purchasePaiseMoney(_lineTotal(line))}',
+            '${_lineDetail(context, line)}\n${purchasePaiseMoney(_lineTotal(line))}',
             style: muted.copyWith(color: AppColors.labelOf(context)),
           )
         else ...[
@@ -446,7 +450,7 @@ class _PurchasePickRow extends StatelessWidget {
               text: '$cost · ',
               children: [
                 TextSpan(
-                  text: 'stock ${product.quantityLabel}',
+                  text: context.l10n.npStock(product.quantityLabel),
                   style: low
                       ? TextStyle(color: AppColors.warningOf(context))
                       : null,
@@ -457,14 +461,17 @@ class _PurchasePickRow extends StatelessWidget {
           ),
           if (pack != null && lines.isEmpty)
             Text(
-              'Came in ${pack!.name ?? 'packs'} of ${pack!.size}. Tap to use',
+              context.l10n.npCameIn(
+                pack!.name ?? context.l10n.npPacks,
+                pack!.size,
+              ),
               style: muted,
             ),
         ],
       ],
     );
     final control = switch (lines.length) {
-      0 => OutlinedButton(onPressed: onAdd, child: const Text('Add')),
+      0 => OutlinedButton(onPressed: onAdd, child: Text(context.l10n.npAdd)),
       1 => _PurchaseStepper(
         quantity:
             line!.bill?.quantity ?? purchaseDecimal(lines.single.quantityAdded),
@@ -472,7 +479,10 @@ class _PurchasePickRow extends StatelessWidget {
         onChanged: onQuantity!,
         onRemove: onRemove!,
       ),
-      _ => TextButton(onPressed: onOpen, child: Text('${lines.length} lines')),
+      _ => TextButton(
+        onPressed: onOpen,
+        child: Text(context.l10n.npLines(lines.length)),
+      ),
     };
     return ColoredBox(
       color: lines.isEmpty
@@ -588,7 +598,7 @@ class _PurchaseStepperState extends State<_PurchaseStepper> {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          tooltip: 'One less ${widget.name}',
+          tooltip: context.l10n.npOneLess(widget.name),
           onPressed: () => _step(-_one),
           icon: Icon(
             (_now ?? BigInt.zero) <= _one
@@ -622,7 +632,7 @@ class _PurchaseStepperState extends State<_PurchaseStepper> {
           ),
         ),
         IconButton(
-          tooltip: 'One more ${widget.name}',
+          tooltip: context.l10n.npOneMore(widget.name),
           onPressed: () => _step(_one),
           icon: const Icon(Icons.add_rounded, size: 20),
         ),

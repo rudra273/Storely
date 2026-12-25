@@ -729,18 +729,7 @@ class _CloudStatusMessage extends StatelessWidget {
   }
 }
 
-String _cleanCloudError(Object error) {
-  final value = error.toString();
-  return value
-      .replaceFirst('AuthException(message: ', '')
-      .replaceFirst('PostgrestException(message: ', '')
-      .replaceFirst('StorageException(message: ', '')
-      .replaceFirst('Exception: ', '')
-      .replaceFirst('Invalid argument: ', '')
-      .replaceAll(RegExp(r', statusCode:.*\)$'), '')
-      .replaceAll(RegExp(r', code:.*\)$'), '')
-      .trim();
-}
+String _cleanCloudError(Object error) => friendlyError(error);
 
 /// Asks for one secret (a password or a two-factor code); pops it, or null.
 class _SecretDialog extends StatefulWidget {

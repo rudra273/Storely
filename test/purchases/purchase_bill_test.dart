@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:storely/l10n/app_localizations.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/models/purchase_bill.dart';
@@ -283,6 +284,8 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: MediaQuery(
             data: const MediaQueryData(
               size: Size(360, 640),

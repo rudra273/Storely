@@ -2,11 +2,15 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import 'package:intl/intl.dart';
+
 import '../db/database_helper.dart';
+import '../l10n/l10n.dart';
 import '../models/purchase_document.dart';
 import '../models/party.dart';
 import '../services/cloud_service.dart';
 import '../theme/app_theme.dart';
+import 'purchases/purchase_widgets.dart';
 
 class SupplierPaymentsScreen extends StatefulWidget {
   final Party supplier;
@@ -84,16 +88,12 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
       _reference.clear();
       _notes.clear();
       setState(_reload);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Payment saved on this device. Sync to confirm it with the shop.',
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.spaySaved)));
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = friendlyError(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -110,7 +110,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
       setState(_reload);
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = friendlyError(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -123,14 +123,12 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Reverse supplier payment'),
+          title: Text(context.l10n.spayReverseTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Reversing restores the balance due on the allocated purchase receipts.',
-              ),
+              Text(context.l10n.spayReverseBody),
               const SizedBox(height: 12),
               if (dialogError != null) ...[
                 Text(
@@ -141,8 +139,8 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
               ],
               TextField(
                 controller: reasonController,
-                decoration: const InputDecoration(
-                  labelText: 'Reversal reason (min 3 characters)',
+                decoration: InputDecoration(
+                  labelText: context.l10n.purReverseReason,
                 ),
               ),
             ],
@@ -150,21 +148,20 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () {
                 final text = reasonController.text.trim();
                 if (text.length < 3) {
                   setDialogState(
-                    () => dialogError =
-                        'Enter a reason of at least 3 characters.',
+                    () => dialogError = context.l10n.purReasonShort,
                   );
                   return;
                 }
                 Navigator.of(context).pop(text);
               },
-              child: const Text('Reverse payment'),
+              child: Text(context.l10n.spayReverseAction),
             ),
           ],
         ),
@@ -185,12 +182,12 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
       );
       if (!mounted) return;
       setState(_reload);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Supplier payment reversed.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.spayReversed)));
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = error.toString());
+      setState(() => _error = friendlyError(error));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -217,14 +214,11 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
   }
 
   String _formatSyncFreshness(DateTime? lastSyncedAt) {
-    if (lastSyncedAt == null) return 'Not synced yet';
+    if (lastSyncedAt == null) return context.l10n.spayNotSynced;
     final local = lastSyncedAt.toLocal();
-    final y = local.year.toString().padLeft(4, '0');
-    final m = local.month.toString().padLeft(2, '0');
-    final d = local.day.toString().padLeft(2, '0');
-    final hh = local.hour.toString().padLeft(2, '0');
-    final mm = local.minute.toString().padLeft(2, '0');
-    return 'Last synced: $y-$m-$d $hh:$mm';
+    return context.l10n.spayLastSynced(
+      DateFormat('d MMM yyyy, h:mm a', context.dateLocale).format(local),
+    );
   }
 
   Widget _queueStatusBadge(BuildContext context, Map<String, Object?> row) {
@@ -237,20 +231,24 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
         commandState == 'conflict';
     final (String label, Color bg, Color fg) = isFailed
         ? (
-            'Needs attention / Failed',
+            context.l10n.spayFailed,
             scheme.errorContainer,
             scheme.onErrorContainer,
           )
         : syncState == 'synced'
-        ? ('Confirmed', scheme.primaryContainer, scheme.onPrimaryContainer)
+        ? (
+            context.l10n.spayConfirmed,
+            scheme.primaryContainer,
+            scheme.onPrimaryContainer,
+          )
         : syncState == 'local'
         ? (
-            'Local only',
+            context.l10n.spayLocal,
             scheme.surfaceContainerHighest,
             scheme.onSurfaceVariant,
           )
         : (
-            'Pending sync',
+            context.l10n.spayPending,
             scheme.tertiaryContainer,
             scheme.onTertiaryContainer,
           );
@@ -273,15 +271,15 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
     builder: (context, _, _) => Scaffold(
       appBar: navyAppBar(title: widget.supplier.name),
       body: !(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)
-          ? const Center(child: Text('Supplier payments require admin access.'))
+          ? Center(child: Text(context.l10n.spayNoAccess))
           : FutureBuilder<Map<String, dynamic>>(
               future: _statement,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return Center(
-                    child: Text(
-                      'Could not load supplier payments: ${snapshot.error}',
-                    ),
+                  return AppErrorState(
+                    title: context.l10n.spayLoadFailed,
+                    error: snapshot.error,
+                    onRetry: () => setState(_reload),
                   );
                 }
                 if (!snapshot.hasData) {
@@ -314,12 +312,16 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Confirmed balance: ${purchaseMoney(summary.confirmedBalance)}',
+                              context.l10n.spayBalance(
+                                purchaseMoney(summary.confirmedBalance),
+                              ),
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Pending on this device: ${purchaseMoney(summary.pendingPaymentsTotal)}',
+                              context.l10n.spayPendingHere(
+                                purchaseMoney(summary.pendingPaymentsTotal),
+                              ),
                               style: Theme.of(context).textTheme.bodyMedium
                                   ?.copyWith(
                                     color: summary.hasPendingPayments
@@ -332,7 +334,9 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Projected balance after sync: ${purchaseMoney(summary.projectedBalance)}',
+                              context.l10n.spayProjected(
+                                purchaseMoney(summary.projectedBalance),
+                              ),
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
                             const SizedBox(height: 6),
@@ -343,14 +347,18 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                             if (summary.unrecordedReceiptsCount > 0) ...[
                               const SizedBox(height: 4),
                               Text(
-                                '${summary.unrecordedReceiptsCount} purchase(s) have unrecorded payment terms and are excluded from dues.',
+                                context.l10n.spayUnrecorded(
+                                  summary.unrecordedReceiptsCount,
+                                ),
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ],
                             if (summary.failedPaymentsCount > 0) ...[
                               const SizedBox(height: 4),
                               Text(
-                                '${summary.failedPaymentsCount} queued payment(s) need attention.',
+                                context.l10n.spayFailedCount(
+                                  summary.failedPaymentsCount,
+                                ),
                                 style: TextStyle(
                                   color: colorScheme.error,
                                   fontWeight: FontWeight.w600,
@@ -364,32 +372,32 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                     const SizedBox(height: AppSpacing.md),
                     if (receipts.isNotEmpty) ...[
                       Text(
-                        'Purchase receipts',
+                        context.l10n.spayReceipts,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       for (final receipt in receipts)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            '${receipt.date} · ${receipt.invoiceNumber ?? 'Purchase'}',
+                            '${purchaseDayText(context, receipt.date)} · ${receipt.invoiceNumber ?? context.l10n.purOne}',
                           ),
                           subtitle: Text(
                             receipt.isReversed
-                                ? 'Reversed'
-                                : receipt.paymentStatus,
+                                ? context.l10n.purReversed
+                                : purchasePaymentStatus(context, receipt).label,
                           ),
                           trailing: Text(
                             receipt.isReversed
-                                ? 'Reversed'
+                                ? context.l10n.purReversed
                                 : receipt.balanceDue == null
-                                ? 'Not recorded'
+                                ? context.l10n.spayNotRecorded
                                 : purchaseMoney(receipt.balanceDue!),
                           ),
                         ),
                     ],
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      'Record payment',
+                      context.l10n.recordPayment,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     if (_error != null) ...[
@@ -402,19 +410,19 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                     DropdownButtonFormField<String?>(
                       initialValue: effectiveSelection,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Allocation',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.spayAllocation,
                       ),
                       items: [
-                        const DropdownMenuItem<String?>(
+                        DropdownMenuItem<String?>(
                           value: null,
-                          child: Text('Oldest unpaid bills (FIFO)'),
+                          child: Text(context.l10n.spayFifo),
                         ),
                         for (final receipt in openReceipts)
                           DropdownMenuItem<String?>(
                             value: receipt.uuid,
                             child: Text(
-                              '${receipt.date} · ${receipt.invoiceNumber ?? 'Purchase'} (${purchaseMoney(receipt.balanceDue!)})',
+                              '${purchaseDayText(context, receipt.date)} · ${receipt.invoiceNumber ?? context.l10n.purOne} (${purchaseMoney(receipt.balanceDue!)})',
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -430,26 +438,35 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Amount (₹)',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.spayAmount,
                       ),
                     ),
                     DropdownButtonFormField<String>(
                       initialValue: _method,
-                      decoration: const InputDecoration(
-                        labelText: 'Payment method',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.purPayMethod,
                       ),
-                      items: const [
-                        DropdownMenuItem(value: 'cash', child: Text('Cash')),
-                        DropdownMenuItem(value: 'upi', child: Text('UPI')),
-                        DropdownMenuItem(value: 'card', child: Text('Card')),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'cash',
+                          child: Text(context.l10n.cash),
+                        ),
+                        DropdownMenuItem(
+                          value: 'upi',
+                          child: Text(context.l10n.paymentUpi),
+                        ),
+                        DropdownMenuItem(
+                          value: 'card',
+                          child: Text(context.l10n.cardPayment),
+                        ),
                         DropdownMenuItem(
                           value: 'bank_transfer',
-                          child: Text('Bank transfer'),
+                          child: Text(context.l10n.bankPayment),
                         ),
                         DropdownMenuItem(
                           value: 'online',
-                          child: Text('Online'),
+                          child: Text(context.l10n.purOnline),
                         ),
                       ],
                       onChanged: _busy
@@ -459,15 +476,15 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                     TextField(
                       controller: _reference,
                       enabled: !_busy,
-                      decoration: const InputDecoration(
-                        labelText: 'Reference (optional)',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.spayReference,
                       ),
                     ),
                     TextField(
                       controller: _notes,
                       enabled: !_busy,
-                      decoration: const InputDecoration(
-                        labelText: 'Notes (optional)',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.billNotesOptional,
                       ),
                     ),
                     TextButton(
@@ -483,35 +500,42 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                               if (!mounted || date == null) return;
                               setState(() => _date = date);
                             },
-                      child: Text('Payment date: ${_day(_date)}'),
+                      child: Text(
+                        context.l10n.spayDate(purchaseDay(context, _date)),
+                      ),
                     ),
                     FilledButton(
                       onPressed: _busy ? null : _save,
-                      child: const Text('Save payment on this device'),
+                      child: Text(context.l10n.spaySave),
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton(
                       onPressed: _busy ? null : _sync,
-                      child: const Text('Sync payments'),
+                      child: Text(context.l10n.spaySync),
                     ),
                     if (confirmedPayments.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.lg),
                       Text(
-                        'Confirmed server payments',
+                        context.l10n.spayConfirmedList,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       for (final payment in confirmedPayments)
                         Card(
                           child: ListTile(
                             title: Text(
-                              '${purchaseMoney(payment['amount'].toString())} · ${payment['payment_method'] ?? ''}',
+                              '${purchaseMoney(payment['amount'].toString())} · ${supplierMethodLabel(context, payment['payment_method'] as String?)}',
                             ),
                             subtitle: Text(
                               [
-                                payment['payment_date']?.toString() ?? '',
+                                purchaseDayText(
+                                  context,
+                                  payment['payment_date']?.toString() ?? '',
+                                ),
                                 if (payment['reference'] != null &&
                                     payment['reference'].toString().isNotEmpty)
-                                  'Ref: ${payment['reference']}',
+                                  context.l10n.spayRef(
+                                    '${payment['reference']}',
+                                  ),
                                 if (payment['notes'] != null &&
                                     payment['notes'].toString().isNotEmpty)
                                   payment['notes'].toString(),
@@ -525,10 +549,10 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                                         : () => _reverseConfirmedPayment(
                                             payment['uuid'].toString(),
                                           ),
-                                    child: const Text('Reverse'),
+                                    child: Text(context.l10n.spayReverse),
                                   )
                                 : payment['reversed_at'] != null
-                                ? const Text('Reversed')
+                                ? Text(context.l10n.purReversed)
                                 : null,
                           ),
                         ),
@@ -536,7 +560,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                     if (queue.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.lg),
                       Text(
-                        'Device payment queue',
+                        context.l10n.spayQueue,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       for (final row in queue)
@@ -554,7 +578,7 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                                   Expanded(
                                     child: Text(
                                       amountStr != null
-                                          ? '${purchaseMoney(amountStr)} · ${payload['payment_date'] ?? ''}'
+                                          ? '${purchaseMoney(amountStr)} · ${purchaseDayText(context, '${payload['payment_date'] ?? ''}')}'
                                           : row['created_at'].toString(),
                                     ),
                                   ),
@@ -564,12 +588,14 @@ class _SupplierPaymentsScreenState extends State<SupplierPaymentsScreen> {
                               subtitle: Text(
                                 row['last_error']?.toString() ??
                                     [
-                                      payload['payment_method']?.toString() ??
-                                          '',
+                                      supplierMethodLabel(
+                                        context,
+                                        payload['payment_method'] as String?,
+                                      ),
                                       if (payload['purchase_uuid'] != null)
-                                        'Specific invoice',
+                                        context.l10n.spayOneInvoice,
                                       if (ref != null && ref.isNotEmpty)
-                                        'Ref: $ref',
+                                        context.l10n.spayRef(ref),
                                       if (notes != null && notes.isNotEmpty)
                                         notes,
                                     ].where((s) => s.isNotEmpty).join(' · '),

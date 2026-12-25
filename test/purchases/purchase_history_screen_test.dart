@@ -68,7 +68,13 @@ void main() {
         ),
       ], purchaseDate: DateTime(2026, 1, 1));
     });
-    await tester.pumpWidget(const MaterialApp(home: PurchaseHistoryScreen()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: PurchaseHistoryScreen(),
+      ),
+    );
     for (
       var i = 0;
       i < 10 && find.text('No supplier').evaluate().isEmpty;
@@ -103,7 +109,13 @@ void main() {
     'staff route hides purchase costs without a failed database future',
     (tester) async {
       db.isAdminMutationAllowed = () => false;
-      await tester.pumpWidget(const MaterialApp(home: PurchaseHistoryScreen()));
+      await tester.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: PurchaseHistoryScreen(),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(
         find.text('Purchase history is available to owners and admins.'),

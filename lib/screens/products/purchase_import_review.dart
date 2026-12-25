@@ -128,47 +128,47 @@ class _PurchaseImportReviewScreenState
   String? _rowProblem(_ImportReviewRow row) {
     if (!row.included) return null;
     if (row.number > 2020) {
-      return 'Row number exceeds 2020. Split the file or exclude this row.';
+      return context.l10n.irRowLimit;
     }
     if (row.parseError != null) {
-      return '${row.parseError} Exclude this row or fix the file.';
+      return context.l10n.irExclude(row.parseError!);
     }
     final p = row.product!;
     final strong = _strong(p);
     if (strong.length > 1) {
-      return 'Code and barcode point to different products. Fix the file or exclude this row.';
+      return context.l10n.irConflict;
     }
     if (row.selection == null) {
-      return 'Choose an existing product or create a new product.';
+      return context.l10n.irChoose;
     }
     if (row.selection!.startsWith('existing:')) {
       final id = row.selection!.substring('existing:'.length);
       final matches = widget.catalog.where((p) => p.uuid == id).toList();
       if (matches.length != 1 || !matches.single.trackStock) {
-        return 'Choose a tracked product.';
+        return context.l10n.irTracked;
       }
       final selected = matches.single;
       if ((p.productCode != null &&
               _norm(p.productCode) != _norm(selected.productCode)) ||
           (p.barcode != null && _norm(p.barcode) != _norm(selected.barcode))) {
-        return 'Code or barcode differs from this product. Correct the file or create a different product.';
+        return context.l10n.irDiffers;
       }
       if (p.unit != null && !sameUnitName(p.unit, selected.unit)) {
-        return 'Convert quantity to ${selected.unit ?? 'pcs'} in the file before importing.';
+        return context.l10n.irConvert(selected.unit ?? 'pcs');
       }
     } else if (strong.isNotEmpty) {
-      return 'This code or barcode already belongs to a product. Select it or fix the file.';
+      return context.l10n.irBelongs;
     }
     final qty = double.tryParse(row.quantity.text.trim());
     final cost = double.tryParse(row.cost.text.trim());
     try {
       if (qty == null || qty <= 0 || cost == null) {
-        return 'Enter a positive quantity and a non-negative unit cost.';
+        return context.l10n.irNumbers;
       }
       purchaseDecimal(qty);
       purchaseDecimal(cost);
     } catch (_) {
-      return 'Use non-negative numbers with up to four decimal places.';
+      return context.l10n.irDecimals;
     }
     return null;
   }
@@ -183,13 +183,16 @@ class _PurchaseImportReviewScreenState
     final options = <DropdownMenuItem<String>>[
       DropdownMenuItem(
         value: 'new:${row.number}',
-        child: const Text('Create new product'),
+        child: Text(context.l10n.irCreate),
       ),
       for (final c in candidates)
         DropdownMenuItem(
           value: 'existing:${c.uuid}',
           child: Text(
-            'Existing: ${c.name} · ${c.productCode ?? c.barcode ?? c.unit ?? 'no code'}',
+            context.l10n.irExisting(
+              c.name,
+              c.productCode ?? c.barcode ?? c.unit ?? context.l10n.irNoCode,
+            ),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -203,7 +206,7 @@ class _PurchaseImportReviewScreenState
         DropdownMenuItem(
           value: prior.selection,
           child: Text(
-            'Same new product as row ${prior.number}: ${prior.product!.name}',
+            context.l10n.irSameAs(prior.number, prior.product!.name),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -216,7 +219,7 @@ class _PurchaseImportReviewScreenState
         DropdownMenuItem(
           value: row.selection,
           child: Text(
-            'Linked product: ${p.name}',
+            context.l10n.irLinked(p.name),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -244,16 +247,16 @@ class _PurchaseImportReviewScreenState
     if (!_allowed) return;
     final included = rows.where((r) => r.included).toList();
     if (included.isEmpty) {
-      _message('Select at least one valid row.');
+      _message(context.l10n.irSelectOne);
       return;
     }
     final problematic = included.where((r) => _rowProblem(r) != null).toList();
     if (problematic.isNotEmpty) {
-      _message('Review row ${problematic.first.number} before adding.');
+      _message(context.l10n.irReviewRow(problematic.first.number));
       return;
     }
     if (widget.possibleDuplicate && !approved) {
-      _message('Confirm that this is an intentional repeat.');
+      _message(context.l10n.irConfirmRepeat);
       return;
     }
     final staged = <PurchaseImportChoice>[];
@@ -289,9 +292,7 @@ class _PurchaseImportReviewScreenState
         final signature = jsonEncode(data);
         if (newMetadata.containsKey(selection) &&
             newMetadata[selection] != signature) {
-          _message(
-            'Rows linked to one new product must have identical product details. Fix the file or choose separate products.',
-          );
+          _message(context.l10n.irIdentical);
           return;
         }
         newMetadata[selection] = signature;
@@ -319,20 +320,14 @@ class _PurchaseImportReviewScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Review purchase file')),
+    appBar: AppBar(title: Text(context.l10n.irTitle)),
     body: !_allowed
-        ? const Center(
-            child: Text('Purchase review is available to owners and admins.'),
-          )
+        ? Center(child: Text(context.l10n.irOwners))
         : ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              const Text(
-                'Review every row. Name matches need your choice. Existing products keep their pricing rules.',
-              ),
-              const Text(
-                'Your choices are saved after you add the reviewed rows. Storely remembers which item each supplier name means.',
-              ),
+              Text(context.l10n.irIntro),
+              Text(context.l10n.irRemember),
               for (final warning in widget.parsed.warnings)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
@@ -342,10 +337,8 @@ class _PurchaseImportReviewScreenState
                 CheckboxListTile(
                   value: approved,
                   onChanged: (v) => setState(() => approved = v == true),
-                  title: const Text('This file may already be recorded'),
-                  subtitle: const Text(
-                    'Confirm only if this is another real purchase.',
-                  ),
+                  title: Text(context.l10n.irMaybe),
+                  subtitle: Text(context.l10n.irMaybeHint),
                 ),
               for (final row in rows)
                 Card(
@@ -357,10 +350,15 @@ class _PurchaseImportReviewScreenState
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
-                            'Row ${row.number}: ${row.product?.name ?? 'Invalid row'}',
+                            context.l10n.irRow(
+                              row.number,
+                              row.product?.name ?? context.l10n.irInvalid,
+                            ),
                           ),
                           subtitle: Text(
-                            row.included ? 'Included' : 'Excluded',
+                            row.included
+                                ? context.l10n.irIncluded
+                                : context.l10n.irExcluded,
                           ),
                           value: row.included,
                           onChanged: (v) => setState(() => row.included = v),
@@ -370,10 +368,10 @@ class _PurchaseImportReviewScreenState
                             key: ValueKey('choice-${row.number}'),
                             initialValue: row.selection,
                             isExpanded: true,
-                            decoration: const InputDecoration(
-                              labelText: 'Product match',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.irMatch,
                             ),
-                            hint: const Text('Choose a product'),
+                            hint: Text(context.l10n.irChooseHint),
                             items: _choices(row),
                             onChanged: (v) => setState(() => row.selection = v),
                           ),
@@ -389,8 +387,9 @@ class _PurchaseImportReviewScreenState
                                       ),
                                   onChanged: (_) => setState(() {}),
                                   decoration: InputDecoration(
-                                    labelText:
-                                        'Quantity (${row.product!.unit ?? 'pcs'})',
+                                    labelText: context.l10n.npQuantity(
+                                      row.product!.unit ?? 'pcs',
+                                    ),
                                   ),
                                 ),
                               ),
@@ -403,20 +402,29 @@ class _PurchaseImportReviewScreenState
                                         decimal: true,
                                       ),
                                   onChanged: (_) => setState(() {}),
-                                  decoration: const InputDecoration(
-                                    labelText: 'Unit cost',
+                                  decoration: InputDecoration(
+                                    labelText: context.l10n.irUnitCost,
                                   ),
                                 ),
                               ),
                             ],
                           ),
                           if (_lineAmount(row) != null)
-                            Text('Line total: ${_lineAmount(row)}'),
+                            Text(context.l10n.irLineTotal(_lineAmount(row)!)),
                           if (row.product!.purchaseBatchNo != null)
-                            Text('Batch: ${row.product!.purchaseBatchNo}'),
+                            Text(
+                              context.l10n.irBatch(
+                                row.product!.purchaseBatchNo!,
+                              ),
+                            ),
                           if (row.product!.purchaseExpiry != null)
                             Text(
-                              'Expiry: ${_formatFullDate(row.product!.purchaseExpiry!)}',
+                              context.l10n.irExpiry(
+                                purchaseDay(
+                                  context,
+                                  row.product!.purchaseExpiry!,
+                                ),
+                              ),
                             ),
                         ],
                         if (_rowProblem(row) != null)
@@ -441,7 +449,7 @@ class _PurchaseImportReviewScreenState
             minimum: const EdgeInsets.all(16),
             child: FilledButton(
               onPressed: _stage,
-              child: const Text('Add reviewed rows'),
+              child: Text(context.l10n.irAdd),
             ),
           ),
   );

@@ -137,16 +137,14 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
   String? _number(String? text, {bool positive = false}) {
     final raw = text?.trim() ?? '';
     if (!RegExp(r'^\d+(\.\d{1,4})?$').hasMatch(raw)) {
-      return 'Enter a number with up to 4 decimal places';
+      return context.l10n.npDecimals(4);
     }
     final value = double.tryParse(raw);
     if (value == null ||
         !value.isFinite ||
         value > 9999999999.9999 ||
         (positive && value <= 0)) {
-      return positive
-          ? 'Enter a quantity greater than zero'
-          : 'Enter a valid cost';
+      return positive ? context.l10n.npQtyPositive : context.l10n.npBadCost;
     }
     return null;
   }
@@ -192,16 +190,20 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
     final mode = amounts.tax == BigInt.zero
         ? ''
         : costIncludesTax(widget.product)
-        ? ' (with GST)'
-        : ' (before GST)';
-    final text =
-        'Adds ${amounts.stockQuantity} $unit at '
-        '${purchaseMoney(amounts.unitCost)} each$mode. '
-        'Line total ${purchaseMoney(purchaseCentsText(amounts.taxable + amounts.tax))}.';
+        ? ' ${context.l10n.npModeWith}'
+        : ' ${context.l10n.npModeBefore}';
+    final text = context.l10n.npAdds(
+      '${amounts.stockQuantity} $unit',
+      purchaseMoney(amounts.unitCost),
+      mode,
+      purchaseMoney(purchaseCentsText(amounts.taxable + amounts.tax)),
+    );
     if (_isNew || last <= 0 || (cost - last).abs() < 0.005) return text;
-    final change = (cost - last).abs() / last * 100;
-    return '$text\nCost ${cost > last ? 'up' : 'down'} '
-        '${change.toStringAsFixed(1)}% from ${rupees(last)}.';
+    final change = ((cost - last).abs() / last * 100).toStringAsFixed(1);
+    final compared = cost > last
+        ? context.l10n.npCostUp(change, rupees(last))
+        : context.l10n.npCostDown(change, rupees(last));
+    return '$text\n$compared';
   }
 
   void _save() {
@@ -230,12 +232,10 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
   @override
   Widget build(BuildContext context) =>
       !(DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true)
-      ? const SafeArea(
+      ? SafeArea(
           child: Padding(
             padding: EdgeInsets.all(24),
-            child: Text(
-              'Purchase costs are available to owners and admins only.',
-            ),
+            child: Text(context.l10n.npCostsOwners),
           ),
         )
       : SafeArea(
@@ -263,9 +263,13 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                           if (!_isNew)
                             Text(
                               [
-                                'In stock ${widget.product.quantityLabel}',
+                                context.l10n.npInStock(
+                                  widget.product.quantityLabel,
+                                ),
                                 if (widget.product.purchasePrice > 0)
-                                  'last cost ${rupees(widget.product.purchasePrice)}',
+                                  context.l10n.npLastCostSmall(
+                                    rupees(widget.product.purchasePrice),
+                                  ),
                               ].join(' · '),
                               style: AppText.subheadline.copyWith(
                                 color: AppColors.secondaryLabelOf(context),
@@ -273,7 +277,12 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                             ),
                           if (widget.line?.bill?.unclear.isNotEmpty ?? false)
                             Text(
-                              'Check against the bill: ${purchaseFieldNames(widget.line!.bill!.unclear)}',
+                              context.l10n.npCheckBill(
+                                purchaseFieldNames(
+                                  widget.line!.bill!.unclear,
+                                  context.l10n,
+                                ),
+                              ),
                               style: TextStyle(
                                 color: AppColors.dangerOf(context),
                               ),
@@ -290,8 +299,12 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                                   ),
                               onChanged: (_) => setState(() {}),
                               decoration: InputDecoration(
-                                labelText:
-                                    'Quantity (${_blankToNull(_packSize) == null ? widget.product.unit ?? 'pcs' : _blankToNull(_packName) ?? 'packs'})',
+                                labelText: context.l10n.npQuantity(
+                                  _blankToNull(_packSize) == null
+                                      ? widget.product.unit ?? 'pcs'
+                                      : _blankToNull(_packName) ??
+                                            context.l10n.npPacks,
+                                ),
                                 errorMaxLines: 3,
                               ),
                               validator: (value) =>
@@ -305,8 +318,12 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                                   ),
                               onChanged: (_) => setState(() {}),
                               decoration: InputDecoration(
-                                labelText:
-                                    'Cost per ${_blankToNull(_packSize) == null ? widget.product.unit ?? 'pc' : _blankToNull(_packName) ?? 'pack'}',
+                                labelText: context.l10n.npCostPer(
+                                  _blankToNull(_packSize) == null
+                                      ? widget.product.unit ?? 'pc'
+                                      : _blankToNull(_packName) ??
+                                            context.l10n.npPack,
+                                ),
                                 errorMaxLines: 3,
                               ),
                               validator: _number,
@@ -319,8 +336,8 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                               decimal: true,
                             ),
                             onChanged: (_) => setState(() {}),
-                            decoration: const InputDecoration(
-                              labelText: 'GST % on this item (optional)',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.npGstField,
                             ),
                             validator: (value) {
                               final rate = double.tryParse(
@@ -329,13 +346,13 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                               return (value ?? '').trim().isEmpty ||
                                       (rate != null && isAllowedGstRate(rate))
                                   ? null
-                                  : 'Use a GST rate such as 5, 12, 18 or 28';
+                                  : context.l10n.npGstRate;
                             },
                           ),
                           if (_blankToNull(_gst) != null) ...[
                             const SizedBox(height: 12),
                             Text(
-                              'The cost above is',
+                              context.l10n.npCostIs,
                               style: AppText.subheadline.copyWith(
                                 color: AppColors.secondaryLabelOf(context),
                               ),
@@ -345,7 +362,9 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                               children: [
                                 for (final withGst in [false, true])
                                   AppFilterChip(
-                                    label: withGst ? 'With GST' : 'Before GST',
+                                    label: withGst
+                                        ? context.l10n.npWithGst
+                                        : context.l10n.npBeforeGst,
                                     selected: _withGst == withGst,
                                     onTap: () =>
                                         setState(() => _withGst = withGst),
@@ -354,7 +373,7 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                             ),
                           ],
                           ExpansionTile(
-                            title: const Text('Box, free items and discount'),
+                            title: Text(context.l10n.npBoxTitle),
                             // Room for the first field's floating label.
                             childrenPadding: const EdgeInsets.only(
                               top: AppSpacing.sm,
@@ -384,7 +403,11 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                                       _packSize.text = widget.lastPack!.size;
                                     }),
                                     child: Text(
-                                      'Bought last time in ${widget.lastPack!.name ?? 'packs'} of ${widget.lastPack!.size}. Use this',
+                                      context.l10n.npLastPack(
+                                        widget.lastPack!.name ??
+                                            context.l10n.npPacks,
+                                        widget.lastPack!.size,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -396,10 +419,12 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                                     ),
                                 onChanged: (_) => setState(() {}),
                                 decoration: InputDecoration(
-                                  labelText:
-                                      '${widget.product.unit ?? 'pcs'} in one box or pack',
-                                  helperText:
-                                      'Fill this when the bill counts boxes. Stock still counts ${widget.product.unit ?? 'pcs'}.',
+                                  labelText: context.l10n.npPerPack(
+                                    widget.product.unit ?? 'pcs',
+                                  ),
+                                  helperText: context.l10n.npPerPackHelp(
+                                    widget.product.unit ?? 'pcs',
+                                  ),
                                   helperMaxLines: 3,
                                 ),
                                 validator: (value) =>
@@ -412,8 +437,8 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                                 controller: _packName,
                                 maxLength: 30,
                                 onChanged: (_) => setState(() {}),
-                                decoration: const InputDecoration(
-                                  labelText: 'Pack name, such as Box',
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.npPackName,
                                   counterText: '',
                                 ),
                               ),
@@ -425,14 +450,16 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                                       decimal: true,
                                     ),
                                 onChanged: (_) => setState(() {}),
-                                decoration: const InputDecoration(
-                                  labelText: 'Free quantity',
-                                  helperText:
-                                      'For 10 + 1 free, enter 10 above and 1 here.',
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.npFree,
+                                  helperText: context.l10n.npFreeHelp,
                                   helperMaxLines: 3,
                                 ),
-                                validator: (value) =>
-                                    _optionalAmount(value, places: 4),
+                                validator: (value) => _optionalAmount(
+                                  context.l10n,
+                                  value,
+                                  places: 4,
+                                ),
                               ),
                               const SizedBox(height: 12),
                               Align(
@@ -454,12 +481,13 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                                     ),
                                 onChanged: (_) => setState(() {}),
                                 decoration: InputDecoration(
-                                  labelText:
-                                      'Discount on this line (${_discountPercent ? '%' : '₹'})',
+                                  labelText: context.l10n.npLineDiscount(
+                                    _discountPercent ? '%' : '₹',
+                                  ),
                                 ),
-                                validator: _discountPercent
-                                    ? _optionalPercent
-                                    : _optionalAmount,
+                                validator: (value) => _discountPercent
+                                    ? _optionalPercent(context.l10n, value)
+                                    : _optionalAmount(context.l10n, value),
                               ),
                             ],
                           ),
@@ -480,7 +508,7 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                             ),
                           if (!_isNew)
                             ExpansionTile(
-                              title: const Text('New selling price or MRP'),
+                              title: Text(context.l10n.npNewPriceTitle),
                               // Room for the first field's floating label.
                               childrenPadding: const EdgeInsets.only(
                                 top: AppSpacing.sm,
@@ -494,12 +522,14 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                                         decimal: true,
                                       ),
                                   decoration: InputDecoration(
-                                    labelText: 'New selling price (₹)',
-                                    helperText:
-                                        'Now ${rupees(widget.product.sellingPrice)}. Blank keeps it.',
+                                    labelText: context.l10n.npNewPrice,
+                                    helperText: context.l10n.npNowKeeps(
+                                      rupees(widget.product.sellingPrice),
+                                    ),
                                     helperMaxLines: 3,
                                   ),
-                                  validator: _optionalAmount,
+                                  validator: (value) =>
+                                      _optionalAmount(context.l10n, value),
                                 ),
                                 const SizedBox(height: 12),
                                 TextFormField(
@@ -509,19 +539,22 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                                         decimal: true,
                                       ),
                                   decoration: InputDecoration(
-                                    labelText: 'New MRP (₹)',
+                                    labelText: context.l10n.npNewMrp,
                                     helperText:
                                         widget.product.printedMrp == null
-                                        ? 'No MRP saved yet.'
-                                        : 'Now ${rupees(widget.product.printedMrp!)}. Blank keeps it.',
+                                        ? context.l10n.npNoMrp
+                                        : context.l10n.npNowKeeps(
+                                            rupees(widget.product.printedMrp!),
+                                          ),
                                     helperMaxLines: 3,
                                   ),
-                                  validator: _optionalAmount,
+                                  validator: (value) =>
+                                      _optionalAmount(context.l10n, value),
                                 ),
                               ],
                             ),
                           ExpansionTile(
-                            title: const Text('Batch and expiry (optional)'),
+                            title: Text(context.l10n.npBatchTitle),
                             // Room for the first field's floating label.
                             childrenPadding: const EdgeInsets.only(
                               top: AppSpacing.sm,
@@ -530,8 +563,8 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                               TextFormField(
                                 controller: _batch,
                                 maxLength: 100,
-                                decoration: const InputDecoration(
-                                  labelText: 'Batch number',
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.npBatchNo,
                                   counterText: '',
                                 ),
                               ),
@@ -553,15 +586,17 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                                     },
                                     child: Text(
                                       _expiry == null
-                                          ? 'Choose expiry date'
-                                          : 'Expires ${purchaseDay(_expiry!)}',
+                                          ? context.l10n.npChooseExpiry
+                                          : context.l10n.purExpires(
+                                              purchaseDay(context, _expiry!),
+                                            ),
                                     ),
                                   ),
                                   if (_expiry != null)
                                     TextButton(
                                       onPressed: () =>
                                           setState(() => _expiry = null),
-                                      child: const Text('Clear expiry'),
+                                      child: Text(context.l10n.npClearExpiry),
                                     ),
                                 ],
                               ),
@@ -576,7 +611,9 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                 FilledButton(
                   onPressed: _save,
                   child: Text(
-                    widget.line == null ? 'Add to purchase' : 'Update line',
+                    widget.line == null
+                        ? context.l10n.npAddToPurchase
+                        : context.l10n.npUpdateLine,
                   ),
                 ),
                 if (widget.onAddAnother case final another?)
@@ -585,7 +622,7 @@ class _PurchaseRestockSheetState extends State<PurchaseRestockSheet> {
                       Navigator.pop(context);
                       another();
                     },
-                    child: const Text('Add again at another cost or batch'),
+                    child: Text(context.l10n.npAddAgain),
                   ),
               ],
             ),

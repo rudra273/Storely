@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../db/database_helper.dart';
+import '../l10n/l10n.dart';
 import '../models/purchase_bill.dart';
 import '../models/purchase_document.dart';
 import '../models/party.dart';
@@ -9,6 +10,8 @@ import '../services/api/api_client.dart';
 import '../services/cloud_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/decimal_text.dart';
+import '../utils/money.dart';
+import 'parties_screen.dart' show PartyDetailScreen;
 import 'products_screen.dart' show openNewPurchaseFlow;
 import 'purchases/purchase_widgets.dart';
 import 'supplier_payments_screen.dart';
@@ -23,24 +26,42 @@ class PurchaseHistoryScreen extends StatefulWidget {
 }
 
 enum _PurchaseFilter {
-  all('All'),
-  toPay('To pay'),
-  overdue('Overdue'),
-  returned('Returned');
+  all,
+  toPay,
+  overdue,
+  returned;
 
-  final String label;
-  const _PurchaseFilter(this.label);
+  String label(AppLocalizations l10n) => switch (this) {
+    all => l10n.purFilterAll,
+    toPay => l10n.purFilterToPay,
+    overdue => l10n.purFilterOverdue,
+    returned => l10n.purReturned,
+  };
 }
 
+/// Every purchase, newest first, and the suppliers the shop owes.
+typedef _Purchases = ({
+  List<PurchaseDocument> documents,
+  List<_SupplierToPay> suppliers,
+});
+
+/// A supplier the shop owes. [purchases] are those not fully paid, and are
+/// empty when only an opening balance is owed.
+typedef _SupplierToPay = ({
+  Party party,
+  double amount,
+  List<PurchaseDocument> purchases,
+});
+
 class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
-  late Future<List<PurchaseDocument>> _documents;
+  late Future<_Purchases> _purchases;
   final _search = TextEditingController();
   _PurchaseFilter _filter = _PurchaseFilter.all;
 
   @override
   void initState() {
     super.initState();
-    _documents = _load();
+    _purchases = _load();
     CloudService.instance.state.addListener(_cloudChanged);
     _search.addListener(_searchChanged);
   }
@@ -48,17 +69,48 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
   bool get _allowed =>
       DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
 
-  /// Every purchase, newest first: the totals and the search need them all.
-  Future<List<PurchaseDocument>> _load() => _allowed
-      ? DatabaseHelper.instance.getPurchaseDocuments(limit: -1)
-      : Future.value(const []);
+  /// The totals and the search need every purchase.
+  Future<_Purchases> _load() async {
+    if (!_allowed) {
+      return (
+        documents: const <PurchaseDocument>[],
+        suppliers: const <_SupplierToPay>[],
+      );
+    }
+    final db = DatabaseHelper.instance;
+    final documents = await db.getPurchaseDocuments(limit: -1);
+    // Counts payments still waiting to sync, so nobody is paid twice.
+    final dues = await db.supplierDues();
+    final parties = {
+      if (dues.rows.isNotEmpty)
+        for (final party in await db.getParties(type: PartyType.supplier))
+          party.id: party,
+    };
+    return (
+      documents: documents,
+      suppliers: [
+        for (final due in dues.rows)
+          if (parties[due.partyId] case final party?)
+            (
+              party: party,
+              amount: due.amount,
+              purchases: [
+                for (final purchase in documents)
+                  if (purchase.supplierUuid == party.uuid &&
+                      purchaseOwedPaise(purchase) > BigInt.zero)
+                    purchase,
+              ],
+            ),
+      ],
+    );
+  }
 
   void _searchChanged() => setState(() {});
 
   void _cloudChanged() {
     if (mounted) {
       setState(() {
-        _documents = _load();
+        _purchases = _load();
       });
     }
   }
@@ -73,7 +125,7 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
   Future<void> _refresh() async {
     final next = _load();
     setState(() {
-      _documents = next;
+      _purchases = next;
     });
     try {
       await next;
@@ -92,7 +144,9 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
     if (!filtered) return false;
     final query = _search.text.trim().toLowerCase();
     return query.isEmpty ||
-        (purchase.supplier ?? 'No supplier').toLowerCase().contains(query) ||
+        (purchase.supplier ?? context.l10n.purNoSupplier)
+            .toLowerCase()
+            .contains(query) ||
         (purchase.invoiceNumber?.toLowerCase().contains(query) ?? false) ||
         purchase.items.any(
           (item) =>
@@ -100,17 +154,30 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
         );
   }
 
-  Future<void> _open(PurchaseDocument document) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => _PurchaseDetails(
-          document: document,
-          isCloudLinkedOverride: widget.isCloudLinkedOverride,
-        ),
-      ),
-    );
+  Future<void> _push(Widget screen) async {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => screen));
     if (mounted) await _refresh();
   }
+
+  Future<void> _open(PurchaseDocument document) => _push(
+    _PurchaseDetails(
+      document: document,
+      isCloudLinkedOverride: widget.isCloudLinkedOverride,
+    ),
+  );
+
+  /// Payments go against purchases, so an opening balance alone opens the
+  /// supplier's own page.
+  Future<void> _pay(_SupplierToPay supplier) => _push(
+    supplier.purchases.isEmpty
+        ? PartyDetailScreen(partyId: supplier.party.id!)
+        : SupplierPaymentsScreen(
+            supplier: supplier.party,
+            isCloudLinkedOverride: widget.isCloudLinkedOverride,
+          ),
+  );
 
   Future<void> _newPurchase() async {
     await openNewPurchaseFlow(context);
@@ -118,108 +185,106 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Purchases')),
-    floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
-    // An empty list has its own button in the middle.
-    floatingActionButton: _allowed
-        ? FutureBuilder<List<PurchaseDocument>>(
-            future: _documents,
-            builder: (context, snapshot) => snapshot.data?.isEmpty ?? true
-                ? const SizedBox.shrink()
-                : AppExtendedFab(
-                    label: 'New purchase',
-                    extended: true,
-                    onPressed: _newPurchase,
-                  ),
-          )
-        : null,
-    body: !_allowed
-        ? const Center(
-            child: Text('Purchase history is available to owners and admins.'),
-          )
-        : FutureBuilder<List<PurchaseDocument>>(
-            future: _documents,
-            builder: (context, snapshot) {
-              final documents = snapshot.data;
-              if (snapshot.hasError) {
-                return AppErrorState(
-                  title: 'Purchases could not be loaded',
-                  error: snapshot.error,
-                  onRetry: _refresh,
-                );
-              }
-              if (documents == null) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (documents.isEmpty) {
-                return AppEmptyState(
-                  art: AppArts.purchases,
-                  title: 'No purchases yet',
-                  message:
-                      'Enter a supplier bill to add its stock and keep track of what you owe.',
-                  actionLabel: 'New purchase',
-                  onAction: _newPurchase,
-                );
-              }
-              return _list(documents);
-            },
-          ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: navyAppBar(title: l10n.storePurchases),
+      floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
+      // An empty list has its own button in the middle.
+      floatingActionButton: _allowed
+          ? FutureBuilder<_Purchases>(
+              future: _purchases,
+              builder: (context, snapshot) =>
+                  snapshot.data?.documents.isEmpty ?? true
+                  ? const SizedBox.shrink()
+                  : AppExtendedFab(
+                      label: l10n.purNew,
+                      extended: true,
+                      onPressed: _newPurchase,
+                    ),
+            )
+          : null,
+      body: !_allowed
+          ? AppEmptyState(
+              icon: Icons.lock_outline_rounded,
+              title: l10n.purOwnersOnly,
+            )
+          : FutureBuilder<_Purchases>(
+              future: _purchases,
+              builder: (context, snapshot) {
+                final purchases = snapshot.data;
+                if (snapshot.hasError) {
+                  return AppErrorState(
+                    title: l10n.purLoadFailed,
+                    error: snapshot.error,
+                    onRetry: _refresh,
+                  );
+                }
+                if (purchases == null) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (purchases.documents.isEmpty &&
+                    purchases.suppliers.isEmpty) {
+                  return AppEmptyState(
+                    art: AppArts.purchases,
+                    title: l10n.purEmpty,
+                    message: l10n.purEmptyHint,
+                    actionLabel: l10n.purNew,
+                    onAction: _newPurchase,
+                  );
+                }
+                return _list(purchases);
+              },
+            ),
+    );
+  }
 
-  Widget _list(List<PurchaseDocument> documents) {
-    // A month heading before the first purchase of each month.
-    final rows = <Object>[];
-    final months = <String, BigInt>{};
-    for (final purchase in documents.where(_matches)) {
+  Widget _list(_Purchases purchases) {
+    final l10n = context.l10n;
+    final months = <String, List<PurchaseDocument>>{};
+    for (final purchase in purchases.documents.where(_matches)) {
       final month = purchase.date.length < 7
           ? purchase.date
           : purchase.date.substring(0, 7);
-      if (!months.containsKey(month)) rows.add(month);
-      months[month] =
-          (months[month] ?? BigInt.zero) +
-          (purchase.isReversed ? BigInt.zero : purchaseTotalPaise(purchase));
-      rows.add(purchase);
+      (months[month] ??= []).add(purchase);
     }
+    const side = EdgeInsets.symmetric(horizontal: AppSpacing.lg);
     return RefreshIndicator(
       onRefresh: _refresh,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              0,
-            ),
-            sliver: SliverToBoxAdapter(child: _PurchaseSums(documents)),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              0,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: AppSearchBar(
-                controller: _search,
-                hint: 'Supplier, bill number or item',
-                clearTooltip: 'Clear search',
+          if (purchases.suppliers.isNotEmpty)
+            SliverToBoxAdapter(
+              child: _SuppliersToPay(
+                suppliers: purchases.suppliers,
+                onPay: _pay,
               ),
+            ),
+          SliverPadding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            sliver: SliverList.list(
+              children: [
+                _MonthBought(purchases.documents),
+                const SizedBox(height: AppSpacing.md),
+                AppSearchBar(
+                  controller: _search,
+                  hint: l10n.purSearch,
+                  clearTooltip: l10n.purClearSearch,
+                ),
+              ],
             ),
           ),
           SliverToBoxAdapter(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: side,
               child: Row(
                 children: [
                   for (final filter in _PurchaseFilter.values) ...[
                     AppFilterChip(
-                      label: filter.label,
+                      label: filter.label(l10n),
                       selected: _filter == filter,
                       onTap: () => setState(() => _filter = filter),
                     ),
@@ -229,28 +294,34 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
               ),
             ),
           ),
-          if (rows.isEmpty)
-            const SliverFillRemaining(
+          if (months.isEmpty)
+            SliverFillRemaining(
               hasScrollBody: false,
               child: AppEmptyState(
                 art: AppArts.search,
-                title: 'Nothing here',
-                message: 'Try another search or filter.',
+                title: l10n.purNothing,
+                message: l10n.purNothingHint,
               ),
             ),
-          SliverList.builder(
-            itemCount: rows.length,
-            itemBuilder: (_, index) => switch (rows[index]) {
-              final PurchaseDocument purchase => _PurchaseRow(
-                purchase: purchase,
-                onTap: () => _open(purchase),
+          for (final MapEntry(key: month, value: rows) in months.entries) ...[
+            SliverToBoxAdapter(
+              child: _MonthHeading(
+                month: month,
+                total: rows.fold(
+                  BigInt.zero,
+                  (sum, p) => p.isReversed ? sum : sum + purchaseTotalPaise(p),
+                ),
               ),
-              final month => _MonthHeading(
-                month: '$month',
-                total: months[month]!,
+            ),
+            SliverPadding(
+              padding: side,
+              sliver: SliverListCard(
+                itemCount: rows.length,
+                itemBuilder: (_, i) => _PurchaseRow(rows[i]),
+                onTap: (i) => _open(rows[i]),
               ),
-            },
-          ),
+            ),
+          ],
           // Room to scroll the last row clear of the button.
           const SliverToBoxAdapter(
             child: SizedBox(height: AppSpacing.minTouch * 2),
@@ -261,66 +332,198 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
   }
 }
 
-/// What the shop bought this month and still owes on its purchase bills.
-class _PurchaseSums extends StatelessWidget {
-  final List<PurchaseDocument> documents;
-  const _PurchaseSums(this.documents);
+/// A card for each supplier the shop owes, the most owed first.
+class _SuppliersToPay extends StatelessWidget {
+  final List<_SupplierToPay> suppliers;
+  final ValueChanged<_SupplierToPay> onPay;
+  const _SuppliersToPay({required this.suppliers, required this.onPay});
 
   @override
   Widget build(BuildContext context) {
-    final thisMonth = DateFormat('yyyy-MM').format(DateTime.now());
-    var bought = BigInt.zero;
-    var owed = BigInt.zero;
-    var overdue = BigInt.zero;
-    for (final purchase in documents) {
-      if (purchase.isReversed) continue;
-      if (purchase.date.startsWith(thisMonth)) {
-        bought += purchaseTotalPaise(purchase);
-      }
-      final due = purchaseOwedPaise(purchase);
-      owed += due;
-      if (purchaseDaysLate(purchase) > 0) overdue += due;
-    }
-    Widget sum(String label, BigInt value) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final width = (MediaQuery.textScalerOf(context).scale(
+      160,
+    )).clamp(160.0, MediaQuery.sizeOf(context).width - AppSpacing.lg * 2);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          label,
-          style: AppText.subheadline.copyWith(color: AppColors.onHeroMuted),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: AppSpacing.md,
+            children: [
+              Text(
+                context.l10n.purSuppliersToPay,
+                style: AppText.headline.copyWith(
+                  color: AppColors.labelOf(context),
+                ),
+              ),
+              Text(
+                rupees(suppliers.fold<double>(0, (sum, s) => sum + s.amount)),
+                key: const ValueKey('suppliers-to-pay'),
+                style: AppText.headline.copyWith(
+                  color: AppColors.labelOf(context),
+                  fontFeatures: AppText.tabular,
+                ),
+              ),
+            ],
+          ),
         ),
-        Text(
-          purchasePaiseMoney(value),
-          style: AppText.title2.copyWith(
-            color: AppColors.onHero,
-            fontFeatures: AppText.tabular,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          // Cards as tall as the tallest, so their buttons line up.
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.md,
+              children: [
+                for (final supplier in suppliers)
+                  SizedBox(
+                    width: width,
+                    child: _SupplierCard(
+                      supplier: supplier,
+                      onPay: () => onPay(supplier),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ],
     );
+  }
+}
+
+class _SupplierCard extends StatelessWidget {
+  final _SupplierToPay supplier;
+  final VoidCallback onPay;
+  const _SupplierCard({required this.supplier, required this.onPay});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final purchases = supplier.purchases;
+    final late = purchases.fold(0, (most, p) {
+      final days = purchaseDaysLate(p);
+      return days > most ? days : most;
+    });
+    final due = [for (final p in purchases) ?DateTime.tryParse(p.dueDate ?? '')]
+      ..sort();
+    final name = supplier.party.name;
     return AppCard(
-      color: AppColors.brandGoldOf(context),
-      showBorder: false,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SupplierAvatar(name: name),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.subheadline.copyWith(
+              color: AppColors.labelOf(context),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              rupees(supplier.amount),
+              style: AppText.title3.copyWith(fontFeatures: AppText.tabular),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          StatusPill(
+            label: late > 0
+                ? l10n.purDaysLate(late)
+                : due.isEmpty
+                ? l10n.purNoDueDate
+                : l10n.purDueOn(
+                    DateFormat('d MMM', context.dateLocale).format(due.first),
+                  ),
+            variant: late > 0
+                ? PillVariant.unpaid
+                : due.isEmpty
+                ? PillVariant.neutral
+                : PillVariant.warning,
+          ),
+          const Spacer(),
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            width: double.infinity,
+            child: Semantics(
+              label: purchases.isEmpty
+                  ? l10n.purViewWho(name)
+                  : l10n.purPayTo(name),
+              excludeSemantics: true,
+              button: true,
+              onTap: onPay,
+              child: FilledButton(
+                key: ValueKey('pay-${supplier.party.uuid}'),
+                onPressed: onPay,
+                child: Text(purchases.isEmpty ? l10n.purView : l10n.purPay),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What the shop bought this month, and in how many purchases.
+class _MonthBought extends StatelessWidget {
+  final List<PurchaseDocument> documents;
+  const _MonthBought(this.documents);
+
+  @override
+  Widget build(BuildContext context) {
+    final month = DateFormat('yyyy-MM').format(DateTime.now());
+    final bought = [
+      for (final p in documents)
+        if (!p.isReversed && p.date.startsWith(month)) p,
+    ];
+    Widget figure(String label, String value) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppText.subheadline.copyWith(
+            color: AppColors.secondaryLabelOf(context),
+          ),
+        ),
+        Text(
+          value,
+          style: AppText.title3.copyWith(fontFeatures: AppText.tabular),
+        ),
+      ],
+    );
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: SizedBox(
         width: double.infinity,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: AppSpacing.xl,
+          runSpacing: AppSpacing.sm,
           children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: AppSpacing.xxxl,
-              runSpacing: AppSpacing.sm,
-              children: [
-                sum('You owe', owed),
-                sum('Bought this month', bought),
-              ],
-            ),
-            if (overdue > BigInt.zero) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                '${purchasePaiseMoney(overdue)} is past its due date',
-                style: AppText.callout.copyWith(color: AppColors.onHero),
+            figure(
+              context.l10n.purBoughtMonth,
+              purchasePaiseMoney(
+                bought.fold(
+                  BigInt.zero,
+                  (sum, p) => sum + purchaseTotalPaise(p),
+                ),
               ),
-            ],
+            ),
+            figure(context.l10n.storePurchases, '${bought.length}'),
           ],
         ),
       ),
@@ -351,7 +554,9 @@ class _MonthHeading extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              date == null ? month : DateFormat('MMMM yyyy').format(date),
+              date == null
+                  ? month
+                  : DateFormat('MMMM yyyy', context.dateLocale).format(date),
               style: style,
             ),
           ),
@@ -367,18 +572,18 @@ class _MonthHeading extends StatelessWidget {
 
 class _PurchaseRow extends StatelessWidget {
   final PurchaseDocument purchase;
-  final VoidCallback onTap;
-  const _PurchaseRow({required this.purchase, required this.onTap});
+  const _PurchaseRow(this.purchase);
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final muted = AppText.subheadline.copyWith(
       color: AppColors.secondaryLabelOf(context),
     );
-    final status = purchasePaymentStatus(purchase);
+    final status = purchasePaymentStatus(context, purchase);
     final owed = purchaseOwedPaise(purchase);
     final total = purchaseTotalPaise(purchase);
-    final sync = _syncNote(purchase.syncState);
+    final sync = _syncNote(context, purchase.syncState);
     final amount = Text(
       purchasePaiseMoney(total),
       style: AppText.headline.copyWith(
@@ -388,126 +593,89 @@ class _PurchaseRow extends StatelessWidget {
       ),
     );
     final large = AppText.isLarge(context);
-    return Material(
-      color: AppColors.surfaceOf(context),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SupplierAvatar(name: purchase.supplier),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SupplierAvatar(name: purchase.supplier),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            purchase.supplier ?? 'No supplier',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.headline.copyWith(
-                              color: AppColors.labelOf(context),
-                            ),
-                          ),
-                        ),
-                        if (!large) ...[
-                          const SizedBox(width: AppSpacing.sm),
-                          amount,
-                        ],
-                      ],
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      purchase.supplier ?? l10n.purNoSupplier,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.headline.copyWith(
+                        color: AppColors.labelOf(context),
+                      ),
                     ),
-                    if (large) amount,
+                  ),
+                  if (!large) ...[const SizedBox(width: AppSpacing.sm), amount],
+                ],
+              ),
+              if (large) amount,
+              Text(
+                [
+                  purchaseDayText(context, purchase.date),
+                  if (purchase.invoiceNumber != null)
+                    l10n.purBillNo(purchase.invoiceNumber!),
+                ].join(' · '),
+                style: muted,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  StatusPill(label: status.label, variant: status.variant),
+                  if (purchase.returns.isNotEmpty && !purchase.isReversed)
+                    StatusPill(
+                      label: l10n.purReturned,
+                      variant: PillVariant.info,
+                    ),
+                  if (owed > BigInt.zero && owed != total)
+                    Text(l10n.purLeft(purchasePaiseMoney(owed)), style: muted),
+                  if (sync != null)
                     Text(
-                      [
-                        purchaseDayText(purchase.date),
-                        if (purchase.invoiceNumber != null)
-                          'Bill ${purchase.invoiceNumber}',
-                      ].join(' · '),
-                      style: muted,
+                      sync,
+                      style: purchase.syncState == 'error'
+                          ? muted.copyWith(color: AppColors.dangerOf(context))
+                          : muted,
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.xs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        StatusPill(
-                          label: status.label,
-                          variant: status.variant,
-                        ),
-                        if (purchase.returns.isNotEmpty && !purchase.isReversed)
-                          const StatusPill(
-                            label: 'Returned',
-                            variant: PillVariant.info,
-                          ),
-                        if (owed > BigInt.zero && owed != total)
-                          Text(
-                            '${purchasePaiseMoney(owed)} left',
-                            style: muted,
-                          ),
-                        if (sync != null)
-                          Text(
-                            sync,
-                            style: purchase.syncState == 'error'
-                                ? muted.copyWith(
-                                    color: AppColors.dangerOf(context),
-                                  )
-                                : muted,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
+                ],
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 }
 
 /// Said only while a purchase is not safely on the server.
-String? _syncNote(String state) => switch (state) {
+String? _syncNote(BuildContext context, String state) => switch (state) {
   'synced' || 'local' => null,
-  'error' => 'Sync needs review',
-  _ => 'Waiting to sync',
+  'error' => context.l10n.purSyncReview,
+  _ => context.l10n.purSyncWaiting,
 };
 
-String _methodLabel(String? method) =>
-    const {
-      'cash': 'Cash',
-      'upi': 'UPI',
-      'card': 'Card',
-      'bank_transfer': 'Bank transfer',
-      'online': 'Online',
-    }[method] ??
-    (method ?? '');
-
-String _friendlyPurchaseError(Object error) {
+String _friendlyPurchaseError(BuildContext context, Object error) {
   if (error is ApiException) {
     return switch (error.code) {
-      'payments_recorded' =>
-        'Cannot reverse this purchase while supplier payments are recorded against it. Reverse those payments first.',
-      'stock_used' =>
-        'Cannot complete this action because some of the received stock has already been sold or adjusted.',
-      'returns_recorded' =>
-        'Cannot reverse this purchase because purchase returns (debit notes) have already been recorded against it.',
-      'purchase_reversed' => 'This purchase has already been reversed.',
-      'refund_method_required' =>
-        'Select a refund method because the return exceeds the remaining balance due.',
+      'payments_recorded' => context.l10n.purErrPayments,
+      'stock_used' => context.l10n.purErrStockUsed,
+      'returns_recorded' => context.l10n.purErrReturns,
+      'purchase_reversed' => context.l10n.purErrReversed,
+      'refund_method_required' => context.l10n.purErrRefund,
       _ => error.message,
     };
   }
-  return error.toString();
+  return friendlyError(error);
 }
 
 class _PurchaseDetails extends StatefulWidget {
@@ -550,14 +718,14 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
     final suppliers = await DatabaseHelper.instance.getParties(
       type: PartyType.supplier,
     );
+    if (!mounted) return;
     final supplier =
         suppliers.where((party) => party.uuid == supplierUuid).firstOrNull ??
         Party(
           uuid: supplierUuid,
           type: PartyType.supplier,
-          name: _document.supplier ?? 'Supplier',
+          name: _document.supplier ?? context.l10n.itemsSectionSupplier,
         );
-    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SupplierPaymentsScreen(
@@ -596,7 +764,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
         builder: (context, setDialogState) {
           String day(DateTime d) => d.toIso8601String().substring(0, 10);
           return AlertDialog(
-            title: const Text('Record payment terms'),
+            title: Text(context.l10n.purTerms),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -616,8 +784,8 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'GST / Tax (₹)',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.purTaxField,
                     ),
                   ),
                   TextField(
@@ -625,8 +793,8 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'Other charges (₹)',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.purOtherCharges,
                     ),
                   ),
                   TextField(
@@ -634,8 +802,8 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'Discount (₹)',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.purDiscountField,
                     ),
                   ),
                   TextField(
@@ -644,26 +812,31 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                       decimal: true,
                       signed: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'Round-off (₹)',
-                      helperText:
-                          'Use a minus sign when the bill was rounded down.',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.purRoundOffField,
+                      helperText: context.l10n.purRoundOffHelp,
                       helperMaxLines: 3,
                     ),
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: status,
-                    decoration: const InputDecoration(
-                      labelText: 'Payment status',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.purPayStatus,
                     ),
-                    items: const [
-                      DropdownMenuItem(value: 'unpaid', child: Text('Unpaid')),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'unpaid',
+                        child: Text(context.l10n.unpaid),
+                      ),
                       DropdownMenuItem(
                         value: 'partial',
-                        child: Text('Part paid'),
+                        child: Text(context.l10n.purPartPaid),
                       ),
-                      DropdownMenuItem(value: 'paid', child: Text('Paid')),
+                      DropdownMenuItem(
+                        value: 'paid',
+                        child: Text(context.l10n.paid),
+                      ),
                     ],
                     onChanged: (v) =>
                         setDialogState(() => status = v ?? 'unpaid'),
@@ -674,27 +847,36 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Amount paid now (₹)',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.purPaidNowAmount,
                       ),
                     ),
                   if (status == 'partial' || status == 'paid')
                     DropdownButtonFormField<String>(
                       initialValue: method,
-                      decoration: const InputDecoration(
-                        labelText: 'Payment method',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.purPayMethod,
                       ),
-                      items: const [
-                        DropdownMenuItem(value: 'cash', child: Text('Cash')),
-                        DropdownMenuItem(value: 'upi', child: Text('UPI')),
-                        DropdownMenuItem(value: 'card', child: Text('Card')),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'cash',
+                          child: Text(context.l10n.cash),
+                        ),
+                        DropdownMenuItem(
+                          value: 'upi',
+                          child: Text(context.l10n.paymentUpi),
+                        ),
+                        DropdownMenuItem(
+                          value: 'card',
+                          child: Text(context.l10n.cardPayment),
+                        ),
                         DropdownMenuItem(
                           value: 'bank_transfer',
-                          child: Text('Bank transfer'),
+                          child: Text(context.l10n.bankPayment),
                         ),
                         DropdownMenuItem(
                           value: 'online',
-                          child: Text('Online'),
+                          child: Text(context.l10n.purOnline),
                         ),
                       ],
                       onChanged: (v) =>
@@ -714,8 +896,10 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                     },
                     child: Text(
                       dueDate == null
-                          ? 'Set due date (optional)'
-                          : 'Due date: ${day(dueDate!)}',
+                          ? context.l10n.purSetDue
+                          : context.l10n.purDueDate(
+                              purchaseDay(context, dueDate!),
+                            ),
                     ),
                   ),
                 ],
@@ -724,7 +908,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
+                child: Text(context.l10n.cancel),
               ),
               FilledButton(
                 onPressed: () {
@@ -746,8 +930,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                       !decimalRe.hasMatch(charges) ||
                       !decimalRe.hasMatch(discount)) {
                     setDialogState(
-                      () => dialogError =
-                          'Enter valid amounts with up to two decimals.',
+                      () => dialogError = context.l10n.purBadAmounts,
                     );
                     return;
                   }
@@ -756,8 +939,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                     if (!decimalRe.hasMatch(paid) ||
                         decimalScaledInteger(paid, scale: 2) <= BigInt.zero) {
                       setDialogState(
-                        () => dialogError =
-                            'Enter a valid partial payment amount.',
+                        () => dialogError = context.l10n.purBadPartial,
                       );
                       return;
                     }
@@ -778,7 +960,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                       'payment_method': method,
                   });
                 },
-                child: const Text('Save terms'),
+                child: Text(context.l10n.purSaveTerms),
               ),
             ],
           );
@@ -803,13 +985,13 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
       );
       await _reloadFromDb();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Payment terms recorded.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.purTermsSaved)));
       }
     } catch (error) {
       if (mounted) {
-        setState(() => _actionError = _friendlyPurchaseError(error));
+        setState(() => _actionError = _friendlyPurchaseError(context, error));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -879,7 +1061,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Return items (Debit note)',
+                    context.l10n.purReturnTitle,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 8),
@@ -904,7 +1086,11 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               Text(
-                                'Returnable: ${item.returnableQuantity} ${item.unitName ?? ''} · ${purchaseMoney(item.unitCost)}',
+                                context.l10n.purReturnable(
+                                  '${item.returnableQuantity} ${item.unitName ?? ''}'
+                                      .trim(),
+                                  purchaseMoney(item.unitCost),
+                                ),
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ],
@@ -918,8 +1104,8 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
-                            decoration: const InputDecoration(
-                              labelText: 'Return qty',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.purReturnQty,
                               isDense: true,
                             ),
                             onChanged: (_) => setSheetState(() {}),
@@ -931,8 +1117,8 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                   ],
                   TextField(
                     controller: reasonController,
-                    decoration: const InputDecoration(
-                      labelText: 'Reason (min 3 characters)',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.purReason,
                     ),
                   ),
                   TextField(
@@ -940,20 +1126,24 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'Tax / GST credit (₹, optional)',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.purTaxCredit,
                     ),
                     onChanged: (_) => setSheetState(() {}),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Return total: ${purchaseMoney(purchaseCentsText(totalCents))}',
+                    context.l10n.purReturnTotal(
+                      purchaseMoney(purchaseCentsText(totalCents)),
+                    ),
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   if (needsRefundMethod) ...[
                     const SizedBox(height: 8),
                     Text(
-                      'Refund due from supplier: ${purchaseMoney(purchaseCentsText(refundCents))}',
+                      context.l10n.purRefundDue(
+                        purchaseMoney(purchaseCentsText(refundCents)),
+                      ),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.w600,
@@ -961,20 +1151,29 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                     ),
                     DropdownButtonFormField<String>(
                       initialValue: refundMethod,
-                      decoration: const InputDecoration(
-                        labelText: 'Refund method',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.purRefundMethod,
                       ),
-                      items: const [
-                        DropdownMenuItem(value: 'cash', child: Text('Cash')),
-                        DropdownMenuItem(value: 'upi', child: Text('UPI')),
-                        DropdownMenuItem(value: 'card', child: Text('Card')),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'cash',
+                          child: Text(context.l10n.cash),
+                        ),
+                        DropdownMenuItem(
+                          value: 'upi',
+                          child: Text(context.l10n.paymentUpi),
+                        ),
+                        DropdownMenuItem(
+                          value: 'card',
+                          child: Text(context.l10n.cardPayment),
+                        ),
                         DropdownMenuItem(
                           value: 'bank_transfer',
-                          child: Text('Bank transfer'),
+                          child: Text(context.l10n.bankPayment),
                         ),
                         DropdownMenuItem(
                           value: 'online',
-                          child: Text('Online'),
+                          child: Text(context.l10n.purOnline),
                         ),
                       ],
                       onChanged: (v) =>
@@ -987,7 +1186,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Cancel'),
+                        child: Text(context.l10n.cancel),
                       ),
                       const SizedBox(width: 8),
                       FilledButton(
@@ -995,8 +1194,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                           final reason = reasonController.text.trim();
                           if (reason.length < 3) {
                             setSheetState(
-                              () => sheetError =
-                                  'Enter a reason of at least 3 characters.',
+                              () => sheetError = context.l10n.purReasonShort,
                             );
                             return;
                           }
@@ -1006,8 +1204,9 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                             if (raw.isEmpty) continue;
                             if (!RegExp(r'^\d+(\.\d{1,4})?$').hasMatch(raw)) {
                               setSheetState(
-                                () => sheetError =
-                                    'Invalid quantity for ${item.productName}.',
+                                () => sheetError = context.l10n.purBadQty(
+                                  item.productName,
+                                ),
                               );
                               return;
                             }
@@ -1019,8 +1218,10 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                             );
                             if (scaled > maxScaled) {
                               setSheetState(
-                                () => sheetError =
-                                    'Return qty for ${item.productName} exceeds ${item.returnableQuantity}.',
+                                () => sheetError = context.l10n.purQtyOver(
+                                  item.productName,
+                                  item.returnableQuantity,
+                                ),
                               );
                               return;
                             }
@@ -1031,8 +1232,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                           }
                           if (itemsPayload.isEmpty) {
                             setSheetState(
-                              () => sheetError =
-                                  'Enter a return quantity for at least one item.',
+                              () => sheetError = context.l10n.purReturnNone,
                             );
                             return;
                           }
@@ -1041,7 +1241,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                               : taxController.text.trim();
                           if (!RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(taxRaw)) {
                             setSheetState(
-                              () => sheetError = 'Enter a valid tax amount.',
+                              () => sheetError = context.l10n.purBadTax,
                             );
                             return;
                           }
@@ -1058,7 +1258,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                             'items': itemsPayload,
                           });
                         },
-                        child: const Text('Record return'),
+                        child: Text(context.l10n.purRecordReturn),
                       ),
                     ],
                   ),
@@ -1088,13 +1288,13 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
       });
       await _reloadFromDb();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Purchase return recorded.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.purReturnSaved)));
       }
     } catch (error) {
       if (mounted) {
-        setState(() => _actionError = _friendlyPurchaseError(error));
+        setState(() => _actionError = _friendlyPurchaseError(context, error));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -1108,14 +1308,12 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Reverse purchase'),
+          title: Text(context.l10n.purReverse),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Reversing removes the received stock and excludes this purchase from supplier dues.',
-              ),
+              Text(context.l10n.purReverseBody),
               const SizedBox(height: 12),
               if (dialogError != null) ...[
                 Text(
@@ -1126,8 +1324,8 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
               ],
               TextField(
                 controller: reasonController,
-                decoration: const InputDecoration(
-                  labelText: 'Reversal reason (min 3 characters)',
+                decoration: InputDecoration(
+                  labelText: context.l10n.purReverseReason,
                 ),
               ),
             ],
@@ -1135,21 +1333,20 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () {
                 final text = reasonController.text.trim();
                 if (text.length < 3) {
                   setDialogState(
-                    () => dialogError =
-                        'Enter a reason of at least 3 characters.',
+                    () => dialogError = context.l10n.purReasonShort,
                   );
                   return;
                 }
                 Navigator.of(context).pop(text);
               },
-              child: const Text('Reverse purchase'),
+              child: Text(context.l10n.purReverse),
             ),
           ],
         ),
@@ -1171,11 +1368,11 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Purchase reversed.')));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.purReverseDone)));
       }
     } catch (error) {
       if (mounted) {
-        setState(() => _actionError = _friendlyPurchaseError(error));
+        setState(() => _actionError = _friendlyPurchaseError(context, error));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -1194,8 +1391,8 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
           appBar: AppBar(
             title: Text(
               _document.invoiceNumber == null
-                  ? 'Purchase'
-                  : 'Bill ${_document.invoiceNumber}',
+                  ? context.l10n.purOne
+                  : context.l10n.purBillNo(_document.invoiceNumber!),
             ),
             actions: [
               if (allowed && isCloudLinked && _document.canReverse)
@@ -1206,21 +1403,17 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
                       _openReversePurchaseDialog();
                     }
                   },
-                  itemBuilder: (context) => const [
+                  itemBuilder: (context) => [
                     PopupMenuItem(
                       value: 'reverse',
-                      child: Text('Reverse purchase'),
+                      child: Text(context.l10n.purReverse),
                     ),
                   ],
                 ),
             ],
           ),
           body: !allowed
-              ? const Center(
-                  child: Text(
-                    'Purchase history is available to owners and admins.',
-                  ),
-                )
+              ? Center(child: Text(context.l10n.purOwnersOnly))
               : ListView(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   children: _sections(isCloudLinked),
@@ -1232,15 +1425,17 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
 
   List<Widget> _sections(bool isCloudLinked) {
     const gap = SizedBox(height: AppSpacing.md);
-    final sync = _syncNote(_document.syncState);
+    final sync = _syncNote(context, _document.syncState);
     return [
       if (_document.isReversed) ...[
         _Notice(
-          title: 'Reversed purchase',
+          title: context.l10n.purReversedTitle,
           text: [
             if (_document.reversalReason?.isNotEmpty ?? false)
-              'Reason: ${_document.reversalReason}',
-            'Reversed on ${purchaseDayText(_document.reversedAt!)}',
+              context.l10n.purReasonIs(_document.reversalReason!),
+            context.l10n.purReversedOn(
+              purchaseDayText(context, _document.reversedAt!),
+            ),
           ].join('\n'),
         ),
         gap,
@@ -1275,7 +1470,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
       FilledButton.icon(
         onPressed: _busy ? null : _openPaySupplier,
         icon: const Icon(Icons.payments_outlined),
-        label: const Text('Pay supplier'),
+        label: Text(context.l10n.purPaySupplier),
       ),
     Wrap(
       spacing: AppSpacing.sm,
@@ -1284,26 +1479,19 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
           TextButton.icon(
             onPressed: _busy ? null : _openRecordPaymentTermsDialog,
             icon: const Icon(Icons.receipt_long_outlined),
-            label: const Text('Record payment terms'),
+            label: Text(context.l10n.purTerms),
           ),
         if (isCloudLinked && _document.hasReturnableItems)
           TextButton.icon(
             onPressed: _busy ? null : _openReturnItemsSheet,
             icon: const Icon(Icons.assignment_return_outlined),
-            label: const Text('Return items'),
+            label: Text(context.l10n.purReturnItems),
           ),
       ],
     ),
     if (_document.isNotRecorded)
-      Text(
-        'Payment is not noted, so this bill is left out of what you owe.',
-        style: _muted,
-      ),
-    if (!isCloudLinked)
-      Text(
-        'Sign in to sync this shop to record payment terms, return items or reverse a purchase.',
-        style: _muted,
-      ),
+      Text(context.l10n.purNotNotedHint, style: _muted),
+    if (!isCloudLinked) Text(context.l10n.purSignInHint, style: _muted),
   ];
 
   /// The bill itself: its lines, then the sums down to the total.
@@ -1314,16 +1502,16 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
         ? null
         : purchasePaiseMoney(purchasePaise(value));
     final sums = [
-      ('GST', money(purchase.taxAmount)),
-      ('Freight', money(purchase.chargesAmount)),
+      (context.l10n.isgGst, money(purchase.taxAmount)),
+      (context.l10n.purFreight, money(purchase.chargesAmount)),
       (
-        'Discount',
+        context.l10n.billFeeDiscount,
         switch (money(purchase.discountAmount)) {
           final value? => '− $value',
           _ => null,
         },
       ),
-      ('Round-off', money(purchase.roundOff)),
+      (context.l10n.purRoundOff, money(purchase.roundOff)),
     ].where((row) => row.$2 != null).toList();
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
@@ -1337,19 +1525,19 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
           const SizedBox(height: AppSpacing.sm),
           if (sums.isNotEmpty)
             BillAmountRow(
-              label: '${items.length} ${items.length == 1 ? 'item' : 'items'}',
+              label: context.l10n.purItems(items.length),
               value: purchaseMoney(purchase.subtotal),
             ),
           for (final (label, value) in sums)
             BillAmountRow(label: label, value: value!),
           BillAmountRow(
-            label: 'Total',
+            label: context.l10n.total,
             value: purchasePaiseMoney(purchaseTotalPaise(purchase)),
             strong: true,
           ),
           if (purchase.hasReturnedTotal)
             BillAmountRow(
-              label: 'Returned',
+              label: context.l10n.purReturned,
               value: '− ${purchaseMoney(purchase.returnedTotal)}',
             ),
         ],
@@ -1362,15 +1550,15 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Text('Payments', style: AppText.title3),
+          child: Text(context.l10n.purPayments, style: AppText.title3),
         ),
         const SizedBox(height: AppSpacing.xs),
         for (final payment in _document.payments)
           BillAmountRow(
             label:
-                '${purchaseDayText('${payment['payment_date']}')} · ${_methodLabel(payment['payment_method'] as String?)}',
+                '${purchaseDayText(context, '${payment['payment_date']}')} · ${supplierMethodLabel(context, payment['payment_method'] as String?)}',
             value: purchaseMoney(payment['amount'] as String),
           ),
       ],
@@ -1384,8 +1572,8 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
       children: [
         BillAmountRow(
           label: ret.returnNumber.isEmpty
-              ? 'Debit note'
-              : 'Return ${ret.returnNumber}',
+              ? context.l10n.purDebitNote
+              : context.l10n.purReturnNo(ret.returnNumber),
           value: purchaseMoney(ret.total),
           strong: true,
         ),
@@ -1393,7 +1581,7 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: Text(
             [
-              '${purchaseDayText(ret.returnDate)} · ${ret.reason}',
+              '${purchaseDayText(context, ret.returnDate)} · ${ret.reason}',
               for (final item in ret.items)
                 '${item.quantity} ${item.unitName ?? ''} ${item.productName} · ${purchaseMoney(item.amount)}',
             ].join('\n'),
@@ -1402,12 +1590,14 @@ class _PurchaseDetailsState extends State<_PurchaseDetails> {
         ),
         if (purchasePaise(ret.payableCredit) > BigInt.zero)
           BillAmountRow(
-            label: 'Taken off what you owe',
+            label: context.l10n.purTakenOff,
             value: purchaseMoney(ret.payableCredit),
           ),
         if (purchasePaise(ret.refundAmount) > BigInt.zero)
           BillAmountRow(
-            label: 'Refund · ${_methodLabel(ret.refundMethod)}',
+            label: context.l10n.purRefundBy(
+              supplierMethodLabel(context, ret.refundMethod),
+            ),
             value: purchaseMoney(ret.refundAmount),
           ),
       ],
@@ -1449,7 +1639,7 @@ class _PurchaseSummaryCard extends StatelessWidget {
     final muted = AppText.subheadline.copyWith(
       color: AppColors.secondaryLabelOf(context),
     );
-    final status = purchasePaymentStatus(purchase);
+    final status = purchasePaymentStatus(context, purchase);
     final owed = purchaseOwedPaise(purchase);
     final settled = purchasePaise(purchase.paidAmount);
     final tracked = !purchase.isNotRecorded && !purchase.isReversed;
@@ -1467,10 +1657,10 @@ class _PurchaseSummaryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      purchase.supplier ?? 'No supplier',
+                      purchase.supplier ?? context.l10n.purNoSupplier,
                       style: AppText.title3,
                     ),
-                    Text(purchaseDayText(purchase.date), style: muted),
+                    Text(purchaseDayText(context, purchase.date), style: muted),
                   ],
                 ),
               ),
@@ -1509,11 +1699,14 @@ class _PurchaseSummaryCard extends StatelessWidget {
               alignment: WrapAlignment.spaceBetween,
               spacing: AppSpacing.md,
               children: [
-                Text('Paid ${purchasePaiseMoney(settled)}', style: muted),
+                Text(
+                  context.l10n.purPaidAmount(purchasePaiseMoney(settled)),
+                  style: muted,
+                ),
                 Text(
                   owed > BigInt.zero
-                      ? 'You owe ${purchasePaiseMoney(owed)}'
-                      : 'Nothing left to pay',
+                      ? context.l10n.purYouOwe(purchasePaiseMoney(owed))
+                      : context.l10n.purAllPaid,
                   style: AppText.headline.copyWith(
                     color: AppColors.labelOf(context),
                   ),
@@ -1522,7 +1715,9 @@ class _PurchaseSummaryCard extends StatelessWidget {
             ),
             if (owed > BigInt.zero && purchase.dueDate != null)
               Text(
-                'Pay by ${purchaseDayText(purchase.dueDate!)}',
+                context.l10n.purPayBy(
+                  purchaseDayText(context, purchase.dueDate!),
+                ),
                 style: muted,
               ),
           ],
@@ -1543,9 +1738,9 @@ class _DocumentLine extends StatelessWidget {
       color: AppColors.secondaryLabelOf(context),
     );
     final lot = [
-      if (item.batchNo != null) 'Batch ${item.batchNo}',
+      if (item.batchNo != null) context.l10n.purBatch(item.batchNo!),
       if (item.expiryDate != null)
-        'Expires ${purchaseDayText(item.expiryDate!)}',
+        context.l10n.purExpires(purchaseDayText(context, item.expiryDate!)),
     ].join(' · ');
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -1571,7 +1766,7 @@ class _DocumentLine extends StatelessWidget {
                 if (lot.isNotEmpty) Text(lot, style: muted),
                 if (item.hasReturnedQuantity)
                   Text(
-                    '${item.returnedQuantity} returned',
+                    context.l10n.purCountReturned(item.returnedQuantity),
                     style: muted.copyWith(color: AppColors.warningOf(context)),
                   ),
               ],

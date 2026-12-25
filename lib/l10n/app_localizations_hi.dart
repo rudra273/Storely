@@ -4695,6 +4695,1531 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get accDeleteSub => 'आपका खाता और क्लाउड कॉपी हमेशा के लिए हट जाएगी';
+
+  @override
+  String get expAdd => 'खर्च जोड़ें';
+
+  @override
+  String get expEdit => 'खर्च बदलें';
+
+  @override
+  String get expSpent => 'इस महीने का खर्च';
+
+  @override
+  String expSpentIn(String month) {
+    return '$month का खर्च';
+  }
+
+  @override
+  String get expPrevMonth => 'पिछला महीना';
+
+  @override
+  String get expNextMonth => 'अगला महीना';
+
+  @override
+  String get expAll => 'सभी खर्चे';
+
+  @override
+  String get expShowAll => 'सभी दिखाएं';
+
+  @override
+  String get expEmpty => 'इस महीने कोई खर्च नहीं';
+
+  @override
+  String get expEmptyHint =>
+      'असली मुनाफ़ा देखने के लिए किराया, वेतन, चाय या ढुलाई जोड़ें।';
+
+  @override
+  String get expDeleteTitle => 'खर्च हटाएं?';
+
+  @override
+  String expDeleteBody(String category, String amount) {
+    return '$category का $amount का खर्च हटाएं?';
+  }
+
+  @override
+  String get expDeleted => 'खर्च हटाया गया';
+
+  @override
+  String get expLoadFailed => 'खर्चे नहीं खुले';
+
+  @override
+  String expDeleteFailed(String error) {
+    return 'हटा नहीं: $error';
+  }
+
+  @override
+  String get expAmount => 'रकम';
+
+  @override
+  String get expAmountNeeded => 'रकम डालें';
+
+  @override
+  String get expWhatFor => 'किस पर खर्च हुआ?';
+
+  @override
+  String get expPaidBy => 'कैसे चुकाया';
+
+  @override
+  String get expBank => 'बैंक';
+
+  @override
+  String get expYesterday => 'कल';
+
+  @override
+  String get expAddNote => 'नोट जोड़ें';
+
+  @override
+  String get expNote => 'नोट (वैकल्पिक)';
+
+  @override
+  String get expSaving => 'सेव हो रहा है…';
+
+  @override
+  String get expSave => 'खर्च सेव करें';
+
+  @override
+  String get expCatRent => 'किराया';
+
+  @override
+  String get expCatSalary => 'वेतन';
+
+  @override
+  String get expCatElectricity => 'बिजली';
+
+  @override
+  String get expCatTransport => 'ढुलाई';
+
+  @override
+  String get expCatTea => 'चाय-नाश्ता';
+
+  @override
+  String get expCatRepairs => 'मरम्मत';
+
+  @override
+  String get expCatPhone => 'फ़ोन-इंटरनेट';
+
+  @override
+  String get expCatOther => 'अन्य';
+
+  @override
+  String get purNew => 'नई खरीद';
+
+  @override
+  String get purOwnersOnly => 'खरीदारी सिर्फ़ मालिक और एडमिन देख सकते हैं।';
+
+  @override
+  String get purLoadFailed => 'खरीदारी नहीं खुली';
+
+  @override
+  String get purEmpty => 'अभी कोई खरीद नहीं';
+
+  @override
+  String get purEmptyHint =>
+      'सप्लायर का बिल डालें। स्टॉक जुड़ेगा और देना कितना है, यह दिखेगा।';
+
+  @override
+  String get purSearch => 'सप्लायर, बिल नंबर या आइटम';
+
+  @override
+  String get purClearSearch => 'खोज हटाएं';
+
+  @override
+  String get purNothing => 'यहां कुछ नहीं';
+
+  @override
+  String get purNothingHint => 'दूसरी खोज या फ़िल्टर आज़माएं।';
+
+  @override
+  String get purNoSupplier => 'कोई सप्लायर नहीं';
+
+  @override
+  String get purFilterAll => 'सभी';
+
+  @override
+  String get purFilterToPay => 'देना है';
+
+  @override
+  String get purFilterOverdue => 'देर से';
+
+  @override
+  String get purReturned => 'वापस किया';
+
+  @override
+  String get purSuppliersToPay => 'सप्लायर जिन्हें देना है';
+
+  @override
+  String get purPay => 'चुकाएं';
+
+  @override
+  String get purView => 'देखें';
+
+  @override
+  String purPayTo(String name) {
+    return '$name को चुकाएं';
+  }
+
+  @override
+  String purViewWho(String name) {
+    return '$name देखें';
+  }
+
+  @override
+  String purDaysLate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिन की देरी',
+      one: '1 दिन की देरी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String purDueOn(String date) {
+    return '$date तक देना है';
+  }
+
+  @override
+  String get purNoDueDate => 'कोई तारीख तय नहीं';
+
+  @override
+  String get purBoughtMonth => 'इस महीने खरीदा';
+
+  @override
+  String get purAll => 'सारी खरीदारी';
+
+  @override
+  String purBillNo(String number) {
+    return 'बिल $number';
+  }
+
+  @override
+  String purLeft(String amount) {
+    return '$amount बाकी';
+  }
+
+  @override
+  String get purSyncReview => 'सिंक देखना ज़रूरी है';
+
+  @override
+  String get purSyncWaiting => 'सिंक का इंतज़ार';
+
+  @override
+  String get purOnline => 'ऑनलाइन';
+
+  @override
+  String get purReversed => 'रद्द की गई';
+
+  @override
+  String purOverdueDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिन की देरी',
+      one: '1 दिन की देरी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get purPartPaid => 'कुछ चुकाया';
+
+  @override
+  String get purNotNoted => 'भुगतान नहीं लिखा';
+
+  @override
+  String get purErrPayments =>
+      'इस पर सप्लायर भुगतान दर्ज हैं। पहले वे भुगतान रद्द करें, फिर यह खरीद।';
+
+  @override
+  String get purErrStockUsed =>
+      'यह नहीं हो सकता, क्योंकि आए स्टॉक में से कुछ बिक चुका है या बदला गया है।';
+
+  @override
+  String get purErrReturns =>
+      'यह खरीद रद्द नहीं हो सकती, क्योंकि इसकी वापसी (डेबिट नोट) दर्ज है।';
+
+  @override
+  String get purErrReversed => 'यह खरीद पहले ही रद्द हो चुकी है।';
+
+  @override
+  String get purErrRefund =>
+      'वापसी बाकी रकम से ज़्यादा है, इसलिए रिफ़ंड का तरीका चुनें।';
+
+  @override
+  String get purTerms => 'भुगतान की जानकारी लिखें';
+
+  @override
+  String get purTaxField => 'GST / टैक्स (₹)';
+
+  @override
+  String get purOtherCharges => 'दूसरे चार्ज (₹)';
+
+  @override
+  String get purDiscountField => 'छूट (₹)';
+
+  @override
+  String get purRoundOffField => 'राउंड-ऑफ़ (₹)';
+
+  @override
+  String get purRoundOffHelp => 'बिल कम करके राउंड हुआ हो तो आगे − लगाएं।';
+
+  @override
+  String get purPayStatus => 'भुगतान की स्थिति';
+
+  @override
+  String get purPaidNowAmount => 'अभी दी गई रकम (₹)';
+
+  @override
+  String get purPayMethod => 'भुगतान का तरीका';
+
+  @override
+  String get purSetDue => 'देने की तारीख चुनें (वैकल्पिक)';
+
+  @override
+  String purDueDate(String date) {
+    return 'देने की तारीख: $date';
+  }
+
+  @override
+  String get purBadAmounts => 'सही रकम डालें, दशमलव के बाद दो अंक तक।';
+
+  @override
+  String get purBadPartial => 'दी गई रकम सही डालें।';
+
+  @override
+  String get purSaveTerms => 'सेव करें';
+
+  @override
+  String get purTermsSaved => 'भुगतान की जानकारी सेव हो गई।';
+
+  @override
+  String get purReturnTitle => 'आइटम वापस करें (डेबिट नोट)';
+
+  @override
+  String purReturnable(String quantity, String cost) {
+    return 'वापस हो सकते हैं: $quantity · $cost';
+  }
+
+  @override
+  String get purReturnQty => 'कितने वापस';
+
+  @override
+  String get purReason => 'कारण (कम से कम 3 अक्षर)';
+
+  @override
+  String get purTaxCredit => 'टैक्स / GST क्रेडिट (₹, वैकल्पिक)';
+
+  @override
+  String purReturnTotal(String amount) {
+    return 'वापसी का कुल: $amount';
+  }
+
+  @override
+  String purRefundDue(String amount) {
+    return 'सप्लायर से रिफ़ंड लेना है: $amount';
+  }
+
+  @override
+  String get purRefundMethod => 'रिफ़ंड का तरीका';
+
+  @override
+  String get purReasonShort => 'कम से कम 3 अक्षर का कारण लिखें।';
+
+  @override
+  String purBadQty(String name) {
+    return '$name की मात्रा सही नहीं है।';
+  }
+
+  @override
+  String purQtyOver(String name, String limit) {
+    return '$name के $limit से ज़्यादा वापस नहीं हो सकते।';
+  }
+
+  @override
+  String get purReturnNone => 'कम से कम एक आइटम की मात्रा डालें।';
+
+  @override
+  String get purBadTax => 'टैक्स की सही रकम डालें।';
+
+  @override
+  String get purRecordReturn => 'वापसी दर्ज करें';
+
+  @override
+  String get purReturnSaved => 'वापसी दर्ज हो गई।';
+
+  @override
+  String get purReverse => 'खरीद रद्द करें';
+
+  @override
+  String get purReverseBody =>
+      'रद्द करने पर आया स्टॉक घट जाएगा और यह खरीद सप्लायर के बकाया में नहीं गिनी जाएगी।';
+
+  @override
+  String get purReverseReason => 'रद्द करने का कारण (कम से कम 3 अक्षर)';
+
+  @override
+  String get purReverseDone => 'खरीद रद्द हो गई।';
+
+  @override
+  String get purOne => 'खरीद';
+
+  @override
+  String get purReversedTitle => 'रद्द की गई खरीद';
+
+  @override
+  String purReasonIs(String reason) {
+    return 'कारण: $reason';
+  }
+
+  @override
+  String purReversedOn(String date) {
+    return '$date को रद्द';
+  }
+
+  @override
+  String get purPaySupplier => 'सप्लायर को चुकाएं';
+
+  @override
+  String get purReturnItems => 'आइटम वापस करें';
+
+  @override
+  String get purNotNotedHint =>
+      'भुगतान नहीं लिखा है, इसलिए यह बिल देने की रकम में नहीं गिना गया।';
+
+  @override
+  String get purSignInHint =>
+      'भुगतान की जानकारी लिखने, आइटम वापस करने या खरीद रद्द करने के लिए साइन इन करके दुकान सिंक करें।';
+
+  @override
+  String get purFreight => 'भाड़ा';
+
+  @override
+  String get purRoundOff => 'राउंड-ऑफ़';
+
+  @override
+  String purItems(int count) {
+    return '$count आइटम';
+  }
+
+  @override
+  String get purPayments => 'भुगतान';
+
+  @override
+  String get purDebitNote => 'डेबिट नोट';
+
+  @override
+  String purReturnNo(String number) {
+    return 'वापसी $number';
+  }
+
+  @override
+  String get purTakenOff => 'देने की रकम से घटा';
+
+  @override
+  String purRefundBy(String method) {
+    return 'रिफ़ंड · $method';
+  }
+
+  @override
+  String purPaidAmount(String amount) {
+    return '$amount चुकाए';
+  }
+
+  @override
+  String purYouOwe(String amount) {
+    return 'आपको $amount देने हैं';
+  }
+
+  @override
+  String get purAllPaid => 'कुछ देना बाकी नहीं';
+
+  @override
+  String purPayBy(String date) {
+    return '$date तक चुकाएं';
+  }
+
+  @override
+  String purBatch(String number) {
+    return 'बैच $number';
+  }
+
+  @override
+  String purExpires(String date) {
+    return 'एक्सपायरी $date';
+  }
+
+  @override
+  String purCountReturned(String quantity) {
+    return '$quantity वापस किए';
+  }
+
+  @override
+  String get spayNoAccess =>
+      'सप्लायर भुगतान सिर्फ़ मालिक और एडमिन देख सकते हैं।';
+
+  @override
+  String get spayLoadFailed => 'सप्लायर भुगतान नहीं खुले';
+
+  @override
+  String get spaySaved =>
+      'भुगतान इस फ़ोन पर सेव हुआ। दुकान में पक्का करने के लिए सिंक करें।';
+
+  @override
+  String get spayReverseTitle => 'सप्लायर भुगतान रद्द करें';
+
+  @override
+  String get spayReverseBody =>
+      'रद्द करने पर उन बिलों की बाकी रकम फिर से जुड़ जाएगी।';
+
+  @override
+  String get spayReverseAction => 'भुगतान रद्द करें';
+
+  @override
+  String get spayReversed => 'सप्लायर भुगतान रद्द हो गया।';
+
+  @override
+  String get spayNotSynced => 'अभी सिंक नहीं हुआ';
+
+  @override
+  String spayLastSynced(String time) {
+    return 'आखिरी सिंक: $time';
+  }
+
+  @override
+  String get spayFailed => 'ध्यान दें / नहीं हुआ';
+
+  @override
+  String get spayConfirmed => 'पक्का';
+
+  @override
+  String get spayLocal => 'सिर्फ़ इस फ़ोन पर';
+
+  @override
+  String get spayPending => 'सिंक बाकी';
+
+  @override
+  String spayBalance(String amount) {
+    return 'पक्का बकाया: $amount';
+  }
+
+  @override
+  String spayPendingHere(String amount) {
+    return 'इस फ़ोन पर सिंक बाकी: $amount';
+  }
+
+  @override
+  String spayProjected(String amount) {
+    return 'सिंक के बाद बकाया: $amount';
+  }
+
+  @override
+  String spayUnrecorded(int count) {
+    return '$count खरीद में भुगतान नहीं लिखा है, इसलिए वे बकाया में नहीं गिनी गईं।';
+  }
+
+  @override
+  String spayFailedCount(int count) {
+    return '$count भुगतान पर ध्यान देना है।';
+  }
+
+  @override
+  String get spayReceipts => 'खरीद के बिल';
+
+  @override
+  String get spayNotRecorded => 'नहीं लिखा';
+
+  @override
+  String get spayAllocation => 'किस बिल के लिए';
+
+  @override
+  String get spayFifo => 'सबसे पुराने बकाया बिल पहले';
+
+  @override
+  String get spayAmount => 'रकम (₹)';
+
+  @override
+  String get spayReference => 'रेफ़रेंस (वैकल्पिक)';
+
+  @override
+  String spayDate(String date) {
+    return 'भुगतान की तारीख: $date';
+  }
+
+  @override
+  String get spaySave => 'इस फ़ोन पर भुगतान सेव करें';
+
+  @override
+  String get spaySync => 'भुगतान सिंक करें';
+
+  @override
+  String get spayConfirmedList => 'पक्के हुए भुगतान';
+
+  @override
+  String spayRef(String reference) {
+    return 'रेफ़: $reference';
+  }
+
+  @override
+  String get spayReverse => 'रद्द करें';
+
+  @override
+  String get spayQueue => 'इस फ़ोन के भुगतान';
+
+  @override
+  String get spayOneInvoice => 'एक खास बिल';
+
+  @override
+  String npDecimals(int places) {
+    return 'संख्या डालें, दशमलव के बाद $places अंक तक';
+  }
+
+  @override
+  String npPercentOf(String amount) {
+    return '$amount पर, GST समेत आइटम';
+  }
+
+  @override
+  String npPercentOff(String amount, String total) {
+    return '$total पर $amount छूट';
+  }
+
+  @override
+  String get npDiscountPercent => 'छूट (%)';
+
+  @override
+  String get npMax100 => '100 या कम डालें';
+
+  @override
+  String get npPercent => 'प्रतिशत (%)';
+
+  @override
+  String get npRupees => 'रुपये (₹)';
+
+  @override
+  String get npUnfinished => 'अधूरी खरीदारी';
+
+  @override
+  String get npStartNew => 'नई खरीद शुरू करें';
+
+  @override
+  String get npAddNewSupplier => 'नया सप्लायर जोड़ें';
+
+  @override
+  String npAddNamed(String name) {
+    return '“$name” जोड़ें';
+  }
+
+  @override
+  String get npWhoFrom => 'यह बिल किसका है?';
+
+  @override
+  String get npSearchSuppliers => 'सप्लायर खोजें';
+
+  @override
+  String get npCashPurchase => 'नकद खरीद, बाद में कुछ देना नहीं';
+
+  @override
+  String npMaxLines(int count) {
+    return 'एक खरीद में $count लाइन तक हो सकती हैं।';
+  }
+
+  @override
+  String get npOwnersOnly => 'खरीदारी सिर्फ़ मालिक और एडमिन के लिए है';
+
+  @override
+  String get npDraftKept => 'आपका ड्राफ़्ट सुरक्षित है।';
+
+  @override
+  String get npItemSearch => 'नाम, कोड या बारकोड';
+
+  @override
+  String npFrom(String name) {
+    return '$name से';
+  }
+
+  @override
+  String get npRunningLow => 'कम स्टॉक';
+
+  @override
+  String get npNewItem => 'नया आइटम';
+
+  @override
+  String get npNoMatch => 'कोई आइटम नहीं मिला';
+
+  @override
+  String get npNoMatchHint =>
+      'यहां सिर्फ़ स्टॉक वाले आइटम दिखते हैं। दुकान में न हो तो नया आइटम जोड़ें।';
+
+  @override
+  String get npAddNewItem => 'नया आइटम जोड़ें';
+
+  @override
+  String npOnBill(String items) {
+    return 'इस बिल में $items';
+  }
+
+  @override
+  String npPacksFree(String quantity) {
+    return '$quantity मुफ़्त';
+  }
+
+  @override
+  String npPackEach(String quantity) {
+    return 'हर एक में $quantity';
+  }
+
+  @override
+  String npPercentOffLine(String percent) {
+    return '$percent% छूट';
+  }
+
+  @override
+  String npAmountOffLine(String amount) {
+    return '$amount छूट';
+  }
+
+  @override
+  String npInclGst(String rate) {
+    return '$rate% GST समेत';
+  }
+
+  @override
+  String npPlusGst(String rate) {
+    return '+ $rate% GST';
+  }
+
+  @override
+  String get npNoCost => 'लागत नहीं डाली';
+
+  @override
+  String npLastCost(String amount) {
+    return 'पिछली लागत $amount';
+  }
+
+  @override
+  String npStock(String quantity) {
+    return 'स्टॉक $quantity';
+  }
+
+  @override
+  String npCameIn(String name, String size) {
+    return '$size के $name में आया था। इस्तेमाल के लिए टैप करें';
+  }
+
+  @override
+  String get npPacks => 'पैक';
+
+  @override
+  String get npPack => 'पैक';
+
+  @override
+  String get npAdd => 'जोड़ें';
+
+  @override
+  String npLines(int count) {
+    return '$count लाइन';
+  }
+
+  @override
+  String npOneLess(String name) {
+    return '$name एक कम';
+  }
+
+  @override
+  String npOneMore(String name) {
+    return '$name एक और';
+  }
+
+  @override
+  String get npQtyPositive => 'शून्य से ज़्यादा मात्रा डालें';
+
+  @override
+  String get npBadCost => 'सही लागत डालें';
+
+  @override
+  String npAdds(String quantity, String cost, String mode, String total) {
+    return '$quantity जुड़ेंगे, हर एक $cost$mode। लाइन का कुल $total।';
+  }
+
+  @override
+  String get npModeWith => '(GST समेत)';
+
+  @override
+  String get npModeBefore => '(GST से पहले)';
+
+  @override
+  String npCostUp(String percent, String amount) {
+    return 'लागत $amount से $percent% बढ़ी।';
+  }
+
+  @override
+  String npCostDown(String percent, String amount) {
+    return 'लागत $amount से $percent% घटी।';
+  }
+
+  @override
+  String get npCostsOwners =>
+      'खरीद की लागत सिर्फ़ मालिक और एडमिन देख सकते हैं।';
+
+  @override
+  String npInStock(String quantity) {
+    return 'स्टॉक में $quantity';
+  }
+
+  @override
+  String npLastCostSmall(String amount) {
+    return 'पिछली लागत $amount';
+  }
+
+  @override
+  String npCheckBill(String fields) {
+    return 'बिल से मिलाएं: $fields';
+  }
+
+  @override
+  String npQuantity(String unit) {
+    return 'मात्रा ($unit)';
+  }
+
+  @override
+  String npCostPer(String unit) {
+    return 'लागत, हर $unit';
+  }
+
+  @override
+  String get npGstField => 'इस आइटम पर GST % (वैकल्पिक)';
+
+  @override
+  String get npGstRate => 'GST दर डालें, जैसे 5, 12, 18 या 28';
+
+  @override
+  String get npCostIs => 'ऊपर की लागत';
+
+  @override
+  String get npWithGst => 'GST समेत';
+
+  @override
+  String get npBeforeGst => 'GST से पहले';
+
+  @override
+  String get npBoxTitle => 'डिब्बा, मुफ़्त आइटम और छूट';
+
+  @override
+  String npLastPack(String name, String size) {
+    return 'पिछली बार $size के $name में खरीदा। यही रखें';
+  }
+
+  @override
+  String npPerPack(String unit) {
+    return 'एक डिब्बे या पैक में $unit';
+  }
+
+  @override
+  String npPerPackHelp(String unit) {
+    return 'बिल में डिब्बे गिने हों तो भरें। स्टॉक $unit में ही गिना जाएगा।';
+  }
+
+  @override
+  String get npPackName => 'पैक का नाम, जैसे डिब्बा';
+
+  @override
+  String get npFree => 'मुफ़्त मात्रा';
+
+  @override
+  String get npFreeHelp => '10 + 1 मुफ़्त हो तो ऊपर 10 और यहां 1 डालें।';
+
+  @override
+  String npLineDiscount(String unit) {
+    return 'इस लाइन पर छूट ($unit)';
+  }
+
+  @override
+  String get npNewPriceTitle => 'नया बिक्री मूल्य या MRP';
+
+  @override
+  String get npNewPrice => 'नया बिक्री मूल्य (₹)';
+
+  @override
+  String npNowKeeps(String amount) {
+    return 'अभी $amount। खाली छोड़ें तो यही रहेगा।';
+  }
+
+  @override
+  String get npNewMrp => 'नया MRP (₹)';
+
+  @override
+  String get npNoMrp => 'अभी कोई MRP सेव नहीं।';
+
+  @override
+  String get npBatchTitle => 'बैच और एक्सपायरी (वैकल्पिक)';
+
+  @override
+  String get npBatchNo => 'बैच नंबर';
+
+  @override
+  String get npChooseExpiry => 'एक्सपायरी तारीख चुनें';
+
+  @override
+  String get npClearExpiry => 'एक्सपायरी हटाएं';
+
+  @override
+  String get npAddToPurchase => 'खरीद में जोड़ें';
+
+  @override
+  String get npUpdateLine => 'लाइन बदलें';
+
+  @override
+  String get npAddAgain => 'दूसरी लागत या बैच में फिर जोड़ें';
+
+  @override
+  String get npLeaveTitle => 'नए बदलाव सेव किए बिना निकलें?';
+
+  @override
+  String get npLeaveBody =>
+      'पहले सेव किया ड्राफ़्ट सुरक्षित है। नए बदलाव सेव नहीं हो सके।';
+
+  @override
+  String get npLeave => 'निकलें';
+
+  @override
+  String get npBillDiscount => 'पूरे बिल पर छूट';
+
+  @override
+  String npMakeIt(String amount) {
+    return '$amount करें';
+  }
+
+  @override
+  String get npHowMuchPaid => 'कितना चुकाया?';
+
+  @override
+  String get npPaidNow => 'अभी चुकाया (₹)';
+
+  @override
+  String get npPaidNowNeeded => 'अभी चुकाई रकम डालें';
+
+  @override
+  String npRemoved(String name) {
+    return '$name हटाया गया';
+  }
+
+  @override
+  String get npTooManySplit => '200 लाइन तक ही चलेंगी। पहले फ़ाइल को बांटें।';
+
+  @override
+  String get npTooMany => '200 लाइन तक ही चलेंगी।';
+
+  @override
+  String get npMaybeSaved => 'यह बिल शायद पहले से सेव है';
+
+  @override
+  String get npPhotosBefore => 'ये फ़ोटो पहले एक खरीद में जोड़ी गई थीं।';
+
+  @override
+  String npBeforeFrom(String supplier, String date, String amount) {
+    return '$supplier से $date की $amount की खरीद पहले से है।';
+  }
+
+  @override
+  String get npThisSupplier => 'इस सप्लायर';
+
+  @override
+  String get npAddAnyway => 'फिर भी जोड़ें';
+
+  @override
+  String get npDoNotAdd => 'न जोड़ें';
+
+  @override
+  String get npDiscardTitle => 'खरीद का ड्राफ़्ट हटाएं?';
+
+  @override
+  String get npDiscardBody =>
+      'सेव किया ड्राफ़्ट और सारी लाइनें हट जाएंगी। स्टॉक नहीं बदला है।';
+
+  @override
+  String get npKeepDraft => 'ड्राफ़्ट रखें';
+
+  @override
+  String npSaved(String items) {
+    return 'खरीद सेव हुई · $items';
+  }
+
+  @override
+  String get npDiscardDraft => 'ड्राफ़्ट हटाएं';
+
+  @override
+  String get npSaving => 'खरीद सेव हो रही है…';
+
+  @override
+  String get npStockHint => 'स्टॉक तभी बदलेगा जब आप खरीद सेव करेंगे।';
+
+  @override
+  String get npSaveNew => 'सेव और नई';
+
+  @override
+  String npWillOwe(String amount) {
+    return 'आपको $amount देने होंगे';
+  }
+
+  @override
+  String get npPaidFull => 'पूरा चुकाया';
+
+  @override
+  String get npSavingDraft => 'ड्राफ़्ट सेव हो रहा है…';
+
+  @override
+  String get npDraftSaved => 'ड्राफ़्ट इस फ़ोन पर सेव है';
+
+  @override
+  String npDraftFailed(String error) {
+    return 'ड्राफ़्ट सेव नहीं हुआ: $error';
+  }
+
+  @override
+  String get npTryAgain => 'फिर से सेव करें';
+
+  @override
+  String get npChooseSupplier => 'सप्लायर चुनें';
+
+  @override
+  String npOweAlready(String amount) {
+    return 'पहले से $amount देने हैं';
+  }
+
+  @override
+  String get npBillNumber => 'बिल नंबर';
+
+  @override
+  String get npAddNumber => 'नंबर डालें';
+
+  @override
+  String get npSupplierBillNo => 'सप्लायर का बिल नंबर';
+
+  @override
+  String get npBillNoHelp => 'एक ही बिल दो बार सेव नहीं होगा।';
+
+  @override
+  String get npScanItem => 'आइटम स्कैन करें';
+
+  @override
+  String get npImportFile => 'फ़ाइल जोड़ें';
+
+  @override
+  String get npGstTyped => 'GST (आपका डाला)';
+
+  @override
+  String get npGstOnBill => 'इस बिल पर GST';
+
+  @override
+  String get npGstAmount => 'GST (₹)';
+
+  @override
+  String npGstBlank(String amount) {
+    return 'खाली छोड़ें तो आइटम का GST लगेगा: $amount';
+  }
+
+  @override
+  String get npGstLeaveOut => 'जो GST लागत में पहले से है, उसे न डालें।';
+
+  @override
+  String get npFreightTitle => 'भाड़ा और दूसरे चार्ज';
+
+  @override
+  String get npCharges => 'चार्ज (₹)';
+
+  @override
+  String npDiscountPct(String percent) {
+    return 'छूट ($percent%)';
+  }
+
+  @override
+  String npItemsBeforeGst(String items) {
+    return '$items, GST से पहले';
+  }
+
+  @override
+  String get npPrintedTitle => 'बिल पर छपा कुल';
+
+  @override
+  String get npPrintedField => 'छपा कुल (₹)';
+
+  @override
+  String get npPrintedHelp => 'Storely देखेगा कि खरीद इतनी ही बनती है।';
+
+  @override
+  String get npNotYet => 'अभी नहीं';
+
+  @override
+  String get npPartOfIt => 'कुछ';
+
+  @override
+  String get npInFull => 'पूरा';
+
+  @override
+  String get npHavePaid => 'क्या आपने चुका दिया?';
+
+  @override
+  String get npUntilChoose =>
+      'जब तक नहीं चुनेंगे, यह बिल देने की रकम में नहीं गिना जाएगा।';
+
+  @override
+  String get npRestBy => 'बाकी कब तक देना है';
+
+  @override
+  String get npNote => 'नोट';
+
+  @override
+  String get npNoteField => 'इस खरीद का नोट';
+
+  @override
+  String npDays(int count) {
+    return '$count दिन';
+  }
+
+  @override
+  String get npPickDate => 'तारीख चुनें';
+
+  @override
+  String get npClearDue => 'तारीख हटाएं';
+
+  @override
+  String get npNewToShop => 'आपकी दुकान में नया';
+
+  @override
+  String npFileRow(String number) {
+    return 'फ़ाइल लाइन $number';
+  }
+
+  @override
+  String npCheck(String fields) {
+    return 'जांचें: $fields';
+  }
+
+  @override
+  String npLineDetails(String name) {
+    return '$name का GST, डिब्बा और छूट';
+  }
+
+  @override
+  String npRemove(String name) {
+    return '$name हटाएं';
+  }
+
+  @override
+  String get npCheckPrinted => 'छपे कुल से मिलाएं';
+
+  @override
+  String npMoreThan(String difference, String total) {
+    return 'छपे $total से $difference ज़्यादा';
+  }
+
+  @override
+  String npLessThan(String difference, String total) {
+    return 'छपे $total से $difference कम';
+  }
+
+  @override
+  String get npMatches => 'छपे कुल से मेल खाता है';
+
+  @override
+  String npPutRoundOff(String amount) {
+    return '$amount राउंड-ऑफ़ में डालें';
+  }
+
+  @override
+  String pbCheckDetails(String fields) {
+    return 'बिल की ये बातें जांचें: $fields।';
+  }
+
+  @override
+  String pbCheckLine(String name, String fields) {
+    return '$name जांचें: $fields।';
+  }
+
+  @override
+  String get pbDiscountOver => 'छूट बिल की रकम से ज़्यादा है।';
+
+  @override
+  String get pbRoundOffBig => 'राउंड-ऑफ़ बहुत ज़्यादा है। आइटम के रेट जांचें।';
+
+  @override
+  String pbMismatch(String printed, String total) {
+    return 'बिल पर $printed है पर यहां $total बन रहा है। आइटम, GST, चार्ज, छूट और राउंड-ऑफ़ जांचें।';
+  }
+
+  @override
+  String get pbNeedSupplier => 'भुगतान लिखने के लिए सप्लायर चुनें।';
+
+  @override
+  String get pbNeedPaid => 'अभी चुकाई रकम डालें।';
+
+  @override
+  String get pbPaidCovers => 'चुकाई रकम पूरे बिल के बराबर है। \"पूरा\" चुनें।';
+
+  @override
+  String get pbDueEarly => 'देने की तारीख खरीद की तारीख से पहले है।';
+
+  @override
+  String get pfBillNumber => 'बिल नंबर';
+
+  @override
+  String get pfBillDate => 'बिल की तारीख';
+
+  @override
+  String get pfFreight => 'भाड़ा';
+
+  @override
+  String get pfRoundOff => 'राउंड-ऑफ़';
+
+  @override
+  String get pfPrinted => 'छपा कुल';
+
+  @override
+  String get pfFree => 'मुफ़्त मात्रा';
+
+  @override
+  String get pfPackSize => 'एक डिब्बे या पैक में कितने';
+
+  @override
+  String get pfBatch => 'बैच';
+
+  @override
+  String get pfExpiry => 'एक्सपायरी';
+
+  @override
+  String get pfQuantity => 'मात्रा';
+
+  @override
+  String get pfRate => 'रेट';
+
+  @override
+  String get pfDiscount => 'छूट';
+
+  @override
+  String get brWhich => 'यह कौन सा आइटम है?';
+
+  @override
+  String get brNeedName => 'आइटम का नाम डालें';
+
+  @override
+  String get brNameTaken =>
+      'इस नाम का आइटम पहले से है। उसे चुनने के लिए बदलें दबाएं।';
+
+  @override
+  String get brNeedPrice => 'बिक्री मूल्य डालें';
+
+  @override
+  String get brNeedUnit => 'यूनिट डालें';
+
+  @override
+  String get brNeedPack => 'एक में कितने हैं, यह डालें';
+
+  @override
+  String get brLeaveTitle => 'यह बिल छोड़ें?';
+
+  @override
+  String get brLeaveBody =>
+      'कुछ नहीं जोड़ा गया। बाद में इसकी फ़ोटो फिर से पढ़नी होगी।';
+
+  @override
+  String get brStay => 'रुकें';
+
+  @override
+  String get brTitle => 'आइटम जांचें';
+
+  @override
+  String brWaiting(int count) {
+    return '$count का जवाब बाकी';
+  }
+
+  @override
+  String brAdd(int count) {
+    return '$count आइटम खरीद में जोड़ें';
+  }
+
+  @override
+  String get brIntro =>
+      'Storely Stocker बिल गलत पढ़ सकता है। बताएं कि हर लाइन कौन सा आइटम है। फिर Storely रकम मिलाएगा और जो देखना है उसे दिखाएगा।';
+
+  @override
+  String brFrom(String name) {
+    return '“$name” का बिल';
+  }
+
+  @override
+  String brOnPurchase(String name) {
+    return 'इस खरीद का सप्लायर: $name';
+  }
+
+  @override
+  String brAddSupplier(String name) {
+    return '“$name” को नया सप्लायर जोड़ें';
+  }
+
+  @override
+  String brShowAll(int count) {
+    return 'सभी $count लाइनें दिखाएं';
+  }
+
+  @override
+  String get brOnBill => 'बिल पर';
+
+  @override
+  String get brNoName => 'नाम पढ़ा नहीं गया';
+
+  @override
+  String get brLeftOut => 'इस खरीद में नहीं है';
+
+  @override
+  String brYourItem(String name) {
+    return 'आपका आइटम: $name';
+  }
+
+  @override
+  String get brNewForShop => 'आपकी दुकान का नया आइटम';
+
+  @override
+  String get brItemName => 'आइटम का नाम';
+
+  @override
+  String get brSameNew => 'ऊपर वाला ही नया आइटम';
+
+  @override
+  String get brPrice => 'बिक्री मूल्य (₹)';
+
+  @override
+  String get brUnit => 'यूनिट, जैसे pcs या kg';
+
+  @override
+  String brInOne(String unit, String pack) {
+    return 'एक $pack में $unit';
+  }
+
+  @override
+  String brInOneHelp(String unit) {
+    return 'स्टॉक $unit में गिना जाता है। बिल भी $unit में हो तो 1 डालें।';
+  }
+
+  @override
+  String get brChange => 'बदलें';
+
+  @override
+  String get brAnother => 'दूसरा आइटम';
+
+  @override
+  String get brPutBack => 'वापस लाएं';
+
+  @override
+  String get brLeaveOut => 'छोड़ें';
+
+  @override
+  String get brSearch => 'अपने आइटम खोजें';
+
+  @override
+  String brNewNamed(String name) {
+    return 'नया आइटम “$name”';
+  }
+
+  @override
+  String get irRowLimit =>
+      'लाइन नंबर 2020 से ज़्यादा है। फ़ाइल बांटें या इसे हटाएं।';
+
+  @override
+  String irExclude(String problem) {
+    return '$problem इस लाइन को हटाएं या फ़ाइल ठीक करें।';
+  }
+
+  @override
+  String get irConflict =>
+      'कोड और बारकोड अलग-अलग आइटम के हैं। फ़ाइल ठीक करें या इसे हटाएं।';
+
+  @override
+  String get irChoose => 'मौजूदा आइटम चुनें या नया बनाएं।';
+
+  @override
+  String get irTracked => 'स्टॉक वाला आइटम चुनें।';
+
+  @override
+  String get irDiffers =>
+      'कोड या बारकोड इस आइटम से अलग है। फ़ाइल ठीक करें या नया आइटम बनाएं।';
+
+  @override
+  String irConvert(String unit) {
+    return 'जोड़ने से पहले फ़ाइल में मात्रा $unit में बदलें।';
+  }
+
+  @override
+  String get irBelongs =>
+      'यह कोड या बारकोड किसी आइटम का है। उसे चुनें या फ़ाइल ठीक करें।';
+
+  @override
+  String get irNumbers => 'शून्य से ज़्यादा मात्रा और सही लागत डालें।';
+
+  @override
+  String get irDecimals => 'सही संख्या डालें, दशमलव के बाद चार अंक तक।';
+
+  @override
+  String get irCreate => 'नया आइटम बनाएं';
+
+  @override
+  String irExisting(String name, String code) {
+    return 'मौजूदा: $name · $code';
+  }
+
+  @override
+  String get irNoCode => 'कोड नहीं';
+
+  @override
+  String irSameAs(int number, String name) {
+    return 'लाइन $number वाला ही नया आइटम: $name';
+  }
+
+  @override
+  String irLinked(String name) {
+    return 'जुड़ा आइटम: $name';
+  }
+
+  @override
+  String get irSelectOne => 'कम से कम एक सही लाइन चुनें।';
+
+  @override
+  String irReviewRow(int number) {
+    return 'जोड़ने से पहले लाइन $number देखें।';
+  }
+
+  @override
+  String get irConfirmRepeat => 'बताएं कि यह सच में दूसरी खरीद है।';
+
+  @override
+  String get irIdentical =>
+      'एक ही नए आइटम की सब लाइनों में जानकारी एक जैसी होनी चाहिए। फ़ाइल ठीक करें या अलग आइटम चुनें।';
+
+  @override
+  String get irTitle => 'खरीद की फ़ाइल देखें';
+
+  @override
+  String get irOwners => 'यह सिर्फ़ मालिक और एडमिन के लिए है।';
+
+  @override
+  String get irIntro =>
+      'हर लाइन देखें। जहां सिर्फ़ नाम मिलता है, वहां आप चुनें। मौजूदा आइटम के दाम के नियम वही रहेंगे।';
+
+  @override
+  String get irRemember =>
+      'लाइनें जोड़ने पर आपके चुनाव सेव होंगे। Storely याद रखेगा कि सप्लायर का कौन सा नाम किस आइटम का है।';
+
+  @override
+  String get irMaybe => 'यह फ़ाइल शायद पहले से दर्ज है';
+
+  @override
+  String get irMaybeHint => 'तभी हां करें जब यह सच में दूसरी खरीद हो।';
+
+  @override
+  String irRow(int number, String name) {
+    return 'लाइन $number: $name';
+  }
+
+  @override
+  String get irInvalid => 'गलत लाइन';
+
+  @override
+  String get irIncluded => 'शामिल';
+
+  @override
+  String get irExcluded => 'शामिल नहीं';
+
+  @override
+  String get irMatch => 'मिलता आइटम';
+
+  @override
+  String get irChooseHint => 'आइटम चुनें';
+
+  @override
+  String get irUnitCost => 'एक की लागत';
+
+  @override
+  String irLineTotal(String amount) {
+    return 'लाइन का कुल: $amount';
+  }
+
+  @override
+  String irBatch(String number) {
+    return 'बैच: $number';
+  }
+
+  @override
+  String irExpiry(String date) {
+    return 'एक्सपायरी: $date';
+  }
+
+  @override
+  String get irAdd => 'देखी हुई लाइनें जोड़ें';
+
+  @override
+  String get errGeneric => 'कुछ गड़बड़ हुई। फिर से कोशिश करें।';
+
+  @override
+  String get errNetwork =>
+      'कनेक्ट नहीं हुआ। इंटरनेट देखें और फिर से कोशिश करें।';
+
+  @override
+  String get askHeldTitle => 'रोका हुआ बिल हटाएं?';
+
+  @override
+  String askHeldBody(String name) {
+    return '“$name” और इसके आइटम हट जाएंगे।';
+  }
+
+  @override
+  String get askHandoffTitle => 'यह कार्ट हटाएं?';
+
+  @override
+  String get askInviteTitle => 'यह न्योता रद्द करें?';
+
+  @override
+  String askInviteBody(String email) {
+    return '$email इससे आपकी दुकान में नहीं जुड़ पाएंगे।';
+  }
+
+  @override
+  String get askInviteKeep => 'न्योता रखें';
+
+  @override
+  String get askInviteAction => 'न्योता रद्द करें';
+
+  @override
+  String askFieldTitle(String name) {
+    return '“$name” हटाएं?';
+  }
+
+  @override
+  String get askFieldBody =>
+      'इस फ़ील्ड में भरी जानकारी किसी पार्टी में नहीं दिखेगी।';
+
+  @override
+  String get askPriceTitle => 'यह दाम हटाएं?';
+
+  @override
+  String askPriceBody(String party, String item) {
+    return '$party के बिल में $item का सामान्य दाम लगेगा।';
+  }
+
+  @override
+  String get askPriceAction => 'हटाएं';
+
+  @override
+  String get askUnitBody => 'यह यूनिट बाद में फिर जोड़ सकते हैं।';
+
+  @override
+  String get askLeaveTitle => 'बदलाव छोड़ दें?';
+
+  @override
+  String get askPartyLeave => 'इस पार्टी की भरी जानकारी अभी सेव नहीं हुई है।';
+
+  @override
+  String get inviteBadEmail => 'पूरा ईमेल डालें, जैसे name@gmail.com';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -9271,4 +10796,1524 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   @override
   String get accDeleteSub =>
       'Aapka account aur cloud copy hamesha ke liye hat jayegi';
+
+  @override
+  String get expAdd => 'Kharcha jodein';
+
+  @override
+  String get expEdit => 'Kharcha badlein';
+
+  @override
+  String get expSpent => 'Is mahine ka kharcha';
+
+  @override
+  String expSpentIn(String month) {
+    return '$month ka kharcha';
+  }
+
+  @override
+  String get expPrevMonth => 'Pichhla mahina';
+
+  @override
+  String get expNextMonth => 'Agla mahina';
+
+  @override
+  String get expAll => 'Saare kharche';
+
+  @override
+  String get expShowAll => 'Sab dikhayein';
+
+  @override
+  String get expEmpty => 'Is mahine koi kharcha nahi';
+
+  @override
+  String get expEmptyHint =>
+      'Asli munafa dekhne ke liye rent, salary, chai ya transport jodein.';
+
+  @override
+  String get expDeleteTitle => 'Kharcha delete karein?';
+
+  @override
+  String expDeleteBody(String category, String amount) {
+    return '$category ka $amount ka kharcha hatayein?';
+  }
+
+  @override
+  String get expDeleted => 'Kharcha delete ho gaya';
+
+  @override
+  String get expLoadFailed => 'Kharche nahi khule';
+
+  @override
+  String expDeleteFailed(String error) {
+    return 'Delete nahi hua: $error';
+  }
+
+  @override
+  String get expAmount => 'Amount';
+
+  @override
+  String get expAmountNeeded => 'Amount daalein';
+
+  @override
+  String get expWhatFor => 'Kis cheez par kharcha hua?';
+
+  @override
+  String get expPaidBy => 'Kaise diya';
+
+  @override
+  String get expBank => 'Bank';
+
+  @override
+  String get expYesterday => 'Kal';
+
+  @override
+  String get expAddNote => 'Note jodein';
+
+  @override
+  String get expNote => 'Note (optional)';
+
+  @override
+  String get expSaving => 'Save ho raha hai…';
+
+  @override
+  String get expSave => 'Kharcha save karein';
+
+  @override
+  String get expCatRent => 'Kiraya';
+
+  @override
+  String get expCatSalary => 'Salary';
+
+  @override
+  String get expCatElectricity => 'Bijli';
+
+  @override
+  String get expCatTransport => 'Transport';
+
+  @override
+  String get expCatTea => 'Chai-nashta';
+
+  @override
+  String get expCatRepairs => 'Repair';
+
+  @override
+  String get expCatPhone => 'Phone-internet';
+
+  @override
+  String get expCatOther => 'Baaki';
+
+  @override
+  String get purNew => 'Nayi kharid';
+
+  @override
+  String get purOwnersOnly => 'Kharid sirf owner aur admin dekh sakte hain.';
+
+  @override
+  String get purLoadFailed => 'Kharid nahi khuli';
+
+  @override
+  String get purEmpty => 'Abhi koi kharid nahi';
+
+  @override
+  String get purEmptyHint =>
+      'Supplier ka bill daalein. Stock judega aur kitna dena hai, yeh dikhega.';
+
+  @override
+  String get purSearch => 'Supplier, bill number ya item';
+
+  @override
+  String get purClearSearch => 'Search hatayein';
+
+  @override
+  String get purNothing => 'Yahan kuch nahi';
+
+  @override
+  String get purNothingHint => 'Doosri search ya filter try karein.';
+
+  @override
+  String get purNoSupplier => 'Koi supplier nahi';
+
+  @override
+  String get purFilterAll => 'Sab';
+
+  @override
+  String get purFilterToPay => 'Dena hai';
+
+  @override
+  String get purFilterOverdue => 'Late';
+
+  @override
+  String get purReturned => 'Wapas';
+
+  @override
+  String get purSuppliersToPay => 'Suppliers jinhe dena hai';
+
+  @override
+  String get purPay => 'Pay karein';
+
+  @override
+  String get purView => 'Dekhein';
+
+  @override
+  String purPayTo(String name) {
+    return '$name ko pay karein';
+  }
+
+  @override
+  String purViewWho(String name) {
+    return '$name dekhein';
+  }
+
+  @override
+  String purDaysLate(int count) {
+    return '$count din late';
+  }
+
+  @override
+  String purDueOn(String date) {
+    return '$date tak dena hai';
+  }
+
+  @override
+  String get purNoDueDate => 'Koi date tay nahi';
+
+  @override
+  String get purBoughtMonth => 'Is mahine kharida';
+
+  @override
+  String get purAll => 'Saari kharid';
+
+  @override
+  String purBillNo(String number) {
+    return 'Bill $number';
+  }
+
+  @override
+  String purLeft(String amount) {
+    return '$amount baaki';
+  }
+
+  @override
+  String get purSyncReview => 'Sync check karna zaroori hai';
+
+  @override
+  String get purSyncWaiting => 'Sync hona baaki';
+
+  @override
+  String get purOnline => 'Online';
+
+  @override
+  String get purReversed => 'Reverse ho gaya';
+
+  @override
+  String purOverdueDays(int count) {
+    return '$count din late';
+  }
+
+  @override
+  String get purPartPaid => 'Thoda diya';
+
+  @override
+  String get purNotNoted => 'Payment nahi likha';
+
+  @override
+  String get purErrPayments =>
+      'Is par supplier payment darj hain. Pehle woh payment reverse karein, phir yeh kharid.';
+
+  @override
+  String get purErrStockUsed =>
+      'Yeh nahi ho sakta, kyunki aaye stock mein se kuch bik chuka hai ya badla gaya hai.';
+
+  @override
+  String get purErrReturns =>
+      'Yeh kharid reverse nahi ho sakti, kyunki iski wapasi (debit note) darj hai.';
+
+  @override
+  String get purErrReversed => 'Yeh kharid pehle hi reverse ho chuki hai.';
+
+  @override
+  String get purErrRefund =>
+      'Wapasi baaki amount se zyada hai, isliye refund ka tareeka chunein.';
+
+  @override
+  String get purTerms => 'Payment ki details likhein';
+
+  @override
+  String get purTaxField => 'GST / Tax (₹)';
+
+  @override
+  String get purOtherCharges => 'Doosre charges (₹)';
+
+  @override
+  String get purDiscountField => 'Discount (₹)';
+
+  @override
+  String get purRoundOffField => 'Round-off (₹)';
+
+  @override
+  String get purRoundOffHelp =>
+      'Bill kam karke round hua ho to aage minus lagayein.';
+
+  @override
+  String get purPayStatus => 'Payment status';
+
+  @override
+  String get purPaidNowAmount => 'Abhi diya amount (₹)';
+
+  @override
+  String get purPayMethod => 'Payment ka tareeka';
+
+  @override
+  String get purSetDue => 'Due date chunein (optional)';
+
+  @override
+  String purDueDate(String date) {
+    return 'Due date: $date';
+  }
+
+  @override
+  String get purBadAmounts => 'Sahi amount daalein, do decimal tak.';
+
+  @override
+  String get purBadPartial => 'Diya gaya amount sahi daalein.';
+
+  @override
+  String get purSaveTerms => 'Save karein';
+
+  @override
+  String get purTermsSaved => 'Payment ki details save ho gayi.';
+
+  @override
+  String get purReturnTitle => 'Item wapas karein (Debit note)';
+
+  @override
+  String purReturnable(String quantity, String cost) {
+    return 'Wapas ho sakte hain: $quantity · $cost';
+  }
+
+  @override
+  String get purReturnQty => 'Kitne wapas';
+
+  @override
+  String get purReason => 'Reason (kam se kam 3 akshar)';
+
+  @override
+  String get purTaxCredit => 'Tax / GST credit (₹, optional)';
+
+  @override
+  String purReturnTotal(String amount) {
+    return 'Wapasi ka total: $amount';
+  }
+
+  @override
+  String purRefundDue(String amount) {
+    return 'Supplier se refund lena hai: $amount';
+  }
+
+  @override
+  String get purRefundMethod => 'Refund ka tareeka';
+
+  @override
+  String get purReasonShort => 'Kam se kam 3 akshar ka reason likhein.';
+
+  @override
+  String purBadQty(String name) {
+    return '$name ki quantity sahi nahi hai.';
+  }
+
+  @override
+  String purQtyOver(String name, String limit) {
+    return '$name ke $limit se zyada wapas nahi ho sakte.';
+  }
+
+  @override
+  String get purReturnNone => 'Kam se kam ek item ki quantity daalein.';
+
+  @override
+  String get purBadTax => 'Tax ka sahi amount daalein.';
+
+  @override
+  String get purRecordReturn => 'Wapasi likhein';
+
+  @override
+  String get purReturnSaved => 'Wapasi darj ho gayi.';
+
+  @override
+  String get purReverse => 'Kharid reverse karein';
+
+  @override
+  String get purReverseBody =>
+      'Reverse karne par aaya stock ghat jayega aur yeh kharid supplier ke baaki mein nahi ginegi.';
+
+  @override
+  String get purReverseReason =>
+      'Reverse karne ka reason (kam se kam 3 akshar)';
+
+  @override
+  String get purReverseDone => 'Kharid reverse ho gayi.';
+
+  @override
+  String get purOne => 'Kharid';
+
+  @override
+  String get purReversedTitle => 'Reverse ki gayi kharid';
+
+  @override
+  String purReasonIs(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String purReversedOn(String date) {
+    return '$date ko reverse kiya';
+  }
+
+  @override
+  String get purPaySupplier => 'Supplier ko pay karein';
+
+  @override
+  String get purReturnItems => 'Item wapas karein';
+
+  @override
+  String get purNotNotedHint =>
+      'Payment nahi likha hai, isliye yeh bill dene wale amount mein nahi gina gaya.';
+
+  @override
+  String get purSignInHint =>
+      'Payment details likhne, item wapas karne ya kharid reverse karne ke liye sign in karke shop sync karein.';
+
+  @override
+  String get purFreight => 'Bhada';
+
+  @override
+  String get purRoundOff => 'Round-off';
+
+  @override
+  String purItems(int count) {
+    return '$count item';
+  }
+
+  @override
+  String get purPayments => 'Payments';
+
+  @override
+  String get purDebitNote => 'Debit note';
+
+  @override
+  String purReturnNo(String number) {
+    return 'Wapasi $number';
+  }
+
+  @override
+  String get purTakenOff => 'Dene wale amount se ghata';
+
+  @override
+  String purRefundBy(String method) {
+    return 'Refund · $method';
+  }
+
+  @override
+  String purPaidAmount(String amount) {
+    return '$amount diye';
+  }
+
+  @override
+  String purYouOwe(String amount) {
+    return 'Aapko $amount dene hain';
+  }
+
+  @override
+  String get purAllPaid => 'Kuch dena baaki nahi';
+
+  @override
+  String purPayBy(String date) {
+    return '$date tak pay karein';
+  }
+
+  @override
+  String purBatch(String number) {
+    return 'Batch $number';
+  }
+
+  @override
+  String purExpires(String date) {
+    return 'Expiry $date';
+  }
+
+  @override
+  String purCountReturned(String quantity) {
+    return '$quantity wapas kiye';
+  }
+
+  @override
+  String get spayNoAccess =>
+      'Supplier payment sirf owner aur admin dekh sakte hain.';
+
+  @override
+  String get spayLoadFailed => 'Supplier payment nahi khule';
+
+  @override
+  String get spaySaved =>
+      'Payment is phone par save hua. Shop mein pakka karne ke liye sync karein.';
+
+  @override
+  String get spayReverseTitle => 'Supplier payment reverse karein';
+
+  @override
+  String get spayReverseBody =>
+      'Reverse karne par un bills ka baaki amount phir jud jayega.';
+
+  @override
+  String get spayReverseAction => 'Payment reverse karein';
+
+  @override
+  String get spayReversed => 'Supplier payment reverse ho gaya.';
+
+  @override
+  String get spayNotSynced => 'Abhi sync nahi hua';
+
+  @override
+  String spayLastSynced(String time) {
+    return 'Aakhri sync: $time';
+  }
+
+  @override
+  String get spayFailed => 'Dhyan dein / Nahi hua';
+
+  @override
+  String get spayConfirmed => 'Pakka';
+
+  @override
+  String get spayLocal => 'Sirf is phone par';
+
+  @override
+  String get spayPending => 'Sync baaki';
+
+  @override
+  String spayBalance(String amount) {
+    return 'Pakka baaki: $amount';
+  }
+
+  @override
+  String spayPendingHere(String amount) {
+    return 'Is phone par sync baaki: $amount';
+  }
+
+  @override
+  String spayProjected(String amount) {
+    return 'Sync ke baad baaki: $amount';
+  }
+
+  @override
+  String spayUnrecorded(int count) {
+    return '$count kharid mein payment nahi likha hai, isliye baaki mein nahi gini gayi.';
+  }
+
+  @override
+  String spayFailedCount(int count) {
+    return '$count payment par dhyan dena hai.';
+  }
+
+  @override
+  String get spayReceipts => 'Kharid ke bills';
+
+  @override
+  String get spayNotRecorded => 'Nahi likha';
+
+  @override
+  String get spayAllocation => 'Kis bill ke liye';
+
+  @override
+  String get spayFifo => 'Sabse purane baaki bill pehle';
+
+  @override
+  String get spayAmount => 'Amount (₹)';
+
+  @override
+  String get spayReference => 'Reference (optional)';
+
+  @override
+  String spayDate(String date) {
+    return 'Payment ki date: $date';
+  }
+
+  @override
+  String get spaySave => 'Is phone par payment save karein';
+
+  @override
+  String get spaySync => 'Payment sync karein';
+
+  @override
+  String get spayConfirmedList => 'Pakke hue payment';
+
+  @override
+  String spayRef(String reference) {
+    return 'Ref: $reference';
+  }
+
+  @override
+  String get spayReverse => 'Reverse';
+
+  @override
+  String get spayQueue => 'Is phone ke payment';
+
+  @override
+  String get spayOneInvoice => 'Ek khaas bill';
+
+  @override
+  String npDecimals(int places) {
+    return 'Number daalein, $places decimal tak';
+  }
+
+  @override
+  String npPercentOf(String amount) {
+    return '$amount par, GST ke saath items';
+  }
+
+  @override
+  String npPercentOff(String amount, String total) {
+    return '$total par $amount discount';
+  }
+
+  @override
+  String get npDiscountPercent => 'Discount (%)';
+
+  @override
+  String get npMax100 => '100 ya kam daalein';
+
+  @override
+  String get npPercent => 'Percent (%)';
+
+  @override
+  String get npRupees => 'Rupaye (₹)';
+
+  @override
+  String get npUnfinished => 'Adhoori kharid';
+
+  @override
+  String get npStartNew => 'Nayi kharid shuru karein';
+
+  @override
+  String get npAddNewSupplier => 'Naya supplier jodein';
+
+  @override
+  String npAddNamed(String name) {
+    return '“$name” jodein';
+  }
+
+  @override
+  String get npWhoFrom => 'Yeh bill kiska hai?';
+
+  @override
+  String get npSearchSuppliers => 'Supplier khojein';
+
+  @override
+  String get npCashPurchase => 'Cash kharid, baad mein kuch dena nahi';
+
+  @override
+  String npMaxLines(int count) {
+    return 'Ek kharid mein $count line tak ho sakti hain.';
+  }
+
+  @override
+  String get npOwnersOnly => 'Kharid sirf owner aur admin ke liye hai';
+
+  @override
+  String get npDraftKept => 'Aapka draft safe hai.';
+
+  @override
+  String get npItemSearch => 'Naam, code ya barcode';
+
+  @override
+  String npFrom(String name) {
+    return '$name se';
+  }
+
+  @override
+  String get npRunningLow => 'Kam stock';
+
+  @override
+  String get npNewItem => 'Naya item';
+
+  @override
+  String get npNoMatch => 'Koi item nahi mila';
+
+  @override
+  String get npNoMatchHint =>
+      'Yahan sirf stock wale items dikhte hain. Shop mein na ho to naya item jodein.';
+
+  @override
+  String get npAddNewItem => 'Naya item jodein';
+
+  @override
+  String npOnBill(String items) {
+    return 'Is bill mein $items';
+  }
+
+  @override
+  String npPacksFree(String quantity) {
+    return '$quantity free';
+  }
+
+  @override
+  String npPackEach(String quantity) {
+    return 'har ek mein $quantity';
+  }
+
+  @override
+  String npPercentOffLine(String percent) {
+    return '$percent% discount';
+  }
+
+  @override
+  String npAmountOffLine(String amount) {
+    return '$amount discount';
+  }
+
+  @override
+  String npInclGst(String rate) {
+    return '$rate% GST ke saath';
+  }
+
+  @override
+  String npPlusGst(String rate) {
+    return '+ $rate% GST';
+  }
+
+  @override
+  String get npNoCost => 'Cost nahi daali';
+
+  @override
+  String npLastCost(String amount) {
+    return 'Pichhli cost $amount';
+  }
+
+  @override
+  String npStock(String quantity) {
+    return 'stock $quantity';
+  }
+
+  @override
+  String npCameIn(String name, String size) {
+    return '$size ke $name mein aaya tha. Use karne ke liye tap karein';
+  }
+
+  @override
+  String get npPacks => 'pack';
+
+  @override
+  String get npPack => 'pack';
+
+  @override
+  String get npAdd => 'Jodein';
+
+  @override
+  String npLines(int count) {
+    return '$count line';
+  }
+
+  @override
+  String npOneLess(String name) {
+    return '$name ek kam';
+  }
+
+  @override
+  String npOneMore(String name) {
+    return '$name ek aur';
+  }
+
+  @override
+  String get npQtyPositive => 'Zero se zyada quantity daalein';
+
+  @override
+  String get npBadCost => 'Sahi cost daalein';
+
+  @override
+  String npAdds(String quantity, String cost, String mode, String total) {
+    return '$quantity judenge, har ek $cost$mode. Line total $total.';
+  }
+
+  @override
+  String get npModeWith => '(GST ke saath)';
+
+  @override
+  String get npModeBefore => '(GST se pehle)';
+
+  @override
+  String npCostUp(String percent, String amount) {
+    return 'Cost $amount se $percent% badhi.';
+  }
+
+  @override
+  String npCostDown(String percent, String amount) {
+    return 'Cost $amount se $percent% ghati.';
+  }
+
+  @override
+  String get npCostsOwners =>
+      'Kharid ki cost sirf owner aur admin dekh sakte hain.';
+
+  @override
+  String npInStock(String quantity) {
+    return 'Stock mein $quantity';
+  }
+
+  @override
+  String npLastCostSmall(String amount) {
+    return 'pichhli cost $amount';
+  }
+
+  @override
+  String npCheckBill(String fields) {
+    return 'Bill se milayein: $fields';
+  }
+
+  @override
+  String npQuantity(String unit) {
+    return 'Quantity ($unit)';
+  }
+
+  @override
+  String npCostPer(String unit) {
+    return 'Cost, har $unit';
+  }
+
+  @override
+  String get npGstField => 'Is item par GST % (optional)';
+
+  @override
+  String get npGstRate => 'GST rate daalein, jaise 5, 12, 18 ya 28';
+
+  @override
+  String get npCostIs => 'Upar ki cost';
+
+  @override
+  String get npWithGst => 'GST ke saath';
+
+  @override
+  String get npBeforeGst => 'GST se pehle';
+
+  @override
+  String get npBoxTitle => 'Box, free item aur discount';
+
+  @override
+  String npLastPack(String name, String size) {
+    return 'Pichhli baar $size ke $name mein kharida. Yahi rakhein';
+  }
+
+  @override
+  String npPerPack(String unit) {
+    return 'Ek box ya pack mein $unit';
+  }
+
+  @override
+  String npPerPackHelp(String unit) {
+    return 'Bill mein box gine hon to bharein. Stock $unit mein hi gina jayega.';
+  }
+
+  @override
+  String get npPackName => 'Pack ka naam, jaise Box';
+
+  @override
+  String get npFree => 'Free quantity';
+
+  @override
+  String get npFreeHelp => '10 + 1 free ho to upar 10 aur yahan 1 daalein.';
+
+  @override
+  String npLineDiscount(String unit) {
+    return 'Is line par discount ($unit)';
+  }
+
+  @override
+  String get npNewPriceTitle => 'Naya selling price ya MRP';
+
+  @override
+  String get npNewPrice => 'Naya selling price (₹)';
+
+  @override
+  String npNowKeeps(String amount) {
+    return 'Abhi $amount. Khaali chhodein to yahi rahega.';
+  }
+
+  @override
+  String get npNewMrp => 'Naya MRP (₹)';
+
+  @override
+  String get npNoMrp => 'Abhi koi MRP save nahi.';
+
+  @override
+  String get npBatchTitle => 'Batch aur expiry (optional)';
+
+  @override
+  String get npBatchNo => 'Batch number';
+
+  @override
+  String get npChooseExpiry => 'Expiry date chunein';
+
+  @override
+  String get npClearExpiry => 'Expiry hatayein';
+
+  @override
+  String get npAddToPurchase => 'Kharid mein jodein';
+
+  @override
+  String get npUpdateLine => 'Line update karein';
+
+  @override
+  String get npAddAgain => 'Doosri cost ya batch mein phir jodein';
+
+  @override
+  String get npLeaveTitle => 'Naye badlaav save kiye bina niklein?';
+
+  @override
+  String get npLeaveBody =>
+      'Pehle save kiya draft safe hai. Naye badlaav save nahi ho sake.';
+
+  @override
+  String get npLeave => 'Niklein';
+
+  @override
+  String get npBillDiscount => 'Poore bill par discount';
+
+  @override
+  String npMakeIt(String amount) {
+    return '$amount karein';
+  }
+
+  @override
+  String get npHowMuchPaid => 'Kitna diya?';
+
+  @override
+  String get npPaidNow => 'Abhi diya (₹)';
+
+  @override
+  String get npPaidNowNeeded => 'Abhi diya amount daalein';
+
+  @override
+  String npRemoved(String name) {
+    return '$name hata diya';
+  }
+
+  @override
+  String get npTooManySplit =>
+      '200 line tak hi chalengi. Pehle file ko split karein.';
+
+  @override
+  String get npTooMany => '200 line tak hi chalengi.';
+
+  @override
+  String get npMaybeSaved => 'Yeh bill shayad pehle se save hai';
+
+  @override
+  String get npPhotosBefore => 'Yeh photos pehle ek kharid mein jodi gayi thi.';
+
+  @override
+  String npBeforeFrom(String supplier, String date, String amount) {
+    return '$supplier se $date ki $amount ki kharid pehle se hai.';
+  }
+
+  @override
+  String get npThisSupplier => 'is supplier';
+
+  @override
+  String get npAddAnyway => 'Phir bhi jodein';
+
+  @override
+  String get npDoNotAdd => 'Na jodein';
+
+  @override
+  String get npDiscardTitle => 'Kharid ka draft hatayein?';
+
+  @override
+  String get npDiscardBody =>
+      'Save kiya draft aur saari lines hat jayengi. Stock nahi badla hai.';
+
+  @override
+  String get npKeepDraft => 'Draft rakhein';
+
+  @override
+  String npSaved(String items) {
+    return 'Kharid save hui · $items';
+  }
+
+  @override
+  String get npDiscardDraft => 'Draft hatayein';
+
+  @override
+  String get npSaving => 'Kharid save ho rahi hai…';
+
+  @override
+  String get npStockHint => 'Stock tabhi badlega jab aap kharid save karenge.';
+
+  @override
+  String get npSaveNew => 'Save aur nayi';
+
+  @override
+  String npWillOwe(String amount) {
+    return 'Aapko $amount dene honge';
+  }
+
+  @override
+  String get npPaidFull => 'Poora diya';
+
+  @override
+  String get npSavingDraft => 'Draft save ho raha hai…';
+
+  @override
+  String get npDraftSaved => 'Draft is phone par save hai';
+
+  @override
+  String npDraftFailed(String error) {
+    return 'Draft save nahi hua: $error';
+  }
+
+  @override
+  String get npTryAgain => 'Phir se save karein';
+
+  @override
+  String get npChooseSupplier => 'Supplier chunein';
+
+  @override
+  String npOweAlready(String amount) {
+    return 'Pehle se $amount dene hain';
+  }
+
+  @override
+  String get npBillNumber => 'Bill number';
+
+  @override
+  String get npAddNumber => 'Number daalein';
+
+  @override
+  String get npSupplierBillNo => 'Supplier ka bill number';
+
+  @override
+  String get npBillNoHelp => 'Ek hi bill do baar save nahi hoga.';
+
+  @override
+  String get npScanItem => 'Item scan karein';
+
+  @override
+  String get npImportFile => 'File jodein';
+
+  @override
+  String get npGstTyped => 'GST (aapka daala)';
+
+  @override
+  String get npGstOnBill => 'Is bill par GST';
+
+  @override
+  String get npGstAmount => 'GST (₹)';
+
+  @override
+  String npGstBlank(String amount) {
+    return 'Khaali chhodein to items ka GST lagega: $amount';
+  }
+
+  @override
+  String get npGstLeaveOut => 'Jo GST cost mein pehle se hai, use na daalein.';
+
+  @override
+  String get npFreightTitle => 'Bhada aur doosre charges';
+
+  @override
+  String get npCharges => 'Charges (₹)';
+
+  @override
+  String npDiscountPct(String percent) {
+    return 'Discount ($percent%)';
+  }
+
+  @override
+  String npItemsBeforeGst(String items) {
+    return '$items, GST se pehle';
+  }
+
+  @override
+  String get npPrintedTitle => 'Bill par chhapa total';
+
+  @override
+  String get npPrintedField => 'Chhapa total (₹)';
+
+  @override
+  String get npPrintedHelp => 'Storely dekhega ki kharid itni hi banti hai.';
+
+  @override
+  String get npNotYet => 'Abhi nahi';
+
+  @override
+  String get npPartOfIt => 'Thoda';
+
+  @override
+  String get npInFull => 'Poora';
+
+  @override
+  String get npHavePaid => 'Kya aapne pay kar diya?';
+
+  @override
+  String get npUntilChoose =>
+      'Jab tak nahi chunenge, yeh bill dene wale amount mein nahi ginega.';
+
+  @override
+  String get npRestBy => 'Baaki kab tak dena hai';
+
+  @override
+  String get npNote => 'Note';
+
+  @override
+  String get npNoteField => 'Is kharid ka note';
+
+  @override
+  String npDays(int count) {
+    return '$count din';
+  }
+
+  @override
+  String get npPickDate => 'Date chunein';
+
+  @override
+  String get npClearDue => 'Due date hatayein';
+
+  @override
+  String get npNewToShop => 'Aapki shop mein naya';
+
+  @override
+  String npFileRow(String number) {
+    return 'File line $number';
+  }
+
+  @override
+  String npCheck(String fields) {
+    return 'Check karein: $fields';
+  }
+
+  @override
+  String npLineDetails(String name) {
+    return '$name ka GST, box aur discount';
+  }
+
+  @override
+  String npRemove(String name) {
+    return '$name hatayein';
+  }
+
+  @override
+  String get npCheckPrinted => 'Chhape total se milayein';
+
+  @override
+  String npMoreThan(String difference, String total) {
+    return 'Chhape $total se $difference zyada';
+  }
+
+  @override
+  String npLessThan(String difference, String total) {
+    return 'Chhape $total se $difference kam';
+  }
+
+  @override
+  String get npMatches => 'Chhape total se match karta hai';
+
+  @override
+  String npPutRoundOff(String amount) {
+    return '$amount round-off mein daalein';
+  }
+
+  @override
+  String pbCheckDetails(String fields) {
+    return 'Bill ki yeh details check karein: $fields.';
+  }
+
+  @override
+  String pbCheckLine(String name, String fields) {
+    return '$name check karein: $fields.';
+  }
+
+  @override
+  String get pbDiscountOver => 'Discount bill ke amount se zyada hai.';
+
+  @override
+  String get pbRoundOffBig =>
+      'Round-off bahut zyada hai. Item ke rate check karein.';
+
+  @override
+  String pbMismatch(String printed, String total) {
+    return 'Bill par $printed hai par yahan $total ban raha hai. Items, GST, charges, discount aur round-off check karein.';
+  }
+
+  @override
+  String get pbNeedSupplier => 'Payment likhne ke liye supplier chunein.';
+
+  @override
+  String get pbNeedPaid => 'Abhi diya amount daalein.';
+
+  @override
+  String get pbPaidCovers =>
+      'Diya amount poore bill ke barabar hai. \"Poora\" chunein.';
+
+  @override
+  String get pbDueEarly => 'Due date kharid ki date se pehle hai.';
+
+  @override
+  String get pfBillNumber => 'bill number';
+
+  @override
+  String get pfBillDate => 'bill ki date';
+
+  @override
+  String get pfFreight => 'bhada';
+
+  @override
+  String get pfRoundOff => 'round-off';
+
+  @override
+  String get pfPrinted => 'chhapa total';
+
+  @override
+  String get pfFree => 'free quantity';
+
+  @override
+  String get pfPackSize => 'ek box ya pack mein kitne';
+
+  @override
+  String get pfBatch => 'batch';
+
+  @override
+  String get pfExpiry => 'expiry';
+
+  @override
+  String get pfQuantity => 'quantity';
+
+  @override
+  String get pfRate => 'rate';
+
+  @override
+  String get pfDiscount => 'discount';
+
+  @override
+  String get brWhich => 'Yeh kaun sa item hai?';
+
+  @override
+  String get brNeedName => 'Item ka naam daalein';
+
+  @override
+  String get brNameTaken =>
+      'Is naam ka item pehle se hai. Use chunne ke liye Badlein dabayein.';
+
+  @override
+  String get brNeedPrice => 'Selling price daalein';
+
+  @override
+  String get brNeedUnit => 'Unit daalein';
+
+  @override
+  String get brNeedPack => 'Ek mein kitne hain, yeh daalein';
+
+  @override
+  String get brLeaveTitle => 'Yeh bill chhodein?';
+
+  @override
+  String get brLeaveBody =>
+      'Kuch nahi joda gaya. Baad mein iski photo phir se padhni hogi.';
+
+  @override
+  String get brStay => 'Rukein';
+
+  @override
+  String get brTitle => 'Items check karein';
+
+  @override
+  String brWaiting(int count) {
+    return '$count ka jawab baaki';
+  }
+
+  @override
+  String brAdd(int count) {
+    return '$count item kharid mein jodein';
+  }
+
+  @override
+  String get brIntro =>
+      'Storely Stocker bill galat padh sakta hai. Batayein ki har line kaun sa item hai. Phir Storely amount milayega aur jo dekhna hai use dikhayega.';
+
+  @override
+  String brFrom(String name) {
+    return '“$name” ka bill';
+  }
+
+  @override
+  String brOnPurchase(String name) {
+    return 'Is kharid ka supplier: $name';
+  }
+
+  @override
+  String brAddSupplier(String name) {
+    return '“$name” ko naya supplier jodein';
+  }
+
+  @override
+  String brShowAll(int count) {
+    return 'Saari $count lines dikhayein';
+  }
+
+  @override
+  String get brOnBill => 'Bill par';
+
+  @override
+  String get brNoName => 'Naam padha nahi gaya';
+
+  @override
+  String get brLeftOut => 'Is kharid mein nahi hai';
+
+  @override
+  String brYourItem(String name) {
+    return 'Aapka item: $name';
+  }
+
+  @override
+  String get brNewForShop => 'Aapki shop ka naya item';
+
+  @override
+  String get brItemName => 'Item ka naam';
+
+  @override
+  String get brSameNew => 'Upar wala hi naya item';
+
+  @override
+  String get brPrice => 'Selling price (₹)';
+
+  @override
+  String get brUnit => 'Unit, jaise pcs ya kg';
+
+  @override
+  String brInOne(String unit, String pack) {
+    return 'Ek $pack mein $unit';
+  }
+
+  @override
+  String brInOneHelp(String unit) {
+    return 'Stock $unit mein gina jaata hai. Bill bhi $unit mein ho to 1 daalein.';
+  }
+
+  @override
+  String get brChange => 'Badlein';
+
+  @override
+  String get brAnother => 'Doosra item';
+
+  @override
+  String get brPutBack => 'Wapas layein';
+
+  @override
+  String get brLeaveOut => 'Chhod dein';
+
+  @override
+  String get brSearch => 'Apne items khojein';
+
+  @override
+  String brNewNamed(String name) {
+    return 'Naya item “$name”';
+  }
+
+  @override
+  String get irRowLimit =>
+      'Line number 2020 se zyada hai. File split karein ya ise hatayein.';
+
+  @override
+  String irExclude(String problem) {
+    return '$problem Is line ko hatayein ya file theek karein.';
+  }
+
+  @override
+  String get irConflict =>
+      'Code aur barcode alag-alag item ke hain. File theek karein ya ise hatayein.';
+
+  @override
+  String get irChoose => 'Maujooda item chunein ya naya banayein.';
+
+  @override
+  String get irTracked => 'Stock wala item chunein.';
+
+  @override
+  String get irDiffers =>
+      'Code ya barcode is item se alag hai. File theek karein ya naya item banayein.';
+
+  @override
+  String irConvert(String unit) {
+    return 'Jodne se pehle file mein quantity $unit mein badlein.';
+  }
+
+  @override
+  String get irBelongs =>
+      'Yeh code ya barcode kisi item ka hai. Use chunein ya file theek karein.';
+
+  @override
+  String get irNumbers => 'Zero se zyada quantity aur sahi cost daalein.';
+
+  @override
+  String get irDecimals => 'Sahi number daalein, chaar decimal tak.';
+
+  @override
+  String get irCreate => 'Naya item banayein';
+
+  @override
+  String irExisting(String name, String code) {
+    return 'Maujooda: $name · $code';
+  }
+
+  @override
+  String get irNoCode => 'code nahi';
+
+  @override
+  String irSameAs(int number, String name) {
+    return 'Line $number wala hi naya item: $name';
+  }
+
+  @override
+  String irLinked(String name) {
+    return 'Juda item: $name';
+  }
+
+  @override
+  String get irSelectOne => 'Kam se kam ek sahi line chunein.';
+
+  @override
+  String irReviewRow(int number) {
+    return 'Jodne se pehle line $number dekhein.';
+  }
+
+  @override
+  String get irConfirmRepeat => 'Batayein ki yeh sach mein doosri kharid hai.';
+
+  @override
+  String get irIdentical =>
+      'Ek hi naye item ki sab lines mein details ek jaisi honi chahiye. File theek karein ya alag item chunein.';
+
+  @override
+  String get irTitle => 'Kharid ki file dekhein';
+
+  @override
+  String get irOwners => 'Yeh sirf owner aur admin ke liye hai.';
+
+  @override
+  String get irIntro =>
+      'Har line dekhein. Jahan sirf naam milta hai, wahan aap chunein. Maujooda items ke daam ke rules wahi rahenge.';
+
+  @override
+  String get irRemember =>
+      'Lines jodne par aapke chunaav save honge. Storely yaad rakhega ki supplier ka kaun sa naam kis item ka hai.';
+
+  @override
+  String get irMaybe => 'Yeh file shayad pehle se darj hai';
+
+  @override
+  String get irMaybeHint =>
+      'Tabhi haan karein jab yeh sach mein doosri kharid ho.';
+
+  @override
+  String irRow(int number, String name) {
+    return 'Line $number: $name';
+  }
+
+  @override
+  String get irInvalid => 'Galat line';
+
+  @override
+  String get irIncluded => 'Shaamil';
+
+  @override
+  String get irExcluded => 'Shaamil nahi';
+
+  @override
+  String get irMatch => 'Milta item';
+
+  @override
+  String get irChooseHint => 'Item chunein';
+
+  @override
+  String get irUnitCost => 'Ek ki cost';
+
+  @override
+  String irLineTotal(String amount) {
+    return 'Line total: $amount';
+  }
+
+  @override
+  String irBatch(String number) {
+    return 'Batch: $number';
+  }
+
+  @override
+  String irExpiry(String date) {
+    return 'Expiry: $date';
+  }
+
+  @override
+  String get irAdd => 'Dekhi hui lines jodein';
+
+  @override
+  String get errGeneric => 'Kuch gadbad hui. Phir se try karein.';
+
+  @override
+  String get errNetwork =>
+      'Connect nahi hua. Internet dekhein aur phir se try karein.';
+
+  @override
+  String get askHeldTitle => 'Hold kiya bill hatayein?';
+
+  @override
+  String askHeldBody(String name) {
+    return '“$name” aur iske items hat jayenge.';
+  }
+
+  @override
+  String get askHandoffTitle => 'Yeh cart hatayein?';
+
+  @override
+  String get askInviteTitle => 'Yeh invite cancel karein?';
+
+  @override
+  String askInviteBody(String email) {
+    return '$email isse aapki shop mein nahi jud payenge.';
+  }
+
+  @override
+  String get askInviteKeep => 'Invite rakhein';
+
+  @override
+  String get askInviteAction => 'Invite cancel karein';
+
+  @override
+  String askFieldTitle(String name) {
+    return '“$name” hatayein?';
+  }
+
+  @override
+  String get askFieldBody =>
+      'Is field mein bhari details kisi party mein nahi dikhengi.';
+
+  @override
+  String get askPriceTitle => 'Yeh price hatayein?';
+
+  @override
+  String askPriceBody(String party, String item) {
+    return '$party ke bill mein $item ka normal price lagega.';
+  }
+
+  @override
+  String get askPriceAction => 'Hatayein';
+
+  @override
+  String get askUnitBody => 'Yeh unit baad mein phir jod sakte hain.';
+
+  @override
+  String get askLeaveTitle => 'Badlaav chhod dein?';
+
+  @override
+  String get askPartyLeave =>
+      'Is party ki bhari details abhi save nahi hui hain.';
+
+  @override
+  String get inviteBadEmail => 'Poora email daalein, jaise name@gmail.com';
 }

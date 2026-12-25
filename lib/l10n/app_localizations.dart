@@ -8234,6 +8234,2526 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deletes your account and its cloud copy for good'**
   String get accDeleteSub;
+
+  /// No description provided for @expAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get expAdd;
+
+  /// No description provided for @expEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit expense'**
+  String get expEdit;
+
+  /// No description provided for @expSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent this month'**
+  String get expSpent;
+
+  /// No description provided for @expSpentIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent in {month}'**
+  String expSpentIn(String month);
+
+  /// No description provided for @expPrevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get expPrevMonth;
+
+  /// No description provided for @expNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get expNextMonth;
+
+  /// No description provided for @expAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All expenses'**
+  String get expAll;
+
+  /// No description provided for @expShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get expShowAll;
+
+  /// No description provided for @expEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses this month'**
+  String get expEmpty;
+
+  /// No description provided for @expEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rent, salary, tea or transport to see your real profit.'**
+  String get expEmptyHint;
+
+  /// No description provided for @expDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete expense?'**
+  String get expDeleteTitle;
+
+  /// No description provided for @expDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this {category} expense of {amount}?'**
+  String expDeleteBody(String category, String amount);
+
+  /// No description provided for @expDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense deleted'**
+  String get expDeleted;
+
+  /// No description provided for @expLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses could not be loaded'**
+  String get expLoadFailed;
+
+  /// No description provided for @expDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete: {error}'**
+  String expDeleteFailed(String error);
+
+  /// No description provided for @expAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get expAmount;
+
+  /// No description provided for @expAmountNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount'**
+  String get expAmountNeeded;
+
+  /// No description provided for @expWhatFor.
+  ///
+  /// In en, this message translates to:
+  /// **'What was it for?'**
+  String get expWhatFor;
+
+  /// No description provided for @expPaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get expPaidBy;
+
+  /// No description provided for @expBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get expBank;
+
+  /// No description provided for @expYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get expYesterday;
+
+  /// No description provided for @expAddNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get expAddNote;
+
+  /// No description provided for @expNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get expNote;
+
+  /// No description provided for @expSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get expSaving;
+
+  /// No description provided for @expSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save expense'**
+  String get expSave;
+
+  /// No description provided for @expCatRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get expCatRent;
+
+  /// No description provided for @expCatSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get expCatSalary;
+
+  /// No description provided for @expCatElectricity.
+  ///
+  /// In en, this message translates to:
+  /// **'Electricity'**
+  String get expCatElectricity;
+
+  /// No description provided for @expCatTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get expCatTransport;
+
+  /// No description provided for @expCatTea.
+  ///
+  /// In en, this message translates to:
+  /// **'Tea & snacks'**
+  String get expCatTea;
+
+  /// No description provided for @expCatRepairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs'**
+  String get expCatRepairs;
+
+  /// No description provided for @expCatPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone & internet'**
+  String get expCatPhone;
+
+  /// No description provided for @expCatOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get expCatOther;
+
+  /// No description provided for @purNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New purchase'**
+  String get purNew;
+
+  /// No description provided for @purOwnersOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase history is available to owners and admins.'**
+  String get purOwnersOnly;
+
+  /// No description provided for @purLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases could not be loaded'**
+  String get purLoadFailed;
+
+  /// No description provided for @purEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases yet'**
+  String get purEmpty;
+
+  /// No description provided for @purEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a supplier bill to add its stock and keep track of what you owe.'**
+  String get purEmptyHint;
+
+  /// No description provided for @purSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier, bill number or item'**
+  String get purSearch;
+
+  /// No description provided for @purClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get purClearSearch;
+
+  /// No description provided for @purNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here'**
+  String get purNothing;
+
+  /// No description provided for @purNothingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another search or filter.'**
+  String get purNothingHint;
+
+  /// No description provided for @purNoSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'No supplier'**
+  String get purNoSupplier;
+
+  /// No description provided for @purFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get purFilterAll;
+
+  /// No description provided for @purFilterToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get purFilterToPay;
+
+  /// No description provided for @purFilterOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get purFilterOverdue;
+
+  /// No description provided for @purReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get purReturned;
+
+  /// No description provided for @purSuppliersToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers to pay'**
+  String get purSuppliersToPay;
+
+  /// No description provided for @purPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get purPay;
+
+  /// No description provided for @purView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get purView;
+
+  /// No description provided for @purPayTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {name}'**
+  String purPayTo(String name);
+
+  /// No description provided for @purViewWho.
+  ///
+  /// In en, this message translates to:
+  /// **'View {name}'**
+  String purViewWho(String name);
+
+  /// No description provided for @purDaysLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day late} other{{count} days late}}'**
+  String purDaysLate(int count);
+
+  /// No description provided for @purDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String purDueOn(String date);
+
+  /// No description provided for @purNoDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get purNoDueDate;
+
+  /// No description provided for @purBoughtMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought this month'**
+  String get purBoughtMonth;
+
+  /// No description provided for @purAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All purchases'**
+  String get purAll;
+
+  /// No description provided for @purBillNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill {number}'**
+  String purBillNo(String number);
+
+  /// No description provided for @purLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String purLeft(String amount);
+
+  /// No description provided for @purSyncReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync needs review'**
+  String get purSyncReview;
+
+  /// No description provided for @purSyncWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to sync'**
+  String get purSyncWaiting;
+
+  /// No description provided for @purOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get purOnline;
+
+  /// No description provided for @purReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed'**
+  String get purReversed;
+
+  /// No description provided for @purOverdueDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Overdue 1 day} other{Overdue {count} days}}'**
+  String purOverdueDays(int count);
+
+  /// No description provided for @purPartPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Part paid'**
+  String get purPartPaid;
+
+  /// No description provided for @purNotNoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment not noted'**
+  String get purNotNoted;
+
+  /// No description provided for @purErrPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reverse this purchase while supplier payments are recorded against it. Reverse those payments first.'**
+  String get purErrPayments;
+
+  /// No description provided for @purErrStockUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot complete this action because some of the received stock has already been sold or adjusted.'**
+  String get purErrStockUsed;
+
+  /// No description provided for @purErrReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reverse this purchase because purchase returns (debit notes) have already been recorded against it.'**
+  String get purErrReturns;
+
+  /// No description provided for @purErrReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase has already been reversed.'**
+  String get purErrReversed;
+
+  /// No description provided for @purErrRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a refund method because the return exceeds the remaining balance due.'**
+  String get purErrRefund;
+
+  /// No description provided for @purTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment terms'**
+  String get purTerms;
+
+  /// No description provided for @purTaxField.
+  ///
+  /// In en, this message translates to:
+  /// **'GST / Tax (₹)'**
+  String get purTaxField;
+
+  /// No description provided for @purOtherCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'Other charges (₹)'**
+  String get purOtherCharges;
+
+  /// No description provided for @purDiscountField.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount (₹)'**
+  String get purDiscountField;
+
+  /// No description provided for @purRoundOffField.
+  ///
+  /// In en, this message translates to:
+  /// **'Round-off (₹)'**
+  String get purRoundOffField;
+
+  /// No description provided for @purRoundOffHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a minus sign when the bill was rounded down.'**
+  String get purRoundOffHelp;
+
+  /// No description provided for @purPayStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment status'**
+  String get purPayStatus;
+
+  /// No description provided for @purPaidNowAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount paid now (₹)'**
+  String get purPaidNowAmount;
+
+  /// No description provided for @purPayMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get purPayMethod;
+
+  /// No description provided for @purSetDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Set due date (optional)'**
+  String get purSetDue;
+
+  /// No description provided for @purDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date: {date}'**
+  String purDueDate(String date);
+
+  /// No description provided for @purBadAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter valid amounts with up to two decimals.'**
+  String get purBadAmounts;
+
+  /// No description provided for @purBadPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid partial payment amount.'**
+  String get purBadPartial;
+
+  /// No description provided for @purSaveTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Save terms'**
+  String get purSaveTerms;
+
+  /// No description provided for @purTermsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment terms recorded.'**
+  String get purTermsSaved;
+
+  /// No description provided for @purReturnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Return items (Debit note)'**
+  String get purReturnTitle;
+
+  /// No description provided for @purReturnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Returnable: {quantity} · {cost}'**
+  String purReturnable(String quantity, String cost);
+
+  /// No description provided for @purReturnQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Return qty'**
+  String get purReturnQty;
+
+  /// No description provided for @purReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (min 3 characters)'**
+  String get purReason;
+
+  /// No description provided for @purTaxCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax / GST credit (₹, optional)'**
+  String get purTaxCredit;
+
+  /// No description provided for @purReturnTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Return total: {amount}'**
+  String purReturnTotal(String amount);
+
+  /// No description provided for @purRefundDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund due from supplier: {amount}'**
+  String purRefundDue(String amount);
+
+  /// No description provided for @purRefundMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund method'**
+  String get purRefundMethod;
+
+  /// No description provided for @purReasonShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason of at least 3 characters.'**
+  String get purReasonShort;
+
+  /// No description provided for @purBadQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid quantity for {name}.'**
+  String purBadQty(String name);
+
+  /// No description provided for @purQtyOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Return qty for {name} exceeds {limit}.'**
+  String purQtyOver(String name, String limit);
+
+  /// No description provided for @purReturnNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a return quantity for at least one item.'**
+  String get purReturnNone;
+
+  /// No description provided for @purBadTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid tax amount.'**
+  String get purBadTax;
+
+  /// No description provided for @purRecordReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Record return'**
+  String get purRecordReturn;
+
+  /// No description provided for @purReturnSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase return recorded.'**
+  String get purReturnSaved;
+
+  /// No description provided for @purReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse purchase'**
+  String get purReverse;
+
+  /// No description provided for @purReverseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversing removes the received stock and excludes this purchase from supplier dues.'**
+  String get purReverseBody;
+
+  /// No description provided for @purReverseReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversal reason (min 3 characters)'**
+  String get purReverseReason;
+
+  /// No description provided for @purReverseDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase reversed.'**
+  String get purReverseDone;
+
+  /// No description provided for @purOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get purOne;
+
+  /// No description provided for @purReversedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed purchase'**
+  String get purReversedTitle;
+
+  /// No description provided for @purReasonIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String purReasonIs(String reason);
+
+  /// No description provided for @purReversedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed on {date}'**
+  String purReversedOn(String date);
+
+  /// No description provided for @purPaySupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay supplier'**
+  String get purPaySupplier;
+
+  /// No description provided for @purReturnItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Return items'**
+  String get purReturnItems;
+
+  /// No description provided for @purNotNotedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment is not noted, so this bill is left out of what you owe.'**
+  String get purNotNotedHint;
+
+  /// No description provided for @purSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to sync this shop to record payment terms, return items or reverse a purchase.'**
+  String get purSignInHint;
+
+  /// No description provided for @purFreight.
+  ///
+  /// In en, this message translates to:
+  /// **'Freight'**
+  String get purFreight;
+
+  /// No description provided for @purRoundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Round-off'**
+  String get purRoundOff;
+
+  /// No description provided for @purItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String purItems(int count);
+
+  /// No description provided for @purPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get purPayments;
+
+  /// No description provided for @purDebitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit note'**
+  String get purDebitNote;
+
+  /// No description provided for @purReturnNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Return {number}'**
+  String purReturnNo(String number);
+
+  /// No description provided for @purTakenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken off what you owe'**
+  String get purTakenOff;
+
+  /// No description provided for @purRefundBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund · {method}'**
+  String purRefundBy(String method);
+
+  /// No description provided for @purPaidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount}'**
+  String purPaidAmount(String amount);
+
+  /// No description provided for @purYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount}'**
+  String purYouOwe(String amount);
+
+  /// No description provided for @purAllPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to pay'**
+  String get purAllPaid;
+
+  /// No description provided for @purPayBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by {date}'**
+  String purPayBy(String date);
+
+  /// No description provided for @purBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {number}'**
+  String purBatch(String number);
+
+  /// No description provided for @purExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String purExpires(String date);
+
+  /// No description provided for @purCountReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} returned'**
+  String purCountReturned(String quantity);
+
+  /// No description provided for @spayNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier payments require admin access.'**
+  String get spayNoAccess;
+
+  /// No description provided for @spayLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load supplier payments'**
+  String get spayLoadFailed;
+
+  /// No description provided for @spaySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment saved on this device. Sync to confirm it with the shop.'**
+  String get spaySaved;
+
+  /// No description provided for @spayReverseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse supplier payment'**
+  String get spayReverseTitle;
+
+  /// No description provided for @spayReverseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversing restores the balance due on the allocated purchase receipts.'**
+  String get spayReverseBody;
+
+  /// No description provided for @spayReverseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse payment'**
+  String get spayReverseAction;
+
+  /// No description provided for @spayReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier payment reversed.'**
+  String get spayReversed;
+
+  /// No description provided for @spayNotSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get spayNotSynced;
+
+  /// No description provided for @spayLastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced: {time}'**
+  String spayLastSynced(String time);
+
+  /// No description provided for @spayFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention / Failed'**
+  String get spayFailed;
+
+  /// No description provided for @spayConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get spayConfirmed;
+
+  /// No description provided for @spayLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local only'**
+  String get spayLocal;
+
+  /// No description provided for @spayPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending sync'**
+  String get spayPending;
+
+  /// No description provided for @spayBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed balance: {amount}'**
+  String spayBalance(String amount);
+
+  /// No description provided for @spayPendingHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending on this device: {amount}'**
+  String spayPendingHere(String amount);
+
+  /// No description provided for @spayProjected.
+  ///
+  /// In en, this message translates to:
+  /// **'Projected balance after sync: {amount}'**
+  String spayProjected(String amount);
+
+  /// No description provided for @spayUnrecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} purchase(s) have unrecorded payment terms and are excluded from dues.'**
+  String spayUnrecorded(int count);
+
+  /// No description provided for @spayFailedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} queued payment(s) need attention.'**
+  String spayFailedCount(int count);
+
+  /// No description provided for @spayReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase receipts'**
+  String get spayReceipts;
+
+  /// No description provided for @spayNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get spayNotRecorded;
+
+  /// No description provided for @spayAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocation'**
+  String get spayAllocation;
+
+  /// No description provided for @spayFifo.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest unpaid bills (FIFO)'**
+  String get spayFifo;
+
+  /// No description provided for @spayAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (₹)'**
+  String get spayAmount;
+
+  /// No description provided for @spayReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference (optional)'**
+  String get spayReference;
+
+  /// No description provided for @spayDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment date: {date}'**
+  String spayDate(String date);
+
+  /// No description provided for @spaySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save payment on this device'**
+  String get spaySave;
+
+  /// No description provided for @spaySync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync payments'**
+  String get spaySync;
+
+  /// No description provided for @spayConfirmedList.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed server payments'**
+  String get spayConfirmedList;
+
+  /// No description provided for @spayRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Ref: {reference}'**
+  String spayRef(String reference);
+
+  /// No description provided for @spayReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse'**
+  String get spayReverse;
+
+  /// No description provided for @spayQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Device payment queue'**
+  String get spayQueue;
+
+  /// No description provided for @spayOneInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Specific invoice'**
+  String get spayOneInvoice;
+
+  /// No description provided for @npDecimals.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number with up to {places} decimal places'**
+  String npDecimals(int places);
+
+  /// No description provided for @npPercentOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Of {amount}, the items with GST'**
+  String npPercentOf(String amount);
+
+  /// No description provided for @npPercentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} off {total}'**
+  String npPercentOff(String amount, String total);
+
+  /// No description provided for @npDiscountPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount (%)'**
+  String get npDiscountPercent;
+
+  /// No description provided for @npMax100.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 100 or less'**
+  String get npMax100;
+
+  /// No description provided for @npPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent (%)'**
+  String get npPercent;
+
+  /// No description provided for @npRupees.
+  ///
+  /// In en, this message translates to:
+  /// **'Rupees (₹)'**
+  String get npRupees;
+
+  /// No description provided for @npUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished purchases'**
+  String get npUnfinished;
+
+  /// No description provided for @npStartNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new purchase'**
+  String get npStartNew;
+
+  /// No description provided for @npAddNewSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new supplier'**
+  String get npAddNewSupplier;
+
+  /// No description provided for @npAddNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Add “{name}”'**
+  String npAddNamed(String name);
+
+  /// No description provided for @npWhoFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this bill from?'**
+  String get npWhoFrom;
+
+  /// No description provided for @npSearchSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search suppliers'**
+  String get npSearchSuppliers;
+
+  /// No description provided for @npCashPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash purchase, nothing to pay later'**
+  String get npCashPurchase;
+
+  /// No description provided for @npMaxLines.
+  ///
+  /// In en, this message translates to:
+  /// **'A purchase can have up to {count} lines.'**
+  String npMaxLines(int count);
+
+  /// No description provided for @npOwnersOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases are available to owners and admins'**
+  String get npOwnersOnly;
+
+  /// No description provided for @npDraftKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Your draft is preserved.'**
+  String get npDraftKept;
+
+  /// No description provided for @npItemSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, code or barcode'**
+  String get npItemSearch;
+
+  /// No description provided for @npFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String npFrom(String name);
+
+  /// No description provided for @npRunningLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Running low'**
+  String get npRunningLow;
+
+  /// No description provided for @npNewItem.
+  ///
+  /// In en, this message translates to:
+  /// **'New item'**
+  String get npNewItem;
+
+  /// No description provided for @npNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No items match'**
+  String get npNoMatch;
+
+  /// No description provided for @npNoMatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only items that keep stock show here. Add it as a new item if it is not in your shop yet.'**
+  String get npNoMatchHint;
+
+  /// No description provided for @npAddNewItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new item'**
+  String get npAddNewItem;
+
+  /// No description provided for @npOnBill.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} on this bill'**
+  String npOnBill(String items);
+
+  /// No description provided for @npPacksFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} free'**
+  String npPacksFree(String quantity);
+
+  /// No description provided for @npPackEach.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} each'**
+  String npPackEach(String quantity);
+
+  /// No description provided for @npPercentOffLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String npPercentOffLine(String percent);
+
+  /// No description provided for @npAmountOffLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} off'**
+  String npAmountOffLine(String amount);
+
+  /// No description provided for @npInclGst.
+  ///
+  /// In en, this message translates to:
+  /// **'incl. {rate}% GST'**
+  String npInclGst(String rate);
+
+  /// No description provided for @npPlusGst.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {rate}% GST'**
+  String npPlusGst(String rate);
+
+  /// No description provided for @npNoCost.
+  ///
+  /// In en, this message translates to:
+  /// **'No cost yet'**
+  String get npNoCost;
+
+  /// No description provided for @npLastCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Last cost {amount}'**
+  String npLastCost(String amount);
+
+  /// No description provided for @npStock.
+  ///
+  /// In en, this message translates to:
+  /// **'stock {quantity}'**
+  String npStock(String quantity);
+
+  /// No description provided for @npCameIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Came in {name} of {size}. Tap to use'**
+  String npCameIn(String name, String size);
+
+  /// No description provided for @npPacks.
+  ///
+  /// In en, this message translates to:
+  /// **'packs'**
+  String get npPacks;
+
+  /// No description provided for @npPack.
+  ///
+  /// In en, this message translates to:
+  /// **'pack'**
+  String get npPack;
+
+  /// No description provided for @npAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get npAdd;
+
+  /// No description provided for @npLines.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lines'**
+  String npLines(int count);
+
+  /// No description provided for @npOneLess.
+  ///
+  /// In en, this message translates to:
+  /// **'One less {name}'**
+  String npOneLess(String name);
+
+  /// No description provided for @npOneMore.
+  ///
+  /// In en, this message translates to:
+  /// **'One more {name}'**
+  String npOneMore(String name);
+
+  /// No description provided for @npQtyPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a quantity greater than zero'**
+  String get npQtyPositive;
+
+  /// No description provided for @npBadCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid cost'**
+  String get npBadCost;
+
+  /// No description provided for @npAdds.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds {quantity} at {cost} each{mode}. Line total {total}.'**
+  String npAdds(String quantity, String cost, String mode, String total);
+
+  /// No description provided for @npModeWith.
+  ///
+  /// In en, this message translates to:
+  /// **'(with GST)'**
+  String get npModeWith;
+
+  /// No description provided for @npModeBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'(before GST)'**
+  String get npModeBefore;
+
+  /// No description provided for @npCostUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost up {percent}% from {amount}.'**
+  String npCostUp(String percent, String amount);
+
+  /// No description provided for @npCostDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost down {percent}% from {amount}.'**
+  String npCostDown(String percent, String amount);
+
+  /// No description provided for @npCostsOwners.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase costs are available to owners and admins only.'**
+  String get npCostsOwners;
+
+  /// No description provided for @npInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock {quantity}'**
+  String npInStock(String quantity);
+
+  /// No description provided for @npLastCostSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'last cost {amount}'**
+  String npLastCostSmall(String amount);
+
+  /// No description provided for @npCheckBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Check against the bill: {fields}'**
+  String npCheckBill(String fields);
+
+  /// No description provided for @npQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity ({unit})'**
+  String npQuantity(String unit);
+
+  /// No description provided for @npCostPer.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per {unit}'**
+  String npCostPer(String unit);
+
+  /// No description provided for @npGstField.
+  ///
+  /// In en, this message translates to:
+  /// **'GST % on this item (optional)'**
+  String get npGstField;
+
+  /// No description provided for @npGstRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a GST rate such as 5, 12, 18 or 28'**
+  String get npGstRate;
+
+  /// No description provided for @npCostIs.
+  ///
+  /// In en, this message translates to:
+  /// **'The cost above is'**
+  String get npCostIs;
+
+  /// No description provided for @npWithGst.
+  ///
+  /// In en, this message translates to:
+  /// **'With GST'**
+  String get npWithGst;
+
+  /// No description provided for @npBeforeGst.
+  ///
+  /// In en, this message translates to:
+  /// **'Before GST'**
+  String get npBeforeGst;
+
+  /// No description provided for @npBoxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Box, free items and discount'**
+  String get npBoxTitle;
+
+  /// No description provided for @npLastPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought last time in {name} of {size}. Use this'**
+  String npLastPack(String name, String size);
+
+  /// No description provided for @npPerPack.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} in one box or pack'**
+  String npPerPack(String unit);
+
+  /// No description provided for @npPerPackHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill this when the bill counts boxes. Stock still counts {unit}.'**
+  String npPerPackHelp(String unit);
+
+  /// No description provided for @npPackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack name, such as Box'**
+  String get npPackName;
+
+  /// No description provided for @npFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free quantity'**
+  String get npFree;
+
+  /// No description provided for @npFreeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For 10 + 1 free, enter 10 above and 1 here.'**
+  String get npFreeHelp;
+
+  /// No description provided for @npLineDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount on this line ({unit})'**
+  String npLineDiscount(String unit);
+
+  /// No description provided for @npNewPriceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New selling price or MRP'**
+  String get npNewPriceTitle;
+
+  /// No description provided for @npNewPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'New selling price (₹)'**
+  String get npNewPrice;
+
+  /// No description provided for @npNowKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'Now {amount}. Blank keeps it.'**
+  String npNowKeeps(String amount);
+
+  /// No description provided for @npNewMrp.
+  ///
+  /// In en, this message translates to:
+  /// **'New MRP (₹)'**
+  String get npNewMrp;
+
+  /// No description provided for @npNoMrp.
+  ///
+  /// In en, this message translates to:
+  /// **'No MRP saved yet.'**
+  String get npNoMrp;
+
+  /// No description provided for @npBatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch and expiry (optional)'**
+  String get npBatchTitle;
+
+  /// No description provided for @npBatchNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch number'**
+  String get npBatchNo;
+
+  /// No description provided for @npChooseExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose expiry date'**
+  String get npChooseExpiry;
+
+  /// No description provided for @npClearExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear expiry'**
+  String get npClearExpiry;
+
+  /// No description provided for @npAddToPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to purchase'**
+  String get npAddToPurchase;
+
+  /// No description provided for @npUpdateLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Update line'**
+  String get npUpdateLine;
+
+  /// No description provided for @npAddAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Add again at another cost or batch'**
+  String get npAddAgain;
+
+  /// No description provided for @npLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving recent edits?'**
+  String get npLeaveTitle;
+
+  /// No description provided for @npLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your previously saved draft is preserved. Recent edits could not be saved.'**
+  String get npLeaveBody;
+
+  /// No description provided for @npLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get npLeave;
+
+  /// No description provided for @npBillDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount on the whole bill'**
+  String get npBillDiscount;
+
+  /// No description provided for @npMakeIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it {amount}'**
+  String npMakeIt(String amount);
+
+  /// No description provided for @npHowMuchPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'How much did you pay?'**
+  String get npHowMuchPaid;
+
+  /// No description provided for @npPaidNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid now (₹)'**
+  String get npPaidNow;
+
+  /// No description provided for @npPaidNowNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount paid now'**
+  String get npPaidNowNeeded;
+
+  /// No description provided for @npRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed'**
+  String npRemoved(String name);
+
+  /// No description provided for @npTooManySplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Use up to 200 purchase rows. Split this file first.'**
+  String get npTooManySplit;
+
+  /// No description provided for @npTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Use up to 200 purchase rows.'**
+  String get npTooMany;
+
+  /// No description provided for @npMaybeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill may already be saved'**
+  String get npMaybeSaved;
+
+  /// No description provided for @npPhotosBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'These photos were added to a purchase before.'**
+  String get npPhotosBefore;
+
+  /// No description provided for @npBeforeFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a purchase from {supplier} dated {date} for {amount}.'**
+  String npBeforeFrom(String supplier, String date, String amount);
+
+  /// No description provided for @npThisSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'this supplier'**
+  String get npThisSupplier;
+
+  /// No description provided for @npAddAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Add anyway'**
+  String get npAddAnyway;
+
+  /// No description provided for @npDoNotAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not add'**
+  String get npDoNotAdd;
+
+  /// No description provided for @npDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard purchase draft?'**
+  String get npDiscardTitle;
+
+  /// No description provided for @npDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the saved draft and all staged lines? Stock has not changed.'**
+  String get npDiscardBody;
+
+  /// No description provided for @npKeepDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep draft'**
+  String get npKeepDraft;
+
+  /// No description provided for @npSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase saved · {items}'**
+  String npSaved(String items);
+
+  /// No description provided for @npDiscardDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard draft'**
+  String get npDiscardDraft;
+
+  /// No description provided for @npSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving purchase…'**
+  String get npSaving;
+
+  /// No description provided for @npStockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock changes only when you save the purchase.'**
+  String get npStockHint;
+
+  /// No description provided for @npSaveNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & new'**
+  String get npSaveNew;
+
+  /// No description provided for @npWillOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You will owe {amount}'**
+  String npWillOwe(String amount);
+
+  /// No description provided for @npPaidFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in full'**
+  String get npPaidFull;
+
+  /// No description provided for @npSavingDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving draft…'**
+  String get npSavingDraft;
+
+  /// No description provided for @npDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved on this phone'**
+  String get npDraftSaved;
+
+  /// No description provided for @npDraftFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft not saved: {error}'**
+  String npDraftFailed(String error);
+
+  /// No description provided for @npTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try saving again'**
+  String get npTryAgain;
+
+  /// No description provided for @npChooseSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose supplier'**
+  String get npChooseSupplier;
+
+  /// No description provided for @npOweAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount} already'**
+  String npOweAlready(String amount);
+
+  /// No description provided for @npBillNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill number'**
+  String get npBillNumber;
+
+  /// No description provided for @npAddNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Add number'**
+  String get npAddNumber;
+
+  /// No description provided for @npSupplierBillNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier bill number'**
+  String get npSupplierBillNo;
+
+  /// No description provided for @npBillNoHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely stops the same bill from being saved twice.'**
+  String get npBillNoHelp;
+
+  /// No description provided for @npScanItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan an item'**
+  String get npScanItem;
+
+  /// No description provided for @npImportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Import file'**
+  String get npImportFile;
+
+  /// No description provided for @npGstTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'GST (typed)'**
+  String get npGstTyped;
+
+  /// No description provided for @npGstOnBill.
+  ///
+  /// In en, this message translates to:
+  /// **'GST on this bill'**
+  String get npGstOnBill;
+
+  /// No description provided for @npGstAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'GST (₹)'**
+  String get npGstAmount;
+
+  /// No description provided for @npGstBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank uses the GST of the items: {amount}'**
+  String npGstBlank(String amount);
+
+  /// No description provided for @npGstLeaveOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out GST already inside the item costs.'**
+  String get npGstLeaveOut;
+
+  /// No description provided for @npFreightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Freight and other charges'**
+  String get npFreightTitle;
+
+  /// No description provided for @npCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'Charges (₹)'**
+  String get npCharges;
+
+  /// No description provided for @npDiscountPct.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount ({percent}%)'**
+  String npDiscountPct(String percent);
+
+  /// No description provided for @npItemsBeforeGst.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} before GST'**
+  String npItemsBeforeGst(String items);
+
+  /// No description provided for @npPrintedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Total printed on the bill'**
+  String get npPrintedTitle;
+
+  /// No description provided for @npPrintedField.
+  ///
+  /// In en, this message translates to:
+  /// **'Printed total (₹)'**
+  String get npPrintedField;
+
+  /// No description provided for @npPrintedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely checks that the purchase comes to this.'**
+  String get npPrintedHelp;
+
+  /// No description provided for @npNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get npNotYet;
+
+  /// No description provided for @npPartOfIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of it'**
+  String get npPartOfIt;
+
+  /// No description provided for @npInFull.
+  ///
+  /// In en, this message translates to:
+  /// **'In full'**
+  String get npInFull;
+
+  /// No description provided for @npHavePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Have you paid?'**
+  String get npHavePaid;
+
+  /// No description provided for @npUntilChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Until you choose, this bill is left out of what you owe.'**
+  String get npUntilChoose;
+
+  /// No description provided for @npRestBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the rest by'**
+  String get npRestBy;
+
+  /// No description provided for @npNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get npNote;
+
+  /// No description provided for @npNoteField.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for this purchase'**
+  String get npNoteField;
+
+  /// No description provided for @npDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String npDays(int count);
+
+  /// No description provided for @npPickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get npPickDate;
+
+  /// No description provided for @npClearDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear due date'**
+  String get npClearDue;
+
+  /// No description provided for @npNewToShop.
+  ///
+  /// In en, this message translates to:
+  /// **'New to your shop'**
+  String get npNewToShop;
+
+  /// No description provided for @npFileRow.
+  ///
+  /// In en, this message translates to:
+  /// **'File row {number}'**
+  String npFileRow(String number);
+
+  /// No description provided for @npCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check: {fields}'**
+  String npCheck(String fields);
+
+  /// No description provided for @npLineDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'GST, box and discount of {name}'**
+  String npLineDetails(String name);
+
+  /// No description provided for @npRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String npRemove(String name);
+
+  /// No description provided for @npCheckPrinted.
+  ///
+  /// In en, this message translates to:
+  /// **'Check against the printed total'**
+  String get npCheckPrinted;
+
+  /// No description provided for @npMoreThan.
+  ///
+  /// In en, this message translates to:
+  /// **'{difference} more than the printed {total}'**
+  String npMoreThan(String difference, String total);
+
+  /// No description provided for @npLessThan.
+  ///
+  /// In en, this message translates to:
+  /// **'{difference} less than the printed {total}'**
+  String npLessThan(String difference, String total);
+
+  /// No description provided for @npMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches the printed total'**
+  String get npMatches;
+
+  /// No description provided for @npPutRoundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Put {amount} in round-off'**
+  String npPutRoundOff(String amount);
+
+  /// No description provided for @pbCheckDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Check these bill details: {fields}.'**
+  String pbCheckDetails(String fields);
+
+  /// No description provided for @pbCheckLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Check {name}: {fields}.'**
+  String pbCheckLine(String name, String fields);
+
+  /// No description provided for @pbDiscountOver.
+  ///
+  /// In en, this message translates to:
+  /// **'The discount is more than the bill amount.'**
+  String get pbDiscountOver;
+
+  /// No description provided for @pbRoundOffBig.
+  ///
+  /// In en, this message translates to:
+  /// **'The round-off is too large. Check the item rates.'**
+  String get pbRoundOffBig;
+
+  /// No description provided for @pbMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill says {printed} but this comes to {total}. Check the items, GST, charges, discount and round-off.'**
+  String pbMismatch(String printed, String total);
+
+  /// No description provided for @pbNeedSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a supplier to record payment.'**
+  String get pbNeedSupplier;
+
+  /// No description provided for @pbNeedPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount paid now.'**
+  String get pbNeedPaid;
+
+  /// No description provided for @pbPaidCovers.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount paid covers the bill. Choose Paid in full.'**
+  String get pbPaidCovers;
+
+  /// No description provided for @pbDueEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'The due date is before the purchase date.'**
+  String get pbDueEarly;
+
+  /// No description provided for @pfBillNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'bill number'**
+  String get pfBillNumber;
+
+  /// No description provided for @pfBillDate.
+  ///
+  /// In en, this message translates to:
+  /// **'bill date'**
+  String get pfBillDate;
+
+  /// No description provided for @pfFreight.
+  ///
+  /// In en, this message translates to:
+  /// **'freight'**
+  String get pfFreight;
+
+  /// No description provided for @pfRoundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'round-off'**
+  String get pfRoundOff;
+
+  /// No description provided for @pfPrinted.
+  ///
+  /// In en, this message translates to:
+  /// **'printed total'**
+  String get pfPrinted;
+
+  /// No description provided for @pfFree.
+  ///
+  /// In en, this message translates to:
+  /// **'free quantity'**
+  String get pfFree;
+
+  /// No description provided for @pfPackSize.
+  ///
+  /// In en, this message translates to:
+  /// **'how many in one box or pack'**
+  String get pfPackSize;
+
+  /// No description provided for @pfBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'batch'**
+  String get pfBatch;
+
+  /// No description provided for @pfExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'expiry'**
+  String get pfExpiry;
+
+  /// No description provided for @pfQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'quantity'**
+  String get pfQuantity;
+
+  /// No description provided for @pfRate.
+  ///
+  /// In en, this message translates to:
+  /// **'rate'**
+  String get pfRate;
+
+  /// No description provided for @pfDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'discount'**
+  String get pfDiscount;
+
+  /// No description provided for @brWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which item is this?'**
+  String get brWhich;
+
+  /// No description provided for @brNeedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the item name'**
+  String get brNeedName;
+
+  /// No description provided for @brNameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an item with this name. Tap Change to choose it.'**
+  String get brNameTaken;
+
+  /// No description provided for @brNeedPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the selling price'**
+  String get brNeedPrice;
+
+  /// No description provided for @brNeedUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the unit'**
+  String get brNeedUnit;
+
+  /// No description provided for @brNeedPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Say how many are in one'**
+  String get brNeedPack;
+
+  /// No description provided for @brLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this bill?'**
+  String get brLeaveTitle;
+
+  /// No description provided for @brLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was added. To use this bill later, its photo has to be read again.'**
+  String get brLeaveBody;
+
+  /// No description provided for @brStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get brStay;
+
+  /// No description provided for @brTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the items'**
+  String get brTitle;
+
+  /// No description provided for @brWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} still to answer'**
+  String brWaiting(int count);
+
+  /// No description provided for @brAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 item to the purchase} other{Add {count} items to the purchase}}'**
+  String brAdd(int count);
+
+  /// No description provided for @brIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Storely Stocker can read a bill wrongly. Say which item each line is. Storely then checks the amounts and marks what you should look at.'**
+  String get brIntro;
+
+  /// No description provided for @brFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill from “{name}”'**
+  String brFrom(String name);
+
+  /// No description provided for @brOnPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier on this purchase: {name}'**
+  String brOnPurchase(String name);
+
+  /// No description provided for @brAddSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Add “{name}” as a new supplier'**
+  String brAddSupplier(String name);
+
+  /// No description provided for @brShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} lines'**
+  String brShowAll(int count);
+
+  /// No description provided for @brOnBill.
+  ///
+  /// In en, this message translates to:
+  /// **'On the bill'**
+  String get brOnBill;
+
+  /// No description provided for @brNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name not readable'**
+  String get brNoName;
+
+  /// No description provided for @brLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out of this purchase'**
+  String get brLeftOut;
+
+  /// No description provided for @brYourItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Your item: {name}'**
+  String brYourItem(String name);
+
+  /// No description provided for @brNewForShop.
+  ///
+  /// In en, this message translates to:
+  /// **'New item for your shop'**
+  String get brNewForShop;
+
+  /// No description provided for @brItemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get brItemName;
+
+  /// No description provided for @brSameNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Same new item as above'**
+  String get brSameNew;
+
+  /// No description provided for @brPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling price (₹)'**
+  String get brPrice;
+
+  /// No description provided for @brUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit, such as pcs or kg'**
+  String get brUnit;
+
+  /// No description provided for @brInOne.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} in one {pack}'**
+  String brInOne(String unit, String pack);
+
+  /// No description provided for @brInOneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock counts {unit}. Enter 1 if the bill counts {unit} too.'**
+  String brInOneHelp(String unit);
+
+  /// No description provided for @brChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get brChange;
+
+  /// No description provided for @brAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Another item'**
+  String get brAnother;
+
+  /// No description provided for @brPutBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back'**
+  String get brPutBack;
+
+  /// No description provided for @brLeaveOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get brLeaveOut;
+
+  /// No description provided for @brSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your items'**
+  String get brSearch;
+
+  /// No description provided for @brNewNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'New item “{name}”'**
+  String brNewNamed(String name);
+
+  /// No description provided for @irRowLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Row number exceeds 2020. Split the file or exclude this row.'**
+  String get irRowLimit;
+
+  /// No description provided for @irExclude.
+  ///
+  /// In en, this message translates to:
+  /// **'{problem} Exclude this row or fix the file.'**
+  String irExclude(String problem);
+
+  /// No description provided for @irConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Code and barcode point to different products. Fix the file or exclude this row.'**
+  String get irConflict;
+
+  /// No description provided for @irChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an existing product or create a new product.'**
+  String get irChoose;
+
+  /// No description provided for @irTracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a tracked product.'**
+  String get irTracked;
+
+  /// No description provided for @irDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Code or barcode differs from this product. Correct the file or create a different product.'**
+  String get irDiffers;
+
+  /// No description provided for @irConvert.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert quantity to {unit} in the file before importing.'**
+  String irConvert(String unit);
+
+  /// No description provided for @irBelongs.
+  ///
+  /// In en, this message translates to:
+  /// **'This code or barcode already belongs to a product. Select it or fix the file.'**
+  String get irBelongs;
+
+  /// No description provided for @irNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a positive quantity and a non-negative unit cost.'**
+  String get irNumbers;
+
+  /// No description provided for @irDecimals.
+  ///
+  /// In en, this message translates to:
+  /// **'Use non-negative numbers with up to four decimal places.'**
+  String get irDecimals;
+
+  /// No description provided for @irCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new product'**
+  String get irCreate;
+
+  /// No description provided for @irExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing: {name} · {code}'**
+  String irExisting(String name, String code);
+
+  /// No description provided for @irNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'no code'**
+  String get irNoCode;
+
+  /// No description provided for @irSameAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Same new product as row {number}: {name}'**
+  String irSameAs(int number, String name);
+
+  /// No description provided for @irLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked product: {name}'**
+  String irLinked(String name);
+
+  /// No description provided for @irSelectOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one valid row.'**
+  String get irSelectOne;
+
+  /// No description provided for @irReviewRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Review row {number} before adding.'**
+  String irReviewRow(int number);
+
+  /// No description provided for @irConfirmRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm that this is an intentional repeat.'**
+  String get irConfirmRepeat;
+
+  /// No description provided for @irIdentical.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows linked to one new product must have identical product details. Fix the file or choose separate products.'**
+  String get irIdentical;
+
+  /// No description provided for @irTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review purchase file'**
+  String get irTitle;
+
+  /// No description provided for @irOwners.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase review is available to owners and admins.'**
+  String get irOwners;
+
+  /// No description provided for @irIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Review every row. Name matches need your choice. Existing products keep their pricing rules.'**
+  String get irIntro;
+
+  /// No description provided for @irRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choices are saved after you add the reviewed rows. Storely remembers which item each supplier name means.'**
+  String get irRemember;
+
+  /// No description provided for @irMaybe.
+  ///
+  /// In en, this message translates to:
+  /// **'This file may already be recorded'**
+  String get irMaybe;
+
+  /// No description provided for @irMaybeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm only if this is another real purchase.'**
+  String get irMaybeHint;
+
+  /// No description provided for @irRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {number}: {name}'**
+  String irRow(int number, String name);
+
+  /// No description provided for @irInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid row'**
+  String get irInvalid;
+
+  /// No description provided for @irIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Included'**
+  String get irIncluded;
+
+  /// No description provided for @irExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded'**
+  String get irExcluded;
+
+  /// No description provided for @irMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Product match'**
+  String get irMatch;
+
+  /// No description provided for @irChooseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a product'**
+  String get irChooseHint;
+
+  /// No description provided for @irUnitCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit cost'**
+  String get irUnitCost;
+
+  /// No description provided for @irLineTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Line total: {amount}'**
+  String irLineTotal(String amount);
+
+  /// No description provided for @irBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch: {number}'**
+  String irBatch(String number);
+
+  /// No description provided for @irExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry: {date}'**
+  String irExpiry(String date);
+
+  /// No description provided for @irAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reviewed rows'**
+  String get irAdd;
+
+  /// No description provided for @errGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errGeneric;
+
+  /// No description provided for @errNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect. Check your internet and try again.'**
+  String get errNetwork;
+
+  /// No description provided for @askHeldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete held bill?'**
+  String get askHeldTitle;
+
+  /// No description provided for @askHeldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” and its items will be lost.'**
+  String askHeldBody(String name);
+
+  /// No description provided for @askHandoffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this cart?'**
+  String get askHandoffTitle;
+
+  /// No description provided for @askInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this invite?'**
+  String get askInviteTitle;
+
+  /// No description provided for @askInviteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{email} will not be able to join your shop with it.'**
+  String askInviteBody(String email);
+
+  /// No description provided for @askInviteKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep invite'**
+  String get askInviteKeep;
+
+  /// No description provided for @askInviteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel invite'**
+  String get askInviteAction;
+
+  /// No description provided for @askFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String askFieldTitle(String name);
+
+  /// No description provided for @askFieldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you filled in this field will no longer show for any party.'**
+  String get askFieldBody;
+
+  /// No description provided for @askPriceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this price?'**
+  String get askPriceTitle;
+
+  /// No description provided for @askPriceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{party} will be billed the normal price for {item}.'**
+  String askPriceBody(String party, String item);
+
+  /// No description provided for @askPriceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get askPriceAction;
+
+  /// No description provided for @askUnitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add this unit again later.'**
+  String get askUnitBody;
+
+  /// No description provided for @askLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get askLeaveTitle;
+
+  /// No description provided for @askPartyLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'What you entered for this party is not saved yet.'**
+  String get askPartyLeave;
+
+  /// No description provided for @inviteBadEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full email address, such as name@gmail.com'**
+  String get inviteBadEmail;
 }
 
 class _AppLocalizationsDelegate

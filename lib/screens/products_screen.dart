@@ -139,6 +139,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   final Set<String> _selectedSuppliers = {};
   final Set<int> _selectedProductIds = {};
   bool _isLoading = true;
+  Object? _loadError;
   final _searchCtrl = TextEditingController();
 
   /// Selection mode opened from ⋮ before anything is picked.
@@ -265,7 +266,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Future<void> _loadProducts() async {
     if (!mounted) return;
     // Only the first load shows a skeleton; reloads swap the list quietly.
-    if (_allProducts.isEmpty) setState(() => _isLoading = true);
+    if (_allProducts.isEmpty) {
+      setState(() {
+        _isLoading = true;
+        _loadError = null;
+      });
+    }
     final db = DatabaseHelper.instance;
     try {
       if (widget.searchScope != null &&
@@ -298,6 +304,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       if (!mounted) return;
       setState(() {
         _allProducts = products;
+        _loadError = null;
         _categories = categories;
         _suppliers = suppliers;
         _units = units;
@@ -332,10 +339,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
       // Never leave the screen stuck on the loading spinner: clear the loading
       // flags and surface the failure instead of swallowing it.
       if (!mounted) return;
-      setState(() => _isLoading = false);
+      setState(() {
+        _isLoading = false;
+        _loadError = e;
+      });
+      // The page itself says so when it has nothing to show. A search opened
+      // from Home still needs its own message (the shop changed).
+      if (_allProducts.isEmpty && widget.searchScope == null) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not load items: $e'),
+          content: Text('Could not load items: ${friendlyError(e)}'),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -832,7 +845,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   static void _showImportErrorDialog(BuildContext context, Object error) {
     if (!context.mounted) return;
-    final message = error.toString().replaceFirst('Exception: ', '');
+    final message = friendlyError(error);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -860,7 +873,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       );
     } catch (error) {
       messenger.showSnackBar(
-        SnackBar(content: Text('Could not export: $error')),
+        SnackBar(content: Text('Could not export: ${friendlyError(error)}')),
       );
     }
   }
@@ -2234,6 +2247,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
             : null,
         body: _isLoading
             ? const AppSkeletonList()
+            : _allProducts.isEmpty && _loadError != null
+            ? AppErrorState(error: _loadError, onRetry: _loadProducts)
             : _allProducts.isEmpty
             ? _buildEmpty()
             : _buildContent(),

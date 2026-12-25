@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:storely/l10n/app_localizations.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/models/purchase_bill.dart';
@@ -63,6 +64,8 @@ void main() {
     Future<PurchaseDraftLine?> Function(PurchaseDraftLine)? editLine,
     Future<int> Function(PurchaseComposerDraft)? commit,
   }) => MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: NewPurchaseScreen(
       initialDraft: draft,
       catalog: catalog,
@@ -432,6 +435,8 @@ void main() {
               .home!;
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           navigatorKey: nav,
           home: const Scaffold(body: Text('Home')),
         ),

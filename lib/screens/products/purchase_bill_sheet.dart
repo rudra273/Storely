@@ -5,15 +5,18 @@ String? _blankToNull(TextEditingController field) {
   return text.isEmpty ? null : text;
 }
 
-String? _optionalAmount(String? text, {int places = 2, bool signed = false}) {
+String? _optionalAmount(
+  AppLocalizations l10n,
+  String? text, {
+  int places = 2,
+  bool signed = false,
+}) {
   final raw = text?.trim() ?? '';
   if (raw.isEmpty) return null;
   final pattern = RegExp(
     '^${signed ? '-?' : ''}\\d{1,10}(\\.\\d{1,$places})?\$',
   );
-  return pattern.hasMatch(raw)
-      ? null
-      : 'Enter a number with up to $places decimal places';
+  return pattern.hasMatch(raw) ? null : l10n.npDecimals(places);
 }
 
 /// What was typed in a [PurchaseFieldSheet]. Both null: the field was cleared.
@@ -76,8 +79,8 @@ class _PurchaseFieldSheetState extends State<PurchaseFieldSheet> {
 
   String? _check(String? value) {
     if (!widget.amount) return null;
-    if (_asPercent) return _optionalPercent(value);
-    final problem = _optionalAmount(value, signed: widget.signed);
+    if (_asPercent) return _optionalPercent(context.l10n, value);
+    final problem = _optionalAmount(context.l10n, value, signed: widget.signed);
     if (problem != null) return problem;
     return widget.required != null && purchasePaise(value) == BigInt.zero
         ? widget.required
@@ -88,9 +91,12 @@ class _PurchaseFieldSheetState extends State<PurchaseFieldSheet> {
     final base = widget.percentOf;
     if (!_asPercent || base == null) return widget.helper;
     final text = _field.text.trim();
-    return text.isEmpty || _optionalPercent(text) != null
-        ? 'Of ${purchasePaiseMoney(base)}, the items with GST'
-        : '${purchaseMoney(percentAmount(base, text))} off ${purchasePaiseMoney(base)}';
+    return text.isEmpty || _optionalPercent(context.l10n, text) != null
+        ? context.l10n.npPercentOf(purchasePaiseMoney(base))
+        : context.l10n.npPercentOff(
+            purchaseMoney(percentAmount(base, text)),
+            purchasePaiseMoney(base),
+          );
   }
 
   void _save() {
@@ -145,7 +151,9 @@ class _PurchaseFieldSheetState extends State<PurchaseFieldSheet> {
                   ? TextCapitalization.none
                   : TextCapitalization.sentences,
               decoration: InputDecoration(
-                labelText: _asPercent ? 'Discount (%)' : widget.label,
+                labelText: _asPercent
+                    ? context.l10n.npDiscountPercent
+                    : widget.label,
                 helperText: _helper,
                 helperMaxLines: 3,
                 errorMaxLines: 3,
@@ -165,7 +173,7 @@ class _PurchaseFieldSheetState extends State<PurchaseFieldSheet> {
                 ),
               ),
             const SizedBox(height: AppSpacing.lg),
-            FilledButton(onPressed: _save, child: const Text('Done')),
+            FilledButton(onPressed: _save, child: Text(context.l10n.done)),
           ],
         ),
       ),
@@ -173,11 +181,11 @@ class _PurchaseFieldSheetState extends State<PurchaseFieldSheet> {
   );
 }
 
-String? _optionalPercent(String? text) {
-  final problem = _optionalAmount(text);
+String? _optionalPercent(AppLocalizations l10n, String? text) {
+  final problem = _optionalAmount(l10n, text);
   if (problem != null) return problem;
   return (double.tryParse((text ?? '').trim()) ?? 0) > 100
-      ? 'Enter 100 or less'
+      ? l10n.npMax100
       : null;
 }
 
@@ -193,7 +201,7 @@ class _AmountOrPercent extends StatelessWidget {
     children: [
       for (final value in [false, true])
         AppFilterChip(
-          label: value ? 'Percent (%)' : 'Rupees (₹)',
+          label: value ? context.l10n.npPercent : context.l10n.npRupees,
           selected: percent == value,
           onTap: () {
             if (percent != value) onChanged(value);
@@ -208,10 +216,12 @@ class PurchaseDraftPicker extends StatelessWidget {
   final List<PurchaseComposerDraft> drafts;
   const PurchaseDraftPicker({super.key, required this.drafts});
 
-  String _title(PurchaseComposerDraft draft) {
+  String _title(BuildContext context, PurchaseComposerDraft draft) {
     final bill = draft.details.invoiceNumber;
-    final supplier = draft.supplier ?? 'No supplier';
-    return bill == null ? supplier : '$supplier · Bill $bill';
+    final supplier = draft.supplier ?? context.l10n.purNoSupplier;
+    return bill == null
+        ? supplier
+        : '$supplier · ${context.l10n.purBillNo(bill)}';
   }
 
   @override
@@ -227,7 +237,7 @@ class PurchaseDraftPicker extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Text(
-              'Unfinished purchases',
+              context.l10n.npUnfinished,
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
@@ -236,9 +246,9 @@ class PurchaseDraftPicker extends StatelessWidget {
               shrinkWrap: true,
               itemCount: drafts.length,
               itemBuilder: (_, i) => ListTile(
-                title: Text(_title(drafts[i])),
+                title: Text(_title(context, drafts[i])),
                 subtitle: Text(
-                  '${drafts[i].lines.length} item(s) · ${purchaseDay(drafts[i].date)}',
+                  '${context.l10n.purItems(drafts[i].lines.length)} · ${purchaseDay(context, drafts[i].date)}',
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => Navigator.pop(context, (draft: drafts[i])),
@@ -250,7 +260,7 @@ class PurchaseDraftPicker extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: () => Navigator.pop(context, (draft: null)),
               icon: const Icon(Icons.add),
-              label: const Text('Start a new purchase'),
+              label: Text(context.l10n.npStartNew),
             ),
           ),
         ],

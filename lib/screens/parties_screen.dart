@@ -38,6 +38,7 @@ class _PartiesScreenState extends State<PartiesScreen> {
   List<PartySummary> _parties = const [];
   PartySettings _settings = const PartySettings();
   bool _loading = true;
+  Object? _loadError;
 
   /// The open tab: [PartyType.customer] or [PartyType.supplier].
   String _type = PartyType.customer;
@@ -90,17 +91,28 @@ class _PartiesScreenState extends State<PartiesScreen> {
         _walkInDues = walkInDues;
         _settings = settings;
         if (!settings.categories.contains(_category)) _category = null;
+        _loadError = null;
         _loading = false;
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _loading = false);
+      setState(() {
+        _loading = false;
+        _loadError = error;
+      });
+      // The page itself says so when it has nothing to show.
+      if (_parties.isEmpty) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Could not load parties: ${friendlyError(error)}'),
         ),
       );
     }
+  }
+
+  Future<void> _retry() {
+    setState(() => _loading = true);
+    return _load();
   }
 
   /// Money due in the open tab's direction: what a customer owes you, or
@@ -245,6 +257,8 @@ class _PartiesScreenState extends State<PartiesScreen> {
           : null,
       body: _loading
           ? const AppSkeletonList()
+          : _parties.isEmpty && _loadError != null
+          ? AppErrorState(error: _loadError, onRetry: _retry)
           : _parties.isEmpty
           ? AppEmptyState(
               art: AppArts.parties,

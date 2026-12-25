@@ -52,10 +52,10 @@ class _PurchaseSupplierPickerState extends State<PurchaseSupplierPicker> {
     ];
     final exists = widget.suppliers.any((n) => n.toLowerCase() == query);
     final addLabel = typed == null || exists
-        ? 'Add a new supplier'
-        : 'Add “$typed”';
+        ? context.l10n.npAddNewSupplier
+        : context.l10n.npAddNamed(typed);
     return Scaffold(
-      appBar: AppBar(title: const Text('Who is this bill from?')),
+      appBar: AppBar(title: Text(context.l10n.npWhoFrom)),
       body: Column(
         children: [
           Padding(
@@ -67,8 +67,8 @@ class _PurchaseSupplierPickerState extends State<PurchaseSupplierPicker> {
             ),
             child: AppSearchBar(
               controller: _search,
-              hint: 'Search suppliers',
-              clearTooltip: 'Clear search',
+              hint: context.l10n.npSearchSuppliers,
+              clearTooltip: context.l10n.purClearSearch,
             ),
           ),
           Expanded(
@@ -95,8 +95,8 @@ class _PurchaseSupplierPickerState extends State<PurchaseSupplierPicker> {
                   return query.isEmpty
                       ? CompactListRow(
                           leading: const SupplierAvatar(name: null),
-                          title: 'No supplier',
-                          subtitle: 'Cash purchase, nothing to pay later',
+                          title: context.l10n.purNoSupplier,
+                          subtitle: context.l10n.npCashPurchase,
                           trailing: widget.selected == null
                               ? const Icon(Icons.check_rounded)
                               : null,
@@ -109,7 +109,9 @@ class _PurchaseSupplierPickerState extends State<PurchaseSupplierPicker> {
                 return CompactListRow(
                   leading: SupplierAvatar(name: name),
                   title: name,
-                  subtitle: due > 0.005 ? 'You owe ${rupees(due)}' : null,
+                  subtitle: due > 0.005
+                      ? context.l10n.purYouOwe(rupees(due))
+                      : null,
                   trailing: widget.selected == name
                       ? const Icon(Icons.check_rounded)
                       : null,

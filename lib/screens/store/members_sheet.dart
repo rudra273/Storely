@@ -15,6 +15,7 @@ class _MembersSheetState extends State<_MembersSheet> {
   List<ShopMember> _members = const [];
   List<ShopInvite> _invites = const [];
   bool _loading = true;
+  bool _loadFailed = false;
 
   @override
   void initState() {
@@ -25,6 +26,7 @@ class _MembersSheetState extends State<_MembersSheet> {
   Future<void> _reload() async {
     setState(() {
       _loading = true;
+      _loadFailed = false;
       _error = null;
     });
     try {
@@ -40,6 +42,7 @@ class _MembersSheetState extends State<_MembersSheet> {
       if (!mounted) return;
       setState(() {
         _error = _cleanCloudError(error);
+        _loadFailed = true;
         _loading = false;
       });
     }
@@ -120,10 +123,21 @@ class _MembersSheetState extends State<_MembersSheet> {
     );
   }
 
-  Future<void> _revokeInvite(ShopInvite invite) => _run(
-    () => CloudService.instance.revokeInvite(invite.id),
-    success: 'Invite revoked',
-  );
+  Future<void> _revokeInvite(ShopInvite invite) async {
+    final l10n = context.l10n;
+    final sure = await confirmLoss(
+      context,
+      title: l10n.askInviteTitle,
+      body: l10n.askInviteBody(invite.email),
+      action: l10n.askInviteAction,
+      keep: l10n.askInviteKeep,
+    );
+    if (!sure || !mounted) return;
+    await _run(
+      () => CloudService.instance.revokeInvite(invite.id),
+      success: 'Invite revoked',
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -189,6 +203,9 @@ class _MembersSheetState extends State<_MembersSheet> {
               Expanded(
                 child: _loading
                     ? const Center(child: CircularProgressIndicator())
+                    // Never "No members yet" when the list did not load.
+                    : _loadFailed && _members.isEmpty && _invites.isEmpty
+                    ? AppErrorState(onRetry: _reload)
                     : _MembersList(
                         members: _members,
                         invites: _invites,
@@ -395,6 +412,7 @@ class _InviteMemberSheet extends StatefulWidget {
 class _InviteMemberSheetState extends State<_InviteMemberSheet> {
   late final TextEditingController _emailCtrl;
   String _role = 'staff';
+  bool _badEmail = false;
 
   @override
   void initState() {
@@ -449,7 +467,12 @@ class _InviteMemberSheetState extends State<_InviteMemberSheet> {
                 controller: _emailCtrl,
                 keyboardType: TextInputType.emailAddress,
                 autofocus: true,
+                onChanged: (_) {
+                  if (_badEmail) setState(() => _badEmail = false);
+                },
                 decoration: InputDecoration(
+                  errorText: _badEmail ? context.l10n.inviteBadEmail : null,
+                  errorMaxLines: 3,
                   labelText: context.l10n.inviteEmailLabel,
                   helperText: context.l10n.inviteEmailHint,
                   helperMaxLines: 3,
@@ -474,7 +497,12 @@ class _InviteMemberSheetState extends State<_InviteMemberSheet> {
                 child: FilledButton.icon(
                   onPressed: () {
                     final email = _emailCtrl.text.trim().toLowerCase();
-                    if (email.isEmpty || !email.contains('@')) return;
+                    if (!RegExp(
+                      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                    ).hasMatch(email)) {
+                      setState(() => _badEmail = true);
+                      return;
+                    }
                     Navigator.pop(context, (email: email, role: _role));
                   },
                   icon: const Icon(Icons.send_rounded),

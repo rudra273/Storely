@@ -13,6 +13,10 @@ class _PartySettingsScreenState extends State<PartySettingsScreen> {
   PartySettings _settings = const PartySettings();
   bool _loading = true;
 
+  /// Set when loading failed. Nothing can be edited then: saving would replace
+  /// the shop's lists with empty ones.
+  Object? _loadError;
+
   @override
   void initState() {
     super.initState();
@@ -20,6 +24,10 @@ class _PartySettingsScreenState extends State<PartySettingsScreen> {
   }
 
   Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _loadError = null;
+    });
     try {
       final settings = await DatabaseHelper.instance.getPartySettings();
       if (!mounted) return;
@@ -29,8 +37,10 @@ class _PartySettingsScreenState extends State<PartySettingsScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _loading = false);
-      _showSnack('Could not load party settings: ${friendlyError(error)}');
+      setState(() {
+        _loading = false;
+        _loadError = error;
+      });
     }
   }
 
@@ -169,6 +179,13 @@ class _PartySettingsScreenState extends State<PartySettingsScreen> {
   }
 
   Future<void> _deleteField(PartyCustomField field) async {
+    final sure = await confirmLoss(
+      context,
+      title: context.l10n.askFieldTitle(field.name),
+      body: context.l10n.askFieldBody,
+      action: context.l10n.delete,
+    );
+    if (!sure || !mounted) return;
     await _save(
       _settings.copyWith(
         customFields: [
@@ -188,6 +205,8 @@ class _PartySettingsScreenState extends State<PartySettingsScreen> {
       appBar: AppBar(title: const Text('Party settings')),
       body: _loading
           ? const AppSkeletonList()
+          : _loadError != null
+          ? AppErrorState(error: _loadError, onRetry: _load)
           : ListView(
               padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
               children: [

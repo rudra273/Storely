@@ -791,6 +791,10 @@ void main() {
           find.byKey(const ValueKey('handoff-discard-h-discard')),
         );
         await settleIo(tester);
+        // Nothing goes until the person agrees.
+        expect(find.text('Old Cart'), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('confirm-loss')));
+        await settleIo(tester);
         expect(find.text('Old Cart'), findsNothing);
 
         // 3) Take over claims and hydrates cart items + checkout metadata.

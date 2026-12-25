@@ -1,3 +1,6 @@
+import 'package:flutter/widgets.dart' show Locale;
+
+import '../l10n/app_localizations.dart';
 import '../utils/decimal_text.dart';
 import 'product.dart';
 import 'purchase_document.dart';
@@ -432,61 +435,67 @@ class PurchaseBillTotals {
   }
 }
 
-/// Why this bill cannot be saved yet, or null when it can.
+/// Why this bill cannot be saved yet, or null when it can. English unless
+/// [l10n] is given.
 String? purchaseBillProblem(
   PurchaseBillDetails details,
   PurchaseBillTotals totals, {
   required String? supplier,
   required DateTime date,
+  AppLocalizations? l10n,
 }) {
+  final words = l10n ?? _english;
   if (details.unclear.isNotEmpty) {
-    return 'Check these bill details: ${purchaseFieldNames(details.unclear)}.';
+    return words.pbCheckDetails(purchaseFieldNames(details.unclear, words));
   }
-  if (totals.total < BigInt.zero) {
-    return 'The discount is more than the bill amount.';
-  }
-  if (totals.roundOff.abs() > BigInt.from(10000)) {
-    return 'The round-off is too large. Check the item rates.';
-  }
+  if (totals.total < BigInt.zero) return words.pbDiscountOver;
+  if (totals.roundOff.abs() > BigInt.from(10000)) return words.pbRoundOffBig;
   final difference = totals.difference;
   if (difference != null && difference != BigInt.zero) {
-    return 'The bill says ${purchaseMoney(purchaseCentsText(totals.printed!))} '
-        'but this comes to ${purchaseMoney(purchaseCentsText(totals.total))}. '
-        'Check the items, GST, charges, discount and round-off.';
+    return words.pbMismatch(
+      purchaseMoney(purchaseCentsText(totals.printed!)),
+      purchaseMoney(purchaseCentsText(totals.total)),
+    );
   }
   if (details.payment == PurchaseBillDetails.notRecorded) return null;
-  if (supplier == null) return 'Choose a supplier to record payment.';
+  if (supplier == null) return words.pbNeedSupplier;
   if (details.payment == PurchaseBillDetails.partial) {
     final paid = purchasePaise(details.paidNow);
-    if (paid <= BigInt.zero) return 'Enter the amount paid now.';
-    if (paid >= totals.total) {
-      return 'The amount paid covers the bill. Choose Paid in full.';
-    }
+    if (paid <= BigInt.zero) return words.pbNeedPaid;
+    if (paid >= totals.total) return words.pbPaidCovers;
   }
   final due = details.dueDate;
   if (due != null && due.isBefore(DateTime(date.year, date.month, date.day))) {
-    return 'The due date is before the purchase date.';
+    return words.pbDueEarly;
   }
   return null;
 }
 
+final _english = lookupAppLocalizations(const Locale('en'));
+
 /// Fields to check, in words. A field without a name is shown as it is.
-String purchaseFieldNames(Iterable<String> fields) => [
-  for (final field in fields)
-    switch (field) {
-      'invoice_number' => 'bill number',
-      'date' => 'bill date',
-      'tax' || 'gst_percent' => 'GST',
-      'charges' => 'freight',
-      'round_off' => 'round-off',
-      'printed_total' => 'printed total',
-      'free_quantity' => 'free quantity',
-      'pack_size' => 'how many in one box or pack',
-      'batch_no' => 'batch',
-      'expiry_date' => 'expiry',
-      _ => field,
-    },
-].join(', ');
+String purchaseFieldNames(Iterable<String> fields, [AppLocalizations? l10n]) {
+  final words = l10n ?? _english;
+  return [
+    for (final field in fields)
+      switch (field) {
+        'invoice_number' => words.pfBillNumber,
+        'date' => words.pfBillDate,
+        'tax' || 'gst_percent' => words.isgGst,
+        'charges' => words.pfFreight,
+        'round_off' => words.pfRoundOff,
+        'printed_total' => words.pfPrinted,
+        'free_quantity' => words.pfFree,
+        'pack_size' => words.pfPackSize,
+        'batch_no' => words.pfBatch,
+        'expiry_date' => words.pfExpiry,
+        'quantity' => words.pfQuantity,
+        'rate' => words.pfRate,
+        'discount' => words.pfDiscount,
+        _ => field,
+      },
+  ].join(', ');
+}
 
 typedef PurchasePack = ({String? name, String size});
 

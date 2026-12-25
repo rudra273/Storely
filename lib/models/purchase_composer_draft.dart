@@ -1,3 +1,4 @@
+import '../l10n/app_localizations.dart';
 import 'product.dart';
 import 'purchase_bill.dart';
 import 'purchase_document.dart';
@@ -165,15 +166,25 @@ class PurchaseComposerDraft {
     );
   }
 
-  /// Why this purchase cannot be saved yet, or null when it can.
-  String? get problem {
+  /// Why this purchase cannot be saved yet, in English, or null when it can.
+  String? get problem => problemIn(null);
+
+  String? problemIn(AppLocalizations? l10n) {
     for (final line in lines) {
       final unclear = line.bill?.unclear ?? const [];
       if (unclear.isNotEmpty) {
-        return 'Check ${line.name}: ${purchaseFieldNames(unclear)}.';
+        final names = purchaseFieldNames(unclear, l10n);
+        return l10n?.pbCheckLine(line.name, names) ??
+            'Check ${line.name}: $names.';
       }
     }
-    return purchaseBillProblem(details, totals, supplier: supplier, date: date);
+    return purchaseBillProblem(
+      details,
+      totals,
+      supplier: supplier,
+      date: date,
+      l10n: l10n,
+    );
   }
 
   PurchaseComposerDraft copyWith({

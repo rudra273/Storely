@@ -2392,5 +2392,1275 @@
   "accDetails": "Your details",
   "accYourName": "Your name",
   "accNameHint": "Optional. Not shown on bills",
-  "accDeleteSub": "Deletes your account and its cloud copy for good"
+  "accDeleteSub": "Deletes your account and its cloud copy for good",
+  "expAdd": "Add expense",
+  "expEdit": "Edit expense",
+  "expSpent": "Spent this month",
+  "expSpentIn": "Spent in {month}",
+  "@expSpentIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "expPrevMonth": "Previous month",
+  "expNextMonth": "Next month",
+  "expAll": "All expenses",
+  "expShowAll": "Show all",
+  "expEmpty": "No expenses this month",
+  "expEmptyHint": "Add rent, salary, tea or transport to see your real profit.",
+  "expDeleteTitle": "Delete expense?",
+  "expDeleteBody": "Remove this {category} expense of {amount}?",
+  "@expDeleteBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expDeleted": "Expense deleted",
+  "expLoadFailed": "Expenses could not be loaded",
+  "expDeleteFailed": "Could not delete: {error}",
+  "@expDeleteFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "expAmount": "Amount",
+  "expAmountNeeded": "Enter an amount",
+  "expWhatFor": "What was it for?",
+  "expPaidBy": "Paid by",
+  "expBank": "Bank",
+  "expYesterday": "Yesterday",
+  "expAddNote": "Add a note",
+  "expNote": "Note (optional)",
+  "expSaving": "Saving…",
+  "expSave": "Save expense",
+  "expCatRent": "Rent",
+  "expCatSalary": "Salary",
+  "expCatElectricity": "Electricity",
+  "expCatTransport": "Transport",
+  "expCatTea": "Tea & snacks",
+  "expCatRepairs": "Repairs",
+  "expCatPhone": "Phone & internet",
+  "expCatOther": "Other",
+  "purNew": "New purchase",
+  "purOwnersOnly": "Purchase history is available to owners and admins.",
+  "purLoadFailed": "Purchases could not be loaded",
+  "purEmpty": "No purchases yet",
+  "purEmptyHint": "Enter a supplier bill to add its stock and keep track of what you owe.",
+  "purSearch": "Supplier, bill number or item",
+  "purClearSearch": "Clear search",
+  "purNothing": "Nothing here",
+  "purNothingHint": "Try another search or filter.",
+  "purNoSupplier": "No supplier",
+  "purFilterAll": "All",
+  "purFilterToPay": "To pay",
+  "purFilterOverdue": "Overdue",
+  "purReturned": "Returned",
+  "purSuppliersToPay": "Suppliers to pay",
+  "purPay": "Pay",
+  "purView": "View",
+  "purPayTo": "Pay {name}",
+  "@purPayTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "purViewWho": "View {name}",
+  "@purViewWho": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "purDaysLate": "{count, plural, =1{1 day late} other{{count} days late}}",
+  "@purDaysLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purDueOn": "Due {date}",
+  "@purDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purNoDueDate": "No due date",
+  "purBoughtMonth": "Bought this month",
+  "purAll": "All purchases",
+  "purBillNo": "Bill {number}",
+  "@purBillNo": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "purLeft": "{amount} left",
+  "@purLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purSyncReview": "Sync needs review",
+  "purSyncWaiting": "Waiting to sync",
+  "purOnline": "Online",
+  "purReversed": "Reversed",
+  "purOverdueDays": "{count, plural, =1{Overdue 1 day} other{Overdue {count} days}}",
+  "@purOverdueDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purPartPaid": "Part paid",
+  "purNotNoted": "Payment not noted",
+  "purErrPayments": "Cannot reverse this purchase while supplier payments are recorded against it. Reverse those payments first.",
+  "purErrStockUsed": "Cannot complete this action because some of the received stock has already been sold or adjusted.",
+  "purErrReturns": "Cannot reverse this purchase because purchase returns (debit notes) have already been recorded against it.",
+  "purErrReversed": "This purchase has already been reversed.",
+  "purErrRefund": "Select a refund method because the return exceeds the remaining balance due.",
+  "purTerms": "Record payment terms",
+  "purTaxField": "GST / Tax (₹)",
+  "purOtherCharges": "Other charges (₹)",
+  "purDiscountField": "Discount (₹)",
+  "purRoundOffField": "Round-off (₹)",
+  "purRoundOffHelp": "Use a minus sign when the bill was rounded down.",
+  "purPayStatus": "Payment status",
+  "purPaidNowAmount": "Amount paid now (₹)",
+  "purPayMethod": "Payment method",
+  "purSetDue": "Set due date (optional)",
+  "purDueDate": "Due date: {date}",
+  "@purDueDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purBadAmounts": "Enter valid amounts with up to two decimals.",
+  "purBadPartial": "Enter a valid partial payment amount.",
+  "purSaveTerms": "Save terms",
+  "purTermsSaved": "Payment terms recorded.",
+  "purReturnTitle": "Return items (Debit note)",
+  "purReturnable": "Returnable: {quantity} · {cost}",
+  "@purReturnable": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "purReturnQty": "Return qty",
+  "purReason": "Reason (min 3 characters)",
+  "purTaxCredit": "Tax / GST credit (₹, optional)",
+  "purReturnTotal": "Return total: {amount}",
+  "@purReturnTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purRefundDue": "Refund due from supplier: {amount}",
+  "@purRefundDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purRefundMethod": "Refund method",
+  "purReasonShort": "Enter a reason of at least 3 characters.",
+  "purBadQty": "Invalid quantity for {name}.",
+  "@purBadQty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "purQtyOver": "Return qty for {name} exceeds {limit}.",
+  "@purQtyOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "purReturnNone": "Enter a return quantity for at least one item.",
+  "purBadTax": "Enter a valid tax amount.",
+  "purRecordReturn": "Record return",
+  "purReturnSaved": "Purchase return recorded.",
+  "purReverse": "Reverse purchase",
+  "purReverseBody": "Reversing removes the received stock and excludes this purchase from supplier dues.",
+  "purReverseReason": "Reversal reason (min 3 characters)",
+  "purReverseDone": "Purchase reversed.",
+  "purOne": "Purchase",
+  "purReversedTitle": "Reversed purchase",
+  "purReasonIs": "Reason: {reason}",
+  "@purReasonIs": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "purReversedOn": "Reversed on {date}",
+  "@purReversedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purPaySupplier": "Pay supplier",
+  "purReturnItems": "Return items",
+  "purNotNotedHint": "Payment is not noted, so this bill is left out of what you owe.",
+  "purSignInHint": "Sign in to sync this shop to record payment terms, return items or reverse a purchase.",
+  "purFreight": "Freight",
+  "purRoundOff": "Round-off",
+  "purItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@purItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purPayments": "Payments",
+  "purDebitNote": "Debit note",
+  "purReturnNo": "Return {number}",
+  "@purReturnNo": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "purTakenOff": "Taken off what you owe",
+  "purRefundBy": "Refund · {method}",
+  "@purRefundBy": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "purPaidAmount": "Paid {amount}",
+  "@purPaidAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purYouOwe": "You owe {amount}",
+  "@purYouOwe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "purAllPaid": "Nothing left to pay",
+  "purPayBy": "Pay by {date}",
+  "@purPayBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purBatch": "Batch {number}",
+  "@purBatch": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "purExpires": "Expires {date}",
+  "@purExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "purCountReturned": "{quantity} returned",
+  "@purCountReturned": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "spayNoAccess": "Supplier payments require admin access.",
+  "spayLoadFailed": "Could not load supplier payments",
+  "spaySaved": "Payment saved on this device. Sync to confirm it with the shop.",
+  "spayReverseTitle": "Reverse supplier payment",
+  "spayReverseBody": "Reversing restores the balance due on the allocated purchase receipts.",
+  "spayReverseAction": "Reverse payment",
+  "spayReversed": "Supplier payment reversed.",
+  "spayNotSynced": "Not synced yet",
+  "spayLastSynced": "Last synced: {time}",
+  "@spayLastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "spayFailed": "Needs attention / Failed",
+  "spayConfirmed": "Confirmed",
+  "spayLocal": "Local only",
+  "spayPending": "Pending sync",
+  "spayBalance": "Confirmed balance: {amount}",
+  "@spayBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "spayPendingHere": "Pending on this device: {amount}",
+  "@spayPendingHere": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "spayProjected": "Projected balance after sync: {amount}",
+  "@spayProjected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "spayUnrecorded": "{count} purchase(s) have unrecorded payment terms and are excluded from dues.",
+  "@spayUnrecorded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "spayFailedCount": "{count} queued payment(s) need attention.",
+  "@spayFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "spayReceipts": "Purchase receipts",
+  "spayNotRecorded": "Not recorded",
+  "spayAllocation": "Allocation",
+  "spayFifo": "Oldest unpaid bills (FIFO)",
+  "spayAmount": "Amount (₹)",
+  "spayReference": "Reference (optional)",
+  "spayDate": "Payment date: {date}",
+  "@spayDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "spaySave": "Save payment on this device",
+  "spaySync": "Sync payments",
+  "spayConfirmedList": "Confirmed server payments",
+  "spayRef": "Ref: {reference}",
+  "@spayRef": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "spayReverse": "Reverse",
+  "spayQueue": "Device payment queue",
+  "spayOneInvoice": "Specific invoice",
+  "npDecimals": "Enter a number with up to {places} decimal places",
+  "@npDecimals": {
+    "placeholders": {
+      "places": {
+        "type": "int"
+      }
+    }
+  },
+  "npPercentOf": "Of {amount}, the items with GST",
+  "@npPercentOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npPercentOff": "{amount} off {total}",
+  "@npPercentOff": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "npDiscountPercent": "Discount (%)",
+  "npMax100": "Enter 100 or less",
+  "npPercent": "Percent (%)",
+  "npRupees": "Rupees (₹)",
+  "npUnfinished": "Unfinished purchases",
+  "npStartNew": "Start a new purchase",
+  "npAddNewSupplier": "Add a new supplier",
+  "npAddNamed": "Add “{name}”",
+  "@npAddNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npWhoFrom": "Who is this bill from?",
+  "npSearchSuppliers": "Search suppliers",
+  "npCashPurchase": "Cash purchase, nothing to pay later",
+  "npMaxLines": "A purchase can have up to {count} lines.",
+  "@npMaxLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "npOwnersOnly": "Purchases are available to owners and admins",
+  "npDraftKept": "Your draft is preserved.",
+  "npItemSearch": "Name, code or barcode",
+  "npFrom": "From {name}",
+  "@npFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npRunningLow": "Running low",
+  "npNewItem": "New item",
+  "npNoMatch": "No items match",
+  "npNoMatchHint": "Only items that keep stock show here. Add it as a new item if it is not in your shop yet.",
+  "npAddNewItem": "Add new item",
+  "npOnBill": "{items} on this bill",
+  "@npOnBill": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "npPacksFree": "{quantity} free",
+  "@npPacksFree": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "npPackEach": "{quantity} each",
+  "@npPackEach": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "npPercentOffLine": "{percent}% off",
+  "@npPercentOffLine": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "npAmountOffLine": "{amount} off",
+  "@npAmountOffLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npInclGst": "incl. {rate}% GST",
+  "@npInclGst": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "npPlusGst": "+ {rate}% GST",
+  "@npPlusGst": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "npNoCost": "No cost yet",
+  "npLastCost": "Last cost {amount}",
+  "@npLastCost": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npStock": "stock {quantity}",
+  "@npStock": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "npCameIn": "Came in {name} of {size}. Tap to use",
+  "@npCameIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "npPacks": "packs",
+  "npPack": "pack",
+  "npAdd": "Add",
+  "npLines": "{count} lines",
+  "@npLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "npOneLess": "One less {name}",
+  "@npOneLess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npOneMore": "One more {name}",
+  "@npOneMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npQtyPositive": "Enter a quantity greater than zero",
+  "npBadCost": "Enter a valid cost",
+  "npAdds": "Adds {quantity} at {cost} each{mode}. Line total {total}.",
+  "@npAdds": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "npModeWith": "(with GST)",
+  "npModeBefore": "(before GST)",
+  "npCostUp": "Cost up {percent}% from {amount}.",
+  "@npCostUp": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npCostDown": "Cost down {percent}% from {amount}.",
+  "@npCostDown": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npCostsOwners": "Purchase costs are available to owners and admins only.",
+  "npInStock": "In stock {quantity}",
+  "@npInStock": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "npLastCostSmall": "last cost {amount}",
+  "@npLastCostSmall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npCheckBill": "Check against the bill: {fields}",
+  "@npCheckBill": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "npQuantity": "Quantity ({unit})",
+  "@npQuantity": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "npCostPer": "Cost per {unit}",
+  "@npCostPer": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "npGstField": "GST % on this item (optional)",
+  "npGstRate": "Use a GST rate such as 5, 12, 18 or 28",
+  "npCostIs": "The cost above is",
+  "npWithGst": "With GST",
+  "npBeforeGst": "Before GST",
+  "npBoxTitle": "Box, free items and discount",
+  "npLastPack": "Bought last time in {name} of {size}. Use this",
+  "@npLastPack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "npPerPack": "{unit} in one box or pack",
+  "@npPerPack": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "npPerPackHelp": "Fill this when the bill counts boxes. Stock still counts {unit}.",
+  "@npPerPackHelp": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "npPackName": "Pack name, such as Box",
+  "npFree": "Free quantity",
+  "npFreeHelp": "For 10 + 1 free, enter 10 above and 1 here.",
+  "npLineDiscount": "Discount on this line ({unit})",
+  "@npLineDiscount": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "npNewPriceTitle": "New selling price or MRP",
+  "npNewPrice": "New selling price (₹)",
+  "npNowKeeps": "Now {amount}. Blank keeps it.",
+  "@npNowKeeps": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npNewMrp": "New MRP (₹)",
+  "npNoMrp": "No MRP saved yet.",
+  "npBatchTitle": "Batch and expiry (optional)",
+  "npBatchNo": "Batch number",
+  "npChooseExpiry": "Choose expiry date",
+  "npClearExpiry": "Clear expiry",
+  "npAddToPurchase": "Add to purchase",
+  "npUpdateLine": "Update line",
+  "npAddAgain": "Add again at another cost or batch",
+  "npLeaveTitle": "Leave without saving recent edits?",
+  "npLeaveBody": "Your previously saved draft is preserved. Recent edits could not be saved.",
+  "npLeave": "Leave",
+  "npBillDiscount": "Discount on the whole bill",
+  "npMakeIt": "Make it {amount}",
+  "@npMakeIt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npHowMuchPaid": "How much did you pay?",
+  "npPaidNow": "Paid now (₹)",
+  "npPaidNowNeeded": "Enter the amount paid now",
+  "npRemoved": "{name} removed",
+  "@npRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npTooManySplit": "Use up to 200 purchase rows. Split this file first.",
+  "npTooMany": "Use up to 200 purchase rows.",
+  "npMaybeSaved": "This bill may already be saved",
+  "npPhotosBefore": "These photos were added to a purchase before.",
+  "npBeforeFrom": "You have a purchase from {supplier} dated {date} for {amount}.",
+  "@npBeforeFrom": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npThisSupplier": "this supplier",
+  "npAddAnyway": "Add anyway",
+  "npDoNotAdd": "Do not add",
+  "npDiscardTitle": "Discard purchase draft?",
+  "npDiscardBody": "Remove the saved draft and all staged lines? Stock has not changed.",
+  "npKeepDraft": "Keep draft",
+  "npSaved": "Purchase saved · {items}",
+  "@npSaved": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "npDiscardDraft": "Discard draft",
+  "npSaving": "Saving purchase…",
+  "npStockHint": "Stock changes only when you save the purchase.",
+  "npSaveNew": "Save & new",
+  "npWillOwe": "You will owe {amount}",
+  "@npWillOwe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npPaidFull": "Paid in full",
+  "npSavingDraft": "Saving draft…",
+  "npDraftSaved": "Draft saved on this phone",
+  "npDraftFailed": "Draft not saved: {error}",
+  "@npDraftFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "npTryAgain": "Try saving again",
+  "npChooseSupplier": "Choose supplier",
+  "npOweAlready": "You owe {amount} already",
+  "@npOweAlready": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npBillNumber": "Bill number",
+  "npAddNumber": "Add number",
+  "npSupplierBillNo": "Supplier bill number",
+  "npBillNoHelp": "Storely stops the same bill from being saved twice.",
+  "npScanItem": "Scan an item",
+  "npImportFile": "Import file",
+  "npGstTyped": "GST (typed)",
+  "npGstOnBill": "GST on this bill",
+  "npGstAmount": "GST (₹)",
+  "npGstBlank": "Blank uses the GST of the items: {amount}",
+  "@npGstBlank": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "npGstLeaveOut": "Leave out GST already inside the item costs.",
+  "npFreightTitle": "Freight and other charges",
+  "npCharges": "Charges (₹)",
+  "npDiscountPct": "Discount ({percent}%)",
+  "@npDiscountPct": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "npItemsBeforeGst": "{items} before GST",
+  "@npItemsBeforeGst": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "npPrintedTitle": "Total printed on the bill",
+  "npPrintedField": "Printed total (₹)",
+  "npPrintedHelp": "Storely checks that the purchase comes to this.",
+  "npNotYet": "Not yet",
+  "npPartOfIt": "Part of it",
+  "npInFull": "In full",
+  "npHavePaid": "Have you paid?",
+  "npUntilChoose": "Until you choose, this bill is left out of what you owe.",
+  "npRestBy": "Pay the rest by",
+  "npNote": "Note",
+  "npNoteField": "Note for this purchase",
+  "npDays": "{count} days",
+  "@npDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "npPickDate": "Pick a date",
+  "npClearDue": "Clear due date",
+  "npNewToShop": "New to your shop",
+  "npFileRow": "File row {number}",
+  "@npFileRow": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "npCheck": "Check: {fields}",
+  "@npCheck": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "npLineDetails": "GST, box and discount of {name}",
+  "@npLineDetails": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npRemove": "Remove {name}",
+  "@npRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "npCheckPrinted": "Check against the printed total",
+  "npMoreThan": "{difference} more than the printed {total}",
+  "@npMoreThan": {
+    "placeholders": {
+      "difference": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "npLessThan": "{difference} less than the printed {total}",
+  "@npLessThan": {
+    "placeholders": {
+      "difference": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "npMatches": "Matches the printed total",
+  "npPutRoundOff": "Put {amount} in round-off",
+  "@npPutRoundOff": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pbCheckDetails": "Check these bill details: {fields}.",
+  "@pbCheckDetails": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "pbCheckLine": "Check {name}: {fields}.",
+  "@pbCheckLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "pbDiscountOver": "The discount is more than the bill amount.",
+  "pbRoundOffBig": "The round-off is too large. Check the item rates.",
+  "pbMismatch": "The bill says {printed} but this comes to {total}. Check the items, GST, charges, discount and round-off.",
+  "@pbMismatch": {
+    "placeholders": {
+      "printed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pbNeedSupplier": "Choose a supplier to record payment.",
+  "pbNeedPaid": "Enter the amount paid now.",
+  "pbPaidCovers": "The amount paid covers the bill. Choose Paid in full.",
+  "pbDueEarly": "The due date is before the purchase date.",
+  "pfBillNumber": "bill number",
+  "pfBillDate": "bill date",
+  "pfFreight": "freight",
+  "pfRoundOff": "round-off",
+  "pfPrinted": "printed total",
+  "pfFree": "free quantity",
+  "pfPackSize": "how many in one box or pack",
+  "pfBatch": "batch",
+  "pfExpiry": "expiry",
+  "pfQuantity": "quantity",
+  "pfRate": "rate",
+  "pfDiscount": "discount",
+  "brWhich": "Which item is this?",
+  "brNeedName": "Enter the item name",
+  "brNameTaken": "You already have an item with this name. Tap Change to choose it.",
+  "brNeedPrice": "Enter the selling price",
+  "brNeedUnit": "Enter the unit",
+  "brNeedPack": "Say how many are in one",
+  "brLeaveTitle": "Leave this bill?",
+  "brLeaveBody": "Nothing was added. To use this bill later, its photo has to be read again.",
+  "brStay": "Stay",
+  "brTitle": "Check the items",
+  "brWaiting": "{count} still to answer",
+  "@brWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brAdd": "{count, plural, =1{Add 1 item to the purchase} other{Add {count} items to the purchase}}",
+  "@brAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brIntro": "Storely Stocker can read a bill wrongly. Say which item each line is. Storely then checks the amounts and marks what you should look at.",
+  "brFrom": "Bill from “{name}”",
+  "@brFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "brOnPurchase": "Supplier on this purchase: {name}",
+  "@brOnPurchase": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "brAddSupplier": "Add “{name}” as a new supplier",
+  "@brAddSupplier": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "brShowAll": "Show all {count} lines",
+  "@brShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brOnBill": "On the bill",
+  "brNoName": "Name not readable",
+  "brLeftOut": "Left out of this purchase",
+  "brYourItem": "Your item: {name}",
+  "@brYourItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "brNewForShop": "New item for your shop",
+  "brItemName": "Item name",
+  "brSameNew": "Same new item as above",
+  "brPrice": "Selling price (₹)",
+  "brUnit": "Unit, such as pcs or kg",
+  "brInOne": "{unit} in one {pack}",
+  "@brInOne": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "pack": {
+        "type": "String"
+      }
+    }
+  },
+  "brInOneHelp": "Stock counts {unit}. Enter 1 if the bill counts {unit} too.",
+  "@brInOneHelp": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "brChange": "Change",
+  "brAnother": "Another item",
+  "brPutBack": "Put back",
+  "brLeaveOut": "Leave out",
+  "brSearch": "Search your items",
+  "brNewNamed": "New item “{name}”",
+  "@brNewNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "irRowLimit": "Row number exceeds 2020. Split the file or exclude this row.",
+  "irExclude": "{problem} Exclude this row or fix the file.",
+  "@irExclude": {
+    "placeholders": {
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "irConflict": "Code and barcode point to different products. Fix the file or exclude this row.",
+  "irChoose": "Choose an existing product or create a new product.",
+  "irTracked": "Choose a tracked product.",
+  "irDiffers": "Code or barcode differs from this product. Correct the file or create a different product.",
+  "irConvert": "Convert quantity to {unit} in the file before importing.",
+  "@irConvert": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "irBelongs": "This code or barcode already belongs to a product. Select it or fix the file.",
+  "irNumbers": "Enter a positive quantity and a non-negative unit cost.",
+  "irDecimals": "Use non-negative numbers with up to four decimal places.",
+  "irCreate": "Create new product",
+  "irExisting": "Existing: {name} · {code}",
+  "@irExisting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "irNoCode": "no code",
+  "irSameAs": "Same new product as row {number}: {name}",
+  "@irSameAs": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "irLinked": "Linked product: {name}",
+  "@irLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "irSelectOne": "Select at least one valid row.",
+  "irReviewRow": "Review row {number} before adding.",
+  "@irReviewRow": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "irConfirmRepeat": "Confirm that this is an intentional repeat.",
+  "irIdentical": "Rows linked to one new product must have identical product details. Fix the file or choose separate products.",
+  "irTitle": "Review purchase file",
+  "irOwners": "Purchase review is available to owners and admins.",
+  "irIntro": "Review every row. Name matches need your choice. Existing products keep their pricing rules.",
+  "irRemember": "Your choices are saved after you add the reviewed rows. Storely remembers which item each supplier name means.",
+  "irMaybe": "This file may already be recorded",
+  "irMaybeHint": "Confirm only if this is another real purchase.",
+  "irRow": "Row {number}: {name}",
+  "@irRow": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "irInvalid": "Invalid row",
+  "irIncluded": "Included",
+  "irExcluded": "Excluded",
+  "irMatch": "Product match",
+  "irChooseHint": "Choose a product",
+  "irUnitCost": "Unit cost",
+  "irLineTotal": "Line total: {amount}",
+  "@irLineTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "irBatch": "Batch: {number}",
+  "@irBatch": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "irExpiry": "Expiry: {date}",
+  "@irExpiry": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "irAdd": "Add reviewed rows",
+  "errGeneric": "Something went wrong. Please try again.",
+  "errNetwork": "Could not connect. Check your internet and try again.",
+  "askHeldTitle": "Delete held bill?",
+  "askHeldBody": "“{name}” and its items will be lost.",
+  "@askHeldBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "askHandoffTitle": "Discard this cart?",
+  "askInviteTitle": "Cancel this invite?",
+  "askInviteBody": "{email} will not be able to join your shop with it.",
+  "@askInviteBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "askInviteKeep": "Keep invite",
+  "askInviteAction": "Cancel invite",
+  "askFieldTitle": "Delete “{name}”?",
+  "@askFieldTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "askFieldBody": "What you filled in this field will no longer show for any party.",
+  "askPriceTitle": "Remove this price?",
+  "askPriceBody": "{party} will be billed the normal price for {item}.",
+  "@askPriceBody": {
+    "placeholders": {
+      "party": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "askPriceAction": "Remove",
+  "askUnitBody": "You can add this unit again later.",
+  "askLeaveTitle": "Discard changes?",
+  "askPartyLeave": "What you entered for this party is not saved yet.",
+  "inviteBadEmail": "Enter a full email address, such as name@gmail.com"
 }

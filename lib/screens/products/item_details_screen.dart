@@ -33,6 +33,7 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
   PriceBreakdown? _pricing;
   double _lowStockThreshold = 5;
   bool _loading = true;
+  Object? _loadError;
   bool _changed = false;
 
   bool get _canEdit =>
@@ -64,6 +65,7 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
       if (!mounted) return;
       setState(() {
         _product = product;
+        _loadError = null;
         _movements = movements;
         _godownStock = godownStock;
         _pricing = pricing;
@@ -72,9 +74,19 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _loading = false);
+      setState(() {
+        _loading = false;
+        _loadError = error;
+      });
+      // Prices are set by the first load; until then the page says so itself.
+      if (_pricing == null) return;
       _showSnack('Could not load item: ${friendlyError(error)}');
     }
+  }
+
+  Future<void> _retry() {
+    setState(() => _loading = true);
+    return _load();
   }
 
   void _showSnack(String message) {
@@ -247,6 +259,8 @@ class _ItemDetailsScreenState extends State<ItemDetailsScreen> {
         ),
         body: _loading
             ? const AppSkeletonList()
+            : _loadError != null && _pricing == null
+            ? AppErrorState(error: _loadError, onRetry: _retry)
             : ListView(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
                 children: [

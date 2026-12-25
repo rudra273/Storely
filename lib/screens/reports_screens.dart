@@ -17,6 +17,7 @@ import '../services/gstr1_export.dart';
 import '../theme/app_theme.dart';
 import '../utils/money.dart';
 import '../services/needs_action.dart';
+import 'expenses/expense_category.dart';
 import 'expenses_screen.dart';
 import 'parties_screen.dart';
 
@@ -318,7 +319,7 @@ class _DayBookBody extends StatelessWidget {
 
   const _DayBookBody({required this.book});
 
-  List<_DayEntry> _entries(AppLocalizations l10n) {
+  List<_DayEntry> _entries(BuildContext context, AppLocalizations l10n) {
     return <_DayEntry>[
       for (final b in book.bills)
         () {
@@ -341,10 +342,10 @@ class _DayBookBody extends StatelessWidget {
         (
           at: e.date,
           icon: AppLineIcons.expenses,
-          title: e.category,
+          title: expenseCategoryLabel(context, e.category),
           sub: [
             l10n.dayBookExpense,
-            paymentMethodLabel(e.paymentMethod),
+            expenseMethodLabel(context, e.paymentMethod),
             ?e.notes,
           ].join(' · '),
           amount: -e.amount,
@@ -356,7 +357,7 @@ class _DayBookBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final entries = _entries(l10n);
+    final entries = _entries(context, l10n);
     final methods = [
       for (final m in book.paymentsByMethod.entries)
         '${paymentMethodLabel(m.key)} ${rupees(m.value)}',
@@ -918,9 +919,9 @@ class _Gstr1ScreenState extends State<Gstr1Screen> {
       await export.share(_month);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Could not export: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not export: ${friendlyError(error)}')),
+      );
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
@@ -1078,7 +1079,7 @@ class _ExpiringStockScreenState extends State<ExpiringStockScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
       }
       return;
     }

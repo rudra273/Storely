@@ -16,6 +16,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   Map<String, CategoryPricingSettings> _pricing = const {};
   bool _categoryGst = false;
   bool _loading = true;
+
+  /// Set when loading failed; the page then offers only to try again.
+  Object? _loadError;
   bool _fabExtended = true;
 
   bool get _canEdit =>
@@ -34,6 +37,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     super.dispose();
   }
 
+  Future<void> _retry() {
+    setState(() => _loading = true);
+    return _load();
+  }
+
   Future<void> _load() async {
     final db = DatabaseHelper.instance;
     try {
@@ -49,6 +57,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       names.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
       setState(() {
         _names = names;
+        _loadError = null;
         _counts = counts;
         _pricing = pricing;
         _categoryGst = settings.categoryGst;
@@ -56,8 +65,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _loading = false);
-      _snack(context.l10n.isgCouldNotLoad(friendlyError(error)));
+      setState(() {
+        _loading = false;
+        _loadError = error;
+      });
     }
   }
 
@@ -309,6 +320,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           : null,
       body: _loading
           ? const AppSkeletonList()
+          : _loadError != null
+          ? AppErrorState(error: _loadError, onRetry: _retry)
           : NotificationListener<UserScrollNotification>(
               onNotification: (note) {
                 if (note.direction == ScrollDirection.idle) return false;

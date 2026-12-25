@@ -15,6 +15,9 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
   ItemSettings _settings = const ItemSettings();
   int _categoryCount = 0;
   bool _loading = true;
+
+  /// Set when loading failed; the page then offers only to try again.
+  Object? _loadError;
   bool _savingTax = false;
   GlobalPricingSettings _pricing = const GlobalPricingSettings();
   String _defaultBillTaxMode = BillSettings.taxModeInclusive;
@@ -29,6 +32,11 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
     _load();
   }
 
+  Future<void> _retry() {
+    setState(() => _loading = true);
+    return _load();
+  }
+
   Future<void> _load() async {
     final db = DatabaseHelper.instance;
     try {
@@ -40,6 +48,7 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
       if (!mounted) return;
       setState(() {
         _settings = settings;
+        _loadError = null;
         _pricing = pricing;
         _defaultBillTaxMode = billSettings.defaultTaxMode;
         _categoryCount = categories.length;
@@ -48,8 +57,10 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _loading = false);
-      _showSnack(context.l10n.isgCouldNotLoad(friendlyError(error)));
+      setState(() {
+        _loading = false;
+        _loadError = error;
+      });
     }
   }
 
@@ -235,6 +246,8 @@ class _ItemSettingsScreenState extends State<ItemSettingsScreen> {
       appBar: AppBar(title: Text(l10n.itemsSettings)),
       body: _loading
           ? const AppSkeletonList()
+          : _loadError != null
+          ? AppErrorState(error: _loadError, onRetry: _retry)
           : ListView(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.lg,
@@ -823,6 +836,7 @@ class _UnitsScreen extends StatefulWidget {
 class _UnitsScreenState extends State<_UnitsScreen> {
   List<String> _custom = const [];
   bool _loading = true;
+  Object? _loadError;
 
   bool get _canEdit =>
       DatabaseHelper.instance.isAdminMutationAllowed?.call() ?? true;
@@ -834,14 +848,39 @@ class _UnitsScreenState extends State<_UnitsScreen> {
   }
 
   Future<void> _load() async {
-    final units = await DatabaseHelper.instance.getUnits();
-    if (!mounted) return;
-    setState(() {
-      _custom = units
-          .where((unit) => !Product.presetUnits.contains(unit))
-          .toList();
-      _loading = false;
-    });
+    try {
+      final units = await DatabaseHelper.instance.getUnits();
+      if (!mounted) return;
+      setState(() {
+        _custom = units
+            .where((unit) => !Product.presetUnits.contains(unit))
+            .toList();
+        _loadError = null;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loadError = error;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _retry() {
+    setState(() => _loading = true);
+    return _load();
+  }
+
+  Future<void> _delete(String unit) async {
+    final sure = await confirmLoss(
+      context,
+      title: context.l10n.askFieldTitle(unit),
+      body: context.l10n.askUnitBody,
+      action: context.l10n.delete,
+    );
+    if (!sure || !mounted) return;
+    await _apply(() => DatabaseHelper.instance.deleteUnitOption(unit));
   }
 
   Future<void> _apply(Future<void> Function() change) async {
@@ -874,6 +913,8 @@ class _UnitsScreenState extends State<_UnitsScreen> {
       appBar: AppBar(title: const Text('Units')),
       body: _loading
           ? const AppSkeletonList()
+          : _loadError != null
+          ? AppErrorState(error: _loadError, onRetry: _retry)
           : ListView(
               padding: const EdgeInsets.only(bottom: 96),
               children: [
@@ -899,11 +940,7 @@ class _UnitsScreenState extends State<_UnitsScreen> {
                         ? IconButton(
                             tooltip: context.l10n.delete,
                             icon: const Icon(Icons.delete_outline_rounded),
-                            onPressed: () => _apply(
-                              () => DatabaseHelper.instance.deleteUnitOption(
-                                unit,
-                              ),
-                            ),
+                            onPressed: () => _delete(unit),
                           )
                         : null,
                   ),

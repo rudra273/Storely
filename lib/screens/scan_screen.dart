@@ -499,7 +499,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       AppLog.error('Save cart draft', error, stack);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not save your draft: $error')),
+        SnackBar(
+          content: Text('Could not save your draft: ${friendlyError(error)}'),
+        ),
       );
     }
   }
@@ -507,7 +509,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   Future<void> _flushCart() async {
     await _saveDraftNow();
     if (_lastDraftError != null) {
-      throw StateError('Could not keep the cart: $_lastDraftError');
+      throw StateError(
+        'Could not keep the cart: ${friendlyError(_lastDraftError!)}',
+      );
     }
     await _checkoutWrites;
   }
@@ -596,7 +600,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       _lastDraftError = error;
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not restore checkout: $error')),
+        SnackBar(
+          content: Text('Could not restore checkout: ${friendlyError(error)}'),
+        ),
       );
     } finally {
       // Nothing in the cart changed, so skip the auto-save in [setState].
@@ -732,7 +738,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       _showCheckoutSnackBar('Sent to another device: $label');
     } catch (error) {
       if (!mounted) return;
-      _showCheckoutSnackBar(error.toString().replaceFirst('Bad state: ', ''));
+      _showCheckoutSnackBar(friendlyError(error));
     } finally {
       if (mounted) setState(() => _isSendingHandoff = false);
     }
@@ -805,7 +811,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       _showCheckoutSnackBar('Took over cart from ${claimed.sourceDeviceLabel}');
     } catch (error) {
       if (!mounted) return;
-      _showCheckoutSnackBar(error.toString().replaceFirst('Bad state: ', ''));
+      _showCheckoutSnackBar(friendlyError(error));
     }
   }
 
@@ -844,7 +850,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(error.toString())));
+      ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
     }
   }
 
@@ -932,7 +938,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(error.toString())));
+      ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
       return;
     }
     if (!mounted) return;
@@ -1003,7 +1009,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       await _flushCart();
       if (mounted) await _refreshInvoiceNumber();
     } catch (error) {
-      if (mounted) _showCheckoutSnackBar(error.toString());
+      if (mounted) _showCheckoutSnackBar(friendlyError(error));
     }
   }
 
@@ -1169,7 +1175,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       if (!mounted) return;
       final message = error is FormatException
           ? 'Item not found. Search the catalog for this label.'
-          : error.toString().replaceFirst('Bad state: ', '');
+          : friendlyError(error);
       _showCheckoutSnackBar(message);
     } finally {
       if (mounted) setState(() => _isProcessing = false);
@@ -1454,7 +1460,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(error.toString())));
+      ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
     } finally {
       _isOpeningBillSheet = false;
     }
@@ -1856,7 +1862,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
       }
     } catch (e) {
       if (!mounted) return;
-      final message = e.toString().replaceFirst('Bad state: ', '');
+      final message = friendlyError(e);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(message)));
@@ -2126,7 +2132,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
           if (!context.mounted) return;
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text(error.toString())));
+          ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
         }
       },
       child: _pickerOpen ? _buildPicker() : _buildBillPage(),
@@ -2507,7 +2513,11 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         price,
       );
     } catch (error) {
-      if (mounted) _showCheckoutSnackBar('Could not save the price: $error');
+      if (mounted) {
+        _showCheckoutSnackBar(
+          'Could not save the price: ${friendlyError(error)}',
+        );
+      }
       return;
     }
     if (!mounted) return;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/product.dart';
 import '../../models/purchase_bill.dart';
 import '../../models/purchase_document.dart';
@@ -199,21 +200,21 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
   /// What the owner still has to say about [row], or null.
   String? _problem(_Row row) {
     if (row.skipped) return null;
-    if (!row.isNew && row.item == null) return 'Which item is this?';
+    if (!row.isNew && row.item == null) return context.l10n.brWhich;
     if (row.isNew) {
-      if (itemKey(row).isEmpty) return 'Enter the item name';
+      if (itemKey(row).isEmpty) return context.l10n.brNeedName;
       if (_names.contains(itemKey(row))) {
-        return 'You already have an item with this name. Tap Change to choose it.';
+        return context.l10n.brNameTaken;
       }
       if (_sameNew(row) == null) {
-        if (_positive(row.price.text) == null) return 'Enter the selling price';
-        if (row.unit.text.trim().isEmpty) return 'Enter the unit';
+        if (_positive(row.price.text) == null) return context.l10n.brNeedPrice;
+        if (row.unit.text.trim().isEmpty) return context.l10n.brNeedUnit;
       }
     }
     if (row.pack.text.trim().isEmpty
         ? row.askPack
         : _positive(row.pack.text) == null) {
-      return 'Say how many are in one';
+      return context.l10n.brNeedPack;
     }
     return null;
   }
@@ -303,18 +304,16 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
     final leave = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Leave this bill?'),
-        content: const Text(
-          'Nothing was added. To use this bill later, its photo has to be read again.',
-        ),
+        title: Text(context.l10n.brLeaveTitle),
+        content: Text(context.l10n.brLeaveBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Stay'),
+            child: Text(context.l10n.brStay),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Leave'),
+            child: Text(context.l10n.npLeave),
           ),
         ],
       ),
@@ -338,7 +337,7 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
         if (!did) _leave();
       },
       child: Scaffold(
-        appBar: AppBar(title: const Text('Check the items')),
+        appBar: AppBar(title: Text(context.l10n.brTitle)),
         body: ListView.separated(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -354,8 +353,8 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
               onPressed: count == 0 ? null : _done,
               child: Text(
                 waiting > 0
-                    ? '$waiting still to answer'
-                    : 'Add $count ${count == 1 ? 'item' : 'items'} to the purchase',
+                    ? context.l10n.brWaiting(waiting)
+                    : context.l10n.brAdd(count),
               ),
             ),
           ),
@@ -377,15 +376,12 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Storely Stocker can read a bill wrongly. Say which item each line is. Storely then checks the amounts and marks what you should look at.',
-          style: _muted,
-        ),
+        Text(context.l10n.brIntro, style: _muted),
         if (printed != null) ...[
           const SizedBox(height: AppSpacing.lg),
-          Text('Bill from “$printed”', style: AppText.title3),
+          Text(context.l10n.brFrom(printed), style: AppText.title3),
           if (widget.supplier != null)
-            Text('Supplier on this purchase: ${widget.supplier}', style: _muted)
+            Text(context.l10n.brOnPurchase(widget.supplier!), style: _muted)
           else
             Wrap(
               spacing: AppSpacing.sm,
@@ -401,7 +397,7 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
                   ),
                 if (!taken)
                   AppFilterChip(
-                    label: 'Add “$printed” as a new supplier',
+                    label: context.l10n.brAddSupplier(printed),
                     icon: Icons.add_rounded,
                     selected: _newSupplier,
                     onTap: () => _chooseSupplier(printed.trim(), add: true),
@@ -412,7 +408,7 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
         if (_only != null)
           TextButton(
             onPressed: () => setState(() => _only = null),
-            child: Text('Show all ${_rows.length} lines'),
+            child: Text(context.l10n.brShowAll(_rows.length)),
           ),
       ],
     );
@@ -431,8 +427,8 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('On the bill', style: _muted),
-          Text(line['name'] ?? 'Name not readable', style: label),
+          Text(context.l10n.brOnBill, style: _muted),
+          Text(line['name'] ?? context.l10n.brNoName, style: label),
           Text(
             [
               '${line['quantity'] ?? '?'} ${line['unit'] ?? ''} × ${rate == null ? '?' : purchaseMoney(rate)}',
@@ -442,7 +438,7 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
           ),
           const SizedBox(height: AppSpacing.sm),
           if (row.skipped)
-            Text('Left out of this purchase', style: _muted)
+            Text(context.l10n.brLeftOut, style: _muted)
           else if (item != null)
             Row(
               children: [
@@ -452,23 +448,25 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
                   color: AppColors.successOf(context),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Expanded(child: Text('Your item: ${item.name}', style: label)),
+                Expanded(
+                  child: Text(context.l10n.brYourItem(item.name), style: label),
+                ),
               ],
             )
           else if (row.isNew) ...[
-            Text('New item for your shop', style: label),
+            Text(context.l10n.brNewForShop, style: label),
             const SizedBox(height: AppSpacing.md),
-            _field(row, row.name, 'Item name'),
+            _field(row, row.name, context.l10n.brItemName),
             if (same != null)
-              Text('Same new item as above', style: _muted)
+              Text(context.l10n.brSameNew, style: _muted)
             else ...[
               const SizedBox(height: AppSpacing.md),
-              _field(row, row.price, 'Selling price (₹)', number: true),
+              _field(row, row.price, context.l10n.brPrice, number: true),
               const SizedBox(height: AppSpacing.md),
               _field(
                 row,
                 row.unit,
-                'Unit, such as pcs or kg',
+                context.l10n.brUnit,
                 onChanged: (text) => _setPack(row, text, null),
               ),
             ],
@@ -476,7 +474,7 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
             for (final option in row.options.take(3))
               CompactListRow(
                 title: option.name,
-                subtitle: 'In stock ${option.quantityLabel}',
+                subtitle: context.l10n.npInStock(option.quantityLabel),
                 onTap: () => setState(() {
                   row.touched = true;
                   _useItem(row, option);
@@ -489,9 +487,8 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
             _field(
               row,
               row.pack,
-              '$unit in one ${line['unit'] ?? 'pack'}',
-              helper:
-                  'Stock counts $unit. Enter 1 if the bill counts $unit too.',
+              context.l10n.brInOne(unit, line['unit'] ?? context.l10n.npPack),
+              helper: context.l10n.brInOneHelp(unit),
               number: true,
             ),
           ],
@@ -512,7 +509,9 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
                 TextButton(
                   onPressed: () => _change(row),
                   child: Text(
-                    item != null || row.isNew ? 'Change' : 'Another item',
+                    item != null || row.isNew
+                        ? context.l10n.brChange
+                        : context.l10n.brAnother,
                   ),
                 ),
                 if (item == null && !row.isNew)
@@ -521,12 +520,16 @@ class _BillPhotoReviewPageState extends State<BillPhotoReviewPage> {
                       row.touched = true;
                       _useNew(row);
                     }),
-                    child: const Text('New item'),
+                    child: Text(context.l10n.npNewItem),
                   ),
               ],
               TextButton(
                 onPressed: () => setState(() => row.skipped = !row.skipped),
-                child: Text(row.skipped ? 'Put back' : 'Leave out'),
+                child: Text(
+                  row.skipped
+                      ? context.l10n.brPutBack
+                      : context.l10n.brLeaveOut,
+                ),
               ),
             ],
           ),
@@ -607,8 +610,8 @@ class _PhotoItemSheetState extends State<PhotoItemSheet> {
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: AppSearchBar(
               controller: _search,
-              hint: 'Search your items',
-              clearTooltip: 'Clear search',
+              hint: context.l10n.brSearch,
+              clearTooltip: context.l10n.purClearSearch,
             ),
           ),
           Expanded(
@@ -617,12 +620,14 @@ class _PhotoItemSheetState extends State<PhotoItemSheet> {
               itemBuilder: (_, i) => i == 0
                   ? CompactListRow(
                       leading: const Icon(Icons.add_rounded),
-                      title: 'New item “${widget.printed}”',
+                      title: context.l10n.brNewNamed(widget.printed),
                       onTap: () => Navigator.pop(context, (item: null)),
                     )
                   : CompactListRow(
                       title: _shown[i - 1].name,
-                      subtitle: 'In stock ${_shown[i - 1].quantityLabel}',
+                      subtitle: context.l10n.npInStock(
+                        _shown[i - 1].quantityLabel,
+                      ),
                       onTap: () =>
                           Navigator.pop(context, (item: _shown[i - 1])),
                     ),

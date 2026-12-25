@@ -97,12 +97,14 @@ void main() {
   });
 
   test('app code has no plain http:// addresses', () {
+    // The name every SVG drawing must carry. Nothing is fetched from it.
+    const svgName = 'xmlns="http://www.w3.org/2000/svg"';
     final offenders = <String>[];
     for (final file in Directory('lib').listSync(recursive: true)) {
       if (file is! File || !file.path.endsWith('.dart')) continue;
       final lines = file.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
-        if (lines[i].contains('http://')) {
+        if (lines[i].replaceAll(svgName, '').contains('http://')) {
           offenders.add('${file.path}:${i + 1}');
         }
       }

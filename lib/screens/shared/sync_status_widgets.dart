@@ -124,7 +124,7 @@ class _SyncStatusSheet extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ).showSnackBar(SnackBar(content: Text(friendlyError(error))));
       }
     }
   }
@@ -355,7 +355,7 @@ class _NativeSaleReconciliationDialogState
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _loadError = error.toString();
+        _loadError = friendlyError(error);
         _loading = false;
       });
     }
@@ -418,7 +418,7 @@ class _NativeSaleReconciliationDialogState
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _submitError = error.toString();
+        _submitError = friendlyError(error);
         _submitting = false;
       });
     }

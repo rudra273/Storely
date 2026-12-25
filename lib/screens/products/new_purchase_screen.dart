@@ -124,18 +124,16 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     final leave = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Leave without saving recent edits?'),
-        content: const Text(
-          'Your previously saved draft is preserved. Recent edits could not be saved.',
-        ),
+        title: Text(context.l10n.npLeaveTitle),
+        content: Text(context.l10n.npLeaveBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep editing'),
+            child: Text(context.l10n.bsKeepEditing),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Leave'),
+            child: Text(context.l10n.npLeave),
           ),
         ],
       ),
@@ -192,8 +190,8 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
   Future<void> _editDiscount(PurchaseBillTotals totals) async {
     final result = await _ask(
       PurchaseFieldSheet(
-        title: 'Discount on the whole bill',
-        label: 'Discount (₹)',
+        title: context.l10n.npBillDiscount,
+        label: context.l10n.purDiscountField,
         value: _details.discount,
         percent: _details.discountPercent,
         percentOf: totals.subtotal + totals.tax,
@@ -214,15 +212,15 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     return _editField(
       'round_off',
       PurchaseFieldSheet(
-        title: 'Round-off',
-        label: 'Round-off (₹)',
-        helper: 'Use a minus sign when the bill was rounded down.',
+        title: context.l10n.purRoundOff,
+        label: context.l10n.purRoundOffField,
+        helper: context.l10n.purRoundOffHelp,
         value: _details.roundOff,
         signed: true,
         suggestion: whole == plain
             ? null
             : (
-                label: 'Make it ${purchasePaiseMoney(whole)}',
+                label: context.l10n.npMakeIt(purchasePaiseMoney(whole)),
                 value: purchaseCentsText(whole - plain),
               ),
       ),
@@ -233,10 +231,10 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     if (payment == PurchaseBillDetails.partial) {
       final result = await _ask(
         PurchaseFieldSheet(
-          title: 'How much did you pay?',
-          label: 'Paid now (₹)',
+          title: context.l10n.npHowMuchPaid,
+          label: context.l10n.npPaidNow,
           value: _details.paidNow,
-          required: 'Enter the amount paid now',
+          required: context.l10n.npPaidNowNeeded,
         ),
       );
       if (!mounted || result == null) return;
@@ -311,10 +309,10 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('${line.name} removed'),
+          content: Text(context.l10n.npRemoved(line.name)),
           persist: false,
           action: SnackBarAction(
-            label: 'Undo',
+            label: context.l10n.undo,
             onPressed: () {
               if (!mounted || _committing) return;
               _lines.insert(index.clamp(0, _lines.length), line);
@@ -462,9 +460,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       if (!mounted || parsed == null) return;
       final count = parsed.products.length + parsed.errors.length;
       if (count > 200) {
-        throw ArgumentError(
-          'Use up to 200 purchase rows. Split this file first.',
-        );
+        throw ArgumentError(context.l10n.npTooManySplit);
       }
       final fingerprint = purchaseImportFingerprint(parsed);
       final duplicate =
@@ -495,7 +491,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       );
       if (!mounted || reviewed == null) return;
       if (_lines.length + reviewed.rows.length > 200) {
-        throw ArgumentError('Use up to 200 purchase rows.');
+        throw ArgumentError(context.l10n.npTooMany);
       }
       for (final row in reviewed.rows) {
         final p = row.product.copyWith(
@@ -575,7 +571,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     String photosKey,
   ) async {
     if (_lines.length + reviewed.choices.length > PurchaseItemPicker.maxLines) {
-      throw ArgumentError('Use up to 200 purchase rows.');
+      throw ArgumentError(context.l10n.npTooMany);
     }
     var supplier = reviewed.supplier;
     if (supplier != null && reviewed.newSupplier) {
@@ -633,23 +629,28 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('This bill may already be saved'),
+          title: Text(context.l10n.npMaybeSaved),
           content: Text(
             before == null
-                ? 'These photos were added to a purchase before.'
-                : 'You have a purchase from ${before.supplier ?? 'this supplier'} dated '
-                      '${purchaseDayText(before.date)} for '
-                      '${purchasePaiseMoney(purchaseTotalPaise(before))}'
-                      '${before.invoiceNumber == null ? '' : ', bill ${before.invoiceNumber}'}.',
+                ? context.l10n.npPhotosBefore
+                : [
+                    context.l10n.npBeforeFrom(
+                      before.supplier ?? context.l10n.npThisSupplier,
+                      purchaseDayText(context, before.date),
+                      purchasePaiseMoney(purchaseTotalPaise(before)),
+                    ),
+                    if (before.invoiceNumber != null)
+                      context.l10n.purBillNo(before.invoiceNumber!),
+                  ].join(' '),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Add anyway'),
+              child: Text(context.l10n.npAddAnyway),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Do not add'),
+              child: Text(context.l10n.npDoNotAdd),
             ),
           ],
         ),
@@ -688,18 +689,16 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     final discard = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Discard purchase draft?'),
-        content: const Text(
-          'Remove the saved draft and all staged lines? Stock has not changed.',
-        ),
+        title: Text(context.l10n.npDiscardTitle),
+        content: Text(context.l10n.npDiscardBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep draft'),
+            child: Text(context.l10n.npKeepDraft),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Discard'),
+            child: Text(context.l10n.discard),
           ),
         ],
       ),
@@ -723,7 +722,9 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
       Navigator.pop(context, another);
       messenger.showSnackBar(
-        SnackBar(content: Text('Purchase saved · $count item(s)')),
+        SnackBar(
+          content: Text(context.l10n.npSaved(context.l10n.purItems(count))),
+        ),
       );
     } catch (error) {
       if (mounted) setState(() => _committing = false);
@@ -743,20 +744,20 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('New purchase'),
+          title: Text(context.l10n.purNew),
           actions: [
             IconButton(
-              tooltip: 'Discard draft',
+              tooltip: context.l10n.npDiscardDraft,
               onPressed: busy || !allowed ? null : _discard,
               icon: const Icon(Icons.delete_outline_rounded),
             ),
           ],
         ),
         body: !allowed
-            ? const AppEmptyState(
+            ? AppEmptyState(
                 icon: Icons.lock_outline_rounded,
-                title: 'Purchases are available to owners and admins',
-                message: 'Your draft is preserved.',
+                title: context.l10n.npOwnersOnly,
+                message: context.l10n.npDraftKept,
               )
             : AbsorbPointer(absorbing: _committing, child: _bill()),
         bottomNavigationBar: allowed ? _footer(busy) : null,
@@ -767,37 +768,39 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
   Widget _footer(bool busy) {
     final draft = _current;
     final totals = draft.totals;
-    final problem = _lines.isEmpty ? null : draft.problem;
+    final problem = _lines.isEmpty ? null : draft.problemIn(context.l10n);
     final blocked =
         busy || _saveError != null || _lines.isEmpty || problem != null;
     return _PurchaseFooter(
       title: purchasePaiseMoney(totals.total),
       subtitle: _committing
-          ? 'Saving purchase…'
+          ? context.l10n.npSaving
           : _lines.isEmpty
-          ? 'Stock changes only when you save the purchase.'
+          ? context.l10n.npStockHint
           : problem ?? _owedLabel(totals),
       problem: problem != null,
       actions: [
         OutlinedButton(
           onPressed: blocked ? null : () => _confirm(another: true),
-          child: const Text('Save & new'),
+          child: Text(context.l10n.npSaveNew),
         ),
         FilledButton(
           onPressed: blocked ? null : _confirm,
-          child: const Text('Save'),
+          child: Text(context.l10n.save),
         ),
       ],
     );
   }
 
   String _owedLabel(PurchaseBillTotals totals) => switch (_details.payment) {
-    PurchaseBillDetails.unpaid =>
-      'You will owe ${purchasePaiseMoney(totals.total)}',
-    PurchaseBillDetails.partial =>
-      'You will owe ${purchasePaiseMoney(totals.total - purchasePaise(_details.paidNow))}',
-    PurchaseBillDetails.paid => 'Paid in full',
-    _ => 'Payment not noted',
+    PurchaseBillDetails.unpaid => context.l10n.npWillOwe(
+      purchasePaiseMoney(totals.total),
+    ),
+    PurchaseBillDetails.partial => context.l10n.npWillOwe(
+      purchasePaiseMoney(totals.total - purchasePaise(_details.paidNow)),
+    ),
+    PurchaseBillDetails.paid => context.l10n.npPaidFull,
+    _ => context.l10n.purNotNoted,
   };
 
   /// The purchase as one sheet of paper, in the order of the supplier's bill.
@@ -845,7 +848,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
         ),
         // At large text the bottom bar has no room for the whole message.
         if (_lines.isNotEmpty && AppText.isLarge(context))
-          if (draft.problem case final problem?)
+          if (draft.problemIn(context.l10n) case final problem?)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -885,7 +888,9 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    _saving ? 'Saving draft…' : 'Draft saved on this phone',
+                    _saving
+                        ? context.l10n.npSavingDraft
+                        : context.l10n.npDraftSaved,
                     style: AppText.footnote.copyWith(color: muted),
                   ),
                 ),
@@ -897,14 +902,14 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Draft not saved: $error',
+                    context.l10n.npDraftFailed(error),
                     style: AppText.body.copyWith(
                       color: AppColors.dangerOf(context),
                     ),
                   ),
                   TextButton(
                     onPressed: _saving ? null : _persist,
-                    child: const Text('Try saving again'),
+                    child: Text(context.l10n.npTryAgain),
                   ),
                 ],
               ),
@@ -932,17 +937,17 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _supplier ?? 'Choose supplier',
+                        _supplier ?? context.l10n.npChooseSupplier,
                         style: AppText.title3.copyWith(
                           color: AppColors.labelOf(context),
                         ),
                       ),
                       Text(
                         _supplier == null
-                            ? 'Who is this bill from?'
+                            ? context.l10n.npWhoFrom
                             : due > 0.005
-                            ? 'You owe ${rupees(due)} already'
-                            : 'Supplier',
+                            ? context.l10n.npOweAlready(rupees(due))
+                            : context.l10n.itemsSectionSupplier,
                         style: AppText.subheadline.copyWith(
                           color: AppColors.secondaryLabelOf(context),
                         ),
@@ -961,24 +966,24 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
         const BillTearLine(),
         _SideBySide(
           _BillCell(
-            label: 'Bill number',
+            label: context.l10n.npBillNumber,
             value: _details.invoiceNumber,
             check: _details.unclear.contains('invoice_number'),
-            placeholder: 'Add number',
+            placeholder: context.l10n.npAddNumber,
             onTap: () => _editField(
               'invoice_number',
               PurchaseFieldSheet(
-                title: 'Supplier bill number',
-                label: 'Bill number',
-                helper: 'Storely stops the same bill from being saved twice.',
+                title: context.l10n.npSupplierBillNo,
+                label: context.l10n.npBillNumber,
+                helper: context.l10n.npBillNoHelp,
                 value: _details.invoiceNumber,
                 amount: false,
               ),
             ),
           ),
           _BillCell(
-            label: 'Bill date',
-            value: purchaseDay(_date),
+            label: context.l10n.billDateLabel,
+            value: purchaseDay(context, _date),
             check: _details.unclear.contains('date'),
             onTap: _datePicker,
           ),
@@ -1000,12 +1005,12 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                     child: FilledButton.icon(
                       onPressed: full ? null : _openPicker,
                       icon: const Icon(Icons.add_rounded, size: 20),
-                      label: const Text('Add items'),
+                      label: Text(context.l10n.addItems),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   IconButton.outlined(
-                    tooltip: 'Scan an item',
+                    tooltip: context.l10n.npScanItem,
                     onPressed: full ? null : () => _openPicker(scan: true),
                     icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
                   ),
@@ -1018,17 +1023,17 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                     TextButton.icon(
                       onPressed: full ? null : _addWithAi,
                       icon: const StorelyAiMark(size: 18),
-                      label: const Text('Add using AI'),
+                      label: Text(context.l10n.itemsAddWithAi),
                     ),
                   TextButton.icon(
                     onPressed: full ? null : _addNew,
                     icon: const Icon(Icons.add_box_outlined, size: 18),
-                    label: const Text('New item'),
+                    label: Text(context.l10n.npNewItem),
                   ),
                   TextButton.icon(
                     onPressed: full ? null : _import,
                     icon: const Icon(Icons.upload_file_outlined, size: 18),
-                    label: const Text('Import file'),
+                    label: Text(context.l10n.npImportFile),
                   ),
                 ],
               ),
@@ -1049,40 +1054,42 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     final extras = [
       (
         label: _details.tax == null || totals.lineTax == BigInt.zero
-            ? 'GST'
-            : 'GST (typed)',
+            ? context.l10n.isgGst
+            : context.l10n.npGstTyped,
         value: money(totals.tax),
         edit: () => _editField(
           'tax',
           PurchaseFieldSheet(
-            title: 'GST on this bill',
-            label: 'GST (₹)',
+            title: context.l10n.npGstOnBill,
+            label: context.l10n.npGstAmount,
             value: _details.tax,
             helper: totals.lineTax > BigInt.zero
-                ? 'Blank uses the GST of the items: ${purchasePaiseMoney(totals.lineTax)}'
-                : 'Leave out GST already inside the item costs.',
+                ? context.l10n.npGstBlank(purchasePaiseMoney(totals.lineTax))
+                : context.l10n.npGstLeaveOut,
           ),
         ),
       ),
       (
-        label: 'Freight',
+        label: context.l10n.purFreight,
         value: money(totals.charges),
         edit: () => _editField(
           'charges',
           PurchaseFieldSheet(
-            title: 'Freight and other charges',
-            label: 'Charges (₹)',
+            title: context.l10n.npFreightTitle,
+            label: context.l10n.npCharges,
             value: _details.charges,
           ),
         ),
       ),
       (
-        label: percent == null ? 'Discount' : 'Discount ($percent%)',
+        label: percent == null
+            ? context.l10n.billFeeDiscount
+            : context.l10n.npDiscountPct(percent),
         value: money(totals.discount, less: true),
         edit: () => _editDiscount(totals),
       ),
       (
-        label: 'Round-off',
+        label: context.l10n.purRoundOff,
         value: money(totals.roundOff),
         edit: () => _editRoundOff(totals),
       ),
@@ -1093,8 +1100,11 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
         if (_lines.isNotEmpty) const BillTearLine(),
         const SizedBox(height: AppSpacing.sm),
         BillAmountRow(
-          label:
-              '${_lines.length} ${_lines.length == 1 ? 'item' : 'items'}${totals.tax > BigInt.zero ? ' before GST' : ''}',
+          label: totals.tax > BigInt.zero
+              ? context.l10n.npItemsBeforeGst(
+                  context.l10n.purItems(_lines.length),
+                )
+              : context.l10n.purItems(_lines.length),
           value: purchasePaiseMoney(totals.subtotal),
         ),
         for (final (:label, :value, :edit) in extras)
@@ -1118,7 +1128,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
         const BillTearLine(),
         const SizedBox(height: AppSpacing.sm),
         BillAmountRow(
-          label: 'Total',
+          label: context.l10n.total,
           value: purchasePaiseMoney(totals.total),
           strong: true,
         ),
@@ -1127,9 +1137,9 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
           onTap: () => _editField(
             'printed_total',
             PurchaseFieldSheet(
-              title: 'Total printed on the bill',
-              label: 'Printed total (₹)',
-              helper: 'Storely checks that the purchase comes to this.',
+              title: context.l10n.npPrintedTitle,
+              label: context.l10n.npPrintedField,
+              helper: context.l10n.npPrintedHelp,
               value: _details.printedTotal,
             ),
           ),
@@ -1144,17 +1154,17 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     );
   }
 
-  static const _payments = {
-    PurchaseBillDetails.unpaid: 'Not yet',
-    PurchaseBillDetails.partial: 'Part of it',
-    PurchaseBillDetails.paid: 'In full',
+  Map<String, String> get _payments => {
+    PurchaseBillDetails.unpaid: context.l10n.npNotYet,
+    PurchaseBillDetails.partial: context.l10n.npPartOfIt,
+    PurchaseBillDetails.paid: context.l10n.npInFull,
   };
-  static const _methods = {
-    'cash': 'Cash',
-    'upi': 'UPI',
-    'card': 'Card',
-    'bank_transfer': 'Bank transfer',
-    'online': 'Online',
+  Map<String, String> get _methods => {
+    'cash': context.l10n.cash,
+    'upi': context.l10n.paymentUpi,
+    'card': context.l10n.cardPayment,
+    'bank_transfer': context.l10n.bankPayment,
+    'online': context.l10n.purOnline,
   };
 
   Widget _payment(PurchaseBillTotals totals) {
@@ -1179,27 +1189,28 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Have you paid?', style: AppText.title3),
+                Text(context.l10n.npHavePaid, style: AppText.title3),
                 const SizedBox(height: AppSpacing.xs),
                 chips([
                   for (final MapEntry(:key, :value) in _payments.entries)
                     AppFilterChip(
                       label:
                           key == PurchaseBillDetails.partial && payment == key
-                          ? 'Paid ${purchasePaiseMoney(purchasePaise(_details.paidNow))}'
+                          ? context.l10n.purPaidAmount(
+                              purchasePaiseMoney(
+                                purchasePaise(_details.paidNow),
+                              ),
+                            )
                           : value,
                       selected: payment == key,
                       onTap: () => _setPayment(key),
                     ),
                 ]),
                 if (payment == PurchaseBillDetails.notRecorded)
-                  Text(
-                    'Until you choose, this bill is left out of what you owe.',
-                    style: muted,
-                  ),
+                  Text(context.l10n.npUntilChoose, style: muted),
                 if (paid) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  Text('Paid by', style: muted),
+                  Text(context.l10n.expPaidBy, style: muted),
                   chips([
                     for (final MapEntry(:key, :value) in _methods.entries)
                       AppFilterChip(
@@ -1211,7 +1222,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                 ],
                 if (owes) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  Text('Pay the rest by', style: muted),
+                  Text(context.l10n.npRestBy, style: muted),
                   chips(_dueChips()),
                 ],
               ],
@@ -1222,15 +1233,15 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
             onPressed: () => _editField(
               'notes',
               PurchaseFieldSheet(
-                title: 'Note',
-                label: 'Note for this purchase',
+                title: context.l10n.npNote,
+                label: context.l10n.npNoteField,
                 value: _details.notes,
                 amount: false,
                 maxLength: 500,
               ),
             ),
             icon: const Icon(Icons.edit_note_rounded, size: 20),
-            label: Text(_details.notes ?? 'Add a note'),
+            label: Text(_details.notes ?? context.l10n.expAddNote),
           ),
         ],
       ),
@@ -1247,19 +1258,21 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       for (final n in days)
         AppFilterChip(
           label: due == after(n)
-              ? '$n days · ${DateFormat('d MMM').format(due!)}'
-              : '$n days',
+              ? '${context.l10n.npDays(n)} · ${DateFormat('d MMM', context.dateLocale).format(due!)}'
+              : context.l10n.npDays(n),
           selected: due == after(n),
           onTap: () => _change({
             'due_date': due == after(n) ? null : after(n).toIso8601String(),
           }),
         ),
       AppFilterChip(
-        label: due == null || shortcut ? 'Pick a date' : purchaseDay(due),
+        label: due == null || shortcut
+            ? context.l10n.npPickDate
+            : purchaseDay(context, due),
         icon: Icons.event_outlined,
         selected: due != null && !shortcut,
         onTap: _pickDueDate,
-        clearTooltip: 'Clear due date',
+        clearTooltip: context.l10n.npClearDue,
         onClear: due == null || shortcut
             ? null
             : () => _change({'due_date': null}),
@@ -1379,19 +1392,21 @@ class _PurchaseBillLine extends StatelessWidget {
                       color: AppColors.labelOf(context),
                     ),
                   ),
-                  Text(_lineDetail(line), style: muted),
+                  Text(_lineDetail(context, line), style: muted),
                   if (!line.isRestock || line.importRowNumber != null)
                     Text(
                       [
-                        if (!line.isRestock) 'New to your shop',
+                        if (!line.isRestock) context.l10n.npNewToShop,
                         if (line.importRowNumber != null)
-                          'File row ${line.importRowNumber}',
+                          context.l10n.npFileRow('${line.importRowNumber}'),
                       ].join(' · '),
                       style: muted,
                     ),
                   if (unclear.isNotEmpty)
                     Text(
-                      'Check: ${purchaseFieldNames(unclear)}',
+                      context.l10n.npCheck(
+                        purchaseFieldNames(unclear, context.l10n),
+                      ),
                       style: muted.copyWith(color: AppColors.dangerOf(context)),
                     ),
                   if (AppText.isLarge(context)) _amount(context),
@@ -1404,12 +1419,12 @@ class _PurchaseBillLine extends StatelessWidget {
             ],
             if (onBillDetails != null)
               IconButton(
-                tooltip: 'GST, box and discount of ${line.name}',
+                tooltip: context.l10n.npLineDetails(line.name),
                 onPressed: onBillDetails,
                 icon: const Icon(Icons.tune_rounded, size: 20),
               ),
             IconButton(
-              tooltip: 'Remove ${line.name}',
+              tooltip: context.l10n.npRemove(line.name),
               onPressed: onRemove,
               icon: Icon(
                 Icons.close_rounded,
@@ -1451,18 +1466,26 @@ class _PrintedTotalCheck extends StatelessWidget {
         ? (
             Icons.fact_check_outlined,
             AppColors.tintOf(context),
-            'Check against the printed total',
+            context.l10n.npCheckPrinted,
           )
         : off
         ? (
             Icons.error_outline_rounded,
             AppColors.dangerOf(context),
-            '${purchasePaiseMoney(difference.abs())} ${difference.isNegative ? 'more' : 'less'} than the printed ${purchasePaiseMoney(totals.printed!)}',
+            difference.isNegative
+                ? context.l10n.npMoreThan(
+                    purchasePaiseMoney(difference.abs()),
+                    purchasePaiseMoney(totals.printed!),
+                  )
+                : context.l10n.npLessThan(
+                    purchasePaiseMoney(difference.abs()),
+                    purchasePaiseMoney(totals.printed!),
+                  ),
           )
         : (
             Icons.verified_outlined,
             AppColors.successOf(context),
-            'Matches the printed total',
+            context.l10n.npMatches,
           );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1494,7 +1517,9 @@ class _PrintedTotalCheck extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             child: TextButton(
               onPressed: onRoundOff,
-              child: Text('Put ${purchasePaiseMoney(difference)} in round-off'),
+              child: Text(
+                context.l10n.npPutRoundOff(purchasePaiseMoney(difference)),
+              ),
             ),
           ),
       ],

@@ -1,6 +1,13 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:sqflite/sqflite.dart' show DatabaseException;
 
 import '../../l10n/l10n.dart';
+import '../../services/app_settings_service.dart';
 
 import '../app_colors.dart';
 import '../app_radius.dart';
@@ -200,13 +207,48 @@ class AppSkeletonList extends StatelessWidget {
   }
 }
 
-/// Short user-facing text for an exception in a snackbar.
+/// Short user-facing text for an exception. Messages the app wrote are kept;
+/// technical ones become a plain sentence in the app's language.
 String friendlyError(Object error) {
-  final text = error.toString().replaceFirst(
-    RegExp(
-      r'^(Exception|StateError|Bad state|Invalid argument\(s\)|ArgumentError):\s*',
-    ),
-    '',
-  );
+  final String text;
+  switch (error) {
+    // Dart's own "No element" and "Too many elements" mean nothing to a shop.
+    case StateError(:final message)
+        when !const {'No element', 'Too many elements'}.contains(message):
+      text = message;
+    case RangeError():
+      return _technical(error, (l10n) => l10n.errGeneric);
+    case ArgumentError(:final message?):
+      text = '$message';
+    // Parsers set the source; the app's own checks do not.
+    case FormatException(:final message, source: null):
+      text = message;
+    case FileSystemException():
+      return _technical(error, (l10n) => l10n.errGeneric);
+    case IOException() || TimeoutException() || http.ClientException():
+      return _technical(error, (l10n) => l10n.errNetwork);
+    case Error() ||
+        FormatException() ||
+        DatabaseException() ||
+        PlatformException() ||
+        MissingPluginException():
+      return _technical(error, (l10n) => l10n.errGeneric);
+    default:
+      text = error.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
+  }
   return text.length > 160 ? '${text.substring(0, 157)}…' : text;
+}
+
+String _technical(Object error, String Function(AppLocalizations) message) {
+  debugPrint('Shown as a plain message: $error');
+  final locale =
+      AppSettingsService.instance.locale ??
+      WidgetsBinding.instance.platformDispatcher.locale;
+  return message(
+    lookupAppLocalizations(
+      AppLocalizations.delegate.isSupported(locale)
+          ? locale
+          : const Locale('en'),
+    ),
+  );
 }

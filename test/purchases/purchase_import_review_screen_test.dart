@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:storely/l10n/app_localizations.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/models/purchase_import_review.dart';
 import 'package:storely/screens/products_screen.dart';
@@ -19,6 +20,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         navigatorKey: nav,
         home: const Scaffold(body: Text('Home')),
       ),
@@ -249,6 +252,8 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: PurchaseImportReviewScreen(
             parsed: ImportParseResult(
               [p],

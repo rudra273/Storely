@@ -1032,14 +1032,26 @@ void main() {
         }
       });
 
-      await tester.pumpWidget(const MaterialApp(home: DayBookScreen()));
+      await tester.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DayBookScreen(),
+        ),
+      );
       await settleIo(tester);
 
-      expect(find.text('Received · Cash'), findsOneWidget);
-      expect(find.text('Received · UPI'), findsOneWidget);
-      expect(find.text('Received · Card'), findsOneWidget);
-      expect(find.text('Received · Bank transfer'), findsOneWidget);
-      expect(find.text('Received · Online'), findsOneWidget);
+      // The card for money that came in names every method with its amount.
+      for (final label in ['Cash', 'UPI', 'Card', 'Bank transfer', 'Online']) {
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('day-book-in')),
+            matching: find.textContaining('$label ₹100'),
+          ),
+          findsOneWidget,
+          reason: label,
+        );
+      }
     });
   });
 }

@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/purchase_bill.dart';
 import '../../models/purchase_document.dart';
 import '../../theme/app_theme.dart';
 
 /// "24 Dec 2026".
-String purchaseDay(DateTime date) => DateFormat('d MMM yyyy').format(date);
+String purchaseDay(BuildContext context, DateTime date) =>
+    DateFormat('d MMM yyyy', context.dateLocale).format(date);
 
 /// [purchaseDay] of a stored date, or the text itself when it is not a date.
-String purchaseDayText(String value) {
+String purchaseDayText(BuildContext context, String value) {
   final date = DateTime.tryParse(value);
-  return date == null ? value : purchaseDay(date);
+  return date == null ? value : purchaseDay(context, date);
 }
 
 /// "-₹5.00" and "₹5.00" from paise.
@@ -20,26 +22,41 @@ String purchasePaiseMoney(BigInt paise) =>
 
 /// What the list and the details say about a purchase's payment.
 ({String label, PillVariant variant}) purchasePaymentStatus(
+  BuildContext context,
   PurchaseDocument purchase, {
   DateTime? today,
 }) {
   if (purchase.isReversed) {
-    return (label: 'Reversed', variant: PillVariant.neutral);
+    return (label: context.l10n.purReversed, variant: PillVariant.neutral);
   }
   final late = purchaseDaysLate(purchase, today: today);
   if (late > 0) {
     return (
-      label: 'Overdue $late ${late == 1 ? 'day' : 'days'}',
+      label: context.l10n.purOverdueDays(late),
       variant: PillVariant.unpaid,
     );
   }
   return switch (purchase.paymentStatus) {
-    'paid' => (label: 'Paid', variant: PillVariant.paid),
-    'partial' => (label: 'Part paid', variant: PillVariant.warning),
-    'unpaid' => (label: 'Unpaid', variant: PillVariant.unpaid),
-    _ => (label: 'Payment not noted', variant: PillVariant.neutral),
+    'paid' => (label: context.l10n.paid, variant: PillVariant.paid),
+    'partial' => (
+      label: context.l10n.purPartPaid,
+      variant: PillVariant.warning,
+    ),
+    'unpaid' => (label: context.l10n.unpaid, variant: PillVariant.unpaid),
+    _ => (label: context.l10n.purNotNoted, variant: PillVariant.neutral),
   };
 }
+
+/// How a supplier was paid, in the app's language.
+String supplierMethodLabel(BuildContext context, String? method) =>
+    switch (method) {
+      'cash' => context.l10n.cash,
+      'upi' => context.l10n.paymentUpi,
+      'card' => context.l10n.cardPayment,
+      'bank_transfer' => context.l10n.bankPayment,
+      'online' => context.l10n.purOnline,
+      _ => method ?? '',
+    };
 
 /// Whole days past the due date while money is still owed, or 0.
 int purchaseDaysLate(PurchaseDocument purchase, {DateTime? today}) {
