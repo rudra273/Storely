@@ -582,27 +582,37 @@ mixin DatabaseReports {
     ];
   }
 
-  /// Tracked products with stock, highest cost value first.
-  Future<List<StockValueRow>> stockValuation() async {
+  /// Tracked products with stock, highest cost value first. With [asOf]
+  /// (yyyy-MM-dd), the stock held at the end of that day, at today's prices.
+  Future<List<StockValueRow>> stockValuation({String? asOf}) async {
     final db = await database;
     return db.transaction((txn) async {
       final shopId = await _activeShopId(txn);
       final pricing = await _getGlobalPricingSettingsFromExecutor(txn);
       final rows = await txn.rawQuery(
         '''
-      SELECT p.*, c.name AS category_name, u.name AS unit_name
+      SELECT p.*, c.name AS category_name, u.name AS unit_name,
+             ${asOf == null ? '0' : '''
+             COALESCE((SELECT SUM(m.quantity_delta) FROM stock_movements m
+               WHERE m.product_id = p.id AND m.deleted_at IS NULL
+                 AND substr(m.created_at, 1, 10) > ?), 0)
+             '''} AS moved_later
       FROM products p
       LEFT JOIN categories c ON c.id = p.category_id
       LEFT JOIN units u ON u.id = p.unit_id
       WHERE p.shop_id = ? AND p.deleted_at IS NULL AND p.track_stock = 1
-        AND p.quantity_cache <> 0
+        AND ABS(p.quantity_cache - moved_later) > 0.00005
     ''',
-        [shopId],
+        [?asOf, shopId],
       );
       return rows.map((row) {
         final product = Product.fromMap(row);
         final price = PricingCalculator.resolveProductPrice(product, pricing);
-        final quantity = _reportDecimal(product.quantity);
+        final later = (row['moved_later'] as num).toDouble();
+        final held = later == 0
+            ? product.quantity
+            : double.parse((product.quantity - later).toStringAsFixed(4));
+        final quantity = _reportDecimal(held);
         final purchase = _reportDecimal(price.purchasePrice);
         // Unregistered shops pay purchase GST as part of the cost.
         final gst = _reportDecimal(price.gstRegistered ? 0 : price.gstPercent);
@@ -614,7 +624,7 @@ mixin DatabaseReports {
           name: product.name,
           category: product.category,
           unit: product.unit,
-          quantity: product.quantity,
+          quantity: held,
           costValue: _reportAmount(
             quantity.$1 * costNumerator,
             quantity.$2 * costDivisor,

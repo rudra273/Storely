@@ -11,8 +11,10 @@ import '../l10n/l10n.dart';
 import '../models/bill_totals.dart';
 import '../models/checkout_settlement.dart';
 import '../models/party.dart';
+import '../models/purchase_document.dart';
 import '../models/report_period.dart';
 import '../models/shop_profile.dart';
+import '../services/ca_files.dart';
 import '../services/gstr1_export.dart';
 import '../theme/app_theme.dart';
 import '../utils/money.dart';
@@ -20,9 +22,11 @@ import '../services/needs_action.dart';
 import 'expenses/expense_category.dart';
 import 'expenses_screen.dart';
 import 'parties_screen.dart';
+import 'products_screen.dart';
 import 'job_gate.dart';
 import '../models/shop_job.dart';
 
+part 'ca_files_screen.dart';
 part 'report_ranges.dart';
 part 'sales_reports.dart';
 
@@ -918,7 +922,10 @@ class _Gstr1ScreenState extends State<Gstr1Screen> {
       _day(last),
       includeCancelled: true,
     );
-    return (shop, Gstr1Export(shop: shop, bills: bills));
+    return (
+      shop,
+      Gstr1Export(shop: shop, bills: bills, itemHsn: await db.itemHsnCodes()),
+    );
   }
 
   Future<void> _share(Gstr1Export export) async {

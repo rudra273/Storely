@@ -6601,4 +6601,178 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get staffMakeStaffBody =>
       'They can then only make bills. You can allow more on their page.';
+
+  @override
+  String get caFilesTitle => 'Files for your CA';
+
+  @override
+  String get caFilesHint => 'GST, sales, purchases and accounts for one month';
+
+  @override
+  String get caFixTitle => 'Fix before you send';
+
+  @override
+  String get caFix => 'Fix';
+
+  @override
+  String caNoHsn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items sold without an HSN code',
+      one: '1 item sold without an HSN code',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caNoGstin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count supplier bills have no GSTIN',
+      one: '1 supplier bill has no GSTIN',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caFixItems => 'Items without an HSN code';
+
+  @override
+  String get caFixSuppliers => 'Suppliers without a GSTIN';
+
+  @override
+  String get caOneOff => 'Typed on a bill, so there is no item to edit';
+
+  @override
+  String get caAllFixed => 'All fixed';
+
+  @override
+  String get caAllFixedHint => 'The files will use the new details.';
+
+  @override
+  String get caMonthOpen =>
+      'This month is not over. The files show it up to today.';
+
+  @override
+  String get caGst => 'GST';
+
+  @override
+  String get caGstOff =>
+      'GST files are for shops on the regular GST scheme. Set yours in More, then Store Profile.';
+
+  @override
+  String get caAccounts => 'Accounts';
+
+  @override
+  String get caOptional => 'If your CA asks';
+
+  @override
+  String get caGstSummary => 'GST summary for GSTR-3B';
+
+  @override
+  String get caGstSummaryHint => 'Excel · tax on sales and purchases';
+
+  @override
+  String get caGstSummarySales => 'Excel · tax on sales';
+
+  @override
+  String get caSales => 'Sales and returns';
+
+  @override
+  String caBills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caReturns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count returns',
+      one: '1 return',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caPurchases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count supplier bills',
+      one: '1 supplier bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caMoney => 'Money in and out';
+
+  @override
+  String get caMoneyHint => 'Excel · cash, UPI, card, bank';
+
+  @override
+  String get caBalances => 'To collect and to pay';
+
+  @override
+  String get caBalancesHint => 'Excel · balance of each party';
+
+  @override
+  String get caStock => 'Closing stock';
+
+  @override
+  String get caStockHint => 'Excel · value at today\'s cost price';
+
+  @override
+  String get caAllBills => 'All bills as PDF';
+
+  @override
+  String caAllBillsHint(String bills) {
+    return 'Larger file · $bills';
+  }
+
+  @override
+  String caShare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Share $count files with your CA',
+      one: 'Share 1 file with your CA',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caPick => 'Choose files to share';
+
+  @override
+  String get caMaking => 'Making the files…';
+
+  @override
+  String caFailed(String error) {
+    return 'Could not make the files: $error';
+  }
+
+  @override
+  String get caNoPurchases =>
+      'Supplier bills and payments are left out, because your work here does not include purchases.';
 }

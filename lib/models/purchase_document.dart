@@ -366,6 +366,11 @@ class PurchaseDocument {
   String? get total => _json['total'] as String?;
   String? get paidAmount => _json['paid_amount'] as String?;
   String? get balanceDue => _json['balance_due'] as String?;
+
+  /// Paid while entering the bill on this phone; gone once the bill has synced
+  /// and carries its [payments].
+  String? get paidNow => _json['paid_now'] as String?;
+  String? get paidNowMethod => _json['payment_method'] as String?;
   String get taxAmount => _json['tax_amount'] as String? ?? '0';
   String get chargesAmount => _json['charges_amount'] as String? ?? '0';
   String get discountAmount => _json['discount_amount'] as String? ?? '0';

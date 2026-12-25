@@ -103,6 +103,10 @@ Future<Product?> showCheckoutQuickAdd(
 Future<void> openNewPurchaseFlow(BuildContext context, {bool withAi = false}) =>
     _ProductsScreenState.openNewPurchaseFlow(context, withAi: withAi);
 
+/// Opens the camera to read a barcode; null when closed without one.
+Future<String?> scanItemBarcode(BuildContext context) =>
+    _ProductsScreenState._scanBarcodeValue(context);
+
 class ProductsScreen extends StatefulWidget {
   final String? initialProductUuid;
   final bool initialLowStockOnly;

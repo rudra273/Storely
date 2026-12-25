@@ -11234,6 +11234,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'They can then only make bills. You can allow more on their page.'**
   String get staffMakeStaffBody;
+
+  /// No description provided for @caFilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Files for your CA'**
+  String get caFilesTitle;
+
+  /// No description provided for @caFilesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'GST, sales, purchases and accounts for one month'**
+  String get caFilesHint;
+
+  /// No description provided for @caFixTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix before you send'**
+  String get caFixTitle;
+
+  /// No description provided for @caFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get caFix;
+
+  /// No description provided for @caNoHsn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item sold without an HSN code} other{{count} items sold without an HSN code}}'**
+  String caNoHsn(int count);
+
+  /// No description provided for @caNoGstin.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 supplier bill has no GSTIN} other{{count} supplier bills have no GSTIN}}'**
+  String caNoGstin(int count);
+
+  /// No description provided for @caFixItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items without an HSN code'**
+  String get caFixItems;
+
+  /// No description provided for @caFixSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers without a GSTIN'**
+  String get caFixSuppliers;
+
+  /// No description provided for @caOneOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Typed on a bill, so there is no item to edit'**
+  String get caOneOff;
+
+  /// No description provided for @caAllFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'All fixed'**
+  String get caAllFixed;
+
+  /// No description provided for @caAllFixedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The files will use the new details.'**
+  String get caAllFixedHint;
+
+  /// No description provided for @caMonthOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'This month is not over. The files show it up to today.'**
+  String get caMonthOpen;
+
+  /// No description provided for @caGst.
+  ///
+  /// In en, this message translates to:
+  /// **'GST'**
+  String get caGst;
+
+  /// No description provided for @caGstOff.
+  ///
+  /// In en, this message translates to:
+  /// **'GST files are for shops on the regular GST scheme. Set yours in More, then Store Profile.'**
+  String get caGstOff;
+
+  /// No description provided for @caAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get caAccounts;
+
+  /// No description provided for @caOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'If your CA asks'**
+  String get caOptional;
+
+  /// No description provided for @caGstSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'GST summary for GSTR-3B'**
+  String get caGstSummary;
+
+  /// No description provided for @caGstSummaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel · tax on sales and purchases'**
+  String get caGstSummaryHint;
+
+  /// No description provided for @caGstSummarySales.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel · tax on sales'**
+  String get caGstSummarySales;
+
+  /// No description provided for @caSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales and returns'**
+  String get caSales;
+
+  /// No description provided for @caBills.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bill} other{{count} bills}}'**
+  String caBills(int count);
+
+  /// No description provided for @caReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 return} other{{count} returns}}'**
+  String caReturns(int count);
+
+  /// No description provided for @caPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 supplier bill} other{{count} supplier bills}}'**
+  String caPurchases(int count);
+
+  /// No description provided for @caExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 expense} other{{count} expenses}}'**
+  String caExpenses(int count);
+
+  /// No description provided for @caMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in and out'**
+  String get caMoney;
+
+  /// No description provided for @caMoneyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel · cash, UPI, card, bank'**
+  String get caMoneyHint;
+
+  /// No description provided for @caBalances.
+  ///
+  /// In en, this message translates to:
+  /// **'To collect and to pay'**
+  String get caBalances;
+
+  /// No description provided for @caBalancesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel · balance of each party'**
+  String get caBalancesHint;
+
+  /// No description provided for @caStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing stock'**
+  String get caStock;
+
+  /// No description provided for @caStockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel · value at today\'s cost price'**
+  String get caStockHint;
+
+  /// No description provided for @caAllBills.
+  ///
+  /// In en, this message translates to:
+  /// **'All bills as PDF'**
+  String get caAllBills;
+
+  /// No description provided for @caAllBillsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger file · {bills}'**
+  String caAllBillsHint(String bills);
+
+  /// No description provided for @caShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Share 1 file with your CA} other{Share {count} files with your CA}}'**
+  String caShare(int count);
+
+  /// No description provided for @caPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose files to share'**
+  String get caPick;
+
+  /// No description provided for @caMaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the files…'**
+  String get caMaking;
+
+  /// No description provided for @caFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not make the files: {error}'**
+  String caFailed(String error);
+
+  /// No description provided for @caNoPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier bills and payments are left out, because your work here does not include purchases.'**
+  String get caNoPurchases;
 }
 
 class _AppLocalizationsDelegate

@@ -6541,6 +6541,180 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get staffMakeStaffBody =>
       'फिर वे सिर्फ़ बिल बना सकेंगे। उनके पेज पर आप और काम दे सकते हैं।';
+
+  @override
+  String get caFilesTitle => 'CA के लिए फ़ाइलें';
+
+  @override
+  String get caFilesHint => 'एक महीने का GST, बिक्री, खरीदारी और हिसाब';
+
+  @override
+  String get caFixTitle => 'भेजने से पहले ठीक करें';
+
+  @override
+  String get caFix => 'ठीक करें';
+
+  @override
+  String caNoHsn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आइटम HSN कोड के बिना बिके',
+      one: '1 आइटम HSN कोड के बिना बिका',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caNoGstin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सप्लायर बिलों में GSTIN नहीं है',
+      one: '1 सप्लायर बिल में GSTIN नहीं है',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caFixItems => 'बिना HSN कोड वाले आइटम';
+
+  @override
+  String get caFixSuppliers => 'बिना GSTIN वाले सप्लायर';
+
+  @override
+  String get caOneOff => 'बिल पर लिखा गया, इसलिए बदलने के लिए कोई आइटम नहीं है';
+
+  @override
+  String get caAllFixed => 'सब ठीक हो गया';
+
+  @override
+  String get caAllFixedHint => 'फ़ाइलों में नई जानकारी आएगी।';
+
+  @override
+  String get caMonthOpen =>
+      'यह महीना अभी खत्म नहीं हुआ है। फ़ाइलों में आज तक का हिसाब है।';
+
+  @override
+  String get caGst => 'GST';
+
+  @override
+  String get caGstOff =>
+      'GST फ़ाइलें रेगुलर GST स्कीम वाली दुकानों के लिए हैं। अपनी स्कीम More में Store Profile में चुनें।';
+
+  @override
+  String get caAccounts => 'हिसाब';
+
+  @override
+  String get caOptional => 'अगर CA मांगे';
+
+  @override
+  String get caGstSummary => 'GSTR-3B के लिए GST सारांश';
+
+  @override
+  String get caGstSummaryHint => 'Excel · बिक्री और खरीदारी पर टैक्स';
+
+  @override
+  String get caGstSummarySales => 'Excel · बिक्री पर टैक्स';
+
+  @override
+  String get caSales => 'बिक्री और वापसी';
+
+  @override
+  String caBills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बिल',
+      one: '1 बिल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caReturns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count वापसी',
+      one: '1 वापसी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caPurchases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count सप्लायर बिल',
+      one: '1 सप्लायर बिल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खर्चे',
+      one: '1 खर्च',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caMoney => 'पैसा आया और गया';
+
+  @override
+  String get caMoneyHint => 'Excel · कैश, UPI, कार्ड, बैंक';
+
+  @override
+  String get caBalances => 'लेना और देना';
+
+  @override
+  String get caBalancesHint => 'Excel · हर पार्टी का बकाया';
+
+  @override
+  String get caStock => 'महीने के आखिर का स्टॉक';
+
+  @override
+  String get caStockHint => 'Excel · आज की खरीद कीमत पर मूल्य';
+
+  @override
+  String get caAllBills => 'सभी बिल PDF में';
+
+  @override
+  String caAllBillsHint(String bills) {
+    return 'बड़ी फ़ाइल · $bills';
+  }
+
+  @override
+  String caShare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फ़ाइलें CA को भेजें',
+      one: '1 फ़ाइल CA को भेजें',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caPick => 'भेजने के लिए फ़ाइलें चुनें';
+
+  @override
+  String get caMaking => 'फ़ाइलें बन रही हैं…';
+
+  @override
+  String caFailed(String error) {
+    return 'फ़ाइलें नहीं बन पाईं: $error';
+  }
+
+  @override
+  String get caNoPurchases =>
+      'सप्लायर के बिल और भुगतान शामिल नहीं हैं, क्योंकि खरीदारी आपके काम में नहीं है।';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -12959,4 +13133,179 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
   @override
   String get staffMakeStaffBody =>
       'Phir woh sirf bill bana sakenge. Unke page par aap aur kaam de sakte hain.';
+
+  @override
+  String get caFilesTitle => 'CA ke liye files';
+
+  @override
+  String get caFilesHint => 'Ek mahine ka GST, bikri, kharid aur hisaab';
+
+  @override
+  String get caFixTitle => 'Bhejne se pehle theek karein';
+
+  @override
+  String get caFix => 'Theek karein';
+
+  @override
+  String caNoHsn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items HSN code ke bina bike',
+      one: '1 item HSN code ke bina bika',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caNoGstin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count supplier bills mein GSTIN nahi hai',
+      one: '1 supplier bill mein GSTIN nahi hai',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caFixItems => 'Bina HSN code wale items';
+
+  @override
+  String get caFixSuppliers => 'Bina GSTIN wale suppliers';
+
+  @override
+  String get caOneOff =>
+      'Bill par likha gaya, isliye badalne ke liye koi item nahi hai';
+
+  @override
+  String get caAllFixed => 'Sab theek ho gaya';
+
+  @override
+  String get caAllFixedHint => 'Files mein nayi jaankari aayegi.';
+
+  @override
+  String get caMonthOpen =>
+      'Yeh mahina abhi khatam nahi hua hai. Files mein aaj tak ka hisaab hai.';
+
+  @override
+  String get caGst => 'GST';
+
+  @override
+  String get caGstOff =>
+      'GST files regular GST scheme wali dukaanon ke liye hain. Apni scheme More mein Store Profile mein chunein.';
+
+  @override
+  String get caAccounts => 'Hisaab';
+
+  @override
+  String get caOptional => 'Agar CA maange';
+
+  @override
+  String get caGstSummary => 'GSTR-3B ke liye GST summary';
+
+  @override
+  String get caGstSummaryHint => 'Excel · bikri aur kharid par tax';
+
+  @override
+  String get caGstSummarySales => 'Excel · bikri par tax';
+
+  @override
+  String get caSales => 'Bikri aur wapsi';
+
+  @override
+  String caBills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caReturns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wapsi',
+      one: '1 wapsi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caPurchases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count supplier bills',
+      one: '1 supplier bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String caExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kharche',
+      one: '1 kharcha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caMoney => 'Paisa aaya aur gaya';
+
+  @override
+  String get caMoneyHint => 'Excel · cash, UPI, card, bank';
+
+  @override
+  String get caBalances => 'Lena aur dena';
+
+  @override
+  String get caBalancesHint => 'Excel · har party ka baaki';
+
+  @override
+  String get caStock => 'Mahine ke aakhir ka stock';
+
+  @override
+  String get caStockHint => 'Excel · aaj ke khareed price par value';
+
+  @override
+  String get caAllBills => 'Sabhi bills PDF mein';
+
+  @override
+  String caAllBillsHint(String bills) {
+    return 'Badi file · $bills';
+  }
+
+  @override
+  String caShare(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files CA ko bhejein',
+      one: '1 file CA ko bhejein',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get caPick => 'Bhejne ke liye files chunein';
+
+  @override
+  String get caMaking => 'Files ban rahi hain…';
+
+  @override
+  String caFailed(String error) {
+    return 'Files nahi ban paayi: $error';
+  }
+
+  @override
+  String get caNoPurchases =>
+      'Supplier ke bill aur payment shaamil nahi hain, kyunki purchases aapke kaam mein nahi hai.';
 }

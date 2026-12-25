@@ -50,6 +50,23 @@ class InvoiceRenderer {
     return pdf.save();
   }
 
+  /// Many invoices one after another in a single A4 (or A5) file.
+  static Future<Uint8List> renderBook(
+    List<InvoiceView> views, {
+    required String title,
+    StorelyPdfFonts? fonts,
+  }) async {
+    final pdf = pw.Document(title: title, theme: await _theme(fonts));
+    for (final view in views) {
+      pdf.addPage(
+        InvoiceTemplates.page(
+          view.style.pageTemplateId,
+        ).buildPage(view, PageSpec.of(view.paper), InvoiceTheme.of(view)),
+      );
+    }
+    return pdf.save();
+  }
+
   /// A receipt-width PDF page per copy (shared, previewed, or rasterised
   /// for printing).
   static Future<Uint8List> renderReceipt(

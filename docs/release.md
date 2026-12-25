@@ -48,9 +48,9 @@ Release in this order: **server, then website, then app**.
 1. **Server** (storelyapi, `docs/DEPLOYMENT.md`):
    - Stop AI at `/platform/ai` first. Migration `0003` clears AI content stored by earlier
      versions, and an old server that is still running could store some again.
-   - Migrate production from `0002` to `0008` (`0003` agents, `0004` live voice, `0005`
+   - Migrate production from `0002` to `0009` (`0003` agents, `0004` live voice, `0005`
      billing languages, `0006` purchase return credit, `0007` purchase bill details, `0008`
-     Stocker), before the new server code starts. The `migrate-production` CI job does this
+     Stocker, `0009` staff jobs), before the new server code starts. The `migrate-production` CI job does this
      on `main`. If CI is paused, it does not run: settle how to migrate before deploying.
    - Set `STORELY_GEMINI_API_KEY`, from a project with billing on. On Google's unpaid quota
      Google may use the content to improve its products and people may read it. `STORELY_OPENAI_API_KEY` is optional: without it Gemini

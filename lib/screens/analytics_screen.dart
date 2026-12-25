@@ -134,6 +134,39 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     ),
                   ),
                 ],
+                const SizedBox(height: AppSpacing.md),
+                AppCard(
+                  key: const ValueKey('reports-ca-files'),
+                  onTap: () => _open(const CaFilesScreen()),
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Row(
+                    children: [
+                      const AppIconTile(
+                        icon: Icons.folder_shared_outlined,
+                        brand: true,
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l10n.caFilesTitle, style: AppText.subtitle),
+                            Text(
+                              l10n.caFilesHint,
+                              style: AppText.footnote.copyWith(
+                                color: AppColors.secondaryLabelOf(context),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.tertiaryLabelOf(context),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.xl),
                 Text(l10n.reportsAll, style: AppText.headline),
                 const SizedBox(height: AppSpacing.md),

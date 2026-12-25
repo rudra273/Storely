@@ -12,6 +12,7 @@ import '../models/bill.dart';
 import '../models/bill_filters.dart';
 import '../models/bill_settings.dart';
 import '../models/bill_totals.dart';
+import '../models/ca_records.dart';
 import '../models/checkout_settlement.dart';
 import '../models/native_sale_posting.dart';
 import '../models/sale_quantity.dart';
@@ -54,6 +55,7 @@ part 'database_kpi.dart';
 part 'database_expenses.dart';
 part 'database_reports.dart';
 part 'database_report_overview.dart';
+part 'database_ca_files.dart';
 part 'database_audit.dart';
 
 const _uuid = Uuid();
@@ -92,6 +94,7 @@ class DatabaseHelper
         DatabaseExpenses,
         DatabaseReports,
         DatabaseReportOverview,
+        DatabaseCaFiles,
         DatabaseAudit {
   static final DatabaseHelper instance = DatabaseHelper._init();
   static Database? _database;

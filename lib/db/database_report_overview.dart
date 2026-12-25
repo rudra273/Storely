@@ -237,7 +237,7 @@ mixin DatabaseReportOverview {
     required String from,
     required String to,
   });
-  Future<List<StockValueRow>> stockValuation();
+  Future<List<StockValueRow>> stockValuation({String? asOf});
   Future<double> getLowStockThreshold();
   Future<int> getLowStockCount({
     required String shopId,
