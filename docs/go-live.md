@@ -15,6 +15,7 @@ Do not merge yet.
 | `STORELY_GEMINI_API_KEY` | Gemini key from a Google project **with billing on** |
 | `STORELY_AI_VOICE_ENABLED` | `true` |
 | `STORELY_OPENAI_API_KEY` | Optional backup. Leave out to use Gemini only |
+| `STORELY_CORS_ORIGINS` | `["https://storely.rosmox.com"]`, so voice billing on the website can connect |
 
 Check that these are already there; the app and website cannot sign in without the Google ones:
 `STORELY_GOOGLE_CLIENT_IDS`, `STORELY_GOOGLE_ANDROID_CLIENT_IDS`, `STORELY_HEALTH_TOKEN`,
@@ -26,7 +27,10 @@ Check that these are already there; the app and website cannot sign in without t
 - Choose **Save only**, so the old code does not redeploy. Auto-deploy must be off while GitHub
   Actions is paused, so that merging does not start the new server before the migration.
 
-Website (Vercel): `STORELY_API_ORIGIN=https://storelyapi.rosmox.com`, already set. Nothing new.
+Website (Vercel, Production only): `STORELY_API_ORIGIN=https://storelyapi.rosmox.com` is already set.
+Add `VITE_STORELY_VOICE_ORIGIN` = `wss://storelyapi.rosmox.com` before merging the website PR. Without
+it, voice billing on the website cannot connect. Vercel's preview check on pull requests fails on
+purpose, because Preview has no server address.
 
 ## 3. Database (production goes from 0002 to 0012)
 
