@@ -48,17 +48,14 @@ Release in this order: **server, then website, then app**.
 1. **Server** (storelyapi, `docs/DEPLOYMENT.md`):
    - Stop AI at `/platform/ai` first. Migration `0003` clears AI content stored by earlier
      versions, and an old server that is still running could store some again.
-   - Migrate production from `0002` to `0012` (`0003` agents, `0004` live voice, `0005`
-     billing languages, `0006` purchase return credit, `0007` purchase bill details, `0008`
-     Stocker, `0009` staff jobs, `0010` supplier privacy, `0011` return discounts and staff
-     limits, `0012` admin panel), before the new server code starts. The `migrate-production` CI job does this on
-     `main`. While CI is paused, run `scripts/migrate-prod.sh` in storelyapi instead.
+   - Migrate production from `0002` to `0003` (AI agents, purchases, staff jobs and the admin panel, in one step)
+     before the new server code starts. The `migrate-production` CI job does this on `main`. While CI is paused, run `scripts/migrate-prod.sh` in storelyapi instead.
    - Set `STORELY_GEMINI_API_KEY`, from a project with billing on. On Google's unpaid quota
      Google may use the content to improve its products and people may read it. `STORELY_OPENAI_API_KEY` is optional: without it Gemini
      answers alone. Biller also needs `STORELY_AI_VOICE_ENABLED=true`.
    - Deploy, check `/health/ready`, then set the daily limits and publish the AI policy at
      `/platform/ai`. That page is also the switch that turns AI off for everyone. After a
-     policy with voice seconds is published, a server from before `0004` cannot read it.
+     policy with voice seconds is published, a server from before `0003` cannot read it.
 2. **Website** (storelyweb): deploy it with the same privacy policy and terms as the app.
    The hosted policy must be live before the app is sent for review.
 3. **App**: set `STORELY_AI=true` in the environment or `dart_define.json` and run

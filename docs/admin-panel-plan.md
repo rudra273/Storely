@@ -1,6 +1,6 @@
 # Admin panel plan
 
-Status (25 Dec 2026): phases 1 and 2 are built and tested locally for the server (migration `0012`)
+Status (25 Dec 2026): phases 1 and 2 are built and tested locally for the server (migration `0003`)
 and the website. Not deployed. Contract: `storelyapi/docs/ADMIN_PANEL_CONTRACT.md`.
 The app shows the update message and notices, and the privacy text is updated (25 Dec 2026).
 Release steps: [go-live.md](go-live.md). Phase 3 is not started.
@@ -86,7 +86,7 @@ Days are India days. Offline-only use is never seen, so every page says "synced"
 
 ## Server work
 
-New additive migration `0012`, control data only, no access for the normal app role except
+New additive migration `0003`, control data only, no access for the normal app role except
 through checked functions, like the existing `platform_*` ones:
 
 - `app.usage_days` (day, account, shop, app or web, version), one row a day.
@@ -116,7 +116,7 @@ The usage write is one small insert per person per day, so syncing does not slow
 
 Each phase: demo of the screens first, then server, then web, then app. Checks: tests that a shop
 owner, staff member and developer without two-factor are refused on every new function; that no
-page returns business content; the 0011 → 0012 upgrade on data; today's live app on the new server.
+page returns business content; the 0002 → 0003 upgrade on data; today's live app on the new server.
 
 ## Decisions for the owner
 

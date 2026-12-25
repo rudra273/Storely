@@ -32,13 +32,13 @@ Add `VITE_STORELY_VOICE_ORIGIN` = `wss://storelyapi.rosmox.com` before merging t
 it, voice billing on the website cannot connect. Vercel's preview check on pull requests fails on
 purpose, because Preview has no server address.
 
-## 3. Database (production goes from 0002 to 0012)
+## 3. Database (production goes from 0002 to 0003)
 
 1. Press **Stop AI** at https://storely.rosmox.com/platform/ai.
-2. Take a **Neon snapshot** of `storely-prod`. Revisions `0003` and `0006` cannot be undone.
+2. Take a **Neon snapshot** of `storely-prod`. Parts of `0003` cannot be undone.
 3. On the Mac, in storelyapi on the committed `dev`, before merging anything:
    `scripts/migrate-prod.sh status`, then `scripts/migrate-prod.sh upgrade`.
-   All revisions run together: if one fails, nothing changes. The old server keeps working on the
+   It runs as one step: if anything fails, nothing changes. The old server keeps working on the
    new database, so this can be done first.
 
 ## 4. Server, website, company site

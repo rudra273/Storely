@@ -21,7 +21,7 @@ Decisions already made, still in force:
 - Two-factor is only for developer accounts, to open the developer console.
   Shop owners and staff never see it (decided 15 Dec 2026).
 - Production rules from release 1.0.0 (closed testing, Dec 2026): every schema change
-  is a migration. The `0001_initial` files are frozen, and no database with
+  is a migration. One release has one migration (storelyapi `docs/MIGRATIONS.md`), and no database with
   users' data is wiped. Details are in `CLAUDE.md`.
 
 Reference docs, kept on purpose:
