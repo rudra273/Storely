@@ -26,6 +26,7 @@ import '../products_screen.dart';
 import '../scan_screen.dart';
 import 'ai_notice.dart';
 import 'item_picker.dart';
+import 'report_sheet.dart';
 import '../job_gate.dart';
 import '../../models/shop_job.dart';
 
@@ -82,6 +83,9 @@ class _Chat extends State<StorelyAiPage> with WidgetsBindingObserver {
   final drafts = <String, AiDraft>{};
   final choices = <String, BillItems>{};
   final speaker = AiSpeaker.instance;
+
+  /// Messages whose report is on its way to the server.
+  final reporting = Set<Json>.identity();
 
   /// Set while the merchant speaks a question into the message box.
   AiDictation? dictation;

@@ -60,7 +60,10 @@ class FakeCloud {
   late final ApiClient api;
   late final ApiCloudBackend backend;
 
-  FakeCloud({String deviceLabel = 'Counter Phone'}) {
+  FakeCloud({
+    String deviceLabel = 'Counter Phone',
+    String userAgent = 'StorelyApp',
+  }) {
     routes['POST /v1/auth/login'] = (_) => jsonReply(cloudTokens);
     routes['GET /v1/me'] = (_) => jsonReply(cloudUser);
     api = ApiClient(
@@ -76,6 +79,7 @@ class FakeCloud {
         return handler(request);
       }),
       tokens: MemoryTokenStore(),
+      userAgent: userAgent,
     );
     backend = ApiCloudBackend(api, deviceLabel: deviceLabel);
   }

@@ -34,6 +34,9 @@ const _strong = TextStyle(
 );
 const _gap = SizedBox(height: 9);
 
+/// Choices of an answer's Feedback menu. [_helpful] is saved with the message.
+const _helpful = 'This was helpful', _report = 'report';
+
 extension _ChatUi on _Chat {
   void menu() => showModalBottomSheet<void>(
     context: context,
@@ -629,24 +632,90 @@ extension _ChatUi on _Chat {
                 PopupMenuButton<String>(
                   tooltip: 'Feedback',
                   onSelected: (s) {
+                    if (s == _report) {
+                      unawaited(report(m, text));
+                      return;
+                    }
                     update(() => m['feedback'] = s);
                     save();
                     toast('Feedback saved on this device');
                   },
                   itemBuilder: (_) => [
-                    for (final f in ['This was helpful', 'Something is wrong'])
-                      CheckedPopupMenuItem(
-                        value: f,
-                        checked: m['feedback'] == f,
-                        child: Text(f),
+                    CheckedPopupMenuItem(
+                      value: _helpful,
+                      checked: m['feedback'] == _helpful,
+                      child: const Text(_helpful),
+                    ),
+                    PopupMenuItem(
+                      value: _report,
+                      enabled: canReport(m),
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        enabled: canReport(m),
+                        leading: const Icon(Icons.flag_outlined),
+                        titleTextStyle: Theme.of(context).textTheme.labelLarge,
+                        title: Text(context.l10n.aiReportTitle),
                       ),
+                    ),
                   ],
                 ),
+                if (m['reported'] == true)
+                  Flexible(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.flag_rounded,
+                          size: 16,
+                          color: AppColors.secondaryLabelOf(context),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Flexible(
+                          child: Text(
+                            context.l10n.aiReported,
+                            style: AppText.footnote.copyWith(
+                              color: AppColors.secondaryLabelOf(context),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ],
         ],
       ),
+    );
+  }
+
+  bool canReport(Json m) => m['reported'] != true && !reporting.contains(m);
+
+  /// Opens the report sheet for the answer [text] of [m].
+  Future<void> report(Json m, String text) async {
+    if (!mounted || !canReport(m)) return;
+    unawaited(speaker.stop());
+    await showReportSheet(
+      context,
+      send: (reason, note) async {
+        if (!canReport(m)) return;
+        reporting.add(m);
+        try {
+          await check();
+          await client.report(
+            reason: reason,
+            note: note,
+            question: '${m['q'] ?? ''}',
+            answer: text,
+          );
+        } finally {
+          reporting.remove(m);
+        }
+        if (!mounted) return;
+        update(() => m['reported'] = true);
+        save();
+        toast(context.l10n.aiReportThanks);
+      },
     );
   }
 

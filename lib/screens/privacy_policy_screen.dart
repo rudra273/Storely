@@ -80,6 +80,7 @@ On the Storely web app, access tokens stay in memory only, refresh sessions use 
 - Storely Stocker: we send the photos you choose or take, or the first 15 rows of the file. They can show a supplier's name, GSTIN, items, rates and amounts. Location details are removed from photos first. We do not send the items, customers and prices saved in your shop.
 - The mic in Storely Analyst, in the Android app only, uses your phone's speech service, which may process the sound online under its own policy. You see the text before you send it.
 - Our server passes this content on and does not store your questions, answers, sound, photos or file rows. We keep usage records, such as your account, the shop, the time and the number of uses, to apply daily limits and prevent misuse. Chats are kept only on your device. On the website, a chat is gone when you reload or close the page or sign out.
+- If you report an answer from Storely Analyst, the question, the answer, your reason and note, the shop name and the app version are emailed to the Storely team. We use them to check and improve the answers. We do not keep reports in your shop's data.
 - Older versions of the app or website may use an earlier bill helper. It also saves the items it suggests, and any customer name with them, on our server until you delete your account.
 - AI can make mistakes. It never saves a bill, purchase or item by itself. Check every item, quantity, price and total before you save.
 - Do not send passwords, card numbers or other information you do not have permission to share.
@@ -179,6 +180,7 @@ Storely वेब ऐप पर एक्सेस टोकन सिर्फ�
 - Storely Stocker: हम आपकी चुनी या खींची हुई फ़ोटो, या फ़ाइल की पहली 15 पंक्तियाँ भेजते हैं। इनमें सप्लायर का नाम, GSTIN, आइटम, दर और रकम हो सकती है। भेजने से पहले फ़ोटो से जगह की जानकारी हटा दी जाती है। आपकी दुकान में सेव आइटम, ग्राहक और कीमतें नहीं भेजी जातीं।
 - Storely Analyst का माइक सिर्फ़ Android ऐप में है और आपके फ़ोन की आवाज़ पहचानने वाली सेवा इस्तेमाल करता है, जो अपनी नीति के अनुसार आवाज़ को ऑनलाइन प्रोसेस कर सकती है। भेजने से पहले आपको लिखा हुआ सवाल दिखता है।
 - हमारा सर्वर यह जानकारी आगे भेजता है और आपके सवाल, जवाब, आवाज़, फ़ोटो या फ़ाइल की पंक्तियाँ सेव नहीं करता। रोज़ की सीमा लागू करने और दुरुपयोग रोकने के लिए हम इस्तेमाल का रिकॉर्ड रखते हैं, जैसे आपका अकाउंट, दुकान, समय और कितनी बार इस्तेमाल हुआ। चैट सिर्फ़ आपके डिवाइस पर रहती है। वेबसाइट पर, पेज दोबारा लोड करने, बंद करने या साइन आउट करने पर चैट मिट जाती है।
+- अगर आप Storely Analyst के किसी जवाब की रिपोर्ट करते हैं, तो सवाल, जवाब, आपकी चुनी वजह और नोट, दुकान का नाम और ऐप का वर्शन Storely टीम को ईमेल किए जाते हैं। हम इनसे जवाबों की जाँच करते हैं और उन्हें बेहतर बनाते हैं। हम रिपोर्ट को आपकी दुकान के डेटा में नहीं रखते।
 - ऐप या वेबसाइट के पुराने वर्शन बिल का पुराना सहायक इस्तेमाल कर सकते हैं। यह अपने सुझाए आइटम और उनके साथ ग्राहक का नाम भी हमारे सर्वर पर सेव करता है, जब तक आप अपना अकाउंट नहीं हटाते।
 - AI से गलती हो सकती है। यह बिल, खरीद या आइटम अपने आप कभी सेव नहीं करता। सेव करने से पहले हर आइटम, मात्रा, कीमत और कुल रकम जाँच लें।
 - पासवर्ड, कार्ड नंबर या ऐसी जानकारी न भेजें जिसे साझा करने की आपको अनुमति नहीं है।

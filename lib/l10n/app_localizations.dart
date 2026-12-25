@@ -6717,6 +6717,72 @@ abstract class AppLocalizations {
   /// **'Speech recognition stopped. Try again, or type your question.'**
   String get aiMicUnavailable;
 
+  /// No description provided for @aiReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this answer'**
+  String get aiReportTitle;
+
+  /// No description provided for @aiReportWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong information'**
+  String get aiReportWrong;
+
+  /// No description provided for @aiReportOffensive.
+  ///
+  /// In en, this message translates to:
+  /// **'Offensive or harmful'**
+  String get aiReportOffensive;
+
+  /// No description provided for @aiReportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get aiReportOther;
+
+  /// No description provided for @aiReportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us more (optional)'**
+  String get aiReportNote;
+
+  /// No description provided for @aiReportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'This question and answer will be sent to the Storely team.'**
+  String get aiReportSent;
+
+  /// No description provided for @aiReportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get aiReportSend;
+
+  /// No description provided for @aiReportThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Your report was sent.'**
+  String get aiReportThanks;
+
+  /// No description provided for @aiReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported'**
+  String get aiReported;
+
+  /// No description provided for @aiReportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send. Check your internet and try again.'**
+  String get aiReportFailed;
+
+  /// No description provided for @aiReportLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have sent many reports today. Please try again tomorrow.'**
+  String get aiReportLimit;
+
   /// No description provided for @billingSettings.
   ///
   /// In en, this message translates to:

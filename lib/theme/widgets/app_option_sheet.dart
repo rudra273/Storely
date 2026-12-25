@@ -93,7 +93,7 @@ class AppOptionIcon extends StatelessWidget {
 }
 
 /// Sheet frame from the design: 24 dp top corners, handle, a title, then
-/// rows. Scrolls when the text is large.
+/// rows. Scrolls when the text is large and stays above the keyboard.
 Future<T?> showAppOptionSheet<T>(
   BuildContext context, {
   required String title,
@@ -105,28 +105,33 @@ Future<T?> showAppOptionSheet<T>(
   shape: const RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
   ),
-  builder: (sheetContext) => SafeArea(
-    child: ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.88,
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                title,
-                style: AppText.title2.copyWith(
-                  color: AppColors.labelOf(sheetContext),
+  builder: (sheetContext) => Padding(
+    padding: EdgeInsets.only(
+      bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+    ),
+    child: SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.88,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  title,
+                  style: AppText.title2.copyWith(
+                    color: AppColors.labelOf(sheetContext),
+                  ),
                 ),
               ),
-            ),
-            builder(sheetContext),
-          ],
+              builder(sheetContext),
+            ],
+          ),
         ),
       ),
     ),

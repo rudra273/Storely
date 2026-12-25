@@ -5,14 +5,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/l10n/app_localizations.dart';
 import 'package:storely/l10n/app_localizations_en.dart';
 import 'package:storely/screens/ai/storely_ai.dart';
 import 'package:storely/services/ai/ai_dictation.dart';
+import 'package:storely/services/ai/ai_messages.dart' show ReportReason;
 import 'package:storely/services/ai/biller_live.dart';
 import 'package:storely/services/cloud_service.dart';
+import 'package:storely/theme/app_theme.dart';
 
 import '../support/ai_contract.dart';
 import '../support/fake_cloud.dart';
@@ -74,8 +77,9 @@ void main() {
     double scale = 1,
     Size size = const Size(390, 844),
     String? Function(String key)? saved,
+    ThemeData? theme,
   }) async {
-    cloud = FakeCloud();
+    cloud = FakeCloud(userAgent: 'StorelyApp/1.1.0+9');
     addTearDown(cloud.dispose);
     final claims = base64Url.encode(
       utf8.encode(jsonEncode({'sub': cloudUser['id']})),
@@ -116,6 +120,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
+        theme: theme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
@@ -306,5 +311,276 @@ void main() {
     expect(asked.single['history'], old['v3']);
     expect(asked.single['conversation_id'], 'one');
     await leave(tester);
+  });
+
+  group('Report this answer', () {
+    late String storageKey;
+    final send = find.byKey(const ValueKey('ai-report-send'));
+    final note = find.byKey(const ValueKey('ai-report-note'));
+    String route() => 'POST /v1/shops/$shop/ai/reports';
+    int sent() => cloud.calls.where((c) => c == route()).length;
+
+    Future<void> menu(WidgetTester tester) async {
+      await tester.ensureVisible(find.byTooltip('Feedback'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Feedback'));
+      await tester.pumpAndSettle();
+    }
+
+    /// Opens a chat saved by the version before reports, then the sheet.
+    Future<void> openSheet(
+      WidgetTester tester, {
+      String question = 'Who owes me money?',
+      String answer = 'Ramesh owes ₹500.',
+      List<Json> cards = const [],
+      double scale = 1,
+      Size size = const Size(390, 844),
+      ThemeData? theme,
+    }) async {
+      await open(
+        tester,
+        scale: scale,
+        size: size,
+        theme: theme,
+        saved: (key) {
+          storageKey = key;
+          return jsonEncode({
+            'language': 'auto',
+            'chats': [
+              {
+                'id': 'one',
+                'title': 'Chat one',
+                'date': DateTime.now().toIso8601String(),
+                'messages': [
+                  {
+                    'id': 'm1',
+                    'q': question,
+                    'kind': 'chat',
+                    'answer': answer,
+                    'cards': cards,
+                    'feedback': 'Something is wrong',
+                  },
+                ],
+              },
+            ],
+          });
+        },
+      );
+      await tester.scrollUntilVisible(
+        find.text('Chat one'),
+        100,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.ensureVisible(find.text('Chat one'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Chat one'));
+      await settleIo(tester);
+      await menu(tester);
+      expect(find.text('This was helpful'), findsOneWidget);
+      expect(find.text('Something is wrong'), findsNothing);
+      await tester.tap(find.text(l.aiReportTitle));
+      await tester.pumpAndSettle();
+      expect(send, findsOneWidget);
+    }
+
+    Future<Json> message(WidgetTester tester) async {
+      final stored = await tester.runAsync<String?>(
+        () => const FlutterSecureStorage().read(key: storageKey),
+      );
+      final chats = (jsonDecode(stored!) as Json)['chats'] as List;
+      return ((chats.first as Json)['messages'] as List).first as Json;
+    }
+
+    testWidgets('nothing is sent before the button; one report is sent and '
+        'the answer is marked', (tester) async {
+      await openSheet(
+        tester,
+        cards: [
+          {
+            'kind': 'dues',
+            'title': 'Dues',
+            'rows': [
+              {'name': 'Ramesh', 'value': '₹500'},
+            ],
+          },
+        ],
+      );
+      final reply = Completer<http.Response>();
+      cloud.routes[route()] = (_) => reply.future;
+      expect(find.text(l.aiReportSent), findsOneWidget);
+      await tester.tap(find.text(l.aiReportOffensive));
+      await tester.enterText(note, '  Wrong total  ');
+      await settleIo(tester);
+      expect(sent(), 0);
+
+      // Two taps before the button has had time to redraw.
+      await tester.tap(send);
+      await tester.tap(send);
+      await settleIo(tester);
+      expect(sent(), 1);
+      expect(tester.widget<FilledButton>(send).onPressed, isNull);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await tester.tap(send);
+      await settleIo(tester);
+      expect(sent(), 1);
+      expect(cloud.bodies[route()], {
+        'client': 'android',
+        'app_version': '1.1.0+9',
+        'reason': 'offensive',
+        'note': 'Wrong total',
+        'question': 'Who owes me money?',
+        'answer': 'Ramesh owes ₹500.\nDues\nRamesh  ₹500',
+      });
+
+      reply.complete(http.Response('', 204));
+      await settleIo(tester);
+      expect(send, findsNothing);
+      expect(find.text(l.aiReportThanks), findsOneWidget);
+      expect(find.text(l.aiReported), findsOneWidget);
+      expect((await message(tester))['reported'], true);
+
+      await menu(tester);
+      await tester.tap(find.text(l.aiReportTitle), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(send, findsNothing);
+      await leave(tester);
+    });
+
+    testWidgets('long text is cut to what the server takes', (tester) async {
+      await openSheet(tester, question: '😀' * 2100, answer: 'a' * 8100);
+      cloud.routes[route()] = (_) => http.Response('', 204);
+      // 300 letters as they look, 600 code points.
+      await tester.enterText(note, 'कि' * 300);
+      await tester.ensureVisible(send);
+      await tester.tap(send);
+      await settleIo(tester);
+      final body = cloud.bodies[route()] as Json;
+      expect(body['reason'], 'wrong');
+      expect((body['note'] as String).runes, hasLength(500));
+      expect(body['question'], '😀' * 2000);
+      expect(body['answer'], 'a' * 8000);
+      await leave(tester);
+    });
+
+    testWidgets('a failure keeps the text and can be tried again', (
+      tester,
+    ) async {
+      await openSheet(tester);
+      cloud.routes[route()] = (_) =>
+          failureReply(503, 'ai_report_failed', 'No email');
+      await tester.enterText(note, 'Wrong name');
+      await tester.tap(send);
+      await settleIo(tester);
+      expect(find.text(l.aiReportFailed), findsOneWidget);
+      expect(find.text('Wrong name'), findsOneWidget);
+      expect(find.text(l.aiReported), findsNothing);
+
+      cloud.routes[route()] = (_) => throw http.ClientException('offline');
+      await tester.tap(send);
+      await settleIo(tester);
+      expect(find.text(l.aiReportFailed), findsOneWidget);
+
+      cloud.routes[route()] = (_) =>
+          failureReply(429, 'ai_report_limit', 'Limit');
+      await tester.tap(send);
+      await settleIo(tester);
+      expect(find.text(l.aiReportLimit), findsOneWidget);
+      expect(find.text(l.aiReportFailed), findsNothing);
+      expect(find.text('Wrong name'), findsOneWidget);
+
+      cloud.routes[route()] = (_) => http.Response('', 204);
+      await tester.tap(send);
+      await settleIo(tester);
+      expect(sent(), 4);
+      expect((cloud.bodies[route()] as Json)['note'], 'Wrong name');
+      expect(find.text(l.aiReported), findsOneWidget);
+      await leave(tester);
+    });
+
+    testWidgets('closing the sheet while sending still tells the result', (
+      tester,
+    ) async {
+      await openSheet(tester);
+      var reply = Completer<http.Response>();
+      cloud.routes[route()] = (_) => reply.future;
+      Future<void> sendAndClose() async {
+        await tester.tap(send);
+        await settleIo(tester);
+        await tester.tapAt(const Offset(20, 20));
+        await settleIo(tester);
+        expect(send, findsNothing);
+      }
+
+      await sendAndClose();
+      // The answer cannot be reported again while its report is on its way.
+      await menu(tester);
+      await tester.tap(find.text(l.aiReportTitle), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(send, findsNothing);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      reply.complete(failureReply(503, 'ai_report_failed', 'No email'));
+      await settleIo(tester);
+      expect(find.text(l.aiReportFailed), findsOneWidget);
+      expect(find.byType(StorelyAiPage), findsOneWidget);
+
+      reply = Completer();
+      await menu(tester);
+      await tester.tap(find.text(l.aiReportTitle));
+      await tester.pumpAndSettle();
+      await sendAndClose();
+      reply.complete(http.Response('', 204));
+      await settleIo(tester);
+      expect(find.text(l.aiReported), findsOneWidget);
+      expect(find.byType(StorelyAiPage), findsOneWidget);
+      expect(sent(), 2);
+      await leave(tester);
+    });
+
+    for (final dark in [false, true]) {
+      testWidgets('fits a small phone at 200% text above the keyboard, '
+          '${dark ? 'dark' : 'light'}', (tester) async {
+        await openSheet(
+          tester,
+          scale: 2,
+          size: const Size(320, 568),
+          theme: dark ? StorelyTheme.dark() : StorelyTheme.light(),
+        );
+        cloud.routes[route()] = (_) =>
+            failureReply(503, 'ai_report_failed', 'No email');
+        expect(tester.takeException(), isNull);
+        for (final e in find.byType(RadioListTile<ReportReason>).evaluate()) {
+          expect(e.size!.height, greaterThanOrEqualTo(48));
+        }
+        tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(note);
+        await tester.enterText(note, 'Wrong total');
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(send);
+        await tester.pumpAndSettle();
+        expect(tester.getRect(send).bottom, lessThanOrEqualTo(568 - 260));
+        expect(tester.getSize(send).height, greaterThanOrEqualTo(48));
+        await tester.tap(send);
+        await settleIo(tester);
+        expect(find.text(l.aiReportFailed), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        cloud.routes[route()] = (_) => http.Response('', 204);
+        await tester.ensureVisible(send);
+        await tester.pumpAndSettle();
+        await tester.tap(send);
+        tester.view.resetViewInsets();
+        await settleIo(tester);
+        expect(find.text(l.aiReported), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await leave(tester);
+      });
+    }
   });
 }
