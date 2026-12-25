@@ -6,18 +6,19 @@
 |---|---|---|
 | `icon-512.png` | App icon | 512 × 512 |
 | `feature-graphic-1024x500.png` | Feature graphic | 1024 × 500 |
-| `phone-screenshots/1-…7-….png` | Phone screenshots, in this order | 1080 × 1920 |
+| `phone-screenshots/1-…8-….png` | Phone screenshots, in this order | 1080 × 1920 |
 
-The screenshots are the app's real screens, drawn on 20 Dec 2026 (version 1.0.0).
-The shop, customers, bills and GSTIN are made up. The Home image stops above the
-"Say a bill" bar because 1.0.0 has no voice billing.
+The screenshots are the app's real screens, taken on 26 Dec 2026 (version 1.1.0) on an
+emulator. The shop, customers, bills and GSTIN are made up, and no AI service was called:
+the spoken items, the Analyst's sentence and the supplier bill are sample replies.
+Upload them only with 1.1.0 or later, because they show Storely AI.
 
 The text is in `play-store/listing.md`. The AI version (text and banner) is in
 `play-store/ai-release/` and is only for the release built with `STORELY_AI=true` (1.1.0).
 
 ## Prompt for another image AI (feature graphic)
 
-Attach `icon-512.png`, `phone-screenshots/2-create-bill.png` and
+Attach `icon-512.png`, `phone-screenshots/2-voice-bill.png` and
 `phone-screenshots/3-invoice.png`, then paste:
 
 > Design a Google Play feature graphic, exactly 1024 × 500 pixels, landscape, PNG
