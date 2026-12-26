@@ -115,4 +115,74 @@ void main() {
     );
     expect(watch.elapsedMilliseconds, lessThan(1000));
   });
+
+  group('the only item that fits', () {
+    final kirana = ItemMatcher([
+      item('Aashirvaad Atta 5kg', 'pcs'),
+      item('Tata Salt 1kg', 'pcs'),
+      item('Salt', 'kg'),
+      item('Maggi Noodles 70g', 'pcs'),
+      item('Parle-G 5', 'pcs'),
+      item('Parle-G 10', 'pcs'),
+      item('Salted Chips', 'pcs'),
+      item('Good Day Biscuit', 'pcs'),
+    ]);
+    ItemMatch say(String said, String unit, [List<String> names = const []]) =>
+        kirana.find(SpokenItem('x', said, unit, 2, names: names));
+
+    test('is likely, never sure', () {
+      for (final (said, unit, names, item) in [
+        ('maggi', 'pc', ['Maggi'], 'Maggi Noodles 70g'),
+        ('Maggi', 'pack', <String>[], 'Maggi Noodles 70g'),
+        ('atta', 'pc', ['Atta', 'Wheat Flour'], 'Aashirvaad Atta 5kg'),
+        ('tata namak', 'pc', ['Tata Salt'], 'Tata Salt 1kg'),
+      ]) {
+        final match = say(said, unit, names);
+        expect(match.sure, isNull, reason: said);
+        expect(match.likely?.name, item, reason: said);
+      }
+    });
+
+    test('the best guesses are offered, without unrelated items', () {
+      List<String> offer(String said, List<String> names) => [
+        for (final p in say(said, 'pack', names).offer) p.name,
+      ];
+      // What the model sent on 26 Dec 2026.
+      final five = say('Parle-G ₹5 वाला', 'pack', [
+        'Parle G 5 rs',
+        'Parle G 5 rupees',
+        'Parle G biscuit',
+      ]);
+      expect((five.sure, five.likely), (null, null));
+      expect(five.close, isEmpty);
+      expect([for (final p in five.offer) p.name], ['Parle-G 5', 'Parle-G 10']);
+      expect(
+        offer('Parle-G', ['Parle-G', 'biscuit']),
+        unorderedEquals(['Parle-G 5', 'Parle-G 10']),
+      );
+      // The looser name helps when the item's own name finds nothing.
+      expect(offer('Marie', ['Marie', 'biscuit']), ['Good Day Biscuit']);
+      expect(offer('magi', ['Magi']), ['Maggi Noodles 70g']);
+      expect(offer('Pepsi', ['Pepsi', 'cold drink']), isEmpty);
+    });
+
+    test('is not guessed from a rival, a unit, a spelling or a loose name', () {
+      final parle = say('Parle-G', 'pc');
+      expect(parle.likely, isNull);
+      expect([
+        for (final p in parle.close) p.name,
+      ], unorderedEquals(['Parle-G 5', 'Parle-G 10']));
+      // A looser name after an exact one does not bring the other size back.
+      final five = say('Parle-G 5 rupees wala', 'pc', ['Parle-G 5', 'Parle-G']);
+      expect(five.likely?.name, 'Parle-G 5');
+      expect([for (final p in five.close) p.name], ['Parle-G 5']);
+      // Said loosely first: still a question.
+      expect(say('Parle-G', 'pc', ['Parle-G', 'Parle-G 5']).likely, isNull);
+      expect(say('atta', 'kg').likely, isNull);
+      expect(say('magi', 'pc').likely, isNull);
+      expect(say('noodle soup', 'pc').likely, isNull);
+      expect(say('sevai', 'pc', ['Vermicelli', 'Noodles']).likely, isNull);
+      expect(say('5', 'pc').likely, isNull);
+    });
+  });
 }

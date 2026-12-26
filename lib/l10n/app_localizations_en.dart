@@ -3940,6 +3940,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billerRemove => 'Remove';
 
   @override
+  String billerCheck(String name) {
+    return 'Check · heard “$name”';
+  }
+
+  @override
+  String get billerCheckIt => 'Check it';
+
+  @override
+  String get billerChange => 'Change';
+
+  @override
+  String get billerRight => 'Yes, right item';
+
+  @override
+  String get billerSearch => 'Search items';
+
+  @override
+  String get billerNewItem => 'New item';
+
+  @override
+  String billerCheckReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items still say Check. Are they right?',
+      one: '1 item still says Check. Is it right?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get billerContinue => 'Yes, continue';
+
+  @override
   String get billerReview => 'Review items';
 
   @override

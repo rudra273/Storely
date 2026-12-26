@@ -3,12 +3,15 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:storely/db/database_helper.dart';
 import 'package:storely/models/product.dart';
 import 'package:storely/services/ai/ai_messages.dart' show ToolCall;
 import 'package:storely/services/ai/biller.dart';
 import 'package:storely/services/ai/biller_live.dart';
+import 'package:storely/services/ai/biller_memory.dart';
 import 'package:storely/services/api/api_client.dart';
+import 'package:storely/services/app_log.dart';
 
 import '../support/ai_biller.dart';
 import '../support/ai_contract.dart';
@@ -95,6 +98,229 @@ void main() {
     expect(message['type'], 'tool.result');
     return message;
   }
+
+  group('items to check', () {
+    Product item(int id, String name) => Product(
+      id: id,
+      uuid: 'u$id',
+      name: name,
+      unit: 'pcs',
+      sellingPrice: 10,
+      quantity: 99,
+    );
+    final kirana = [
+      item(1, 'Maggi Noodles 70g'),
+      item(2, 'Parle-G 5'),
+      item(3, 'Parle-G 10'),
+      item(4, 'Bread'),
+    ];
+    late BillerMemory memory;
+    late ScriptSocket socket;
+    var seq = 0;
+
+    Future<VoiceItem> say(
+      String mention, {
+      List<String>? names,
+      String unit = 'pc',
+    }) async {
+      seq++;
+      final ask = call(seq, 'check-$seq', mention);
+      (ask['arguments'] as Json)['items'] = [
+        {'mention': mention, 'quantity': '2', 'unit': unit, 'names': ?names},
+      ];
+      socket.serve(ask);
+      await result(socket);
+      await items.settled;
+      return items.items.last;
+    }
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      seq = 0;
+      bill = MemoryBill([...kirana]);
+      memory = BillerMemory(() async => 'shop-1');
+      items = bill.items = BillerItems(bill, memory: memory);
+      start();
+      (socket, _) = await server.ready();
+    });
+
+    test('the only fit is added, checked once, then known', () async {
+      final maggi = await say('Maggi');
+      expect(maggi.status, VoiceStatus.added);
+      expect(maggi.check, isTrue);
+      expect(maggi.wire.containsKey('check'), isFalse);
+      expect(bill.lines, {1: 2000});
+      final again = BillerItems(MemoryBill(kirana))..load(bill.saved);
+      expect(again.toCheck.single.name, 'Maggi Noodles 70g');
+
+      await items.confirm(maggi.ref);
+      expect(items.toCheck, isEmpty);
+      expect((await say('maggi')).check, isFalse);
+      expect(bill.lines, {1: 4000});
+      // Another shop has made no such choice.
+      final other = BillerMemory(() async => 'shop-2');
+      await other.load();
+      expect(other.recall('maggi'), isNull);
+    });
+
+    test('Change moves only the spoken amount and is remembered', () async {
+      bill.lines[1] = 1000;
+      final maggi = await say('maggi');
+      expect(await items.choose(maggi.ref, kirana[3]), isTrue);
+      expect(bill.lines, {1: 1000, 4: 2000});
+      expect((await socket.next())['type'], 'bill.changed');
+      expect(items.toCheck, isEmpty);
+      // Maggi still fits, so both are offered.
+      final next = await say('maggi');
+      expect(next.unclear, isTrue);
+      expect([for (final p in next.close) p.name].first, 'Bread');
+    });
+
+    test(
+      'several fits are asked every time, the earlier choice first',
+      () async {
+        final first = await say('Parle-G');
+        expect(first.unclear, isTrue);
+        expect(first.close, hasLength(2));
+        expect(bill.lines, isEmpty);
+        expect(await items.choose(first.ref, kirana[2]), isTrue);
+        expect((await socket.next())['type'], 'bill.changed');
+        // The next customer may want the other one: asked again, 10 first.
+        final next = await say('Parle-G');
+        expect(next.unclear, isTrue);
+        expect(bill.lines, {3: 2000});
+        expect(
+          [for (final p in next.close) p.name],
+          ['Parle-G 10', 'Parle-G 5'],
+        );
+      },
+    );
+
+    test('the size that is said wins over an earlier choice', () async {
+      await memory.remember('Parle-G', 'pc', 'u3');
+      final five = await say(
+        'Parle-G 5 rupees wala',
+        names: ['Parle-G 5', 'Parle-G'],
+      );
+      expect((five.name, five.check), ('Parle-G 5', false));
+      // Written with "rs": offered with one tap, then known by these words.
+      final rupees = ['Parle G 5 rs', 'Parle G 5 rupees', 'Parle G biscuit'];
+      final asked = await say('Parle-G ₹5 वाला', names: rupees);
+      expect(asked.unclear, isTrue);
+      expect([for (final p in asked.close) p.name].first, 'Parle-G 5');
+      expect(await items.choose(asked.ref, kirana[1]), isTrue);
+      expect((await socket.next())['type'], 'bill.changed');
+      final again = await say('Parle-G ₹5 वाला', names: rupees);
+      expect((again.name, again.check), ('Parle-G 5', true));
+      // The model left the size out of the name: never the earlier one.
+      final unsure = await say('5 rupees wala', names: ['Parle-G', 'biscuit']);
+      expect(unsure.unclear, isTrue);
+      expect(bill.lines, {2: 6000});
+    });
+
+    test('a choice that was taken off the bill is forgotten', () async {
+      final first = await say('Maggi');
+      await items.confirm(first.ref);
+      expect((await say('Maggi')).recalled, isTrue);
+      bill.lines.remove(1);
+      items.lineEdited(1);
+      expect((await socket.next())['type'], 'bill.changed');
+      await pumpEventQueue();
+      expect((await say('Maggi')).check, isTrue);
+    });
+
+    test('a packet of an item sold by the piece is asked once', () async {
+      final first = await say('Maggi', unit: 'pack');
+      expect((first.name, first.check), ('Maggi Noodles 70g', true));
+      await items.confirm(first.ref);
+      expect((await say('Maggi', unit: 'pack')).check, isFalse);
+      expect(bill.lines, {1: 4000});
+      // After a restart too.
+      final later = BillerMemory(() async => 'shop-1');
+      await later.load();
+      expect(later.recall('maggi')?.units, {'pack'});
+      // Not for a unit that was never accepted.
+      expect((await say('Maggi', unit: 'kg')).unclear, isTrue);
+    });
+
+    // What the model really sent on 26 Dec 2026: the quantity as the mention.
+    test('a quantity sent as the item is never shown or remembered', () async {
+      bill.products.addAll([
+        Product(
+          id: 5,
+          uuid: 'u5',
+          name: 'Sugar',
+          unit: 'kg',
+          sellingPrice: 45,
+          quantity: 99,
+        ),
+      ]);
+      final parle = await say('एक', names: ['Parle-G', 'biscuit']);
+      expect((parle.asked, parle.unclear), ('Parle-G', true));
+      expect(await items.choose(parle.ref, kirana[2]), isTrue);
+      expect((await socket.next())['type'], 'bill.changed');
+      expect(memory.recall('एक'), isNull);
+      expect(memory.recall('parle-g')?.uuid, 'u3');
+
+      final sugar = await say('एक', names: ['Sugar'], unit: 'kg');
+      expect((sugar.name, sugar.check), ('Sugar', false));
+      final maggi = await say('दो पैकेट', names: ['Maggi', 'noodles']);
+      expect(maggi.asked, 'Maggi');
+      expect((maggi.name, maggi.check), ('Maggi Noodles 70g', true));
+      final pepsi = await say('एक Pepsi', names: ['Pepsi', 'cold drink']);
+      expect((pepsi.status, pepsi.asked), (VoiceStatus.notFound, 'Pepsi'));
+    });
+
+    test('an earlier choice for a name the shop does not have', () async {
+      await memory.remember('Bread', 'pc', 'u1');
+      await memory.remember('Red one', 'pc', 'u4');
+      final red = await say('Red one');
+      expect((red.name, red.check), ('Bread', true));
+      // The shop's own exact name wins over any earlier choice.
+      final bread = await say('Bread');
+      expect((bread.name, bread.check), ('Bread', false));
+    });
+
+    test('a hand edit counts as checked', () async {
+      await say('maggi');
+      bill.lines[1] = 5000;
+      items.lineEdited(1);
+      expect(items.toCheck, isEmpty);
+    });
+  });
+
+  test('timing is logged without what was said', () async {
+    AppLog.clear();
+    start();
+    final (socket, _) = await server.ready();
+    mic.sound!(Uint8List.fromList(List.filled(1280, 0x40)));
+    socket
+      ..serve({'type': 'transcript', 'text': 'do kilo zzsecret'})
+      ..serve(call(1, 'timing-1', 'zzsecret'));
+    await result(socket);
+    await items.settled;
+    final log = AppLog.lines.where((l) => l.contains('Biller ')).toList();
+    expect(log, hasLength(2));
+    expect(log.first, contains('Biller connect (ms): mic '));
+    expect(
+      log.last,
+      matches(
+        r'Biller propose_bill added 0 check 0 unclear 1 \(ms\): after sound \d+, '
+        r'after words \d+, catalog \d+, match \d+, until its turn \d+, '
+        r'prices \d+, save \d+, total \d+$',
+      ),
+    );
+    // Heard, but the AI does nothing: that shows too, also when the mic goes off.
+    socket
+      ..serve({'type': 'transcript', 'text': 'zzsecret hatao'})
+      ..serve({'type': 'session.ended', 'reason': 'user', 'seconds_used': 1});
+    await pumpEventQueue();
+    expect(
+      AppLog.lines.last,
+      contains('Biller heard words, no action (ms): after sound '),
+    );
+    expect(AppLog.lines.join(), isNot(contains('zzsecret')));
+  });
 
   group('contract', () {
     for (final c in aiCases('biller')) {

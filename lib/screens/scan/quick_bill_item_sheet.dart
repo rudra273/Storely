@@ -27,6 +27,9 @@ class _QuickBillItemInput {
 class _QuickBillItemSheet extends StatefulWidget {
   final String query;
   final String? barcode;
+
+  /// The item as it was said, and its unit, when voice did not find it.
+  final String? spoken, unit;
   final bool amountOnly;
   final bool gstRegistered;
   final double defaultGst;
@@ -35,6 +38,8 @@ class _QuickBillItemSheet extends StatefulWidget {
   const _QuickBillItemSheet({
     required this.query,
     required this.barcode,
+    this.spoken,
+    this.unit,
     required this.amountOnly,
     required this.gstRegistered,
     required this.defaultGst,
@@ -48,7 +53,7 @@ class _QuickBillItemSheet extends StatefulWidget {
 class _QuickBillItemSheetState extends State<_QuickBillItemSheet> {
   late final _name = TextEditingController(text: widget.query);
   final _price = TextEditingController();
-  final _unit = TextEditingController(text: 'pcs');
+  late final _unit = TextEditingController(text: widget.unit ?? 'pcs');
   final _hsn = TextEditingController();
   late final _barcode = TextEditingController(text: widget.barcode);
   final _cost = TextEditingController();
@@ -164,6 +169,13 @@ class _QuickBillItemSheetState extends State<_QuickBillItemSheet> {
                 widget.amountOnly ? l10n.enterBillAmount : l10n.addItems,
                 style: AppText.title,
               ),
+              if (widget.spoken case final spoken?)
+                Text(
+                  spoken,
+                  style: AppText.body.copyWith(
+                    color: AppColors.secondaryLabelOf(context),
+                  ),
+                ),
               const SizedBox(height: AppSpacing.md),
               if (!widget.amountOnly) _nameField(l10n.billItemName),
               if (!widget.amountOnly) const SizedBox(height: AppSpacing.sm),

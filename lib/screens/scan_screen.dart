@@ -15,6 +15,8 @@ import '../services/app_log.dart';
 import '../services/ai/ai_messages.dart';
 import '../services/ai/biller.dart';
 import '../services/ai/biller_live.dart';
+import '../services/ai/biller_memory.dart';
+import '../services/ai/biller_timing.dart';
 import '../services/ai/item_match.dart';
 import '../services/ai/party_match.dart';
 import '../services/api/api_client.dart';
@@ -100,11 +102,17 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
 
   /// What voice added to this bill. Kept with the draft, mic on or off.
   late final _bridge = _BillerBridge(this);
-  late final _voice = BillerItems(_bridge);
+  late final _voice = BillerItems(
+    _bridge,
+    memory: BillerMemory(() async => (await _checkoutScope).shopId),
+  );
   BillerLive? _live;
   Future<void>? _liveRun;
   String? _voiceActor;
   bool _startingVoice = false;
+
+  /// The merchant went on, and the last spoken items are still coming.
+  bool _awaitingVoice = false;
 
   /// What the bubble beside the mic says, for a few seconds.
   _Pop? _pop;
@@ -1269,6 +1277,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     String query = '',
     String? barcode,
     bool amountOnly = false,
+    VoiceItem? spoken,
   }) async {
     if (!_canAddCustomLines ||
         _recoveringCode ||
@@ -1291,6 +1300,12 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         builder: (_) => _QuickBillItemSheet(
           query: query,
           barcode: barcode,
+          spoken: spoken == null ? null : _spokenLabel(spoken),
+          unit: switch (spoken?.unit) {
+            null || 'catalog' || 'pc' => null,
+            'pack' => 'pkt',
+            final unit => unit,
+          },
           amountOnly: amountOnly,
           gstRegistered: pricing.gstRegistered,
           defaultGst: pricing.defaultGstPercent,
@@ -1338,6 +1353,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
         ),
       );
       if (item == null || !mounted || !_canAddCustomLines) return;
+      if (spoken != null) return await _placeSpoken(spoken, item);
       _addBillItem(item);
       if (barcode != null) _productSearchCtrl.clear();
       await _flushCart();
@@ -2658,6 +2674,8 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     items: _voice.unclear,
     enabled: _checkoutState['pending'] == null,
     onChoose: _chooseVoiceItem,
+    onPick: _pickVoiceItem,
+    onCreate: _canAddCustomLines ? _createVoiceItem : null,
     onRemove: _removeVoiceItem,
   );
 
@@ -2749,7 +2767,20 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
                 if (row < top) return _unclearItems();
                 final i = row - top;
                 final item = _items[i];
+                final check = item.productId == null
+                    ? null
+                    : _voice.toCheck
+                          .where((v) => v.productId == item.productId)
+                          .firstOrNull;
                 return _BillLineRow(
+                  check: check == null
+                      ? null
+                      : _CheckStrip(
+                          item: check,
+                          enabled: enabled,
+                          onChange: () => _chooseVoiceItem(check),
+                          onRight: () => _confirmVoiceItem(check),
+                        ),
                   index: i,
                   item: item,
                   badge: _lineControlsBadge(item),

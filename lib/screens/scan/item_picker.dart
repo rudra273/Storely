@@ -493,6 +493,9 @@ class _BillLineRow extends StatelessWidget {
   final ValueChanged<int> onAdjust;
   final ValueChanged<String> onQuantity;
 
+  /// Shown under the line when voice was not fully sure of the item.
+  final Widget? check;
+
   const _BillLineRow({
     required this.index,
     required this.item,
@@ -502,6 +505,7 @@ class _BillLineRow extends StatelessWidget {
     required this.onRemove,
     required this.onAdjust,
     required this.onQuantity,
+    this.check,
   });
 
   @override
@@ -592,6 +596,7 @@ class _BillLineRow extends StatelessWidget {
                 color: AppColors.dangerOf(context),
               ),
             ),
+          ?check,
         ],
       ),
     );

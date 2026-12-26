@@ -205,6 +205,17 @@ void main() {
   Future<List<BillItem>> lines(WidgetTester tester) async =>
       (await tester.runAsync(() => db.loadCheckoutCart(scope)))?.cart.items ??
       const [];
+
+  /// The saved bill once it has [count] lines, however busy the machine is.
+  Future<List<BillItem>> saved(WidgetTester tester, int count) async {
+    for (var i = 0; i < 100; i++) {
+      final now = await lines(tester);
+      if (now.length == count) return now;
+      await settleIo(tester, rounds: 1);
+    }
+    fail('Expected $count saved lines');
+  }
+
   Future<Json?> voice(WidgetTester tester) async =>
       await tester.runAsync<Json?>(() async => db.loadBillerDraft(scope));
 
@@ -267,6 +278,140 @@ void main() {
     await settleIo(tester);
     expect(find.byKey(const ValueKey('voice-unclear')), findsNothing);
     expect(await lines(tester), hasLength(3));
+    await leave(tester);
+  });
+
+  Future<void> press(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pump();
+    await tester.tap(finder);
+    await settleIo(tester);
+  }
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('one tap checks, changes or chooses, at ${scale}x text', (
+      tester,
+    ) async {
+      await tester.runAsync(
+        () => db.insertProduct(
+          Product(
+            name: 'Maggi Noodles 70g',
+            unit: 'pcs',
+            sellingPrice: 14,
+            quantity: 50,
+          ),
+        ),
+      );
+      await open(tester, scale: scale);
+      final socket = await speak(tester);
+      await say(tester, socket, 'maggi', unit: 'pc');
+      expect((await saved(tester, 1)).single.productName, 'Maggi Noodles 70g');
+      expect(find.text(l.billerCheck('maggi')), findsOneWidget);
+      expect(find.textContaining(l.billerCheckIt), findsWidgets);
+      expect(tester.takeException(), isNull);
+      // At large text the bubble covers the last line until it closes.
+      await tester.pump(const Duration(seconds: 5));
+      await press(tester, find.byKey(const ValueKey('voice-right-v1')));
+      expect(find.byKey(const ValueKey('voice-check-v1')), findsNothing);
+
+      await say(tester, socket, 'milk', quantity: '1', unit: 'pack');
+      expect(tester.takeException(), isNull);
+      await press(tester, find.text('Amul Milk · ₹28.00'));
+      expect(find.byKey(const ValueKey('voice-unclear')), findsNothing);
+      expect((await saved(tester, 2)).last.productName, 'Amul Milk');
+      // Both milks fit, so it asks again and adds nothing by itself.
+      await say(tester, socket, 'milk', quantity: '1', unit: 'pack');
+      expect((await lines(tester)).last.quantity, 1);
+      await tester.pump(const Duration(seconds: 5));
+      await press(tester, find.text('Nandini Milk · ₹26.00'));
+      expect(
+        [for (final i in await saved(tester, 3)) (i.productName, i.quantity)],
+        [('Maggi Noodles 70g', 2), ('Amul Milk', 1), ('Nandini Milk', 1)],
+      );
+      expect(audio, isNot(contains('stop')));
+      await leave(tester);
+    });
+  }
+
+  testWidgets('an item that is not found is made without stopping the mic', (
+    tester,
+  ) async {
+    await open(tester);
+    final socket = await speak(tester);
+    await say(tester, socket, 'Pepsi', unit: 'pc');
+    await press(tester, find.byKey(const ValueKey('voice-create-v1')));
+    // In the list and in the form.
+    expect(find.text('“Pepsi” · 2 pc'), findsNWidgets(2));
+    await tester.enterText(
+      find.byKey(const ValueKey('checkout-quick-item-price')),
+      '40',
+    );
+    await press(
+      tester,
+      find.byKey(const ValueKey('checkout-quick-item-submit')),
+    );
+    final made = (await saved(tester, 1)).single;
+    expect((made.productName, made.quantity), ('Pepsi', 2));
+    expect(made.productId, isNotNull);
+
+    // Only for this bill.
+    await say(tester, socket, 'Umbrella', quantity: '3', unit: 'pc');
+    await press(tester, find.byKey(const ValueKey('voice-create-v2')));
+    await tester.enterText(
+      find.byKey(const ValueKey('checkout-quick-item-price')),
+      '200',
+    );
+    await press(
+      tester,
+      find.byKey(const ValueKey('checkout-quick-item-save-catalog')),
+    );
+    await press(
+      tester,
+      find.byKey(const ValueKey('checkout-quick-item-submit')),
+    );
+    final once = (await saved(tester, 2)).last;
+    expect((once.productName, once.quantity), ('Umbrella', 3));
+    expect(once.productId, isNull);
+    expect(find.byKey(const ValueKey('voice-unclear')), findsNothing);
+    expect(audio, isNot(contains('stop')));
+    await leave(tester);
+  });
+
+  testWidgets('an item to check reminds once but does not block the bill', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => db.insertProduct(
+        Product(
+          name: 'Maggi Noodles',
+          unit: 'pcs',
+          sellingPrice: 14,
+          quantity: 9,
+        ),
+      ),
+    );
+    await open(tester);
+    final socket = await speak(tester);
+    await say(tester, socket, 'maggi', unit: 'pc');
+    await tester.tap(find.widgetWithText(FilledButton, l.bill));
+    await tester.pump();
+    socket.serve({
+      'type': 'session.ended',
+      'reason': 'user',
+      'seconds_used': 5,
+    });
+    await waitForIo(
+      tester,
+      () => find.text(l.billerCheckReminder(1)).evaluate().isNotEmpty,
+      reason: 'Expected the reminder',
+    );
+    await press(tester, find.text(l.billerContinue));
+    expect(find.byKey(const ValueKey('voice-check-reminder')), findsNothing);
+    await waitForIo(
+      tester,
+      () => find.byKey(const ValueKey('checkout-save')).evaluate().isNotEmpty,
+      reason: 'Expected the checkout',
+    );
     await leave(tester);
   });
 
@@ -763,6 +908,60 @@ void main() {
     await say(tester, socket, 'potato');
     expect(mood(), BillerMood.happy);
     expect(find.text(l.billerAdded('Potato')), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('the mic shows off at once; the last item still arrives', (
+    tester,
+  ) async {
+    await open(tester);
+    final socket = await speak(tester);
+    BillerMood mood() =>
+        tester.widget<BillerAvatarView>(find.byType(BillerAvatarView)).mood;
+    await tester.tap(mic);
+    await tester.pump();
+    expect(mood(), BillerMood.off);
+    expect(fab, findsOneWidget);
+    await say(tester, socket, 'potato');
+    expect((await saved(tester, 1)).single.productName, 'Potato');
+    expect(mood(), BillerMood.off);
+
+    // Tapped on again before the server has finished: starts after it.
+    await tester.tap(fab);
+    await tester.pump();
+    expect(mood(), BillerMood.working);
+    expect(server.sockets, hasLength(1));
+    socket.serve({
+      'type': 'session.ended',
+      'reason': 'user',
+      'seconds_used': 5,
+    });
+    await waitForIo(
+      tester,
+      () => server.sockets.length == 2,
+      reason: 'Expected a new connection',
+    );
+    server.sockets.last.serve({'type': 'session.ready', 'seconds_left': 240});
+    await settleIo(tester, rounds: 3);
+    expect(mic, findsOneWidget);
+
+    // Going on to the bill waits for the last items, and shows it.
+    await tester.tap(find.widgetWithText(FilledButton, l.bill));
+    await tester.pump();
+    expect(mood(), BillerMood.working);
+    expect(find.byKey(const ValueKey('checkout-save')), findsNothing);
+    await say(tester, server.sockets.last, 'salt');
+    server.sockets.last.serve({
+      'type': 'session.ended',
+      'reason': 'user',
+      'seconds_used': 5,
+    });
+    await waitForIo(
+      tester,
+      () => find.byKey(const ValueKey('checkout-save')).evaluate().isNotEmpty,
+      reason: 'Expected the checkout',
+    );
+    await saved(tester, 2);
     await leave(tester);
   });
 

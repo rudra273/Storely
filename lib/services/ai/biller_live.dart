@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,7 @@ import '../api/http_client_factory.dart';
 import '../app_log.dart';
 import 'ai_messages.dart';
 import 'biller.dart';
+import 'biller_timing.dart';
 
 /// Only the ticket travels in the first frame. Never use the sync socket,
 /// credentials in URLs, or the default platform WebSocket cookie jar.
@@ -182,8 +184,15 @@ class BillerLive extends ChangeNotifier {
   bool working = false;
   Timer? _thinking;
 
+  /// Runs from the last words until a tool call answers them. Debug builds only.
+  Timer? _unanswered;
+
   /// Loudness from 0 to 1, for the microphone animation.
   final level = ValueNotifier<double>(0);
+
+  /// For timing only: since the last loud sound, and since the last words.
+  final _sinceSound = Stopwatch(), _sinceWords = Stopwatch();
+  double _loudest = 0;
 
   final _held = Queue<Uint8List>();
   int _heldBytes = 0;
@@ -212,7 +221,9 @@ class BillerLive extends ChangeNotifier {
   Future<BillerStop> _run() async {
     if (!await mic.permission()) return (end: BillerEnd.permission, code: null);
     if (_cancel.isCompleted) return _cancel.future;
+    var timing = BillerTiming();
     await mic.start(_sound, () => _end(BillerEnd.interrupted));
+    timing.step('mic');
     var tries = 0;
     final gap = Stopwatch();
     while (true) {
@@ -222,7 +233,7 @@ class BillerLive extends ChangeNotifier {
       Object? failure;
       try {
         stop = await Future.any([
-          _connect(left < _toReady ? left : _toReady, good),
+          _connect(left < _toReady ? left : _toReady, good, timing),
           _cancel.future,
         ]);
       } on FormatException {
@@ -265,15 +276,21 @@ class BillerLive extends ChangeNotifier {
         _cancel.future,
       ]);
       if (cancelled != null) return cancelled;
+      timing = BillerTiming();
     }
   }
 
   /// One connection. Null when it was lost and may be opened again.
-  Future<BillerStop?> _connect(Duration most, Stopwatch good) async {
+  Future<BillerStop?> _connect(
+    Duration most,
+    Stopwatch good,
+    BillerTiming timing,
+  ) async {
     // The bill sent below must include what the last connection asked for.
     await items.settled;
     if (_cancel.isCompleted) return null;
     final grant = await ticket(const Uuid().v4()).timeout(most);
+    timing.step('ticket');
     if (_cancel.isCompleted) return null;
     final opening = connect();
     final BillerSocket socket;
@@ -287,6 +304,7 @@ class BillerLive extends ChangeNotifier {
       unawaited(socket.close());
       return null;
     }
+    timing.step('socket');
     final done = _connection = Completer<BillerStop?>();
     void finish(BillerStop? stop) {
       if (!done.isCompleted) done.complete(stop);
@@ -322,12 +340,24 @@ class BillerLive extends ChangeNotifier {
               _clear();
               _hold = false;
               _show(BillerPhase.listening);
+              timing
+                ..step('AI ready')
+                ..log('connect');
             case {'type': 'transcript', 'text': final String _}:
               // Never shown; the bill is what the merchant watches.
+              _sinceWords
+                ..reset()
+                ..start();
+              _expectAction();
               _heard();
             case {'type': 'tool.call', 'seq': final int seq}
                 when seq > 0 && _ready:
-              link.receive(seq, ToolCall.parse(frame, billerTools));
+              _unanswered?.cancel();
+              link.receive(
+                seq,
+                ToolCall.parse(frame, billerTools),
+                _callTiming(),
+              );
               _work(true);
               unawaited(items.settled.then((_) => _work(false)));
             case {'type': 'limit.warning', 'seconds_left': final int seconds}:
@@ -350,6 +380,8 @@ class BillerLive extends ChangeNotifier {
     } finally {
       good.stop();
       timer.cancel();
+      if (_unanswered?.isActive ?? false) _noAction();
+      _unanswered?.cancel();
       _ready = false;
       _socket = null;
       _connection = null;
@@ -382,6 +414,25 @@ class BillerLive extends ChangeNotifier {
     _ => throw const FormatException('Unexpected end of voice session'),
   };
 
+  /// How long the AI took. Shop noise, or talking on, makes 'after sound' too
+  /// short; 'after words' counts from the last transcript.
+  BillerTiming _callTiming() => BillerTiming()
+    ..add('after sound', _passed(_sinceSound))
+    ..add('after words', _passed(_sinceWords));
+
+  /// The AI may hear an item and do nothing. Without this the log shows no
+  /// trace of it. Talk that is not about the bill is logged too.
+  void _expectAction() {
+    if (!kDebugMode) return;
+    _unanswered?.cancel();
+    _unanswered = Timer(const Duration(seconds: 4), _noAction);
+  }
+
+  void _noAction() => _callTiming().log('heard words, no action');
+
+  static int? _passed(Stopwatch since) =>
+      since.isRunning ? since.elapsedMilliseconds : null;
+
   void _sound(Uint8List pcm) {
     if (pcm.length < 2 || pcm.length > 8192 || pcm.length.isOdd) return;
     final data = ByteData.sublistView(pcm);
@@ -389,6 +440,14 @@ class BillerLive extends ChangeNotifier {
     for (var i = 0; i + 1 < pcm.length; i += 8) {
       final v = data.getInt16(i, Endian.little).abs();
       if (v > peak) peak = v;
+    }
+    if (kDebugMode) {
+      _loudest = math.max(_loudest * .999, peak.toDouble());
+      if (peak > math.max(800, _loudest / 4)) {
+        _sinceSound
+          ..reset()
+          ..start();
+      }
     }
     if (!_disposed) level.value = (peak / 9000).clamp(0.0, 1.0);
     if (_ready) {

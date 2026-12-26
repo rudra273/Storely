@@ -7,6 +7,8 @@ import '../../models/sale_quantity.dart';
 import '../app_log.dart';
 import 'ai_messages.dart';
 import 'ai_tools.dart';
+import 'biller_memory.dart';
+import 'biller_timing.dart';
 import 'item_match.dart';
 
 // Logs name only the kind of error: its text could hold what was said.
@@ -44,6 +46,9 @@ abstract interface class BillerHost {
   void refused(VoiceRefusal why);
 }
 
+String spokenName(String mention, List<String> names) =>
+    names.firstWhere((n) => n.trim().isNotEmpty, orElse: () => mention).trim();
+
 enum VoiceStatus {
   added('added'),
   needsChoice('needs_choice'),
@@ -78,6 +83,16 @@ class VoiceItem {
   /// How many items may be meant. Not saved, so null on a reopened bill.
   final int? matches;
 
+  /// The item was the only one that fits, or was chosen before among several.
+  /// It is on the bill and counted; the merchant is asked to check it.
+  final bool check;
+
+  /// It was added because of an earlier choice.
+  final bool recalled;
+
+  /// The few items that fit an unclear one, to choose with one tap. Not saved.
+  final List<Product> close;
+
   const VoiceItem({
     required this.ref,
     required this.status,
@@ -89,6 +104,9 @@ class VoiceItem {
     this.productName,
     this.productUnit,
     this.matches,
+    this.check = false,
+    this.recalled = false,
+    this.close = const [],
   });
 
   int get number => int.parse(ref.substring(1));
@@ -99,22 +117,34 @@ class VoiceItem {
   bool get unclear =>
       status == VoiceStatus.needsChoice || status == VoiceStatus.notFound;
 
-  SpokenItem get spoken =>
-      SpokenItem(ref, mention, unit, thousandths / 1000, names: names);
+  /// The item that was asked for. [mention] is raw speech and may hold only the
+  /// quantity ("दो पैकेट"), so the model's name for the item comes first. The
+  /// merchant sees this name, and choices are remembered by it.
+  String get asked => spokenName(mention, names);
 
-  VoiceItem _with({VoiceStatus? status, int? thousandths, Product? product}) =>
-      VoiceItem(
-        ref: ref,
-        status: status ?? this.status,
-        mention: mention,
-        unit: unit,
-        names: names,
-        thousandths: thousandths ?? this.thousandths,
-        productId: product?.id ?? productId,
-        productName: product?.name ?? productName,
-        productUnit: product?.unit ?? productUnit,
-        matches: matches,
-      );
+  SpokenItem get spoken =>
+      SpokenItem(ref, asked, unit, thousandths / 1000, names: names);
+
+  VoiceItem _with({
+    VoiceStatus? status,
+    int? thousandths,
+    Product? product,
+    bool? check,
+  }) => VoiceItem(
+    ref: ref,
+    status: status ?? this.status,
+    mention: mention,
+    unit: unit,
+    names: names,
+    thousandths: thousandths ?? this.thousandths,
+    productId: product?.id ?? productId,
+    productName: product?.name ?? productName,
+    productUnit: product?.unit ?? productUnit,
+    matches: matches,
+    check: check ?? this.check,
+    recalled: product == null && recalled,
+    close: close,
+  );
 
   /// `voice_item` of the contract. Never a price.
   Json get wire => {
@@ -135,6 +165,8 @@ class VoiceItem {
     'product_id': ?productId,
     'product_name': ?productName,
     'product_unit': ?productUnit,
+    if (check) 'check': true,
+    if (recalled) 'recalled': true,
   };
 
   factory VoiceItem.fromJson(Json json) => VoiceItem(
@@ -147,7 +179,58 @@ class VoiceItem {
     productId: json['product_id'] as int?,
     productName: json['product_name'] as String?,
     productUnit: json['product_unit'] as String?,
+    check: json['check'] == true,
+    recalled: json['recalled'] == true,
   );
+}
+
+/// What the shop has for the items of one call.
+class _Found {
+  final ops = <SpokenItem>[];
+  final lines = <SpokenItem, Product>{};
+  final check = <SpokenItem>{}, recalled = <SpokenItem>{};
+  final matches = <SpokenItem, ItemMatch>{};
+
+  /// For an unclear item: what fits, an earlier choice first.
+  final offer = <SpokenItem, List<Product>>{};
+
+  _Found(List<SpokenItem> said, ItemMatcher matcher, BillerMemory? memory) {
+    for (final op in said) {
+      final match = matcher.find(op);
+      var product = match.sure;
+      var ask = false, known = false;
+      var offer = match.offer;
+      if (product == null) {
+        final before = memory?.recall(spokenName(op.mention, op.names));
+        final chosen = before == null ? null : matcher.byUuid(before.uuid);
+        if (chosen != null && op.nearUnit(chosen)) {
+          // An earlier choice never decides between several items that fit: the
+          // next customer may want another one. It is only offered first.
+          final others = match.close.where((p) => p.id != chosen.id);
+          if (others.isEmpty) {
+            product = chosen;
+            known = true;
+            ask =
+                match.close.isEmpty ||
+                !(op.sameUnit(chosen) || before!.units.contains(op.unit));
+          } else {
+            offer = [chosen, ...others];
+          }
+        } else {
+          product = match.likely;
+          ask = product != null && !op.exact(product);
+        }
+      }
+      // From here on a matched item has the quantity in its own unit.
+      final item = product == null ? op : op.soldAs(product);
+      ops.add(item);
+      matches[item] = match;
+      this.offer[item] = offer;
+      if (product != null) lines[item] = product;
+      if (ask) check.add(item);
+      if (known) recalled.add(item);
+    }
+  }
 }
 
 class _Call {
@@ -156,8 +239,9 @@ class _Call {
   final BillerLink link;
 
   /// Matching starts as soon as the call arrives.
-  final Future<BillItems?> match;
-  _Call(this.seq, this.call, this.link, this.match);
+  final Future<_Found?> match;
+  final BillerTiming timing;
+  _Call(this.seq, this.call, this.link, this.match, this.timing);
 }
 
 /// One live connection. Results of an older connection are never sent on a
@@ -168,8 +252,8 @@ class BillerLink {
   BillerLink._(this._items, this._send);
   bool get _open => identical(_items._link, this);
 
-  void receive(int seq, ToolCall call) {
-    if (_open) _items._receive(seq, call, this);
+  void receive(int seq, ToolCall call, [BillerTiming? timing]) {
+    if (_open) _items._receive(seq, call, this, timing ?? BillerTiming());
   }
 
   void close() {
@@ -181,7 +265,8 @@ class BillerLink {
 /// it. Calls are matched side by side and written one by one in spoken order.
 class BillerItems extends ChangeNotifier {
   final BillerHost host;
-  BillerItems(this.host);
+  final BillerMemory? memory;
+  BillerItems(this.host, {this.memory});
 
   static const _maxRef = 9999, _maxState = 100, _maxBatch = 20;
 
@@ -205,6 +290,12 @@ class BillerItems extends ChangeNotifier {
   List<VoiceItem> get unclear => [
     for (final item in items)
       if (item.unclear) item,
+  ];
+
+  /// On the bill, but the merchant should look at them.
+  List<VoiceItem> get toCheck => [
+    for (final item in items)
+      if (item.check && !item.unclear) item,
   ];
 
   /// Completes when every received call is written and saved.
@@ -298,29 +389,39 @@ class BillerItems extends ChangeNotifier {
     };
   }
 
-  void _receive(int seq, ToolCall call, BillerLink link) {
+  void _receive(int seq, ToolCall call, BillerLink link, BillerTiming timing) {
     final known =
         _applied.containsKey(call.callId) ||
         _queue.any((c) => c.call.callId == call.callId);
     final match = known || call.name != 'propose_bill'
-        ? Future<BillItems?>.value()
-        : _match(call.arguments);
+        ? Future<_Found?>.value()
+        : _match(call.arguments, timing);
     // The write below reports a failure; it must not surface before its turn.
     match.ignore();
     final at = _queue.indexWhere((c) => c.seq > seq);
-    _queue.insert(at < 0 ? _queue.length : at, _Call(seq, call, link, match));
+    _queue.insert(
+      at < 0 ? _queue.length : at,
+      _Call(seq, call, link, match, timing),
+    );
     _pump ??= _run().whenComplete(() => _pump = null);
   }
 
-  Future<BillItems> _match(Json arguments) async {
+  Future<_Found> _match(Json arguments, BillerTiming timing) async {
     final ops = readSpokenItems(arguments);
-    return BillItems.match(ops, ItemMatcher(await host.catalog()));
+    final watch = Stopwatch()..start();
+    final catalog = await host.catalog();
+    timing.add('catalog', watch.elapsedMilliseconds);
+    await memory?.load();
+    watch.reset();
+    final found = _Found(ops, ItemMatcher(catalog), memory);
+    timing.add('match', watch.elapsedMilliseconds);
+    return found;
   }
 
   Future<void> _run() async {
     while (_queue.isNotEmpty) {
       final next = _queue.first;
-      BillItems? match;
+      _Found? match;
       Object? failure;
       try {
         match = await next.match;
@@ -329,12 +430,14 @@ class BillerItems extends ChangeNotifier {
       }
       if (!identical(_queue.first, next)) continue;
       _writing = true;
+      // Finding the item, and waiting for the calls before it.
+      next.timing.step('until its turn');
       final id = next.call.callId;
       var result = _applied[id];
       try {
         if (failure != null) throw failure;
         result ??= await switch (next.call.name) {
-          'propose_bill' => _propose(id, match!),
+          'propose_bill' => _propose(id, match!, next.timing),
           'set_bill_customer' => _customer(id, next.call.arguments),
           _ => _correct(id, next.call.arguments),
         };
@@ -354,11 +457,24 @@ class BillerItems extends ChangeNotifier {
         _writing = false;
         _queue.remove(next);
       }
+      next.timing.step('save');
       if (next.link._open) {
         next.link._send({'type': 'tool.result', ...result.json});
       }
+      next.timing.log(_outcome(result));
       _tell();
     }
+  }
+
+  /// Counts only, for the timing log.
+  String _outcome(ToolResult result) {
+    if (result.isError) return '${result.name} failed';
+    final items = result.result['items'];
+    if (items is! List) return result.name;
+    final added = items.where((i) => i['status'] == VoiceStatus.added.wire);
+    final check = added.where((i) => _items[i['ref']]?.check == true);
+    return '${result.name} added ${added.length} check ${check.length} '
+        'unclear ${items.length - added.length}';
   }
 
   ToolResult _remember(ToolResult result) {
@@ -382,7 +498,11 @@ class BillerItems extends ChangeNotifier {
     }
   }
 
-  Future<ToolResult> _propose(String callId, BillItems match) async {
+  Future<ToolResult> _propose(
+    String callId,
+    _Found match,
+    BillerTiming timing,
+  ) async {
     if (_next + match.ops.length - 1 > _maxRef) {
       throw const AiInputError('This bill has too many voice items');
     }
@@ -395,6 +515,7 @@ class BillerItems extends ChangeNotifier {
       }
     }
     await host.prepare({for (final p in match.lines.values) p.id!});
+    timing.step('prices');
     final now = <VoiceItem>[];
     for (final op in match.ops) {
       final amount = _thousandths(op.quantity);
@@ -404,7 +525,7 @@ class BillerItems extends ChangeNotifier {
         ref: 'v${_next++}',
         status: onBill
             ? VoiceStatus.added
-            : product != null || match.similar.containsKey(op)
+            : product != null || match.matches[op]!.options.isNotEmpty
             ? VoiceStatus.needsChoice
             : VoiceStatus.notFound,
         mention: op.mention,
@@ -414,7 +535,10 @@ class BillerItems extends ChangeNotifier {
         productId: onBill ? product.id : null,
         productName: onBill ? product.name : null,
         productUnit: onBill ? product.unit : null,
-        matches: match.similar[op],
+        matches: match.matches[op]!.options.length,
+        check: onBill && match.check.contains(op),
+        recalled: onBill && match.recalled.contains(op),
+        close: onBill ? const [] : match.offer[op]!,
       );
       now.add(item);
       _items[item.ref] = item;
@@ -482,6 +606,7 @@ class BillerItems extends ChangeNotifier {
     await _save(callId, () {
       if (identical(_items[before.ref], after)) _swap(after, before);
     });
+    if (after == null) _forget(before);
     _undo[callId] = (before: before, after: after);
     host.corrected(callId, before, after);
     return result;
@@ -529,28 +654,75 @@ class BillerItems extends ChangeNotifier {
     _tell();
   }
 
-  /// The merchant picked [product] for an unclear item. False when the bill
-  /// cannot take it.
+  static bool _open(VoiceItem? item) =>
+      item != null && (item.unclear || item.check);
+
+  /// The merchant picked [product] for an unclear item, or instead of one to
+  /// check. False when the bill cannot take it.
   Future<bool> choose(String ref, Product product) async {
-    if (_items[ref]?.unclear != true) return false;
+    if (!_open(_items[ref])) return false;
     await host.prepare([product.id!]);
     final item = _items[ref];
-    if (item == null || !item.unclear) return false;
+    if (item == null || !_open(item)) return false;
+    if (item.productId == product.id) {
+      await confirm(ref);
+      return true;
+    }
     final amount = _thousandths(item.spoken.soldAs(product).quantity);
     if (!host.change(product.id!, amount)) return false;
+    if (!item.unclear && !host.change(item.productId!, -item.thousandths)) {
+      host.change(product.id!, -amount);
+      return false;
+    }
     _items[ref] = item._with(
       status: VoiceStatus.added,
       thousandths: amount,
       product: product,
+      check: false,
     );
     _touch([ref]);
     await host.save();
+    await _keep(item, product.uuid);
     return true;
   }
 
-  /// The merchant does not want an unclear item.
+  /// The merchant says that the item to check is right.
+  Future<void> confirm(String ref) async {
+    final item = _items[ref];
+    if (item == null || !item.check) return;
+    _items[ref] = item._with(check: false);
+    _changed();
+    await host.save();
+    final catalog = await host.catalog();
+    await _keep(
+      item,
+      catalog.where((p) => p.id == item.productId).firstOrNull?.uuid,
+    );
+  }
+
+  Future<void> _keep(VoiceItem item, String? uuid) async {
+    try {
+      await memory?.remember(item.asked, item.unit, uuid);
+    } catch (error, stack) {
+      // The bill is right either way.
+      AppLog.error('Keep voice choice', error.runtimeType, stack);
+    }
+  }
+
+  /// An item that was only there because of an earlier choice was taken off, so
+  /// that choice may be wrong.
+  void _forget(VoiceItem item) {
+    if (item.recalled) memory?.forget(item.asked).ignore();
+  }
+
+  /// The merchant does not want an unclear item, or one to check.
   Future<void> remove(String ref) async {
-    if (_items[ref]?.unclear != true) return;
+    final item = _items[ref];
+    if (item == null || !_open(item)) return;
+    if (!item.unclear && !host.change(item.productId!, -item.thousandths)) {
+      return;
+    }
+    _forget(item);
     _items.remove(ref);
     _touch([ref]);
     await host.save();
@@ -581,6 +753,7 @@ class BillerItems extends ChangeNotifier {
     for (final item in items) {
       if (item.unclear || item.productId != productId) continue;
       if (line == null) {
+        _forget(item);
         _items.remove(item.ref);
       } else {
         // The contract has room for six digits.
@@ -591,6 +764,8 @@ class BillerItems extends ChangeNotifier {
         _items[item.ref] = item._with(
           status: VoiceStatus.locked,
           thousandths: shown,
+          // The merchant has just looked at this line.
+          check: false,
         );
       }
       refs.add(item.ref);

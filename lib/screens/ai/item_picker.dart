@@ -54,6 +54,7 @@ Future<Product?> chooseSpokenItem(
   ItemMatcher matcher,
   SpokenItem op, {
   Widget? avatar,
+  ValueChanged<String>? onCreate,
 }) {
   FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet<Product>(
@@ -77,6 +78,7 @@ Future<Product?> chooseSpokenItem(
           options: matcher.find(op).options,
           sheet: true,
           avatar: avatar,
+          onCreate: onCreate,
         ),
       ),
     ),
@@ -92,6 +94,10 @@ class ItemPicker extends StatefulWidget {
   /// In the sheet of New Bill a × closes it; the popup has Skip.
   final bool sheet;
   final Widget? avatar;
+
+  /// Makes a new item with this name, when nothing in the shop fits. Closes the
+  /// sheet first.
+  final ValueChanged<String>? onCreate;
   const ItemPicker({
     super.key,
     required this.op,
@@ -100,6 +106,7 @@ class ItemPicker extends StatefulWidget {
     this.step,
     this.sheet = false,
     this.avatar,
+    this.onCreate,
   });
 
   @override
@@ -199,6 +206,16 @@ class _ItemPickerState extends State<ItemPicker> {
                     l.assistPickEmpty,
                     style: AppText.body.copyWith(color: muted),
                   ),
+                ),
+              if (widget.onCreate case final create? when _shown.isEmpty)
+                OutlinedButton.icon(
+                  key: const ValueKey('ai-pick-create'),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    create(_query.isEmpty ? op.mention : _query);
+                  },
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(l.billerNewItem),
                 ),
             ],
           ),

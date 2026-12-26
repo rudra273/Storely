@@ -6909,6 +6909,54 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get billerRemove;
 
+  /// No description provided for @billerCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check · heard “{name}”'**
+  String billerCheck(String name);
+
+  /// No description provided for @billerCheckIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Check it'**
+  String get billerCheckIt;
+
+  /// No description provided for @billerChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get billerChange;
+
+  /// No description provided for @billerRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, right item'**
+  String get billerRight;
+
+  /// No description provided for @billerSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items'**
+  String get billerSearch;
+
+  /// No description provided for @billerNewItem.
+  ///
+  /// In en, this message translates to:
+  /// **'New item'**
+  String get billerNewItem;
+
+  /// No description provided for @billerCheckReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item still says Check. Is it right?} other{{count} items still say Check. Are they right?}}'**
+  String billerCheckReminder(int count);
+
+  /// No description provided for @billerContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, continue'**
+  String get billerContinue;
+
   /// No description provided for @billerReview.
   ///
   /// In en, this message translates to:
