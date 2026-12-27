@@ -1,4 +1,4 @@
-# Play listing: the AI release (1.1.0)
+# Play listing: the AI release (1.1.0 and later)
 
 Use this only with the app version built with `STORELY_AI=true`, after AI is on in production. Until then Play
 users and reviewers cannot find the feature, and Google can reject or remove an app for
@@ -84,7 +84,18 @@ Questions or ideas? Write to business@rosmox.com
 Privacy Policy: https://rosmox.com/products/storely/privacy-policy
 ```
 
-**Release notes** (500 characters at most)
+**Release notes for 1.1.1** (500 characters at most)
+
+```
+New in Storely 1.1.1
+• Voice billing is easier: check, change or choose an item with one tap
+• Better at finding the right item and size
+• Clearer choices when more than one item fits
+
+AI is optional, needs internet and can make mistakes. Check every bill before you save. Daily limits apply.
+```
+
+**Release notes for 1.1.0** (500 characters at most)
 
 ```
 New in Storely 1.1.0

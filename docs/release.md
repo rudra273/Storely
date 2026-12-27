@@ -33,9 +33,9 @@ flutter build apk --debug --dart-define-from-file=dart_define.json
 
 ## Version
 
-`pubspec.yaml` holds it. The AI release is `1.1.0+9`; earlier builds used numbers up to
-`+8`. Play refuses a build number it already has, so raise it for every upload. Update the
-Release Notes text in `lib/screens/about_app_screen.dart` with the version.
+`pubspec.yaml` holds it. The first AI release is `1.1.0+9`, already on Play; the Biller update is
+`1.1.1+10`. Play refuses a build number it already has, so raise it for every upload. Write the
+Play release notes in `marketing/play-store/ai-release/listing.md`.
 
 ## Storely AI
 
