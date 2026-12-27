@@ -3928,6 +3928,40 @@ class AppLocalizationsHi extends AppLocalizations {
   String get billerRemove => 'हटाएँ';
 
   @override
+  String billerCheck(String name) {
+    return 'जाँचें · सुना “$name”';
+  }
+
+  @override
+  String get billerCheckIt => 'जाँच लें';
+
+  @override
+  String get billerChange => 'बदलें';
+
+  @override
+  String get billerRight => 'हाँ, सही आइटम';
+
+  @override
+  String get billerSearch => 'आइटम खोजें';
+
+  @override
+  String get billerNewItem => 'नया आइटम';
+
+  @override
+  String billerCheckReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आइटम जाँचने बाकी हैं। क्या वे सही हैं?',
+      one: '1 आइटम जाँचना बाकी है। क्या वह सही है?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get billerContinue => 'हाँ, आगे बढ़ें';
+
+  @override
   String get billerReview => 'आइटम देखें';
 
   @override
@@ -10623,6 +10657,40 @@ class AppLocalizationsHiLatn extends AppLocalizationsHi {
 
   @override
   String get billerRemove => 'Hatayein';
+
+  @override
+  String billerCheck(String name) {
+    return 'Check karein · suna “$name”';
+  }
+
+  @override
+  String get billerCheckIt => 'Check kar lein';
+
+  @override
+  String get billerChange => 'Badlein';
+
+  @override
+  String get billerRight => 'Haan, sahi item';
+
+  @override
+  String get billerSearch => 'Item khojein';
+
+  @override
+  String get billerNewItem => 'Naya item';
+
+  @override
+  String billerCheckReminder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count item check karne baaki hain. Kya woh sahi hain?',
+      one: '1 item check karna baaki hai. Kya woh sahi hai?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get billerContinue => 'Haan, aage badhein';
 
   @override
   String get billerReview => 'Items check karein';

@@ -1,4 +1,4 @@
-# Play listing: the AI release (1.1.0)
+# Play listing: the AI release (1.1.0 and later)
 
 Use this only with the app version built with `STORELY_AI=true`, after AI is on in production. Until then Play
 users and reviewers cannot find the feature, and Google can reject or remove an app for
@@ -70,7 +70,7 @@ SAFE AND SIMPLE
 • Sign in with Google
 • Lock the app with your phone's screen lock or fingerprint
 • Back up your own business data to a file
-• Use Storely in English or Hindi
+• Use Storely in English, Hindi or Hinglish
 
 FREE AND PREMIUM
 The Free plan works on one phone at a time and syncs up to 100 items and 500 bills per shop, including deleted records. More records can stay on your phone. Premium removes these cloud limits and adds staff accounts, more phones, up to 5 businesses and editing on the web. You can request Premium from the app. Daily AI limits apply.
@@ -84,13 +84,40 @@ Questions or ideas? Write to business@rosmox.com
 Privacy Policy: https://rosmox.com/products/storely/privacy-policy
 ```
 
+**Release notes for 1.1.1** (500 characters at most)
+
+```
+New in Storely 1.1.1
+• Voice billing is easier: check, change or choose an item with one tap
+• Better at finding the right item and size
+• Clearer choices when more than one item fits
+
+AI is optional, needs internet and can make mistakes. Check every bill before you save. Daily limits apply.
+```
+
+**Release notes for 1.1.0** (500 characters at most)
+
+```
+New in Storely 1.1.0
+• Storely AI: speak to make a bill, ask about sales, stock and dues, or add a supplier bill from a photo
+• New Home, More and Reports screens
+• Choose what each staff member can do (Premium)
+• Easier purchase entry and supplier payments
+• Monthly GST and account files for your CA
+• Hinglish language
+• Bug fixes
+
+AI is optional, needs internet and can make mistakes. Check every bill before you save. Daily limits apply.
+```
+
 ## Change these in the same update
 
 Play limits: name 30 characters, short description 80, full description 4000.
 
 - Privacy policy: the app and https://rosmox.com/products/storely/privacy-policy must both
   show the 25 December 2026 text, with Storely AI and usage counts, before review.
-- Screenshots: add Biller, Analyst and Stocker from the finished app, with a made-up shop.
+- Screenshots: replace all with the eight in `../phone-screenshots/`. They show Biller, Analyst
+  and Stocker with a made-up shop.
 - `feature-graphic-ai-1024x500.png`: use as the feature graphic. It shows an older New Bill
   screen, so check it against the app first.
 - Microphone: the app shows the AI notice before Android asks for the permission.

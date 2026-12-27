@@ -11,7 +11,24 @@ class ItemMatch {
 
   /// Items to choose from, best first. Items sold in another unit are included.
   final List<Product> options;
-  const ItemMatch(this.sure, this.options);
+
+  /// The options whose name holds every word that was said, in a fitting unit.
+  /// Nothing here is a spelling guess.
+  final List<Product> close;
+
+  /// What to offer with one tap: [close], or else the best guesses.
+  final List<Product> offer;
+
+  /// The only item that fits, though its name says more ("Maggi" for "Maggi
+  /// Noodles 70g"). Voice billing adds it and asks the merchant to check.
+  final Product? likely;
+  const ItemMatch(
+    this.sure,
+    this.options, {
+    this.close = const [],
+    this.offer = const [],
+    this.likely,
+  });
 }
 
 typedef _Entry = ({Product product, String name, List<String> words});
@@ -29,6 +46,9 @@ class ItemMatcher {
       ];
 
   final List<_Entry> _entries;
+
+  Product? byUuid(String uuid) =>
+      _entries.where((e) => e.product.uuid == uuid).firstOrNull?.product;
 
   /// Every word of the request is in the item name.
   static const _full = 2.0;
@@ -71,9 +91,53 @@ class ItemMatcher {
     });
     final rivals = ranked.where((r) => r.score >= _same).toList();
     final only = rivals.length == 1 ? rivals.single.product : null;
-    return ItemMatch(only != null && op.exact(only) ? only : null, [
-      for (final r in ranked.take(limit)) r.product,
-    ]);
+    final options = [for (final r in ranked.take(limit)) r.product];
+    if (only != null && op.exact(only)) return ItemMatch(only, options);
+
+    bool says(List<String> words, _Entry e) =>
+        words.every(e.words.contains) &&
+        // A pack size or a single letter alone says nothing about the item.
+        words.any((w) => w.length > 2 && !_digit.hasMatch(w));
+    // What was said and its likeliest name decide. The other names are looser
+    // ("biscuit" for Parle-G) and only help when those two find nothing.
+    final main = [
+      _words(op.mention),
+      if (op.names.isNotEmpty) _words(op.names.first),
+    ];
+    final loose = [for (final name in op.names.skip(1)) _words(name)];
+    List<_Entry> fits(List<List<String>> said) => [
+      for (final e in _entries)
+        if (said.any((words) => says(words, e))) e,
+    ];
+    final full = fits(main);
+    final single = full.length == 1 ? full.single : null;
+    final ids = {
+      for (final e in full.isEmpty ? fits(loose) : full) e.product.id,
+    };
+    final close = [
+      for (final p in options)
+        if (ids.contains(p.id) && op.nearUnit(p)) p,
+    ];
+
+    // "Parle-G 5 rs" fits no name fully, but the best guesses are still useful.
+    List<Product> near(List<List<String>> said) => [
+      for (final p in options)
+        if (op.nearUnit(p) &&
+            said.any((words) => _score(words, _words(p.name), like) > 0))
+          p,
+    ];
+    var offer = close;
+    if (offer.isEmpty) offer = near(main);
+    if (offer.isEmpty) offer = near(loose);
+    return ItemMatch(
+      null,
+      options,
+      close: close,
+      offer: offer,
+      likely: single != null && op.nearUnit(single.product)
+          ? single.product
+          : null,
+    );
   }
 
   /// Items for text the merchant types while choosing.

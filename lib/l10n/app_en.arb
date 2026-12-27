@@ -1880,6 +1880,28 @@
   "billerChoose": "Choose item",
   "billerNotFound": "Not found. Tap to search.",
   "billerRemove": "Remove",
+  "billerCheck": "Check · heard “{name}”",
+  "@billerCheck": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "billerCheckIt": "Check it",
+  "billerChange": "Change",
+  "billerRight": "Yes, right item",
+  "billerSearch": "Search items",
+  "billerNewItem": "New item",
+  "billerCheckReminder": "{count, plural, =1{1 item still says Check. Is it right?} other{{count} items still say Check. Are they right?}}",
+  "@billerCheckReminder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billerContinue": "Yes, continue",
   "billerReview": "Review items",
   "billerCheckBill": "Check the bill for typed amounts before using voice.",
   "billerWarning": "Voice time ends in {seconds} seconds",

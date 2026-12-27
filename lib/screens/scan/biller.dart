@@ -176,9 +176,12 @@ class _BillerBridge implements BillerHost {
         what,
         detail:
             short ??
-            (one == null
-                ? items.map((i) => i.name).toSet().join(', ')
-                : '${one.quantity} ${one.shownUnit}'.trim()),
+            [
+              one == null
+                  ? items.map((i) => i.name).toSet().join(', ')
+                  : '${one.quantity} ${one.shownUnit}'.trim(),
+              if (items.any((i) => i.check)) l10n.billerCheckIt,
+            ].join(' · '),
       ),
     );
   }
@@ -281,6 +284,14 @@ extension _VoiceBilling on _ScanScreenState {
   /// Opens the mic for the whole bill. It stays open until the merchant taps
   /// it, leaves, or the server ends the session.
   Future<void> _startBiller() async {
+    if (_live?.phase == BillerPhase.stopping && !_startingVoice) {
+      // Tapped on again while the last items of the session before still come.
+      _refresh(() => _startingVoice = true);
+      await _liveRun;
+      if (!mounted) return;
+      _refresh(() => _startingVoice = false);
+      if (ModalRoute.of(context)?.isCurrent != true) return;
+    }
     if (_live != null ||
         _startingVoice ||
         !_draftReady ||
@@ -299,10 +310,14 @@ extension _VoiceBilling on _ScanScreenState {
     FocusManager.instance.primaryFocus?.unfocus();
     _refresh(() => _startingVoice = true);
     BillerLive? live;
+    final timing = BillerTiming();
     try {
       final api = CloudService.instance.accountApi!;
       final client = AiClient(api, api.user!.id, (await _checkoutScope).shopId);
       final access = await client.access();
+      timing
+        ..step('access')
+        ..log('start');
       if (!mounted) return;
       if (!access.biller) {
         _voiceNote(_voiceProblem(access.reason));
@@ -384,7 +399,9 @@ extension _VoiceBilling on _ScanScreenState {
     final live = _live;
     if (live == null) return;
     live.stop();
+    _refresh(() => _awaitingVoice = true);
     await _liveRun;
+    _refresh(() => _awaitingVoice = false);
   }
 
   /// True when nothing spoken is left out of the bill. Otherwise says so; the
@@ -393,7 +410,7 @@ extension _VoiceBilling on _ScanScreenState {
     await _endVoice();
     if (!mounted) return false;
     final count = _voice.unclear.length;
-    if (count == 0) return true;
+    if (count == 0) return _voiceChecked();
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -410,6 +427,61 @@ extension _VoiceBilling on _ScanScreenState {
     return false;
   }
 
+  /// Items to check never block the bill; the merchant is reminded once here.
+  Future<bool> _voiceChecked() async {
+    final count = _voice.toCheck.length;
+    if (count == 0) return true;
+    final right = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const ValueKey('voice-check-reminder'),
+        content: Text(context.l10n.billerCheckReminder(count)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.l10n.billerReview),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.l10n.billerContinue),
+          ),
+        ],
+      ),
+    );
+    return right == true && mounted;
+  }
+
+  Future<void> _confirmVoiceItem(VoiceItem item) async {
+    if (_pendingCheckoutBlocksEdit()) return;
+    try {
+      await _voice.confirm(item.ref);
+      unawaited(HapticFeedback.selectionClick());
+    } catch (_) {
+      // The failed save has already been shown.
+    }
+  }
+
+  String _spokenLabel(VoiceItem item) =>
+      '“${item.asked}” · ${item.quantity} ${item.unit == 'catalog' ? '' : item.unit}'
+          .trim();
+
+  void _createVoiceItem(VoiceItem item, [String? name]) =>
+      unawaited(_openQuickBillItem(query: name ?? item.asked, spoken: item));
+
+  /// Puts an item made in the quick form on the bill, in place of [spoken].
+  Future<void> _placeSpoken(VoiceItem spoken, BillItem line) async {
+    // Voice may have changed the quantity while the form was open.
+    final now = _voice.items.where((i) => i.ref == spoken.ref).firstOrNull;
+    if (now == null) return;
+    if (_cartProducts[line.productId] case final product?) {
+      return _pickVoiceItem(now, product);
+    }
+    if (_pendingCheckoutBlocksEdit()) return;
+    line.quantity = now.thousandths / 1000;
+    _refresh(() => _items.add(line));
+    await _voice.remove(now.ref);
+  }
+
   Future<void> _chooseVoiceItem(VoiceItem item) async {
     if (_pendingCheckoutBlocksEdit()) return;
     try {
@@ -421,8 +493,21 @@ extension _VoiceBilling on _ScanScreenState {
         matcher,
         op,
         avatar: _sheetAvatar(),
+        onCreate: _canAddCustomLines
+            ? (name) => _createVoiceItem(item, name)
+            : null,
       );
       if (product == null || !mounted) return;
+      await _pickVoiceItem(item, product);
+    } catch (error, stack) {
+      AppLog.error('Choose voice item', error.runtimeType, stack);
+      if (mounted) _voiceNote(context.l10n.assistManual);
+    }
+  }
+
+  Future<void> _pickVoiceItem(VoiceItem item, Product product) async {
+    if (_pendingCheckoutBlocksEdit()) return;
+    try {
       if (await _voice.choose(item.ref, product)) {
         unawaited(HapticFeedback.selectionClick());
         _bridge._showAdded([
@@ -577,8 +662,8 @@ extension _VoiceBilling on _ScanScreenState {
                       : _Pop(
                           _PopKind.asking,
                           unclear.status == VoiceStatus.notFound
-                              ? '“${unclear.mention}”'
-                              : l10n.billerWhich(unclear.mention),
+                              ? '“${unclear.asked}”'
+                              : l10n.billerWhich(unclear.asked),
                           detail: switch (unclear.matches) {
                             _ when unclear.status == VoiceStatus.notFound =>
                               l10n.billerNotFound,
@@ -593,7 +678,13 @@ extension _VoiceBilling on _ScanScreenState {
           null => _startingVoice ? BillerMood.working : BillerMood.off,
           BillerPhase.off => BillerMood.off,
           BillerPhase.reconnecting => BillerMood.offline,
-          BillerPhase.connecting || BillerPhase.stopping => BillerMood.working,
+          BillerPhase.connecting => BillerMood.working,
+          // The mic is off at once. The last items may still come, which only
+          // matters when something waits for them.
+          BillerPhase.stopping =>
+            _startingVoice || _awaitingVoice
+                ? BillerMood.working
+                : BillerMood.off,
           BillerPhase.listening when live!.working => BillerMood.working,
           BillerPhase.listening => switch (pop?.kind) {
             _PopKind.asking => BillerMood.asking,
@@ -606,15 +697,17 @@ extension _VoiceBilling on _ScanScreenState {
         final avatar = BillerAvatar.current.value;
         final button = _AvatarButton(
           key: ValueKey(
-            mood == BillerMood.off && live == null
-                ? 'checkout-start-voice'
-                : 'voice-bill-mic',
+            mood == BillerMood.off ? 'checkout-start-voice' : 'voice-bill-mic',
           ),
           avatar: avatar,
           mood: mood,
           level: live?.level,
           size: avatar.size,
-          onTap: live?.stop ?? (_startingVoice ? null : _startBiller),
+          onTap: switch (phase) {
+            null || BillerPhase.off || BillerPhase.stopping =>
+              _startingVoice || _awaitingVoice ? null : _startBiller,
+            _ => live!.stop,
+          },
         );
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -836,17 +929,150 @@ class _PopView extends StatelessWidget {
   }
 }
 
+/// Under a bill line that voice added without being fully sure.
+class _CheckStrip extends StatelessWidget {
+  final VoiceItem item;
+  final bool enabled;
+  final VoidCallback onChange, onRight;
+  const _CheckStrip({
+    required this.item,
+    required this.enabled,
+    required this.onChange,
+    required this.onRight,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final color = AppColors.warningOf(context);
+    final words = Text(
+      l10n.billerCheck(item.asked),
+      style: AppText.footnote.copyWith(color: color),
+    );
+    final large = AppText.isLarge(context);
+    return Container(
+      key: ValueKey('voice-check-${item.ref}'),
+      margin: const EdgeInsetsDirectional.only(
+        end: AppSpacing.md,
+        bottom: AppSpacing.xs,
+      ),
+      padding: const EdgeInsetsDirectional.only(start: AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.warningSoftOf(context),
+        borderRadius: AppRadius.mdRadius,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (large)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: words,
+            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              if (!large) Expanded(child: words),
+              Flexible(
+                flex: 0,
+                child: TextButton(
+                  key: ValueKey('voice-change-${item.ref}'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: color,
+                    minimumSize: const Size(48, 48),
+                  ),
+                  onPressed: enabled ? onChange : null,
+                  child: Text(l10n.billerChange),
+                ),
+              ),
+              IconButton(
+                key: ValueKey('voice-right-${item.ref}'),
+                tooltip: l10n.billerRight,
+                onPressed: enabled ? onRight : null,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Icon(Icons.check_rounded, size: 20, color: color),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Spoken items that are not on the bill yet. They are never in the total.
 class _UnclearItems extends StatelessWidget {
   final List<VoiceItem> items;
   final bool enabled;
   final ValueChanged<VoiceItem> onChoose, onRemove;
+  final void Function(VoiceItem, Product) onPick;
+
+  /// Null when this person may not add items.
+  final ValueChanged<VoiceItem>? onCreate;
   const _UnclearItems({
     required this.items,
     required this.enabled,
     required this.onChoose,
+    required this.onPick,
+    required this.onCreate,
     required this.onRemove,
   });
+
+  /// More buttons than this are slower than the search.
+  static const _most = 4;
+
+  Widget _actions(BuildContext context, VoiceItem item) {
+    final l10n = context.l10n;
+    final missing = item.status == VoiceStatus.notFound;
+    Widget button(
+      String key,
+      String label,
+      VoidCallback onTap, [
+      IconData? icon,
+    ]) => OutlinedButton.icon(
+      key: ValueKey('$key-${item.ref}'),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      ),
+      onPressed: enabled ? onTap : null,
+      icon: icon == null ? null : Icon(icon, size: 18),
+      label: Text(label),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.xs,
+        children: [
+          for (final p in item.close.take(_most))
+            button(
+              'voice-pick-${p.id}',
+              '${p.name} · ${rupees(p.sellingPrice)}',
+              () => onPick(item, p),
+            ),
+          button(
+            'voice-search',
+            l10n.billerSearch,
+            () => onChoose(item),
+            Icons.search_rounded,
+          ),
+          if (onCreate case final create? when missing)
+            button(
+              'voice-create',
+              l10n.billerNewItem,
+              () => create(item),
+              Icons.add_rounded,
+            ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -883,7 +1109,7 @@ class _UnclearItems extends StatelessWidget {
               ],
             ),
           ),
-          for (final item in items)
+          for (final item in items) ...[
             Row(
               children: [
                 Expanded(
@@ -902,7 +1128,7 @@ class _UnclearItems extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '“${item.mention}” · '
+                              '“${item.asked}” · '
                                       '${item.quantity} ${item.shownUnit}'
                                   .trim(),
                               style: AppText.body.copyWith(
@@ -936,6 +1162,8 @@ class _UnclearItems extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
               ],
             ),
+            _actions(context, item),
+          ],
           Divider(height: 1, color: AppColors.cardBorderOf(context)),
         ],
       ),

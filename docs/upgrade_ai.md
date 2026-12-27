@@ -125,6 +125,15 @@ Both agents run through the same server code. It is not a third agent, and users
 - **Unclear items go in a list on the bill**, not a popup. The user taps to choose when
   ready. The bill shows how many need a choice and reminds the user before checkout.
   An unclear item is never guessed and never counted in the total.
+- **One item fits (trial in the debug app, 26 Dec 2026):** when only one item in the shop has
+  every word that was said ("Maggi" for "Maggi Noodles 70g"), it goes on the bill marked
+  "Check", with Change and a tick. Several fits are never guessed; they show as buttons. The
+  phone remembers choices per shop, softly: an earlier choice is only offered first when several
+  items fit, and a size that is said always wins. Phone only: the website still asks.
+- **Name of a spoken item:** `mention` is raw speech and is never trusted as the item's name, as
+  the model has sent only the quantity there. The phone shows, prefills and remembers the first of
+  `names`. An earlier choice skips Check only when it is the one item that fits what was said now, in a
+  unit accepted before ("packet" for an item sold by the piece is asked once).
 - **Biller can add and correct.** "Nahi, 3 kilo" or "namak hata do" changes or removes an
   item it added by voice in this session. Every change shows on screen with Undo.
 - Items added by hand, prices, discounts and payment stay touch only.

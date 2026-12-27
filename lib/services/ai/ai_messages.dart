@@ -506,6 +506,15 @@ class SpokenItem {
   /// The quantity in the unit [p] is sold in is the same amount.
   bool sameUnit(Product p) => amountIn(quantity, unit, p.unit ?? '').same;
 
+  /// Also when one is counted in packets and the other in pieces: "ek packet
+  /// Maggi" sold by the piece. Only for items the merchant still looks at.
+  bool nearUnit(Product p) {
+    if (sameUnit(p)) return true;
+    bool counted(String unit) =>
+        amountIn(1, unit, 'pcs').same || amountIn(1, unit, 'pack').same;
+    return unit != 'dozen' && counted(unit) && counted(p.unit ?? '');
+  }
+
   /// This request with its quantity in the unit [p] is sold in.
   SpokenItem soldAs(Product p) {
     final amount = amountIn(quantity, unit, p.unit ?? '').quantity;
